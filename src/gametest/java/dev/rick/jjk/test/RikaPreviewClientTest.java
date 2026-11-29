@@ -97,8 +97,13 @@ public class RikaPreviewClientTest implements FabricClientGameTest {
             }
             float[] yaws = {180, 90, 0, -45};
             String[] views = {"front", "side", "back", "threequarter"};
-            for (int pose = 0; pose < 2; pose++) {
+            // pose 0: at rest at noon; 1: the axis-check pose; 2: at rest at midnight (she should look as bright).
+            for (int pose = 0; pose < 3; pose++) {
                 if (pose == 1) ctx.runOnClient(mc -> ClientAnimations.play(rika[0], "rika_calibrate", 1f, mc.level.getGameTime()));
+                if (pose == 2) {
+                    ctx.runOnClient(mc -> ClientAnimations.forget(rika[0]));
+                    server.runCommand("time set midnight");
+                }
                 for (int v = 0; v < yaws.length; v++) {
                     float yaw = yaws[v];
                     server.runOnServer(s -> {
@@ -111,7 +116,7 @@ public class RikaPreviewClientTest implements FabricClientGameTest {
                         }
                     });
                     ctx.waitTicks(25);
-                    ctx.takeScreenshot("rika_" + views[v] + "_" + (pose == 0 ? "rest" : "calibrate"));
+                    ctx.takeScreenshot("rika_" + views[v] + "_" + new String[] {"rest", "calibrate", "night"}[pose]);
                 }
             }
         }

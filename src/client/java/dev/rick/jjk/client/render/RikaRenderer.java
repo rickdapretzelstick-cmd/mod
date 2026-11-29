@@ -154,8 +154,9 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         // Partly manifested: grey and see-through; fully manifested: solid and pale.
         int argb = s.solid ? (faded ? (alpha << 24) | 0xFFFFFF : 0xFFFFFFFF) : (alpha << 24) | 0xA8A8B4;
         BbModel.Posing pose = posing(s.pose);
-        int light = s.solid ? s.lightCoords : 0xF000F0;
-        c.submitCustomGeometry(ps, s.solid && !faded ? SOLID : GHOST, (p, buf) -> model.render(p, buf, pose, light, argb));
+        // Always full bright and unshaded: never darkened by shade, night or the shader's per-face lighting.
+        c.submitCustomGeometry(ps, s.solid && !faded ? SOLID : GHOST,
+                (p, buf) -> model.render(p, buf, pose, 0xF000F0, argb, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, true));
         ps.popPose();
     }
 

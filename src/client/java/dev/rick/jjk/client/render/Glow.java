@@ -303,6 +303,131 @@ public final class Glow {
         });
     }
 
+    /**
+     * A hard-edged, camera-facing band along {@code pts}, alpha-blended (so it can be black): fully opaque across the inner
+     * {@code solid} share of each half-width, feathered to nothing at its edge. Black lightning's core and its crimson rim.
+     */
+    public static void inkBand(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float solid, float r, float g, float b, float[] alphas) {
+        if (pts.length < 2) return;
+        Vector3f cam = cameraLocal(ps);
+        Vector3f[] side = new Vector3f[pts.length];
+        for (int i = 0; i < pts.length; i++) {
+            Vector3f t = new Vector3f(pts[Math.min(pts.length - 1, i + 1)]).sub(pts[Math.max(0, i - 1)]);
+            Vector3f v = new Vector3f(cam).sub(pts[i]);
+            Vector3f sd = t.cross(v, new Vector3f());
+            if (sd.lengthSquared() < 1e-10f) sd.set(0, 1, 0);
+            side[i] = sd.normalize().mul(widths[i]);
+        }
+        c.submitCustomGeometry(ps, INK, (pose, buf) -> {
+            for (int i = 0; i + 1 < pts.length; i++) {
+                Vector3f p0 = pts[i], p1 = pts[i + 1], s0 = side[i], s1 = side[i + 1];
+                float a0 = alphas[i], a1 = alphas[i + 1];
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    // Solid inner strip.
+                    float k = sign * solid;
+                    buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0);
+                    buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1);
+                    buf.addVertex(pose, p1.x + s1.x * k, p1.y + s1.y * k, p1.z + s1.z * k).setColor(r, g, b, a1);
+                    buf.addVertex(pose, p0.x + s0.x * k, p0.y + s0.y * k, p0.z + s0.z * k).setColor(r, g, b, a0);
+                    // Feathered edge.
+                    float e = sign;
+                    buf.addVertex(pose, p0.x + s0.x * k, p0.y + s0.y * k, p0.z + s0.z * k).setColor(r, g, b, a0);
+                    buf.addVertex(pose, p1.x + s1.x * k, p1.y + s1.y * k, p1.z + s1.z * k).setColor(r, g, b, a1);
+                    buf.addVertex(pose, p1.x + s1.x * e, p1.y + s1.y * e, p1.z + s1.z * e).setColor(r, g, b, 0f);
+                    buf.addVertex(pose, p0.x + s0.x * e, p0.y + s0.y * e, p0.z + s0.z * e).setColor(r, g, b, 0f);
+                }
+            }
+        });
+    }
+
+    /**
+     * Black lightning from {@code a} to {@code b} (pose-local): many short jagged segments, a solid black core with hard
+     * edges and only a thin crimson rim (both alpha-blended, so it stays black on sky or snow), with {@code forks} short
+     * branches. Change {@code seed} every tick and it re-jags, so it crackles. {@code jag} 0 draws a straight streak.
+     */
+    public static void blackBolt(SubmitNodeCollector c, PoseStack ps, Vector3f a, Vector3f b, float width, float jag, int forks, float[] core,
+                                 float[] rim, float alpha, long seed) {
+        java.util.Random rnd = new java.util.Random(seed);
+        float len = new Vector3f(b).sub(a).length();
+        if (len < 1e-3f) return;
+        int segs = jag <= 0 ? 2 : Mth.clamp(Math.round(len * 7f), 6, 32);
+        Vector3f[] main = jag <= 0 ? new Vector3f[] {new Vector3f(a), new Vector3f(a).lerp(b, 0.5f), new Vector3f(b)} : zigzag(a, b, segs, len * jag, rnd);
+        // A straight streak (jag 0) is a plain black speed line: no crimson rim.
+        inkChannel(c, ps, main, width, core, jag <= 0 ? null : rim, alpha);
+        for (int f = 0; f < forks; f++) {
+            int at = 1 + rnd.nextInt(Math.max(1, main.length - 2));
+            Vector3f from = main[at];
+            Vector3f dir = new Vector3f(b).sub(a).normalize().add((rnd.nextFloat() - 0.5f) * 0.9f, (rnd.nextFloat() - 0.5f) * 0.9f, (rnd.nextFloat() - 0.5f) * 0.9f)
+                    .normalize();
+            float fl = len * (0.2f + rnd.nextFloat() * 0.25f) * (1f - (float) at / main.length * 0.5f);
+            Vector3f to = new Vector3f(from).add(dir.mul(fl));
+            inkChannel(c, ps, zigzag(from, to, Math.max(3, Math.round(fl * 7f)), fl * jag, rnd), width * 0.55f, core, rim, alpha * 0.9f);
+        }
+    }
+
+    private static void inkChannel(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float[] core, float[] rim, float alpha) {
+        int n = pts.length;
+        float[] wr = new float[n], wc = new float[n], a = new float[n], ar = new float[n];
+        for (int i = 0; i < n; i++) {
+            float t = (float) i / (n - 1);
+            // Thick at the root, thinning to a point at the tip.
+            float taper = Math.max(0.15f, 1f - t * 0.85f) * Math.min(1f, 0.6f + t * 8f);
+            wc[i] = width * taper;
+            wr[i] = width * taper * 1.6f;
+            a[i] = alpha;
+            ar[i] = alpha * 0.9f;
+        }
+        if (rim != null) inkBand(c, ps, pts, wr, 0.5f, rim[0], rim[1], rim[2], ar);
+        inkBand(c, ps, pts, wc, 0.75f, core[0], core[1], core[2], a);
+    }
+
+    /** Points from {@code a} to {@code b}, each knocked sideways: sharp zigzags along the whole length, pinned at the ends. */
+    private static Vector3f[] zigzag(Vector3f a, Vector3f b, int segments, float jag, java.util.Random rnd) {
+        Vector3f d = new Vector3f(b).sub(a);
+        Vector3f u = Math.abs(d.y) < 0.9f * d.length() ? d.cross(0, 1, 0, new Vector3f()) : d.cross(1, 0, 0, new Vector3f());
+        u.normalize();
+        Vector3f w = d.cross(u, new Vector3f()).normalize();
+        Vector3f[] pts = new Vector3f[segments + 1];
+        float side = 1;
+        for (int i = 0; i <= segments; i++) {
+            float t = (float) i / segments;
+            float amp = i == 0 || i == segments ? 0 : jag * (0.4f + rnd.nextFloat() * 0.9f) * Math.min(1f, Math.min(t, 1 - t) * 6f);
+            side = -side;
+            float ang = rnd.nextFloat() * Mth.TWO_PI;
+            float along = (rnd.nextFloat() - 0.5f) * 0.6f / segments;
+            pts[i] = new Vector3f(a).lerp(b, Mth.clamp(t + (i == 0 || i == segments ? 0 : along), 0, 1))
+                    .add(new Vector3f(u).mul(side * Math.abs(Mth.cos(ang)) * amp)).add(new Vector3f(w).mul(Mth.sin(ang) * amp));
+        }
+        return pts;
+    }
+
+    /**
+     * A sharp, thin ring in the XZ plane, alpha-blended (it can be dark): a band of {@code width} at {@code radius}, solid in
+     * its middle and feathered at both edges. The pressure rings of a punch, a shockwave's front.
+     */
+    public static void inkRing(SubmitNodeCollector c, PoseStack ps, float radius, float width, float r, float g, float b, float a) {
+        final int n = 48;
+        float in = Math.max(0, radius - width), mid0 = Math.max(0, radius - width * 0.35f), mid1 = radius + width * 0.35f, out = radius + width;
+        c.submitCustomGeometry(ps, INK, (pose, buf) -> {
+            for (int i = 0; i < n; i++) {
+                float t0 = Mth.TWO_PI * i / n, t1 = Mth.TWO_PI * (i + 1) / n;
+                float c0 = Mth.cos(t0), s0 = Mth.sin(t0), c1 = Mth.cos(t1), s1 = Mth.sin(t1);
+                float[][] bands = {{in, 0f, mid0, a}, {mid0, a, mid1, a}, {mid1, a, out, 0f}};
+                for (float[] q : bands) {
+                    // Both windings: the ring is seen from either side.
+                    buf.addVertex(pose, c0 * q[0], 0, s0 * q[0]).setColor(r, g, b, q[1]);
+                    buf.addVertex(pose, c1 * q[0], 0, s1 * q[0]).setColor(r, g, b, q[1]);
+                    buf.addVertex(pose, c1 * q[2], 0, s1 * q[2]).setColor(r, g, b, q[3]);
+                    buf.addVertex(pose, c0 * q[2], 0, s0 * q[2]).setColor(r, g, b, q[3]);
+                    buf.addVertex(pose, c0 * q[2], 0, s0 * q[2]).setColor(r, g, b, q[3]);
+                    buf.addVertex(pose, c1 * q[2], 0, s1 * q[2]).setColor(r, g, b, q[3]);
+                    buf.addVertex(pose, c1 * q[0], 0, s1 * q[0]).setColor(r, g, b, q[1]);
+                    buf.addVertex(pose, c0 * q[0], 0, s0 * q[0]).setColor(r, g, b, q[1]);
+                }
+            }
+        });
+    }
+
     /** Points from {@code a} to {@code b} knocked sideways at random, hardly at the ends and most in the middle. */
     public static Vector3f[] jagged(Vector3f a, Vector3f b, int segments, float jag, java.util.Random rnd) {
         Vector3f d = new Vector3f(b).sub(a);

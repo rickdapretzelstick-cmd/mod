@@ -94,6 +94,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "beam" -> finale();
                     case "feel" -> feel();
                     case "short" -> vertical();
+                    case "bf" -> blackFlash();
                     default -> System.out.println("[showcase] unknown scene " + s);
                 }
                 save();
@@ -699,6 +700,34 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** The feel of the fight: a flinch from every side, a heavy blow, a knockdown and getting up, a zombie's Black Flash. */
+    /**
+     * The Black Flash alone, slowed right down on the flash (docs/RIKA_BRIGHT_AND_BLACK_FLASH_PROMPT.md): from the side,
+     * to see the arm, the fist and the push along the blow, then over the shoulder.
+     */
+    private void blackFlash() {
+        float[][] views = {{88, 4.0f, 0.9f, 1.3f}, {24, 3.6f, 1.5f, 2.6f}};
+        String[] names = {"BF_SIDE", "BF_OTS"};
+        for (int v = 0; v < views.length; v++) {
+            stage("yuji");
+            calm();
+            target(2.6);
+            freeze();
+            cam(views[v]);
+            film(3);
+            tap(AbilitySlot.SKILL_3);
+            film(6);
+            tap(AbilitySlot.SKILL_3);
+            film(2);
+            int was = sub;
+            sub = 10;
+            section(names[v] + ";;;;0.1");
+            film(10);
+            sub = was;
+            section(names[v] + "_AFTER;;;;1");
+            film(16);
+        }
+    }
+
     private void feel() {
         stage("yuji");
         calm();

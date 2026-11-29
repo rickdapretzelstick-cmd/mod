@@ -29,7 +29,7 @@ import java.util.List;
  * Every effect can start after a delay, so impacts can be sequenced (compression → release → aftershock).
  */
 public final class Flashes {
-    public enum Type { FLASH, RING, RIPPLE, GROUND, LENS, BEAM, DARK_BEAM, BOLT, SWIRL, INK }
+    public enum Type { FLASH, RING, RIPPLE, GROUND, LENS, BEAM, DARK_BEAM, BOLT, SWIRL, INK, BLACK_BOLT, SHOCK }
 
     private static final List<Effect> ACTIVE = new ArrayList<>();
     private static final int MAX = 320;
@@ -101,6 +101,26 @@ public final class Flashes {
     /** A blot of dark energy or smoke (drawn darker than what's behind it) swelling from {@code from} to {@code to}. */
     public static void ink(Vec3 pos, float from, float to, float[] c, float alpha, int life, long start) {
         add(new Effect(Type.INK, pos, Vec3.ZERO, c, from, to, alpha, life, start, 0));
+    }
+
+    /** Black Flash crimson: the rim of its black lightning and the edge of its pressure rings. */
+    private static final float[] BF_RIM = {0.85f, 0.02f, 0.06f};
+    private static final float[] BF_CORE = {0.01f, 0.0f, 0.01f};
+
+    /**
+     * Black lightning from {@code a} to {@code b}: a hard black core with a thin crimson rim, re-jagged every tick so it
+     * crackles, with {@code forks} branches. {@code jag} is how far it zigzags (a share of its length; 0 a straight streak).
+     */
+    public static void blackBolt(Vec3 a, Vec3 b, float width, float jag, int forks, float alpha, int life, long start) {
+        add(new Effect(Type.BLACK_BOLT, a, b.subtract(a), BF_RIM, jag, forks, alpha, life, start, width));
+    }
+
+    /**
+     * A thin, sharp pressure ring facing {@code normal}, alpha-blended so it can be dark: radius {@code from} to {@code to},
+     * travelling {@code speed} blocks a tick along its normal. The air a punch shoves out of its way.
+     */
+    public static void shock(Vec3 pos, Vec3 normal, float from, float to, float width, float[] c, float alpha, float speed, int life, long start) {
+        add(new Effect(Type.SHOCK, pos, normal, c, from, to, alpha, life, start, width, speed, SEEDS.nextInt()));
     }
 
     public static void clear() {
@@ -182,6 +202,21 @@ public final class Flashes {
                         ps.rotate(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
                         Glow.darkBeam(c, ps, len, f.width * (1 - t * 0.4f), col[0], col[1], col[2], Math.min(1f, f.alpha * (1 - t * t)));
                     }
+                }
+                case BLACK_BOLT -> {
+                    Vec3 d = f.dir;
+                    // Holds full strength for most of its life, then snaps out.
+                    float fade = t < 0.55f ? 1f : (1 - t) / 0.45f;
+                    Glow.blackBolt(c, ps, new Vector3f(), new Vector3f((float) d.x, (float) d.y, (float) d.z), f.width * (1 - t * 0.35f), f.from,
+                            Math.round(f.to), BF_CORE, col, f.alpha * fade, f.seed * 31L + (long) age);
+                }
+                case SHOCK -> {
+                    Vec3 n = f.dir.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : f.dir.normalize();
+                    ps.translate(n.x * f.spin * age, n.y * f.spin * age, n.z * f.spin * age);
+                    orientY(ps, n);
+                    float w = f.width * (1 - t * 0.5f);
+                    Glow.inkRing(c, ps, size, w * 1.8f, BF_RIM[0], BF_RIM[1], BF_RIM[2], a * 0.8f);
+                    Glow.inkRing(c, ps, size, w, col[0], col[1], col[2], a);
                 }
                 case BEAM -> {
                     Vec3 d = f.dir;
