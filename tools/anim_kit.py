@@ -194,11 +194,13 @@ def _bone_values(v):
     return out, v.get('ease')
 
 
-# Other rigs' bones under the player rig's names, so the kit and the scorer treat them alike (Rika: her torso is one
-# "body" bone, no legs). Renamed on load and back on save; tracks a rig has no bone for are dropped on save.
+# Other rigs' bones under the player rig's names, so the kit and the scorer treat them alike (Rika: "body" is her hips and
+# whole torso's root, no legs). Renamed on load and back on save; tracks a rig has no bone for are dropped on save.
+# (Her spine, chest and shoulder joints, added by tools/rika_rig_joints.py, keep names of their own so they're kept.)
 RIG_BONES = {
     'rika': {'body': 'chest', 'right_upper_arm': 'rightArm', 'right_forearm': 'rightForearm', 'right_hand': 'rightHand',
-             'left_upper_arm': 'leftArm', 'left_forearm': 'leftForearm', 'left_hand': 'leftHand'},
+             'left_upper_arm': 'leftArm', 'left_forearm': 'leftForearm', 'left_hand': 'leftHand',
+             'spine': 'rikaSpine', 'chest': 'rikaChest', 'right_shoulder': 'rikaRightShoulder', 'left_shoulder': 'rikaLeftShoulder'},
 }
 
 
