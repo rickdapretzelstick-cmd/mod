@@ -583,7 +583,8 @@ public class YutaGameTests {
             if (!ladder[0]) {
                 h.assertTrue(d != null && d.definition == AuthenticMutualLove.INSTANCE && d.isLive(), "the domain is up ("
                         + (seen[0] == null ? "never opened, refusal " + Casters.get(y).lastRefusal
-                        : seen[0].definition.id() + " reached " + seen[0].phase() + ", ended " + seen[0].endReason())
+                        : seen[0].definition.id() + " reached " + seen[0].phase() + ", ended " + seen[0].endReason()
+                        + (seen[0].clashed() ? ", clashed" : ""))
                         + ", Yuta busy " + Casters.get(y).isBusy() + ")");
                 AABB area = new AABB(d.center, d.center).inflate(d.radius + 2);
                 int blades = h.getLevel().getEntitiesOfClass(DomainBladeEntity.class, area, b -> b.domainId() == d.id).size();
