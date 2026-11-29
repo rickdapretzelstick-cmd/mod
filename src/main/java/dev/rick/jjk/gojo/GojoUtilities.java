@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -37,24 +38,13 @@ import java.util.UUID;
  *       and stands him on it. Only where he fits, on solid ground; aimed at the sky or at a spot with no room, it
  *       fizzles and costs nothing. The height it gains is never fall damage.</li>
  *   <li><b>G, Lapse Blue pull</b> (hold): a small Blue in front of his hand draws loose items, experience and mobs to
- *       him while the key is held, draining cursed energy. It never pulls players, other players' pets or bosses.</li>
+ *       him while the key is held, draining cursed energy. It never pulls players, other players' pets or bosses.
+ *       Items get a cinematic grab (docs/GOJO_ITEM_GRAB_PROMPT.md): they fly in and hang spinning in front of his face,
+ *       and when he lets go (or a moment after the last arrives) his arm sweeps across, snatches them and pockets them.</li>
  * </ul>
  */
 public final class GojoUtilities {
     private GojoUtilities() {}
-
-    /** A pull under way: ticks it has run, and whether the key was let go (a tap still runs the minimum). */
-    private static final class Pull {
-        final ServerPlayer player;
-        int age;
-        boolean released;
-
-        Pull(ServerPlayer player) {
-            this.player = player;
-        }
-    }
-
-    private static final Map<UUID, Pull> PULLS = new HashMap<>();
 
     static JJKConfig.Utility cfg() {
         return JJKConfig.get().utility;
@@ -145,7 +135,29 @@ public final class GojoUtilities {
         return level.noCollision(player, box);
     }
 
-    // --- Lapse Blue pull ---
+    // --- Lapse Blue pull (and its cinematic item grab: docs/GOJO_ITEM_GRAB_PROMPT.md) ---
+
+    /** Snatch timing (ticks from its start): the fist closes on the items here; the pocket follows on the client. */
+    public static final int SNATCH_CONTACT = 6, SNATCH_TICKS = 8, POCKET_TICKS = 12;
+    /** Holding on with everything arrived: the snatch comes on its own after this long. */
+    static final int AUTO_SNATCH = 15;
+
+    /** A pull under way: the items it holds (flying in or hovering), and where the snatch is. */
+    private static final class Pull {
+        final ServerPlayer player;
+        final java.util.List<ItemEntity> items = new java.util.ArrayList<>();
+        final java.util.Set<Integer> arrived = new java.util.HashSet<>();
+        int age;
+        int lastArrival;
+        int snatch = -1;
+        boolean released;
+
+        Pull(ServerPlayer player) {
+            this.player = player;
+        }
+    }
+
+    private static final Map<UUID, Pull> PULLS = new HashMap<>();
 
     static boolean startPull(ServerPlayer player, AbilityCaster caster) {
         if (PULLS.containsKey(player.getUUID())) return false;
@@ -154,7 +166,9 @@ public final class GojoUtilities {
             return false;
         }
         PULLS.put(player.getUUID(), new Pull(player));
-        if (player.level() instanceof ServerLevel level) Fx.play(level, "blue_spawn", pullPoint(player), Vec3.ZERO, 0.35f, player.getId());
+        dev.rick.jjk.core.anim.Anim.play(player, "blue_cast");
+        send(player, dev.rick.jjk.core.net.GojoGrabPayload.REACH, java.util.List.of());
+        if (player.level() instanceof ServerLevel level) Fx.play(level, "blue_spawn", pullPoint(player), Vec3.ZERO, 0.08f, player.getId());
         return true;
     }
 
@@ -162,8 +176,16 @@ public final class GojoUtilities {
         return PULLS.containsKey(player.getUUID());
     }
 
+    /** Ends a pull at once (disconnect): anything it held falls again. */
     public static void stop(ServerPlayer player) {
-        PULLS.remove(player.getUUID());
+        Pull pull = PULLS.remove(player.getUUID());
+        if (pull != null) letGo(pull);
+    }
+
+    /** The items a pull holds, flying or hovering (tests). */
+    public static java.util.List<ItemEntity> held(ServerPlayer player) {
+        Pull pull = PULLS.get(player.getUUID());
+        return pull == null ? java.util.List.of() : java.util.List.copyOf(pull.items);
     }
 
     /** Where the small Blue sits: a little in front of his hand. */
@@ -171,22 +193,51 @@ public final class GojoUtilities {
         return player.getEyePosition().add(player.getLookAngle().scale(1.6)).add(0, -0.45, 0);
     }
 
-    public static void tick(MinecraftServer server) {
-        if (PULLS.isEmpty()) return;
-        PULLS.values().removeIf(pull -> pull.player.isRemoved() || !tickPull(pull.player, pull));
+    /** Where held item {@code i} hangs: just in front of his face, the cluster spread a little round its centre. */
+    public static Vec3 hoverPoint(ServerPlayer player, int i) {
+        Vec3 look = player.getLookAngle();
+        Vec3 right = look.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
+        Vec3 up = right.cross(look).normalize();
+        Vec3 c = player.getEyePosition().add(look.scale(0.9)).add(up.scale(-0.12));
+        if (i == 0) return c;
+        double a = i * 2.4, r = 0.16 + 0.03 * Math.min(i, 6);
+        return c.add(right.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r * 0.7));
     }
 
-    /** One tick of a pull; false when it's over. */
+    public static void tick(MinecraftServer server) {
+        // /tick freeze stops the pull with everything else (the server tick event keeps firing while frozen).
+        if (PULLS.isEmpty() || !server.tickRateManager().runsNormally()) return;
+        PULLS.values().removeIf(pull -> {
+            if (!pull.player.isRemoved() && tickPull(pull.player, pull)) return false;
+            letGo(pull);
+            if (pull.snatch < 0) send(pull.player, dev.rick.jjk.core.net.GojoGrabPayload.END, java.util.List.of());
+            return true;
+        });
+    }
+
+    /** One tick of a pull; false when it's over (held items are then let go by the caller). */
     static boolean tickPull(ServerPlayer player, Pull pull) {
         JJKConfig.Utility cfg = cfg();
         AbilityCaster caster = Casters.getOrNull(player);
         if (caster == null || !player.isAlive() || !dev.rick.jjk.progression.tool.kit.CursedKits.combatModeOff(player)) return false;
         if (!(player.level() instanceof ServerLevel level)) return false;
         pull.age++;
-        if (pull.age > cfg.pullMaxTicks || (pull.released && pull.age >= cfg.pullMinTicks)) return false;
+        pull.items.removeIf(e -> !e.isAlive());
+        if (pull.snatch >= 0) return tickSnatch(player, pull, level);
+
+        boolean flying = pull.items.size() > pull.arrived.size();
+        if (pull.age > cfg.pullMaxTicks || (pull.released && pull.age >= cfg.pullMinTicks && !flying)) {
+            // Let go (or out of time): snatch whatever hangs there; with nothing, it's simply over.
+            if (pull.items.isEmpty()) return false;
+            beginSnatch(player, pull);
+            return true;
+        }
         if (!caster.spend(cfg.pullCostPerSecond / 20f)) {
             player.sendOverlayMessage(Component.literal("Out of cursed energy"));
-            return false;
+            if (pull.items.isEmpty()) return false;
+            beginSnatch(player, pull);
+            return true;
         }
         Vec3 center = pullPoint(player);
         double r = cfg.pullRadius;
@@ -194,8 +245,15 @@ public final class GojoUtilities {
             Vec3 to = center.subtract(e.position().add(0, e.getBbHeight() * 0.5, 0));
             double d = to.length();
             if (d > r) continue;
-            if (e instanceof ItemEntity || e instanceof ExperienceOrb) {
-                // Loose things come all the way in (he picks them up as they arrive).
+            if (e instanceof ItemEntity item) {
+                // Taken up: it flies in and hangs in front of his face (no gravity, vanilla pickup off) until the snatch.
+                if (!pull.released && !pull.items.contains(item)) {
+                    pull.items.add(item);
+                    item.setNoGravity(true);
+                    item.setNeverPickUp();
+                }
+            } else if (e instanceof ExperienceOrb) {
+                // Experience comes straight in.
                 dev.rick.jjk.util.Motion.set(e, to.normalize().scale(Math.min(cfg.pullSpeed, d * 0.35)));
             } else if (d > 2.5) {
                 // Creatures are drawn in and stop short of him.
@@ -203,8 +261,80 @@ public final class GojoUtilities {
                 dev.rick.jjk.util.Motion.set(e, new Vec3(v.x, Math.max(e.getDeltaMovement().y, v.y * 0.5), v.z));
             }
         }
-        if (pull.age % 8 == 1) Fx.play(level, "blue_spawn", center, Vec3.ZERO, 0.3f, player.getId());
+        steerHeld(player, pull);
+        if (!pull.items.isEmpty() && pull.items.size() == pull.arrived.size() && pull.age - pull.lastArrival >= AUTO_SNATCH) {
+            beginSnatch(player, pull);
+        }
         return true;
+    }
+
+    /** Flies each held item to its spot in the cluster, then keeps it there (it follows his gaze, easing). */
+    static void steerHeld(ServerPlayer player, Pull pull) {
+        for (int i = 0; i < pull.items.size(); i++) {
+            ItemEntity item = pull.items.get(i);
+            Vec3 to = hoverPoint(player, i).subtract(item.position());
+            double d = to.length();
+            if (!pull.arrived.contains(item.getId()) && d < 0.25) {
+                pull.arrived.add(item.getId());
+                pull.lastArrival = pull.age;
+            }
+            Vec3 v = pull.arrived.contains(item.getId())
+                    ? to.scale(0.5)
+                    : to.normalize().scale(Math.min(cfg().pullSpeed, Math.max(0.12, d * 0.4)));
+            dev.rick.jjk.util.Motion.set(item, v);
+        }
+    }
+
+    static void beginSnatch(ServerPlayer player, Pull pull) {
+        pull.snatch = 0;
+        java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
+        for (ItemEntity e : pull.items) stacks.add(e.getItem().copy());
+        send(player, dev.rick.jjk.core.net.GojoGrabPayload.SNATCH, stacks);
+    }
+
+    /** The snatch: the items held still in front of him until the fist closes on them, then into his inventory. */
+    static boolean tickSnatch(ServerPlayer player, Pull pull, ServerLevel level) {
+        pull.snatch++;
+        if (pull.snatch < SNATCH_CONTACT) {
+            steerHeld(player, pull);
+            return true;
+        }
+        if (pull.snatch == SNATCH_CONTACT) {
+            for (ItemEntity e : pull.items) {
+                if (!e.isAlive()) continue;
+                ItemStack stack = e.getItem().copy();
+                e.discard();
+                if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+                    // No room: what's left drops at his feet.
+                    ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.3, player.getZ(), stack);
+                    drop.setDefaultPickUpDelay();
+                    level.addFreshEntity(drop);
+                }
+            }
+            pull.items.clear();
+            pull.arrived.clear();
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ITEM_PICKUP,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.4f);
+        }
+        // Over once the pocket has had its time (no new pull meanwhile).
+        return pull.snatch < SNATCH_TICKS + POCKET_TICKS;
+    }
+
+    /** Whatever a pull still holds falls again, pickable as normal. */
+    static void letGo(Pull pull) {
+        for (ItemEntity e : pull.items) {
+            if (!e.isAlive()) continue;
+            e.setNoGravity(false);
+            e.setPickUpDelay(10);
+        }
+        pull.items.clear();
+        pull.arrived.clear();
+    }
+
+    static void send(ServerPlayer player, int phase, java.util.List<ItemStack> items) {
+        if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, dev.rick.jjk.core.net.GojoGrabPayload.TYPE)) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new dev.rick.jjk.core.net.GojoGrabPayload(phase, items));
+        }
     }
 
     static boolean pullable(ServerPlayer player, Entity e) {

@@ -498,7 +498,7 @@ land, not enough energy) costs nothing. Combat Mode keeps the combat moves exact
 
 | Character | R | G |
 |---|---|---|
-| Gojo | **Limitless travel**: bends space to the block under the crosshair (up to 48 blocks) and stands you on it: on top of a ledge or pillar when there's room, otherwise beside the face you aimed at. Aimed at the sky, or at a spot you can't fit, it fizzles. The height gained is never fall damage. 15 CE. | **Lapse Blue pull** (hold): a small Blue in front of your hand draws loose items, experience and creatures within 10 blocks to you while held (creatures stop short of you). Never pulls players, other players' pets or bosses. 5 CE, then 4 CE a second. |
+| Gojo | **Limitless travel**: bends space to the block under the crosshair (up to 48 blocks) and stands you on it: on top of a ledge or pillar when there's room, otherwise beside the face you aimed at. Aimed at the sky, or at a spot you can't fit, it fizzles. The height gained is never fall damage. 15 CE. | **Lapse Blue pull** (hold): your arm reaches out and loose items within 10 blocks fly to you and hang in front of your face, spinning; let go (or wait a moment once they've all arrived) and your arm sweeps across, snatches them out of the air and pockets them (a full inventory drops the rest at your feet). Experience flies straight in, creatures are drawn in and stop short of you. Never pulls players, other players' pets or bosses. 5 CE, then 4 CE a second. |
 
 The others' kits are planned one character at a time. Numbers are in `JJKConfig.utility`.
 
