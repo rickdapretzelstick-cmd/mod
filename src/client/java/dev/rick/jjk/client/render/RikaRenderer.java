@@ -43,7 +43,15 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         /** 0-1: how far she is faded out of the way of her own owner's view (she's between their camera and them). */
         public float clear;
         @Nullable public PoseFrame pose;
+        /** What she carries (air: nothing), a double chest's other side, and where it's drawn from her (blocks). */
+        public net.minecraft.world.level.block.state.BlockState carried = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        public net.minecraft.world.level.block.state.BlockState carriedSecond = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        public net.minecraft.world.phys.Vec3 carriedAt = net.minecraft.world.phys.Vec3.ZERO;
+        /** How the carried block is turned (degrees about up): with her while she holds it, as it was in the world in flight. */
+        public float carriedYaw;
     }
+
+    private final net.minecraft.client.renderer.item.ItemStackRenderState carriedItem = new net.minecraft.client.renderer.item.ItemStackRenderState();
 
     private final java.util.Map<Integer, Float> fade = new java.util.HashMap<>();
 
@@ -71,7 +79,8 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         s.pose = ClientAnimations.computeModel(e, now);
         boolean shown = e.has(RikaEntity.VISIBLE) || e.has(RikaEntity.PILOTED) || e.has(RikaEntity.BUSY) || e.has(RikaEntity.FULL);
         s.solid = e.has(RikaEntity.FULL);
-        float want = !shown ? 0 : s.solid ? 1 : e.has(RikaEntity.PILOTED) || e.has(RikaEntity.BUSY) ? 0.72f : 0.4f;
+        // (Carrying a block she's more manifested, as when busy with a move: her arms show round it.)
+        float want = !shown ? 0 : s.solid ? 1 : e.has(RikaEntity.PILOTED) || e.has(RikaEntity.BUSY) || !e.carried().isAir() ? 0.8f : 0.4f;
         // Manifesting and fading take a moment (she billows out of black smoke and thins away).
         float a = fade.getOrDefault(e.getId(), 0f);
         a += (want - a) * 0.12f;
@@ -80,6 +89,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         if (fade.size() > 64) fade.clear();
         s.alpha = a;
         s.clear = viewFade(e, partial);
+        carrying(e, s, now, partial);
         // Partly manifested she is mostly black smoke, pale limbs showing through it (JJS): a constant smoky aura.
         if (!s.solid && a > 0.15f && smokedAt.getOrDefault(e.getId(), -1) != e.tickCount && dev.rick.jjk.client.fx.ClientFx.q(2) > 0) {
             smokedAt.put(e.getId(), e.tickCount);
@@ -92,6 +102,72 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
                         new float[] {0f, 0f, 0f}, 0.75f * a, 0.9f, 1.7f, 14);
             }
         }
+    }
+
+    /**
+     * The block Rika carries (docs/RIKA_CARRY_PROMPT.md): held in front of her chest between her hands, with her carry
+     * pose playing, or flying in an arc between its spot in the world and her arms.
+     */
+    private void carrying(RikaEntity e, State s, float now, float partial) {
+        s.carried = e.carried();
+        s.carriedSecond = e.carriedSecond();
+        boolean has = !s.carried.isAir();
+        String top = ClientAnimations.current(e.getId());
+        if (has && !"rika_carry".equals(top)) ClientAnimations.play(e.getId(), "rika_carry", 1f, now);
+        if (!has) {
+            if ("rika_carry".equals(top)) ClientAnimations.play(e.getId(), "", 1f, now);
+            return;
+        }
+        // Between her hands, a little in front of them: in her model's pixels, then out to the world.
+        BbModel model = BbModels.get("rika");
+        org.joml.Vector3f hold = new org.joml.Vector3f(0, 30, -26);
+        if (model != null) {
+            org.joml.Vector3f r = model.locate("right_hand", posing(s.pose), new org.joml.Vector3f());
+            org.joml.Vector3f l = model.locate("left_hand", posing(s.pose), new org.joml.Vector3f());
+            if (r != null && l != null) hold = new org.joml.Vector3f(r).add(l).mul(0.5f).add(0, 1, -8);
+        }
+        org.joml.Vector3f w = new org.joml.Matrix4f().rotateY((180f - s.yaw) * Mth.DEG_TO_RAD).scale(SCALE).transformPosition(hold);
+        net.minecraft.world.phys.Vec3 arms = new net.minecraft.world.phys.Vec3(w.x, w.y, w.z);
+        s.carriedAt = arms;
+        s.carriedYaw = -s.yaw;
+        int fly = e.fly();
+        if (fly != RikaEntity.FLY_NONE) {
+            float k = Mth.clamp((now - e.flyStart()) / dev.rick.jjk.yuta.RikaCarry.FLY_TICKS, 0, 1);
+            float ease = k * k * (3 - 2 * k);
+            net.minecraft.world.phys.Vec3 spot = net.minecraft.world.phys.Vec3.atCenterOf(e.flyPos()).subtract(e.getPosition(partial));
+            net.minecraft.world.phys.Vec3 from = fly == RikaEntity.FLY_IN ? spot : arms, to = fly == RikaEntity.FLY_IN ? arms : spot;
+            // An arc, not a straight line: up over the middle of the flight.
+            double lift = Math.sin(Math.PI * ease) * Math.min(2.5, 0.6 + 0.15 * from.distanceTo(to));
+            s.carriedAt = from.lerp(to, ease).add(0, lift, 0);
+            // It turns from how it sat in the world to how she holds it (and back on the way down).
+            float worldYaw = 0;
+            float t = fly == RikaEntity.FLY_IN ? ease : 1 - ease;
+            s.carriedYaw = Mth.rotLerp(t, worldYaw, -s.yaw);
+            if (fly == RikaEntity.FLY_OUT && k >= 1) s.carried = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        }
+    }
+
+    /** Draws the carried block (as its item model: a chest, a shulker box or a bed looks right that way). */
+    private void submitCarried(State s, PoseStack ps, SubmitNodeCollector c) {
+        if (s.carried.isAir() || s.alpha < 0.05f) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        boolean two = !s.carriedSecond.isAir();
+        ps.pushPose();
+        ps.translate(s.carriedAt.x, s.carriedAt.y, s.carriedAt.z);
+        ps.rotate(Axis.YP.rotationDegrees(s.carriedYaw));
+        for (int i = 0; i < (two ? 2 : 1); i++) {
+            var stack = new net.minecraft.world.item.ItemStack((i == 0 ? s.carried : s.carriedSecond).getBlock().asItem());
+            if (stack.isEmpty()) continue;
+            mc.getItemModelResolver().updateForTopItem(carriedItem, stack, net.minecraft.world.item.ItemDisplayContext.NONE, mc.level, null, i);
+            if (carriedItem.isEmpty()) continue;
+            ps.pushPose();
+            if (two) ps.translate(i == 0 ? -0.5 : 0.5, 0, 0);
+            ps.scale(0.92f, 0.92f, 0.92f);
+            carriedItem.submit(ps, c, s.lightCoords, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0);
+            ps.popPose();
+        }
+        ps.popPose();
     }
 
     private final java.util.Map<Integer, Integer> smokedAt = new java.util.HashMap<>();
@@ -138,6 +214,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
         BbModel model = BbModels.get("rika");
         if (model == null || s.alpha < 0.02f) return;
+        submitCarried(s, ps, c);
         ps.pushPose();
         // Her model faces -z in Blockbench: turn it to face where the entity faces.
         ps.rotate(Axis.YP.rotationDegrees(180f - s.yaw));

@@ -362,6 +362,11 @@ final class YutaFx {
                 sound("rika_move", pos, 1f, 0.85f);
                 if (drawn) smoke(level, pos, q(28), 0.9, 1.0f, 2.2f, 26);
             }
+            case "rika_carry" -> {
+                // A block torn out of the world into Rika's arms, or set down from them: a small puff of her smoke.
+                sound("rika_move", pos, 0.6f, 1.2f);
+                if (drawn) smoke(level, pos, q(8), 0.35, 0.45f, 0.9f, 12);
+            }
             case "rika_ring_glow", "rika_station" -> {
                 if (p.id().equals("rika_station")) sound("rika_move", pos, 0.8f, 1f);
                 else if (mine) sound("true_love_ring", pos, 0.45f, 1.3f);

@@ -8,6 +8,7 @@
     "fabric-gametest": [
       "dev.rick.jjk.test.GojoGameTests",
       "dev.rick.jjk.test.UtilityTests",
+      "dev.rick.jjk.test.RikaCarryTests",
       "dev.rick.jjk.test.AwakeningDomainTests",
       "dev.rick.jjk.test.WorldRestorationTests",
       "dev.rick.jjk.test.ClashTests",

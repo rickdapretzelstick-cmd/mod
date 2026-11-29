@@ -17,7 +17,7 @@ import java.util.UUID;
 /**
  * Techniques outside combat. In Vanilla Minecraft mode the combat keys do nothing (building and mining can't set off a
  * technique), but the Special (R) and Awakening (G) keys give each character a small utility kit: Gojo travels with
- * Limitless and gathers with Lapse Blue. The server only answers a player who really is in Vanilla mode, and every use
+ * Limitless and gathers with Lapse Blue; Yuta's Rika lifts and carries blocks (chests and all, still usable). The server only answers a player who really is in Vanilla mode, and every use
  * costs cursed energy and has its own cooldown (separate from the combat moves').
  */
 public final class Utilities {
@@ -43,10 +43,17 @@ public final class Utilities {
 
     public static void init() {
         dev.rick.jjk.gojo.GojoUtilities.register();
-        ServerTickEvents.END_SERVER_TICK.register(server -> dev.rick.jjk.gojo.GojoUtilities.tick(server));
+        dev.rick.jjk.yuta.RikaCarry.register();
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            dev.rick.jjk.gojo.GojoUtilities.tick(server);
+            dev.rick.jjk.yuta.RikaCarry.tick(server);
+        });
+        // Whatever Rika is carrying is put down before the world is saved and closed.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(dev.rick.jjk.yuta.RikaCarry::stopAll);
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
             READY_AT.remove(h.player.getUUID());
             dev.rick.jjk.gojo.GojoUtilities.stop(h.player);
+            dev.rick.jjk.yuta.RikaCarry.stop(h.player);
         });
     }
 

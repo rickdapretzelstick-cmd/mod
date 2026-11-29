@@ -500,6 +500,12 @@ land, not enough energy) costs nothing. Combat Mode keeps the combat moves exact
 |---|---|---|
 | Gojo | **Limitless travel**: bends space to the block under the crosshair (up to 48 blocks) and stands you on it: on top of a ledge or pillar when there's room, otherwise beside the face you aimed at. Aimed at the sky, or at a spot you can't fit, it fizzles. The height gained is never fall damage. 15 CE. | **Lapse Blue pull** (hold): your arm reaches out and loose items within 10 blocks fly to you and hang in front of your face, spinning; let go (or wait a moment once they've all arrived) and your arm sweeps across, snatches them out of the air and pockets them (a full inventory drops the rest at your feet). Experience flies straight in, creatures are drawn in and stop short of you. Never pulls players, other players' pets or bosses. 5 CE, then 4 CE a second. |
 
+| Yuta | **Rika, lift / set down**: look at a block up to 24 blocks away and Rika tears it out of the world into her arms, any block you could break and the hardest too (obsidian, reinforced deepslate), never an unbreakable one (bedrock, barriers, portal frames, command blocks). Doors, beds, tall plants and double chests come whole. Press again, looking at a spot, and it flies from her arms into it, turned by however far you've turned. With no room (or someone standing there) she keeps holding it. 8 CE. | **Use what she holds**: the block in her arms still works. A chest, barrel, shulker box, hopper, dispenser or double chest opens its inventory; an ender chest opens yours; a crafting table, anvil, stonecutter, loom, grindstone, cartography, smithing or enchanting table opens its menu; a furnace or brewing stand opens its slots (it pauses while carried). Everything changed stays with the block. |
+
+Whatever Rika carries is never lost: its data (a chest's items, a sign's text) goes with it, and if she can't keep holding
+it (you die, log out, switch to Combat Mode or another character, dismiss her, or the server stops) she sets it down
+by you, or, with nowhere to put it, it drops as its item with its contents.
+
 The others' kits are planned one character at a time. Numbers are in `JJKConfig.utility`.
 
 Infinity is implemented but not currently part of Gojo's moveset; `infinity.inMoveset` in the config brings it back.

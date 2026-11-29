@@ -30,6 +30,20 @@ public class RikaEntity extends TechniqueEntity {
     public static final int VISIBLE = 1, PILOTED = 2, FULL = 4, BUSY = 8, STATIONED = 16;
     private static final EntityDataAccessor<Integer> FLAGS = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
+    /**
+     * What she carries in her arms (docs/RIKA_CARRY_PROMPT.md): the block, a second half drawn beside it (a double chest's
+     * other side) and which way it sits (a direction's index, -1 none), and the flight between the world and her arms:
+     * {@link #FLY_IN} lifting from {@link #FLY_POS}, {@link #FLY_OUT} setting down there, since game tick {@link #FLY_START}.
+     */
+    private static final EntityDataAccessor<net.minecraft.world.level.block.state.BlockState> CARRIED =
+            SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.BLOCK_STATE);
+    private static final EntityDataAccessor<net.minecraft.world.level.block.state.BlockState> CARRIED_2 =
+            SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.BLOCK_STATE);
+    private static final EntityDataAccessor<Integer> CARRIED_2_DIR = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FLY = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<net.minecraft.core.BlockPos> FLY_POS = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Long> FLY_START = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.LONG);
+    public static final int FLY_NONE = 0, FLY_IN = 1, FLY_OUT = 2;
     /** 100 studs from Yuta. */
     public static final double MAX_RANGE = 28;
 
@@ -63,6 +77,12 @@ public class RikaEntity extends TechniqueEntity {
         super.defineSynchedData(builder);
         builder.define(FLAGS, VISIBLE);
         builder.define(TARGET, -1);
+        builder.define(CARRIED, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        builder.define(CARRIED_2, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        builder.define(CARRIED_2_DIR, -1);
+        builder.define(FLY, FLY_NONE);
+        builder.define(FLY_POS, net.minecraft.core.BlockPos.ZERO);
+        builder.define(FLY_START, 0L);
     }
 
     public int flags() {
@@ -77,6 +97,50 @@ public class RikaEntity extends TechniqueEntity {
         int f = flags();
         int n = on ? f | flag : f & ~flag;
         if (n != f) entityData.set(FLAGS, n);
+    }
+
+    // ---------------------------------------------------------------- carrying (RikaCarry)
+
+    public net.minecraft.world.level.block.state.BlockState carried() {
+        return entityData.get(CARRIED);
+    }
+
+    public net.minecraft.world.level.block.state.BlockState carriedSecond() {
+        return entityData.get(CARRIED_2);
+    }
+
+    /** Where the second half sits from the first, or null. */
+    @Nullable
+    public net.minecraft.core.Direction carriedSecondDir() {
+        int d = entityData.get(CARRIED_2_DIR);
+        return d < 0 ? null : net.minecraft.core.Direction.from3DDataValue(d);
+    }
+
+    public int fly() {
+        return entityData.get(FLY);
+    }
+
+    public net.minecraft.core.BlockPos flyPos() {
+        return entityData.get(FLY_POS);
+    }
+
+    public long flyStart() {
+        return entityData.get(FLY_START);
+    }
+
+    /** Shows {@code state} (air: nothing) in her arms, with an optional second half beside it. */
+    public void carry(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.state.BlockState second,
+                      @Nullable net.minecraft.core.Direction secondDir) {
+        entityData.set(CARRIED, state);
+        entityData.set(CARRIED_2, second);
+        entityData.set(CARRIED_2_DIR, secondDir == null ? -1 : secondDir.get3DDataValue());
+    }
+
+    /** Starts the block's flight between {@code pos} and her arms ({@link #FLY_IN} or {@link #FLY_OUT}; none to stop). */
+    public void fly(int kind, net.minecraft.core.BlockPos pos) {
+        entityData.set(FLY_POS, pos);
+        entityData.set(FLY_START, level().getGameTime());
+        entityData.set(FLY, kind);
     }
 
     /** The entity she faces and attacks, or null. */

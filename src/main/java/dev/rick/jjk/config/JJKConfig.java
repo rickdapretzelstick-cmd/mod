@@ -272,6 +272,10 @@ public final class JJKConfig {
         public int pullCooldown = 10;
         /** How fast things drift in (blocks a tick at most). */
         public double pullSpeed = 0.6;
+        /** Yuta, R: Rika lifts the block he looks at into her arms (and puts it down where he looks); G opens it. */
+        public double rikaCarryReach = 24;
+        public float rikaCarryCost = 8f;
+        public int rikaCarryCooldown = 8;
     }
 
     /** Limitless' arrival (its cooldown, range and wind-up are in the gojo section). */
