@@ -26,8 +26,9 @@ import java.util.List;
  * Gojo's cinematic item grab, first person (docs/GOJO_ITEM_GRAB_PROMPT.md). The server says when the pull begins
  * (REACH), when the sweep begins (SNATCH, with what the fist closes on) or that it was cancelled (END); this draws the
  * arm in place of the normal hands: it rises and reaches out, palm forward, straining a little while the items fly in
- * and hang in front of the face; then it winds out to the right, sweeps across and closes on the cluster on the
- * server's contact tick, and carries the items, now in the fist, down to the hip and out of view.
+ * and hang in front of the face; then the snatch is one cinematic swipe: wound out wide to the right, it sweeps across
+ * the face to the left in an arc, closing on the cluster on the server's contact tick, carries on past it, and swings
+ * down in an arc to the hip and out of view, the items in the fist.
  */
 public final class GojoGrabClient {
     private GojoGrabClient() {}
@@ -36,7 +37,7 @@ public final class GojoGrabClient {
     private static int phase = NONE;
     private static long start;
     private static List<ItemStack> items = List.of();
-    private static boolean pocketed;
+    private static boolean pocketed, swished;
     /** Where the fist was when a phase began (each phase eases out of wherever the last one left it). */
     private static final Vector3f FROM = new Vector3f();
     private static final ItemStackRenderState ITEM = new ItemStackRenderState();
@@ -45,8 +46,15 @@ public final class GojoGrabClient {
     private static final float REACH_PX = 9f;
     static final Vector3f REST = new Vector3f(0.45f, -1.05f, -0.20f);
     static final Vector3f OUT = new Vector3f(0.13f, -0.09f, -0.74f);
-    static final Vector3f WIND = new Vector3f(0.46f, -0.10f, -0.62f);
-    static final Vector3f HIP = new Vector3f(0.30f, -0.58f, -0.42f);
+    /** The swipe: wound out wide to the right, arcing out ahead of the face across to the left, then down to the hip. */
+    static final Vector3f WIND = new Vector3f(0.52f, 0.04f, -0.62f);
+    /** The control point the swipe bows through on its way in: out ahead and a little high. */
+    static final Vector3f BOW = new Vector3f(0.28f, 0.16f, -1.0f);
+    /** Where the follow-through carries the fist, past the items on the left. */
+    static final Vector3f FOLLOW = new Vector3f(-0.45f, -0.06f, -0.66f);
+    /** The low point the fist swings down through on its way back round to the hip. */
+    static final Vector3f DIP = new Vector3f(-0.10f, -0.42f, -0.66f);
+    static final Vector3f HIP = new Vector3f(0.40f, -0.58f, -0.48f);
     static final Vector3f GONE = new Vector3f(0.44f, -1.10f, -0.15f);
     /** The last fist position drawn (a new phase starts from it). */
     private static final Vector3f last = new Vector3f(REST);
@@ -65,6 +73,7 @@ public final class GojoGrabClient {
                 phase = SNATCH;
                 items = List.copyOf(p.items());
                 pocketed = false;
+                swished = false;
             }
             default -> phase = phase == NONE ? NONE : DROP;
         }
@@ -99,6 +108,15 @@ public final class GojoGrabClient {
         return x * x * (3 - 2 * x);
     }
 
+    private static final float WIND_TICKS = 2.5f, FOLLOW_TICKS = 3f;
+
+    /** A point {@code k} along the quadratic curve from {@code a} to {@code c}, bowing toward {@code b}. */
+    private static Vector3f bezier(Vector3f a, Vector3f b, Vector3f c, float k) {
+        k = Mth.clamp(k, 0, 1);
+        float u = 1 - k;
+        return new Vector3f(a).mul(u * u).add(new Vector3f(b).mul(2 * u * k)).add(new Vector3f(c).mul(k * k));
+    }
+
     private static Vector3f mix(Vector3f a, Vector3f b, float k) {
         return new Vector3f(a).lerp(b, smooth(k));
     }
@@ -108,7 +126,8 @@ public final class GojoGrabClient {
         Minecraft mc = Minecraft.getInstance();
         float fov = mc.gameRenderer.mainCamera().getFov();
         float k = (float) (Math.tan(Math.toRadians(fov / 2)) / Math.tan(Math.toRadians(70 / 2.0)));
-        return new Vector3f(0, -0.12f / k, -0.86f);
+        // (Hovering 0.12 below the line of sight, but a dropped item is drawn about a quarter block above where it is.)
+        return new Vector3f(0, 0.07f / k, -0.86f);
     }
 
     /** The fist this frame, in view space (x right, y up, -z ahead; for a right arm). */
@@ -123,16 +142,27 @@ public final class GojoGrabClient {
             }
             case SNATCH -> {
                 float contact = GojoUtilities.SNATCH_CONTACT;
+                float end = GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS;
                 Vector3f item = cluster();
-                if (t < 2f) return mix(FROM, WIND, t / 2f);
+                // Wind out wide to the right.
+                if (t < WIND_TICKS) return mix(FROM, WIND, t / WIND_TICKS);
                 if (t < contact) {
-                    // The sweep: gathering speed across the face, onto the items.
-                    float k = (t - 2f) / (contact - 2f);
-                    return new Vector3f(WIND).lerp(item, k * k);
+                    // The swipe: one arc right to left, bowing out ahead of the face, gathering speed, through the items
+                    // exactly on the contact tick.
+                    float k = (t - WIND_TICKS) / (contact - WIND_TICKS);
+                    return bezier(WIND, BOW, item, (float) Math.pow(k, 1.5));
                 }
-                if (t < contact + 1) return item;
-                if (t < contact + 7) return mix(item, HIP, (t - contact - 1) / 6f);
-                return mix(HIP, GONE, (t - contact - 7) / (GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS - contact - 7));
+                // Follow-through: the same arc carried on past the items to the left, slowing (its first control
+                // point mirrors the swipe's, so the path doesn't kink at the catch).
+                Vector3f on = new Vector3f(item).mul(2).sub(BOW).lerp(item, 0.35f);
+                if (t < contact + FOLLOW_TICKS) {
+                    float k = (t - contact) / FOLLOW_TICKS;
+                    return bezier(item, on, FOLLOW, 1 - (1 - k) * (1 - k));
+                }
+                // Then down in an arc, round through the low point to the hip, and out of view.
+                float swing = contact + FOLLOW_TICKS, hip = end - 6;
+                if (t < hip) return bezier(FOLLOW, DIP, HIP, smooth((t - swing) / (hip - swing)));
+                return mix(HIP, GONE, (t - hip) / 6f);
             }
             default -> {
                 return mix(FROM, REST, t / 6f);
@@ -154,6 +184,11 @@ public final class GojoGrabClient {
         Identifier skin = s.skin.body().texturePath();
         arm(ps, c, s.lightCoords, renderer, skin, s, right, target, new Vector3f(0.55f * side, -1.25f, 0.15f));
 
+        if (phase == SNATCH && !swished && t >= WIND_TICKS) {
+            swished = true;
+            mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5f,
+                    1.5f, false);
+        }
         if (phase == SNATCH && t >= GojoUtilities.SNATCH_CONTACT && !items.isEmpty()) {
             // In the fist: a small copy of what was taken (up to three, bunched), shrinking a little as it's pocketed.
             float k = Mth.clamp((t - GojoUtilities.SNATCH_CONTACT) / (GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS - GojoUtilities.SNATCH_CONTACT), 0, 1);
@@ -169,7 +204,7 @@ public final class GojoGrabClient {
                 ps.popPose();
             }
             // Into the pocket: a soft cloth sound as the fist reaches the hip.
-            if (!pocketed && t >= GojoUtilities.SNATCH_CONTACT + 7) {
+            if (!pocketed && t >= GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS - 6) {
                 pocketed = true;
                 mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                         SoundSource.PLAYERS, 0.45f, 1.35f, false);

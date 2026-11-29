@@ -26,8 +26,8 @@ sweeps across and snatches it; your fist carries it down to your pocket. This is
 | Reach | G pressed: the pull starts | The arm rises from below the view and extends forward, palm out, with a slight strain tremble |
 | Fly | Each loose item in range flies toward a point about 0.9 blocks in front of your eyes; gravity off, vanilla pickup off | Held out, trembling, following the items |
 | Hover | An arrived item is held at its spot in the cluster (it follows your gaze), spinning and bobbing as it normally does | Held out, slightly lower, beside the items |
-| Snatch (6 ticks) | When you let go of G (or 15 ticks after the last item arrives), the grab begins; at tick 4, contact: the items go into your inventory (leftovers drop at your feet) and their entities are removed, with the pickup sound | Swings in from the right across to the cluster, closing on it at tick 4 |
-| Pocket (10 ticks) | Done; the pull is over | The fist, now holding the item (a small copy of it, slightly shrinking), drops down and back to your right hip and out of view, with a soft pocket sound; then your normal hands come back up |
+| Snatch (6 ticks) | When you let go of G (or 15 ticks after the last item arrives), the grab begins; at tick 6, contact: the items go into your inventory (leftovers drop at your feet) and their entities are removed, with the pickup sound | One cinematic swipe: the hand winds out wide to the right, then sweeps across the face to the left in an arc (with a whoosh), closing on the cluster as it passes, on the contact tick |
+| Pocket (14 ticks) | Done; the pull is over | The swipe carries on past the cluster to the left with the items in the fist (a small copy of them, slightly shrinking), then swings down in an arc and round to your right hip and out of view, with a soft pocket sound; then your normal hands come back up |
 
 Experience orbs still fly straight into you and creatures are still drawn in and stop short. Only items get the
 cinematic.

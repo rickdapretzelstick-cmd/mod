@@ -54,7 +54,8 @@ public class GojoGrabFilmClientTest extends DomainCinematicClientTest {
                 ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
                 Utilities.input(p, AbilitySlot.ULTIMATE.ordinal(), true);
             });
-            film(34);
+            // Released before the auto-snatch (15 ticks after the last item arrives), so the swipe is filmed below.
+            film(22);
             String where = server.computeOnServer(s -> {
                 ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
                 StringBuilder b = new StringBuilder("eye " + p.getEyePosition() + " look " + p.getLookAngle());
@@ -62,7 +63,9 @@ public class GojoGrabFilmClientTest extends DomainCinematicClientTest {
                 return b.toString();
             });
             System.out.println("[grab-film] " + where);
-            section("SNATCH;;;;1");
+            // The swipe at twice the frames, to see its arc.
+            sub = 6;
+            section("SNATCH;;;;0.5");
             server.runOnServer(s -> {
                 ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
                 Utilities.input(p, AbilitySlot.ULTIMATE.ordinal(), false);
