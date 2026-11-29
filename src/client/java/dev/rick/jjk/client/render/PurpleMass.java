@@ -28,8 +28,9 @@ public final class PurpleMass {
         Glow.inkRing(c, ps, camRot, core * 1.05f, core * 2.4f, ink[0], ink[1], ink[2], 0.92f, seed, t);
         Glow.inkRing(c, ps, camRot, core * 1.6f, core * 2.9f, ink[0] * 0.6f, ink[1] * 0.6f, ink[2] * 0.6f, 0.5f, seed + 1, -t * 0.7f);
         Glow.sphere(c, ps, core * 1.3f, hot[0], hot[1], hot[2], 0.95f, toCam, true);
-        Glow.sphere(c, ps, core, 1f, 0.92f, 1f, 1f, toCam, false);
-        Glow.sphere(c, ps, core * 0.6f, 1f, 1f, 1f, 1f, toCam, false);
+        // The white-hot core hides what's behind it (it writes depth); nothing else here does.
+        Glow.solidCore(c, ps, core, 1f, 0.92f, 1f, 1f, toCam);
+        Glow.solidCore(c, ps, core * 0.6f, 1f, 1f, 1f, 1f, toCam);
         if (bolts <= 0) return;
         java.util.Random rnd = new java.util.Random(seed ^ ((long) (t / 2f) * 7919L));
         for (int i = 0; i < bolts; i++) {

@@ -14,7 +14,26 @@ import org.joml.Vector3f;
  * All shapes are built around the pose's origin; callers translate to the effect's position first.
  */
 public final class Glow {
-    public static final RenderType ADDITIVE = RenderTypes.lightning();
+    public static final RenderType ADDITIVE = additive();
+
+    /**
+     * Vanilla's lightning (position + colour, additive), but writing no depth. Vanilla's writes depth, so an all but
+     * invisible glow (a halo's faded edge, a sphere's dim side) hid whatever was drawn after it behind it: Hollow
+     * Purple's core showed clear wedges where the world came through. Light added on top should never hide anything.
+     */
+    private static RenderType additive() {
+        var base = net.minecraft.client.renderer.RenderPipelines.LIGHTNING;
+        var snippet = new com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet(base.getShaders(), java.util.Optional.of(base.getShaderDefines()),
+                java.util.Optional.of(base.getBindGroupLayouts()), base.getColorTargetStates().toArray(new com.mojang.renderpearl.api.pipeline.ColorTargetState[0]),
+                base.getColorTargetStates().size(),
+                java.util.Optional.of(new com.mojang.renderpearl.api.pipeline.DepthStencilState(base.getDepthStencilState().depthTest(), false)),
+                java.util.Optional.of(base.getPolygonMode()), java.util.Optional.of(base.isCull()),
+                base.getVertexFormatBindings().toArray(new com.mojang.renderpearl.api.vertex.VertexFormat[0]), java.util.Optional.of(base.getPrimitiveTopology()),
+                base.pushConstantSize());
+        var pipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(snippet).withLocation(dev.rick.jjk.JJK.id("pipeline/glow")).build();
+        return dev.rick.jjk.client.mixin.RenderTypeInvoker.jjk$create("jjk_glow",
+                net.minecraft.client.renderer.rendertype.RenderSetup.builder(pipeline).sortOnUpload().createRenderSetup());
+    }
 
     /** Alpha-blended (not additive) position-colour quads: the "ink" copy of a glow, which shows on white. */
     private static final RenderType INK = RenderTypes.debugQuads();
@@ -107,6 +126,29 @@ public final class Glow {
      * so stacked spheres read as a glowing orb rather than a solid ball.
      * @param rim when true the falloff is inverted: bright rim, clear middle (a shell/distortion look)
      */
+    /**
+     * An opaque-looking white-hot core: as {@link #sphere} (not a rim), but it writes depth like vanilla's lightning, so
+     * it hides what's behind it (dust, smoke, a body) instead of letting it show through the light. Only for a core that
+     * is solid all over; a soft glow must never write depth (see {@link #ADDITIVE}).
+     */
+    public static void solidCore(SubmitNodeCollector c, PoseStack ps, float radius, float r, float g, float b, float alpha, Vector3f toCamera) {
+        final int lat = 10, lon = 18;
+        float a = alpha * insideFade(ps, radius);
+        Vector3f cam = new Vector3f(toCamera).normalize();
+        c.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, buf) -> {
+            for (int i = 0; i < lat; i++) {
+                float t0 = Mth.PI * i / lat, t1 = Mth.PI * (i + 1) / lat;
+                for (int j = 0; j < lon; j++) {
+                    float p0 = Mth.TWO_PI * j / lon, p1 = Mth.TWO_PI * (j + 1) / lon;
+                    vert(buf, pose, radius, t0, p0, r, g, b, a, cam, false);
+                    vert(buf, pose, radius, t1, p0, r, g, b, a, cam, false);
+                    vert(buf, pose, radius, t1, p1, r, g, b, a, cam, false);
+                    vert(buf, pose, radius, t0, p1, r, g, b, a, cam, false);
+                }
+            }
+        });
+    }
+
     public static void sphere(SubmitNodeCollector c, PoseStack ps, float radius, float r, float g, float b, float alpha, Vector3f toCamera, boolean rim) {
         final int lat = 10, lon = 18;
         float a = alpha * insideFade(ps, radius);
