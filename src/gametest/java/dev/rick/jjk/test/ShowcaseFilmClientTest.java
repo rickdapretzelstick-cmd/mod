@@ -587,7 +587,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         target(3);
         freeze();
         caption("FEEL_FLINCH", "EVERY HIT LANDS", "AND EVERY BODY TAKES IT", "255,255,255");
-        cam(new float[] {100, 5f, 1.1f, 3f});
+        cam(new float[] {104, 3.6f, 1.0f, 3f});
         film(6);
         int was = sub;
         for (float side : new float[] {0, 180, 90, -90}) {
@@ -618,10 +618,13 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         unfreeze();
         sweep();
         clearDummies();
-        cmd("execute as @a at @s run kill @e[type=minecraft:zombie,distance=..60]");
+        cmd("execute as @a at @s run kill @e[type=minecraft:husk,distance=..60]");
         stage("yuji");
         calm();
-        cmd("execute as @a at @s rotated ~ 0 run summon minecraft:zombie ^ ^ ^2.6 {NoAI:1b,PersistenceRequired:1b}");
+        // A husk: a zombie that doesn't burn at noon. Its AI stays on (a mob without AI ignores knockback), slowed so
+        // much it can't walk.
+        cmd("execute as @a at @s rotated ~ 0 run summon minecraft:husk ^ ^ ^2.6 {PersistenceRequired:1b}");
+        cmd("execute as @a at @s run effect give @e[type=minecraft:husk,distance=..10] minecraft:slowness infinite 20 true");
         ctx.waitTicks(6);
         server.runOnServer(s -> {
             ServerPlayer p = hero(s);
@@ -640,7 +643,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         tap(AbilitySlot.SKILL_3);
         filmCast(60, 20);
         unfreeze();
-        cmd("execute as @a at @s run kill @e[type=minecraft:zombie,distance=..60]");
+        cmd("execute as @a at @s run kill @e[type=minecraft:husk,distance=..60]");
     }
 
     /** A blow on the nearest dummy from {@code side} degrees round it, {@code stun} ticks of hitstun. */

@@ -62,7 +62,18 @@ HOOK_MUSIC = 'purple_music'
 # over its low band), each (section name without its S<n>_ prefix, seconds into that section). The title lands on the
 # last hit and the track runs out under it.
 HOOK_CUTS = [0.0, 0.95, 1.42, 3.16, 3.99, 4.75, 5.30, 6.03, 6.60, 6.87, 8.14]
-HOOK = []
+HOOK = [
+    ('GOJO_SIXEYES', 1.3),      # the Six Eyes burst
+    ('YUJI_BLACKFLASH', 0.25),  # Black Flash, slowed
+    ('SHOW0', 1.4),             # Infinite Void's dome swelling
+    ('GOJO_PURPLE', 2.3),       # Hollow Purple fusing and fired
+    ('SHOW1', 3.4),             # Malevolent Shrine
+    ('RYU_ELD', 2.75),          # Every Last Drop's beam
+    ('SHOW2', 3.0),             # Idle Death Gamble's white
+    ('GOJO_MAXBLUE', 1.6),      # Max Blue swallowing the line
+    ('CLASH_Dgojo', 4.0),       # the clash
+    ('SHOW3', 4.2),             # Authentic Mutual Love's field of crosses
+]
 END_LINES = ('JUJUTSU', 'MINECRAFT 26.3  ·  FABRIC')
 
 
