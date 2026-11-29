@@ -467,10 +467,10 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             m1();
             film(8);
         }
-        target(8);
+        field(7);
         freeze();
         caption("YUTA_RESOLUTE", "RESOLUTE SLASH", "", YUTA);
-        cam(WIDE);
+        cam(new float[] {68, 8f, 1.6f, 3.5f});
         film(4);
         tap(AbilitySlot.SKILL_2);
         film(9);
@@ -481,7 +481,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         target(5);
         freeze();
         caption("YUTA_RIKA", "RIKA", "", YUTA);
-        cam(FRONT_LOW);
+        cam(new float[] {58, 6f, 1.5f, 1.2f});
         film(4);
         tap(AbilitySlot.SKILL_5);
         film(40);
@@ -491,7 +491,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         cam(WIDE);
         tap(AbilitySlot.SKILL_1);
         film(44);
-        target(5);
+        target(3);
         freeze();
         caption("YUTA_HAYMAKER", "RIKA HAYMAKER", "", YUTA);
         cam(WIDE);
