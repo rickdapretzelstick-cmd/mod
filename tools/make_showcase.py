@@ -265,6 +265,62 @@ def bed(name, seconds, target):
     return mds.fade(x[:int(seconds * SR)], 0.4, 0.8)
 
 
+def game_sounds(placed, total):
+    """The game's own sounds, mixed in at their frames (mono). ``placed`` is [(run dir, [(section, film seconds)])]."""
+    snd = Sounds()
+    n = int(total * SR) + SR
+    sfx = np.zeros(n, np.float32)
+    played = 0
+    used_by = {}
+    for run, offsets in placed:
+        log = os.path.join(run, 'sounds.txt')
+        if not os.path.exists(log):
+            continue
+        events = []
+        per_tick = {}
+        for line in open(log):
+            p = line.split()
+            if len(p) < 8 or 'music' in p[1]:
+                continue    # the beds are the music; the game's own (and the menu's) would fight them
+            # A blast breaking a hundred blocks in one tick is one crunch, not a hundred stacked: three per tick.
+            key = (p[1], int(float(p[0])) // (2 if '.break' in p[1] else 1))
+            per_tick[key] = per_tick.get(key, 0) + 1
+            if per_tick[key] > (1 if '.break' in p[1] or '.step' in p[1] else 4):
+                continue
+            events.append((float(p[0]), p[1], float(p[6]), float(p[7])))
+        used = used_by.setdefault(run, set())
+        last_start = {}   # id -> (game time, length in ticks) of its last play
+        for s, at in offsets:
+            lo, hi = s.t0 - 0.5, s.t1 + 0.5
+            for ei, (t, ev, vol, pitch) in enumerate(events):
+                if not (lo <= t < hi) or ei in used:
+                    continue
+                used.add(ei)
+                got = snd.load(ev, '%s %.3f' % (ev, t))
+                if got is None:
+                    continue
+                y, base = got
+                y = repitch(y, pitch)
+                # A sound asked for again while it is still playing (a hum or loop re-sent every few ticks) carries on
+                # instead of stacking; quick repeats of a short one (a flurry's hits) stay, 0.12 s apart at least.
+                length = len(y) / SR * 20
+                prev = last_start.get(ev)
+                if prev and (t - prev[0] < 2.4 or (prev[1] > 30 and t - prev[0] < prev[1] * 0.9)):
+                    continue
+                last_start[ev] = (t, length)
+                # A slowed section plays its sounds where they fall on its stretched clock, at their own speed.
+                when = at + max(0.0, t - s.t0) / (20.0 * s.speed)
+                i = int(when * SR)
+                if i >= n:
+                    continue
+                gain = min(1.0, vol) * base * (0.22 if '.break' in ev or '.step' in ev else 0.8 if ev.startswith('minecraft:') else 1.0)
+                m = min(len(y), n - i)
+                sfx[i:i + m] += y[:m] * gain
+                played += 1
+    print('sounds: %d played, missing %s' % (played, dict(sorted(snd.missing.items(), key=lambda kv: -kv[1])[:12])))
+    return sfx
+
+
 # ---- Assembly ------------------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
@@ -323,57 +379,8 @@ def main():
         return
 
     # --- The game's own sounds, at their frames.
-    snd = Sounds()
-    n = int(total * SR) + SR
-    sfx = np.zeros(n, np.float32)
-    played = 0
-    used_by = {}
-    for run, offsets in placed:
-        log = os.path.join(run, 'sounds.txt')
-        if not os.path.exists(log):
-            continue
-        events = []
-        per_tick = {}
-        for line in open(log):
-            p = line.split()
-            if len(p) < 8 or 'music' in p[1]:
-                continue    # the beds are the music; the game's own (and the menu's) would fight them
-            # A blast breaking a hundred blocks in one tick is one crunch, not a hundred stacked: three per tick.
-            key = (p[1], int(float(p[0])) // (2 if '.break' in p[1] else 1))
-            per_tick[key] = per_tick.get(key, 0) + 1
-            if per_tick[key] > (1 if '.break' in p[1] or '.step' in p[1] else 4):
-                continue
-            events.append((float(p[0]), p[1], float(p[6]), float(p[7])))
-        used = used_by.setdefault(run, set())
-        last_start = {}   # id -> (game time, length in ticks) of its last play
-        for s, at in offsets:
-            lo, hi = s.t0 - 0.5, s.t1 + 0.5
-            for ei, (t, ev, vol, pitch) in enumerate(events):
-                if not (lo <= t < hi) or ei in used:
-                    continue
-                used.add(ei)
-                got = snd.load(ev, '%s %.3f' % (ev, t))
-                if got is None:
-                    continue
-                y, base = got
-                y = repitch(y, pitch)
-                # A sound asked for again while it is still playing (a hum or loop re-sent every few ticks) carries on
-                # instead of stacking; quick repeats of a short one (a flurry's hits) stay, 0.12 s apart at least.
-                length = len(y) / SR * 20
-                prev = last_start.get(ev)
-                if prev and (t - prev[0] < 2.4 or (prev[1] > 30 and t - prev[0] < prev[1] * 0.9)):
-                    continue
-                last_start[ev] = (t, length)
-                # A slowed section plays its sounds where they fall on its stretched clock, at their own speed.
-                when = at + max(0.0, t - s.t0) / (20.0 * s.speed)
-                i = int(when * SR)
-                if i >= n:
-                    continue
-                gain = min(1.0, vol) * base * (0.22 if '.break' in ev or '.step' in ev else 0.8 if ev.startswith('minecraft:') else 1.0)
-                m = min(len(y), n - i)
-                sfx[i:i + m] += y[:m] * gain
-                played += 1
-    print('sounds: %d played, missing %s' % (played, dict(sorted(snd.missing.items(), key=lambda kv: -kv[1])[:12])))
+    sfx = game_sounds(placed, total)
+    n = len(sfx)
     sfx2 = np.stack([sfx, sfx], 1)
 
     # --- Music beds under it, one per act, eased back under the hits.

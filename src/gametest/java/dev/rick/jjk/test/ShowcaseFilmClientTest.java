@@ -53,9 +53,15 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
             server = sp.getServer();
             in = ctx.getInput();
-            in.resizeWindow(1280, 720);
+            String env = System.getenv().getOrDefault("JJK_SCENES", "gojo hakari yuji yuta ryu domains clash feel");
+            List<String> scenes = Arrays.asList(env.trim().split("[\\s,]+"));
+            // The Short is filmed upright: a 720x1280 window (the X display must be at least that tall) and a wider
+            // field of view, since Minecraft's FOV is vertical and a portrait frame is narrow.
+            boolean upright = scenes.contains("short");
+            if (upright) in.resizeWindow(720, 1280);
+            else in.resizeWindow(1280, 720);
             ctx.runOnClient(mc -> {
-                mc.options.fov().set(78);
+                mc.options.fov().set(upright ? 96 : 78);
                 // No speed-driven FOV: a cast's speed boost would otherwise swing the lens wide mid-shot.
                 mc.options.fovEffectScale().set(0.0);
             });
@@ -76,8 +82,6 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             SoundLog.recording = true;
             SoundLog.take();
 
-            String env = System.getenv().getOrDefault("JJK_SCENES", "gojo hakari yuji yuta ryu domains clash feel");
-            List<String> scenes = Arrays.asList(env.trim().split("[\\s,]+"));
             for (String s : scenes) {
                 switch (s) {
                     case "gojo" -> gojo();
@@ -89,6 +93,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
                     case "beam" -> finale();
                     case "feel" -> feel();
+                    case "short" -> vertical();
                     default -> System.out.println("[showcase] unknown scene " + s);
                 }
                 save();
@@ -574,6 +579,118 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         showcase("hakari", "IDLE DEATH GAMBLE", HAKARI, 2);
         showcase("yuji", "MALEVOLENT SHRINE", YUJI, 1);
         showcase("yuta", "AUTHENTIC MUTUAL LOVE", YUTA, 3);
+        unfreeze();
+        cmd("execute as @a run jjk domain cancel all");
+        ctx.waitTicks(40);
+        cmd("execute as @a run jjk restore now");
+    }
+
+    /**
+     * The Short, filmed upright: every shot built for a tall frame. The action runs along the lens's axis (fired away
+     * from it or pulled toward it) or stands tall in it (a light column, Rika, the shrine), never across a narrow frame.
+     */
+    private void vertical() {
+        // Six Eyes: the column of light, from low in front, pushing in.
+        stage("gojo");
+        calm();
+        target(6);
+        unfreeze();
+        clearDummies();
+        ctx.waitTicks(24);
+        freeze();
+        caption("SH_SIXEYES", "SATORU GOJO", "SIX EYES", GOJO);
+        cam(new float[] {168, 3.6f, 0.1f, 0.4f});
+        film(4);
+        tap(AbilitySlot.ULTIMATE);
+        move(new float[] {168, 3.6f, 0.1f, 0.4f}, new float[] {180, 2.5f, 0.5f, 0.2f}, 40);
+        // Lapse Blue: from behind and above, the target dragged down the frame to him.
+        target(8);
+        calm();
+        freeze();
+        caption("SH_BLUE", "LAPSE BLUE", "", GOJO);
+        cam(new float[] {10, 4.2f, 1.9f, 3.5f});
+        film(4);
+        tap(AbilitySlot.SKILL_1);
+        filmCast(90, 8);
+        // Hollow Purple: fired straight up the frame, away from the lens, across the open grass.
+        field(14);
+        awaken();
+        freeze();
+        caption("SH_PURPLE", "HOLLOW PURPLE", "", "200,120,255");
+        cam(new float[] {6, 4.4f, 1.5f, 5f});
+        film(4);
+        tap(AbilitySlot.SKILL_3);
+        move(new float[] {6, 4.4f, 1.5f, 5f}, new float[] {16, 6.5f, 2.8f, 8f}, 50);
+        filmCast(120, 14);
+        // Black Flash: the two overlapped in depth from a front diagonal, slowed on the flash.
+        stage("yuji");
+        calm();
+        target(2.6);
+        freeze();
+        caption("SH_DIVERGENT", "YUJI ITADORI", "DIVERGENT FIST", YUJI);
+        cam(new float[] {142, 3.4f, 0.6f, 1.3f});
+        film(4);
+        tap(AbilitySlot.SKILL_3);
+        film(6);
+        tap(AbilitySlot.SKILL_3);
+        film(2);
+        int was = sub;
+        sub = 12;
+        section("SH_BLACKFLASH;BLACK FLASH;;255,60,60;0.25");
+        film(8);
+        sub = was;
+        caption("SH_BLACKFLASH2", "", "", YUJI);
+        filmCast(40, 10);
+        // True Love: Rika rising behind Yuta, filling the frame.
+        stage("yuta");
+        calm();
+        target(6);
+        unfreeze();
+        clearDummies();
+        ctx.waitTicks(24);
+        freeze();
+        caption("SH_TRUELOVE", "YUTA OKKOTSU", "TRUE LOVE", YUTA);
+        cam(new float[] {172, 4.4f, 0.3f, 0.5f});
+        film(4);
+        tap(AbilitySlot.ULTIMATE);
+        move(new float[] {172, 4.4f, 0.3f, 0.5f}, new float[] {150, 6f, 0.9f, 0.2f}, 60);
+        filmCast(80, 4);
+        // Every Last Drop: the beam down the frame from behind him.
+        stage("ryu");
+        calm();
+        field(14);
+        freeze();
+        caption("SH_ELD", "RYU ISHIGORI", "EVERY LAST DROP", RYU);
+        cam(new float[] {6, 4.2f, 1.7f, 6f});
+        film(4);
+        tap(AbilitySlot.ULTIMATE);
+        move(new float[] {6, 4.2f, 1.7f, 6f}, new float[] {14, 6.5f, 2.8f, 9f}, 50);
+        filmCast(200, 14);
+        // Malevolent Shrine: the domain opening round him, the camera drawing back and up to take in the shrine.
+        stage("yuji");
+        shot++;
+        rival(null, 5, false, 0);
+        rival(null, 8, false, 0);
+        awaken();
+        ctx.waitTicks(40);
+        freeze();
+        caption("SH_SHRINE", "DOMAIN EXPANSION", "MALEVOLENT SHRINE", YUJI);
+        cam(new float[] {172, 3.8f, 0.5f, 0.3f});
+        film(6);
+        characterOf = "";
+        openDomain(true);
+        int step = 0;
+        while (domainState() != 2 && step < 300) {
+            float k = Mth.clamp(step / 90f, 0, 1);
+            float e = k * k * (3 - 2 * k);
+            ShowcaseCamera.set(Mth.lerp(e, 172, 165), Mth.lerp(e, 3.8f, 11f), Mth.lerp(e, 0.5f, 1.2f), Mth.lerp(e, 0.3f, -2f));
+            film(1);
+            step++;
+        }
+        for (int i = 0; i < 50; i++) {
+            ShowcaseCamera.set(165 - i * 0.8f, 11f, 1.2f + i * 0.02f, -2f);
+            film(1);
+        }
         unfreeze();
         cmd("execute as @a run jjk domain cancel all");
         ctx.waitTicks(40);
