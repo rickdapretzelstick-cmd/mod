@@ -162,6 +162,23 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         ctx.waitTicks(6);
     }
 
+    /**
+     * A dummy that can be moved: the cinematic's rivals have their AI off, and a mob with no AI ignores knockback and
+     * pulls (Lapse Blue's vacuum, every launch). The training dummy's only goal is looking at the player, so it keeps
+     * its AI here and still stands still. Clash bots (a character given) keep theirs off, as the cinematic films them.
+     */
+    @Override
+    protected void rival(String character, double ahead, boolean awaken, float skill) {
+        super.rival(character, ahead, awaken, skill);
+        if (character != null) return;
+        server.runOnServer(s -> {
+            ServerPlayer p = hero(s);
+            for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(ahead + 3), e -> e instanceof dev.rick.jjk.entity.TrainingDummy)) {
+                ((dev.rick.jjk.entity.TrainingDummy) e).setNoAi(false);
+            }
+        });
+    }
+
     private ServerPlayer hero(net.minecraft.server.MinecraftServer s) {
         return s.getPlayerList().getPlayers().getFirst();
     }
@@ -277,7 +294,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         target(6);
         unfreeze();
         clearDummies();
-        ctx.waitTicks(4);
+        ctx.waitTicks(24);
         freeze();
         caption("GOJO_SIXEYES", "SIX EYES", "AWAKENING", GOJO);
         cam(FRONT_LOW);
@@ -412,7 +429,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         target(6);
         unfreeze();
         clearDummies();
-        ctx.waitTicks(4);
+        ctx.waitTicks(24);
         freeze();
         caption("YUJI_SUKUNA", "KING OF CURSES", "SUKUNA", YUJI);
         cam(FRONT_LOW);
@@ -487,7 +504,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         target(6);
         unfreeze();
         clearDummies();
-        ctx.waitTicks(4);
+        ctx.waitTicks(24);
         freeze();
         caption("YUTA_TRUELOVE", "TRUE LOVE", "", YUTA);
         cam(FRONT_LOW);
