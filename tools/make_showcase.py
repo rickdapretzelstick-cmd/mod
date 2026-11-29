@@ -58,7 +58,10 @@ ACTS = {
 }
 DOMAIN_THEMES = {'SHOW0': 'uv_music', 'SHOW1': 'shrine_music', 'SHOW2': 'idg_music', 'SHOW3': 'aml_music'}
 HOOK_MUSIC = 'purple_music'
-# The hook: (section name, seconds into that section, seconds on screen). Filled in from the footage.
+# The hook: one clip per interval between HOOK_CUTS (seconds; the bass hits of purple_music, found by an onset pass
+# over its low band), each (section name without its S<n>_ prefix, seconds into that section). The title lands on the
+# last hit and the track runs out under it.
+HOOK_CUTS = [0.0, 0.95, 1.42, 3.16, 3.99, 4.75, 5.30, 6.03, 6.60, 6.87, 8.14]
 HOOK = []
 END_LINES = ('JUJUTSU', 'MINECRAFT 26.3  ·  FABRIC')
 
@@ -146,9 +149,10 @@ def find(rec, section):
 
 
 def hook_part(rec, fps):
-    for i, (section, start, seconds) in enumerate(HOOK):
+    marks = [int(round(c * fps)) for c in HOOK_CUTS]
+    for i, (section, start) in enumerate(HOOK):
         g, k0 = find(rec, section)
-        for j in range(int(round(seconds * fps))):
+        for j in range(marks[i + 1] - marks[i]):
             arr = group_frame(g, min(g.count(fps) - 1, k0 + int(start * fps) + j), fps, caption=False)
             if i == 0:
                 arr = arr * min(1, j / (fps * 0.3))
