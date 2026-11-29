@@ -266,7 +266,9 @@ def bed(name, seconds, target):
 
 
 def game_sounds(placed, total):
-    """The game's own sounds, mixed in at their frames (mono). ``placed`` is [(run dir, [(section, film seconds)])]."""
+    """The game's own sounds, mixed in at their frames (mono). ``placed`` is [(run dir, [(section, film seconds)])]; an
+    entry can also carry (section, film seconds, from game time, to game time) to play only the part of it that is shown
+    (a section cut in mid-way: ``film seconds`` is then where the section's own start would fall)."""
     snd = Sounds()
     n = int(total * SR) + SR
     sfx = np.zeros(n, np.float32)
@@ -290,8 +292,9 @@ def game_sounds(placed, total):
             events.append((float(p[0]), p[1], float(p[6]), float(p[7])))
         used = used_by.setdefault(run, set())
         last_start = {}   # id -> (game time, length in ticks) of its last play
-        for s, at in offsets:
-            lo, hi = s.t0 - 0.5, s.t1 + 0.5
+        for entry in offsets:
+            s, at = entry[0], entry[1]
+            lo, hi = (entry[2], entry[3]) if len(entry) > 2 else (s.t0 - 0.5, s.t1 + 0.5)
             for ei, (t, ev, vol, pitch) in enumerate(events):
                 if not (lo <= t < hi) or ei in used:
                     continue

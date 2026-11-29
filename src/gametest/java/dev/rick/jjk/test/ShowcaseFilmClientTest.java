@@ -617,10 +617,11 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         awaken();
         freeze();
         caption("SH_PURPLE", "HOLLOW PURPLE", "", "200,120,255");
-        cam(new float[] {6, 4.4f, 1.5f, 5f});
+        // Behind him and back far enough that he stays at the bottom of the frame, the blast running up it.
+        cam(new float[] {8, 5.6f, 1.9f, 1.6f});
         film(4);
         tap(AbilitySlot.SKILL_3);
-        move(new float[] {6, 4.4f, 1.5f, 5f}, new float[] {16, 6.5f, 2.8f, 8f}, 50);
+        move(new float[] {8, 5.6f, 1.9f, 1.6f}, new float[] {14, 7.5f, 3.2f, 2.6f}, 50);
         filmCast(120, 14);
         // Black Flash: the two overlapped in depth from a front diagonal, slowed on the flash.
         stage("yuji");
@@ -661,10 +662,10 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         field(14);
         freeze();
         caption("SH_ELD", "RYU ISHIGORI", "EVERY LAST DROP", RYU);
-        cam(new float[] {6, 4.2f, 1.7f, 6f});
+        cam(new float[] {8, 5.6f, 1.9f, 1.6f});
         film(4);
         tap(AbilitySlot.ULTIMATE);
-        move(new float[] {6, 4.2f, 1.7f, 6f}, new float[] {14, 6.5f, 2.8f, 9f}, 50);
+        move(new float[] {8, 5.6f, 1.9f, 1.6f}, new float[] {14, 7.5f, 3.2f, 2.6f}, 50);
         filmCast(200, 14);
         // Malevolent Shrine: the domain opening round him, the camera drawing back and up to take in the shrine.
         stage("yuji");
@@ -687,7 +688,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             film(1);
             step++;
         }
-        for (int i = 0; i < 50; i++) {
+        for (int i = 0; i < 80; i++) {
             ShowcaseCamera.set(165 - i * 0.8f, 11f, 1.2f + i * 0.02f, -2f);
             film(1);
         }
