@@ -366,7 +366,7 @@ for lv in range(1, 5):
         name = 'cursed_energy_cauldron_level%d%s' % (lv, '_active' if active else '')
         tex = 'jjk:block/cursed_energy_active' if active else 'jjk:block/cursed_energy_still'
         write_json({'textures': {'particle': tex, 'content': tex}, 'elements': [{
-            'from': [2, 4, 2], 'to': [14, top, 14], 'light_emission': 4 + lv * 2 + (4 if active else 0),
+            'from': [2, 4, 2], 'to': [14, top, 14], 'light_emission': min(15, 4 + lv * 2 + (4 if active else 0)),
             'faces': {'up': {'uv': [2, 2, 14, 14], 'texture': '#content'}}}]}, 'models', 'block', name + '.json')
         when = {'level': str(lv)}
         if lv == 4:

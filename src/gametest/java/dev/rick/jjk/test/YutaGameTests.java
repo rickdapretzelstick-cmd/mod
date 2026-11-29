@@ -574,10 +574,17 @@ public class YutaGameTests {
         boolean[] ladder = new boolean[1];
         long[] pressedAt = {0};
         int impact = 14 + 6 + JJKConfig.get().yuta.ladderTicks;
+        // The domain once seen, so a failure can say how far it got and why it ended (this test failed once in a full
+        // build, never alone: the message names the cause next time).
+        dev.rick.jjk.core.domain.DomainInstance[] seen = new dev.rick.jjk.core.domain.DomainInstance[1];
         h.succeedWhen(() -> {
             var d = DomainManager.ownedBy(y);
+            if (d != null) seen[0] = d;
             if (!ladder[0]) {
-                h.assertTrue(d != null && d.definition == AuthenticMutualLove.INSTANCE && d.isLive(), "the domain is up");
+                h.assertTrue(d != null && d.definition == AuthenticMutualLove.INSTANCE && d.isLive(), "the domain is up ("
+                        + (seen[0] == null ? "never opened, refusal " + Casters.get(y).lastRefusal
+                        : seen[0].definition.id() + " reached " + seen[0].phase() + ", ended " + seen[0].endReason())
+                        + ", Yuta busy " + Casters.get(y).isBusy() + ")");
                 AABB area = new AABB(d.center, d.center).inflate(d.radius + 2);
                 int blades = h.getLevel().getEntitiesOfClass(DomainBladeEntity.class, area, b -> b.domainId() == d.id).size();
                 h.assertTrue(blades >= 1, "blades fall inside it");
