@@ -586,7 +586,9 @@ public class YutaGameTests {
                         : seen[0].definition.id() + " reached " + seen[0].phase() + ", ended " + seen[0].endReason()
                         + (seen[0].clashed() ? ", clashed" : ""))
                         + ", Yuta casting " + (Casters.get(y).cast() == null ? "nothing" : Casters.get(y).cast().ability.id + " age "
-                        + Casters.get(y).cast().age() + " phase " + Casters.get(y).cast().phase()) + ")");
+                        + Casters.get(y).cast().age() + " phase " + Casters.get(y).cast().phase())
+                        + ", Yuta ticked " + y.tickCount + " times by test tick " + h.getTick()
+                        + ", entity ticking " + h.getLevel().isPositionEntityTicking(y.blockPosition()) + ")");
                 AABB area = new AABB(d.center, d.center).inflate(d.radius + 2);
                 int blades = h.getLevel().getEntitiesOfClass(DomainBladeEntity.class, area, b -> b.domainId() == d.id).size();
                 h.assertTrue(blades >= 1, "blades fall inside it");
