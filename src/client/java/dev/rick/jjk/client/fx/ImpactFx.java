@@ -145,7 +145,7 @@ final class ImpactFx {
     }
 
     /** Fissures: a few main cracks out from the point, each a jagged chain that forks once or twice. */
-    private static void crack(ClientLevel level, Vec3 pos, Vec3 dir, float s, long now, boolean drawn) {
+    static void crack(ClientLevel level, Vec3 pos, Vec3 dir, float s, long now, boolean drawn) {
         Vec3 bias = dir.multiply(1, 0, 1);
         double biasAngle = bias.lengthSqr() < 1e-4 ? RNG.nextDouble() * Math.PI * 2 : Math.atan2(bias.z, bias.x);
         int mains = 3 + Math.round(2 * Math.min(2f, s));

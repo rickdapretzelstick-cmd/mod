@@ -111,6 +111,17 @@ public final class JJKCommand {
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
                                         .executes(c -> dummy(c, mode(c), IntegerArgumentType.getInteger(c, "count"))))))
                 .then(Commands.literal("arena").executes(JJKCommand::arena))
+                // The standalone impact kit (docs/RIKA_ANIMS_AND_IMPACT_KIT_PROMPT.md): plays a style where you look.
+                .then(Commands.literal("vfx")
+                        .then(Commands.argument("style", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(VFX_STYLES, b))
+                                .executes(c -> vfx(c, "white", 1f))
+                                .then(Commands.argument("palette", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(VFX_PALETTES, b))
+                                        .executes(c -> vfx(c, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "palette"), 1f))
+                                        .then(Commands.argument("scale", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.3f, 4f))
+                                                .executes(c -> vfx(c, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "palette"),
+                                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "scale")))))))
                 .then(Commands.literal("restore")
                         .then(Commands.literal("status").executes(c -> {
                             int n = dev.rick.jjk.core.world.WorldRestoration.pending(c.getSource().getLevel());
@@ -268,6 +279,31 @@ public final class JJKCommand {
         dummy.setMode(mode);
         level.addFreshEntity(dummy);
         return dummy;
+    }
+
+    static final java.util.List<String> VFX_STYLES = java.util.List.of("hit_light", "hit_heavy", "slam_ground", "uppercut", "crush", "rapid", "shockwave");
+    static final java.util.List<String> VFX_PALETTES = java.util.List.of("white", "cursed", "crimson", "blue");
+
+    /** Plays a kit impact on what the player looks at (a creature, else a block, else 4 blocks out), the blow along the look. */
+    private static int vfx(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String palette, float scale)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+        String style = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "style");
+        if (!VFX_STYLES.contains(style) || !VFX_PALETTES.contains(palette)) {
+            c.getSource().sendFailure(Component.literal("Styles: " + VFX_STYLES + ", palettes: " + VFX_PALETTES));
+            return 0;
+        }
+        net.minecraft.server.level.ServerLevel level = p.level();
+        net.minecraft.world.phys.Vec3 eye = p.getEyePosition(), look = p.getLookAngle(), end = eye.add(look.scale(24));
+        net.minecraft.world.phys.Vec3 at = eye.add(look.scale(4));
+        var block = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        if (block.getType() != net.minecraft.world.phys.HitResult.Type.MISS) at = block.getLocation();
+        var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, at, p.getBoundingBox().expandTowards(look.scale(24)).inflate(1),
+                e -> e != p && e instanceof net.minecraft.world.entity.LivingEntity, 24 * 24);
+        if (hit != null) at = hit.getEntity().position().add(0, hit.getEntity().getBbHeight() * 0.6, 0);
+        dev.rick.jjk.core.fx.Fx.play(level, "kit:" + style + ":" + palette, at, look, scale, p.getId());
+        return 1;
     }
 
     private static int arena(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

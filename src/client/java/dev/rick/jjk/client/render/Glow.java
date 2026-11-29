@@ -428,6 +428,47 @@ public final class Glow {
         });
     }
 
+    /**
+     * A ring of pushed air in the XZ plane (the impact kit's shockwave): a soft translucent band round {@code radius},
+     * {@code width} wide, with a bright inner lip and a ragged, wispy outer edge (each of its points reaches out by its own
+     * amount, from {@code seed}). Alpha-blended, both sides.
+     */
+    public static void airRing(SubmitNodeCollector c, PoseStack ps, float radius, float width, float r, float g, float b, float alpha, long seed) {
+        final int n = 40;
+        java.util.Random rnd = new java.util.Random(seed);
+        float[] reach = new float[n + 1];
+        for (int i = 0; i < n; i++) reach[i] = i % 2 == 0 ? 0.5f + rnd.nextFloat() * 0.5f : 1.1f + rnd.nextFloat() * 1.3f;
+        reach[n] = reach[0];
+        Vector3f x = new Vector3f(1, 0, 0), z = new Vector3f(0, 0, 1);
+        c.submitCustomGeometry(ps, INK, (pose, buf) -> {
+            for (int i = 0; i < n; i++) {
+                float a0 = Mth.TWO_PI * i / n, a1 = Mth.TWO_PI * (i + 1) / n;
+                Vector3f in0 = onCircle(x, z, radius - width * 0.35f, a0), in1 = onCircle(x, z, radius - width * 0.35f, a1);
+                Vector3f lip0 = onCircle(x, z, radius, a0), lip1 = onCircle(x, z, radius, a1);
+                Vector3f out0 = onCircle(x, z, radius + width * reach[i], a0), out1 = onCircle(x, z, radius + width * reach[i + 1], a1);
+                quad(buf, pose, in0, lip0, lip1, in1, alpha * 0.25f, alpha, alpha, alpha * 0.25f, r, g, b);
+                quad(buf, pose, lip0, out0, out1, lip1, alpha, 0f, 0f, alpha, r, g, b);
+            }
+        });
+    }
+
+    private static Vector3f onCircle(Vector3f u, Vector3f v, float radius, float ang) {
+        return new Vector3f(u).mul(Mth.cos(ang) * radius).add(new Vector3f(v).mul(Mth.sin(ang) * radius));
+    }
+
+    /** A quad with per-corner alpha, both windings. */
+    private static void quad(VertexConsumer buf, PoseStack.Pose pose, Vector3f p0, Vector3f p1, Vector3f p2, Vector3f p3, float a0, float a1, float a2,
+                             float a3, float r, float g, float b) {
+        buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0);
+        buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1);
+        buf.addVertex(pose, p2.x, p2.y, p2.z).setColor(r, g, b, a2);
+        buf.addVertex(pose, p3.x, p3.y, p3.z).setColor(r, g, b, a3);
+        buf.addVertex(pose, p3.x, p3.y, p3.z).setColor(r, g, b, a3);
+        buf.addVertex(pose, p2.x, p2.y, p2.z).setColor(r, g, b, a2);
+        buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1);
+        buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0);
+    }
+
     /** Points from {@code a} to {@code b} knocked sideways at random, hardly at the ends and most in the middle. */
     public static Vector3f[] jagged(Vector3f a, Vector3f b, int segments, float jag, java.util.Random rnd) {
         Vector3f d = new Vector3f(b).sub(a);

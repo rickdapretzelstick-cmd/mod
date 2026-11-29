@@ -29,15 +29,21 @@ import java.util.List;
  * Every effect can start after a delay, so impacts can be sequenced (compression → release → aftershock).
  */
 public final class Flashes {
-    public enum Type { FLASH, RING, RIPPLE, GROUND, LENS, BEAM, DARK_BEAM, BOLT, SWIRL, INK, BLACK_BOLT, SHOCK }
+    public enum Type { FLASH, RING, RIPPLE, GROUND, LENS, BEAM, DARK_BEAM, BOLT, SWIRL, INK, BLACK_BOLT, SHOCK, SPIKE, AIR_RING }
 
     private static final List<Effect> ACTIVE = new ArrayList<>();
     private static final int MAX = 320;
 
+    /** {@code color2}: a second colour some types use (a bolt's core, a shock ring's edge); null for their default. */
     private record Effect(Type type, Vec3 pos, Vec3 dir, float[] color, float from, float to, float alpha, int life, long start, float width,
-                          float spin, int seed) {
+                          float spin, int seed, float[] color2) {
         Effect(Type type, Vec3 pos, Vec3 dir, float[] color, float from, float to, float alpha, int life, long start, float width) {
-            this(type, pos, dir, color, from, to, alpha, life, start, width, 0, SEEDS.nextInt());
+            this(type, pos, dir, color, from, to, alpha, life, start, width, 0, SEEDS.nextInt(), null);
+        }
+
+        Effect(Type type, Vec3 pos, Vec3 dir, float[] color, float from, float to, float alpha, int life, long start, float width,
+               float spin, int seed) {
+            this(type, pos, dir, color, from, to, alpha, life, start, width, spin, seed, null);
         }
     }
 
@@ -113,6 +119,33 @@ public final class Flashes {
      */
     public static void blackBolt(Vec3 a, Vec3 b, float width, float jag, int forks, float alpha, int life, long start) {
         add(new Effect(Type.BLACK_BOLT, a, b.subtract(a), BF_RIM, jag, forks, alpha, life, start, width));
+    }
+
+    /** As {@link #blackBolt}, in any colours: a {@code core} with a {@code rim} (null: a rimless streak). */
+    public static void bolt(Vec3 a, Vec3 b, float width, float jag, int forks, float[] core, float[] rim, float alpha, int life, long start) {
+        add(new Effect(Type.BLACK_BOLT, a, b.subtract(a), rim, jag, forks, alpha, life, start, width, 0, SEEDS.nextInt(), core));
+    }
+
+    /** As {@link #shock}, with its edge in {@code edge} instead of Black Flash crimson. */
+    public static void shock(Vec3 pos, Vec3 normal, float from, float to, float width, float[] c, float[] edge, float alpha, float speed, int life,
+                             long start) {
+        add(new Effect(Type.SHOCK, pos, normal, c, from, to, alpha, life, start, width, speed, SEEDS.nextInt(), edge));
+    }
+
+    /**
+     * A ring of pushed air at {@code pos} facing along {@code axis} (the impact kit's shockwave): it widens from
+     * {@code from} to {@code to} while it travels {@code speed} blocks a tick along the axis, fading as it goes.
+     */
+    public static void airRing(Vec3 pos, Vec3 axis, float from, float to, float width, float[] c, float alpha, float speed, int life, long start) {
+        add(new Effect(Type.AIR_RING, pos, axis, c, from, to, alpha, life, start, width, speed, SEEDS.nextInt()));
+    }
+
+    /**
+     * A sharp spike from {@code a} to a point at {@code b}, alpha-blended and camera-facing: full {@code width} at its root
+     * with a hard edge, tapering to nothing. An impact star's ray, a burst of grit drawn as a line.
+     */
+    public static void spike(Vec3 a, Vec3 b, float width, float[] c, float alpha, int life, long start) {
+        add(new Effect(Type.SPIKE, a, b.subtract(a), c, 1, 1, alpha, life, start, width));
     }
 
     /**
@@ -208,15 +241,34 @@ public final class Flashes {
                     // Holds full strength for most of its life, then snaps out.
                     float fade = t < 0.55f ? 1f : (1 - t) / 0.45f;
                     Glow.blackBolt(c, ps, new Vector3f(), new Vector3f((float) d.x, (float) d.y, (float) d.z), f.width * (1 - t * 0.35f), f.from,
-                            Math.round(f.to), BF_CORE, col, f.alpha * fade, f.seed * 31L + (long) age);
+                            Math.round(f.to), f.color2 != null ? f.color2 : BF_CORE, col, f.alpha * fade, f.seed * 31L + (long) age);
                 }
                 case SHOCK -> {
                     Vec3 n = f.dir.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : f.dir.normalize();
                     ps.translate(n.x * f.spin * age, n.y * f.spin * age, n.z * f.spin * age);
                     orientY(ps, n);
                     float w = f.width * (1 - t * 0.5f);
-                    Glow.inkRing(c, ps, size, w * 1.8f, BF_RIM[0], BF_RIM[1], BF_RIM[2], a * 0.8f);
+                    float[] edge = f.color2 != null ? f.color2 : BF_RIM;
+                    Glow.inkRing(c, ps, size, w * 1.8f, edge[0], edge[1], edge[2], a * 0.8f);
                     Glow.inkRing(c, ps, size, w, col[0], col[1], col[2], a);
+                }
+                case AIR_RING -> {
+                    Vec3 n = f.dir.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : f.dir.normalize();
+                    float travel = f.spin * age * (1.1f - 0.4f * t);
+                    ps.translate(n.x * travel, n.y * travel, n.z * travel);
+                    orientY(ps, n);
+                    // Snaps to full strength, holds, then thins away.
+                    float fa = Math.min(1f, age / 0.8f) * (t < 0.35f ? 1f : (1 - t) / 0.65f);
+                    Glow.airRing(c, ps, size, f.width * (1 - t * 0.4f), col[0], col[1], col[2], Math.min(1f, f.alpha * fa), f.seed);
+                }
+                case SPIKE -> {
+                    Vec3 d = f.dir;
+                    // Out to full length at once, then it thins away.
+                    float w = f.width * (1 - t);
+                    Vector3f tip = new Vector3f((float) d.x, (float) d.y, (float) d.z);
+                    Vector3f[] pts = {new Vector3f(), new Vector3f(tip).mul(0.45f), tip};
+                    float aa = Math.min(1f, f.alpha * (1 - t * t));
+                    Glow.inkBand(c, ps, pts, new float[] {w, w * 0.55f, 0}, 0.7f, col[0], col[1], col[2], new float[] {aa, aa, aa * 0.6f});
                 }
                 case BEAM -> {
                     Vec3 d = f.dir;

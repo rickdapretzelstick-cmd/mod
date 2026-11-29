@@ -119,5 +119,11 @@
   "key.jjk.training_right": "Training: right gauge",
   "item.jjk.exorcism_seal": "Exorcism Seal",
   "item.jjk.sealed_grade1_essence": "Sealed Grade 1 Essence",
-  "entity.jjk.guardian_remnant": "Guardian Remnant"
+  "entity.jjk.guardian_remnant": "Guardian Remnant",
+  "subtitles.jjk.kit_hit_light": "Hit",
+  "subtitles.jjk.kit_hit_heavy": "Heavy hit",
+  "subtitles.jjk.kit_slam": "Ground slam",
+  "subtitles.jjk.kit_uppercut": "Uppercut",
+  "subtitles.jjk.kit_crush": "Crushing grip",
+  "subtitles.jjk.kit_shockwave": "Shockwave"
 }

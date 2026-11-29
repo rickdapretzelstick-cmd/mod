@@ -108,6 +108,11 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
+        // The standalone impact kit (kit:<style>:<palette>): no move uses it yet; /jjk vfx plays it.
+        if (p.id().startsWith("kit:")) {
+            ImpactKit.play(p.id(), mc, level, pos, dir, s, now);
+            return;
+        }
         // The impact kit: impact frames, slowed time, ground cracks, dust rings and shoves.
         if (p.id().startsWith("impact_")) {
             ImpactFx.play(p, mc, level, pos, dir, s, mine, now);

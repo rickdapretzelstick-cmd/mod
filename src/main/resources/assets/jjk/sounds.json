@@ -1620,5 +1620,49 @@
     "sounds": [
       "jjk:ryu_noidea_hit"
     ]
+  },
+  "kit_hit_light": {
+    "sounds": [
+      "jjk:kit_hit_light",
+      "jjk:kit_hit_light_2",
+      "jjk:kit_hit_light_3"
+    ],
+    "subtitle": "subtitles.jjk.kit_hit_light"
+  },
+  "kit_hit_heavy": {
+    "sounds": [
+      "jjk:kit_hit_heavy",
+      "jjk:kit_hit_heavy_2",
+      "jjk:kit_hit_heavy_3"
+    ],
+    "subtitle": "subtitles.jjk.kit_hit_heavy"
+  },
+  "kit_slam": {
+    "sounds": [
+      "jjk:kit_slam",
+      "jjk:kit_slam_2"
+    ],
+    "subtitle": "subtitles.jjk.kit_slam"
+  },
+  "kit_uppercut": {
+    "sounds": [
+      "jjk:kit_uppercut",
+      "jjk:kit_uppercut_2"
+    ],
+    "subtitle": "subtitles.jjk.kit_uppercut"
+  },
+  "kit_crush": {
+    "sounds": [
+      "jjk:kit_crush",
+      "jjk:kit_crush_2"
+    ],
+    "subtitle": "subtitles.jjk.kit_crush"
+  },
+  "kit_shockwave": {
+    "sounds": [
+      "jjk:kit_shockwave",
+      "jjk:kit_shockwave_2"
+    ],
+    "subtitle": "subtitles.jjk.kit_shockwave"
   }
 }
