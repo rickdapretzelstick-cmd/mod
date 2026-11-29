@@ -72,6 +72,7 @@ public final class Bootstrap {
         });
 
         dev.rick.jjk.core.character.AwakeningGain.init();
+        dev.rick.jjk.core.utility.Utilities.init();
 
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             // /tick freeze stops JJK too (players still tick while frozen; nothing of ours should).

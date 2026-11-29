@@ -30,6 +30,8 @@ import java.util.Map;
 public final class InputHandler {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(JJK.id("gojo"));
     private static final Map<AbilitySlot, KeyMapping> KEYS = new EnumMap<>(AbilitySlot.class);
+    /** Utility keys held in Vanilla mode (their release is sent too: Gojo's Blue pull is held). */
+    private static final java.util.Set<AbilitySlot> UTILITY_DOWN = java.util.EnumSet.noneOf(AbilitySlot.class);
     private static final Map<AbilitySlot, Boolean> DOWN = new EnumMap<>(AbilitySlot.class);
     /** Switches between combat mode and Vanilla Minecraft mode. Unbound by default so it can't be hit mid-fight. */
     private static KeyMapping modeKey;
@@ -132,12 +134,32 @@ public final class InputHandler {
             if (mc.gui.screen() == null) mc.gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(null));
         }
         if (!dev.rick.jjk.client.CombatMode.enabled()) {
-            // Vanilla Minecraft mode: none of this mod's keys do anything. Swallow their presses so nothing fires later.
-            for (KeyMapping k : KEYS.values()) while (k.consumeClick()) {}
+            // Vanilla Minecraft mode: the combat keys do nothing (swallowed so nothing fires later), but the Special and
+            // Awakening keys carry the character's utility kit (Gojo's Limitless travel and Blue pull). The server only
+            // answers a player in Vanilla mode, and only for a character that has one.
+            boolean free = mc.gui.screen() == null && ClientState.hasCharacter() && player.isAlive();
+            for (Map.Entry<AbilitySlot, KeyMapping> e : KEYS.entrySet()) {
+                AbilitySlot slot = e.getKey();
+                boolean utility = slot == AbilitySlot.SKILL_5 || slot == AbilitySlot.ULTIMATE;
+                boolean clicked = false;
+                while (e.getValue().consumeClick()) clicked = true;
+                if (!utility) continue;
+                boolean down = free && e.getValue().isDown();
+                boolean was = UTILITY_DOWN.contains(slot);
+                if (down != was) {
+                    if (down) UTILITY_DOWN.add(slot);
+                    else UTILITY_DOWN.remove(slot);
+                    ClientPlayNetworking.send(new dev.rick.jjk.core.net.UtilityInputPayload(slot.ordinal(), down));
+                } else if (clicked && !down && free) {
+                    ClientPlayNetworking.send(new dev.rick.jjk.core.net.UtilityInputPayload(slot.ordinal(), true));
+                    ClientPlayNetworking.send(new dev.rick.jjk.core.net.UtilityInputPayload(slot.ordinal(), false));
+                }
+            }
             attackHeld = false;
             heavyStarted = false;
             return;
         }
+        UTILITY_DOWN.clear();
         boolean canAct = mc.gui.screen() == null && ClientState.hasCharacter() && player.isAlive();
         while (switchKey.consumeClick()) {
             // Drawing or holstering a cursed tool works with no technique too.

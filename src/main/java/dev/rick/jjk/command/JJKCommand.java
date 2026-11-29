@@ -76,6 +76,7 @@ public final class JJKCommand {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     AbilityCaster caster = Casters.get(p);
                     caster.resetCooldowns();
+                    dev.rick.jjk.core.utility.Utilities.reset(p);
                     caster.setEnergy(caster.maxEnergy());
                     Combat.state(p).clearAll();
                     Combat.state(p).markDirty();

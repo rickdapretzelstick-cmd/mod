@@ -7,6 +7,7 @@
   "entrypoints": {
     "fabric-gametest": [
       "dev.rick.jjk.test.GojoGameTests",
+      "dev.rick.jjk.test.UtilityTests",
       "dev.rick.jjk.test.AwakeningDomainTests",
       "dev.rick.jjk.test.WorldRestorationTests",
       "dev.rick.jjk.test.ClashTests",
@@ -28,6 +29,7 @@
     ],
     "fabric-client-gametest": [
       "dev.rick.jjk.test.AnimFrameworkClientTest",
+      "dev.rick.jjk.test.UtilityClientTest",
       "dev.rick.jjk.test.GojoClientGameTest",
       "dev.rick.jjk.test.HakariClientGameTest",
       "dev.rick.jjk.test.YujiClientGameTest",

@@ -39,6 +39,7 @@ public final class JJKConfig {
     public Red red = new Red();
     public Purple purple = new Purple();
     public Teleport teleport = new Teleport();
+    public Utility utility = new Utility();
     public Domain domain = new Domain();
     public Awakening awakening = new Awakening();
     public MaxBlue maxBlue = new MaxBlue();
@@ -250,6 +251,27 @@ public final class JJKConfig {
         public boolean destroysBlocks = true;
         public int maxBlocksDestroyed = 4000;
         public float casterMoveSpeed = 0.25f;
+    }
+
+    /**
+     * Techniques outside combat: in Vanilla Minecraft mode, R and G give each character a small utility kit instead of
+     * nothing (the combat moves stay off). Costs are cursed energy; cooldowns in ticks.
+     */
+    public static class Utility {
+        public boolean enabled = true;
+        /** Gojo, R: Limitless travel, to the block under the crosshair. */
+        public double travelRange = 48;
+        public float travelCost = 15f;
+        public int travelCooldown = 20;
+        /** Gojo, G (hold): Lapse Blue pulls loose items, experience and mobs (never players) to him. */
+        public double pullRadius = 10;
+        public float pullStartCost = 5f;
+        public float pullCostPerSecond = 4f;
+        public int pullMaxTicks = 200;
+        public int pullMinTicks = 10;
+        public int pullCooldown = 10;
+        /** How fast things drift in (blocks a tick at most). */
+        public double pullSpeed = 0.6;
     }
 
     /** Limitless' arrival (its cooldown, range and wind-up are in the gojo section). */

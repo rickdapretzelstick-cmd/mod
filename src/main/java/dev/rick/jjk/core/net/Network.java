@@ -22,6 +22,7 @@ public final class Network {
         c2s.register(CharacterSelectPayload.TYPE, CharacterSelectPayload.CODEC);
         c2s.register(MovesetSwitchPayload.TYPE, MovesetSwitchPayload.CODEC);
         c2s.register(CombatModePayload.TYPE, CombatModePayload.CODEC);
+        c2s.register(UtilityInputPayload.TYPE, UtilityInputPayload.CODEC);
         c2s.register(RhythmInputPayload.TYPE, RhythmInputPayload.CODEC);
         c2s.register(BeamClashInputPayload.TYPE, BeamClashInputPayload.CODEC);
 
@@ -53,6 +54,8 @@ public final class Network {
                 dev.rick.jjk.progression.tool.kit.CursedKits.switchMoveset(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(ctx.player(), p.on()));
+        ServerPlayNetworking.registerGlobalReceiver(UtilityInputPayload.TYPE, (p, ctx) ->
+                dev.rick.jjk.core.utility.Utilities.input(ctx.player(), p.slot(), p.pressed()));
         ServerPlayNetworking.registerGlobalReceiver(MeleeInputPayload.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             // (TAP was the survival system's bind tap: archived, nothing answers it.)

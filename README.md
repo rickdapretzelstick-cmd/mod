@@ -487,8 +487,20 @@ starts, the icons flip over to the MAX moves and are named for a moment. The Awa
 hotbar.
 
 **Vanilla Minecraft mode** (pause menu → *JJK Settings* → *Combat Mode: VANILLA*, or bind *Toggle Combat / Vanilla
-Minecraft mode* in Controls) hides every JJK HUD element and switches off all of the mod's ability keys, melee and clash
-inputs, so you can build and mine without setting anything off. The choice is saved in `config/jjk.json`.
+Minecraft mode* in Controls) hides every JJK HUD element and switches off the mod's combat moves, melee and clash inputs,
+so you can build and mine without setting anything off. The choice is saved in `config/jjk.json`.
+
+### Techniques outside combat
+
+In Vanilla mode the Special (**R**) and Awakening (**G**) keys carry your character's utility kit instead of nothing. It
+costs cursed energy and has its own short cooldowns, separate from the combat moves; a use that can't happen (nowhere to
+land, not enough energy) costs nothing. Combat Mode keeps the combat moves exactly as they are.
+
+| Character | R | G |
+|---|---|---|
+| Gojo | **Limitless travel**: bends space to the block under the crosshair (up to 48 blocks) and stands you on it: on top of a ledge or pillar when there's room, otherwise beside the face you aimed at. Aimed at the sky, or at a spot you can't fit, it fizzles. The height gained is never fall damage. 15 CE. | **Lapse Blue pull** (hold): a small Blue in front of your hand draws loose items, experience and creatures within 10 blocks to you while held (creatures stop short of you). Never pulls players, other players' pets or bosses. 5 CE, then 4 CE a second. |
+
+The others' kits are planned one character at a time. Numbers are in `JJKConfig.utility`.
 
 Infinity is implemented but not currently part of Gojo's moveset; `infinity.inMoveset` in the config brings it back.
 
