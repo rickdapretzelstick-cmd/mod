@@ -34,9 +34,8 @@ Tuned after the [Jujutsu Shenanigans wiki](https://jujutsu-shenanigans.fandom.co
 - **Lapse Blue** (13s): aimed at someone within 35 studs, a vacuum pulls them in (5), suspends them in front of Gojo —
   who gains melee i-frames — and he follows with an unblockable kick (7.5). Blocking stops the pull.
 - **Reversal Red** (20s): a short wind-up, then an orb that flies 40 studs and bursts in a 15-stud blast (12.5; half,
-  with no knockback and never fatal, through a guard). Limitless during the wind-up: he phases behind the target, upside
-  down, for a point-blank Red; on an airborne target he kicks first (5 + 12.5); on a target caught mid-move or mid-dash
-  they freeze and he calls "Aka" before an enhanced orb (15).
+  with no knockback and never fatal, through a guard). Limitless during the wind-up: he teleports behind the target and
+  fires it point-blank while upside down.
 - **Rapid Punches** (15s): a spinning kick locks a nearby enemy (it can't catch a ragdoll); bullet i-frames, 15 punches,
   3 heavy punches, then a final blow that ragdolls them — nearly twice as far if they had just got up. Limitless right
   after it lands is **Face Grater**: he appears before them, drags them along the floor and tosses them (10.2).

@@ -430,28 +430,6 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60, padding = 16, skyAccess = true)
-    public void redOnSomeoneMidActionFreezesThemForAka(GameTestHelper h) {
-        floor(h, 6);
-        TrainingDummy target = dummy(h, 6.5, 4.5);
-        infinityOff(target);
-        target.setAutoHeal(false);
-        TrainingDummy g = gojo(h, 1.5, 4.5, target);
-        float hp = target.getHealth();
-        h.startSequence()
-                .thenExecute(() -> {
-                    press(g, AbilitySlot.SKILL_2);
-                    dev.rick.jjk.core.combat.Statuses.apply(target, CombatStatus.EVADING, 6); // mid-dash
-                })
-                .thenIdle(2)
-                .thenExecute(() -> {
-                    press(g, AbilitySlot.SKILL_5);
-                    h.assertTrue(Combat.has(target, CombatStatus.GRABBED), "frozen in place");
-                })
-                .thenWaitUntil(() -> h.assertTrue(hp - target.getHealth() >= JJKConfig.get().gojo.redInterruptDamage * 0.6f, "the enhanced Red lands"))
-                .thenSucceed();
-    }
-
     @GameTest(maxTicks = 100, padding = 16, skyAccess = true)
     public void rapidPunchesLocksBarragesAndLaunches(GameTestHelper h) {
         floor(h, 6);

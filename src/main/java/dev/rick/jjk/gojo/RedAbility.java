@@ -8,8 +8,6 @@ import dev.rick.jjk.core.ability.AbilityInstance;
 import dev.rick.jjk.core.anim.Anim;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
-import dev.rick.jjk.core.combat.HitResolver;
-import dev.rick.jjk.core.combat.Knockback;
 import dev.rick.jjk.core.combat.Statuses;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.entity.RedEntity;
@@ -23,15 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Reversal Red (JJS). After a short wind-up a red orb flies 40 studs and explodes in a 15-stud blast of repulsion
- * (half damage and no knockback through a guard). Limitless pressed during the wind-up turns it into a special
- * variant (both moves go on cooldown):
- * <ul>
- *   <li>Gojo phases behind the target, upside down, and fires it point-blank.</li>
- *   <li>Airborne target: he appears over them, kicks, then fires it.</li>
- *   <li>A target that was in the middle of a move or a dash is frozen in place, and Gojo announces "Aka" before
- *       releasing an enhanced orb at them.</li>
- * </ul>
- * A target low enough is finished by it.
+ * (half damage and no knockback through a guard). Limitless pressed during the wind-up: Gojo teleports behind the
+ * target and fires it point-blank while upside down (both moves go on cooldown). A target low enough is finished by it.
  *
  * Reversal Red MAX (awakened): a little over a second of charge, then a piercing orb that travels 100 studs, weaker the
  * farther it goes; airborne, Gojo hangs in the air and aims freely. With Limitless used during the charge it rebounds
@@ -41,6 +32,8 @@ public final class RedAbility extends Ability {
     public static final String ID = "red";
     public static final String MAX_ID = "max_red";
     private static final double POINT_BLANK = 2.8;
+    /** Ticks from the teleport to the shot: red_upside_down's shot frame is 200 ms in (tools/gojo_anims.py). */
+    private static final int UPSIDE_DOWN_SHOT = 4;
     private final boolean max;
 
     public RedAbility() {
@@ -76,7 +69,7 @@ public final class RedAbility extends Ability {
         return new Instance(this, ctx);
     }
 
-    private enum Variant { NONE, BEHIND, AIR, INTERRUPT }
+    private enum Variant { NONE, BEHIND }
 
     private static final class Instance extends AbilityInstance implements LimitlessCombo {
         @Nullable private final Entity hint;
@@ -123,19 +116,9 @@ public final class RedAbility extends Ability {
             LivingEntity t = Aim.target(user, g.limitlessRange, JJKConfig.get().teleport.targetAssistAngle, targetHint != null ? targetHint : hint);
             if (t == null) return false;
             target = t;
-            if (GojoCombat.acting(t)) {
-                // Caught mid-action: frozen, unable to react to what's coming.
-                variant = Variant.INTERRUPT;
-                Statuses.apply(t, CombatStatus.HITSTUN, g.redInterruptStun);
-                Statuses.apply(t, CombatStatus.GRABBED, g.redInterruptStun);
-                Fx.play(level, "red_amplified", fingertip(), user.getLookAngle(), 0.8f, user.getId());
-                HakariCombat.faceTowards(user, t.getBoundingBox().getCenter());
-                return true;
-            }
-            boolean air = Combat.isAirborne(t);
-            variant = air ? Variant.AIR : Variant.BEHIND;
+            variant = Variant.BEHIND;
             Vec3 from = user.position();
-            Vec3 dest = air ? t.position().add(0, t.getBbHeight() + 0.4, 0) : TeleportAbility.behindSpot(user, t);
+            Vec3 dest = TeleportAbility.behindSpot(user, t);
             if (dest == null) dest = t.position().add(HakariCombat.flat(t).scale(-1.4));
             Fx.play(level, "teleport_out", from.add(0, 1, 0), dest.subtract(from), 1f, user.getId());
             // Height the teleport gives is never fall damage (only falling below where they left counts).
@@ -143,16 +126,12 @@ public final class RedAbility extends Ability {
             user.teleportTo(level, dest.x, dest.y, dest.z, java.util.Set.of(), user.getYRot(), user.getXRot(), false);
             HakariCombat.faceTowards(user, t.getBoundingBox().getCenter());
             Motion.set(user, Vec3.ZERO);
-            Statuses.apply(user, CombatStatus.HOVER, windup + 6);
+            Statuses.apply(user, CombatStatus.HOVER, UPSIDE_DOWN_SHOT + 6);
             Fx.play(level, "teleport_in", dest.add(0, 1, 0), dest.subtract(from), 1f, user.getId());
-            Anim.play(user, air ? "limitless_air_kick" : "red_upside_down");
+            Anim.play(user, "red_upside_down");
             teleported = true;
-            if (air) {
-                // The air kick keeps its properties, but the Red that follows overrides its ragdoll.
-                HitResolver.resolve(GojoCombat.strike(user, TeleportAbility.ID, g.redAirKickDamage, true).knockback(Knockback.NONE).hitstun(windup + 8)
-                        .fx("hit_heavy", 1f).build(), t);
-                Statuses.apply(t, CombatStatus.HOVER, windup + 4);
-            }
+            // He fires on the clip's shot frame, upside down, however early or late in the wind-up he teleported.
+            fireAt = age + UPSIDE_DOWN_SHOT;
             return true;
         }
 
@@ -164,16 +143,18 @@ public final class RedAbility extends Ability {
                 Anim.play(user, "red_release");
                 releaseCued = true;
             }
-            if (age >= windup) fire();
+            if (age >= (teleported ? fireAt : windup)) fire();
         }
 
         private boolean teleported, releaseCued;
+        private int fireAt;
 
         private void fire() {
             if (fired) return;
             fired = true;
             Vec3 look = user.getLookAngle();
-            if (!releaseCued) Anim.play(user, "red_release");
+            // After the teleport he fires still upside down: that clip carries the shot, no release clip over it.
+            if (!releaseCued && !teleported) Anim.play(user, "red_release");
             if (max) {
                 Fx.play(level, "max_red_fire", fingertip(), look, 2f, user.getId());
                 RedEntity.fireMax(level, user, fingertip(), look, rebound);
@@ -181,16 +162,8 @@ public final class RedAbility extends Ability {
                 finish();
                 return;
             }
-            JJKConfig.Gojo g = JJKConfig.get().gojo;
-            if (variant != Variant.NONE && target != null && target.isAlive()) {
-                if (variant == Variant.INTERRUPT) {
-                    // "Aka": the enhanced orb, straight at them.
-                    Vec3 dir = target.getBoundingBox().getCenter().subtract(fingertip()).normalize();
-                    Fx.play(level, "red_fire", fingertip(), dir, 1.5f, user.getId());
-                    RedEntity.fire(level, user, fingertip(), dir, 0, false).setDamage(g.redInterruptDamage);
-                } else {
-                    GojoCombat.pointBlankRed(user, target, JJKConfig.get().red.damage, GojoCombat.finishable(target));
-                }
+            if (variant == Variant.BEHIND && target != null && target.isAlive()) {
+                GojoCombat.pointBlankRed(user, target, JJKConfig.get().red.damage, GojoCombat.finishable(target));
                 finish();
                 return;
             }
@@ -210,11 +183,6 @@ public final class RedAbility extends Ability {
         @Override
         public float movementMultiplier() {
             return 0.55f;
-        }
-
-        @Override
-        public void end() {
-            if (variant == Variant.INTERRUPT && target != null) Statuses.remove(target, CombatStatus.GRABBED);
         }
 
         @Override

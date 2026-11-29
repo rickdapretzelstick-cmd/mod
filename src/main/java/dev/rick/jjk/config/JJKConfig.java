@@ -533,9 +533,6 @@ public final class JJKConfig {
         public float limitlessAirKickDamage = 8f;
 
         // --- Reversal Red special variants ---
-        public float redAirKickDamage = 5f;
-        public float redInterruptDamage = 15f;
-        public int redInterruptStun = 30;
 
         /** Infinite Void: 120 seconds (it lasts 14, see domain.duration). */
         public int infiniteVoidCooldown = 2400;
