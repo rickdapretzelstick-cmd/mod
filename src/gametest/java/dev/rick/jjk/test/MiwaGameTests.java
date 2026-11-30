@@ -147,8 +147,9 @@ public class MiwaGameTests {
     @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
     public void passingCutGoesThroughAndTheCutLandsABeatLater(GameTestHelper h) {
         floor(h, 14);
-        TrainingDummy t = dummy(h, 4.5, 6.5);
-        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        // Kept near the plot's corner: she ends up behind the target, still inside the plot's ticking chunks.
+        TrainingDummy t = dummy(h, 4.5, 2.5);
+        TrainingDummy m = miwa(h, 4.5, 0.5, t);
         float hp = t.getHealth();
         Vec3 start = m.position();
         h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
@@ -206,8 +207,8 @@ public class MiwaGameTests {
     public void scabbardLurePullsThemIntoTheCircleAndTheStanceStays(GameTestHelper h) {
         floor(h, 16);
         // Kept near the plot's corner, inside its ticking chunks.
-        TrainingDummy t = dummy(h, 4.5, 8.0);
-        TrainingDummy m = miwa(h, 4.5, 0.5, t);
+        TrainingDummy t = dummy(h, 1.5, 6.5);
+        TrainingDummy m = miwa(h, 1.5, 0.5, t);
         AtomicBoolean seen = new AtomicBoolean();
         h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
         h.runAfterDelay(3, () -> {
