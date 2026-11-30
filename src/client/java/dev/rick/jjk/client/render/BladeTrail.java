@@ -26,8 +26,8 @@ import java.util.Map;
  * <p>Every frame, seven points along the drawn blade's curved edge (client/render/YutaGear.miwaEdge, through the same
  * hand transform the sword is drawn with, client/anim/HandPos) are recorded. The surface they swept over the last couple of
  * ticks is rebuilt smoothly between frames (Catmull-Rom through the samples, so a cut is an arc, not a fan of flat
- * facets). Only the edge is drawn: the thin band its outer edge swept, the bright arc of the point's path, hot white
- * where the steel is now and cooling into the tail. It is lit only while the blade is moving fast and only
+ * facets). The slash is the band the outer half of the blade swept, clear toward the hilt and white at the edge, with
+ * the edge's own line along it; it fades evenly to fully transparent 0.2 s behind the blade. It is lit only while the blade is moving fast and only
  * as much as the edge leads the motion: a real cut, edge first, flares; the flat of a blade being repositioned doesn't.
  * The steel itself glints along its edge while it cuts.
  */
@@ -42,10 +42,12 @@ public final class BladeTrail {
     }
 
     private static final Map<Integer, ArrayDeque<Sample>> TRAILS = new HashMap<>();
-    /** How long the slash lingers (ticks). */
-    private static final float LIFE = 2.4f;
-    /** Tip speed (blocks a tick) below which the blade leaves no light, and at which it is full. */
-    private static final float SLOW = 0.3f, FAST = 1.2f;
+    /** How long the slash lingers (ticks): 0.2 s, fading evenly to clear. */
+    private static final float LIFE = 4f;
+    /** Tip speed (blocks a tick) below which the blade leaves no trail, and at which it is full. */
+    private static final float SLOW = 0.2f, FAST = 0.9f;
+    /** The edge station the trail's band starts from (it spans from here out to the point). */
+    private static final int BAND_FROM = 3;
     private static final float GRIP_Y = 2f, GRIP_Z = -0.2f;
     private static final float[] HOT = {1f, 1f, 1f};
     /** Subdivisions between two samples when the surface is rebuilt. */
@@ -123,8 +125,7 @@ public final class BladeTrail {
             float speed = step > 2.6 ? 0 : (float) (step / Math.max(0.05, s.time - p.time));
             float k = clamp((speed - SLOW) / (FAST - SLOW));
             float lead = step > 1e-4 ? (float) Math.max(0, s.facing.dot(move.scale(1 / step))) : 0;
-            float fade = clamp(1 - (time - s.time) / LIFE);
-            light[i] = k * (0.3f + 0.7f * lead) * fade * fade;
+            light[i] = k * (0.45f + 0.55f * lead);
             any |= light[i] > 0.01f;
         }
         if (!any) return;
@@ -147,16 +148,16 @@ public final class BladeTrail {
             age[r] = (time - (p1.time + (p2.time - p1.time) * u)) / LIFE;
         }
         ps.pushPose();
-        // Just the edge: the thin band the cutting edge itself swept (its outer sixth, to the point), white where the
-        // blade is now and cooling into the tail.
+        // The slash: the band the outer half of the blade swept, clear toward the hilt and brightest at the edge, fading
+        // evenly from where the blade is now to fully transparent 0.2 s behind it.
         float[] band = new float[rows];
-        for (int r = 0; r < rows; r++) band[r] = a[r] * 0.9f * clamp(1.25f - age[r] * 1.4f);
-        Glow.sweep(c, ps, grid[STATIONS - 2], grid[STATIONS - 1], band, 0.35f, HOT[0], HOT[1], HOT[2]);
-        // The point's own path: one thin, hard, bright arc.
+        for (int r = 0; r < rows; r++) band[r] = a[r] * 0.75f * clamp(1 - age[r]);
+        Glow.sweep(c, ps, grid[BAND_FROM], grid[STATIONS - 1], band, 0.0f, HOT[0], HOT[1], HOT[2]);
+        // The edge's own line along the outside of it.
         float[] width = new float[rows], arc = new float[rows];
         for (int r = 0; r < rows; r++) {
-            width[r] = 0.03f * (0.35f + 0.65f * clamp(1 - age[r]));
-            arc[r] = Math.min(1f, a[r] * 1.5f);
+            width[r] = 0.03f * (0.4f + 0.6f * clamp(1 - age[r]));
+            arc[r] = Math.min(1f, a[r] * 1.3f) * clamp(1 - age[r]);
         }
         Glow.ribbon(c, ps, grid[STATIONS - 1], width, arc, HOT[0], HOT[1], HOT[2]);
         // The steel glinting along its edge while it cuts.

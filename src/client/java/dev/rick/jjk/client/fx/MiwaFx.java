@@ -17,12 +17,13 @@ import static dev.rick.jjk.client.fx.ClientFx.*;
  * New Shadow Style's visual language (docs/MIWA_POLISH_PROMPT.md): white, thin and hard-edged, and it follows the steel.
  * The sword's own swept light is client/render/BladeTrail (read off the real blade every frame); this draws the rest:
  * <ul>
- *   <li>the circle: a crisp etched ring over a dark underline (so it reads on any ground), tick marks and a turning inner
- *       band; whoever crosses it is answered with a ripple and the ring lit bright for the Perfect Draw's timing;</li>
- *   <li>the cut a beat after the draw: a thin line hangs through each target, then snaps into two shards that drift apart
- *       with sparks (the Perfect Draw's snap carries the impact frame and the shake);</li>
+ *   <li>the circle: a ring of plain white dust particles at her feet; whoever crosses it sets off a crit burst and the
+ *       whole ring sends up end-rod sparks for the Perfect Draw's timing;</li>
+ *   <li>no slash marks hang in the air: the sword's own trail (fading to clear over 0.2 s) draws every cut and thrust;
+ *       the cut landing a beat after the draw is a flash and sparks (the Perfect Draw's carries the impact frame);</li>
+ *   <li>the bite: a dull chock and a held strain on contact, then a flash and spray as the blade drives through;</li>
  *   <li>the scabbard as a solid lacquered silhouette turning end over end, its pull a taut line to her hand;</li>
- *   <li>afterimages for Passing Cut and Iai Step, piercing spikes for the flurry, the impact kit's heavy hit for the kick.</li>
+ *   <li>afterimages for Passing Cut and Iai Step, the impact kit's heavy hit for the kick.</li>
  * </ul>
  * Her sounds are original (tools/gen_miwa_sounds.py).
  */
@@ -94,12 +95,8 @@ public final class MiwaFx {
             }
             // The line the draw lays through someone: it hangs until the snap.
             case "miwa_line" -> {
+                // (The sword's own trail draws the cut: no mark is left hanging in the air.)
                 sound("miwa_line", pos, 0.45f, 1f + RNG.nextFloat() * 0.05f);
-                if (drawn) {
-                    // Laid along the path the blade really took through them (the snap will part along the same line).
-                    Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.5);
-                    cutLine(pos, blade != null ? blade : d.add(0, 0.12, 0), 0.95f * s, 0.04f, s > 1.2f ? 3 : 4, now);
-                }
             }
             case "miwa_snap", "miwa_perfect_snap" -> {
                 boolean perfect = p.id().equals("miwa_perfect_snap");
@@ -192,8 +189,6 @@ public final class MiwaFx {
                         Vec3 at = pos.add(d.scale(t)).add(0, -0.9, 0);
                         silhouette(level, at, 0.45f + 0.4f * (float) (t / len), 8 + (int) (t * 2));
                     }
-                    Flashes.beam(pos, end, 0.05f, WHITE, 0.9f, 4, now);
-                    Flashes.beam(pos, end, 0.16f, PALE, 0.35f, 5, now);
                     Flashes.ground(groundBelow(level, end), 0.2f, 1.4f, GREY, 0.45f, 8, now);
                 }
             }
@@ -205,13 +200,8 @@ public final class MiwaFx {
             case "miwa_pass_hit" -> victimFeedback(p, 0.55f);
             // --- 4: Piercing Flurry ---
             case "miwa_thrust" -> {
+                // (The sword's own trail draws each thrust.)
                 sound("miwa_thrust", pos, 0.8f, 0.95f + RNG.nextFloat() * 0.2f);
-                if (drawn) {
-                    Vec3 off = new Vec3(gauss(0.06), gauss(0.1), gauss(0.06));
-                    Vec3 a = pos.add(off), b = a.add(d.scale(2.0));
-                    Flashes.spike(a, b, 0.07f, WHITE, 0.95f, 3, now);
-                    Flashes.beam(a, b, 0.14f, PALE, 0.3f, 2, now);
-                }
             }
             case "miwa_thrust_hit" -> {
                 sound("miwa_hit", pos, 0.5f, 1.2f + RNG.nextFloat() * 0.15f);
@@ -262,19 +252,9 @@ public final class MiwaFx {
         return e != null ? e.position() : pos;
     }
 
-    /** A thin, hard white line through {@code center} along {@code dir}, with a faint pale-blue halo. */
-    static void cutLine(Vec3 center, Vec3 dir, float half, float width, int life, long now) {
-        Vec3 d = dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(1, 0, 0);
-        Vec3 a = center.subtract(d.scale(half)), b = center.add(d.scale(half));
-        // An inked outline under the light, so the line reads against snow and sky alike.
-        Flashes.darkBeam(a, b, width * 2.6f, UNDER, 0.7f, life, now);
-        Flashes.beam(a, b, width, WHITE, 1f, life, now);
-        Flashes.beam(a, b, width * 4f, PALE, 0.28f, Math.max(2, life - 1), now);
-    }
-
     /**
-     * The snap: the hanging line flares, then parts into two shards drifting apart across it, sparks spraying along the
-     * cut. Shards are drawn a tick apart at growing offsets, so they visibly separate.
+     * The snap: the cut landing on them a beat after the draw, a flash and sparks spraying across the blade's path (the
+     * sword's own trail drew the cut itself; nothing is left hanging in the air).
      */
     static void snap(ClientLevel level, Vec3 center, Vec3 dir, float s, long now) {
         Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(center, 4.5);
@@ -283,16 +263,7 @@ public final class MiwaFx {
         if (perp.lengthSqr() < 1e-4) perp = new Vec3(1, 0, 0);
         perp = perp.normalize().cross(d).normalize();
         float half = 1.0f * s;
-        Flashes.beam(center.subtract(d.scale(half * 1.2)), center.add(d.scale(half * 1.2)), 0.07f * s, WHITE, 1f, 2, now);
         Flashes.flash(center, 1.1f * s, 0.2f, WHITE, 1f, 3, now);
-        for (int k = 1; k <= 3; k++) {
-            double off = 0.06 * k * s;
-            float w = 0.04f * s * (1.1f - k * 0.25f);
-            for (int side = -1; side <= 1; side += 2) {
-                Vec3 o = perp.scale(off * side).add(d.scale(0.12 * k * side));
-                Flashes.beam(center.subtract(d.scale(half)).add(o), center.add(d.scale(half * 0.15)).add(o), w, WHITE, 0.85f - 0.2f * k, 2, now + k);
-            }
-        }
         for (int i = 0; i < q(10); i++) {
             Vec3 at = center.add(d.scale((RNG.nextDouble() * 2 - 1) * half));
             sparks(level, at, perp.scale(RNG.nextBoolean() ? 1 : -1).add(d.scale(0.4)), 1, 0.35 * s, STEEL, 0.07f, 5);
@@ -319,8 +290,6 @@ public final class MiwaFx {
         if (lod > 0) {
             Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.0);
             Vec3 c = blade != null ? blade : d;
-            // The notch: short, tight and hard, held while the blade is in.
-            cutLine(pos, c, 0.22f * (heavy ? 1.3f : 1f), 0.03f, ticks + 1, now);
             Flashes.flash(pos, 0.35f, 0.15f, WHITE, 0.9f, ticks, now);
             sparks(level, pos, c.scale(-1), q(heavy ? 4 : 2), 0.12, STEEL, 0.05f, 4);
         }
@@ -357,9 +326,6 @@ public final class MiwaFx {
     private static void contact(ClientLevel level, Vec3 pos, Vec3 d, float s, long now) {
         Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.0);
         if (blade != null) d = blade;
-        // The cut opens past the body along the edge's path: centred ahead of the contact, so it reads as carried through.
-        Vec3 mid = pos.add(d.scale(0.25 * s));
-        cutLine(mid, d, 0.75f * s, 0.035f * s, 3, now);
         Flashes.flash(pos, 0.9f * s, 0.2f, WHITE, 1f, 3, now);
         sparks(level, pos.add(d.scale(0.3)), d, q((int) (6 * s)), 0.55 * s, STEEL, 0.08f, 5);
     }
