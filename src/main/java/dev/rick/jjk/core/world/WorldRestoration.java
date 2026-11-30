@@ -35,6 +35,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -156,6 +157,9 @@ public final class WorldRestoration {
 
     public static void init() {
         ServerTickEvents.END_LEVEL_TICK.register(WorldRestoration::tick);
+        // A player's break begins and ends within one tick: whatever is still counted at a tick's start leaked (a mod
+        // that asked BEFORE and never sent AFTER or CANCELED). Never let one stop damage tracking for good.
+        ServerTickEvents.START_SERVER_TICK.register(server -> playerBreaking = 0);
         ServerLifecycleEvents.SERVER_STARTED.register(WorldRestoration::loadAll);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> saveAll());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> STORES.clear());
@@ -560,43 +564,49 @@ public final class WorldRestoration {
                 return;
             }
             Files.createDirectories(f.getParent());
-            List<BlockState> palette = new ArrayList<>();
-            Map<BlockState, Integer> index = new HashMap<>();
-            ListTag recs = new ListTag();
-            for (Record r : st.records.values()) {
-                CompoundTag t = new CompoundTag();
-                t.putLong("P", r.pos);
-                t.putInt("O", index.computeIfAbsent(r.original, s -> { palette.add(s); return palette.size() - 1; }));
-                t.putInt("L", index.computeIfAbsent(r.left, s -> { palette.add(s); return palette.size() - 1; }));
-                t.putLong("D", r.damagedAt);
-                t.putLong("R", r.restoreAt);
-                t.putString("S", r.source);
-                t.putBoolean("H", r.dropsHeld);
-                if (r.blockEntity != null) t.put("BE", r.blockEntity);
-                recs.add(t);
-            }
-            ListTag pal = new ListTag();
-            for (BlockState s : palette) pal.add(NbtUtils.writeBlockState(s));
-            ListTag hang = new ListTag();
-            for (HangingRecord h : st.hanging) {
-                CompoundTag t = new CompoundTag();
-                t.put("Data", h.data);
-                t.putLong("R", h.restoreAt);
-                t.putLongArray("U", new long[] {h.uuid.getMostSignificantBits(), h.uuid.getLeastSignificantBits()});
-                t.putIntArray("Box", new int[] {(int) Math.floor(h.support.minX * 64), (int) Math.floor(h.support.minY * 64), (int) Math.floor(h.support.minZ * 64),
-                        (int) Math.ceil(h.support.maxX * 64), (int) Math.ceil(h.support.maxY * 64), (int) Math.ceil(h.support.maxZ * 64)});
-                hang.add(t);
-            }
-            CompoundTag root = new CompoundTag();
-            root.put("Palette", pal);
-            root.put("Records", recs);
-            root.put("Hanging", hang);
+            CompoundTag root = encode(st.records.values(), st.hanging);
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
             NbtIo.writeCompressed(root, tmp);
             Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             JJK.LOGGER.error("Could not save pending world restoration for {}", st.level.dimension(), e);
         }
+    }
+
+    /** Pending records and hanging entities as the tag the restoration file holds. */
+    static CompoundTag encode(java.util.Collection<Record> records, java.util.Collection<HangingRecord> hanging) {
+        List<BlockState> palette = new ArrayList<>();
+        Map<BlockState, Integer> index = new HashMap<>();
+        ListTag recs = new ListTag();
+        for (Record r : records) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("P", r.pos);
+            t.putInt("O", index.computeIfAbsent(r.original, s -> { palette.add(s); return palette.size() - 1; }));
+            t.putInt("L", index.computeIfAbsent(r.left, s -> { palette.add(s); return palette.size() - 1; }));
+            t.putLong("D", r.damagedAt);
+            t.putLong("R", r.restoreAt);
+            t.putString("S", r.source);
+            t.putBoolean("H", r.dropsHeld);
+            if (r.blockEntity != null) t.put("BE", r.blockEntity);
+            recs.add(t);
+        }
+        ListTag pal = new ListTag();
+        for (BlockState s : palette) pal.add(NbtUtils.writeBlockState(s));
+        ListTag hang = new ListTag();
+        for (HangingRecord h : hanging) {
+            CompoundTag t = new CompoundTag();
+            t.put("Data", h.data);
+            t.putLong("R", h.restoreAt);
+            t.putLongArray("U", new long[] {h.uuid.getMostSignificantBits(), h.uuid.getLeastSignificantBits()});
+            t.putIntArray("Box", new int[] {(int) Math.floor(h.support.minX * 64), (int) Math.floor(h.support.minY * 64), (int) Math.floor(h.support.minZ * 64),
+                    (int) Math.ceil(h.support.maxX * 64), (int) Math.ceil(h.support.maxY * 64), (int) Math.ceil(h.support.maxZ * 64)});
+            hang.add(t);
+        }
+        CompoundTag root = new CompoundTag();
+        root.put("Palette", pal);
+        root.put("Records", recs);
+        root.put("Hanging", hang);
+        return root;
     }
 
     public static void saveAll() {
@@ -613,33 +623,9 @@ public final class WorldRestoration {
         if (!Files.exists(f)) return 0;
         try {
             CompoundTag root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
-            var blocks = level.registryAccess().lookupOrThrow(Registries.BLOCK);
-            ListTag pal = root.getListOrEmpty("Palette");
-            BlockState[] palette = new BlockState[pal.size()];
-            for (int i = 0; i < pal.size(); i++) palette[i] = NbtUtils.readBlockState(blocks, pal.getCompoundOrEmpty(i));
             Store st = store(level);
             long now = level.getGameTime();
-            int n = 0;
-            for (net.minecraft.nbt.Tag tag : root.getListOrEmpty("Records")) {
-                if (!(tag instanceof CompoundTag t)) continue;
-                long p = t.getLongOr("P", 0L);
-                if (st.records.containsKey(p)) continue;
-                Record r = new Record(p, palette[t.getIntOr("O", 0)], t.getCompound("BE").orElse(null), t.getLongOr("D", now),
-                        t.getStringOr("S", "unknown"), t.getBooleanOr("H", true));
-                r.left = palette[t.getIntOr("L", 0)];
-                st.records.put(p, r);
-                long at = t.getLongOr("R", now);
-                schedule(st, r, at < 0 ? now : at);
-                n++;
-            }
-            for (net.minecraft.nbt.Tag tag : root.getListOrEmpty("Hanging")) {
-                if (!(tag instanceof CompoundTag t)) continue;
-                long[] u = t.getLongArray("U").orElse(new long[2]);
-                int[] b = t.getIntArray("Box").orElse(new int[6]);
-                AABB box = new AABB(b[0] / 64.0, b[1] / 64.0, b[2] / 64.0, b[3] / 64.0, b[4] / 64.0, b[5] / 64.0);
-                st.hanging.add(new HangingRecord(t.getCompoundOrEmpty("Data"), box, new UUID(u[0], u[1]), t.getLongOr("R", now)));
-                n++;
-            }
+            int n = decode(st, root, now);
             st.dirty = false;
             st.lastSave = now;
             JJK.LOGGER.info("Resuming {} pending world restorations in {}", n, level.dimension().identifier());
@@ -650,19 +636,70 @@ public final class WorldRestoration {
         }
     }
 
-    /** Test hook: forget the in-memory state of a level without restoring or saving (simulates a restart). */
-    public static void forgetInMemoryForTesting(ServerLevel level) {
-        STORES.remove(level);
+    /** Puts the records and hanging entities in {@code root} (a restoration file's tag) into {@code st}, scheduled as saved. */
+    static int decode(Store st, CompoundTag root, long now) {
+        var blocks = st.level.registryAccess().lookupOrThrow(Registries.BLOCK);
+        ListTag pal = root.getListOrEmpty("Palette");
+        BlockState[] palette = new BlockState[pal.size()];
+        for (int i = 0; i < pal.size(); i++) palette[i] = NbtUtils.readBlockState(blocks, pal.getCompoundOrEmpty(i));
+        int n = 0;
+        for (net.minecraft.nbt.Tag tag : root.getListOrEmpty("Records")) {
+            if (!(tag instanceof CompoundTag t)) continue;
+            long p = t.getLongOr("P", 0L);
+            if (st.records.containsKey(p)) continue;
+            Record r = new Record(p, palette[t.getIntOr("O", 0)], t.getCompound("BE").orElse(null), t.getLongOr("D", now),
+                    t.getStringOr("S", "unknown"), t.getBooleanOr("H", true));
+            r.left = palette[t.getIntOr("L", 0)];
+            st.records.put(p, r);
+            long at = t.getLongOr("R", now);
+            schedule(st, r, at < 0 ? now : at);
+            n++;
+        }
+        for (net.minecraft.nbt.Tag tag : root.getListOrEmpty("Hanging")) {
+            if (!(tag instanceof CompoundTag t)) continue;
+            long[] u = t.getLongArray("U").orElse(new long[2]);
+            int[] b = t.getIntArray("Box").orElse(new int[6]);
+            AABB box = new AABB(b[0] / 64.0, b[1] / 64.0, b[2] / 64.0, b[3] / 64.0, b[4] / 64.0, b[5] / 64.0);
+            st.hanging.add(new HangingRecord(t.getCompoundOrEmpty("Data"), box, new UUID(u[0], u[1]), t.getLongOr("R", now)));
+            n++;
+        }
+        return n;
     }
 
-    /** Test hook: whether this level has a restoration file on disk. */
-    public static boolean hasFileForTesting(ServerLevel level) {
-        return Files.exists(file(level));
-    }
-
-    /** Test hook: write the level's state to disk now. */
-    public static void saveForTesting(ServerLevel level) {
+    /**
+     * Test hook: a restart for one region only. The pending records (and hanging entities) inside {@code min..max} are
+     * written to a file on disk in the restoration file's format, dropped from memory, then read back from that file
+     * with the same code a restart uses. Only that region's records are touched: the rest of the level's pending damage
+     * and its cascade watches stay as they are, so tests running at the same time elsewhere aren't disturbed (a
+     * level-wide wipe and reload used to drop their watches mid-test). Returns how many came back (-1: nothing to do).
+     */
+    public static int restartRegionForTesting(ServerLevel level, BlockPos min, BlockPos max) {
         Store st = STORES.get(level);
-        if (st != null) save(st);
+        if (st == null) return -1;
+        AABB region = new AABB(Vec3.atLowerCornerOf(min), Vec3.atLowerCornerOf(max).add(1, 1, 1));
+        List<Record> mine = new ArrayList<>();
+        for (Record r : st.records.values()) if (region.contains(Vec3.atCenterOf(BlockPos.of(r.pos)))) mine.add(r);
+        List<HangingRecord> hung = new ArrayList<>();
+        for (HangingRecord h : st.hanging) if (region.intersects(h.support)) hung.add(h);
+        if (mine.isEmpty() && hung.isEmpty()) return -1;
+        Path f = file(level).resolveSibling("test_" + Long.toHexString(min.asLong()) + ".dat");
+        try {
+            Files.createDirectories(f.getParent());
+            NbtIo.writeCompressed(encode(mine, hung), f);
+            // "Restart": they're gone from memory (their queue entries are skipped once their record is gone)...
+            for (Record r : mine) st.records.remove(r.pos);
+            st.hanging.removeAll(hung);
+            // ...and come back from disk.
+            CompoundTag root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            return decode(st, root, level.getGameTime());
+        } catch (IOException e) {
+            JJK.LOGGER.error("Could not round-trip test restoration file {}", f, e);
+            return 0;
+        } finally {
+            try {
+                Files.deleteIfExists(f);
+            } catch (IOException ignored) {
+            }
+        }
     }
 }

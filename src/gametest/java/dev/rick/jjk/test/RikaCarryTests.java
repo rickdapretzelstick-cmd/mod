@@ -79,7 +79,8 @@ public class RikaCarryTests {
     }
 
     private static int itemsAround(GameTestHelper h) {
-        return h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(12)).size();
+        // This test's own area only (tests run side by side; a neighbour's drops must not count here).
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(2)).size();
     }
 
     @GameTest(maxTicks = 80, skyAccess = true)
@@ -100,6 +101,26 @@ public class RikaCarryTests {
             h.assertTrue(back.getItem(3).is(Items.DIAMOND) && back.getItem(3).getCount() == 7, "put down with its 7 diamonds");
             h.assertTrue(RikaCarry.carried(p) == null, "her arms are empty");
             h.assertTrue(itemsAround(h) == 0, "nothing was dropped");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60, skyAccess = true)
+    public void liftingNeverStopsWorldRestorationTrackingDamage(GameTestHelper h) {
+        // Rika asks other mods for permission to break what she lifts; every check must be closed (AFTER or CANCELED),
+        // or world restoration thinks a player is still mid-break and stops recording knock-on damage for good.
+        floor(h);
+        h.setBlock(5, 1, 1, Blocks.CRAFTING_TABLE);
+        h.setBlock(2, 1, 6, Blocks.STONE);
+        h.setBlock(2, 2, 6, Blocks.SAND);
+        ServerPlayer p = yuta(h);
+        liftAt(h, p, 5, 1, 1);
+        h.assertTrue(RikaCarry.carried(p) != null, "lifted");
+        // (Same tick: no per-tick reset can hide a leak here.)
+        dev.rick.jjk.util.Destruction.destroy(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 6)), 60f, null, "jjk:test");
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(dev.rick.jjk.core.world.WorldRestoration.recordAt(h.getLevel(), h.absolutePos(new BlockPos(2, 2, 6))) != null,
+                    "the sand set loose by the destruction is still recorded for restoration");
             h.succeed();
         });
     }

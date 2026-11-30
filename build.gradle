@@ -56,6 +56,13 @@ dependencies {
 
 test { useJUnitPlatform() }
 
+// Server gametests start with no pending battle damage: the test world lives in build/ and outlives each run, and the
+// restoration file left behind by earlier runs (hundreds of thousands of records in far-off test areas) would otherwise
+// load at startup and flood the restore queue while the restoration tests run.
+tasks.matching { it.name == 'runGameTest' }.configureEach {
+    doFirst { delete layout.buildDirectory.dir('run/gameTest/world/jjk_restoration') }
+}
+
 processResources {
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }

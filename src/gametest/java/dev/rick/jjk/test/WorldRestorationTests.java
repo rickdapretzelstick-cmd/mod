@@ -64,7 +64,9 @@ public class WorldRestorationTests {
     }
 
     private static List<ItemEntity> items(GameTestHelper h) {
-        return h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(12), e -> true);
+        // This test's own area only: tests run side by side, and a neighbour's drops (one hands its block back as an item
+        // on purpose) must not count here.
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(2), e -> true);
     }
 
     /** What lies about, and where (relative to the test), for a failure message. */
@@ -303,15 +305,20 @@ public class WorldRestorationTests {
     public void pendingRestorationSurvivesARestart(GameTestHelper h) {
         floor(h);
         h.setBlock(3, 1, 3, Blocks.LAPIS_BLOCK);
+        long[] due = new long[1];
         h.startSequence()
                 .thenExecute(() -> {
                     destroy(h, 3, 1, 3);
-                    WorldRestoration.saveForTesting(h.getLevel());
-                    h.assertTrue(WorldRestoration.hasFileForTesting(h.getLevel()), "written to disk");
-                    // Simulate a restart: everything in memory is gone, then the file is read back.
-                    WorldRestoration.forgetInMemoryForTesting(h.getLevel());
-                    h.assertTrue(WorldRestoration.recordAt(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3))) == null, "memory cleared");
-                    h.assertTrue(WorldRestoration.load(h.getLevel()) > 0, "reloaded from disk");
+                    var before = WorldRestoration.recordAt(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)));
+                    h.assertTrue(before != null, "damage recorded");
+                    due[0] = before.restoreAt();
+                    // Simulate a restart for this test's area only: its records go to a file on disk, out of memory and
+                    // back from the file (a level-wide wipe would disturb other restoration tests running alongside).
+                    int n = WorldRestoration.restartRegionForTesting(h.getLevel(), h.absolutePos(BlockPos.ZERO), h.absolutePos(new BlockPos(7, 6, 7)));
+                    h.assertTrue(n >= 1, "written to disk and read back (" + n + ")");
+                    var after = WorldRestoration.recordAt(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)));
+                    h.assertTrue(after != null && after != before, "a fresh record, read back from disk");
+                    h.assertTrue(after.restoreAt() == due[0] && after.original.is(Blocks.LAPIS_BLOCK), "with its block and its own timer");
                 })
                 .thenIdle(DELAY + 2)
                 .thenExecute(() -> h.assertTrue(h.getBlockState(new BlockPos(3, 1, 3)).is(Blocks.LAPIS_BLOCK), "restored after the restart"))

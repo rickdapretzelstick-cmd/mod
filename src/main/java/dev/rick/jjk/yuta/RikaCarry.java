@@ -207,9 +207,31 @@ public final class RikaCarry {
         return null;
     }
 
-    private static boolean mayBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+    /** A block-break permission check fired at other mods (protection, logging), still waiting for its outcome. */
+    private record BreakCheck(BlockPos pos, BlockState state, @Nullable BlockEntity be) {}
+
+    /**
+     * Asks other mods whether the player may break this block, the way a real break does. Every check that passes is
+     * left open in {@code open} and must be closed with {@link #close} (AFTER once lifted, CANCELED if not), exactly as a
+     * real break pairs its events: mods count them (world restoration does), and an unclosed check left them thinking a
+     * player was still mid-break forever.
+     */
+    private static boolean mayBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, List<BreakCheck> open) {
         if (!player.mayBuild() || !level.mayInteract(player, pos)) return false;
-        return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos));
+        BlockEntity be = level.getBlockEntity(pos);
+        boolean ok = PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, be);
+        if (ok) open.add(new BreakCheck(pos, state, be));
+        else PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(level, player, pos, state, be);
+        return ok;
+    }
+
+    /** Closes every open check: AFTER if the blocks were lifted ({@code done}), else CANCELED. */
+    private static void close(ServerPlayer player, ServerLevel level, List<BreakCheck> open, boolean done) {
+        for (BreakCheck b : open) {
+            if (done) PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, b.pos(), b.state(), b.be());
+            else PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(level, player, b.pos(), b.state(), b.be());
+        }
+        open.clear();
     }
 
     static boolean lift(ServerPlayer player, AbilityCaster caster) {
@@ -218,7 +240,9 @@ public final class RikaCarry {
         if (hit == null) return false;
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
-        if (!liftable(level, pos, state) || !mayBreak(player, level, pos, state)) {
+        List<BreakCheck> open = new ArrayList<>();
+        if (!liftable(level, pos, state) || !mayBreak(player, level, pos, state, open)) {
+            close(player, level, open, false);
             refuse(player, "Rika can't lift that");
             return false;
         }
@@ -226,19 +250,26 @@ public final class RikaCarry {
         BlockPos other = otherHalf(pos, state);
         if (other != null && level.getBlockState(other).is(state.getBlock())) {
             BlockState os = level.getBlockState(other);
-            if (!liftable(level, other, os) || !mayBreak(player, level, other, os)) {
+            if (!liftable(level, other, os) || !mayBreak(player, level, other, os, open)) {
+                close(player, level, open, false);
                 refuse(player, "Rika can't lift that");
                 return false;
             }
             at.add(other);
         }
         if (!caster.spend(cfg().rikaCarryCost)) {
+            close(player, level, open, false);
             refuse(player, "Not enough cursed energy");
             return false;
         }
         RikaEntity rika = YutaCombat.summonRika(player);
-        if (rika == null) return false;
-        return liftAt(player, level, rika, at);
+        if (rika == null) {
+            close(player, level, open, false);
+            return false;
+        }
+        boolean lifted = liftAt(player, level, rika, at);
+        close(player, level, open, lifted);
+        return lifted;
     }
 
     /** Takes the blocks at {@code at} (the first is the one aimed at) into Rika's arms. */
