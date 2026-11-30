@@ -99,6 +99,10 @@ public final class SimpleDomainAbility extends Ability {
         private int parryUntil = -1;
         private int endAt = -1;
         private boolean perfect;
+        /** The draw's targets and damage, kept for the snap a beat later. */
+        private List<LivingEntity> drawn = List.of();
+        private float drawDamage;
+        private int snapAt = -1;
 
         Instance(Ability ability, AbilityContext ctx) {
             super(ability, ctx);
@@ -145,6 +149,7 @@ public final class SimpleDomainAbility extends Ability {
             JJKConfig.Miwa cfg = MiwaCombat.cfg();
             if (endAt >= 0) {
                 Motion.set(user, new Vec3(0, Math.min(0, user.getDeltaMovement().y), 0));
+                if (snapAt >= 0 && age >= snapAt) snap(cfg);
                 if (age >= endAt) finish();
                 return;
             }
@@ -159,7 +164,12 @@ public final class SimpleDomainAbility extends Ability {
             Set<Integer> now = new HashSet<>();
             for (LivingEntity e : track(cfg)) {
                 now.add(e.getId());
-                if (!inside.contains(e.getId())) enteredAt.put(e.getId(), age);
+                if (!inside.contains(e.getId())) {
+                    enteredAt.put(e.getId(), age);
+                    // The circle answers whoever crosses it: a ripple where they came in, the ring lit for the timing.
+                    Vec3 dir = MiwaCombat.toward(user, e);
+                    Fx.play(level, "miwa_cross", user.position().add(dir.scale(radius)), dir, (float) radius, user.getId());
+                }
             }
             inside = now;
             // A parry that caught nothing: R waits its short cooldown, and the stance carries on.
@@ -184,17 +194,32 @@ public final class SimpleDomainAbility extends Ability {
         private void draw(JJKConfig.Miwa cfg) {
             perfect = freshEntry(cfg);
             double k = (radius - cfg.radiusMin) / Math.max(1e-3, cfg.radiusMax - cfg.radiusMin);
-            float damage = (float) (cfg.drawDamageMax + (cfg.drawDamageMin - cfg.drawDamageMax) * k);
-            if (perfect) damage *= cfg.perfectMultiplier;
-            List<LivingEntity> targets = MiwaCombat.inCircle(user, radius, cfg.drawHeight, perfect ? cfg.perfectHeight : cfg.drawHeight);
+            drawDamage = (float) (cfg.drawDamageMax + (cfg.drawDamageMin - cfg.drawDamageMax) * k);
+            if (perfect) drawDamage *= cfg.perfectMultiplier;
+            drawn = MiwaCombat.inCircle(user, radius, cfg.drawHeight, perfect ? cfg.perfectHeight : cfg.drawHeight);
             MiwaCombat.drawKatana(user);
             Anim.play(user, perfect ? "miwa_perfect_draw" : "miwa_draw");
-            setPhase(perfect ? 2 : 1, 12);
+            setPhase(perfect ? 2 : 1, 14);
             Vec3 at = user.position().add(0, 1.0, 0);
             Fx.play(level, perfect ? "miwa_perfect" : "miwa_draw", at, HakariCombat.flat(user), (float) radius, user.getId());
-            for (LivingEntity t : targets) {
+            // The draw lays a cut line through everyone it crossed; the cut itself lands a beat later, on the snap.
+            for (LivingEntity t : drawn) {
+                Vec3 across = MiwaCombat.toward(user, t).cross(new Vec3(0, 1, 0));
+                Fx.play(level, "miwa_line", t.getBoundingBox().getCenter(), across, perfect ? 1.4f : 1f, user.getId());
+            }
+            snapAt = age + (perfect ? cfg.perfectSnapDelay : cfg.drawSnapDelay);
+            endAt = snapAt + 12;
+        }
+
+        /** The beat after the draw: every line it laid snaps, and the cut lands. */
+        private void snap(JJKConfig.Miwa cfg) {
+            snapAt = -1;
+            for (LivingEntity t : drawn) {
+                if (!t.isAlive()) continue;
                 Vec3 away = MiwaCombat.toward(user, t);
-                var b = MiwaCombat.strike(user, ID, damage, perfect).tag(AttackTag.AREA, AttackTag.OTG);
+                Fx.play(level, perfect ? "miwa_perfect_snap" : "miwa_snap", t.getBoundingBox().getCenter(), away.cross(new Vec3(0, 1, 0)),
+                        perfect ? 1.4f : 1f, user.getId());
+                var b = MiwaCombat.strike(user, ID, drawDamage, perfect).tag(AttackTag.AREA, AttackTag.OTG);
                 if (perfect) {
                     if (MiwaCombat.finishable(t)) {
                         HakariCombat.execute(user, t, ID, "miwa_finisher");
@@ -205,9 +230,10 @@ public final class SimpleDomainAbility extends Ability {
                 } else {
                     b.knockback(Knockback.set(away.scale(0.45).add(0, 0.15, 0))).hitstun(14).fx("miwa_draw_hit", 1f);
                 }
-                HakariCombat.hit(b.build(), t);
+                var r = HakariCombat.hit(b.build(), t);
+                // The Perfect Draw's hit-stop: both of them caught in the cut for a moment.
+                if (perfect && r.connected()) dev.rick.jjk.core.fx.BlackFlash.hold(level, user, t, cfg.perfectHitStop);
             }
-            endAt = age + 12;
         }
 
         /** R in the stance: the parry window opens (R must be ready). */

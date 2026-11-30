@@ -35,7 +35,7 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
         M model = getParentModel();
 
         // The sheath at the left hip, slanting back and down; the katana sits in it unless drawn.
-        if (sheathed) {
+        if (sheathed && yuta) {
             ps.pushPose();
             model.body.translateAndRotate(ps);
             ps.translate(4.6f / 16f, 10.5f / 16f, -2.5f / 16f);
@@ -49,6 +49,21 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
                     p2.rotate(Axis.YP.rotationDegrees(180f));
                     katana(p2, buf, light, false);
                 }
+            });
+            ps.popPose();
+        } else if (sheathed) {
+            // New Shadow Style wears it the way a katana is worn: through the sash at the front left, the hilt near the
+            // navel within the right hand's reach, the scabbard running down and back past the left hip. (Her animations
+            // are solved against exactly this place: tools/gen_miwa_anims.py, sheath().)
+            ps.pushPose();
+            model.body.translateAndRotate(ps);
+            ps.translate(2.2f / 16f, 9.0f / 16f, -3.4f / 16f);
+            ps.rotate(Axis.XP.rotationDegrees(125f));
+            ps.rotate(Axis.YP.rotationDegrees(-16f));
+            c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
+                sheath(pose, buf, light);
+                // The handle and guard stand out of the mouth, up and forward toward her right hand.
+                if (!drawn) katana(pose, buf, light, false);
             });
             ps.popPose();
         }

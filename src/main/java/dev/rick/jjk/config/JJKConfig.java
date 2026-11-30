@@ -1534,6 +1534,10 @@ public final class JJKConfig {
         public int perfectWindow = 5;
         public float perfectMultiplier = 2f;
         public int perfectKnockdown = 40;
+        /** The cut lands this long after the draw (the line it lays hangs, then snaps). */
+        public int drawSnapDelay = 3, perfectSnapDelay = 2;
+        /** Both of them held in the Perfect Draw's cut, and in the flurry's buried thrust. */
+        public int perfectHitStop = 4, buryHitStop = 3;
         // R in the stance: the parry.
         public int parryTicks = 7;
         public int parryCooldown = 240;

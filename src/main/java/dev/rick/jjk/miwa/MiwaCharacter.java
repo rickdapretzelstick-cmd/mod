@@ -42,7 +42,7 @@ public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
     private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
 
-    private final MeleeMoveset katana = new MeleeMoveset("yuta_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
+    private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
 
     public MiwaCharacter() {
         super(ID);

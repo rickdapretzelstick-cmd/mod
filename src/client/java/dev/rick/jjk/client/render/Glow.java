@@ -310,6 +310,32 @@ public final class Glow {
     // --- Shapes with a direction of their own: ribbons, lightning, swirls, ink ---
 
     /** Where the camera is in the current pose's local space (poses are camera-relative, so the camera is their origin). */
+    /**
+     * A swept band between two polylines (pose-local): the surface a blade sweeps, base to tip. Each column has its own
+     * brightness; the base edge is dimmed by {@code baseShare}, so the light gathers toward the tip where the steel moves
+     * fastest. Additive.
+     */
+    public static void sweep(SubmitNodeCollector c, PoseStack ps, Vector3f[] base, Vector3f[] tip, float[] alphas, float baseShare,
+                             float r, float g, float b) {
+        if (base.length < 2) return;
+        submit(c, ps, (pose, buf) -> {
+            for (int i = 0; i + 1 < base.length; i++) {
+                float a0 = alphas[i], a1 = alphas[i + 1];
+                if (a0 <= 0.002f && a1 <= 0.002f) continue;
+                Vector3f p0 = base[i], q0 = tip[i], p1 = base[i + 1], q1 = tip[i + 1];
+                buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0 * baseShare);
+                buf.addVertex(pose, q0.x, q0.y, q0.z).setColor(r, g, b, a0);
+                buf.addVertex(pose, q1.x, q1.y, q1.z).setColor(r, g, b, a1);
+                buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1 * baseShare);
+                // Both windings: a sweep is seen from either side.
+                buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1 * baseShare);
+                buf.addVertex(pose, q1.x, q1.y, q1.z).setColor(r, g, b, a1);
+                buf.addVertex(pose, q0.x, q0.y, q0.z).setColor(r, g, b, a0);
+                buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0 * baseShare);
+            }
+        });
+    }
+
     static Vector3f cameraLocal(PoseStack ps) {
         return new org.joml.Matrix4f(ps.last().pose()).invert().transformPosition(new Vector3f());
     }

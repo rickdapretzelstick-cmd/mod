@@ -1758,5 +1758,18 @@
       "jjk:miwa_hit_3"
     ],
     "subtitle": "subtitles.jjk.miwa_hit"
+  },
+  "miwa_line": {
+    "sounds": [
+      "jjk:miwa_line"
+    ],
+    "subtitle": "subtitles.jjk.miwa_line"
+  },
+  "miwa_cross": {
+    "sounds": [
+      "jjk:miwa_cross",
+      "jjk:miwa_cross_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_cross"
   }
 }

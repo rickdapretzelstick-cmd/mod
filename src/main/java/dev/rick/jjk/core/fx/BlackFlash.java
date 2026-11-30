@@ -115,6 +115,11 @@ public final class BlackFlash {
         return false;
     }
 
+    /** A hit-stop of {@code ticks} on any blow (Miwa's Perfect Draw and buried thrust use the Black Flash's own hold). */
+    public static void hold(ServerLevel level, LivingEntity attacker, LivingEntity target, int ticks) {
+        hitStop(level, attacker, target, ticks);
+    }
+
     /** Both caught in the contact for {@code ticks}: the target's launch held (and given back after), the attacker hanging. */
     private static void hitStop(ServerLevel level, LivingEntity attacker, LivingEntity target, int ticks) {
         if (ticks <= 0) return;

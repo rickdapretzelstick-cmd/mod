@@ -49,7 +49,7 @@ public final class Anim {
             "ryu_granite_aim", "ryu_invited_lunge", "ryu_invited_windup", "ryu_no_idea_punch", "ryu_no_idea_windup", "ryu_second_helping",
             "ryu_second_helping_air",
             // Miwa: the stance, the parry window, the flurry
-            "miwa_stance", "miwa_parry_ready", "miwa_flurry",
+            "miwa_stance", "miwa_parry_ready", "miwa_flurry", "miwa_heavy_charge",
             // The cursed tools' kits
             "cb_guard", "cb_ult_raise", "cb_wave_charge", "cl_charge", "cl_exec_leap", "cl_heavy_charge", "cl_wall", "sd_parry_stance",
             "sd_sever_windup");

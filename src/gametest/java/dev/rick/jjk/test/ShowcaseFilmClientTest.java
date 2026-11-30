@@ -608,6 +608,16 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         caption("MIWA_STANCE", "KASUMI MIWA", "NEW SHADOW STYLE", MIWA);
         cam(SIDE);
         film(6);
+        // Her katana chain: four cuts, the last a step-in shomen.
+        caption("MIWA_M1", "SWORDSMANSHIP", "", MIWA);
+        for (int i = 0; i < 4; i++) {
+            m1();
+            film(i == 3 ? 16 : 8);
+        }
+        film(6);
+        target(2.4);
+        freeze();
+        cam(SIDE);
         caption("MIWA_DOMAIN", "SIMPLE DOMAIN", "", MIWA);
         key(AbilitySlot.SKILL_2, true);
         film(30);

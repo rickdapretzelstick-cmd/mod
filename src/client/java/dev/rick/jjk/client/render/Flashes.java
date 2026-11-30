@@ -164,6 +164,7 @@ public final class Flashes {
     }
 
     public static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
+        BladeTrail.render(c, ps, cam, now, partial);
         LoveBeams.render(c, ps, cam, camRot, now, partial);
         RyuBeams.render(c, ps, cam, camRot, now, partial);
         RifleBeams.render(c, ps, cam, camRot, now, partial);

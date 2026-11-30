@@ -88,6 +88,20 @@ public final class HandPos {
         return new Vec3(w.x, w.y, w.z);
     }
 
+    /**
+     * The world transform of a hand (model pixels in, world blocks out: the wrist joint at the origin, the arm running down
+     * +y), or null when the model wasn't drawn lately (or it's the local player in first person). Lets things held in the
+     * fist (a katana's blade) be placed exactly.
+     */
+    @Nullable
+    public static Matrix4f handWorld(LivingEntity e, float partial, boolean right) {
+        Pose p = POSES.get(e.getId());
+        Minecraft mc = Minecraft.getInstance();
+        if (p == null || !p.jointed || frame() - p.frame > 3) return null;
+        if (e == mc.player && mc.options.getCameraType().isFirstPerson()) return null;
+        return modelToWorld(e, partial).mul(right ? p.right : p.left);
+    }
+
     /** World positions of every bone's joint, or null when the skeleton wasn't solved for this entity lately. */
     @Nullable
     public static Vec3[] bones(LivingEntity e, float partial) {
