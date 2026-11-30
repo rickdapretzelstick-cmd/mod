@@ -164,7 +164,12 @@ def arc_point(a, b, u, center):
     return center + np.array([math.cos(ang) * r, h, math.sin(ang) * r])
 
 
+ONLY = set(a for a in sys.argv[1:] if not a.startswith('-'))
+
+
 def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend_in=40, blend_out=150, tremble=None, step=STEP):
+    if ONLY and name not in ONLY:
+        return None
     keys = sorted(keys, key=lambda k: k.t)
     times = []
     for a, b in zip(keys, keys[1:]):
@@ -433,34 +438,50 @@ def m1_clips():
             chudan(dur),
         ], priority='ATTACK', blend_in=30, blend_out=150)
 
-    # Kesa-giri: from the right shoulder down through them to the left hip.
-    kesa = (HASSO[0], HASSO[1], HASSO[2], 24)
-    kesa_thru = ((0.0, 17.0, 11.0), (-0.62, -0.35, 0.7), (-0.5, -0.8, -0.3), -18)
-    kesa_follow = ((-6.0, 10.5, 6.0), (-0.75, -0.6, 0.27), (-0.3, -0.8, -0.5), -30)
-    # Gyaku-kesa: rising from the low left through them to high right.
-    gyaku = ((-6.0, 10.5, 6.0), (-0.75, -0.55, 0.37), (0.2, 0.9, 0.3), -28)
-    gyaku_thru = ((1.0, 18.0, 11.0), (0.45, 0.55, 0.7), (0.3, 0.8, -0.5), 6)
-    gyaku_follow = ((6.5, 25.5, 4.0), (0.4, 0.9, -0.2), (0.2, 0.2, -0.95), 22)
+    # The big cuts run the whole height of her: from over her head, through them, down to her feet (and back up for the
+    # rising one). The body commits with them: up and back to wind, sinking and lunging through.
+    def wind_body(tw):
+        return pose(body(twist=tw, lean=-6, crouch=1.2, head_down=-6, head_turn=-tw * 0.3), leg('right', -20, 20, 4, -4), leg('left', 18, 18, 4, 6))
+
+    def sink_body(tw, deep=1.0, fwd=3.5):
+        return pose(body(twist=tw, lean=14 + 12 * deep, crouch=3.2 + 2.2 * deep, fwd=fwd, head_down=6, head_turn=-tw * 0.3),
+                    leg('right', -34 - 14 * deep, 36 + 22 * deep, 5, -6), leg('left', 28 + 8 * deep, 24 + 10 * deep, 5, 8))
+
+    def big(name, dur, contact, a, b, c, air=False, hold=200, prio='ATTACK'):
+        """a: (grip, blade, edge, body) over the head or at the feet; b: through them; c: the far end of the arc."""
+        bb = (lambda bod: air_body(0)) if air else (lambda bod: bod)
+        build(name, dur, [
+            chudan(0),
+            K(contact - 70, bb(a[3]), a[:3], 'two', 'out'),
+            K(contact, bb(b[3]), b[:3], 'two', 'in'),
+            K(contact + 80, bb(c[3]), c[:3], 'two', 'out'),
+            K(contact + hold, bb(c[3]), c[:3], 'two', 'linear'),
+            chudan(dur),
+        ], priority=prio, blend_in=30, blend_out=160)
+
+    # Kesa-giri: over the right side of her head, diagonally through them, down past her left foot.
+    over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), wind_body(30))
+    kesa_thru = ((0.0, 17.0, 11.5), (-0.55, -0.35, 0.76), (-0.5, -0.8, -0.3), sink_body(-14, 0.4))
+    feet_l = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), sink_body(-32, 1.0))
+    # Gyaku-kesa: from down by her left foot, up through them, to over her right shoulder.
+    gyaku_thru = ((1.0, 18.0, 11.5), (0.45, 0.55, 0.7), (0.3, 0.8, -0.5), sink_body(6, 0.3))
+    over_r2 = (ext((0.3, 1.0, -0.15), 8.4), (0.3, 0.85, -0.43), (0.25, 0.3, -0.92), wind_body(24))
     # Yoko: level, right to left.
     yoko = ((8.0, 18.0, 3.0), (0.75, 0.05, -0.65), (0.65, 0.0, 0.75), 30)
     yoko_thru = ((0.0, 18.0, 11.5), (-0.1, 0.03, 1.0), (-1.0, 0.0, -0.1), -6)
     yoko_follow = ((-7.5, 18.0, 4.5), (-0.92, 0.04, 0.35), (-0.35, 0.0, -0.92), -36)
-    cut('miwa_light_1', 440, kesa, kesa_thru, kesa_follow, 110)
-    cut('miwa_light_2', 440, gyaku, gyaku_thru, gyaku_follow, 110)
+    big('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, hold=190)
+    big('miwa_light_2', 440, 110, feet_l, gyaku_thru, over_r2, hold=190)
     cut('miwa_light_3', 450, yoko, yoko_thru, yoko_follow, 110)
-    cut('miwa_air_1', 410, kesa, kesa_thru, kesa_follow, 110, air=True)
-    cut('miwa_air_2', 410, gyaku, gyaku_thru, gyaku_follow, 110, air=True)
+    big('miwa_air_1', 410, 110, over_r, kesa_thru, feet_l, air=True, hold=170)
+    big('miwa_air_2', 410, 110, feet_l, gyaku_thru, over_r2, air=True, hold=170)
     cut('miwa_air_3', 410, yoko, yoko_thru, yoko_follow, 110, air=True)
 
-    # The finisher: a step in and shomen, straight down from jodan, held, then back.
-    build('miwa_light_4', 690, [
-        chudan(0),
-        K(90, guard_body(0, crouch=1.0), JODAN, 'two', 'out'),
-        K(150, cut_body(-4, lean=18, crouch=4.0, fwd=4.5, lunge=1.3), ((0.0, 15.0, 13.0), (0.0, -0.4, 0.92), (0.0, -0.92, -0.4)), 'two', 'in'),
-        K(215, cut_body(-4, lean=20, crouch=4.4, fwd=5.0, lunge=1.3), ((0.0, 10.0, 10.0), (0.0, -0.8, 0.6), (0.0, -0.6, -0.8)), 'two', 'out'),
-        K(400, cut_body(-4, lean=20, crouch=4.4, fwd=5.0, lunge=1.3), ((0.0, 10.0, 10.0), (0.0, -0.8, 0.6), (0.0, -0.6, -0.8)), 'two', 'linear'),
-        chudan(690),
-    ], priority='ATTACK', blend_in=40, blend_out=180)
+    # The finisher: a step in and shomen, straight down from high over her head to the ground at her feet, held, then back.
+    over = (ext((0.05, 1.0, -0.22), 8.6), (0.0, 0.42, -0.91), (0.0, 0.91, 0.42), wind_body(4))
+    shomen_thru = ((0.0, 15.5, 13.0), (0.0, -0.35, 0.94), (0.0, -0.94, -0.35), sink_body(-4, 0.5, fwd=4.5))
+    ground = (ext((0.0, -0.8, 0.6), 8.6), (0.0, -0.88, 0.47), (0.0, -0.47, -0.88), sink_body(-4, 1.2, fwd=5.0))
+    big('miwa_light_4', 690, 150, over, shomen_thru, ground, hold=260)
     # The uppercut: a vertical rising cut from low to high.
     build('miwa_uppercut', 620, [
         chudan(0),
@@ -470,15 +491,8 @@ def m1_clips():
         K(380, cut_body(-4, lean=-8, crouch=0.6, fwd=1.5), ((1.5, 28.0, 4.0), (0.0, 0.97, -0.25), (0.0, 0.25, 0.97)), 'two', 'linear'),
         chudan(620),
     ], priority='ATTACK', blend_in=40, blend_out=180)
-    # The downslam: shomen from above in the air.
-    build('miwa_downslam', 610, [
-        chudan(0),
-        K(85, air_body(0, 0.6), JODAN, 'two', 'out'),
-        K(150, air_body(-4, 0.4), ((0.0, 15.0, 12.0), (0.0, -0.45, 0.89), (0.0, -0.89, -0.45)), 'two', 'in'),
-        K(220, air_body(-4, 0.4), ((0.0, 9.0, 9.0), (0.0, -0.85, 0.52), (0.0, -0.52, -0.85)), 'two', 'out'),
-        K(380, air_body(-4, 0.4), ((0.0, 9.0, 9.0), (0.0, -0.85, 0.52), (0.0, -0.52, -0.85)), 'two', 'linear'),
-        chudan(610),
-    ], priority='ATTACK', blend_in=40, blend_out=180)
+    # The downslam: shomen from above in the air, all the way down.
+    big('miwa_downslam', 610, 150, over, shomen_thru, ground, air=True, hold=230)
     # The sprint cut: running, a level draw-cut left to right as she passes (one hand, the other swinging).
     run = pose(body(twist=10, lean=22, crouch=2.6, fwd=2.0, head_down=-8), leg('right', -50, 60, 4), leg('left', 36, 40, 4))
     build('miwa_sprint', 580, [
@@ -505,12 +519,13 @@ def m1_clips():
     for i, t in enumerate(range(500, 1300, 250)):
         keys.append(K(t, cut_body(20 + (1.5 if i % 2 == 0 else 0), crouch=2.8 + (0.3 if i % 2 == 0 else 0)), HASSO, 'two', 'inout'))
     build('miwa_heavy_charge', 1250, keys, loop=(500, 1250), priority='ATTACK', blend_in=60, blend_out=120, step=50)
+    # The heavy: from hasso, up over her head and a full kesa-giri down to her feet with a big step.
     build('miwa_heavy', 820, [
         K(0, cut_body(22, crouch=2.8), HASSO, 'two'),
-        K(140, cut_body(30, crouch=3.0), ((7.5, 26.0, 0.5), (0.35, 0.8, -0.5), (0.5, 0.3, 0.8)), 'two', 'out'),
-        K(200, cut_body(-22, lean=16, crouch=4.0, fwd=4.5, lunge=1.3), ((0.0, 16.0, 13.0), (-0.6, -0.4, 0.7), (-0.5, -0.8, -0.3)), 'two', 'in'),
-        K(280, cut_body(-38, lean=18, crouch=4.4, fwd=5.0, lunge=1.3), ((-7.0, 9.5, 6.0), (-0.75, -0.62, 0.22), (-0.3, -0.8, -0.5)), 'two', 'out'),
-        K(480, cut_body(-38, lean=18, crouch=4.4, fwd=5.0, lunge=1.3), ((-7.0, 9.5, 6.0), (-0.75, -0.62, 0.22), (-0.3, -0.8, -0.5)), 'two', 'linear'),
+        K(130, wind_body(32), over_r[:3], 'two', 'out'),
+        K(200, sink_body(-16, 0.6, fwd=4.5), kesa_thru[:3], 'two', 'in'),
+        K(290, sink_body(-34, 1.25, fwd=5.0), feet_l[:3], 'two', 'out'),
+        K(490, sink_body(-34, 1.25, fwd=5.0), feet_l[:3], 'two', 'linear'),
         chudan(820),
     ], priority='ATTACK', blend_in=0, blend_out=200)
 

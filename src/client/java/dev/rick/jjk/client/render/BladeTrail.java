@@ -9,33 +9,47 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
- * The light a fast katana leaves behind (New Shadow Style): every frame the drawn blade's guard and tip are read off the
- * real hand (client/anim/HandPos, the same transform the sword is drawn with), and the surface the blade swept over the
- * last couple of ticks is drawn as a fading band, bright toward the tip. So a cut's trail is exactly the path the sword
- * took: an arc where it arced, a line where it thrust, nothing while it is held still.
+ * The slash a katana cuts through the air (New Shadow Style), traced off the real cutting edge.
+ *
+ * <p>Every frame, seven points along the drawn blade's curved edge (client/render/YutaGear.miwaEdge, through the same
+ * hand transform the sword is drawn with, client/anim/HandPos) are recorded. The surface they swept over the last couple of
+ * ticks is rebuilt smoothly between frames (Catmull-Rom through the samples, so a cut is an arc, not a fan of flat
+ * facets). Only the edge is drawn: the thin band its outer edge swept, the bright arc of the point's path, hot white
+ * where the steel is now and cooling into the tail. It is lit only while the blade is moving fast and only
+ * as much as the edge leads the motion: a real cut, edge first, flares; the flat of a blade being repositioned doesn't.
+ * The steel itself glints along its edge while it cuts.
  */
 public final class BladeTrail {
-    /** One sample of the blade: when, and where its guard and tip were (world). */
-    private record Sample(float time, Vec3 base, Vec3 tip) {}
+    private static final int STATIONS = 7;
+
+    /** One sample of the blade: when, the edge points (habaki to point, world), and the edge's facing at the point. */
+    private record Sample(float time, Vec3[] edge, Vec3 facing) {
+        Vec3 tip() {
+            return edge[STATIONS - 1];
+        }
+    }
 
     private static final Map<Integer, ArrayDeque<Sample>> TRAILS = new HashMap<>();
-    /** How long the swept light lingers (ticks). */
-    private static final float LIFE = 2.6f;
+    /** How long the slash lingers (ticks). */
+    private static final float LIFE = 2.4f;
     /** Tip speed (blocks a tick) below which the blade leaves no light, and at which it is full. */
-    private static final float SLOW = 0.35f, FAST = 1.4f;
-    // The katana in the fist (client/render/YutaGear.miwaKatana, YutaGearLayer): 2 px past the wrist, the blade along -z.
-    private static final Vector3f GUARD = new Vector3f(0, 2f, -1.8f);
-    private static final Vector3f TIP = YutaGear.miwaTip().add(0, 2f, -0.2f);
-    private static final float[] CORE = {1f, 1f, 1f}, EDGE = {0.62f, 0.8f, 1f};
+    private static final float SLOW = 0.3f, FAST = 1.2f;
+    private static final float GRIP_Y = 2f, GRIP_Z = -0.2f;
+    private static final float[] HOT = {1f, 1f, 1f};
+    /** Subdivisions between two samples when the surface is rebuilt. */
+    private static final int SUB = 4;
 
     private BladeTrail() {}
 
@@ -51,61 +65,127 @@ public final class BladeTrail {
             }
             Matrix4f hand = HandPos.handWorld(le, partial, true);
             if (hand == null) continue;
-            Vector3f b = hand.transformPosition(new Vector3f(GUARD)), t = hand.transformPosition(new Vector3f(TIP));
+            Vec3[] edge = new Vec3[STATIONS];
+            for (int i = 0; i < STATIONS; i++) {
+                Vector3f v = YutaGear.miwaEdge(0.08f + 0.92f * i / (STATIONS - 1)).add(0, GRIP_Y, GRIP_Z);
+                edge[i] = vec(hand.transformPosition(v));
+            }
+            Vector3f f = hand.transformDirection(new Vector3f(0, 1, 0));
             ArrayDeque<Sample> q = TRAILS.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
             Sample last = q.peekLast();
             // Frames drawn at the same moment (a paused game, a second pass) add nothing.
-            if (last == null || time - last.time > 1e-3f) q.addLast(new Sample(time, new Vec3(b.x, b.y, b.z), new Vec3(t.x, t.y, t.z)));
+            if (last == null || time - last.time > 1e-3f) q.addLast(new Sample(time, edge, new Vec3(f.x, f.y, f.z).normalize()));
             while (!q.isEmpty() && time - q.peekFirst().time > LIFE) q.removeFirst();
         }
         TRAILS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         for (ArrayDeque<Sample> q : TRAILS.values()) draw(c, ps, cam, q, time);
     }
 
-    private static void draw(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ArrayDeque<Sample> q, float time) {
-        int n = q.size();
-        if (n < 2) return;
-        Vector3f[] soft = new Vector3f[n], tip = new Vector3f[n], edge = new Vector3f[n];
-        float[] glow = new float[n], core = new float[n], width = new float[n];
-        Iterator<Sample> it = q.iterator();
-        Sample prev = null;
-        boolean any = false;
-        for (int i = 0; i < n; i++) {
-            Sample s = it.next();
-            // The soft sweep covers the outer half of the blade, the hard core only its last fifth: the light gathers
-            // where the steel moves fastest.
-            soft[i] = rel(s.base.lerp(s.tip, 0.45), cam);
-            edge[i] = rel(s.base.lerp(s.tip, 0.8), cam);
-            tip[i] = rel(s.tip, cam);
-            float speed = 0;
-            if (prev != null) {
-                double step = s.tip.distanceTo(prev.tip);
-                // A teleport (Passing Cut) is a jump, not a swing: no light across it.
-                speed = step > 2.4 ? 0 : (float) (step / Math.max(0.05, s.time - prev.time));
+    /**
+     * Which way the blade nearest {@code pos} is cutting right now (its point's direction of travel), or null if no
+     * katana is swinging near there: hit effects lay their cut lines along the blade's real path.
+     */
+    @Nullable
+    public static Vec3 cutDirection(Vec3 pos, double within) {
+        Vec3 best = null;
+        double bd = within * within;
+        for (ArrayDeque<Sample> q : TRAILS.values()) {
+            if (q.size() < 2) continue;
+            Sample a = null, b = q.peekLast();
+            for (Iterator<Sample> it = q.descendingIterator(); it.hasNext(); ) {
+                Sample s = it.next();
+                if (s != b && b.tip().distanceTo(s.tip()) > 0.05) {
+                    a = s;
+                    break;
+                }
             }
-            float k = Math.max(0, Math.min(1, (speed - SLOW) / (FAST - SLOW)));
-            float fade = Math.max(0, 1 - (time - s.time) / LIFE);
-            fade = fade * fade * fade;
-            glow[i] = 0.22f * k * fade;
-            core[i] = 0.55f * k * fade;
-            width[i] = 0.022f * (0.4f + 0.6f * fade);
-            any |= k > 0;
-            prev = s;
+            if (a == null) continue;
+            double d = b.tip().distanceToSqr(pos);
+            if (d < bd) {
+                bd = d;
+                best = b.tip().subtract(a.tip()).normalize();
+            }
+        }
+        return best;
+    }
+
+    private static void draw(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ArrayDeque<Sample> q, float time) {
+        if (q.size() < 2) return;
+        List<Sample> list = new ArrayList<>(q);
+        int n = list.size();
+        // Light per recorded sample: fast, edge-first, and fading with age.
+        float[] light = new float[n];
+        boolean any = false;
+        for (int i = 1; i < n; i++) {
+            Sample s = list.get(i), p = list.get(i - 1);
+            Vec3 move = s.tip().subtract(p.tip());
+            double step = move.length();
+            float speed = step > 2.6 ? 0 : (float) (step / Math.max(0.05, s.time - p.time));
+            float k = clamp((speed - SLOW) / (FAST - SLOW));
+            float lead = step > 1e-4 ? (float) Math.max(0, s.facing.dot(move.scale(1 / step))) : 0;
+            float fade = clamp(1 - (time - s.time) / LIFE);
+            light[i] = k * (0.3f + 0.7f * lead) * fade * fade;
+            any |= light[i] > 0.01f;
         }
         if (!any) return;
-        // Each sample's light reaches back to the one before it, so the band starts where the fast stretch began.
-        for (int i = 0; i + 1 < n; i++) {
-            glow[i] = Math.max(glow[i], glow[i + 1] * 0.7f);
-            core[i] = Math.max(core[i], core[i + 1] * 0.7f);
+        light[0] = light[1] * 0.6f;
+        // Rebuild the surface between samples, smoothly.
+        int rows = (n - 1) * SUB + 1;
+        Vector3f[][] grid = new Vector3f[STATIONS][rows];
+        float[] a = new float[rows];
+        float[] age = new float[rows];
+        for (int r = 0; r < rows; r++) {
+            int i = Math.min(n - 2, r / SUB);
+            float u = (r - i * SUB) / (float) SUB;
+            if (r == rows - 1) {
+                i = n - 2;
+                u = 1;
+            }
+            Sample p0 = list.get(Math.max(0, i - 1)), p1 = list.get(i), p2 = list.get(i + 1), p3 = list.get(Math.min(n - 1, i + 2));
+            for (int st = 0; st < STATIONS; st++) grid[st][r] = rel(catmull(p0.edge[st], p1.edge[st], p2.edge[st], p3.edge[st], u), cam);
+            a[r] = light[i] + (light[i + 1] - light[i]) * u;
+            age[r] = (time - (p1.time + (p2.time - p1.time) * u)) / LIFE;
         }
-        float[] arc = new float[n];
-        for (int i = 0; i < n; i++) arc[i] = Math.min(1f, core[i] * 1.6f);
         ps.pushPose();
-        Glow.sweep(c, ps, soft, tip, glow, 0.0f, EDGE[0], EDGE[1], EDGE[2]);
-        Glow.sweep(c, ps, edge, tip, core, 0.1f, CORE[0], CORE[1], CORE[2]);
-        // The tip's own path: one thin, hard, bright arc, the line the eye follows.
-        Glow.ribbon(c, ps, tip, width, arc, CORE[0], CORE[1], CORE[2]);
+        // Just the edge: the thin band the cutting edge itself swept (its outer sixth, to the point), white where the
+        // blade is now and cooling into the tail.
+        float[] band = new float[rows];
+        for (int r = 0; r < rows; r++) band[r] = a[r] * 0.9f * clamp(1.25f - age[r] * 1.4f);
+        Glow.sweep(c, ps, grid[STATIONS - 2], grid[STATIONS - 1], band, 0.35f, HOT[0], HOT[1], HOT[2]);
+        // The point's own path: one thin, hard, bright arc.
+        float[] width = new float[rows], arc = new float[rows];
+        for (int r = 0; r < rows; r++) {
+            width[r] = 0.03f * (0.35f + 0.65f * clamp(1 - age[r]));
+            arc[r] = Math.min(1f, a[r] * 1.5f);
+        }
+        Glow.ribbon(c, ps, grid[STATIONS - 1], width, arc, HOT[0], HOT[1], HOT[2]);
+        // The steel glinting along its edge while it cuts.
+        float now = a[rows - 1];
+        if (now > 0.15f) {
+            Vector3f[] edge = new Vector3f[STATIONS];
+            float[] ew = new float[STATIONS], ea = new float[STATIONS];
+            for (int st = 0; st < STATIONS; st++) {
+                edge[st] = grid[st][rows - 1];
+                ew[st] = 0.025f + 0.02f * st / (STATIONS - 1f);
+                ea[st] = now * (0.3f + 0.7f * st / (STATIONS - 1f));
+            }
+            Glow.ribbon(c, ps, edge, ew, ea, HOT[0], HOT[1], HOT[2]);
+        }
         ps.popPose();
+    }
+
+    private static Vec3 catmull(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float t) {
+        double t2 = t * t, t3 = t2 * t;
+        return p0.scale(-0.5 * t3 + t2 - 0.5 * t).add(p1.scale(1.5 * t3 - 2.5 * t2 + 1))
+                .add(p2.scale(-1.5 * t3 + 2 * t2 + 0.5 * t)).add(p3.scale(0.5 * t3 - 0.5 * t2));
+    }
+
+    private static float clamp(float v) {
+        return Math.max(0, Math.min(1, v));
+    }
+
+    private static Vec3 vec(Vector3f v) {
+        return new Vec3(v.x, v.y, v.z);
     }
 
     private static Vector3f rel(Vec3 p, Vec3 cam) {

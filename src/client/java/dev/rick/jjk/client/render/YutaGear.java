@@ -83,6 +83,17 @@ public final class YutaGear {
         return MIWA_SORI * k * k;
     }
 
+    /**
+     * A point on the cutting edge {@code k} of the way from the habaki (0) to the point (1), in the katana's own frame
+     * (px): the edge follows the blade's curve and its narrowing, exactly as {@link #miwaKatana} draws it.
+     */
+    public static org.joml.Vector3f miwaEdge(float k) {
+        float s = MIWA_BLADE * k;
+        float h = 1.75f - 0.6f * k;
+        float top = k > 0.86f ? h * (0.62f - (k - 0.86f) / 0.14f * 0.57f) : h * 0.62f;
+        return new org.joml.Vector3f(0, -miwaSag(s) + top + 0.3f, -(1.6f + s));
+    }
+
     /** Where the blade's tip is in the katana's own frame (px): for effects that follow the steel. */
     public static org.joml.Vector3f miwaTip() {
         return new org.joml.Vector3f(0, -miwaSag(MIWA_BLADE), -(1.6f + MIWA_BLADE));

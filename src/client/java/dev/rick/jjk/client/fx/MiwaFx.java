@@ -90,7 +90,11 @@ final class MiwaFx {
             // The line the draw lays through someone: it hangs until the snap.
             case "miwa_line" -> {
                 sound("miwa_line", pos, 0.45f, 1f + RNG.nextFloat() * 0.05f);
-                if (drawn) cutLine(pos, d.add(0, 0.12, 0), 0.95f * s, 0.04f, s > 1.2f ? 3 : 4, now);
+                if (drawn) {
+                    // Laid along the path the blade really took through them (the snap will part along the same line).
+                    Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.5);
+                    cutLine(pos, blade != null ? blade : d.add(0, 0.12, 0), 0.95f * s, 0.04f, s > 1.2f ? 3 : 4, now);
+                }
             }
             case "miwa_snap", "miwa_perfect_snap" -> {
                 boolean perfect = p.id().equals("miwa_perfect_snap");
@@ -268,7 +272,8 @@ final class MiwaFx {
      * cut. Shards are drawn a tick apart at growing offsets, so they visibly separate.
      */
     static void snap(ClientLevel level, Vec3 center, Vec3 dir, float s, long now) {
-        Vec3 d = dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(1, 0, 0);
+        Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(center, 4.5);
+        Vec3 d = blade != null ? blade : dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(1, 0, 0);
         Vec3 perp = d.cross(UP);
         if (perp.lengthSqr() < 1e-4) perp = new Vec3(1, 0, 0);
         perp = perp.normalize().cross(d).normalize();
@@ -291,6 +296,8 @@ final class MiwaFx {
 
     /** A clean contact on a target (the M1s): a short line along the blade's path and a few sparks. */
     private static void contact(ClientLevel level, Vec3 pos, Vec3 d, float s, long now) {
+        Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.0);
+        if (blade != null) d = blade;
         cutLine(pos, d, 0.7f * s, 0.035f * s, 3, now);
         Flashes.flash(pos, 0.9f * s, 0.2f, WHITE, 1f, 3, now);
         sparks(level, pos, d, q((int) (5 * s)), 0.45 * s, STEEL, 0.08f, 5);
