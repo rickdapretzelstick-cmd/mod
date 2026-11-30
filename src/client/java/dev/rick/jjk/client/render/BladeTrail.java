@@ -32,8 +32,9 @@ public final class BladeTrail {
     private static final float LIFE = 2.6f;
     /** Tip speed (blocks a tick) below which the blade leaves no light, and at which it is full. */
     private static final float SLOW = 0.35f, FAST = 1.4f;
-    // The katana in the fist (client/render/YutaGear.katana, YutaGearLayer): 2 px past the wrist, the blade along -z.
-    private static final Vector3f GUARD = new Vector3f(0, 2f, -1.6f), TIP = new Vector3f(0, 2f, -18.6f);
+    // The katana in the fist (client/render/YutaGear.miwaKatana, YutaGearLayer): 2 px past the wrist, the blade along -z.
+    private static final Vector3f GUARD = new Vector3f(0, 2f, -1.8f);
+    private static final Vector3f TIP = YutaGear.miwaTip().add(0, 2f, -0.2f);
     private static final float[] CORE = {1f, 1f, 1f}, EDGE = {0.62f, 0.8f, 1f};
 
     private BladeTrail() {}

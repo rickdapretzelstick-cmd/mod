@@ -58,12 +58,12 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             ps.pushPose();
             model.body.translateAndRotate(ps);
             ps.translate(2.2f / 16f, 9.0f / 16f, -3.4f / 16f);
-            ps.rotate(Axis.XP.rotationDegrees(125f));
-            ps.rotate(Axis.YP.rotationDegrees(-16f));
+            ps.rotate(Axis.XP.rotationDegrees(177f));
+            ps.rotate(Axis.YP.rotationDegrees(-28f));
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
-                sheath(pose, buf, light);
-                // The handle and guard stand out of the mouth, up and forward toward her right hand.
-                if (!drawn) katana(pose, buf, light, false);
+                miwaSheath(pose, buf, light);
+                // The handle and guard stand out of the mouth, forward toward her right hand.
+                if (!drawn) miwaKatana(pose, buf, light, false);
             });
             ps.popPose();
         }
@@ -87,7 +87,10 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             model.translateToHand(state, HumanoidArm.RIGHT, ps);
             // In the fist, pointing forward out of it like a held item (the hand's own rotation angles the blade).
             ps.translate(-1f / 16f, 10f / 16f, -0.2f / 16f);
-            c.submitCustomGeometry(ps, TYPE, (pose, buf) -> katana(pose, buf, light, true));
+            c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
+                if (yuta) katana(pose, buf, light, true);
+                else miwaKatana(pose, buf, light, true);
+            });
             ps.popPose();
         }
 

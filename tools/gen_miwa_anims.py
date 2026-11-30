@@ -38,9 +38,9 @@ STEP = 25  # ms between solved samples on fast stretches
 _REST = ik.fk({})
 _CHEST_INV = np.linalg.inv(_REST['chest'])
 # The scabbard as client/render/YutaGearLayer draws it for New Shadow Style: its mouth at the front left of the sash
-# (chest frame + (2.2, 1, -3.4) px), turned Rx(125) Ry(-16); the blade runs down its -z, the handle stands out of it.
+# (chest frame + (2.2, 1, -3.4) px), turned Rx(177) Ry(-28); the blade runs down its -z, the handle stands out of it.
 _MOUTH_REST = np.array([2.2, 9.0, -3.4])
-_SHEATH_DIR_REST = ik.rot([125, 0, 0]) @ ik.rot([0, -16, 0]) @ np.array([0.0, 0, -1])  # (PoseStack: XP then YP)
+_SHEATH_DIR_REST = ik.rot([177, 0, 0]) @ ik.rot([0, -28, 0]) @ np.array([0.0, 0, -1])  # (PoseStack: XP then YP)
 _HILT_REST = _MOUTH_REST - _SHEATH_DIR_REST * 2.6
 _SAYA_REST = _MOUTH_REST + _SHEATH_DIR_REST * 2.8
 

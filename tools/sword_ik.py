@@ -35,7 +35,7 @@ GRIP = {'right': np.array([0.0, 2.0, -0.2]), 'left': np.array([0.0, 2.0, -0.2])}
 SHIFT = {'right': np.array([1.0, 0, 0]), 'left': np.array([-1.0, 0, 0])}
 BLADE_LOCAL = np.array([0.0, 0, -1])
 EDGE_LOCAL = np.array([0.0, 1, 0])
-BLADE_LEN = 18.6
+BLADE_LEN = 24.1
 # How far down the handle the second hand holds (px from the first grip toward the pommel).
 TWO_HAND_GAP = 3.6
 

@@ -69,4 +69,75 @@ public final class YutaGear {
         box(pose, buf, -0.65f, -1.15f, -0.8f, 0.65f, 1.05f, 0f, SHEATH_TRIM, light);
         box(pose, buf, -0.65f, -1.15f, -16.0f, 0.65f, 1.05f, -15.2f, SHEATH_TRIM, light);
     }
+
+    // --- Kasumi Miwa's katana (New Shadow Style): long, curved, with real fittings ---
+
+    /** Blade length (px, guard to tip along the curve) and how far the tip curves back toward the spine (sori). */
+    public static final float MIWA_BLADE = 22.5f, MIWA_SORI = 3.0f;
+    private static final float MIWA_HANDLE = 9f;
+    private static final int SEGMENTS = 14;
+
+    /** How far the blade's centre line has curved toward the spine (-y) at {@code s} px along it. */
+    public static float miwaSag(float s) {
+        float k = s / MIWA_BLADE;
+        return MIWA_SORI * k * k;
+    }
+
+    /** Where the blade's tip is in the katana's own frame (px): for effects that follow the steel. */
+    public static org.joml.Vector3f miwaTip() {
+        return new org.joml.Vector3f(0, -miwaSag(MIWA_BLADE), -(1.6f + MIWA_BLADE));
+    }
+
+    /** A box segment of the curved blade (or scabbard): its cross-section from y0 to y1, half-width w, from s0 to s1 px. */
+    private static void bent(PoseStack.Pose pose, VertexConsumer buf, float start, float s0, float s1, float y0, float y1, float w, int swatch, int light) {
+        float sm = (s0 + s1) * 0.5f;
+        float slope = 2 * MIWA_SORI * sm / (MIWA_BLADE * MIWA_BLADE);
+        PoseStack.Pose p = pose.copy();
+        p.translate(0, -miwaSag(s0) / 16f, -(start + s0) / 16f);
+        p.rotate(com.mojang.math.Axis.XP.rotation((float) -Math.atan(slope)));
+        box(p, buf, -w, y0, -(s1 - s0) - 0.02f, w, y1, 0.02f, swatch, light);
+    }
+
+    /**
+     * The katana along -z from its grip at the origin, edge toward +y: a 9 px tsuka (two hands' worth) wrapped in a
+     * diamond pattern with a gold kashira, a round tsuba, the gold habaki, then a 22.5 px blade with a sori (it curves back
+     * toward the spine), a pale hamon along the edge, a dark spine, and an angled kissaki.
+     */
+    public static void miwaKatana(PoseStack.Pose pose, VertexConsumer buf, int light, boolean blade) {
+        // Tsuka: a black core, the wrap crossing it in diamonds, the gold kashira at its end.
+        box(pose, buf, -0.6f, -0.72f, -0.4f, 0.6f, 0.72f, MIWA_HANDLE, BLACK, light);
+        for (int i = 0; i < 7; i++) {
+            float z = 0.2f + i * 1.2f;
+            box(pose, buf, -0.66f, -0.78f, z, 0.66f, 0.78f, z + 0.5f, WRAP, light);
+        }
+        box(pose, buf, -0.7f, -0.82f, MIWA_HANDLE - 0.6f, 0.7f, 0.82f, MIWA_HANDLE + 0.3f, GOLD, light);
+        // Tsuba: a rounded guard (two overlapping plates), dark iron.
+        box(pose, buf, -1.5f, -1.15f, -1.0f, 1.5f, 1.15f, -0.45f, GUARD, light);
+        box(pose, buf, -1.15f, -1.5f, -1.0f, 1.15f, 1.5f, -0.45f, GUARD, light);
+        if (!blade) return;
+        // Habaki: the gold collar where the blade leaves the guard.
+        box(pose, buf, -0.36f, -0.8f, -1.6f, 0.36f, 1.2f, -1.0f, GOLD, light);
+        float start = 1.6f;
+        for (int i = 0; i < SEGMENTS; i++) {
+            float s0 = MIWA_BLADE * i / SEGMENTS, s1 = MIWA_BLADE * (i + 1) / SEGMENTS;
+            float k = (s0 + s1) * 0.5f / MIWA_BLADE;
+            float h = 1.75f - 0.6f * k;           // the blade narrows toward the point
+            boolean point = i >= SEGMENTS - 2;    // the kissaki: the edge sweeps up to meet the spine
+            float edgeTop = point ? h * (i == SEGMENTS - 1 ? 0.05f : 0.45f) : h * 0.62f;
+            bent(pose, buf, start, s0, s1, -h * 0.38f, edgeTop, 0.24f, STEEL, light);
+            bent(pose, buf, start, s0, s1, edgeTop - 0.02f, edgeTop + (point ? 0.22f : 0.42f), 0.14f, EDGE, light);
+            bent(pose, buf, start, s0, s1, -h * 0.38f - 0.12f, -h * 0.38f + 0.05f, 0.14f, GUARD, light);
+        }
+    }
+
+    /** Miwa's scabbard along -z from its mouth at the origin, following the blade's curve, with a gold koiguchi and kojiri. */
+    public static void miwaSheath(PoseStack.Pose pose, VertexConsumer buf, int light) {
+        float len = MIWA_BLADE + 1.8f;
+        for (int i = 0; i < SEGMENTS; i++) {
+            float s0 = len * i / SEGMENTS, s1 = len * (i + 1) / SEGMENTS;
+            bent(pose, buf, 0f, s0, s1, -0.85f, 1.2f, 0.5f, SHEATH, light);
+        }
+        box(pose, buf, -0.58f, -0.93f, -0.7f, 0.58f, 1.28f, 0f, GOLD, light);
+        bent(pose, buf, 0f, len - 0.8f, len, -0.9f, 1.25f, 0.56f, SHEATH_TRIM, light);
+    }
 }
