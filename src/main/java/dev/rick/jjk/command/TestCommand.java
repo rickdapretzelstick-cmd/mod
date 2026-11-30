@@ -31,7 +31,12 @@ public final class TestCommand {
     private TestCommand() {}
 
     /** One action on a page: its button label, the command it runs, and a line on what it does. */
-    private record Entry(String label, String command, String hint) {}
+    private record Entry(String label, String command, String hint) {
+        Entry {
+            label = dev.rick.jjk.core.Names.of(label);
+            hint = dev.rick.jjk.core.Names.of(hint);
+        }
+    }
 
     private static final Map<String, List<Entry>> PAGES = new LinkedHashMap<>();
     static {

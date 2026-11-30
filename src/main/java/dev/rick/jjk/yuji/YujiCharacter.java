@@ -65,12 +65,12 @@ public final class YujiCharacter extends JJKCharacter {
 
     @Override
     public String title() {
-        return "Vessel";
+        return dev.rick.jjk.core.Names.of("Vessel");
     }
 
     @Override
     public String description() {
-        return "Cursed Strikes, Crushing Blow, Divergent Fist and Manji Kick, feinted with Combat Instincts. Awaken the King of Curses for Shrine: Dismantle, Cleave, Open and Malevolent Shrine.";
+        return dev.rick.jjk.core.Names.of("Cursed Strikes, Crushing Blow, Divergent Fist and Manji Kick, feinted with Combat Instincts. Awaken the King of Curses for Shrine: Dismantle, Cleave, Open and Malevolent Shrine.");
     }
 
     @Override

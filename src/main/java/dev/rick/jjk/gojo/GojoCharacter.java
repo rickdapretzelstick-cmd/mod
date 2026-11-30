@@ -50,12 +50,12 @@ public final class GojoCharacter extends JJKCharacter {
 
     @Override
     public String title() {
-        return "Honored One";
+        return dev.rick.jjk.core.Names.of("Honored One");
     }
 
     @Override
     public String description() {
-        return "Lapse Blue, Reversal Red, Rapid Punches and Twofold Kick, with Limitless on the Special. Awaken the Six Eyes for the MAX techniques, Hollow Purple and Infinite Void.";
+        return dev.rick.jjk.core.Names.of("Lapse Blue, Reversal Red, Rapid Punches and Twofold Kick, with Limitless on the Special. Awaken the Six Eyes for the MAX techniques, Hollow Purple and Infinite Void.");
     }
 
     /** Infinity is implemented but currently kept out of the moveset unless the config brings it back. */

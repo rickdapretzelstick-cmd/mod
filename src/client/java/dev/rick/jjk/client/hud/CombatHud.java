@@ -26,7 +26,7 @@ public final class CombatHud {
     private record Meta(String name, int color, boolean ultimate, Identifier icon) {}
 
     private static Meta meta(String name, int color, boolean ultimate, String icon) {
-        return new Meta(name, color, ultimate, JJK.id("textures/gui/ability/" + icon + ".png"));
+        return new Meta(dev.rick.jjk.core.Names.of(name), color, ultimate, JJK.id("textures/gui/ability/" + icon + ".png"));
     }
 
     /** Presentation per ability id. Infinity keeps its entry for when it returns to the moveset. */

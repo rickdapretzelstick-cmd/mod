@@ -77,3 +77,22 @@ java {
 }
 
 jar { from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } } }
+
+// The clean build: the regular jar with every sound that came from Jujutsu Shenanigans replaced by an original synthesised
+// one (tools/gen_clean_sounds.py) and simplified names for the moves and titles JJS named (display_names.json), both from
+// src/clean/resources laid over the jar. ./gradlew cleanJar -> build/libs/jujutsu-<version>-clean.jar
+tasks.register('cleanJar', Zip) {
+    group = 'build'
+    description = 'Builds the jar with original sounds and simplified names (src/clean/resources overlaid).'
+    def base = tasks.named('jar')
+    dependsOn base
+    archiveFileName = "jujutsu-${project.version}-clean.jar"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // The overlay first: where both have a file, the clean one is kept.
+    from('src/clean/resources')
+    from({ zipTree(base.get().archiveFile) }) {
+        // Old Jujutsu Shenanigans clips no sound event uses any more: not shipped in the clean jar.
+        exclude 'assets/jjk/sounds/dash_hit.ogg', 'assets/jjk/sounds/rapid_hit*.ogg'
+    }
+}

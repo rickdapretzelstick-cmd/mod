@@ -110,12 +110,12 @@ public final class YutaCharacter extends JJKCharacter {
 
     @Override
     public String title() {
-        return "Cursed Partners";
+        return dev.rick.jjk.core.Names.of("Cursed Partners");
     }
 
     @Override
     public String description() {
-        return "A swordsman and the Queen of Curses: Severing Path, Resolute Slash, Outburst and Second Wind, with Rika's own moveset on the Special. True Love brings her out fully: Copy, Energy Ripple, the True Love Beam and Authentic Mutual Love.";
+        return dev.rick.jjk.core.Names.of("A swordsman and the Queen of Curses: Severing Path, Resolute Slash, Outburst and Second Wind, with Rika's own moveset on the Special. True Love brings her out fully: Copy, Energy Ripple, the True Love Beam and Authentic Mutual Love.");
     }
 
     @Override

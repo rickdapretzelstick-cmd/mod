@@ -65,12 +65,12 @@ public final class HakariCharacter extends JJKCharacter {
 
     @Override
     public String title() {
-        return "Restless Gambler";
+        return dev.rick.jjk.core.Names.of("Restless Gambler");
     }
 
     @Override
     public String description() {
-        return "Brawls with pachinko balls, shutter doors and rough cursed energy. Idle Death Gamble spins for a Jackpot that makes him nearly unkillable.";
+        return dev.rick.jjk.core.Names.of("Brawls with pachinko balls, shutter doors and rough cursed energy. Idle Death Gamble spins for a Jackpot that makes him nearly unkillable.");
     }
 
     @Override

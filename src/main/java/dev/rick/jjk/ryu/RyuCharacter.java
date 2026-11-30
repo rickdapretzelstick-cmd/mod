@@ -73,13 +73,13 @@ public final class RyuCharacter extends JJKCharacter {
 
     @Override
     public String title() {
-        return "True Cannon";
+        return dev.rick.jjk.core.Names.of("True Cannon");
     }
 
     @Override
     public String description() {
-        return "Granite Blast, Unsatisfied, Second Helping and Appetizer, fired from his pompadour until he Overheats; Restyle cools him. "
-                + "Every Last Drop. is his everything: fired hot enough, it awakens him into Decadence.";
+        return dev.rick.jjk.core.Names.of("Granite Blast, Unsatisfied, Second Helping and Appetizer, fired from his pompadour until he Overheats; Restyle cools him. "
+                + "Every Last Drop. is his everything: fired hot enough, it awakens him into Decadence.");
     }
 
     @Override
