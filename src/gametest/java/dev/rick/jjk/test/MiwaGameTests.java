@@ -270,4 +270,26 @@ public class MiwaGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    public void anM1BitesThenDrivesThrough(GameTestHelper h) {
+        floor(h, 8);
+        TrainingDummy t = dummy(h, 3.5, 4.5);
+        TrainingDummy m = miwa(h, 3.5, 2.5, t);
+        AtomicReference<Vec3> pushed = new AtomicReference<>();
+        h.runAfterDelay(3, () -> {
+            HitResolver.resolve(Hit.builder(m, "miwa_light_1").type(ModDamageTypes.MELEE).damage(4f).tag(AttackTag.MELEE)
+                    .origin(m.getEyePosition()).knockback(dev.rick.jjk.core.combat.Knockback.set(new Vec3(0, 0.3, 0.6)))
+                    .hitstun(10).fx("miwa_hit_light", 1f).build(), t);
+            pushed.set(t.position());
+            // The blade has met resistance: both held, the push waiting.
+            h.assertTrue(dev.rick.jjk.core.fx.BlackFlash.held(t), "the blow bites (held)");
+            h.assertTrue(t.getDeltaMovement().lengthSqr() < 1e-6, "its knockback waits");
+        });
+        h.runAfterDelay(3 + MiwaCombat.cfg().biteTicks + 4, () -> {
+            h.assertFalse(dev.rick.jjk.core.fx.BlackFlash.held(t), "then lets go");
+            h.assertTrue(t.position().distanceTo(pushed.get()) > 0.3, "and drives them off (" + t.position().distanceTo(pushed.get()) + ")");
+            h.succeed();
+        });
+    }
 }

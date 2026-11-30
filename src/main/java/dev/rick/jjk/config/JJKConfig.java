@@ -1538,6 +1538,11 @@ public final class JJKConfig {
         public int drawSnapDelay = 3, perfectSnapDelay = 2;
         /** Both of them held in the Perfect Draw's cut, and in the flurry's buried thrust. */
         public int perfectHitStop = 4, buryHitStop = 3;
+        /**
+         * Her M1 bites: on contact the blade meets resistance, both of them held this long (light / heavier blows) while
+         * the swing strains, then it drives through and the knockback lands.
+         */
+        public int biteTicks = 2, heavyBiteTicks = 3;
         // R in the stance: the parry.
         public int parryTicks = 7;
         public int parryCooldown = 240;

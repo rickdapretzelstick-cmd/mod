@@ -1771,5 +1771,21 @@
       "jjk:miwa_cross_2"
     ],
     "subtitle": "subtitles.jjk.miwa_cross"
+  },
+  "miwa_bite": {
+    "sounds": [
+      "jjk:miwa_bite",
+      "jjk:miwa_bite_2",
+      "jjk:miwa_bite_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_bite"
+  },
+  "miwa_through": {
+    "sounds": [
+      "jjk:miwa_through",
+      "jjk:miwa_through_2",
+      "jjk:miwa_through_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_through"
   }
 }

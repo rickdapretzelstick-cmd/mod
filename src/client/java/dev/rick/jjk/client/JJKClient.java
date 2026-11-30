@@ -301,6 +301,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.clash.ClashClient.tick(mc);
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
+        dev.rick.jjk.client.fx.MiwaFx.tick(mc);
         dev.rick.jjk.client.clash.ClashCamera.tick(mc);
         dev.rick.jjk.client.clash.BeamClashClient.tick(mc);
         dev.rick.jjk.client.clash.BeamClashCamera.tick(mc);

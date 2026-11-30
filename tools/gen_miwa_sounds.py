@@ -304,10 +304,34 @@ def cross(rng):
     return out
 
 
+def bite(rng):
+    """The blade meeting resistance: a dense, dull chock as it sinks in and binds, the steel shuddering under load."""
+    out = np.zeros(int(SR * 0.3))
+    place(out, norm(thump(0.16, 120, 55, 0.05)), 0.0, 0.9)
+    place(out, norm(flesh(rng, 0.14)), 0.0, 0.7)
+    place(out, norm(crack(rng, 0.01, 1400)), 0.0, 0.45)
+    # Held steel: low modes, damped, with a fast tremor (the blade fighting the cut).
+    t = t_axis(0.22)
+    shudder = norm(steel(0.22, rng.uniform(900, 1100), rng, modes=16, decay=0.08, bright=0.5, strike=0.6))
+    place(out, shudder * (0.6 + 0.4 * np.sin(2 * np.pi * 38 * t)), 0.004, 0.35)
+    return lp(out, 5000)
+
+
+def through(rng):
+    """Driving through: a tearing rip that opens into a fast, bright swish as the blade comes free."""
+    out = np.zeros(int(SR * 0.4))
+    place(out, norm(flesh(rng, 0.1)), 0.0, 0.6)
+    place(out, norm(scrape(0.07, 3200, 6200, rng, lo=2500, hi=8000, comb_hz=2100)), 0.0, 0.3)
+    place(out, norm(swish(0.16, rng.uniform(2500, 3200), rng.uniform(7500, 9000), rng, q=2.2, peak=0.35, width=1.3)), 0.012, 0.9)
+    place(out, norm(crack(rng, 0.006, 3500)), 0.0, 0.4)
+    return room(out, rng, 0.12, 0.3)
+
+
 SOUNDS = {'miwa_draw': (draw, 2), 'miwa_cut': (cut, 3), 'miwa_sheath': (sheath, 2), 'miwa_stance': (stance, 1),
           'miwa_perfect': (perfect, 1), 'miwa_parry': (parry, 2), 'miwa_thrust': (thrust, 4), 'miwa_kick': (kick, 2),
           'miwa_scabbard_throw': (scabbard_throw, 2), 'miwa_scabbard_hit': (scabbard_hit, 2), 'miwa_step': (step, 2),
-          'miwa_swing': (swing, 3), 'miwa_hit': (hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2)}
+          'miwa_swing': (swing, 3), 'miwa_hit': (hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2),
+          'miwa_bite': (bite, 3), 'miwa_through': (through, 3)}
 
 
 def finish(x):

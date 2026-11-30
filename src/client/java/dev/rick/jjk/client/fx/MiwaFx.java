@@ -26,7 +26,7 @@ import static dev.rick.jjk.client.fx.ClientFx.*;
  * </ul>
  * Her sounds are original (tools/gen_miwa_sounds.py).
  */
-final class MiwaFx {
+public final class MiwaFx {
     static final float[] STEEL = {0.86f, 0.93f, 1f};
     static final float[] PALE = {0.55f, 0.75f, 1f};
     static final float[] SHEATH = {0.07f, 0.1f, 0.26f};
@@ -42,20 +42,13 @@ final class MiwaFx {
         switch (p.id()) {
             // --- M1s: the blade's own trail draws the cut; these are the sound and the contact ---
             case "miwa_swing" -> sound("miwa_swing", pos, s > 1.2f ? 1f : 0.8f, (s > 1.2f ? 0.85f : 0.95f) + RNG.nextFloat() * 0.12f);
-            case "miwa_hit_light" -> {
-                sound("miwa_hit", pos, 0.9f, 0.95f + RNG.nextFloat() * 0.15f);
-                if (drawn) contact(level, pos, d, 1.0f, now);
-                victimFeedback(p, 0.25f);
-            }
+            // The contact itself is the bite (miwa_bite, from the server once the hit is resolved): these are the victim's side.
+            case "miwa_hit_light" -> victimFeedback(p, 0.25f);
             case "miwa_hit_heavy", "miwa_hit_launch", "miwa_hit_slam" -> {
-                sound("miwa_cut", pos, 1f, p.id().endsWith("slam") ? 0.85f : 1f);
-                if (drawn) {
-                    contact(level, pos, d, 1.5f, now);
-                    if (p.id().endsWith("slam")) Flashes.ground(groundBelow(level, pos), 0.3f, 2.2f, STEEL, 0.6f, 8, now);
-                }
+                if (drawn && p.id().endsWith("slam")) Flashes.ground(groundBelow(level, pos), 0.3f, 2.2f, STEEL, 0.6f, 8, now);
                 victimFeedback(p, 0.5f);
-                if (mine || isAttackerClose(mc, pos)) ScreenEffects.fovPunch(0.015f);
             }
+            case "miwa_bite" -> bite(mc, level, p, pos, d, Math.max(1, Math.round(s)), now);
             // --- 2: the stance and its circle ---
             case "miwa_stance_start" -> {
                 sound("miwa_stance", pos, 0.9f, 1f);
@@ -294,13 +287,61 @@ final class MiwaFx {
         }
     }
 
+    /** A cut through that is due: the bite's second half. */
+    private record Through(Vec3 pos, Vec3 dir, boolean heavy, boolean close, long at) {}
+
+    private static final java.util.List<Through> THROUGH = new java.util.ArrayList<>();
+
+    /**
+     * An M1 bites (the server holds both of them {@code ticks}): the blade meets resistance — a dull chock, a tight notch
+     * of light where the edge has sunk in, her swing straining nearly still — then drives through: the clip surges to
+     * catch up (client/anim/AnimPlayer#bite), the blade trail flares with the speed, and the cut opens along the edge's
+     * path with a tearing swish ({@link #tick}).
+     */
+    private static void bite(Minecraft mc, ClientLevel level, FxPayload p, Vec3 pos, Vec3 d, int ticks, long now) {
+        boolean heavy = ticks > 2;
+        // Held a little short of the server's hold so the drive-through has begun as the knockback lands.
+        dev.rick.jjk.client.anim.ClientAnimations.bite(p.entityId(), ticks * 50f - 15f, heavy ? 150f : 115f, now);
+        boolean close = mc.player != null && (p.entityId() == mc.player.getId() || isAttackerClose(mc, pos));
+        sound("miwa_bite", pos, heavy ? 1f : 0.85f, (heavy ? 0.85f : 1f) + RNG.nextFloat() * 0.1f);
+        if (lod > 0) {
+            Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.0);
+            Vec3 c = blade != null ? blade : d;
+            // The notch: short, tight and hard, held while the blade is in.
+            cutLine(pos, c, 0.22f * (heavy ? 1.3f : 1f), 0.03f, ticks + 1, now);
+            Flashes.flash(pos, 0.35f, 0.15f, WHITE, 0.9f, ticks, now);
+            sparks(level, pos, c.scale(-1), q(heavy ? 4 : 2), 0.12, STEEL, 0.05f, 4);
+        }
+        if (close) ScreenEffects.shake(heavy ? 0.3f : 0.18f, ticks + 2);
+        THROUGH.add(new Through(pos, d, heavy, close, now + ticks));
+    }
+
+    /** Lets due cuts through happen (called every client tick). */
+    public static void tick(Minecraft mc) {
+        if (THROUGH.isEmpty() || mc.level == null) return;
+        long now = mc.level.getGameTime();
+        for (java.util.Iterator<Through> it = THROUGH.iterator(); it.hasNext(); ) {
+            Through t = it.next();
+            // (One left far in the future came from another world's clock: dropped.)
+            if (now < t.at() && t.at() - now < 40) continue;
+            it.remove();
+            if (now < t.at()) continue;
+            sound("miwa_through", t.pos(), t.heavy() ? 1f : 0.85f, (t.heavy() ? 0.9f : 1.02f) + RNG.nextFloat() * 0.1f);
+            if (t.heavy()) sound("miwa_cut", t.pos(), 0.6f, 0.85f);
+            if (lod > 0) contact(mc.level, t.pos(), t.dir(), t.heavy() ? 1.6f : 1.15f, now);
+            if (t.close()) ScreenEffects.fovPunch(t.heavy() ? 0.02f : 0.01f);
+        }
+    }
+
     /** A clean contact on a target (the M1s): a short line along the blade's path and a few sparks. */
     private static void contact(ClientLevel level, Vec3 pos, Vec3 d, float s, long now) {
         Vec3 blade = dev.rick.jjk.client.render.BladeTrail.cutDirection(pos, 4.0);
         if (blade != null) d = blade;
-        cutLine(pos, d, 0.7f * s, 0.035f * s, 3, now);
+        // The cut opens past the body along the edge's path: centred ahead of the contact, so it reads as carried through.
+        Vec3 mid = pos.add(d.scale(0.25 * s));
+        cutLine(mid, d, 0.75f * s, 0.035f * s, 3, now);
         Flashes.flash(pos, 0.9f * s, 0.2f, WHITE, 1f, 3, now);
-        sparks(level, pos, d, q((int) (5 * s)), 0.45 * s, STEEL, 0.08f, 5);
+        sparks(level, pos.add(d.scale(0.3)), d, q((int) (6 * s)), 0.55 * s, STEEL, 0.08f, 5);
     }
 
     /** The release: the circle flares and tightens on her, a ring of dust, and (perfect) a shockwave along the ground. */

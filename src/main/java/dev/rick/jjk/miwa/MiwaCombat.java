@@ -11,6 +11,7 @@ import dev.rick.jjk.core.combat.Hit;
 import dev.rick.jjk.core.combat.HitResult;
 import dev.rick.jjk.core.combat.Statuses;
 import dev.rick.jjk.core.combat.Targeting;
+import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.core.hitbox.HitShape;
 import dev.rick.jjk.core.hitbox.HitboxQuery;
 import dev.rick.jjk.entity.TechniqueEntity;
@@ -138,8 +139,25 @@ public final class MiwaCombat {
             AbilityCaster c = Casters.getOrNull(r.hit().attacker);
             if (c == null || !(c.character() instanceof MiwaCharacter) || c.usingTool()) return;
             if (c.cast() instanceof SimpleDomainAbility.Instance) return;
+            bite(r);
             refund(c, refundFor(r));
         });
+    }
+
+    /**
+     * An M1 that lands bites: the blade meets resistance, both held a beat (the knockback waits) while her swing strains,
+     * then it drives through. {@code miwa_bite} (on her id; its scale is the bite in ticks) times the client's side.
+     */
+    private static void bite(HitResult r) {
+        if (!r.hit().impactFx.startsWith("miwa_hit_") || !(r.target().level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
+        JJKConfig.Miwa cfg = cfg();
+        int ticks = r.hit().impactFx.endsWith("hit_light") ? cfg.biteTicks : cfg.heavyBiteTicks;
+        if (ticks <= 0) return;
+        LivingEntity user = r.hit().attacker;
+        dev.rick.jjk.core.fx.BlackFlash.hold(level, user, r.target(), ticks);
+        Vec3 at = r.target().getBoundingBox().getCenter();
+        Fx.play(level, "miwa_bite", at, at.subtract(user.getEyePosition()), ticks, user.getId());
     }
 
     private static int refundFor(HitResult r) {

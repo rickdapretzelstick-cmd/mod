@@ -61,6 +61,14 @@ public final class ClientAnimations {
         p.play(clip, speed <= 0 ? 1f : speed);
     }
 
+    /** A swing on {@code entityId} bit into a body: see {@link AnimPlayer#bite}. {@code now} is in ticks. */
+    public static void bite(int entityId, float biteMs, float burstMs, float now) {
+        AnimPlayer p = PLAYERS.get(entityId);
+        if (p == null) return;
+        advance(entityId, p, now);
+        p.bite(biteMs, burstMs);
+    }
+
     /** Each entity's current cast: where its clips start ({@link AnimPlayer#mark}) and when it began (ticks). */
     private record CastMark(long seq, float since) {}
 
