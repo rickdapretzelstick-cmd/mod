@@ -1787,5 +1787,12 @@
       "jjk:miwa_through_3"
     ],
     "subtitle": "subtitles.jjk.miwa_through"
+  },
+  "miwa_yank": {
+    "sounds": [
+      "jjk:miwa_yank",
+      "jjk:miwa_yank_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_yank"
   }
 }

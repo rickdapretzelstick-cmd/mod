@@ -412,20 +412,38 @@ def flurry_clips():
         out = (i % 2 == 0)
         keys.append(K(t + 50, out_b if out else in_b, thrust(heights[(i // 2) % 4], 1.0 if out else 0.0), 'two', 'in' if out else 'out'))
     build('miwa_flurry', 500, keys, loop=(100, 500), blend_in=0, step=25)
-    bury = ((0.5, 15.0, 14.5), (0.0, 0.02, 1.0), (0.0, -1.0, 0.0))
-    kick = pose(body(twist=0, lean=-14, crouch=0.8, head_down=6), leg('right', -98, 6, 2, -10), leg('left', 8, 14, 3, 6))
+    # The last thrust buries the blade: she drives in, deeper, sinking into a long lunge, and holds it lodged, grinding a
+    # quarter turn into them (held until the kick: the server decides how long).
+    lodge_b = cut_body(-18, lean=16, crouch=3.4, fwd=3.6, lunge=1.3)
+    sunk = ((0.5, 15.0, 15.5), (0.0, -0.08, 1.0), (0.0, -1.0, 0.0))
+    turned = ((0.6, 15.2, 15.2), (0.0, -0.06, 1.0), (0.55, -0.83, 0.0))
+    build('miwa_flurry_bury', 700, [
+        K(0, out_b, thrust(15.5, 1.0), 'two'),
+        K(70, lodge_b, sunk, 'two', 'in'),
+        K(220, lodge_b, turned, 'two', 'out'),
+        K(700, lodge_b, turned, 'two', 'linear'),
+    ], hold=True, blend_in=0, step=25)
+    # The kick off the blade: her foot comes up onto their chest while the blade stays in (the kick's contact lands here,
+    # on the 100 ms tick, and the bite holds it straining), then the leg drives out and the arms rip the blade back out
+    # along its own line, the yank carrying it on in an arc up over her right shoulder; chiburi; noto.
+    chamber = pose(body(twist=-6, lean=2, crouch=1.6, head_down=8), leg('right', -96, 100, 2, -6), leg('left', 14, 22, 3, 6))
+    kick = pose(body(twist=4, lean=-16, crouch=0.8, head_down=6), leg('right', -96, 4, 2, -10), leg('left', 10, 14, 3, 6))
+    reel = pose(body(twist=16, lean=-12, crouch=1.2, head_down=-2), leg('right', -50, 40, 3, -6), leg('left', 14, 16, 3, 6))
     sheathe_hilt = None
-    build('miwa_flurry_kick', 780, [
-        K(0, cut_body(-16, lean=14, crouch=2.8, fwd=3.0, lunge=1.2), bury, 'two'),
-        # Her foot on their chest, the sword pulled back out of them toward her right hip.
-        K(90, kick, ((4.5, 14.0, 3.0), (0.0, 0.15, 1.0), (0.0, -1.0, 0.0)), 'two', 'out'),
-        K(240, guard_body(-10), ((4.0, 14.0, 5.0), (0.05, 0.3, 0.95), (0.0, -1.0, 0.2)), 'two', 'inout'),
-        # Chiburi, then noto: the sword slid home (it is sheathed on the 400 ms tick).
-        K(310, cut_body(-24, crouch=2.4), ((8.0, 16.0, 6.0), (0.3, 0.35, 0.88), (0.0, -1.0, 0.0)), 'saya', 'out'),
-        K(355, cut_body(-22, crouch=2.4), ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7)), 'saya', 'in'),
-        K(400, stance_body(0.6, twist=12), sheathe_hilt, 'saya', 'inout'),
-        K(780, stance_body(0.4, twist=8), None, 'saya', 'out'),
-    ], blend_in=0)
+    build('miwa_flurry_kick', 860, [
+        K(0, lodge_b, turned, 'two'),
+        K(100, chamber, ((0.6, 15.0, 13.2), (0.0, -0.04, 1.0), (0.4, -0.9, 0.0)), 'two', 'out'),
+        # The rip: grip hauled back to her hip along the blade's line as the foot drives them off it.
+        K(170, kick, ((4.8, 14.0, 1.0), (0.12, 0.12, 1.0), (0.0, -1.0, 0.0)), 'two', 'in'),
+        # The yank's momentum carries the blade on up and back over her shoulder.
+        K(250, reel, ((5.5, 18.0, 1.0), (0.3, 0.88, -0.36), (0.3, 0.3, 0.9)), 'two', 'out'),
+        K(330, guard_body(-14), ((7.0, 18.0, 2.0), (0.35, 0.7, 0.6), (0.0, 0.6, -0.8)), 'two', 'inout'),
+        # Chiburi, then noto: the sword slid home (it is sheathed on the 500 ms tick).
+        K(400, cut_body(-24, crouch=2.4), ((8.0, 16.0, 6.0), (0.3, 0.35, 0.88), (0.0, -1.0, 0.0)), 'saya', 'in'),
+        K(450, cut_body(-22, crouch=2.4), ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7)), 'saya', 'in'),
+        K(500, stance_body(0.6, twist=12), sheathe_hilt, 'saya', 'inout'),
+        K(860, stance_body(0.4, twist=8), None, 'saya', 'out'),
+    ], blend_in=0, step=25)
 
 
 # ---- R · Iai Step ----------------------------------------------------------------------------------------------------

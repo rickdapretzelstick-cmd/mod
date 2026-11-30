@@ -26,7 +26,7 @@ import java.util.Map;
  * <p>Every frame, seven points along the drawn blade's curved edge (client/render/YutaGear.miwaEdge, through the same
  * hand transform the sword is drawn with, client/anim/HandPos) are recorded. The surface they swept over the last couple of
  * ticks is rebuilt smoothly between frames (Catmull-Rom through the samples, so a cut is an arc, not a fan of flat
- * facets). The slash is the band the outer half of the blade swept, clear toward the hilt and white at the edge, with
+ * facets). Only a cut leaves a trail (one of her attack clips, inside its cutting window: {@link #cutWindow}). The slash is the band the outer half of the blade swept, clear toward the hilt and white at the edge, with
  * the edge's own line along it; it fades evenly to fully transparent 0.2 s behind the blade. It is lit only while the blade is moving fast and only
  * as much as the edge leads the motion: a real cut, edge first, flares; the flat of a blade being repositioned doesn't.
  * The steel itself glints along its edge while it cuts.
@@ -34,8 +34,11 @@ import java.util.Map;
 public final class BladeTrail {
     private static final int STATIONS = 7;
 
-    /** One sample of the blade: when, the edge points (habaki to point, world), and the edge's facing at the point. */
-    private record Sample(float time, Vec3[] edge, Vec3 facing) {
+    /**
+     * One sample of the blade: when, the edge points (habaki to point, world), the edge's facing at the point, and
+     * whether a cut was in progress (only cuts leave a trail).
+     */
+    private record Sample(float time, Vec3[] edge, Vec3 facing, boolean cutting) {
         Vec3 tip() {
             return edge[STATIONS - 1];
         }
@@ -76,11 +79,47 @@ public final class BladeTrail {
             ArrayDeque<Sample> q = TRAILS.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
             Sample last = q.peekLast();
             // Frames drawn at the same moment (a paused game, a second pass) add nothing.
-            if (last == null || time - last.time > 1e-3f) q.addLast(new Sample(time, edge, new Vec3(f.x, f.y, f.z).normalize()));
+            if (last == null || time - last.time > 1e-3f) q.addLast(new Sample(time, edge, new Vec3(f.x, f.y, f.z).normalize(), cutting(le.getId())));
             while (!q.isEmpty() && time - q.peekFirst().time > LIFE) q.removeFirst();
         }
         TRAILS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         for (ArrayDeque<Sample> q : TRAILS.values()) draw(c, ps, cam, q, time);
+    }
+
+    /**
+     * Whether a cut is in progress on this entity: one of her attack clips is playing and inside its cutting window
+     * (clip ms). Drawing, holding, walking with the sword out, the stance and the recovery back to guard leave no trail.
+     */
+    private static boolean cutting(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
+        if (p == null) return false;
+        for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) {
+            if (i.stopping) continue;
+            float[] w = cutWindow(i.clip.name);
+            if (w != null && i.time >= w[0] && i.time <= w[1]) return true;
+        }
+        return false;
+    }
+
+    /** The span of each of her attack clips (ms) in which the blade is cutting, or null for a clip that never cuts. */
+    @Nullable
+    static float[] cutWindow(String clip) {
+        return switch (clip) {
+            case "miwa_light_1", "miwa_light_2", "miwa_air_1", "miwa_air_2" -> new float[] {40, 260};
+            case "miwa_light_3", "miwa_air_3" -> new float[] {40, 220};
+            case "miwa_light_4", "miwa_downslam" -> new float[] {80, 320};
+            case "miwa_uppercut", "miwa_sprint", "miwa_stomp" -> new float[] {0, 320};
+            case "miwa_heavy" -> new float[] {130, 340};
+            case "miwa_draw", "miwa_perfect_draw" -> new float[] {30, 230};
+            case "miwa_parry" -> new float[] {30, 150};
+            case "miwa_rising_draw" -> new float[] {30, 200};
+            case "miwa_passing_cut" -> new float[] {50, 160};
+            case "miwa_flurry" -> new float[] {0, Float.MAX_VALUE};
+            case "miwa_flurry_bury" -> new float[] {0, 100};
+            // The blade ripped back out of them and carried up over her shoulder.
+            case "miwa_flurry_kick" -> new float[] {120, 300};
+            default -> null;
+        };
     }
 
     /**
@@ -125,7 +164,7 @@ public final class BladeTrail {
             float speed = step > 2.6 ? 0 : (float) (step / Math.max(0.05, s.time - p.time));
             float k = clamp((speed - SLOW) / (FAST - SLOW));
             float lead = step > 1e-4 ? (float) Math.max(0, s.facing.dot(move.scale(1 / step))) : 0;
-            light[i] = k * (0.45f + 0.55f * lead);
+            light[i] = s.cutting ? k * (0.45f + 0.55f * lead) : 0;
             any |= light[i] > 0.01f;
         }
         if (!any) return;

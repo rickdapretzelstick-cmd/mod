@@ -214,12 +214,36 @@ public final class MiwaFx {
             case "miwa_bury" -> {
                 sound("miwa_cut", pos, 1f, 0.75f);
                 if (drawn) {
+                    // Driven in to the hilt: a hard flash, and the point bursting out of their back in a spray.
                     Flashes.flash(pos, 1.4f, 0.3f, WHITE, 1f, 5, now);
-                    Flashes.spike(pos.subtract(d.scale(0.6)), pos.add(d.scale(1.6)), 0.1f, WHITE, 1f, 5, now);
-                    Flashes.ripple(pos, d, 0.1f, 1.3f, STEEL, 0.7f, 6, now);
+                    sparks(level, pos.add(d.scale(0.4)), d, q(14), 0.5, STEEL, 0.08f, 6);
+                    Flashes.ripple(pos.add(d.scale(0.35)), d, 0.1f, 0.9f, STEEL, 0.6f, 5, now);
                 }
                 victimFeedback(p, 0.45f);
                 if (mine || isAttackerClose(mc, pos)) ScreenEffects.shake(0.3f, 5);
+            }
+            // The blade lodged in them, grinding: a low scrape and a few sparks where it sits.
+            case "miwa_lodge" -> {
+                sound("miwa_bite", pos, 0.45f, 0.6f + RNG.nextFloat() * 0.1f);
+                if (drawn) sparks(level, pos.add(d.scale(-0.3)), d.scale(-1).add(0, 0.3, 0), q(3), 0.15, STEEL, 0.05f, 4);
+                if (mine) ScreenEffects.shake(0.08f, 3);
+            }
+            // Ripped out by the kick, as its bite lets go (scale: ticks until then): a tearing yank, a spray flung back
+            // toward her along the blade's way out, a flash.
+            case "miwa_dislodge" -> {
+                boolean close = mine || isAttackerClose(mc, pos);
+                later(now + Math.max(0, Math.round(s)), () -> {
+                    sound("miwa_yank", pos, 1.1f, 0.95f + RNG.nextFloat() * 0.1f);
+                    if (lod > 0) {
+                        Flashes.flash(pos, 1.2f, 0.25f, WHITE, 1f, 3, now + Math.round(s));
+                        sparks(mc.level, pos.add(d.scale(0.3)), d.add(0, 0.25, 0), q(18), 0.75, STEEL, 0.09f, 7);
+                        sparks(mc.level, pos, d.scale(-1).add(0, 0.4, 0), q(6), 0.3, WHITE, 0.07f, 5);
+                    }
+                    if (close) {
+                        ScreenEffects.shake(0.45f, 7);
+                        ScreenEffects.fovPunch(0.025f);
+                    }
+                });
             }
             case "miwa_kick" -> {
                 sound("miwa_kick", pos, 1.1f, 1f);
@@ -270,10 +294,14 @@ public final class MiwaFx {
         }
     }
 
-    /** A cut through that is due: the bite's second half. */
-    private record Through(Vec3 pos, Vec3 dir, boolean heavy, boolean close, long at) {}
+    /** Something due on a later client tick (the bite's drive-through, the blade ripped out). */
+    private record Due(long at, Runnable run) {}
 
-    private static final java.util.List<Through> THROUGH = new java.util.ArrayList<>();
+    private static final java.util.List<Due> DUE = new java.util.ArrayList<>();
+
+    private static void later(long at, Runnable r) {
+        DUE.add(new Due(at, r));
+    }
 
     /**
      * An M1 bites (the server holds both of them {@code ticks}): the blade meets resistance — a dull chock, a tight notch
@@ -294,7 +322,12 @@ public final class MiwaFx {
             sparks(level, pos, c.scale(-1), q(heavy ? 4 : 2), 0.12, STEEL, 0.05f, 4);
         }
         if (close) ScreenEffects.shake(heavy ? 0.3f : 0.18f, ticks + 2);
-        THROUGH.add(new Through(pos, d, heavy, close, now + ticks));
+        later(now + ticks, () -> {
+            sound("miwa_through", pos, heavy ? 1f : 0.85f, (heavy ? 0.9f : 1.02f) + RNG.nextFloat() * 0.1f);
+            if (heavy) sound("miwa_cut", pos, 0.6f, 0.85f);
+            if (lod > 0 && mc.level != null) contact(mc.level, pos, d, heavy ? 1.6f : 1.15f, now + ticks);
+            if (close) ScreenEffects.fovPunch(heavy ? 0.02f : 0.01f);
+        });
     }
 
     /** A blunt blow catching (the kick, the thrown scabbard): the same strain and hold, a thud, no cut. */
@@ -305,20 +338,15 @@ public final class MiwaFx {
         if (close) ScreenEffects.shake(0.25f, ticks + 2);
     }
 
-    /** Lets due cuts through happen (called every client tick). */
+    /** Runs what has come due (called every client tick). */
     public static void tick(Minecraft mc) {
-        if (THROUGH.isEmpty() || mc.level == null) return;
+        if (DUE.isEmpty() || mc.level == null) return;
         long now = mc.level.getGameTime();
-        for (java.util.Iterator<Through> it = THROUGH.iterator(); it.hasNext(); ) {
-            Through t = it.next();
+        for (Due d : java.util.List.copyOf(DUE)) {
             // (One left far in the future came from another world's clock: dropped.)
-            if (now < t.at() && t.at() - now < 40) continue;
-            it.remove();
-            if (now < t.at()) continue;
-            sound("miwa_through", t.pos(), t.heavy() ? 1f : 0.85f, (t.heavy() ? 0.9f : 1.02f) + RNG.nextFloat() * 0.1f);
-            if (t.heavy()) sound("miwa_cut", t.pos(), 0.6f, 0.85f);
-            if (lod > 0) contact(mc.level, t.pos(), t.dir(), t.heavy() ? 1.6f : 1.15f, now);
-            if (t.close()) ScreenEffects.fovPunch(t.heavy() ? 0.02f : 0.01f);
+            if (now < d.at() && d.at() - now < 40) continue;
+            DUE.remove(d);
+            if (now >= d.at()) d.run().run();
         }
     }
 

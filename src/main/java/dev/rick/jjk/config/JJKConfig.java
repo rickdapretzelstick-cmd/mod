@@ -1574,6 +1574,10 @@ public final class JJKConfig {
         public int thrustGuardDamage = 2;
         public double kickLaunch = 1.6, kickShortLaunch = 1.0;
         public int kickKnockdown = 36;
+        /** The buried blade stays lodged in them this long (both locked, the blade grinding) before the kick rips it out. */
+        public int lodgeTicks = 10;
+        /** Each flurry thrust's bite (short: they come every {@code flurryInterval} ticks). */
+        public int thrustBiteTicks = 1;
         // R · Iai Step (off-stance): a sidestep that melee and projectiles pass through.
         public int stepCooldown = 100;
         public float stepCost = 10f;

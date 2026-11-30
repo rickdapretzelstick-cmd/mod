@@ -157,7 +157,8 @@ public final class MiwaCombat {
         if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
         JJKConfig.Miwa cfg = cfg();
         int ticks = switch (fx) {
-            case "miwa_hit_light", "miwa_thrust_hit", "miwa_scabbard_hit" -> cfg.biteTicks;
+            case "miwa_thrust_hit" -> cfg.thrustBiteTicks;
+            case "miwa_hit_light", "miwa_scabbard_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
             case "miwa_bury" -> cfg.buryHitStop;
             default -> cfg.heavyBiteTicks;

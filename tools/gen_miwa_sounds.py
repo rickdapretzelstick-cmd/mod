@@ -327,11 +327,23 @@ def through(rng):
     return room(out, rng, 0.12, 0.3)
 
 
+def yank(rng):
+    """The blade ripped back out of a body: a wet tearing drag, steel scraping free, and a bright ring as it clears."""
+    out = np.zeros(int(SR * 0.6))
+    place(out, norm(flesh(rng, 0.16)), 0.0, 0.75)
+    place(out, norm(scrape(0.14, 1400, 4200, rng, lo=1500, hi=6500, comb_hz=1700)), 0.0, 0.5)
+    place(out, norm(thump(0.12, 110, 60, 0.04)), 0.0, 0.5)
+    place(out, norm(swish(0.18, rng.uniform(2200, 2800), rng.uniform(6500, 8000), rng, q=2.4, peak=0.3, width=1.3)), 0.1, 0.8)
+    place(out, norm(steel(0.45, rng.uniform(2600, 3000), rng, modes=22, decay=0.22, strike=0.5)), 0.12, 0.3)
+    return room(out, rng, 0.16, 0.35)
+
+
 SOUNDS = {'miwa_draw': (draw, 2), 'miwa_cut': (cut, 3), 'miwa_sheath': (sheath, 2), 'miwa_stance': (stance, 1),
           'miwa_perfect': (perfect, 1), 'miwa_parry': (parry, 2), 'miwa_thrust': (thrust, 4), 'miwa_kick': (kick, 2),
           'miwa_scabbard_throw': (scabbard_throw, 2), 'miwa_scabbard_hit': (scabbard_hit, 2), 'miwa_step': (step, 2),
           'miwa_swing': (swing, 3), 'miwa_hit': (hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2),
-          'miwa_bite': (bite, 3), 'miwa_through': (through, 3)}
+          'miwa_bite': (bite, 3), 'miwa_through': (through, 3),
+          'miwa_yank': (yank, 2)}
 
 
 def finish(x):

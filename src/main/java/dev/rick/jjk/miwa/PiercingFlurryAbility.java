@@ -69,9 +69,11 @@ public final class PiercingFlurryAbility extends Ability {
         private final int thrusts;
         @Nullable private LivingEntity target;
         private int thrown;
-        private int buryAt = -1, kickAt = -1, sheatheAt = -1, endAt = -1;
+        private int buryAt = -1, lodgedUntil = -1, kickAt = -1, sheatheAt = -1, endAt = -1;
         /** Kicked off the blade and still in the air: the landing is a long knockdown. */
         @Nullable private LivingEntity kicked;
+        /** Who the buried blade is lodged in (until the kick rips it out). */
+        @Nullable private LivingEntity lodgedIn;
 
         Instance(Ability ability, AbilityContext ctx, @Nullable LivingEntity target, boolean full) {
             super(ability, ctx);
@@ -109,6 +111,13 @@ public final class PiercingFlurryAbility extends Ability {
                 return;
             }
             if (age == buryAt) bury(cfg);
+            if (age > buryAt && age < lodgedUntil) lodged();
+            // Her foot comes up onto their chest (the kick clip), and lands two ticks later.
+            if (age == lodgedUntil) {
+                Anim.play(user, "miwa_flurry_kick");
+                sheatheAt = age + 10;
+                setPhase(2, 16);
+            }
             if (age == kickAt) kick(cfg);
             if (age == sheatheAt) {
                 MiwaCombat.sheathe(user);
@@ -129,7 +138,7 @@ public final class PiercingFlurryAbility extends Ability {
             thrown++;
             if (thrown >= thrusts) {
                 buryAt = age + cfg.flurryInterval + 1;
-                setPhase(1, 16);
+                setPhase(1, cfg.flurryInterval + cfg.lodgeTicks + 6);
             }
         }
 
@@ -141,30 +150,47 @@ public final class PiercingFlurryAbility extends Ability {
         }
 
         private void bury(JJKConfig.Miwa cfg) {
-            kickAt = age + 4;
             if (target == null || !target.isAlive() || target.distanceTo(user) > 3.6) {
-                kickAt = age + 2;
+                lodgedUntil = age + 1;
+                kickAt = lodgedUntil + 2;
                 return;
             }
+            Anim.play(user, "miwa_flurry_bury");
             Vec3 f = HakariCombat.flat(user);
             hold(target, f);
             HitResult r = HakariCombat.hit(MiwaCombat.strike(user, BURY, cfg.buryDamage, false).guardDamage(cfg.thrustGuardDamage * 2)
-                    .knockback(Knockback.HOLD).hitstun(12).status(CombatStatus.GRABBED, 3).fx("miwa_bury", 1.2f).build(), target);
+                    .knockback(Knockback.HOLD).hitstun(cfg.lodgeTicks + 8).status(CombatStatus.GRABBED, cfg.lodgeTicks + 3)
+                    .fx("miwa_bury", 1.2f).build(), target);
+            lodgedUntil = age + (r.connected() ? cfg.lodgeTicks : 2);
+            kickAt = lodgedUntil + 2;
             if (!r.connected()) return;
+            lodgedIn = target;
             // Locked together for a beat: the blade is in them.
             // (Both held there by the bite, for buryHitStop: MiwaCombat#bite.)
             Statuses.apply(user, CombatStatus.MELEE_ARMOR, 6);
         }
 
-        /** Her foot on their chest: kicked off the blade. */
+        /** The blade lodged in them: they stay pinned on the end of it while it grinds (a shudder every few ticks). */
+        private void lodged() {
+            LivingEntity t = lodgedIn;
+            if (t == null || !t.isAlive()) return;
+            Vec3 f = HakariCombat.flat(user);
+            Vec3 at = user.position().add(f.scale(1.35));
+            Vec3 d = at.subtract(t.position());
+            Motion.set(t, new Vec3(d.x * 0.6, Math.min(0, t.getDeltaMovement().y), d.z * 0.6));
+            Motion.set(user, Vec3.ZERO);
+            if ((age - buryAt) % 3 == 0) Fx.play(level, "miwa_lodge", t.getBoundingBox().getCenter(), f, 1f, user.getId());
+        }
+
+        /** Her foot on their chest: the blade ripped out of them as they are kicked off it. */
         private void kick(JJKConfig.Miwa cfg) {
-            Anim.play(user, "miwa_flurry_kick");
-            sheatheAt = age + 8;
-            setPhase(2, 14);
             LivingEntity t = target;
             if (t == null || !t.isAlive() || t.distanceTo(user) > 3.8) return;
             Vec3 f = MiwaCombat.toward(user, t);
             Fx.play(level, "miwa_kick", t.getBoundingBox().getCenter(), f, full ? 1.3f : 1f, user.getId());
+            // The blade comes out as the kick's bite lets go (its scale: ticks until then).
+            if (lodgedIn == t) Fx.play(level, "miwa_dislodge", t.getBoundingBox().getCenter(), f.scale(-1), cfg.heavyBiteTicks, user.getId());
+            lodgedIn = null;
             if (full && MiwaCombat.finishable(t)) {
                 HakariCombat.execute(user, t, KICK, "miwa_finisher");
                 return;
