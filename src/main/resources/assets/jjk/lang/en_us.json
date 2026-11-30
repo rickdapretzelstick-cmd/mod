@@ -125,5 +125,18 @@
   "subtitles.jjk.kit_slam": "Ground slam",
   "subtitles.jjk.kit_uppercut": "Uppercut",
   "subtitles.jjk.kit_crush": "Crushing grip",
-  "subtitles.jjk.kit_shockwave": "Shockwave"
+  "subtitles.jjk.kit_shockwave": "Shockwave",
+  "subtitles.jjk.miwa_draw": "Katana drawn",
+  "subtitles.jjk.miwa_cut": "Blade cuts",
+  "subtitles.jjk.miwa_sheath": "Katana sheathed",
+  "subtitles.jjk.miwa_stance": "Stance planted",
+  "subtitles.jjk.miwa_perfect": "Perfect Draw",
+  "subtitles.jjk.miwa_parry": "Blade parries",
+  "subtitles.jjk.miwa_thrust": "Blade thrusts",
+  "subtitles.jjk.miwa_kick": "Kick",
+  "subtitles.jjk.miwa_scabbard_throw": "Scabbard thrown",
+  "subtitles.jjk.miwa_scabbard_hit": "Scabbard hits",
+  "subtitles.jjk.miwa_step": "Quick step",
+  "subtitles.jjk.miwa_swing": "Katana swings",
+  "subtitles.jjk.miwa_hit": "Katana hits"
 }

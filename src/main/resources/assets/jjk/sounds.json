@@ -1664,5 +1664,99 @@
       "jjk:kit_shockwave_2"
     ],
     "subtitle": "subtitles.jjk.kit_shockwave"
+  },
+  "miwa_draw": {
+    "sounds": [
+      "jjk:miwa_draw",
+      "jjk:miwa_draw_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_draw"
+  },
+  "miwa_cut": {
+    "sounds": [
+      "jjk:miwa_cut",
+      "jjk:miwa_cut_2",
+      "jjk:miwa_cut_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_cut"
+  },
+  "miwa_sheath": {
+    "sounds": [
+      "jjk:miwa_sheath",
+      "jjk:miwa_sheath_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_sheath"
+  },
+  "miwa_stance": {
+    "sounds": [
+      "jjk:miwa_stance"
+    ],
+    "subtitle": "subtitles.jjk.miwa_stance"
+  },
+  "miwa_perfect": {
+    "sounds": [
+      "jjk:miwa_perfect"
+    ],
+    "subtitle": "subtitles.jjk.miwa_perfect"
+  },
+  "miwa_parry": {
+    "sounds": [
+      "jjk:miwa_parry",
+      "jjk:miwa_parry_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_parry"
+  },
+  "miwa_thrust": {
+    "sounds": [
+      "jjk:miwa_thrust",
+      "jjk:miwa_thrust_2",
+      "jjk:miwa_thrust_3",
+      "jjk:miwa_thrust_4"
+    ],
+    "subtitle": "subtitles.jjk.miwa_thrust"
+  },
+  "miwa_kick": {
+    "sounds": [
+      "jjk:miwa_kick",
+      "jjk:miwa_kick_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_kick"
+  },
+  "miwa_scabbard_throw": {
+    "sounds": [
+      "jjk:miwa_scabbard_throw",
+      "jjk:miwa_scabbard_throw_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_scabbard_throw"
+  },
+  "miwa_scabbard_hit": {
+    "sounds": [
+      "jjk:miwa_scabbard_hit",
+      "jjk:miwa_scabbard_hit_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_scabbard_hit"
+  },
+  "miwa_step": {
+    "sounds": [
+      "jjk:miwa_step",
+      "jjk:miwa_step_2"
+    ],
+    "subtitle": "subtitles.jjk.miwa_step"
+  },
+  "miwa_swing": {
+    "sounds": [
+      "jjk:miwa_swing",
+      "jjk:miwa_swing_2",
+      "jjk:miwa_swing_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_swing"
+  },
+  "miwa_hit": {
+    "sounds": [
+      "jjk:miwa_hit",
+      "jjk:miwa_hit_2",
+      "jjk:miwa_hit_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_hit"
   }
 }

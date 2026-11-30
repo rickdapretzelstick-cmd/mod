@@ -44,6 +44,7 @@ public final class Bootstrap {
         Characters.register(new dev.rick.jjk.yuji.YujiCharacter());
         Characters.register(new dev.rick.jjk.yuta.YutaCharacter());
         Characters.register(new dev.rick.jjk.ryu.RyuCharacter());
+        Characters.register(new dev.rick.jjk.miwa.MiwaCharacter());
         dev.rick.jjk.yuta.YutaBeamCounter.register();
         dev.rick.jjk.ryu.RyuBeamCounter.register();
         dev.rick.jjk.core.anim.AnimRecovery.init();
@@ -52,6 +53,8 @@ public final class Bootstrap {
         Defenses.register(new dev.rick.jjk.hakari.DoorGuardDefense());
         Defenses.register(new dev.rick.jjk.yuji.ManjiKickDefense());
         Defenses.register(new dev.rick.jjk.yuta.OutburstDefense());
+        Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.Parry());
+        Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.Step());
         Defenses.register(new dev.rick.jjk.yuta.ClairvoyanceDefense());
         Defenses.register(new GuardDefense());
         VanillaDamageBridge.init();

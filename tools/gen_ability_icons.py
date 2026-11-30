@@ -991,3 +991,74 @@ i.disk(1.6, R_CELL)
 i.disk(0.8, 0xFFFFFF)
 i.outline()
 i.save('rf_array')
+
+
+# --- Kasumi Miwa (New Shadow Style): white steel and Kyoto navy. ---
+MIWA_W = 0xEAF2FF
+MIWA_P = 0x9DB8F0
+MIWA_N = 0x22305A
+MIWA_L = 0x3C5A9C
+
+# Simple Domain: the etched circle seen low on the ground, tick marks round it, the hilt waiting in the middle.
+i = Icon()
+for k in range(36):
+    a = k * math.pi / 18
+    x, y = C + math.cos(a) * 7.0, 10.5 + math.sin(a) * 3.6
+    i.set(round(x), round(y), MIWA_W if k % 3 == 0 else MIWA_P)
+for k in range(0, 36, 6):
+    a = k * math.pi / 18
+    i.set(round(C + math.cos(a) * 5.6), round(10.5 + math.sin(a) * 2.8), MIWA_P)
+for y in range(3, 11):
+    i.set(7, y, MIWA_N if y > 5 else 0x7A1418)
+    i.set(8, y, MIWA_L if y > 5 else 0x5A1014)
+i.set(6, 5, 0x2A2420)
+i.set(9, 5, 0x2A2420)
+i.outline()
+i.save('simple_domain')
+
+# Scabbard: the lacquered sheath spinning through the air, its wake behind it.
+i = Icon()
+i.line(3, 12, 12, 3, MIWA_N)
+i.line(4, 12, 13, 3, MIWA_L)
+i.line(3, 13, 12, 4, MIWA_N)
+i.set(12, 3, 0xC8A050)
+i.set(13, 3, 0xC8A050)
+for k, (x0, y0) in enumerate(((0, 9), (1, 12), (4, 14))):
+    i.line(x0, y0, x0 + 2, y0 - 2, MIWA_P)
+i.outline()
+i.save('scabbard')
+
+# Passing Cut: speed lines where she was, and the cut left hanging behind her.
+i = Icon()
+for y, (x0, x1) in ((4, (0, 6)), (7, (0, 8)), (10, (0, 5))):
+    i.line(x0, y, x1, y, MIWA_P)
+i.line(8, 14, 15, 1, MIWA_W)
+i.line(9, 14, 15, 2, MIWA_P)
+i.set(12, 7, 0xFFFFFF)
+i.set(13, 6, 0xFFFFFF)
+i.outline()
+i.save('passing_cut')
+
+# Piercing Flurry: a blur of thrusts, one blade tip sharp at the front.
+i = Icon()
+for y, x1 in ((4, 11), (6, 13), (8, 15), (10, 13), (12, 11)):
+    i.line(2, y, x1, y, MIWA_P if y != 8 else MIWA_W)
+i.line(4, 8, 15, 8, 0xFFFFFF)
+for x in range(0, 4):
+    i.set(x, 8, 0x7A1418)
+i.set(4, 7, 0x2A2420)
+i.set(4, 9, 0x2A2420)
+i.outline()
+i.save('piercing_flurry')
+
+# Iai Step: a figure stepping aside, two fading afterimages where she was.
+i = Icon()
+FIG = ["..#..", ".###.", "..#..", ".###.", "#.#.#", "..#..", "..#..", ".#.#.", ".#.#.", "#...#"]
+for k, col in enumerate((MIWA_N, MIWA_L, MIWA_W)):
+    x0 = k * 5
+    for y, row in enumerate(FIG):
+        for x, ch in enumerate(row):
+            if ch == '#':
+                i.set(x0 + x, 3 + y, col)
+i.outline()
+i.save('iai_step')

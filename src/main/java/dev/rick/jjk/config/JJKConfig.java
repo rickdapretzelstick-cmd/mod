@@ -52,6 +52,7 @@ public final class JJKConfig {
     public Yuji yuji = new Yuji();
     public Yuta yuta = new Yuta();
     public Ryu ryu = new Ryu();
+    public Miwa miwa = new Miwa();
     public BeamClash beamClash = new BeamClash();
     public Progression progression = new Progression();
     public MasteryRules mastery = new MasteryRules();
@@ -1507,6 +1508,72 @@ public final class JJKConfig {
         public int emergencyChannelTicks = 60;
     }
 
+    /**
+     * Kasumi Miwa (New Shadow Style): one stance with branches (docs/MIWA_KIT_PROMPT.md). Ticks unless noted; distances in
+     * blocks.
+     */
+    public static final class Miwa {
+        public float maxCursedEnergy = 800f;
+        public float regenPerSecond = 20f;
+        public float maxHealthShare = 0.9f;
+        public float finisherThreshold = 0.2f;
+        /** The katana stays drawn this long after her last cut, then goes back in its sheath. */
+        public int katanaHolsterTicks = 160;
+        // 2 · Simple Domain: the stance. The circle grows from radiusMin to radiusMax over growTicks; CE drains while held.
+        public float stanceCost = 30f;
+        public float stanceDrainPerSecond = 22f;
+        public int stanceCooldown = 240;
+        public int stanceMaxTicks = 120;
+        public double radiusMin = 2.2, radiusMax = 5.0;
+        public int growTicks = 30;
+        /** How far above and below her the release reaches (the Perfect Draw reaches perfectHeight above). */
+        public double drawHeight = 1.6, perfectHeight = 4.0;
+        /** The release: drawDamageMax at the smallest circle, falling to drawDamageMin at the largest. */
+        public float drawDamageMax = 9f, drawDamageMin = 5f;
+        /** Released this soon after someone entered the circle: the Perfect Draw. */
+        public int perfectWindow = 5;
+        public float perfectMultiplier = 2f;
+        public int perfectKnockdown = 40;
+        // R in the stance: the parry.
+        public int parryTicks = 7;
+        public int parryCooldown = 240;
+        public int parryWhiffCooldown = 120;
+        public int parryStagger = 24;
+        /** After a parry, 1, 3 or 4 is free (no CE, no cooldown) for this long. */
+        public int freeWindow = 24;
+        // 1 · Scabbard: Rising Draw (stance, invader), Scabbard Lure (stance, nobody inside), Scabbard Toss (alone).
+        public int scabbardCooldown = 160;
+        public float scabbardCost = 15f;
+        public double tossRange = 12, lureRange = 14;
+        public double scabbardSpeed = 1.6;
+        public float tossDamage = 3f;
+        public int tossStagger = 10;
+        public int lureStagger = 14;
+        public float risingDamage = 7f;
+        // 3 · Passing Cut: through them to behind; the cut lands a beat later.
+        public int passingCooldown = 200;
+        public float passingCost = 20f;
+        public double passingRange = 5;
+        public int passingDelay = 6;
+        public float passingDamage = 10f, passingShortDamage = 6f;
+        // 4 · Piercing Flurry: thrusts, the last buried, the kick off the blade.
+        public int flurryCooldown = 280;
+        public float flurryCost = 25f;
+        public int flurryThrusts = 9, flurryShortThrusts = 5;
+        public int flurryInterval = 2;
+        public float thrustDamage = 1.2f, buryDamage = 3f, kickDamage = 5f;
+        public int thrustGuardDamage = 2;
+        public double kickLaunch = 1.6, kickShortLaunch = 1.0;
+        public int kickKnockdown = 36;
+        // R · Iai Step (off-stance): a sidestep that melee and projectiles pass through.
+        public int stepCooldown = 100;
+        public float stepCost = 10f;
+        public double stepDistance = 4;
+        public int stepTicks = 6;
+        // Off-stance hits take time off 2's cooldown.
+        public int refundM1 = 10, refundScabbard = 40, refundPassing = 40, refundFlurry = 60, refundStep = 60;
+    }
+
     /** Beam clashes (True Love Beam against Every Last Drop): the duel's tuning lives in the session; these are reach. */
     public static final class BeamClash {
         public boolean enabled = true;
@@ -1559,6 +1626,7 @@ public final class JJKConfig {
 
     private void fillNulls() {
         if (general == null) general = new General();
+        if (miwa == null) miwa = new Miwa();
         if (resources == null) resources = new Resources();
         if (melee == null) melee = new Melee();
         if (guard == null) guard = new Guard();

@@ -41,6 +41,10 @@ public record CharacterTheme(
     public static final CharacterTheme RYU = register("ryu", new CharacterTheme(0xFFB8E0FF, 0xFF2E7BE0, 0xFF22303E,
             "DECADENCE", "AWAKENING", "DECADENCE READY", 0xFF5AB4FF, 0xFFFFC04A, 0xFFFFE6A0, 0xFFFFA020, false, 0xFF5AB4FF));
 
+    /** Miwa: steel white over Kyoto navy; no Awakening yet (the meter still fills for the domain counter). */
+    public static final CharacterTheme MIWA = register("miwa", new CharacterTheme(0xFFE6F0FF, 0xFF4F78C8, 0xFF1E2A44,
+            "RESOLVE", "AWAKENING", "AWAKENING (NONE YET)", 0xFF9DB8F0, 0xFFE6F0FF, 0xFFE6F0FF, 0xFF9DB8F0, false, 0xFF9DB8F0));
+
     public static CharacterTheme register(String characterId, CharacterTheme theme) {
         THEMES.put(characterId, theme);
         return theme;

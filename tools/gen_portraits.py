@@ -5,6 +5,7 @@ One simple symbol per character, readable at any size (the screen draws them at 
   - hakari: a slot machine
   - yuta: Rika's ring, the cursed ring of their promise
   - ryu: the comb for his pompadour
+  - miwa: her sheathed katana over the Simple Domain circle
   - none: a plain grey silhouette (the No kit card)
 """
 import os
@@ -191,6 +192,40 @@ def ryu():
 
 
 ryu()
+
+
+# Miwa: her sheathed katana laid across the etched Simple Domain circle.
+def miwa():
+    import math
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    px = {}
+    # The circle, seen low: an ellipse of tick marks.
+    for k in range(48):
+        a = k * math.pi / 24
+        x, y = round(15.5 + math.cos(a) * 13.5), round(21 + math.sin(a) * 6.5)
+        px[(x, y)] = 0xEAF2FF if k % 4 == 0 else 0x9DB8F0
+    # The sheathed katana: navy lacquer from the bottom left, the red-wrapped hilt at the top right.
+    for t in range(0, 27):
+        x, y = 3 + t, 26 - round(t * 0.8)
+        hilt = t > 19
+        for w in (0, 1):
+            px[(x, y + w)] = (0x7A1418 if w == 0 else 0x5A1014) if hilt else (0x3C5A9C if w == 0 else 0x22305A)
+    # The guard between them, and the gold fittings.
+    for (x, y) in ((22, 9), (23, 10), (21, 10), (22, 11)):
+        px[(x, y)] = 0x2A2420
+    px[(3, 26)] = 0xC8A050
+    px[(4, 26)] = 0xC8A050
+    for (x, y) in list(px):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if 0 <= q[0] < 32 and 0 <= q[1] < 32 and q not in px:
+                img.putpixel(q, rgb(0x0A0A14))
+    for (x, y), c in px.items():
+        img.putpixel((x, y), rgb(c))
+    img.save(os.path.join(OUT, 'miwa.png'))
+
+
+miwa()
 
 
 # No kit: a plain grey silhouette, an ordinary person with no technique.

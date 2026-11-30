@@ -1,0 +1,445 @@
+{
+ "name": "miwa_passing_cut",
+ "duration": 800,
+ "blendIn": 0,
+ "blendOut": 140,
+ "priority": "SPECIAL",
+ "authored": "tools/gen_miwa_anims.py",
+ "keys": [
+  {
+   "t": 0,
+   "bones": {
+    "head": {
+     "rot": [
+      -8.0,
+      -22,
+      0
+     ]
+    },
+    "chest": {
+     "rot": [
+      16.0,
+      24,
+      0
+     ]
+    },
+    "hips": {
+     "rot": [
+      8,
+      20,
+      0
+     ]
+    },
+    "rightArm": {
+     "rot": [
+      -52.0,
+      28,
+      -6
+     ]
+    },
+    "rightForearm": {
+     "rot": [
+      -46,
+      0,
+      0
+     ]
+    },
+    "rightHand": {
+     "rot": [
+      22,
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rot": [
+      -24,
+      8,
+      -12
+     ]
+    },
+    "leftForearm": {
+     "rot": [
+      -58,
+      0,
+      0
+     ]
+    },
+    "leftHand": {
+     "rot": [
+      10,
+      0,
+      0
+     ]
+    },
+    "rightThigh": {
+     "rot": [
+      -41.800000000000004,
+      -8,
+      6
+     ]
+    },
+    "rightShin": {
+     "rot": [
+      48.400000000000006,
+      0,
+      0
+     ]
+    },
+    "leftThigh": {
+     "rot": [
+      28.6,
+      6,
+      -8
+     ]
+    },
+    "leftShin": {
+     "rot": [
+      44.0,
+      0,
+      0
+     ]
+    },
+    "root": {
+     "pos": [
+      0,
+      -3.8500000000000005,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "t": 80,
+   "bones": {
+    "head": {
+     "rot": [
+      -8.0,
+      -22,
+      0
+     ]
+    },
+    "chest": {
+     "rot": [
+      26,
+      20,
+      0
+     ]
+    },
+    "hips": {
+     "rot": [
+      8,
+      20,
+      0
+     ]
+    },
+    "rightArm": {
+     "rot": [
+      -52.0,
+      28,
+      -6
+     ]
+    },
+    "rightForearm": {
+     "rot": [
+      -46,
+      0,
+      0
+     ]
+    },
+    "rightHand": {
+     "rot": [
+      22,
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rot": [
+      -24,
+      8,
+      -12
+     ]
+    },
+    "leftForearm": {
+     "rot": [
+      -58,
+      0,
+      0
+     ]
+    },
+    "leftHand": {
+     "rot": [
+      10,
+      0,
+      0
+     ]
+    },
+    "rightThigh": {
+     "rot": [
+      -45.6,
+      -8,
+      6
+     ]
+    },
+    "rightShin": {
+     "rot": [
+      52.8,
+      0,
+      0
+     ]
+    },
+    "leftThigh": {
+     "rot": [
+      31.2,
+      6,
+      -8
+     ]
+    },
+    "leftShin": {
+     "rot": [
+      48.0,
+      0,
+      0
+     ]
+    },
+    "root": {
+     "pos": [
+      0,
+      -4.5,
+      2
+     ]
+    }
+   },
+   "ease": "EASE_IN"
+  },
+  {
+   "t": 110,
+   "bones": {
+    "head": {
+     "rot": [
+      -6,
+      30,
+      0
+     ]
+    },
+    "chest": {
+     "rot": [
+      22,
+      -40,
+      0
+     ]
+    },
+    "hips": {
+     "rot": [
+      10,
+      -24,
+      0
+     ]
+    },
+    "rightArm": {
+     "rot": [
+      -60,
+      -96,
+      20
+     ]
+    },
+    "rightForearm": {
+     "rot": [
+      -4,
+      0,
+      0
+     ]
+    },
+    "rightHand": {
+     "rot": [
+      52,
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rot": [
+      20,
+      10,
+      -30
+     ]
+    },
+    "leftForearm": {
+     "rot": [
+      -30,
+      0,
+      0
+     ]
+    },
+    "rightThigh": {
+     "rot": [
+      -56,
+      -12,
+      8
+     ]
+    },
+    "rightShin": {
+     "rot": [
+      56,
+      0,
+      0
+     ]
+    },
+    "leftThigh": {
+     "rot": [
+      40,
+      10,
+      -10
+     ]
+    },
+    "leftShin": {
+     "rot": [
+      30,
+      0,
+      0
+     ]
+    },
+    "root": {
+     "pos": [
+      0,
+      -5,
+      3
+     ]
+    }
+   },
+   "ease": "EASE_OUT"
+  },
+  {
+   "t": 420,
+   "bones": {
+    "chest": {
+     "rot": [
+      20,
+      -42,
+      0
+     ]
+    },
+    "rightArm": {
+     "rot": [
+      -58,
+      -98,
+      20
+     ]
+    },
+    "root": {
+     "pos": [
+      0,
+      -5,
+      3
+     ]
+    }
+   },
+   "ease": "LINEAR"
+  },
+  {
+   "t": 800,
+   "bones": {
+    "head": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "chest": {
+     "rot": [
+      4,
+      -6,
+      0
+     ]
+    },
+    "hips": {
+     "rot": [
+      2,
+      -4,
+      0
+     ]
+    },
+    "rightArm": {
+     "rot": [
+      -30,
+      -10,
+      18
+     ]
+    },
+    "rightForearm": {
+     "rot": [
+      -20,
+      0,
+      0
+     ]
+    },
+    "rightHand": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rot": [
+      -14,
+      10,
+      -10
+     ]
+    },
+    "leftForearm": {
+     "rot": [
+      -40,
+      0,
+      0
+     ]
+    },
+    "leftHand": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "rightThigh": {
+     "rot": [
+      -10,
+      0,
+      4
+     ]
+    },
+    "rightShin": {
+     "rot": [
+      12,
+      0,
+      0
+     ]
+    },
+    "leftThigh": {
+     "rot": [
+      10,
+      0,
+      -4
+     ]
+    },
+    "leftShin": {
+     "rot": [
+      10,
+      0,
+      0
+     ]
+    },
+    "root": {
+     "pos": [
+      0,
+      -1,
+      0
+     ]
+    }
+   },
+   "ease": "EASE_IN_OUT"
+  }
+ ]
+}

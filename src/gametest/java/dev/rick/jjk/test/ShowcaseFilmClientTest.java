@@ -89,6 +89,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "yuji" -> yuji();
                     case "yuta" -> yuta();
                     case "ryu" -> ryu();
+                    case "miwa" -> miwa();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
                     case "beam" -> finale();
@@ -260,7 +261,8 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
 
     // --- Acts ---
 
-    private static final String GOJO = "140,200,255", HAKARI = "120,255,200", YUJI = "255,90,80", YUTA = "247,107,255", RYU = "120,170,255";
+    private static final String GOJO = "140,200,255", HAKARI = "120,255,200", YUJI = "255,90,80", YUTA = "247,107,255", RYU = "120,170,255",
+            MIWA = "157,184,240";
 
     private void gojo() {
         stage("gojo");
@@ -572,6 +574,112 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         filmCast(200, 20);
         unfreeze();
         cmd("execute as @a run jjk restore now");
+        resetPlayer();
+    }
+
+    /** Moves the nearest dummy to {@code ahead} blocks straight in front of the hero (someone rushing into her circle). */
+    private void bringDummy(double ahead) {
+        server.runOnServer(s -> {
+            ServerPlayer p = hero(s);
+            Entity d = nearestDummy(p);
+            if (d == null) return;
+            net.minecraft.world.phys.Vec3 f = p.getLookAngle().multiply(1, 0, 1).normalize().scale(ahead);
+            d.teleportTo(p.getX() + f.x, p.getY(), p.getZ() + f.z);
+        });
+    }
+
+    /** The nearest dummy strikes the hero (a blow for her parry to catch). */
+    private void dummyStrikes() {
+        server.runOnServer(s -> {
+            ServerPlayer p = hero(s);
+            if (!(nearestDummy(p) instanceof net.minecraft.world.entity.LivingEntity d)) return;
+            dev.rick.jjk.core.combat.HitResolver.resolve(dev.rick.jjk.core.combat.Hit.builder(d, "showcase_blow")
+                    .type(dev.rick.jjk.registry.ModDamageTypes.MELEE).damage(4f).tag(dev.rick.jjk.core.combat.AttackTag.MELEE)
+                    .origin(d.getEyePosition()).hitstun(10).build(), p);
+        });
+    }
+
+    private void miwa() {
+        stage("miwa");
+        calm();
+        // The stance, the circle growing, and the release.
+        target(2.4);
+        freeze();
+        caption("MIWA_STANCE", "KASUMI MIWA", "NEW SHADOW STYLE", MIWA);
+        cam(SIDE);
+        film(6);
+        caption("MIWA_DOMAIN", "SIMPLE DOMAIN", "", MIWA);
+        key(AbilitySlot.SKILL_2, true);
+        film(30);
+        key(AbilitySlot.SKILL_2, false);
+        filmCast(40, 10);
+        // The Perfect Draw: someone rushes in, and she draws as they cross the line.
+        target(8);
+        freeze();
+        caption("MIWA_PERFECT", "PERFECT DRAW", "", MIWA);
+        cam(QUARTER);
+        key(AbilitySlot.SKILL_2, true);
+        film(24);
+        bringDummy(2.2);
+        film(2);
+        key(AbilitySlot.SKILL_2, false);
+        filmCast(40, 12);
+        // Scabbard Lure from the stance.
+        target(9);
+        freeze();
+        caption("MIWA_LURE", "SCABBARD LURE", "", MIWA);
+        cam(SIDE);
+        key(AbilitySlot.SKILL_2, true);
+        film(10);
+        tap(AbilitySlot.SKILL_1);
+        film(12);
+        key(AbilitySlot.SKILL_2, false);
+        filmCast(40, 10);
+        // Passing Cut from the stance.
+        target(2.6);
+        freeze();
+        caption("MIWA_PASS", "PASSING CUT", "", MIWA);
+        cam(SIDE);
+        key(AbilitySlot.SKILL_2, true);
+        film(10);
+        tap(AbilitySlot.SKILL_3);
+        filmCast(40, 10);
+        key(AbilitySlot.SKILL_2, false);
+        // Piercing Flurry from the stance, ending in the kick off the blade.
+        target(2.2);
+        freeze();
+        caption("MIWA_FLURRY", "PIERCING FLURRY", "", MIWA);
+        cam(QUARTER);
+        key(AbilitySlot.SKILL_2, true);
+        film(8);
+        tap(AbilitySlot.SKILL_4);
+        filmCast(70, 14);
+        key(AbilitySlot.SKILL_2, false);
+        // The parry, and the free follow-up.
+        target(2.2);
+        freeze();
+        caption("MIWA_PARRY", "PARRY", "", MIWA);
+        cam(SIDE);
+        key(AbilitySlot.SKILL_2, true);
+        film(8);
+        tap(AbilitySlot.SKILL_5);
+        film(1);
+        dummyStrikes();
+        film(4);
+        tap(AbilitySlot.SKILL_1);
+        filmCast(40, 10);
+        key(AbilitySlot.SKILL_2, false);
+        // Off the stance: Scabbard Toss and Iai Step.
+        target(9);
+        freeze();
+        caption("MIWA_TOSS", "SCABBARD TOSS", "", MIWA);
+        cam(OTS);
+        tap(AbilitySlot.SKILL_1);
+        film(22);
+        caption("MIWA_STEP", "IAI STEP", "", MIWA);
+        tap(AbilitySlot.SKILL_5);
+        film(14);
+        unfreeze();
         resetPlayer();
     }
 

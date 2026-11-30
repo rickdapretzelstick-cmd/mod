@@ -272,6 +272,13 @@ public final class AbilityCaster {
         dirty = true;
     }
 
+    /** Shortens one slot's running cooldown by {@code ticks} (never finishing it outright). */
+    public void reduceCooldown(AbilitySlot slot, int mode, int ticks) {
+        int i = idx(slot, mode);
+        if (cooldowns[i] > 0) cooldowns[i] = Math.max(1, cooldowns[i] - ticks);
+        dirty = true;
+    }
+
     private void refillCharges() {
         for (int i = 0; i < SLOTS * BLOCKS; i++) {
             Ability a = abilityAt(i);

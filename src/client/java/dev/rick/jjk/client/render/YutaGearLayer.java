@@ -26,29 +26,34 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
         Integer flags = state.getData(PoseKeys.VISUAL);
-        if (flags == null || (flags & PoseKeys.CURSED_PARTNERS) == 0 || state.isInvisible) return;
+        if (flags == null || (flags & (PoseKeys.CURSED_PARTNERS | PoseKeys.NEW_SHADOW)) == 0 || state.isInvisible) return;
         boolean drawn = (flags & PoseKeys.KATANA) != 0;
+        // New Shadow Style (Miwa): the same sword and sheath, no necklace; while the scabbard is thrown the hip is empty.
+        boolean yuta = (flags & PoseKeys.CURSED_PARTNERS) != 0;
+        boolean sheathed = (flags & PoseKeys.SCABBARD_OUT) == 0;
         boolean steel = (flags & PoseKeys.STEEL_ARM) != 0;
         M model = getParentModel();
 
         // The sheath at the left hip, slanting back and down; the katana sits in it unless drawn.
-        ps.pushPose();
-        model.body.translateAndRotate(ps);
-        ps.translate(4.6f / 16f, 10.5f / 16f, -2.5f / 16f);
-        ps.rotate(Axis.XP.rotationDegrees(142f));
-        ps.rotate(Axis.YP.rotationDegrees(8f));
-        c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
-            sheath(pose, buf, light);
-            if (!drawn) {
-                // Only the handle and guard show above the mouth.
-                PoseStack.Pose p2 = pose.copy();
-                p2.rotate(Axis.YP.rotationDegrees(180f));
-                katana(p2, buf, light, false);
-            }
-        });
-        ps.popPose();
+        if (sheathed) {
+            ps.pushPose();
+            model.body.translateAndRotate(ps);
+            ps.translate(4.6f / 16f, 10.5f / 16f, -2.5f / 16f);
+            ps.rotate(Axis.XP.rotationDegrees(142f));
+            ps.rotate(Axis.YP.rotationDegrees(8f));
+            c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
+                sheath(pose, buf, light);
+                if (!drawn) {
+                    // Only the handle and guard show above the mouth.
+                    PoseStack.Pose p2 = pose.copy();
+                    p2.rotate(Axis.YP.rotationDegrees(180f));
+                    katana(p2, buf, light, false);
+                }
+            });
+            ps.popPose();
+        }
 
-        if (!steel) {
+        if (yuta && !steel) {
             // The necklace and Rika's ring on his chest.
             ps.pushPose();
             model.body.translateAndRotate(ps);

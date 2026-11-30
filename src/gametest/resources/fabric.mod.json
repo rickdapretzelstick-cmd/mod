@@ -16,6 +16,7 @@
       "dev.rick.jjk.test.YujiGameTests",
       "dev.rick.jjk.test.YutaGameTests",
       "dev.rick.jjk.test.RyuGameTests",
+      "dev.rick.jjk.test.MiwaGameTests",
       "dev.rick.jjk.test.MovesetAuditTests",
       "dev.rick.jjk.test.BeamClashMatchupTests",
       "dev.rick.jjk.test.StabilityTests",

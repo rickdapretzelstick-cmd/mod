@@ -108,6 +108,11 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
+        // Kasumi Miwa (New Shadow Style): her circle, draws, cut lines, scabbard and thrusts.
+        if (p.id().startsWith("miwa_")) {
+            MiwaFx.play(p, mc, level, pos, dir, s, mine, now);
+            return;
+        }
         // The standalone impact kit (kit:<style>:<palette>): no move uses it yet; /jjk vfx plays it.
         if (p.id().startsWith("kit:")) {
             ImpactKit.play(p.id(), mc, level, pos, dir, s, now);

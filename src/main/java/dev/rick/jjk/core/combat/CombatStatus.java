@@ -70,6 +70,10 @@ public final class CombatStatus {
     public static final CombatStatus CURSED_PARTNERS = register(builder("cursed_partners"));
     /** Yuta's katana is out of its holster (informational: drawn in his hand rather than at his hip). */
     public static final CombatStatus KATANA = register(builder("katana"));
+    /** New Shadow Style (informational: Miwa's sheathed katana at her hip, for everyone to see). */
+    public static final CombatStatus NEW_SHADOW = register(builder("new_shadow"));
+    /** Miwa's scabbard is in the air (informational: her hip is empty until it comes back). */
+    public static final CombatStatus SCABBARD_OUT = register(builder("scabbard_out"));
     /** True Love's steel casing wraps Yuta's right arm, and the ring is on his finger (informational). */
     public static final CombatStatus STEEL_ARM = register(builder("steel_arm"));
     /** Marked by Clairvoyance: a manga panel hangs over them, and their attacks on the one who marked them miss. */

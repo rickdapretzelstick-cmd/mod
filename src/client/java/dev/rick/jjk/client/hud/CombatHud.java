@@ -111,7 +111,13 @@ public final class CombatHud {
             java.util.Map.entry("what_are_you_after", meta("What are you after?", 0xFFFFC04A, true, "what_are_you_after")),
             java.util.Map.entry("no_idea", meta("I had no idea...", 0xFFFFC04A, true, "no_idea")),
             java.util.Map.entry("dessert", meta("This is what dessert is like!", 0xFFFFC04A, true, "dessert")),
-            java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A, true, "not_invited")));
+            java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A, true, "not_invited")),
+            // Miwa (New Shadow Style)
+            java.util.Map.entry("scabbard", meta("Scabbard", 0xFF9DB8F0, false, "scabbard")),
+            java.util.Map.entry("simple_domain", meta("Simple Domain", 0xFFE6F0FF, false, "simple_domain")),
+            java.util.Map.entry("passing_cut", meta("Passing Cut", 0xFFE6F0FF, false, "passing_cut")),
+            java.util.Map.entry("piercing_flurry", meta("Piercing Flurry", 0xFFE6F0FF, false, "piercing_flurry")),
+            java.util.Map.entry("iai_step", meta("Iai Step", 0xFF9DB8F0, false, "iai_step")));
     /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,
             AbilitySlot.SKILL_5, AbilitySlot.ULTIMATE};
@@ -454,6 +460,8 @@ public final class CombatHud {
             jackpotTimer(g, font, theme, w, h, now + partial);
             return;
         }
+        // A kit with nothing on the Awakening key (Miwa, for now) shows no meter: there is nothing to fill it for.
+        if (!awakened && ClientState.abilityIn(AbilitySlot.ULTIMATE).isEmpty() && !ClientState.usingTool()) return;
         int bw = 182, bh = 5, x = w / 2 - bw / 2, y = h - 52;
         float frac = Mth.clamp(ClientState.awakening / ClientState.awakeningMax, 0, 1);
         boolean ready = !awakened && frac >= 1f;

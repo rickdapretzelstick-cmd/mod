@@ -1,4 +1,4 @@
-# Jujutsu — Gojo Satoru, Kinji Hakari, Yuji Itadori, Yuta Okkotsu and Ryu Ishigori
+# Jujutsu — Gojo Satoru, Kinji Hakari, Yuji Itadori, Yuta Okkotsu, Ryu Ishigori and Kasumi Miwa
 
 Fabric mod for **Minecraft 26.3** (Java 25, Fabric API). Install the jar plus Fabric API. The latest build is
 [`release/jujutsu-0.1.0.jar`](release/jujutsu-0.1.0.jar).
@@ -371,9 +371,28 @@ from Every Last Drop, so the Awakening key never transforms him on its own.
 ![Appetizer](docs/screenshots/ryu_appetizer.png)
 ![Decadence](docs/screenshots/ryu_decadence.png)
 
+### Kasumi Miwa — New Shadow Style
+
+90 HP. No innate technique: a sheathed katana and one stance the whole kit branches from. Nothing is automatic; every
+cut is a button press. Designed for this mod (docs/MIWA_KIT_PROMPT.md); every sound is original
+(`tools/gen_miwa_sounds.py`). The Awakening key is empty for now (no Awakening yet).
+
+| Key | Off the stance | While holding 2 (the stance) |
+|---|---|---|
+| M1 | Katana combo | — |
+| 1 | **Scabbard Toss**: the sheath thrown about 12 blocks; staggers (3) and interrupts | **Rising Draw** on someone inside (launch, 7, she leaps after them) · **Scabbard Lure** with nobody inside: yanks the crosshair target into the circle, the stance stays up |
+| 2 | — | Hold: the circle grows from 2.2 to 5 blocks while CE drains · release: one draw cuts everyone inside (9 small, 5 large) · released within 0.25 s of someone entering: the **Perfect Draw** (double, unblockable, knockdown, reaches 4 blocks up) |
+| 3 | **Passing Cut**, short: through the target within 5 blocks, the cut lands a beat later (6) | **Passing Cut**: through them to behind, untouchable on the way, the cut a beat later (10, unblockable) |
+| 4 | **Piercing Flurry**, short: lunge, 5 thrusts, the kick | **Piercing Flurry**: 9 thrusts that chew through a guard, the blade buried, then kicked off it into a long knockdown, and the sheath's click |
+| R | **Iai Step**: a 4-block sidestep; melee and projectiles pass through her (a dodge refunds 3 s of 2) | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. Never sure-hits, ultimates or beams. A whiff only costs R (6 s) |
+
+The stance's cooldown (12 s) starts when it ends, however it ends; a branch ends it (Scabbard Lure aside), a stun breaks
+it. Off-stance hits take time off it (M1 0.5 s, Toss and Passing Cut 2 s, the flurry's kick 3 s).
+
+
 ## The survival system (archived)
 
-The mod is the five characters, their movesets and the cursed tools. Everything that used to wrap them, the village news
+The mod is the six characters, their movesets and the cursed tools. Everything that used to wrap them, the village news
 board and contracts, cursed spirits and the Finger Bearer, the cursed glasses and bottles, cursed realms, relic
 storylines and training trials, the Prison Realm, Mastery, strength contests, finishers and the Grade 1 guardians, has
 been taken out of the build and kept, file for file, in [`archive/survival`](archive/survival/README.md). Any character is
@@ -773,12 +792,12 @@ Domain structures are separate and restore as soon as the domain ends. `/jjk res
 
 **Playtesting: `/jjk test`.** One clickable menu in chat for testing everything: click a category, then click an
 action (hover one to see the command it runs). Categories: **Setup** (heal and reset, no cooldowns, full energy and
-awakening, game mode, dummies), **Characters** (become any of the five), **Black Flash** (Yuji or Yuta and a target),
+awakening, game mode, dummies), **Characters** (become any of the six), **Black Flash** (Yuji or Yuta and a target),
 **Cursed tools** (the rifle and the three blades), **Domains** and **Cleanup** (clear dummies, restore terrain). Its
 shortcuts work typed too: `/jjk test clear` · `/jjk test heal`.
 
 `/jjk arena` test arena with dummies · `/jjk dummy [stand|jump|fight] [n]` · `/jjk dummy domain <void|idg|shrine> [skill]` (solo clash practice: the nearest dummy opens that domain; press Awakening in the counter window to clash it; skill 0–1 is how well it plays) · `/jjk nocooldown true|false` ·
-`/jjk awakening <amount>|end` · `/jjk reset` · `/jjk character gojo|hakari|yuji|yuta|none` · `/jjk domain cancel [all]` ·
+`/jjk awakening <amount>|end` · `/jjk reset` · `/jjk character gojo|hakari|yuji|yuta|ryu|miwa|none` · `/jjk domain cancel [all]` ·
 `/jjk status [target]` · `/jjk config reload` · `/jjk rifle ...` (see Cursed tools)
 
 ## Config

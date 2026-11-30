@@ -1,5 +1,8 @@
 # Kasumi Miwa: plan
 
+> **Superseded for the kit:** the final base kit (one stance with branches, nothing automatic, no Awakening yet) is
+> in [`MIWA_KIT_PROMPT.md`](MIWA_KIT_PROMPT.md). This file keeps the background and the first ideas.
+
 The sixth character, designed freely (the user gave full creative freedom). Original sounds from the start, no
 Jujutsu Shenanigans audio. The plan, written before the code.
 

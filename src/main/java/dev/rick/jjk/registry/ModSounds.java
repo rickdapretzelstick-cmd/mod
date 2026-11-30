@@ -37,7 +37,9 @@ public final class ModSounds {
             // Yuta / Cursed Partners
             "yuta_swing_1", "yuta_swing_2", "yuta_swing_3", "yuta_swing_4", "yuta_hit_1", "yuta_hit_2", "yuta_hit_3", "yuta_hit_down", "yuta_hit_up", "yuta_metal_hit_1", "yuta_metal_hit_2", "yuta_metal_hit_3", "yuta_heavy_hit", "yuta_slam", "yuta_crush", "severing_start", "severing_swing_1", "severing_swing_2", "severing_swing_3", "severing_hit_1", "severing_hit_2", "severing_hit_3", "severing_hit_4", "veilstep", "resolute_grab", "resolute_leap", "resolute_swing", "resolute_slash", "resolute_bf_windup", "resolute_bf_land", "resolute_bf_finish", "outburst_start", "outburst_charge", "outburst_swing", "outburst_explosion", "outburst_hit", "outburst_parry", "second_wind_dash", "second_wind_grab", "rika_summon", "rika_voice", "rika_move", "rika_launch", "rika_haymaker", "rika_throw_start", "rika_throw_finish", "true_love_start", "true_love_ring", "true_love_arm", "elbow_dash", "elbow_hit", "elbow_teleport", "elbow_barrage", "elbow_final", "speech_start", "speech_dont_move", "speech_plummet", "speech_die", "ripple_start", "ripple_bomb", "fakeout_swing", "fakeout_hit", "fakeout_burst", "tlb_charge", "tlb_power", "tlb_small", "aml_voice", "aml_start", "aml_music", "aml_sword_ground", "aml_pickup", "aml_run_slash", "aml_cleave", "aml_dismantle", "aml_glass", "aml_clairvoyance", "aml_mini_rika", "aml_mini_fly", "jacobs_ladder",
             // The standalone impact kit (tools/gen_impact_sounds.py)
-            "kit_hit_light", "kit_hit_heavy", "kit_slam", "kit_uppercut", "kit_crush", "kit_shockwave"
+            "kit_hit_light", "kit_hit_heavy", "kit_slam", "kit_uppercut", "kit_crush", "kit_shockwave",
+            // Kasumi Miwa / New Shadow Style (tools/gen_miwa_sounds.py)
+            "miwa_draw", "miwa_cut", "miwa_sheath", "miwa_stance", "miwa_perfect", "miwa_parry", "miwa_thrust", "miwa_kick", "miwa_scabbard_throw", "miwa_scabbard_hit", "miwa_step", "miwa_swing", "miwa_hit"
     };
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 
