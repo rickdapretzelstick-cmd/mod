@@ -49,12 +49,18 @@ public final class MiwaFx {
                 victimFeedback(p, 0.5f);
             }
             case "miwa_bite" -> bite(mc, level, p, pos, d, Math.max(1, Math.round(s)), now);
+            case "miwa_bite_blunt" -> biteBlunt(mc, p, pos, Math.max(1, Math.round(s)), now);
             // --- 2: the stance and its circle ---
             case "miwa_stance_start" -> {
                 sound("miwa_stance", pos, 0.9f, 1f);
                 if (drawn) {
-                    Vec3 feet = feet(level, p, pos);
-                    Flashes.ground(groundBelow(level, feet.add(0, 0.2, 0)).add(0, 0.03, 0), 0.3f, s, STEEL, 0.6f, 7, now);
+                    // A puff of sweeping dust at her feet as she sinks into the draw.
+                    Vec3 g = groundBelow(level, feet(level, p, pos).add(0, 0.2, 0));
+                    for (int i = 0; i < q(10); i++) {
+                        double a = RNG.nextDouble() * Mth.TWO_PI;
+                        level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, g.x + Math.cos(a) * 0.4, g.y + 0.1, g.z + Math.sin(a) * 0.4,
+                                Math.cos(a) * 0.08, 0.01, Math.sin(a) * 0.08);
+                    }
                 }
             }
             case "miwa_circle" -> {
@@ -63,12 +69,18 @@ public final class MiwaFx {
             case "miwa_cross" -> {
                 sound("miwa_cross", pos, 0.9f, 1f);
                 if (drawn) {
-                    Vec3 g = groundBelow(level, pos.add(0, 0.6, 0)).add(0, 0.04, 0);
+                    Vec3 g = groundBelow(level, pos.add(0, 0.6, 0));
                     Vec3 center = g.subtract(d.scale(s));
-                    Flashes.ripple(g, UP, 0.1f, 1.1f, WHITE, 0.85f, 6, now);
-                    // The ring lit for the timing window: draw now for the Perfect Draw.
-                    for (int k = 0; k < 2; k++) Flashes.ground(center, s, s, WHITE, 0.55f, 5, now + k);
-                    sparks(level, g.add(0, 0.1, 0), d.scale(-1).add(0, 0.6, 0), q(5), 0.25, STEEL, 0.06f, 5);
+                    // A crit burst where they stepped in, and the whole ring lit with rising sparks: draw now.
+                    for (int i = 0; i < q(10); i++) {
+                        level.addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, g.x, g.y + 0.3, g.z, gauss(0.25), 0.15 + RNG.nextDouble() * 0.2, gauss(0.25));
+                    }
+                    int n = q(Math.max(16, (int) (s * 7)));
+                    for (int i = 0; i < n; i++) {
+                        double a = Mth.TWO_PI * i / n;
+                        level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, center.x + Math.cos(a) * s, center.y + 0.1,
+                                center.z + Math.sin(a) * s, 0, 0.04 + RNG.nextDouble() * 0.03, 0);
+                    }
                 }
             }
             case "miwa_stance_end", "miwa_branch", "miwa_branch_empty", "miwa_parry_whiff" -> {}
@@ -316,6 +328,14 @@ public final class MiwaFx {
         THROUGH.add(new Through(pos, d, heavy, close, now + ticks));
     }
 
+    /** A blunt blow catching (the kick, the thrown scabbard): the same strain and hold, a thud, no cut. */
+    private static void biteBlunt(Minecraft mc, FxPayload p, Vec3 pos, int ticks, long now) {
+        dev.rick.jjk.client.anim.ClientAnimations.bite(p.entityId(), ticks * 50f - 15f, 130f, now);
+        sound("miwa_bite", pos, 0.7f, 0.75f);
+        boolean close = mc.player != null && (p.entityId() == mc.player.getId() || isAttackerClose(mc, pos));
+        if (close) ScreenEffects.shake(0.25f, ticks + 2);
+    }
+
     /** Lets due cuts through happen (called every client tick). */
     public static void tick(Minecraft mc) {
         if (THROUGH.isEmpty() || mc.level == null) return;
@@ -356,36 +376,23 @@ public final class MiwaFx {
         }
     }
 
+    /** The circle's dust: plain white, a little under the vanilla redstone size. */
+    private static final net.minecraft.core.particles.DustParticleOptions RING_DUST = new net.minecraft.core.particles.DustParticleOptions(0xFFFFFF, 0.75f);
+
     /**
-     * The Simple Domain circle at her feet: a crisp etched ring over a dark underline (contrast on any ground), tick
-     * marks crossing the edge like engraving, and a slowly turning inner band. Refreshed every two ticks by the server,
-     * so each piece lives just over that; kept lean for the shared effect pool.
+     * The Simple Domain circle at her feet, in plain Minecraft particles: a ring of still white dust motes just above the
+     * ground (each lingers, drifts up a hair and shrinks away, the vanilla way). Refreshed every two ticks by the server;
+     * each refresh lays a third of the ring at a rotating offset, so it stays evenly dotted without crowding.
      */
     private static void circle(ClientLevel level, Vec3 feet, float r, long now) {
-        Vec3 c = groundBelow(level, feet.add(0, 0.2, 0)).add(0, 0.03, 0);
-        int seg = 32;
-        for (int i = 0; i < seg; i++) {
-            double t0 = Mth.TWO_PI * i / seg, t1 = Mth.TWO_PI * (i + 1) / seg;
-            Vec3 a = c.add(Math.cos(t0) * r, 0, Math.sin(t0) * r), b = c.add(Math.cos(t1) * r, 0, Math.sin(t1) * r);
-            if (i % 2 == 0) {
-                Vec3 b2 = c.add(Math.cos(t1 + Mth.TWO_PI / seg) * r, 0, Math.sin(t1 + Mth.TWO_PI / seg) * r);
-                Flashes.darkBeam(a.add(0, -0.01, 0), b2.add(0, -0.01, 0), 0.22f, UNDER, 0.75f, 3, now);
-            }
-            Flashes.beam(a, b, 0.05f, WHITE, 1f, 3, now);
-        }
-        int marks = 18;
-        double spin = (now % 720) * 0.004;
-        for (int i = 0; i < marks; i++) {
-            double t = Mth.TWO_PI * i / marks + spin;
-            Vec3 dir = new Vec3(Math.cos(t), 0, Math.sin(t));
-            double in = i % 2 == 0 ? 0.34 : 0.16;
-            Flashes.beam(c.add(dir.scale(r - in)), c.add(dir.scale(r + 0.06)), i % 2 == 0 ? 0.03f : 0.018f, WHITE, 0.75f, 3, now);
-        }
-        for (int i = 0; i < 6; i++) {
-            double t0 = Mth.TWO_PI * i / 6 - spin * 2, t1 = t0 + 0.35;
-            Vec3 a = c.add(Math.cos(t0) * r * 0.72, 0, Math.sin(t0) * r * 0.72);
-            Vec3 b = c.add(Math.cos(t1) * r * 0.72, 0, Math.sin(t1) * r * 0.72);
-            Flashes.beam(a, b, 0.022f, PALE, 0.55f, 3, now);
+        Vec3 c = groundBelow(level, feet.add(0, 0.2, 0)).add(0, 0.08, 0);
+        // A mote every ~0.2 blocks around the edge, a third of them per refresh.
+        int n = Math.max(12, (int) (Mth.TWO_PI * r / 0.2));
+        int part = (int) ((now / 2) % 3);
+        for (int i = part; i < n; i += 3) {
+            if (lod < 1 && RNG.nextFloat() > lod) continue;
+            double a = Mth.TWO_PI * (i + RNG.nextDouble() * 0.3) / n;
+            level.addParticle(RING_DUST, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 0, 0, 0);
         }
     }
 

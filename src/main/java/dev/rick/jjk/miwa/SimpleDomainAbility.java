@@ -230,9 +230,8 @@ public final class SimpleDomainAbility extends Ability {
                 } else {
                     b.knockback(Knockback.set(away.scale(0.45).add(0, 0.15, 0))).hitstun(14).fx("miwa_draw_hit", 1f);
                 }
-                var r = HakariCombat.hit(b.build(), t);
-                // The Perfect Draw's hit-stop: both of them caught in the cut for a moment.
-                if (perfect && r.connected()) dev.rick.jjk.core.fx.BlackFlash.hold(level, user, t, cfg.perfectHitStop);
+                // (The Perfect Draw's longer hit-stop is its bite: MiwaCombat#bite.)
+                HakariCombat.hit(b.build(), t);
             }
         }
 

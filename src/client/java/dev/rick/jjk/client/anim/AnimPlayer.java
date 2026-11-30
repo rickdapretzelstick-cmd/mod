@@ -181,7 +181,8 @@ public final class AnimPlayer {
      */
     public void bite(float biteMs, float burstMs) {
         for (Instance i : instances) {
-            if (i.stopping || i.clip.endless()) continue;
+            // (Held clips too: the flurry's thrusting loop catches on each thrust.)
+            if (i.stopping) continue;
             i.biteLeft = biteMs;
             i.burstMs = i.burstLeft = Math.max(1, burstMs);
             i.burstGain = (1 - BITE_SLOW) * biteMs / i.burstMs;

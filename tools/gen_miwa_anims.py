@@ -256,10 +256,32 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
 
 # ---- Bodies ----------------------------------------------------------------------------------------------------------
 
-def stance_body(depth=1.0, breath=0.0, twist=18.0):
-    """Kamae: low, right foot forward, weight on the front leg, the left hip (the scabbard) turned a little forward."""
-    return pose(body(twist=twist, lean=8 + 2 * breath, crouch=3.2 * depth + 0.3 * breath, head_down=-6, head_turn=-twist * 0.4),
-                leg('right', -34 * depth, 38 * depth, 4, -6), leg('left', 24 * depth, 34 * depth, 4, 8))
+def _sole(p, side):
+    m = ik.fk(p)[side + 'Foot']
+    return max((m @ np.array([0, 2, z, 1]))[1] for z in (-2, 0, 2))
+
+
+_PLANTED = {}
+
+
+def stance_body(depth=1.0, breath=0.0, twist=24.0):
+    """Iai-goshi, the deep draw: sunk low over a deeply bent front (right) knee, the back leg stretched long behind,
+    the hips square and low, the chest folded forward over the scabbard, the left hip turned to it, eyes up on them.
+    Both soles stay planted: the drop and the back thigh are solved for each depth. ``breath`` is ignored: she is dead
+    still in it."""
+    key = (round(depth, 3), round(twist, 2))
+    if key not in _PLANTED:
+        from scipy.optimize import brentq
+
+        def make(c, lt):
+            p = pose(body(twist=twist, lean=4, crouch=c, head_down=-16, head_turn=-twist * 0.4),
+                     leg('right', -85 * depth, 115 * depth, 6, -6), leg('left', lt, 20 * depth, 6, 10))
+            p['chest'] = {'rot': [2 + 14 * depth, twist, 0]}
+            return p
+        c = brentq(lambda c: _sole(make(c, 30), 'right') - 24, -3, 16)
+        lt = brentq(lambda lt: _sole(make(c, lt), 'left') - 24, -10, 89)
+        _PLANTED[key] = make(c, lt)
+    return {k: dict(v) for k, v in _PLANTED[key].items()}
 
 
 def guard_body(twist=-6.0, crouch=1.6):
@@ -288,10 +310,10 @@ def chudan(t, ease='inout', twist=-6.0):
 # ---- 2 · the stance and the draws ------------------------------------------------------------------------------------
 
 def stance_clips():
-    keys = [K(0, guard_body(), CHUDAN, 'two'), K(160, stance_body(), None, 'saya', 'out')]
-    for i, t in enumerate(range(400, 1700, 325)):
-        keys.append(K(t, stance_body(breath=1.0 if i % 2 == 0 else 0.0), None, 'saya', 'inout'))
-    build('miwa_stance', 1700, keys, loop=(400, 1700), blend_in=60, tremble=0.1, step=50)
+    # Sinks into the deep draw and then holds it dead still: no breathing, no tremble.
+    keys = [K(0, guard_body(), CHUDAN, 'two'), K(110, stance_body(1.08), None, 'saya', 'in'), K(220, stance_body(), None, 'saya', 'out'),
+            K(400, stance_body(), None, 'saya', 'linear'), K(1700, stance_body(), None, 'saya', 'linear')]
+    build('miwa_stance', 1700, keys, loop=(400, 1700), blend_in=60, step=50)
 
     def draw(name, deep, dur, hold_to, perfect=False):
         d = 1.15 if deep else 1.0

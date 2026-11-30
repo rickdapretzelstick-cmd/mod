@@ -152,8 +152,8 @@ public final class PiercingFlurryAbility extends Ability {
                     .knockback(Knockback.HOLD).hitstun(12).status(CombatStatus.GRABBED, 3).fx("miwa_bury", 1.2f).build(), target);
             if (!r.connected()) return;
             // Locked together for a beat: the blade is in them.
+            // (Both held there by the bite, for buryHitStop: MiwaCombat#bite.)
             Statuses.apply(user, CombatStatus.MELEE_ARMOR, 6);
-            dev.rick.jjk.core.fx.BlackFlash.hold(level, user, target, cfg.buryHitStop);
         }
 
         /** Her foot on their chest: kicked off the blade. */

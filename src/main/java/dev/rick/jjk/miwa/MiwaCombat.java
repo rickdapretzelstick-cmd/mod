@@ -138,26 +138,36 @@ public final class MiwaCombat {
             if (!r.connected() || r.target() == r.hit().attacker) return;
             AbilityCaster c = Casters.getOrNull(r.hit().attacker);
             if (c == null || !(c.character() instanceof MiwaCharacter) || c.usingTool()) return;
-            if (c.cast() instanceof SimpleDomainAbility.Instance) return;
             bite(r);
+            if (c.cast() instanceof SimpleDomainAbility.Instance) return;
             refund(c, refundFor(r));
         });
     }
 
     /**
-     * An M1 that lands bites: the blade meets resistance, both held a beat (the knockback waits) while her swing strains,
-     * then it drives through. {@code miwa_bite} (on her id; its scale is the bite in ticks) times the client's side.
+     * Every blow of hers that lands bites: the blade meets resistance, both held a beat (the knockback waits) while her
+     * move strains, then it drives through. A blunt blow (the kick, the thrown scabbard) catches the same way without the
+     * cut. The hold is per blow: light for M1 lights and flurry thrusts, longer for the heavier ones, longest for the
+     * Perfect Draw and the buried thrust (their own hit-stops). {@code miwa_bite} / {@code miwa_bite_blunt} (on her id;
+     * the scale is the hold in ticks) times the client's side.
      */
     private static void bite(HitResult r) {
-        if (!r.hit().impactFx.startsWith("miwa_hit_") || !(r.target().level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        String fx = r.hit().impactFx;
+        if (!fx.startsWith("miwa_") || !(r.target().level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
         JJKConfig.Miwa cfg = cfg();
-        int ticks = r.hit().impactFx.endsWith("hit_light") ? cfg.biteTicks : cfg.heavyBiteTicks;
+        int ticks = switch (fx) {
+            case "miwa_hit_light", "miwa_thrust_hit", "miwa_scabbard_hit" -> cfg.biteTicks;
+            case "miwa_perfect_hit" -> cfg.perfectHitStop;
+            case "miwa_bury" -> cfg.buryHitStop;
+            default -> cfg.heavyBiteTicks;
+        };
         if (ticks <= 0) return;
+        boolean blunt = fx.equals("miwa_kick_hit") || fx.equals("miwa_scabbard_hit");
         LivingEntity user = r.hit().attacker;
         dev.rick.jjk.core.fx.BlackFlash.hold(level, user, r.target(), ticks);
         Vec3 at = r.target().getBoundingBox().getCenter();
-        Fx.play(level, "miwa_bite", at, at.subtract(user.getEyePosition()), ticks, user.getId());
+        Fx.play(level, blunt ? "miwa_bite_blunt" : "miwa_bite", at, at.subtract(user.getEyePosition()), ticks, user.getId());
     }
 
     private static int refundFor(HitResult r) {
