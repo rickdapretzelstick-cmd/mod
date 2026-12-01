@@ -84,6 +84,84 @@ public final class BladeTrail {
         }
         TRAILS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         for (ArrayDeque<Sample> q : TRAILS.values()) draw(c, ps, cam, q, time);
+        emitSlashes(mc, time, partial);
+        drawSlashes(c, ps, cam, time);
+    }
+
+    // ---- Baked slashes (her M1s) --------------------------------------------------------------------------------
+
+    /** A slash drawn whole: the inner-edge and point paths of the cut (world), and when it appeared (ticks). */
+    private record Slash(Vec3[] base, Vec3[] tip, float start) {}
+
+    private static final List<Slash> SLASHES = new ArrayList<>();
+    /** The clip instances whose slash has already been drawn. */
+    private static final java.util.Set<dev.rick.jjk.client.anim.AnimPlayer.Instance> EMITTED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    /** Whether her drawn sword is mid-cut on this entity (too fast to see: not drawn, only its slash). */
+    public static boolean bladeHidden(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
+        if (p == null) return false;
+        for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) {
+            if (!i.stopping && i.clip.hideFrom >= 0 && i.time >= i.clip.hideFrom && i.time <= i.clip.hideTo) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Any of her clips with a baked slash that has reached its strike draws it, whole and at once, where her body is now
+     * (the model-space arc the generator solved, through the renderer's own model-to-world transform).
+     */
+    private static void emitSlashes(Minecraft mc, float time, float partial) {
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof LivingEntity le) || !Combat.has(le, CombatStatus.NEW_SHADOW)) continue;
+            dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(le.getId());
+            if (p == null) continue;
+            for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) {
+                float[] t = i.clip.slashT;
+                if (t == null || i.stopping || i.time < t[0] || i.time > t[t.length - 1] + 120 || !EMITTED.add(i)) continue;
+                Matrix4f m = HandPos.modelToWorld(le, partial);
+                int n = t.length;
+                Vec3[] base = new Vec3[n], tip = new Vec3[n];
+                for (int k = 0; k < n; k++) {
+                    float[] b = i.clip.slashBase[k], q = i.clip.slashTip[k];
+                    base[k] = vec(m.transformPosition(new Vector3f(b[0], b[1], b[2])));
+                    tip[k] = vec(m.transformPosition(new Vector3f(q[0], q[1], q[2])));
+                }
+                SLASHES.add(new Slash(base, tip, time));
+            }
+        }
+        SLASHES.removeIf(sl -> time - sl.start > LIFE);
+    }
+
+    private static void drawSlashes(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float time) {
+        if (SLASHES.isEmpty()) return;
+        ps.pushPose();
+        for (Slash sl : SLASHES) {
+            float fade = clamp(1 - (time - sl.start) / LIFE);
+            if (fade <= 0) continue;
+            int n = sl.base.length;
+            int rows = (n - 1) * SUB + 1;
+            Vector3f[] base = new Vector3f[rows], tip = new Vector3f[rows];
+            float[] a = new float[rows], w = new float[rows], ea = new float[rows];
+            for (int r = 0; r < rows; r++) {
+                int i = Math.min(n - 2, r / SUB);
+                float u = r == rows - 1 ? 1 : (r - i * SUB) / (float) SUB;
+                if (r == rows - 1) i = n - 2;
+                int i0 = Math.max(0, i - 1), i3 = Math.min(n - 1, i + 2);
+                base[r] = rel(catmull(sl.base[i0], sl.base[i], sl.base[i + 1], sl.base[i3], u), cam);
+                tip[r] = rel(catmull(sl.tip[i0], sl.tip[i], sl.tip[i + 1], sl.tip[i3], u), cam);
+                // Along the arc: thin at its start, full through the middle, tapering off at the far end.
+                float v = r / (float) (rows - 1);
+                float shape = (float) Math.pow(Math.sin(Math.PI * Math.min(1, v * 1.15)), 0.5) * (0.55f + 0.45f * v);
+                a[r] = 0.85f * fade * shape;
+                w[r] = 0.035f * (0.4f + 0.6f * shape);
+                ea[r] = Math.min(1f, 1.2f * fade * shape);
+            }
+            Glow.sweep(c, ps, base, tip, a, 0.0f, HOT[0], HOT[1], HOT[2]);
+            Glow.ribbon(c, ps, tip, w, ea, HOT[0], HOT[1], HOT[2]);
+        }
+        ps.popPose();
     }
 
     /**
@@ -105,11 +183,7 @@ public final class BladeTrail {
     @Nullable
     static float[] cutWindow(String clip) {
         return switch (clip) {
-            // Her M1s are draw-cuts: out of the scabbard and across in ~75 ms around their contact (light 110 ms, finisher
-            // and specials 150, heavy 200); the noto after leaves nothing.
-            case "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3" -> new float[] {60, 150};
-            case "miwa_light_4", "miwa_downslam", "miwa_uppercut", "miwa_sprint", "miwa_stomp" -> new float[] {100, 190};
-            case "miwa_heavy" -> new float[] {150, 240};
+            // (Her M1s draw their baked slash instead: see emitSlashes.)
             case "miwa_draw", "miwa_perfect_draw" -> new float[] {30, 230};
             case "miwa_parry" -> new float[] {30, 150};
             case "miwa_rising_draw" -> new float[] {30, 200};

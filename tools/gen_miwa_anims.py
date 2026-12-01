@@ -167,7 +167,8 @@ def arc_point(a, b, u, center):
 ONLY = set(a for a in sys.argv[1:] if not a.startswith('-'))
 
 
-def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend_in=40, blend_out=150, tremble=None, step=STEP):
+def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend_in=40, blend_out=150, tremble=None, step=STEP,
+          slash=None, hide_blade=None):
     if ONLY and name not in ONLY:
         return None
     keys = sorted(keys, key=lambda k: k.t)
@@ -182,6 +183,11 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
     prior = {}
     out = []
     worst = [0.0, 0.0, 0.0]
+    slash_samples = []
+    if slash:
+        # Sample the strike densely (every 4 ms) so the baked slash follows the arc, not the keys.
+        extra = [slash[0] + (slash[1] - slash[0]) * i / 12 for i in range(13)]
+        times = sorted(set([round(x, 3) for x in times + extra]))
     for t in times:
         i = max(j for j in range(len(keys)) if keys[j].t <= t + 1e-6)
         a = keys[i]
@@ -235,6 +241,9 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         frame = dict(bod)
         frame.update(arms)
         out.append({'t': int(round(t)), 'bones': ik.rounded(frame)})
+        if slash and slash[0] - 1e-6 <= t <= slash[1] + 1e-6:
+            wv = ik.fk(frame)
+            slash_samples.append((t, ik.miwa_edge(wv, 0.45), ik.miwa_edge(wv, 1.0)))
     # Dense keys, linear between them: the shape of the motion lives in the samples.
     for k in out:
         for v in k['bones'].values():
@@ -246,6 +255,13 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         data.update({'loop': True, 'loopStart': loop[0], 'loopEnd': loop[1]})
     if tremble:
         data['tremble'] = tremble
+    if slash_samples:
+        # The cut as the blade's edge swept it (model px, inner edge point and the point's own), drawn whole the moment
+        # the strike starts (client/render/BladeTrail): the sword moves too fast to be seen, the slash is what shows.
+        data['slash'] = {'t': [round(a, 1) for a, _, _ in slash_samples],
+                         'base': [ik.r1(b) for _, b, _ in slash_samples], 'tip': [ik.r1(c) for _, _, c in slash_samples]}
+    if hide_blade:
+        data['hideBlade'] = list(hide_blade)
     data['authored'] = 'tools/gen_miwa_anims.py (sword paths solved by tools/sword_ik.py)'
     data['keys'] = out
     with open(os.path.join(OUT, name + '.json'), 'w') as f:
@@ -468,7 +484,7 @@ def m1_clips():
     records), held a moment, and slid home (noto) before the next swing can come: the server sheathes it on the
     clip's sheath tick (MiwaCombat#katanaSwing), drawing and sheathing sounds each time. The combo's timing is the
     shared melee's, unchanged: only the cut itself got faster."""
-    FAST_IN, FAST_OUT = 22, 28
+    FAST_IN, FAST_OUT = 16, 20
     NOTO = ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7))
 
     def wind_body(tw):
@@ -480,25 +496,28 @@ def m1_clips():
 
     def iai(name, dur, contact, start, through, end, sheath_ms, air=False, hold=70, prio='ATTACK', blend_in=30,
             ready=None, left_through='two'):
-        """start / through / end: (grip, blade, edge, body) at the start of the arc, at contact, at its far end."""
-        bb = (lambda bod: air_body(0)) if air else (lambda bod: bod)
+        """start / through / end: (grip, blade, edge, body) at the start of the arc, at contact, at its far end. Her body
+        barely moves: only the arm flashes out through the arc and back (the sword hidden meanwhile, the slash baked
+        from the solved arc); she is seen gripping the sheathed hilt, and again sliding it home."""
+        del hold, sheath_ms
         rest = ready if ready is not None else (air_body(0) if air else stance_body(0.5))
-        coiled = air_body(8) if air else stance_body(0.7, twist=30)
+
+        def still(tw):
+            return air_body(tw * 0.4) if air else stance_body(0.55, twist=tw)
         keys = [
             K(0, rest, None, 'saya'),
-            # Gripping, coiled, then dead still: the draw is all at once.
-            K(contact - 70, coiled, None, 'saya', 'out'),
-            K(contact - 48, coiled, None, 'saya', 'linear'),
-            K(contact - FAST_IN, bb(start[3]), start[:3], left_through, 'linear'),
-            K(contact, bb(through[3]), through[:3], left_through, 'linear'),
-            K(contact + FAST_OUT, bb(end[3]), end[:3], left_through, 'out'),
-            K(contact + hold, bb(end[3]), end[:3], left_through, 'linear'),
-            # Noto: brought to the mouth of the scabbard and slid home.
-            K(sheath_ms - 55, air_body(-10) if air else cut_body(-22, crouch=2.4), NOTO, 'saya', 'inout'),
-            K(sheath_ms, rest, None, 'saya', 'in'),
+            K(contact - 70, still(26), None, 'saya', 'out'),
+            K(contact - 48, still(26), None, 'saya', 'linear'),
+            K(contact - FAST_IN, still(18), start[:3], left_through, 'linear'),
+            K(contact, still(6), through[:3], left_through, 'linear'),
+            K(contact + FAST_OUT, still(-8), end[:3], left_through, 'out'),
+            # Back at the mouth of the scabbard at once (the sword shows again here), and slid home.
+            K(contact + 90, still(20), NOTO, 'saya', 'inout'),
+            K(contact + 145, rest, None, 'saya', 'in'),
             K(dur, rest, None, 'saya', 'linear'),
         ]
-        build(name, dur, keys, priority=prio, blend_in=blend_in, blend_out=160, step=8)
+        build(name, dur, keys, priority=prio, blend_in=blend_in, blend_out=160, step=8,
+              slash=(contact - FAST_IN, contact + FAST_OUT), hide_blade=(contact - 48, contact + 90))
 
     # Kesa-giri: over the right side of her head, diagonally through them, down past her left foot.
     over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), wind_body(30))

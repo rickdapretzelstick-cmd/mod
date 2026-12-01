@@ -38,6 +38,14 @@ public final class Clip {
     public String rig = AnimLibrary.PLAYER_RIG;
     /** A model rig's tracks by bone name, [channel]. Empty for player clips. */
     public java.util.Map<String, Track[]> named = java.util.Map.of();
+    /**
+     * A cut baked into the clip (tools/gen_miwa_anims.py): when the clip passes {@code slashT[0]} the whole slash is
+     * drawn at once along these model-space points (px; the inner edge and the point at each sample), null if none.
+     */
+    @org.jetbrains.annotations.Nullable public float[] slashT;
+    @org.jetbrains.annotations.Nullable public float[][] slashBase, slashTip;
+    /** Clip time (ms) during which the drawn sword isn't shown (too fast to see), or {@code hideFrom < 0} for never. */
+    public float hideFrom = -1, hideTo = -1;
     /** 0..1: how much the head keeps looking where the player looks when the clip doesn't pose it. */
     public final float look;
     /** Degrees of shake added to every animated bone (overload, struggling). */

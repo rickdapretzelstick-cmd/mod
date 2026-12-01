@@ -82,7 +82,8 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             ps.popPose();
         }
 
-        if (drawn) {
+        // (Mid-cut the drawn blade is too fast to see: only its slash shows. client/render/BladeTrail)
+        if (drawn && (flags & PoseKeys.BLADE_HIDDEN) == 0) {
             ps.pushPose();
             model.translateToHand(state, HumanoidArm.RIGHT, ps);
             // In the fist, pointing forward out of it like a held item (the hand's own rotation angles the blade).

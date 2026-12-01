@@ -89,6 +89,26 @@ def hand_frame(world, side):
     return p, w[:3, :3] @ BLADE_LOCAL, w[:3, :3] @ EDGE_LOCAL
 
 
+MIWA_BLADE, MIWA_SORI = 22.5, 3.0
+
+
+def miwa_edge_local(k):
+    """A point on Miwa's cutting edge, k from habaki (0) to point (1), in the hand bone's frame (px): YutaGear.miwaEdge
+    (the katana's own frame) moved into the fist the way the renderer holds it (GRIP)."""
+    sv = MIWA_BLADE * k
+    h = 1.75 - 0.6 * k
+    top = h * (0.62 - (k - 0.86) / 0.14 * 0.57) if k > 0.86 else h * 0.62
+    sag = MIWA_SORI * (sv / MIWA_BLADE) ** 2
+    return np.array([0.0, -sag + top + 0.3, -(1.6 + sv)]) + GRIP['right']
+
+
+def miwa_edge(world, k):
+    """That edge point in model space for a posed body (right hand)."""
+    w = world['rightHand']
+    chest = world['chest']
+    return w[:3, :3] @ miwa_edge_local(k) + w[:3, 3] + chest[:3, :3] @ SHIFT['right']
+
+
 def blade_tip(world, side='right'):
     p, d, _ = hand_frame(world, side)
     return p + d * BLADE_LEN

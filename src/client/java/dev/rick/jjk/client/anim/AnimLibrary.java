@@ -303,6 +303,26 @@ public final class AnimLibrary {
                 bool(o, "interruptible", true), iFrom, iTo, num(o, "speed", 1), num(o, "look", 0), num(o, "tremble", 0),
                 kt, List.copyOf(markers), tracks);
         clip.stopAfter = num(o, "stopAfter", 0);
+        if (o.has("slash")) {
+            JsonObject sl = o.getAsJsonObject("slash");
+            JsonArray t = sl.getAsJsonArray("t"), b = sl.getAsJsonArray("base"), p = sl.getAsJsonArray("tip");
+            int n = Math.min(t.size(), Math.min(b.size(), p.size()));
+            clip.slashT = new float[n];
+            clip.slashBase = new float[n][3];
+            clip.slashTip = new float[n][3];
+            for (int i = 0; i < n; i++) {
+                clip.slashT[i] = t.get(i).getAsFloat();
+                for (int k = 0; k < 3; k++) {
+                    clip.slashBase[i][k] = b.get(i).getAsJsonArray().get(k).getAsFloat();
+                    clip.slashTip[i][k] = p.get(i).getAsJsonArray().get(k).getAsFloat();
+                }
+            }
+        }
+        if (o.has("hideBlade")) {
+            JsonArray h = o.getAsJsonArray("hideBlade");
+            clip.hideFrom = h.get(0).getAsFloat();
+            clip.hideTo = h.get(1).getAsFloat();
+        }
         clip.rig = rig;
         clip.named = named;
         return clip;
