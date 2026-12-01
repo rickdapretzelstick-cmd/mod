@@ -243,7 +243,10 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         out.append({'t': int(round(t)), 'bones': ik.rounded(frame)})
         if slash and slash[0] - 1e-6 <= t <= slash[1] + 1e-6:
             wv = ik.fk(frame)
-            slash_samples.append((t, ik.miwa_edge(wv, 0.45), ik.miwa_edge(wv, 1.0)))
+            # (Kept above the ground: model y 24 is the floor under her feet.)
+            b_, c_ = ik.miwa_edge(wv, 0.45), ik.miwa_edge(wv, 1.0)
+            b_[1], c_[1] = min(b_[1], 23.0), min(c_[1], 23.5)
+            slash_samples.append((t, b_, c_))
     # Dense keys, linear between them: the shape of the motion lives in the samples.
     for k in out:
         for v in k['bones'].values():
