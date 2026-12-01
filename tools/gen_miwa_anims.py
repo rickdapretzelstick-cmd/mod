@@ -533,11 +533,32 @@ def m1_clips():
     yoko_l = ((-6.0, 15.0, 6.5), (-0.6, 0.0, 0.8), (0.8, 0.0, 0.6), cut_body(10, crouch=2.6))
     yoko_thru = ((1.0, 16.0, 11.5), (0.2, 0.02, 0.98), (0.98, 0.0, -0.2), cut_body(-14, crouch=3.0, fwd=1.5))
     yoko_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-40, crouch=3.2, fwd=2.0))
+    def edge_to(blade, motion):
+        """The edge facing the way the blade moves (square to the blade)."""
+        b = np.array(blade, float) / np.linalg.norm(blade)
+        m = np.array(motion, float)
+        e = m - np.dot(m, b) * b
+        return tuple(np.round(e / np.linalg.norm(e), 3))
+
+    # Do: level at the waist, from out on her right across to her left (a backhand draw).
+    do_r = ((6.0, 14.5, 6.0), (0.85, 0.0, 0.5), edge_to((0.85, 0.0, 0.5), (-1, 0, 0.2)), cut_body(-10, crouch=2.6))
+    do_thru = ((0.0, 14.5, 11.0), (-0.15, 0.0, 0.99), edge_to((-0.15, 0.0, 0.99), (-1, 0, 0)), cut_body(6, crouch=2.8))
+    do_l = ((-7.0, 14.5, 5.0), (-0.9, 0.0, 0.4), edge_to((-0.9, 0.0, 0.4), (-0.3, 0, -1)), cut_body(24, crouch=2.8))
+    # Kiriage: rising on the other diagonal, from down by her right foot up past her left shoulder.
+    low_r = (ext((0.45, -0.85, 0.3), 8.6), (0.45, -0.85, 0.3), edge_to((0.45, -0.85, 0.3), (-0.6, 0.75, 0.3)), sink_body(-20, 0.8))
+    kiri_thru = ((-1.0, 18.0, 11.5), (-0.45, 0.55, 0.7), edge_to((-0.45, 0.55, 0.7), (-0.6, 0.75, -0.2)), sink_body(4, 0.3))
+    over_l = (ext((-0.3, 1.0, -0.15), 8.4), (-0.3, 0.85, -0.43), edge_to((-0.3, 0.85, -0.43), (-0.3, 0.4, -0.9)), wind_body(-10))
+    # Reverse kesa: from over her left shoulder down through them to past her right foot.
+    over_l2 = (ext((-0.32, 1.0, -0.12), 8.4), (-0.25, 0.72, -0.64), edge_to((-0.25, 0.72, -0.64), (0.4, 0.3, 0.9)), wind_body(-10))
+    gk_thru = ((0.0, 17.0, 11.5), (0.55, -0.35, 0.76), edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), sink_body(10, 0.4))
+    feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), sink_body(-20, 1.0))
+    # The chain never repeats a line: down-left diagonal, level right-to-left, rising up-left, straight down (finisher).
     iai('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, 300)
-    iai('miwa_light_2', 440, 110, feet_l, gyaku_thru, over_r2, 300)
-    iai('miwa_light_3', 450, 110, yoko_l, yoko_thru, yoko_r, 300, left_through='saya')
-    iai('miwa_air_1', 410, 110, over_r, kesa_thru, feet_l, 300, air=True)
-    iai('miwa_air_2', 410, 110, feet_l, gyaku_thru, over_r2, 300, air=True)
+    iai('miwa_light_2', 440, 110, do_r, do_thru, do_l, 300)
+    iai('miwa_light_3', 450, 110, low_r, kiri_thru, over_l, 300)
+    # In the air: down-right diagonal, rising up-left, level left-to-right.
+    iai('miwa_air_1', 410, 110, over_l2, gk_thru, feet_r, 300, air=True)
+    iai('miwa_air_2', 410, 110, low_r, kiri_thru, over_l, 300, air=True)
     iai('miwa_air_3', 410, 110, yoko_l, yoko_thru, yoko_r, 300, air=True, left_through='saya')
 
     # The finisher: shomen, straight down from high over her head to the ground at her feet.
