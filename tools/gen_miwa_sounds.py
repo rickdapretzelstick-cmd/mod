@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """
-Kasumi Miwa's sounds (docs/MIWA_POLISH_PROMPT.md), synthesised from physical models (no samples, no Jujutsu Shenanigans
-audio). Her sword is thin, bright steel and her sheath lacquered wood:
+Kasumi Miwa's sounds (docs/MIWA_POLISH_PROMPT.md): real recorded steel, air and wood from a CC0 field-recording library
+(Still North Media's medieval weapons, tools/sfx_library.py: a katana drawn, sheathed, swung and struck), layered with
+physical models for what the library has no recording of (a blade meeting a body, her feet, the kick, the circle's
+cues). No Jujutsu Shenanigans audio. Fetch the library first: python3 tools/sfx_library.py fetch.
+
+The models (also used on their own where no recording fits):
 
   * STEEL: 24-40 inharmonic modes of a thin bar, each split into a detuned pair so the ring shimmers, the high modes
     dying first, excited by a short noise strike so the onset is a hit and not a sine starting;
@@ -10,7 +14,7 @@ audio). Her sword is thin, bright steel and her sheath lacquered wood:
     peaking where the blade passes;
   * WEIGHT: impacts as transient + body + dry sub, and a short wet low-mid layer for a blade meeting a body.
 
-    python3 tools/gen_miwa_sounds.py            # writes src/main/resources/assets/jjk/sounds/miwa_*.ogg
+    python3 tools/gen_miwa_sounds.py [names...]   # writes (only the named sounds, if any) src/main/resources/assets/jjk/sounds/miwa_*.ogg
     python3 tools/gen_miwa_sounds.py --reel R.wav   # also writes a listening reel of every sound, in order
 
 Each sound gets a few variants (different seeds) where it repeats in play.
@@ -22,7 +26,10 @@ import tempfile
 import wave
 
 import numpy as np
-from scipy.signal import butter, sosfilt, lfilter
+from scipy.signal import butter, sosfilt, lfilter, resample
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfx_library as lib  # noqa: E402
 
 SR = 44100
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'jjk', 'sounds')
@@ -338,12 +345,145 @@ def yank(rng):
     return room(out, rng, 0.16, 0.35)
 
 
-SOUNDS = {'miwa_draw': (draw, 2), 'miwa_cut': (cut, 3), 'miwa_sheath': (sheath, 2), 'miwa_stance': (stance, 1),
-          'miwa_perfect': (perfect, 1), 'miwa_parry': (parry, 2), 'miwa_thrust': (thrust, 4), 'miwa_kick': (kick, 2),
-          'miwa_scabbard_throw': (scabbard_throw, 2), 'miwa_scabbard_hit': (scabbard_hit, 2), 'miwa_step': (step, 2),
-          'miwa_swing': (swing, 3), 'miwa_hit': (hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2),
-          'miwa_bite': (bite, 3), 'miwa_through': (through, 3),
-          'miwa_yank': (yank, 2)}
+# ---- From the recordings ------------------------------------------------------------------------------------------
+
+# Which sound and variant is being made (set by main): variants of one sound take different takes of a recording.
+_MAKING = ['', 0]
+
+
+def rec(name, rng, min_len=0.1, max_len=9.0, pitch=1.0, trim=False):
+    """One take of a recording, of a usable length, pitched by resampling. Each variant of a sound gets a different take
+    (stepping through the pool from a start fixed per sound); ``trim`` cuts any quiet lead-in so it starts on its
+    attack (for sounds that must land on their frame)."""
+    pool = [a for a in lib.takes(name) if min_len * SR <= len(a) <= max_len * SR]
+    import zlib
+    start = zlib.crc32((_MAKING[0] + '|' + name).encode()) % len(pool)
+    x = pool[(start + _MAKING[1]) % len(pool)]
+    if trim:
+        env = np.abs(x)
+        i = int(np.argmax(env > 0.1 * env.max()))
+        x = x[max(0, i - int(SR * 0.003)):]
+    if abs(pitch - 1) > 1e-3:
+        x = resample(x, max(16, int(len(x) / pitch)))
+    return norm(x)
+
+
+def r_swing(rng):
+    src = 'Katana Swing' if rng.random() < 0.5 else 'Sabre Swing'
+    return pad(rec(src, rng, 0.14, 0.45, rng.uniform(0.98, 1.08), trim=True), 0.5)
+
+
+def r_draw(rng):
+    out = np.zeros(int(SR * 1.2))
+    place(out, rec('Katana Draw Fast', rng, 0.3), 0.0, 1.0)
+    return room(out, rng, 0.16, 0.45)
+
+
+def r_sheath(rng):
+    out = np.zeros(int(SR * 0.9))
+    place(out, rec('Katana Sheath Fast', rng, 0.3), 0.0, 1.0)
+    return out
+
+
+def r_stance(rng):
+    out = np.zeros(int(SR * 0.9))
+    t = t_axis(0.5)
+    cloth = band(rng.standard_normal(len(t)), 500, 3500) * np.minimum(1, t / 0.06) * np.exp(-t / 0.16)
+    place(out, norm(cloth), 0.0, 0.35)
+    # The thumb easing the guard off the mouth of the scabbard: the recorded koiguchi click.
+    place(out, rec('Katana Draw Slow', rng, 0.15, 0.4), 0.3, 0.8)
+    return out
+
+
+def r_perfect(rng):
+    out = np.zeros(int(SR * 2.2))
+    place(out, norm(swish(0.32, 500, 2600, rng, q=1.5, peak=0.97)), 0.0, 0.3)
+    at = 0.36
+    place(out, rec('Katana Draw Fast', rng, 0.3), at - 0.03, 0.9)
+    place(out, rec('Sabre Swing', rng, 0.15, 0.4, 0.9), at, 0.7)
+    place(out, norm(thump(0.8, 95, 30, 0.32)), at, 1.0)
+    place(out, norm(flesh(rng, 0.2)), at, 0.55)
+    y = room(out, rng, 0.35, 0.9, 5000)
+    return np.tanh(1.5 * norm(y)) / np.tanh(1.5)
+
+
+def r_parry(rng):
+    out = np.zeros(int(SR * 1.0))
+    src = 'Norse Sword Katana Blade on Blade' if rng.random() < 0.5 else 'Sabre Katana Blade on Blade'
+    place(out, rec(src, rng, 0.2, trim=True), 0.0, 1.0)
+    place(out, norm(thump(0.12, 240, 90, 0.035)), 0.0, 0.3)
+    return room(out, rng, 0.18, 0.4)
+
+
+def r_cut(rng):
+    out = np.zeros(int(SR * 0.7))
+    place(out, rec('Sabre Swing', rng, 0.15, 0.4, trim=True), 0.0, 0.8)
+    place(out, norm(flesh(rng)), 0.03, 0.6)
+    place(out, norm(thump(0.2, 150, 48, 0.06)), 0.03, 0.7)
+    place(out, norm(crack(rng, 0.01, 2500)), 0.03, 0.5)
+    return room(out, rng, 0.14, 0.3)
+
+
+def r_hit(rng):
+    out = np.zeros(int(SR * 0.5))
+    place(out, rec('Katana Swing', rng, 0.14, 0.35, 1.05, trim=True), 0.0, 0.6)
+    place(out, norm(flesh(rng, 0.09)), 0.02, 0.6)
+    place(out, norm(thump(0.12, 160, 70, 0.035)), 0.02, 0.5)
+    place(out, norm(crack(rng, 0.008, 3000)), 0.02, 0.4)
+    return out
+
+
+def r_thrust(rng):
+    return pad(rec('Seax Swing', rng, 0.12, 0.35, rng.uniform(1.15, 1.3), trim=True), 0.35)
+
+
+def r_scabbard_throw(rng):
+    x = rec('Sabre Swing', rng, 0.18, 0.4, 0.65)
+    t = np.arange(len(x)) / SR
+    spin = 0.4 + 0.6 * np.abs(np.sin(2 * np.pi * rng.uniform(11, 14) * t)) ** 1.5
+    return pad(x * spin, 0.6)
+
+
+def r_scabbard_hit(rng):
+    out = np.zeros(int(SR * 0.5))
+    place(out, rec('Spear Spear Haft on Haft', rng, 0.2, trim=True), 0.0, 1.0)
+    place(out, norm(thump(0.1, 220, 110, 0.03)), 0.0, 0.4)
+    return out
+
+
+def r_bite(rng):
+    out = np.zeros(int(SR * 0.45))
+    place(out, norm(thump(0.16, 120, 55, 0.05)), 0.0, 0.9)
+    place(out, norm(flesh(rng, 0.14)), 0.0, 0.7)
+    # The blade binding under load: a recorded strike on the katana, darkened and slowed.
+    place(out, norm(lp(rec('Mace Katana Blade', rng, 0.2, 0.5, 0.8, trim=True), 3500)), 0.004, 0.4)
+    return lp(out, 6000)
+
+
+def r_through(rng):
+    out = np.zeros(int(SR * 0.55))
+    place(out, norm(flesh(rng, 0.1)), 0.0, 0.55)
+    place(out, rec('Katana Swing', rng, 0.15, 0.4, 1.08, trim=True), 0.0, 0.9)
+    return room(out, rng, 0.12, 0.3)
+
+
+def r_yank(rng):
+    out = np.zeros(int(SR * 0.9))
+    place(out, norm(flesh(rng, 0.16)), 0.0, 0.7)
+    place(out, norm(thump(0.12, 110, 60, 0.04)), 0.0, 0.45)
+    # Steel dragged back out: a recorded draw, a little low, then the swing it carries on into.
+    place(out, rec('Katana Draw Fast', rng, 0.3, 0.8, 0.9), 0.0, 0.85)
+    place(out, rec('Sabre Swing', rng, 0.15, 0.4), 0.12, 0.6)
+    return room(out, rng, 0.16, 0.35)
+
+
+# (name: (maker, variants)). Kept in this order: each sound's seeds follow from its position.
+SOUNDS = {'miwa_draw': (r_draw, 2), 'miwa_cut': (r_cut, 3), 'miwa_sheath': (r_sheath, 2), 'miwa_stance': (r_stance, 1),
+          'miwa_perfect': (r_perfect, 1), 'miwa_parry': (r_parry, 2), 'miwa_thrust': (r_thrust, 4), 'miwa_kick': (kick, 2),
+          'miwa_scabbard_throw': (r_scabbard_throw, 2), 'miwa_scabbard_hit': (r_scabbard_hit, 2), 'miwa_step': (step, 2),
+          'miwa_swing': (r_swing, 3), 'miwa_hit': (r_hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2),
+          'miwa_bite': (r_bite, 3), 'miwa_through': (r_through, 3),
+          'miwa_yank': (r_yank, 2)}
 
 
 def finish(x):
@@ -371,9 +511,15 @@ def write_ogg(path, x):
 
 def main():
     reel = sys.argv[sys.argv.index('--reel') + 1] if '--reel' in sys.argv else None
+    only = set(a for a in sys.argv[1:] if not a.startswith('-') and a != reel)
+    if not lib.available():
+        sys.exit('The recorded library is missing: run  python3 tools/sfx_library.py fetch  first.')
     parts = []
     for k, (name, (fn, variants)) in enumerate(SOUNDS.items()):
+        if only and name not in only:
+            continue
         for v in range(variants):
+            _MAKING[0], _MAKING[1] = name, v
             x = finish(fn(np.random.default_rng(9100 + 100 * k + v)))
             write_ogg(os.path.join(OUT, name + ('' if v == 0 else '_' + str(v + 1)) + '.ogg'), x)
             if v == 0:

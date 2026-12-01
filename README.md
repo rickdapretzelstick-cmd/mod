@@ -814,6 +814,12 @@ destruction limits, particle quality, screen effects, sound volume). `/jjk confi
 - `tools/roblox_sounds.py` rebuilds every sound from the Jujutsu Shenanigans audio (the Roblox IDs per move, fetched from
   Roblox or the JJS Skill Builder mirror at ossaamm.github.io, plus the wiki's jackpot sound); `tools/gen_textures.py`
   regenerates the textures
+- Miwa's sounds (`tools/gen_miwa_sounds.py`) are built from real weapon recordings in Still North Media's "Medieval
+  sound effects" library (katana draws, sheaths, swings and blade-on-blade strikes; CC0, no rights reserved, from
+  [OpenGameArt: weapon textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) and
+  [weapon impacts](https://opengameart.org/content/medieval-sound-effects-weapon-impacts)), layered with synthesised
+  body hits. The raw library isn't kept here: `python3 tools/sfx_library.py fetch` downloads it into a cache
+  (`~/.cache/jjk-sfx`, or `JJK_SFX_CACHE`) before regenerating. Thanks to Still North Media and their Kickstarter backers.
 - `DomainCinematicClientTest` (opt-in, with `build/cinematic.txt` choosing the scenes) records every domain, both clashes
   and the True Love Beam into the camera with the game frozen and each tick drawn at several sub-tick moments;
   `tools/make_domain_cinematic.py` rebuilds that into a 60 fps film (a hook, the disclaimer cards, each scene, the beam
