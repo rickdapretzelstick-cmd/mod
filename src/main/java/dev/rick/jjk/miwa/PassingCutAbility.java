@@ -92,6 +92,10 @@ public final class PassingCutAbility extends Ability {
             return cutAt >= 0;
         }
 
+        /** Delayed slashes still to land (from the stance), and the line she passed along. */
+        private int slashes;
+        private Vec3 passDir = Vec3.ZERO;
+
         @Override
         public void start() {
             HakariCombat.faceTowards(user, target.getBoundingBox().getCenter());
@@ -105,8 +109,10 @@ public final class PassingCutAbility extends Ability {
         @Override
         public void tick() {
             JJKConfig.Miwa cfg = MiwaCombat.cfg();
+            if (slashes > 0 && age > cutAt && (age - cutAt) % cfg.passingSlashInterval == 0) slash(cfg);
             if (endAt >= 0) {
-                if (age >= endAt) finish();
+                if (age >= endAt && slashes == 0) finish();
+                Motion.set(user, new Vec3(0, Math.min(0, user.getDeltaMovement().y), 0));
                 return;
             }
             if (cutAt < 0) {
@@ -115,7 +121,7 @@ public final class PassingCutAbility extends Ability {
                 return;
             }
             Motion.set(user, new Vec3(0, Math.min(0, user.getDeltaMovement().y), 0));
-            if (age >= cutAt) cut(cfg);
+            if (age == cutAt) cut(cfg);
         }
 
         /** Through them: from in front to behind, in one blink of speed. */
@@ -138,21 +144,47 @@ public final class PassingCutAbility extends Ability {
             setPhase(1, cfg.passingDelay + 8);
         }
 
-        /** The beat after: the cut catches up with them. */
+        /** The beat after: the cut catches up with them (from the stance, the first of a multislash). */
         private void cut(JJKConfig.Miwa cfg) {
             endAt = age + 8;
             if (!target.isAlive() || target.distanceTo(user) > 7) return;
             Vec3 dir = target.position().subtract(from);
             Vec3 flat = new Vec3(dir.x, 0, dir.z);
-            flat = flat.lengthSqr() < 1e-4 ? HakariCombat.flat(user) : flat.normalize();
+            passDir = flat = flat.lengthSqr() < 1e-4 ? HakariCombat.flat(user) : flat.normalize();
             Fx.play(level, "miwa_pass_cut", target.getBoundingBox().getCenter(), flat, full ? 1.3f : 1f, user.getId());
             if (full && MiwaCombat.finishable(target)) {
                 HakariCombat.execute(user, target, ID, "miwa_finisher");
                 return;
             }
+            if (full && cfg.passingSlashes > 0) {
+                // The opening cut holds them there for the slashes that follow.
+                float open = Math.max(1f, cfg.passingDamage - cfg.passingSlashes * cfg.passingSlashDamage);
+                HakariCombat.hit(MiwaCombat.strike(user, ID, open, true).tag(AttackTag.OTG).knockback(Knockback.HOLD)
+                        .hitstun(cfg.passingSlashes * cfg.passingSlashInterval + 10).fx("miwa_pass_hit", 1.3f).build(), target);
+                slashes = cfg.passingSlashes;
+                endAt = age + cfg.passingSlashes * cfg.passingSlashInterval + 8;
+                setPhase(2, cfg.passingSlashes * cfg.passingSlashInterval + 8);
+                return;
+            }
             HakariCombat.hit(MiwaCombat.strike(user, ID, full ? cfg.passingDamage : cfg.passingShortDamage, full).tag(AttackTag.OTG)
                     .knockback(Knockback.set(flat.scale(-0.35).add(0, 0.12, 0))).hitstun(full ? 20 : 14)
                     .fx("miwa_pass_hit", full ? 1.3f : 1f).build(), target);
+        }
+
+        /** One of the delayed slashes snapping across them; the last is a cross cut that sends them off. */
+        private void slash(JJKConfig.Miwa cfg) {
+            slashes--;
+            boolean last = slashes == 0;
+            if (!target.isAlive() || target.distanceTo(user) > 8) {
+                slashes = 0;
+                return;
+            }
+            int k = cfg.passingSlashes - slashes;
+            Fx.play(level, last ? "miwa_multislash_last" : "miwa_multislash", target.getBoundingBox().getCenter(), passDir, k, user.getId());
+            var b = MiwaCombat.strike(user, ID, cfg.passingSlashDamage, false).tag(AttackTag.OTG).noComboScaling().fx("miwa_slash_hit", 1f);
+            if (last) b.knockback(Knockback.set(passDir.scale(-0.55).add(0, 0.25, 0))).hitstun(22);
+            else b.knockback(Knockback.HOLD).hitstun(cfg.passingSlashInterval * (slashes + 1) + 8);
+            HakariCombat.hit(b.build(), target);
         }
 
         @Override

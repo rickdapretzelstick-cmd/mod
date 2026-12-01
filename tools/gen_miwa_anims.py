@@ -397,52 +397,48 @@ def passing_clips():
     ], blend_in=0)
 
 
-# ---- 4 · Piercing Flurry ---------------------------------------------------------------------------------------------
-
-def thrust(height, depth):
-    return ((0.5, height, 6.0 + 7.0 * depth), (0.0, 0.03, 1.0), (0.0, -1.0, 0.0))
-
+# ---- 4 · Piercing Thrust (id piercing_flurry) -------------------------------------------------------------------------
 
 def flurry_clips():
-    out_b = cut_body(-14, lean=12, crouch=2.6, fwd=2.5, lunge=1.1)
-    in_b = cut_body(-6, lean=6, crouch=2.4, fwd=0.5)
-    keys = [K(0, stance_body(), None, 'saya'), K(100, in_b, thrust(15.5, 0.0), 'two', 'in')]
-    heights = [15.5, 17.0, 14.5, 16.0]
-    for i, t in enumerate(range(100, 500, 50)):
-        out = (i % 2 == 0)
-        keys.append(K(t + 50, out_b if out else in_b, thrust(heights[(i // 2) % 4], 1.0 if out else 0.0), 'two', 'in' if out else 'out'))
-    build('miwa_flurry', 500, keys, loop=(100, 500), blend_in=0, step=25)
-    # The last thrust buries the blade: she drives in, deeper, sinking into a long lunge, and holds it lodged, grinding a
-    # quarter turn into them (held until the kick: the server decides how long).
+    # One big thrust: she draws into a coil, the sword drawn back level past her right hip, point at them, the body
+    # wound and sunk; gathers; then explodes into a long lunge and drives the blade in to the hilt (contact on the 300 ms
+    # tick), and holds it lodged, grinding a quarter turn (held until the kick: the server decides how long).
+    coil_b = pose(body(twist=30, lean=4, crouch=3.6, head_down=-10, head_turn=-12), leg('right', -40, 50, 5, -6), leg('left', 30, 40, 5, 8))
+    gather_b = pose(body(twist=36, lean=6, crouch=4.2, head_down=-12, head_turn=-14), leg('right', -44, 58, 5, -6), leg('left', 32, 46, 5, 8))
     lodge_b = cut_body(-18, lean=16, crouch=3.4, fwd=3.6, lunge=1.3)
+    coil = ((4.5, 15.0, -1.0), (-0.08, 0.04, 1.0), (0.0, -1.0, 0.0))
+    gathered = ((5.0, 14.6, -2.2), (-0.1, 0.03, 1.0), (0.0, -1.0, 0.0))
     sunk = ((0.5, 15.0, 15.5), (0.0, -0.08, 1.0), (0.0, -1.0, 0.0))
     turned = ((0.6, 15.2, 15.2), (0.0, -0.06, 1.0), (0.55, -0.83, 0.0))
-    build('miwa_flurry_bury', 700, [
-        K(0, out_b, thrust(15.5, 1.0), 'two'),
-        K(70, lodge_b, sunk, 'two', 'in'),
-        K(220, lodge_b, turned, 'two', 'out'),
-        K(700, lodge_b, turned, 'two', 'linear'),
-    ], hold=True, blend_in=0, step=25)
-    # The kick off the blade: her foot comes up onto their chest while the blade stays in (the kick's contact lands here,
-    # on the 100 ms tick, and the bite holds it straining), then the leg drives out and the arms rip the blade back out
-    # along its own line, the yank carrying it on in an arc up over her right shoulder; chiburi; noto.
-    chamber = pose(body(twist=-6, lean=2, crouch=1.6, head_down=8), leg('right', -96, 100, 2, -6), leg('left', 14, 22, 3, 6))
-    kick = pose(body(twist=4, lean=-16, crouch=0.8, head_down=6), leg('right', -96, 4, 2, -10), leg('left', 10, 14, 3, 6))
-    reel = pose(body(twist=16, lean=-12, crouch=1.2, head_down=-2), leg('right', -50, 40, 3, -6), leg('left', 14, 16, 3, 6))
+    build('miwa_flurry', 1000, [
+        K(0, stance_body(), None, 'saya'),
+        K(130, coil_b, coil, 'two', 'out'),
+        K(250, gather_b, gathered, 'two', 'inout'),
+        K(300, lodge_b, sunk, 'two', 'snap'),
+        K(450, lodge_b, turned, 'two', 'out'),
+        K(1000, lodge_b, turned, 'two', 'linear'),
+    ], hold=True, blend_in=0, step=20)
+    # The kick off the blade, emphasised: the knee comes all the way up to her chest, the foot planted on theirs (the
+    # kick's contact on the 150 ms tick, and the bite holds it straining), then the hip drives through, the leg snapping
+    # out straight as she leans far back and the arms rip the blade out along its own line, the yank carrying it up over
+    # her right shoulder; the foot hangs out a beat; chiburi; noto.
+    chamber = pose(body(twist=-8, lean=6, crouch=1.8, head_down=8), leg('right', -118, 124, 2, -8), leg('left', 16, 26, 3, 6))
+    kick = pose(body(twist=6, lean=-24, crouch=0.6, head_down=10), leg('right', -104, 0, 2, -14), leg('left', 12, 14, 3, 6))
+    reel = pose(body(twist=16, lean=-14, crouch=1.0, head_down=-2), leg('right', -70, 20, 3, -10), leg('left', 14, 16, 3, 6))
     sheathe_hilt = None
-    build('miwa_flurry_kick', 860, [
+    build('miwa_flurry_kick', 940, [
         K(0, lodge_b, turned, 'two'),
-        K(100, chamber, ((0.6, 15.0, 13.2), (0.0, -0.04, 1.0), (0.4, -0.9, 0.0)), 'two', 'out'),
+        K(150, chamber, ((0.6, 15.0, 13.0), (0.0, -0.04, 1.0), (0.4, -0.9, 0.0)), 'two', 'out'),
         # The rip: grip hauled back to her hip along the blade's line as the foot drives them off it.
-        K(170, kick, ((4.8, 14.0, 1.0), (0.12, 0.12, 1.0), (0.0, -1.0, 0.0)), 'two', 'in'),
-        # The yank's momentum carries the blade on up and back over her shoulder.
-        K(250, reel, ((5.5, 18.0, 1.0), (0.3, 0.88, -0.36), (0.3, 0.3, 0.9)), 'two', 'out'),
-        K(330, guard_body(-14), ((7.0, 18.0, 2.0), (0.35, 0.7, 0.6), (0.0, 0.6, -0.8)), 'two', 'inout'),
-        # Chiburi, then noto: the sword slid home (it is sheathed on the 500 ms tick).
-        K(400, cut_body(-24, crouch=2.4), ((8.0, 16.0, 6.0), (0.3, 0.35, 0.88), (0.0, -1.0, 0.0)), 'saya', 'in'),
-        K(450, cut_body(-22, crouch=2.4), ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7)), 'saya', 'in'),
-        K(500, stance_body(0.6, twist=12), sheathe_hilt, 'saya', 'inout'),
-        K(860, stance_body(0.4, twist=8), None, 'saya', 'out'),
+        K(210, kick, ((4.8, 14.0, 1.0), (0.12, 0.12, 1.0), (0.0, -1.0, 0.0)), 'two', 'in'),
+        # The yank's momentum carries the blade on up and back over her shoulder; the leg still out.
+        K(290, kick, ((5.5, 18.0, 1.0), (0.3, 0.88, -0.36), (0.3, 0.3, 0.9)), 'two', 'out'),
+        K(380, reel, ((6.5, 18.0, 2.0), (0.35, 0.72, 0.6), (0.0, 0.6, -0.8)), 'two', 'inout'),
+        # Chiburi, then noto: the sword slid home (it is sheathed on the 550 ms tick).
+        K(450, cut_body(-24, crouch=2.4), ((8.0, 16.0, 6.0), (0.3, 0.35, 0.88), (0.0, -1.0, 0.0)), 'saya', 'in'),
+        K(500, cut_body(-22, crouch=2.4), ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7)), 'saya', 'in'),
+        K(550, stance_body(0.6, twist=12), sheathe_hilt, 'saya', 'inout'),
+        K(940, stance_body(0.4, twist=8), None, 'saya', 'out'),
     ], blend_in=0, step=25)
 
 
@@ -467,19 +463,14 @@ JODAN = ((1.0, 28.5, 2.0), (0.0, 0.62, -0.78), (0.0, 0.78, 0.62))
 
 
 def m1_clips():
-    def cut(name, dur, wind, through, follow, contact, bod=cut_body, air=False):
-        b = (lambda tw, **kw: air_body(tw)) if air else bod
-        build(name, dur, [
-            chudan(0),
-            K(contact - 60, b(wind[3]), wind[:3], 'two', 'out'),
-            K(contact, b(through[3], fwd=1.5) if not air else b(through[3]), through[:3], 'two', 'in'),
-            K(contact + 70, b(follow[3], fwd=2.0) if not air else b(follow[3]), follow[:3], 'two', 'out'),
-            K(contact + 190, b(follow[3], fwd=2.0) if not air else b(follow[3]), follow[:3], 'two', 'linear'),
-            chudan(dur),
-        ], priority='ATTACK', blend_in=30, blend_out=150)
+    """Every M1 is a draw-cut (iai): her hand on the sheathed hilt, a beat of stillness, then the blade drawn straight into
+    a cut that crosses from its start through them to the far end of the arc in about 50 ms (a blur only the trail
+    records), held a moment, and slid home (noto) before the next swing can come: the server sheathes it on the
+    clip's sheath tick (MiwaCombat#katanaSwing), drawing and sheathing sounds each time. The combo's timing is the
+    shared melee's, unchanged: only the cut itself got faster."""
+    FAST_IN, FAST_OUT = 22, 28
+    NOTO = ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7))
 
-    # The big cuts run the whole height of her: from over her head, through them, down to her feet (and back up for the
-    # rising one). The body commits with them: up and back to wind, sinking and lunging through.
     def wind_body(tw):
         return pose(body(twist=tw, lean=-6, crouch=1.2, head_down=-6, head_turn=-tw * 0.3), leg('right', -20, 20, 4, -4), leg('left', 18, 18, 4, 6))
 
@@ -487,17 +478,27 @@ def m1_clips():
         return pose(body(twist=tw, lean=14 + 12 * deep, crouch=3.2 + 2.2 * deep, fwd=fwd, head_down=6, head_turn=-tw * 0.3),
                     leg('right', -34 - 14 * deep, 36 + 22 * deep, 5, -6), leg('left', 28 + 8 * deep, 24 + 10 * deep, 5, 8))
 
-    def big(name, dur, contact, a, b, c, air=False, hold=200, prio='ATTACK'):
-        """a: (grip, blade, edge, body) over the head or at the feet; b: through them; c: the far end of the arc."""
+    def iai(name, dur, contact, start, through, end, sheath_ms, air=False, hold=70, prio='ATTACK', blend_in=30,
+            ready=None, left_through='two'):
+        """start / through / end: (grip, blade, edge, body) at the start of the arc, at contact, at its far end."""
         bb = (lambda bod: air_body(0)) if air else (lambda bod: bod)
-        build(name, dur, [
-            chudan(0),
-            K(contact - 70, bb(a[3]), a[:3], 'two', 'out'),
-            K(contact, bb(b[3]), b[:3], 'two', 'in'),
-            K(contact + 80, bb(c[3]), c[:3], 'two', 'out'),
-            K(contact + hold, bb(c[3]), c[:3], 'two', 'linear'),
-            chudan(dur),
-        ], priority=prio, blend_in=30, blend_out=160)
+        rest = ready if ready is not None else (air_body(0) if air else stance_body(0.5))
+        coiled = air_body(8) if air else stance_body(0.7, twist=30)
+        keys = [
+            K(0, rest, None, 'saya'),
+            # Gripping, coiled, then dead still: the draw is all at once.
+            K(contact - 70, coiled, None, 'saya', 'out'),
+            K(contact - 48, coiled, None, 'saya', 'linear'),
+            K(contact - FAST_IN, bb(start[3]), start[:3], left_through, 'linear'),
+            K(contact, bb(through[3]), through[:3], left_through, 'linear'),
+            K(contact + FAST_OUT, bb(end[3]), end[:3], left_through, 'out'),
+            K(contact + hold, bb(end[3]), end[:3], left_through, 'linear'),
+            # Noto: brought to the mouth of the scabbard and slid home.
+            K(sheath_ms - 55, air_body(-10) if air else cut_body(-22, crouch=2.4), NOTO, 'saya', 'inout'),
+            K(sheath_ms, rest, None, 'saya', 'in'),
+            K(dur, rest, None, 'saya', 'linear'),
+        ]
+        build(name, dur, keys, priority=prio, blend_in=blend_in, blend_out=160, step=8)
 
     # Kesa-giri: over the right side of her head, diagonally through them, down past her left foot.
     over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), wind_body(30))
@@ -506,68 +507,50 @@ def m1_clips():
     # Gyaku-kesa: from down by her left foot, up through them, to over her right shoulder.
     gyaku_thru = ((1.0, 18.0, 11.5), (0.45, 0.55, 0.7), (0.3, 0.8, -0.5), sink_body(6, 0.3))
     over_r2 = (ext((0.3, 1.0, -0.15), 8.4), (0.3, 0.85, -0.43), (0.25, 0.3, -0.92), wind_body(24))
-    # Yoko: level, right to left.
-    yoko = ((8.0, 18.0, 3.0), (0.75, 0.05, -0.65), (0.65, 0.0, 0.75), 30)
-    yoko_thru = ((0.0, 18.0, 11.5), (-0.1, 0.03, 1.0), (-1.0, 0.0, -0.1), -6)
-    yoko_follow = ((-7.5, 18.0, 4.5), (-0.92, 0.04, 0.35), (-0.35, 0.0, -0.92), -36)
-    big('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, hold=190)
-    big('miwa_light_2', 440, 110, feet_l, gyaku_thru, over_r2, hold=190)
-    cut('miwa_light_3', 450, yoko, yoko_thru, yoko_follow, 110)
-    big('miwa_air_1', 410, 110, over_r, kesa_thru, feet_l, air=True, hold=170)
-    big('miwa_air_2', 410, 110, feet_l, gyaku_thru, over_r2, air=True, hold=170)
-    cut('miwa_air_3', 410, yoko, yoko_thru, yoko_follow, 110, air=True)
+    # Yoko: the classic draw: out of the scabbard level across the front, left to right.
+    yoko_l = ((-6.0, 15.0, 6.5), (-0.6, 0.0, 0.8), (0.8, 0.0, 0.6), cut_body(10, crouch=2.6))
+    yoko_thru = ((1.0, 16.0, 11.5), (0.2, 0.02, 0.98), (0.98, 0.0, -0.2), cut_body(-14, crouch=3.0, fwd=1.5))
+    yoko_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-40, crouch=3.2, fwd=2.0))
+    iai('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, 300)
+    iai('miwa_light_2', 440, 110, feet_l, gyaku_thru, over_r2, 300)
+    iai('miwa_light_3', 450, 110, yoko_l, yoko_thru, yoko_r, 300, left_through='saya')
+    iai('miwa_air_1', 410, 110, over_r, kesa_thru, feet_l, 300, air=True)
+    iai('miwa_air_2', 410, 110, feet_l, gyaku_thru, over_r2, 300, air=True)
+    iai('miwa_air_3', 410, 110, yoko_l, yoko_thru, yoko_r, 300, air=True, left_through='saya')
 
-    # The finisher: a step in and shomen, straight down from high over her head to the ground at her feet, held, then back.
+    # The finisher: shomen, straight down from high over her head to the ground at her feet.
     over = (ext((0.05, 1.0, -0.22), 8.6), (0.0, 0.42, -0.91), (0.0, 0.91, 0.42), wind_body(4))
     shomen_thru = ((0.0, 15.5, 13.0), (0.0, -0.35, 0.94), (0.0, -0.94, -0.35), sink_body(-4, 0.5, fwd=4.5))
     ground = (ext((0.0, -0.8, 0.6), 8.6), (0.0, -0.88, 0.47), (0.0, -0.47, -0.88), sink_body(-4, 1.2, fwd=5.0))
-    big('miwa_light_4', 690, 150, over, shomen_thru, ground, hold=260)
-    # The uppercut: a vertical rising cut from low to high.
-    build('miwa_uppercut', 620, [
-        chudan(0),
-        K(85, cut_body(-6, crouch=3.6), ((1.5, 10.0, 7.0), (0.0, -0.7, 0.7), (0.0, 0.7, 0.7)), 'two', 'out'),
-        K(150, cut_body(-4, lean=0, crouch=1.4, fwd=1.5), ((1.0, 20.0, 10.0), (0.0, 0.72, 0.7), (0.0, 0.7, -0.72)), 'two', 'in'),
-        K(225, cut_body(-4, lean=-8, crouch=0.6, fwd=1.5), ((1.5, 28.0, 4.0), (0.0, 0.97, -0.25), (0.0, 0.25, 0.97)), 'two', 'out'),
-        K(380, cut_body(-4, lean=-8, crouch=0.6, fwd=1.5), ((1.5, 28.0, 4.0), (0.0, 0.97, -0.25), (0.0, 0.25, 0.97)), 'two', 'linear'),
-        chudan(620),
-    ], priority='ATTACK', blend_in=40, blend_out=180)
-    # The downslam: shomen from above in the air, all the way down.
-    big('miwa_downslam', 610, 150, over, shomen_thru, ground, air=True, hold=230)
-    # The sprint cut: running, a level draw-cut left to right as she passes (one hand, the other swinging).
+    iai('miwa_light_4', 690, 150, over, shomen_thru, ground, 350, hold=110)
+    iai('miwa_downslam', 610, 150, over, shomen_thru, ground, 350, air=True, hold=100)
+    # The uppercut: a vertical rising draw from low to high.
+    low = ((1.5, 10.0, 7.0), (0.0, -0.7, 0.7), (0.0, 0.7, 0.7), cut_body(-6, crouch=3.6))
+    rise = ((1.0, 20.0, 10.0), (0.0, 0.72, 0.7), (0.0, 0.7, -0.72), cut_body(-4, lean=0, crouch=1.4, fwd=1.5))
+    high = ((1.5, 28.0, 4.0), (0.0, 0.97, -0.25), (0.0, 0.25, 0.97), cut_body(-4, lean=-8, crouch=0.6, fwd=1.5))
+    iai('miwa_uppercut', 620, 150, low, rise, high, 350, hold=100)
+    # The sprint cut: running, a level draw-cut left to right as she passes.
     run = pose(body(twist=10, lean=22, crouch=2.6, fwd=2.0, head_down=-8), leg('right', -50, 60, 4), leg('left', 36, 40, 4))
-    build('miwa_sprint', 580, [
-        chudan(0),
-        K(90, run, ((-6.0, 14.0, 7.0), (-0.8, 0.0, 0.6), (0.6, 0.0, 0.8)), pose(arm('left', 30, 0, 14, -60, 0)), 'out'),
-        K(150, cut_body(-24, lean=20, crouch=3.0, fwd=4.0, lunge=1.2), ((2.0, 15.0, 12.0), (0.3, 0.02, 0.95), (0.95, 0.0, -0.3)),
-          pose(arm('left', 20, 0, 24, -40, 0)), 'in'),
-        K(230, cut_body(-44, lean=18, crouch=3.0, fwd=4.0, lunge=1.2), (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99)),
-          pose(arm('left', 30, 0, 30, -30, 0)), 'out'),
-        K(380, cut_body(-44, lean=18, crouch=3.0, fwd=4.0, lunge=1.2), (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99)),
-          pose(arm('left', 30, 0, 30, -30, 0)), 'linear'),
-        chudan(580),
-    ], priority='ATTACK', blend_in=40, blend_out=160)
-    # The stomp: a downward stab into someone on the ground.
-    build('miwa_stomp', 570, [
-        chudan(0),
-        K(85, guard_body(0, crouch=1.0), ((1.0, 24.0, 7.0), (0.0, -0.97, 0.25), (0.0, 0.25, 0.97)), 'two', 'out'),
-        K(150, cut_body(0, lean=26, crouch=5.0, fwd=3.0), ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99)), 'two', 'in'),
-        K(330, cut_body(0, lean=26, crouch=5.0, fwd=3.0), ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99)), 'two', 'linear'),
-        chudan(570),
-    ], priority='ATTACK', blend_in=40, blend_out=160)
-    # The heavy: hasso held (the charge), then a big kesa-giri with a step.
-    keys = [chudan(0), K(200, cut_body(20, crouch=2.8), HASSO, 'two', 'out')]
-    for i, t in enumerate(range(500, 1300, 250)):
-        keys.append(K(t, cut_body(20 + (1.5 if i % 2 == 0 else 0), crouch=2.8 + (0.3 if i % 2 == 0 else 0)), HASSO, 'two', 'inout'))
-    build('miwa_heavy_charge', 1250, keys, loop=(500, 1250), priority='ATTACK', blend_in=60, blend_out=120, step=50)
-    # The heavy: from hasso, up over her head and a full kesa-giri down to her feet with a big step.
-    build('miwa_heavy', 820, [
-        K(0, cut_body(22, crouch=2.8), HASSO, 'two'),
-        K(130, wind_body(32), over_r[:3], 'two', 'out'),
-        K(200, sink_body(-16, 0.6, fwd=4.5), kesa_thru[:3], 'two', 'in'),
-        K(290, sink_body(-34, 1.25, fwd=5.0), feet_l[:3], 'two', 'out'),
-        K(490, sink_body(-34, 1.25, fwd=5.0), feet_l[:3], 'two', 'linear'),
-        chudan(820),
-    ], priority='ATTACK', blend_in=0, blend_out=200)
+    s_l = ((-6.0, 14.0, 7.0), (-0.8, 0.0, 0.6), (0.6, 0.0, 0.8), run)
+    s_thru = ((2.0, 15.0, 12.0), (0.3, 0.02, 0.95), (0.95, 0.0, -0.3), cut_body(-24, lean=20, crouch=3.0, fwd=4.0, lunge=1.2))
+    s_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-44, lean=18, crouch=3.0, fwd=4.0, lunge=1.2))
+    iai('miwa_sprint', 580, 150, s_l, s_thru, s_r, 350, hold=90, ready=run, left_through='saya')
+    # The stomp: drawn straight up and stabbed down into someone on the ground.
+    up = ((1.0, 24.0, 7.0), (0.0, -0.97, 0.25), (0.0, 0.25, 0.97), guard_body(0, crouch=1.0))
+    stab = ((0.5, 12.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=22, crouch=4.4, fwd=3.0))
+    deep = ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=26, crouch=5.0, fwd=3.0))
+    iai('miwa_stomp', 570, 150, up, stab, deep, 350, hold=110)
+    # The heavy: crouched over the sheathed sword, gripping, dead still while it charges...
+    charge = stance_body(0.9, twist=28)
+    build('miwa_heavy_charge', 1250, [
+        K(0, stance_body(0.5), None, 'saya'),
+        K(220, charge, None, 'saya', 'out'),
+        K(500, charge, None, 'saya', 'linear'),
+        K(1250, charge, None, 'saya', 'linear'),
+    ], loop=(500, 1250), priority='ATTACK', blend_in=60, blend_out=120, step=50)
+    # ...then released as one huge draw: up over her head and a full kesa-giri down to her feet with a big step.
+    iai('miwa_heavy', 820, 200, over_r, (kesa_thru[0], kesa_thru[1], kesa_thru[2], sink_body(-16, 0.6, fwd=4.5)),
+        (feet_l[0], feet_l[1], feet_l[2], sink_body(-34, 1.25, fwd=5.0)), 400, hold=120, ready=charge, blend_in=0)
 
 
 def main():

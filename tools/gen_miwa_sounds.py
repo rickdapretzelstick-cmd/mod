@@ -477,13 +477,25 @@ def r_yank(rng):
     return room(out, rng, 0.16, 0.35)
 
 
+def r_m1_draw(rng):
+    """An M1's draw: the quick rasp of the blade leaving the scabbard (the front of a recorded fast draw)."""
+    x = rec('Katana Draw Fast', rng, 0.3, 0.8, rng.uniform(1.05, 1.12), trim=True)[:int(SR * 0.32)]
+    x = x * np.minimum(1, np.linspace(6, 0, len(x)))
+    return pad(x, 0.34)
+
+
+def r_m1_sheath(rng):
+    """An M1's noto: the blade slid home quick, the guard clicking against the mouth (a recorded fast sheath, hurried)."""
+    return pad(rec('Katana Sheath Fast', rng, 0.3, 0.8, rng.uniform(1.12, 1.2), trim=True), 0.6)
+
+
 # (name: (maker, variants)). Kept in this order: each sound's seeds follow from its position.
 SOUNDS = {'miwa_draw': (r_draw, 2), 'miwa_cut': (r_cut, 3), 'miwa_sheath': (r_sheath, 2), 'miwa_stance': (r_stance, 1),
           'miwa_perfect': (r_perfect, 1), 'miwa_parry': (r_parry, 2), 'miwa_thrust': (r_thrust, 4), 'miwa_kick': (kick, 2),
           'miwa_scabbard_throw': (r_scabbard_throw, 2), 'miwa_scabbard_hit': (r_scabbard_hit, 2), 'miwa_step': (step, 2),
           'miwa_swing': (r_swing, 3), 'miwa_hit': (r_hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2),
           'miwa_bite': (r_bite, 3), 'miwa_through': (r_through, 3),
-          'miwa_yank': (r_yank, 2)}
+          'miwa_yank': (r_yank, 2), 'miwa_m1_draw': (r_m1_draw, 3), 'miwa_m1_sheath': (r_m1_sheath, 3)}
 
 
 def finish(x):

@@ -116,7 +116,7 @@ public final class CombatHud {
             java.util.Map.entry("scabbard", meta("Scabbard", 0xFF9DB8F0, false, "scabbard")),
             java.util.Map.entry("simple_domain", meta("Simple Domain", 0xFFE6F0FF, false, "simple_domain")),
             java.util.Map.entry("passing_cut", meta("Passing Cut", 0xFFE6F0FF, false, "passing_cut")),
-            java.util.Map.entry("piercing_flurry", meta("Piercing Flurry", 0xFFE6F0FF, false, "piercing_flurry")),
+            java.util.Map.entry("piercing_flurry", meta("Piercing Thrust", 0xFFE6F0FF, false, "piercing_flurry")),
             java.util.Map.entry("iai_step", meta("Iai Step", 0xFF9DB8F0, false, "iai_step")));
     /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,

@@ -42,6 +42,9 @@ public final class MiwaFx {
         Vec3 d = dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(0, 0, 1);
         switch (p.id()) {
             // --- M1s: the blade's own trail draws the cut; these are the sound and the contact ---
+            // Every M1 is a draw-cut: the draw as it starts, the click as it is slid home.
+            case "miwa_m1_draw" -> sound("miwa_m1_draw", pos, 0.85f, 0.97f + RNG.nextFloat() * 0.08f);
+            case "miwa_m1_sheath" -> sound("miwa_m1_sheath", pos, 0.8f, 0.98f + RNG.nextFloat() * 0.06f);
             case "miwa_swing" -> sound("miwa_swing", pos, s > 1.2f ? 1f : 0.8f, (s > 1.2f ? 0.85f : 0.95f) + RNG.nextFloat() * 0.12f);
             // The contact itself is the bite (miwa_bite, from the server once the hit is resolved): these are the victim's side.
             case "miwa_hit_light" -> victimFeedback(p, 0.25f);
@@ -198,7 +201,25 @@ public final class MiwaFx {
                 if (mine || isAttackerClose(mc, pos)) ScreenEffects.shake(0.25f, 5);
             }
             case "miwa_pass_hit" -> victimFeedback(p, 0.55f);
-            // --- 4: Piercing Flurry ---
+            // Passing Cut from the stance: the delayed slashes catching up with them, one after another (scale: which
+            // one), each a thin bright arc snapping across them at its own angle and gone; the last a cross cut.
+            case "miwa_multislash", "miwa_multislash_last" -> {
+                boolean last = p.id().endsWith("last");
+                int k = Math.round(s);
+                sound(last ? "miwa_cut" : "miwa_through", pos, last ? 1.1f : 0.7f, (last ? 0.95f : 1.15f) + RNG.nextFloat() * 0.1f);
+                if (drawn) {
+                    // Angles walk round the body so no two slashes cross the same way.
+                    double ang = k * 2.4 + RNG.nextDouble() * 0.5;
+                    slashArc(pos, d, ang, last ? 1.25f : 0.95f, now);
+                    if (last) slashArc(pos, d, ang + Math.PI / 2, 1.25f, now);
+                    sparks(level, pos, d.scale(-1).add(0, 0.2, 0), q(last ? 10 : 4), last ? 0.5 : 0.3, STEEL, 0.07f, 5);
+                    if (last) Flashes.flash(pos, 1.3f, 0.25f, WHITE, 1f, 3, now);
+                }
+                victimFeedback(p, last ? 0.45f : 0.12f);
+                if (last && (mine || isAttackerClose(mc, pos))) ScreenEffects.shake(0.3f, 5);
+            }
+            case "miwa_slash_hit" -> {}
+            // --- 4: Piercing Thrust (the big lunge, the lodge, the kick off the blade) ---
             case "miwa_thrust" -> {
                 // (The sword's own trail draws each thrust.)
                 sound("miwa_thrust", pos, 0.8f, 0.95f + RNG.nextFloat() * 0.2f);
@@ -245,9 +266,15 @@ public final class MiwaFx {
                     }
                 });
             }
+            // The foot planting on their chest: a heavy thud and the impact kit's heavy hit, an ink impact frame for whoever
+            // is close (the blade comes out a beat later: miwa_dislodge).
             case "miwa_kick" -> {
-                sound("miwa_kick", pos, 1.1f, 1f);
-                if (drawn) ImpactKit.play("kit:hit_heavy:white", mc, level, pos, d, 0.9f * s, now);
+                sound("miwa_kick", pos, 1.3f, 0.85f);
+                if (drawn) ImpactKit.play("kit:hit_heavy:white", mc, level, pos, d, 1.1f * s, now);
+                if (mine || isAttackerClose(mc, pos)) {
+                    ImpactFrames.play(ImpactFrames.Style.INK, 0.6f);
+                    ScreenEffects.shake(0.4f, 6);
+                }
             }
             case "miwa_kick_hit" -> victimFeedback(p, 0.6f);
             case "miwa_sheath" -> {
@@ -291,6 +318,34 @@ public final class MiwaFx {
         for (int i = 0; i < q(10); i++) {
             Vec3 at = center.add(d.scale((RNG.nextDouble() * 2 - 1) * half));
             sparks(level, at, perp.scale(RNG.nextBoolean() ? 1 : -1).add(d.scale(0.4)), 1, 0.35 * s, STEEL, 0.07f, 5);
+        }
+    }
+
+    /**
+     * A slash snapping across a body: a thin arc of light about {@code size} blocks long through {@code c}, in the plane
+     * square to {@code along} (the line she passed on), turned {@code ang} round it; thickest in the middle, gone in two
+     * ticks.
+     */
+    private static void slashArc(Vec3 c, Vec3 along, double ang, float size, long now) {
+        Vec3 a = along.lengthSqr() > 1e-4 ? along.normalize() : new Vec3(0, 0, 1);
+        Vec3 u = a.cross(UP);
+        if (u.lengthSqr() < 1e-4) u = new Vec3(1, 0, 0);
+        u = u.normalize();
+        Vec3 v = u.cross(a).normalize();
+        Vec3 dir = u.scale(Math.cos(ang)).add(v.scale(Math.sin(ang)));
+        // Bowed toward her a little, like a blade's path.
+        Vec3 bow = a.scale(-0.18 * size);
+        int seg = 8;
+        Vec3 prev = null;
+        for (int i = 0; i <= seg; i++) {
+            double t = i / (double) seg * 2 - 1;
+            Vec3 p = c.add(dir.scale(t * size * 0.5)).add(bow.scale(1 - t * t));
+            if (prev != null) {
+                float w = (float) (0.05 * (1 - Math.abs(t) * 0.8)) * size;
+                Flashes.beam(prev, p, w, WHITE, 1f, 2, now);
+                Flashes.beam(prev, p, w * 3.5f, PALE, 0.3f, 2, now);
+            }
+            prev = p;
         }
     }
 

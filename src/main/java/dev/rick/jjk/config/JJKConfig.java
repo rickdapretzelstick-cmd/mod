@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 13;
+    public static final int CURRENT_VERSION = 14;
     public int version;
 
     public General general = new General();
@@ -1565,19 +1565,28 @@ public final class JJKConfig {
         public double passingRange = 5;
         public int passingDelay = 6;
         public float passingDamage = 10f, passingShortDamage = 6f;
-        // 4 · Piercing Flurry: thrusts, the last buried, the kick off the blade.
+        /**
+         * From the stance, the cut lands as a delayed multislash: an opening cut, then this many more slashes snapping
+         * across them every {@code passingSlashInterval} ticks, the last a cross cut that sends them off. The opening
+         * cut and the slashes share {@code passingDamage}.
+         */
+        public int passingSlashes = 5, passingSlashInterval = 2;
+        public float passingSlashDamage = 0.8f;
+        // 4 · Piercing Thrust (id piercing_flurry): one big lunging thrust that impales, lodged, then kicked off the blade.
         public int flurryCooldown = 280;
         public float flurryCost = 25f;
-        public int flurryThrusts = 9, flurryShortThrusts = 5;
-        public int flurryInterval = 2;
-        public float thrustDamage = 1.2f, buryDamage = 3f, kickDamage = 5f;
-        public int thrustGuardDamage = 2;
-        public double kickLaunch = 1.6, kickShortLaunch = 1.0;
+        /** Ticks from the press to the thrust landing (the coil and gather), and how far the lunge reaches. */
+        public int thrustWindup = 6;
+        public double thrustReach = 4.2;
+        /** The impaling thrust (from the stance / alone) and how much guard it breaks. */
+        public float impaleDamage = 9f, impaleShortDamage = 6f, kickDamage = 5f;
+        public int impaleGuardDamage = 14, impaleShortGuardDamage = 8;
+        public double kickLaunch = 1.9, kickShortLaunch = 1.2;
+        /** The kick's bite: held this long with her foot on them, straining, before the blade is ripped out. */
+        public int kickBiteTicks = 4;
         public int kickKnockdown = 36;
         /** The buried blade stays lodged in them this long (both locked, the blade grinding) before the kick rips it out. */
         public int lodgeTicks = 10;
-        /** Each flurry thrust's bite (short: they come every {@code flurryInterval} ticks). */
-        public int thrustBiteTicks = 1;
         // R · Iai Step (off-stance): a sidestep that melee and projectiles pass through.
         public int stepCooldown = 100;
         public float stepCost = 10f;

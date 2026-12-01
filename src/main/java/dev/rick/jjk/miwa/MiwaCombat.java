@@ -54,9 +54,43 @@ public final class MiwaCombat {
         Statuses.apply(user, CombatStatus.KATANA, cfg().katanaHolsterTicks);
     }
 
-    /** A katana M1. */
+    /** Who has an M1's draw-cut out, and on which game tick it is slid home. */
+    private static final java.util.Map<LivingEntity, Long> M1_SHEATHE = new java.util.WeakHashMap<>();
+
+    /**
+     * A katana M1: every one is a draw-cut. The sword comes out of the scabbard with a short draw (its sound), and is
+     * slid home on the clip's sheath tick with the click of the guard meeting the mouth (tools/gen_miwa_anims.py
+     * m1_clips: light cuts 6 ticks, the finisher and specials 7, the heavy 8). A bite on the way through holds it out
+     * that much longer ({@link #bite}); another swing before then draws it afresh.
+     */
     public static void katanaSwing(LivingEntity user) {
         drawKatana(user);
+        if (!(user.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        Fx.play(level, "miwa_m1_draw", user.position().add(0, 0.9, 0), HakariCombat.flat(user), 1f, user.getId());
+        AbilityCaster c = Casters.getOrNull(user);
+        var move = c == null ? null : dev.rick.jjk.core.combat.melee.MeleeSystem.currentMove(c);
+        String anim = move == null ? "" : move.anim();
+        int ticks = anim.endsWith("heavy") ? 8 : anim.matches(".*_(light|air)_[123]") ? 6 : 7;
+        M1_SHEATHE.put(user, level.getGameTime() + ticks);
+    }
+
+    /** Slides home every M1 draw-cut that is due (unless an ability has taken the sword up since). */
+    private static void tickSheathes(net.minecraft.server.MinecraftServer server) {
+        if (M1_SHEATHE.isEmpty()) return;
+        for (var e : java.util.List.copyOf(M1_SHEATHE.entrySet())) {
+            LivingEntity u = e.getKey();
+            if (u.isRemoved() || !(u.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+                M1_SHEATHE.remove(u);
+                continue;
+            }
+            if (level.getGameTime() < e.getValue()) continue;
+            M1_SHEATHE.remove(u);
+            AbilityCaster c = Casters.getOrNull(u);
+            if (c != null && c.cast() != null) continue;
+            if (!dev.rick.jjk.core.combat.Combat.has(u, CombatStatus.KATANA)) continue;
+            sheathe(u);
+            Fx.play(level, "miwa_m1_sheath", u.position().add(0, 0.9, 0), HakariCombat.flat(u), 1f, u.getId());
+        }
     }
 
     /** The click of the sword going home. */
@@ -134,6 +168,7 @@ public final class MiwaCombat {
     static synchronized void hook() {
         if (hooked) return;
         hooked = true;
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(MiwaCombat::tickSheathes);
         CombatEvents.HIT_RESOLVED.add(r -> {
             if (!r.connected() || r.target() == r.hit().attacker) return;
             AbilityCaster c = Casters.getOrNull(r.hit().attacker);
@@ -157,16 +192,20 @@ public final class MiwaCombat {
         if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
         JJKConfig.Miwa cfg = cfg();
         int ticks = switch (fx) {
-            case "miwa_thrust_hit" -> cfg.thrustBiteTicks;
+            case "miwa_kick_hit" -> cfg.kickBiteTicks;
             case "miwa_hit_light", "miwa_scabbard_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
             case "miwa_bury" -> cfg.buryHitStop;
+            // (Passing Cut's delayed slashes land with her already past them: nothing to bite.)
+            case "miwa_slash_hit" -> 0;
             default -> cfg.heavyBiteTicks;
         };
         if (ticks <= 0) return;
         boolean blunt = fx.equals("miwa_kick_hit") || fx.equals("miwa_scabbard_hit");
         LivingEntity user = r.hit().attacker;
         dev.rick.jjk.core.fx.BlackFlash.hold(level, user, r.target(), ticks);
+        // The swing is held in them that long: its noto comes that much later.
+        M1_SHEATHE.computeIfPresent(user, (u, at) -> at + ticks);
         Vec3 at = r.target().getBoundingBox().getCenter();
         Fx.play(level, blunt ? "miwa_bite_blunt" : "miwa_bite", at, at.subtract(user.getEyePosition()), ticks, user.getId());
     }
@@ -179,7 +218,7 @@ public final class MiwaCombat {
             case PassingCutAbility.ID -> cfg.refundPassing;
             // Every thrust of the flurry would add up: only the kick that ends it counts.
             case PiercingFlurryAbility.KICK -> cfg.refundFlurry;
-            case PiercingFlurryAbility.ID, PiercingFlurryAbility.BURY, SimpleDomainAbility.ID -> 0;
+            case PiercingFlurryAbility.ID, SimpleDomainAbility.ID -> 0;
             default -> r.hit().tags.contains(AttackTag.MELEE) ? cfg.refundM1 : 0;
         };
     }

@@ -1794,5 +1794,21 @@
       "jjk:miwa_yank_2"
     ],
     "subtitle": "subtitles.jjk.miwa_yank"
+  },
+  "miwa_m1_draw": {
+    "sounds": [
+      "jjk:miwa_m1_draw",
+      "jjk:miwa_m1_draw_2",
+      "jjk:miwa_m1_draw_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_m1_draw"
+  },
+  "miwa_m1_sheath": {
+    "sounds": [
+      "jjk:miwa_m1_sheath",
+      "jjk:miwa_m1_sheath_2",
+      "jjk:miwa_m1_sheath_3"
+    ],
+    "subtitle": "subtitles.jjk.miwa_m1_sheath"
   }
 }

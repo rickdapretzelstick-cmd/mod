@@ -235,7 +235,7 @@ public class MiwaGameTests {
         h.runAfterDelay(3, () -> h.assertTrue(press(m, AbilitySlot.SKILL_4), "Piercing Flurry (" + Casters.get(m).lastRefusal + ")"));
         h.runAfterDelay(50, () -> {
             double moved = t.position().distanceTo(new Vec3(m.getX(), t.getY(), m.getZ()));
-            h.assertTrue(hp - t.getHealth() > 8f, "the thrusts, the bury and the kick landed (" + (hp - t.getHealth()) + ")");
+            h.assertTrue(hp - t.getHealth() > 8f, "the impaling thrust and the kick landed (" + (hp - t.getHealth()) + ")");
             h.assertTrue(moved > 3.5, "kicked off the blade, away from her (" + moved + ")");
             h.succeed();
         });
@@ -289,6 +289,39 @@ public class MiwaGameTests {
         h.runAfterDelay(3 + MiwaCombat.cfg().biteTicks + 4, () -> {
             h.assertFalse(dev.rick.jjk.core.fx.BlackFlash.held(t), "then lets go");
             h.assertTrue(t.position().distanceTo(pushed.get()) > 0.3, "and drives them off (" + t.position().distanceTo(pushed.get()) + ")");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    public void everyM1DrawsAndSheathesTheSword(GameTestHelper h) {
+        floor(h, 8);
+        TrainingDummy m = miwa(h, 3.5, 3.5, null);
+        h.assertFalse(Combat.has(m, CombatStatus.KATANA), "sheathed to start");
+        h.runAfterDelay(2, () -> {
+            dev.rick.jjk.core.combat.melee.MeleeSystem.light(m, Casters.get(m), 0, -1);
+            h.assertTrue(Combat.has(m, CombatStatus.KATANA), "the M1 draws it");
+        });
+        h.runAfterDelay(2 + 9, () -> {
+            h.assertFalse(Combat.has(m, CombatStatus.KATANA), "and it is slid home before the next swing");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    public void passingCutFromTheStanceLandsAsADelayedMultislash(GameTestHelper h) {
+        floor(h, 14);
+        TrainingDummy t = dummy(h, 4.5, 2.5);
+        TrainingDummy m = miwa(h, 4.5, 0.5, t);
+        float hp = t.getHealth();
+        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
+        h.runAfterDelay(3, () -> h.assertTrue(press(m, AbilitySlot.SKILL_3), "Passing Cut from the stance (" + Casters.get(m).lastRefusal + ")"));
+        AtomicReference<Float> afterOpening = new AtomicReference<>();
+        h.runAfterDelay(13, () -> afterOpening.set(hp - t.getHealth()));
+        h.runAfterDelay(35, () -> {
+            float total = hp - t.getHealth();
+            h.assertTrue(total > afterOpening.get() + 2f, "the slashes kept landing after the opening cut (" + afterOpening.get() + " -> " + total + ")");
+            h.assertTrue(total >= 9f, "the multislash adds up to the full cut (" + total + ")");
             h.succeed();
         });
     }

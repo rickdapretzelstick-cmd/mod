@@ -105,19 +105,19 @@ public final class BladeTrail {
     @Nullable
     static float[] cutWindow(String clip) {
         return switch (clip) {
-            case "miwa_light_1", "miwa_light_2", "miwa_air_1", "miwa_air_2" -> new float[] {40, 260};
-            case "miwa_light_3", "miwa_air_3" -> new float[] {40, 220};
-            case "miwa_light_4", "miwa_downslam" -> new float[] {80, 320};
-            case "miwa_uppercut", "miwa_sprint", "miwa_stomp" -> new float[] {0, 320};
-            case "miwa_heavy" -> new float[] {130, 340};
+            // Her M1s are draw-cuts: out of the scabbard and across in ~75 ms around their contact (light 110 ms, finisher
+            // and specials 150, heavy 200); the noto after leaves nothing.
+            case "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3" -> new float[] {60, 150};
+            case "miwa_light_4", "miwa_downslam", "miwa_uppercut", "miwa_sprint", "miwa_stomp" -> new float[] {100, 190};
+            case "miwa_heavy" -> new float[] {150, 240};
             case "miwa_draw", "miwa_perfect_draw" -> new float[] {30, 230};
             case "miwa_parry" -> new float[] {30, 150};
             case "miwa_rising_draw" -> new float[] {30, 200};
             case "miwa_passing_cut" -> new float[] {50, 160};
-            case "miwa_flurry" -> new float[] {0, Float.MAX_VALUE};
-            case "miwa_flurry_bury" -> new float[] {0, 100};
+            // The big thrust's lunge (the coil before it doesn't cut).
+            case "miwa_flurry" -> new float[] {240, 330};
             // The blade ripped back out of them and carried up over her shoulder.
-            case "miwa_flurry_kick" -> new float[] {120, 300};
+            case "miwa_flurry_kick" -> new float[] {160, 300};
             default -> null;
         };
     }

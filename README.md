@@ -383,11 +383,11 @@ cut is a button press. Designed for this mod (docs/MIWA_KIT_PROMPT.md); every so
 | 1 | **Scabbard Toss**: the sheath thrown about 12 blocks; staggers (3) and interrupts | **Rising Draw** on someone inside (launch, 7, she leaps after them) · **Scabbard Lure** with nobody inside: yanks the crosshair target into the circle, the stance stays up |
 | 2 | — | Hold: the circle grows from 2.2 to 5 blocks while CE drains · release: one draw cuts everyone inside (9 small, 5 large) · released within 0.25 s of someone entering: the **Perfect Draw** (double, unblockable, knockdown, reaches 4 blocks up) |
 | 3 | **Passing Cut**, short: through the target within 5 blocks, the cut lands a beat later (6) | **Passing Cut**: through them to behind, untouchable on the way, the cut a beat later (10, unblockable) |
-| 4 | **Piercing Flurry**, short: lunge, 5 thrusts, the kick | **Piercing Flurry**: 9 thrusts that chew through a guard, the blade buried, then kicked off it into a long knockdown, and the sheath's click |
+| 4 | **Piercing Thrust**, lighter: the coil, one lunging thrust that impales, the kick | **Piercing Thrust**: a coil and one big lunging thrust driven in to the hilt (breaks a lot of guard), lodged a beat, then her foot on their chest kicks them off the blade, ripping it out, into a long knockdown; the sheath's click |
 | R | **Iai Step**: a 4-block sidestep; melee and projectiles pass through her (a dodge refunds 3 s of 2) | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. Never sure-hits, ultimates or beams. A whiff only costs R (6 s) |
 
 The stance's cooldown (12 s) starts when it ends, however it ends; a branch ends it (Scabbard Lure aside), a stun breaks
-it. Off-stance hits take time off it (M1 0.5 s, Toss and Passing Cut 2 s, the flurry's kick 3 s).
+it. Off-stance hits take time off it (M1 0.5 s, Toss and Passing Cut 2 s, the thrust's kick 3 s).
 
 
 ## The survival system (archived)
