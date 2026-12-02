@@ -293,17 +293,18 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
-    public void everyM1DrawsAndSheathesTheSword(GameTestHelper h) {
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    public void anM1DrawsTheSwordWhichRestsUntilTheChainLapses(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
         h.assertFalse(Combat.has(m, CombatStatus.KATANA), "sheathed to start");
         h.runAfterDelay(2, () -> {
             dev.rick.jjk.core.combat.melee.MeleeSystem.light(m, Casters.get(m), 0, -1);
-            h.assertTrue(Combat.has(m, CombatStatus.KATANA), "the M1 draws it");
+            h.assertTrue(Combat.has(m, CombatStatus.KATANA), "the first M1 draws it");
         });
-        h.runAfterDelay(2 + 9, () -> {
-            h.assertFalse(Combat.has(m, CombatStatus.KATANA), "and it is slid home before the next swing");
+        h.runAfterDelay(2 + 12, () -> h.assertTrue(Combat.has(m, CombatStatus.KATANA), "it rests where the swing ended, still out"));
+        h.runAfterDelay(2 + JJKConfig.get().melee.chainResetTicks + 8, () -> {
+            h.assertFalse(Combat.has(m, CombatStatus.KATANA), "the chain lapsed: slid home");
             h.succeed();
         });
     }
