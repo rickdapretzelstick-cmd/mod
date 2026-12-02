@@ -42,9 +42,7 @@ public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
     private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
 
-    // No heavy: holding M1 runs the whole chain.
-    private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing)
-            .holdingChains();
+    private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
 
     public MiwaCharacter() {
         super(ID);

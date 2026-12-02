@@ -39,7 +39,7 @@ import java.util.List;
  *   <li>Airborne light: air chain. The first with a foe in reach snaps the attacker level with them and holds both
  *       still in the air (the air lock), each swing holding them again, the last a downslam; otherwise gravity as usual.</li>
  *   <li>Looking down at a knocked-down target: ground attack (stomp) that pops them back up.</li>
- *   <li>Heavy (hold attack): chargeable guard-breaking strike.</li>
+ *   <li>Holding attack runs the light chain on its own (there is no heavy).</li>
  * </ul>
  */
 public final class MeleeSystem {
@@ -162,39 +162,17 @@ public final class MeleeSystem {
         Motion.set(user, new Vec3(dir.x, user.getDeltaMovement().y, dir.z));
     }
 
-    // --- Heavy ---
-
+    /** Attack held: there is no heavy (every character); the light chain keeps going on its own until it's let go. */
     static void heavyStart(LivingEntity user, AbilityCaster caster, int flags, int targetHint) {
         MeleeState m = caster.melee;
-        if (moveset(caster).holdChains()) {
-            // No heavy: holding attack keeps the light chain going until it's let go.
-            m.autoChain = true;
-            m.autoFlags = flags;
-            m.autoHint = targetHint;
-            return;
-        }
-        if (blocked(user, caster) || m.heavyCharging || m.isCommitted()) return;
-        if (!caster.isReady(AbilitySlot.HEAVY)) return;
-        m.current = null;
-        m.heavyCharging = true;
-        m.heavyStartTime = user.level().getGameTime();
-        Anim.play(user, moveset(caster).anim("heavy_charge"));
-        if (user.level() instanceof ServerLevel sl) Fx.play(sl, "heavy_charge", user.position(), Vec3.ZERO, 1f, user.getId());
+        m.autoChain = true;
+        m.autoFlags = flags;
+        m.autoHint = targetHint;
     }
 
+    /** Attack let go: the chain stops running on its own. */
     public static void heavyRelease(LivingEntity user, AbilityCaster caster) {
-        MeleeState m = caster.melee;
-        m.autoChain = false;
-        if (!m.heavyCharging) return;
-        m.heavyCharging = false;
-        if (Combat.state(user).actionsLocked()) return;
-        JJKConfig.Melee cfg = JJKConfig.get().melee;
-        long held = user.level().getGameTime() - m.heavyStartTime;
-        float charge = Mth.clamp((held - cfg.heavyMinCharge) / (float) Math.max(1, cfg.heavyMaxCharge - cfg.heavyMinCharge), 0f, 1f);
-        caster.startCooldown(AbilitySlot.HEAVY, cfg.heavyCooldown);
-        m.chainIndex = 0;
-        MeleeMoveset set = moveset(caster);
-        start(user, m, heavy(set, cfg, charge), m.targetHint, set);
+        caster.melee.autoChain = false;
     }
 
     // --- Moves ---
@@ -289,17 +267,6 @@ public final class MeleeSystem {
                         .knockback(Knockback.set(horizontalLook(u).scale(0.1).add(0, 0.55, 0)))
                         .hitstun(cfg.lightHitstun + 6).status(CombatStatus.LAUNCHED, 18).fx(set.fx("hit_slam"), 1.1f).build(),
                 null, (u, r) -> shake(u, r, 0.35f));
-    }
-
-    private static MeleeMove heavy(MeleeMoveset set, JJKConfig.Melee cfg, float charge) {
-        float damage = Mth.lerp(charge, cfg.heavyMinDamage, cfg.heavyMaxDamage);
-        return new MeleeMove(charge >= 1f ? "heavy_full" : "heavy", set.anim("heavy"), 4, 3, 14, 20, 0.3f,
-                u -> frontBox(u, cfg.lightRange * set.rangeMultiplier() + 0.6, cfg.lightWidth + 0.5, 2.0),
-                (u, t) -> base(u, "heavy", set, damage).tag(AttackTag.HEAVY, AttackTag.GUARD_BREAK).guardDamage(99)
-                        .knockback(Knockback.directional(u.getLookAngle(), cfg.heavyKnockback * (0.7 + 0.3 * charge) * set.knockbackMultiplier(), 0.42))
-                        .hitstun(cfg.lightHitstun + 12).status(CombatStatus.LAUNCHED, 16).fx(set.fx("hit_heavy"), 1.4f + charge * 0.6f).build(),
-                u -> Motion.set(u, horizontalLook(u).scale(0.55).add(0, Math.max(0, u.getDeltaMovement().y), 0)),
-                (u, r) -> shake(u, r, 0.6f + charge * 0.4f));
     }
 
     // --- Helpers ---

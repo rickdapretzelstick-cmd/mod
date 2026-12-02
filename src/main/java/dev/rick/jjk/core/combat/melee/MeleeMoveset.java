@@ -15,27 +15,13 @@ import java.util.function.Consumer;
  * @param onSwing          extra work each swing does (Shrine's slashes cut through walls), or null
  * @param chain            hits in a chain (4; True Cannon's is 3), the last of them the finisher
  * @param finisher         replaces the plain ground finisher when it returns a move (True Cannon's energy ray), or null
- * @param holdChains       holding attack runs the light chain on its own instead of charging a heavy (no heavy at all)
  */
 public record MeleeMoveset(String animPrefix, String fxPrefix, float damageMultiplier, float knockbackMultiplier, float speedMultiplier,
                            float rangeMultiplier, boolean launchers, boolean blockable360, @Nullable Consumer<LivingEntity> onSwing, int chain,
-                           @Nullable Finisher finisher, boolean holdChains) {
+                           @Nullable Finisher finisher) {
     /** A character's own ground finisher: given the standard one, the move to use instead (or null to keep it). */
     public interface Finisher {
         @Nullable MeleeMove replace(LivingEntity user, MeleeMove standard);
-    }
-
-    public MeleeMoveset(String animPrefix, String fxPrefix, float damageMultiplier, float knockbackMultiplier, float speedMultiplier,
-                        float rangeMultiplier, boolean launchers, boolean blockable360, @Nullable Consumer<LivingEntity> onSwing, int chain,
-                        @Nullable Finisher finisher) {
-        this(animPrefix, fxPrefix, damageMultiplier, knockbackMultiplier, speedMultiplier, rangeMultiplier, launchers, blockable360, onSwing,
-                chain, finisher, false);
-    }
-
-    /** The same moveset, holding attack chaining lights instead of charging a heavy. */
-    public MeleeMoveset holdingChains() {
-        return new MeleeMoveset(animPrefix, fxPrefix, damageMultiplier, knockbackMultiplier, speedMultiplier, rangeMultiplier, launchers,
-                blockable360, onSwing, chain, finisher, true);
     }
 
     public MeleeMoveset(String animPrefix, String fxPrefix, float damageMultiplier, float knockbackMultiplier, float speedMultiplier) {
