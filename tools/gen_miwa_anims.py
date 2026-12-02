@@ -663,6 +663,12 @@ def m1_clips():
     deep = ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=26, crouch=5.0, fwd=3.0))
     iai('miwa_stomp', 570, 150, up, stab, deep, 350, hold=110)
     # (No heavy: holding M1 runs the chain. MiwaCharacter)
+    # Finishing touches on the written clips: arms still through the cut, the head tucked (tools/miwa_m1_post.py).
+    if not os.environ.get('SPANS_ONLY'):
+        import miwa_m1_post
+        for n in miwa_m1_post.CLIPS:
+            if not ONLY or n in ONLY:
+                miwa_m1_post.process(n)
 
 
 def main():

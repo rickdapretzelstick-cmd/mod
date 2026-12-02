@@ -352,4 +352,19 @@ public class MiwaGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(maxTicks = 30, padding = 8, environment = "jjk-test:miwa")
+    public void anAirM1AtAGroundedFoeDoesNotLock(GameTestHelper h) {
+        floor(h, 10);
+        TrainingDummy t = dummy(h, 3.5, 6.0);
+        TrainingDummy m = miwa(h, 3.5, 3.5, t);
+        m.teleportTo(m.getX(), m.getY() + 1.5, m.getZ());
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(t.onGround(), "they stand on the ground");
+            face(m, t.getBoundingBox().getCenter());
+            dev.rick.jjk.core.combat.melee.MeleeSystem.light(m, Casters.get(m), dev.rick.jjk.core.net.MeleeInputPayload.FLAG_AIRBORNE, -1);
+            h.assertFalse(dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(m)), "a jump at a grounded foe doesn't lock");
+            h.succeed();
+        });
+    }
 }

@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The air lock, for every character. Air attacks don't hang anyone in the air; instead, the first air M1 with a foe in
- * reach snaps the attacker level with them, square in front, and holds the two still in the air for
+ * The air lock, for every character. Air attacks don't hang anyone in the air; instead, the first air M1 with an
+ * airborne foe in reach (both off the ground: launched, jumping, falling) snaps the attacker level with them, square in front, and holds the two still in the air for
  * {@code airLockTicks}. Every swing after holds them that long again; the chain's last swing (a downslam, since the
  * attacker is still airborne) lets go and brings them down. Using any move, being hit, the foe dying or getting away, or
  * the time running out lets go too.
@@ -83,7 +83,8 @@ public final class MeleeAirLock {
         LivingEntity best = null;
         double bd = Double.MAX_VALUE;
         for (LivingEntity t : user.level().getEntitiesOfClass(LivingEntity.class, box, e -> e != user && e.isAlive())) {
-            if (!Targeting.canTarget(user, t)) continue;
+            // Both must be airborne: a jump at someone standing on the ground is just an air swing.
+            if (!Targeting.canTarget(user, t) || t.onGround()) continue;
             Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
             double d = to.length();
             if (d > reach + t.getBbWidth() * 0.5 || d < 1e-3) continue;
