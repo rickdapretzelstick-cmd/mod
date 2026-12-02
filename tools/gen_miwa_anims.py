@@ -166,12 +166,55 @@ def arc_point(a, b, u, center):
 
 ONLY = set(a for a in sys.argv[1:] if not a.startswith('-'))
 
+_NOTO_GRIP = (7.5, 11.0, 7.0)
+
+
+def sheathed_spans(keys, duration):
+    """The clip times (ms) when the sword is in its scabbard as far as anyone can see: the hand resting on the sheathed
+    hilt, and the last slide home from the scabbard's mouth (noto). The client draws the sheathed sword then, never the
+    held one, so no blade shows through the scabbard (client/render/YutaGearLayer)."""
+    out = []
+    for i, a in enumerate(keys):
+        b = keys[i + 1] if i + 1 < len(keys) else None
+        if b is None:
+            if a.sword is None:
+                out.append([a.t, duration])
+            continue
+        if b.sword is None:
+            near_mouth = a.sword is not None and np.linalg.norm(np.array(a.sword[0], float) - np.array(_NOTO_GRIP)) < 1.6
+            if a.sword is None or near_mouth:
+                out.append([a.t, b.t])
+            else:
+                # Any other way back into the scabbard: sheathed for its last half (the blade gone in by then).
+                out.append([(a.t + b.t) / 2, b.t])
+    merged = []
+    for sp in out:
+        if merged and sp[0] <= merged[-1][1] + 1e-6:
+            merged[-1][1] = max(merged[-1][1], sp[1])
+        else:
+            merged.append(list(sp))
+    return [[int(round(x)), int(round(y))] for x, y in merged]
+
 
 def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend_in=40, blend_out=150, tremble=None, step=STEP,
-          slash=None, hide_blade=None):
+          slash=None, hide_blade=None, layer=None):
     if ONLY and name not in ONLY:
         return None
     keys = sorted(keys, key=lambda k: k.t)
+    spans = sheathed_spans(keys, duration)
+    if os.environ.get('SPANS_ONLY'):
+        # Only refresh the sheathed spans in the clip already written (no re-solve).
+        path = os.path.join(OUT, name + '.json')
+        with open(path) as f:
+            data = json.load(f)
+        if spans:
+            data['sheathed'] = spans
+        else:
+            data.pop('sheathed', None)
+        with open(path, 'w') as f:
+            json.dump(data, f, separators=(',', ':'))
+        print('%-22s sheathed %s' % (name, spans))
+        return None
     times = []
     for a, b in zip(keys, keys[1:]):
         span = b.t - a.t
@@ -254,6 +297,8 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
     data = {'name': name, 'duration': duration, 'blendIn': blend_in, 'blendOut': blend_out, 'priority': priority}
     if hold:
         data['hold'] = True
+    if layer:
+        data['layer'] = layer
     if loop:
         data.update({'loop': True, 'loopStart': loop[0], 'loopEnd': loop[1]})
     if tremble:
@@ -265,6 +310,8 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
                          'base': [ik.r1(b) for _, b, _ in slash_samples], 'tip': [ik.r1(c) for _, _, c in slash_samples]}
     if hide_blade:
         data['hideBlade'] = list(hide_blade)
+    if spans:
+        data['sheathed'] = spans
     data['authored'] = 'tools/gen_miwa_anims.py (sword paths solved by tools/sword_ik.py)'
     data['keys'] = out
     with open(os.path.join(OUT, name + '.json'), 'w') as f:
@@ -481,12 +528,43 @@ HASSO = ((6.0, 24.0, 3.0), (0.3, 0.86, -0.4), (0.4, 0.3, 0.86))
 JODAN = ((1.0, 28.5, 2.0), (0.0, 0.62, -0.78), (0.0, 0.78, 0.62))
 
 
+# Her M1 ready stance: hand on the sheathed hilt, low, turned a little to the scabbard.
+M1_READY = None
+
+
 def m1_clips():
     """Every M1 is a draw-cut (iai): her hand on the sheathed hilt, a beat of stillness, then the blade drawn straight into
     a cut that crosses from its start through them to the far end of the arc in about 50 ms (a blur only the trail
     records), held a moment, and slid home (noto) before the next swing can come: the server sheathes it on the
     clip's sheath tick (MiwaCombat#katanaSwing), drawing and sheathing sounds each time. The combo's timing is the
     shared melee's, unchanged: only the cut itself got faster."""
+    global M1_READY
+    M1_READY = stance_body(0.6, twist=22)
+    # Held between the swings of a chain, until it ends (MiwaCombat): the same stance, dead still.
+    build('miwa_m1_ready', 1000, [K(0, M1_READY, None, 'saya'), K(1000, M1_READY, None, 'saya', 'linear')],
+          hold=True, priority='ATTACK', blend_in=0, blend_out=160, step=50, layer='UPPER_BODY')
+    # Her legs through a ground chain (the client lays these under the upper-body swings, ClientAnimations#stance):
+    # planted in the stance, or, walking, a slow suriashi: the front foot slides forward, the back foot draws up after it,
+    # low and level the whole time.
+    build('miwa_m1_legs_idle', 1000, [K(0, M1_READY, None, 'saya'), K(1000, M1_READY, None, 'saya', 'linear')],
+          loop=(0, 1000), priority='ATTACK', blend_in=0, step=100, layer='LOWER_BODY')
+
+    def shuffled(front, back, bob):
+        p = stance_body(0.6, twist=22)
+        p = {k: {kk: list(vv) for kk, vv in v.items()} for k, v in p.items()}
+        p['rightThigh']['rot'][0] += front
+        p['rightShin']['rot'][0] -= front * 0.6
+        p['leftThigh']['rot'][0] += back
+        p['leftShin']['rot'][0] += abs(back) * 0.5
+        p['root']['pos'][1] += bob
+        return p
+    build('miwa_m1_legs_walk', 900, [
+        K(0, shuffled(0, 0, 0), None, 'saya'),
+        K(225, shuffled(-14, 6, 0.3), None, 'saya', 'inout'),
+        K(450, shuffled(-6, -10, 0.0), None, 'saya', 'inout'),
+        K(675, shuffled(4, -4, 0.3), None, 'saya', 'inout'),
+        K(900, shuffled(0, 0, 0), None, 'saya', 'inout'),
+    ], loop=(0, 900), priority='ATTACK', blend_in=0, step=75, layer='LOWER_BODY')
     FAST_IN, FAST_OUT = 16, 20
     NOTO = ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7))
 
@@ -498,29 +576,30 @@ def m1_clips():
                     leg('right', -34 - 14 * deep, 36 + 22 * deep, 5, -6), leg('left', 28 + 8 * deep, 24 + 10 * deep, 5, 8))
 
     def iai(name, dur, contact, start, through, end, sheath_ms, air=False, hold=70, prio='ATTACK', blend_in=30,
-            ready=None, left_through='two'):
+            ready=None, left_through='two', layer=None):
         """start / through / end: (grip, blade, edge, body) at the start of the arc, at contact, at its far end. Her body
         barely moves: only the arm flashes out through the arc and back (the sword hidden meanwhile, the slash baked
         from the solved arc); she is seen gripping the sheathed hilt, and again sliding it home."""
         del hold, sheath_ms
-        rest = ready if ready is not None else (air_body(0) if air else stance_body(0.5))
+        # One ready stance, held dead still before and after every swing of the chain (and between swings by
+        # miwa_m1_ready): only during the strike itself, while the sword is hidden, does the body shift at all.
+        rest = ready if ready is not None else (air_body(0) if air else M1_READY)
 
         def still(tw):
-            return air_body(tw * 0.4) if air else stance_body(0.55, twist=tw)
+            return air_body(tw * 0.4) if air else stance_body(0.6, twist=tw)
         keys = [
             K(0, rest, None, 'saya'),
-            K(contact - 70, still(26), None, 'saya', 'out'),
-            K(contact - 48, still(26), None, 'saya', 'linear'),
-            K(contact - FAST_IN, still(18), start[:3], left_through, 'linear'),
-            K(contact, still(6), through[:3], left_through, 'linear'),
-            K(contact + FAST_OUT, still(-8), end[:3], left_through, 'out'),
+            K(contact - 48, rest, None, 'saya', 'linear'),
+            K(contact - FAST_IN, still(26), start[:3], left_through, 'linear'),
+            K(contact, still(14), through[:3], left_through, 'linear'),
+            K(contact + FAST_OUT, still(4), end[:3], left_through, 'out'),
             # Back at the mouth of the scabbard at once (the sword shows again here), and slid home.
-            K(contact + 90, still(20), NOTO, 'saya', 'inout'),
+            K(contact + 90, rest, NOTO, 'saya', 'inout'),
             K(contact + 145, rest, None, 'saya', 'in'),
             K(dur, rest, None, 'saya', 'linear'),
         ]
         build(name, dur, keys, priority=prio, blend_in=blend_in, blend_out=160, step=8,
-              slash=(contact - FAST_IN, contact + FAST_OUT), hide_blade=(contact - 48, contact + 90))
+              slash=(contact - FAST_IN, contact + FAST_OUT), hide_blade=(contact - 48, contact + 90), layer=layer)
 
     # Kesa-giri: over the right side of her head, diagonally through them, down past her left foot.
     over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), wind_body(30))
@@ -553,9 +632,9 @@ def m1_clips():
     gk_thru = ((0.0, 17.0, 11.5), (0.55, -0.35, 0.76), edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), sink_body(10, 0.4))
     feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), sink_body(-20, 1.0))
     # The chain never repeats a line: down-left diagonal, level right-to-left, rising up-left, straight down (finisher).
-    iai('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, 300)
-    iai('miwa_light_2', 440, 110, do_r, do_thru, do_l, 300)
-    iai('miwa_light_3', 450, 110, low_r, kiri_thru, over_l, 300)
+    iai('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, 300, layer='UPPER_BODY')
+    iai('miwa_light_2', 440, 110, do_r, do_thru, do_l, 300, layer='UPPER_BODY')
+    iai('miwa_light_3', 450, 110, low_r, kiri_thru, over_l, 300, layer='UPPER_BODY')
     # In the air: down-right diagonal, rising up-left, level left-to-right.
     iai('miwa_air_1', 410, 110, over_l2, gk_thru, feet_r, 300, air=True)
     iai('miwa_air_2', 410, 110, low_r, kiri_thru, over_l, 300, air=True)
@@ -565,7 +644,7 @@ def m1_clips():
     over = (ext((0.05, 1.0, -0.22), 8.6), (0.0, 0.42, -0.91), (0.0, 0.91, 0.42), wind_body(4))
     shomen_thru = ((0.0, 15.5, 13.0), (0.0, -0.35, 0.94), (0.0, -0.94, -0.35), sink_body(-4, 0.5, fwd=4.5))
     ground = (ext((0.0, -0.8, 0.6), 8.6), (0.0, -0.88, 0.47), (0.0, -0.47, -0.88), sink_body(-4, 1.2, fwd=5.0))
-    iai('miwa_light_4', 690, 150, over, shomen_thru, ground, 350, hold=110)
+    iai('miwa_light_4', 690, 150, over, shomen_thru, ground, 350, hold=110, layer='UPPER_BODY')
     iai('miwa_downslam', 610, 150, over, shomen_thru, ground, 350, air=True, hold=100)
     # The uppercut: a vertical rising draw from low to high.
     low = ((1.5, 10.0, 7.0), (0.0, -0.7, 0.7), (0.0, 0.7, 0.7), cut_body(-6, crouch=3.6))
@@ -583,17 +662,7 @@ def m1_clips():
     stab = ((0.5, 12.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=22, crouch=4.4, fwd=3.0))
     deep = ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=26, crouch=5.0, fwd=3.0))
     iai('miwa_stomp', 570, 150, up, stab, deep, 350, hold=110)
-    # The heavy: crouched over the sheathed sword, gripping, dead still while it charges...
-    charge = stance_body(0.9, twist=28)
-    build('miwa_heavy_charge', 1250, [
-        K(0, stance_body(0.5), None, 'saya'),
-        K(220, charge, None, 'saya', 'out'),
-        K(500, charge, None, 'saya', 'linear'),
-        K(1250, charge, None, 'saya', 'linear'),
-    ], loop=(500, 1250), priority='ATTACK', blend_in=60, blend_out=120, step=50)
-    # ...then released as one huge draw: up over her head and a full kesa-giri down to her feet with a big step.
-    iai('miwa_heavy', 820, 200, over_r, (kesa_thru[0], kesa_thru[1], kesa_thru[2], sink_body(-16, 0.6, fwd=4.5)),
-        (feet_l[0], feet_l[1], feet_l[2], sink_body(-34, 1.25, fwd=5.0)), 400, hold=120, ready=charge, blend_in=0)
+    # (No heavy: holding M1 runs the chain. MiwaCharacter)
 
 
 def main():

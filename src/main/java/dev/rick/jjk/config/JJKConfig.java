@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 14;
+    public static final int CURRENT_VERSION = 15;
     public int version;
 
     public General general = new General();
@@ -143,7 +143,13 @@ public final class JJKConfig {
         public int heavyCooldown = 80;
         public double heavyKnockback = 2.1;
         public float groundAttackDamage = 5.0f;
-        public float airHitHover = 0.25f;
+        /**
+         * The air lock (every character): an M1 in the air with a foe within this reach snaps the attacker level with
+         * them, square in front, and holds the two still in the air this long; every swing after holds them that long
+         * again, until the chain's last swing (a downslam) or any move lets go. Otherwise air attacks leave gravity alone.
+         */
+        public double airLockReach = 4.0;
+        public int airLockTicks = 20;
     }
 
     public static class Guard {

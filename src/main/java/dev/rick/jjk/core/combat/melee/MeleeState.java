@@ -14,6 +14,12 @@ public final class MeleeState {
     int chainIndex;
     long lastAttackTime = Long.MIN_VALUE / 2;
     boolean heavyCharging;
+    /** Attack held with a hold-chains moveset: the light chain keeps going on its own (with these flags and target). */
+    boolean autoChain;
+    /** The air lock: who this fighter holds still in the air with them, and until when (game tick). MeleeAirLock */
+    @org.jetbrains.annotations.Nullable LivingEntity lockTarget;
+    long lockUntil;
+    int autoFlags, autoHint = -1;
     long heavyStartTime;
     @Nullable MeleeMove current;
     int currentAge;
@@ -76,6 +82,8 @@ public final class MeleeState {
     public void reset() {
         chainIndex = 0;
         heavyCharging = false;
+        autoChain = false;
+        lockTarget = null;
         current = null;
         bufferedFlags = -1;
         hitThisMove.clear();
@@ -115,6 +123,12 @@ public final class MeleeState {
                 bufferedFlags = -1;
                 MeleeSystem.light(user, caster, flags, bufferedHint);
             }
+        }
+        MeleeAirLock.tick(caster, this);
+        if (autoChain && current == null && canChain()) {
+            int f = autoFlags & ~dev.rick.jjk.core.net.MeleeInputPayload.FLAG_AIRBORNE;
+            if (!user.onGround() && !user.isInWater()) f |= dev.rick.jjk.core.net.MeleeInputPayload.FLAG_AIRBORNE;
+            MeleeSystem.light(user, caster, f, autoHint);
         }
         if (heavyCharging && user.level().getGameTime() - heavyStartTime > JJKConfig.get().melee.heavyMaxCharge + 30) {
             MeleeSystem.heavyRelease(user, caster);

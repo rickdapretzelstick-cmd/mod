@@ -27,7 +27,9 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
     public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
         Integer flags = state.getData(PoseKeys.VISUAL);
         if (flags == null || (flags & (PoseKeys.CURSED_PARTNERS | PoseKeys.NEW_SHADOW)) == 0 || state.isInvisible) return;
-        boolean drawn = (flags & PoseKeys.KATANA) != 0;
+        // While her clip has the sword back in the scabbard (hand on the hilt, the slide home) it is drawn sheathed, never
+        // as a held blade a little off the scabbard's line.
+        boolean drawn = (flags & PoseKeys.KATANA) != 0 && (flags & PoseKeys.SHEATHED_POSE) == 0;
         // New Shadow Style (Miwa): the same sword and sheath, no necklace; while the scabbard is thrown the hip is empty.
         boolean yuta = (flags & PoseKeys.CURSED_PARTNERS) != 0;
         boolean sheathed = (flags & PoseKeys.SCABBARD_OUT) == 0;

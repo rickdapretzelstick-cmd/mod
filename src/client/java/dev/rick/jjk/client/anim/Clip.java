@@ -44,6 +44,11 @@ public final class Clip {
      */
     @org.jetbrains.annotations.Nullable public float[] slashT;
     @org.jetbrains.annotations.Nullable public float[][] slashBase, slashTip;
+    /**
+     * Clip times (ms, [from, to] pairs) when the sword is in its scabbard as far as the eye goes: the hand on the sheathed
+     * hilt, the last slide home. The sheathed sword is drawn then, never the held one (tools/gen_miwa_anims.py).
+     */
+    @org.jetbrains.annotations.Nullable public float[] sheathedSpans;
     /** Clip time (ms) during which the drawn sword isn't shown (too fast to see), or {@code hideFrom < 0} for never. */
     public float hideFrom = -1, hideTo = -1;
     /** 0..1: how much the head keeps looking where the player looks when the clip doesn't pose it. */

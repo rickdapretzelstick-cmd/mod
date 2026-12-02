@@ -34,6 +34,7 @@ public abstract class EntityRendererMixin {
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.NEW_SHADOW)) visual |= PoseKeys.NEW_SHADOW;
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.SCABBARD_OUT)) visual |= PoseKeys.SCABBARD_OUT;
             if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.bladeHidden(le.getId())) visual |= PoseKeys.BLADE_HIDDEN;
+            if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.sheathedPose(le.getId())) visual |= PoseKeys.SHEATHED_POSE;
             state.setData(PoseKeys.VISUAL, visual);
             float t = ClientAnimations.elapsed(le.getId(), "awaken", now);
             state.setData(PoseKeys.BLINDFOLD_OFF, t < 0 ? 0f : net.minecraft.util.Mth.clamp((t - 6f) / 8f, 0f, 1f));

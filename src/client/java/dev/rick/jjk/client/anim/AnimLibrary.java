@@ -318,6 +318,14 @@ public final class AnimLibrary {
                 }
             }
         }
+        if (o.has("sheathed")) {
+            JsonArray sp = o.getAsJsonArray("sheathed");
+            clip.sheathedSpans = new float[sp.size() * 2];
+            for (int i = 0; i < sp.size(); i++) {
+                clip.sheathedSpans[2 * i] = sp.get(i).getAsJsonArray().get(0).getAsFloat();
+                clip.sheathedSpans[2 * i + 1] = sp.get(i).getAsJsonArray().get(1).getAsFloat();
+            }
+        }
         if (o.has("hideBlade")) {
             JsonArray h = o.getAsJsonArray("hideBlade");
             clip.hideFrom = h.get(0).getAsFloat();

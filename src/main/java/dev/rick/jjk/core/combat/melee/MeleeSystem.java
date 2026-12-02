@@ -36,7 +36,8 @@ import java.util.List;
  *   <li>Light: 4-hit chain. The 4th is a finisher: knockback on the ground, uppercut while holding jump,
  *       downslam while airborne.</li>
  *   <li>Sprinting light (chain start): lunging sprint attack that leads into hit 2.</li>
- *   <li>Airborne light: air chain; both fighters hang in the air between hits.</li>
+ *   <li>Airborne light: air chain. The first with a foe in reach snaps the attacker level with them and holds both
+ *       still in the air (the air lock), each swing holding them again, the last a downslam; otherwise gravity as usual.</li>
  *   <li>Looking down at a knocked-down target: ground attack (stomp) that pops them back up.</li>
  *   <li>Heavy (hold attack): chargeable guard-breaking strike.</li>
  * </ul>
@@ -49,7 +50,7 @@ public final class MeleeSystem {
         if (caster.activeKit() == null || !user.isAlive()) return;
         switch (kind) {
             case MeleeInputPayload.LIGHT -> light(user, caster, flags, targetHint);
-            case MeleeInputPayload.HEAVY_START -> heavyStart(user, caster);
+            case MeleeInputPayload.HEAVY_START -> heavyStart(user, caster, flags, targetHint);
             case MeleeInputPayload.HEAVY_RELEASE -> heavyRelease(user, caster);
             default -> {}
         }
@@ -114,6 +115,7 @@ public final class MeleeSystem {
         if (user.level() instanceof ServerLevel sl) {
             Fx.play(sl, set.fx("swing"), user.getEyePosition().add(user.getLookAngle().scale(0.8)), user.getLookAngle(), move.id().contains("finisher") || move.id().contains("heavy") ? 1.5f : 1f, user.getId());
             if (set.onSwing() != null) set.onSwing().accept(user);
+            MeleeAirLock.onSwing(user, m, move, sl);
         }
         magnetize(user, targetHint);
     }
@@ -162,8 +164,15 @@ public final class MeleeSystem {
 
     // --- Heavy ---
 
-    static void heavyStart(LivingEntity user, AbilityCaster caster) {
+    static void heavyStart(LivingEntity user, AbilityCaster caster, int flags, int targetHint) {
         MeleeState m = caster.melee;
+        if (moveset(caster).holdChains()) {
+            // No heavy: holding attack keeps the light chain going until it's let go.
+            m.autoChain = true;
+            m.autoFlags = flags;
+            m.autoHint = targetHint;
+            return;
+        }
         if (blocked(user, caster) || m.heavyCharging || m.isCommitted()) return;
         if (!caster.isReady(AbilitySlot.HEAVY)) return;
         m.current = null;
@@ -175,6 +184,7 @@ public final class MeleeSystem {
 
     public static void heavyRelease(LivingEntity user, AbilityCaster caster) {
         MeleeState m = caster.melee;
+        m.autoChain = false;
         if (!m.heavyCharging) return;
         m.heavyCharging = false;
         if (Combat.state(user).actionsLocked()) return;
@@ -228,12 +238,8 @@ public final class MeleeSystem {
                 (u, t) -> base(u, "air_light", set, cfg.lightDamage)
                         .knockback(Knockback.NONE)
                         .hitstun(cfg.lightHitstun).status(CombatStatus.LAUNCHED, 16).fx(set.fx("hit_light"), 1f).build(),
-                u -> Statuses.apply(u, CombatStatus.HOVER, 10),
-                (u, r) -> {
-                    Statuses.apply(u, CombatStatus.HOVER, 12);
-                    Motion.set(u, new Vec3(u.getDeltaMovement().x * 0.3, cfg.airHitHover * 0.4, u.getDeltaMovement().z * 0.3));
-                    if (r.connected()) stickInAir(u, r.target(), cfg);
-                });
+                // (No hanging in the air: gravity as usual unless the air lock holds them. MeleeAirLock)
+                null, null);
     }
 
     private static MeleeMove finisher(MeleeMoveset set, JJKConfig.Melee cfg) {
@@ -260,11 +266,7 @@ public final class MeleeSystem {
                 (u, t) -> base(u, "downslam", set, cfg.lightFinisherDamage)
                         .knockback(Knockback.set(horizontalLook(u).scale(0.25).add(0, -cfg.downslamSpeed, 0)))
                         .hitstun(cfg.lightHitstun + 10).status(CombatStatus.SPIKED, 40).fx(set.fx("hit_slam"), 1.4f).build(),
-                u -> Statuses.apply(u, CombatStatus.HOVER, 8),
-                (u, r) -> {
-                    Statuses.apply(u, CombatStatus.HOVER, 10);
-                    shake(u, r, 0.55f);
-                });
+                null, (u, r) -> shake(u, r, 0.55f));
     }
 
     private static MeleeMove sprintAttack(MeleeMoveset set, JJKConfig.Melee cfg) {
@@ -306,18 +308,6 @@ public final class MeleeSystem {
         Vec3 l = u.getLookAngle();
         Vec3 h = new Vec3(l.x, 0, l.z);
         return h.lengthSqr() < 1e-6 ? Vec3.ZERO : h.normalize();
-    }
-
-    /**
-     * Air combo glue: the target is drawn to a point just in front of the attacker at the attacker's height and
-     * given the same gentle lift, so the two hang in the air together between hits.
-     */
-    private static void stickInAir(LivingEntity user, LivingEntity target, JJKConfig.Melee cfg) {
-        Vec3 anchor = user.position().add(horizontalLook(user).scale(1.7 + target.getBbWidth() / 2)).add(0, 0.1, 0);
-        Vec3 pull = anchor.subtract(target.position());
-        double len = pull.length();
-        Vec3 v = len > 3.5 ? pull.scale(0.35 * 3.5 / len) : pull.scale(0.35);
-        Motion.set(target, new Vec3(v.x, v.y + cfg.airHitHover * 0.4, v.z));
     }
 
     /** Keeps a grounded combo target at punching distance instead of drifting away. */

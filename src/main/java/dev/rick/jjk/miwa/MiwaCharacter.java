@@ -42,7 +42,9 @@ public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
     private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
 
-    private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
+    // No heavy: holding M1 runs the whole chain.
+    private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing)
+            .holdingChains();
 
     public MiwaCharacter() {
         super(ID);
@@ -186,5 +188,11 @@ public final class MiwaCharacter extends JJKCharacter {
         st.remove(CombatStatus.KATANA);
         st.remove(CombatStatus.SCABBARD_OUT);
         MiwaState.clear(caster.owner);
+    }
+
+    /** Mid-chain she keeps her stance: walking slowly forward in it, never running. */
+    @Override
+    public float movementMultiplier(dev.rick.jjk.core.ability.AbilityCaster caster) {
+        return MiwaCombat.inChain(caster.owner) ? 0.4f : 1f;
     }
 }

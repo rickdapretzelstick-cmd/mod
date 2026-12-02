@@ -231,6 +231,8 @@ public final class ClientAnimations {
      */
     @Nullable
     static PoseFrame stance(LivingEntity e, float now) {
+        PoseFrame miwa = miwaChainLegs(e, now);
+        if (miwa != null) return miwa;
         if (!(e instanceof net.minecraft.world.entity.player.Player pl) || !dev.rick.jjk.client.gear.CursedGear.drawn(pl)
                 || !pl.getMainHandItem().isEmpty()) {
             return null;
@@ -245,6 +247,33 @@ public final class ClientAnimations {
         sampleInto(idle, ms, f, 1f);
         Clip move = AnimLibrary.get(base + (e.isSprinting() ? "_run" : "_walk"));
         if (move != null) sampleInto(move, ms, f, moving);
+        return f;
+    }
+
+    /** Her ground M1 chain's clips (upper body only: the legs keep her stance, walking or not, under them). */
+    private static final java.util.Set<String> MIWA_CHAIN = java.util.Set.of("miwa_m1_ready", "miwa_light_1", "miwa_light_2",
+            "miwa_light_3", "miwa_light_4");
+
+    /**
+     * Miwa through a ground M1 chain: her legs in the stance under the swings, planted when she stands, a slow suriashi
+     * when she walks (miwa_m1_legs_idle / _walk, blended by how fast she moves). Null when she isn't mid-chain.
+     */
+    @Nullable
+    private static PoseFrame miwaChainLegs(LivingEntity e, float now) {
+        if (!Combat.has(e, CombatStatus.NEW_SHADOW)) return null;
+        AnimPlayer p = PLAYERS.get(e.getId());
+        if (p == null) return null;
+        boolean chain = false;
+        for (AnimPlayer.Instance i : p.instances) if (!i.stopping && MIWA_CHAIN.contains(i.clip.name)) chain = true;
+        if (!chain) return null;
+        Clip idle = AnimLibrary.get("miwa_m1_legs_idle");
+        if (idle == null) return null;
+        float ms = now * 50f;
+        PoseFrame f = new PoseFrame();
+        sampleInto(idle, ms, f, 1f);
+        Clip walk = AnimLibrary.get("miwa_m1_legs_walk");
+        float moving = Math.min(1f, e.walkAnimation.speed(1f) * 3f);
+        if (walk != null) sampleInto(walk, ms, f, moving);
         return f;
     }
 

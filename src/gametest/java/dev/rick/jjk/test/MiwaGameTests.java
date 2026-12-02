@@ -325,4 +325,31 @@ public class MiwaGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    public void anAirM1NearAFoeLocksThemBothInTheAir(GameTestHelper h) {
+        floor(h, 10);
+        TrainingDummy t = h.spawn(ModEntities.TRAINING_DUMMY, new Vec3(3.5, 5, 6.0));
+        t.setMode(TrainingDummy.Mode.STAND);
+        t.setAutoHeal(false);
+        TrainingDummy m = miwa(h, 3.5, 3.5, t);
+        m.teleportTo(m.getX(), t.getY(), m.getZ());
+        face(m, t.getBoundingBox().getCenter());
+        AtomicReference<Double> y0 = new AtomicReference<>();
+        h.runAfterDelay(1, () -> {
+            dev.rick.jjk.core.combat.melee.MeleeSystem.light(m, Casters.get(m), dev.rick.jjk.core.net.MeleeInputPayload.FLAG_AIRBORNE, -1);
+            h.assertTrue(dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(m)), "the air M1 locked onto them");
+            h.assertTrue(m.distanceTo(t) < 2.6, "snapped in front of them (" + m.distanceTo(t) + ")");
+            y0.set(m.getY());
+        });
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(Math.abs(m.getY() - y0.get()) < 0.4, "she hangs there (" + (m.getY() - y0.get()) + ")");
+            h.assertTrue(Math.abs(t.getY() - y0.get()) < 0.6, "and so do they (" + (t.getY() - y0.get()) + ")");
+        });
+        h.runAfterDelay(34, () -> {
+            h.assertFalse(dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(m)), "with no more swings it lets go");
+            h.assertTrue(m.getY() < y0.get() - 0.5, "and she falls as usual (" + (m.getY() - y0.get()) + ")");
+            h.succeed();
+        });
+    }
 }

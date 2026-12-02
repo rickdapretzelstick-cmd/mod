@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Kasumi Miwa's sounds (docs/MIWA_POLISH_PROMPT.md): real recorded steel, air and wood from a CC0 field-recording library
-(Still North Media's medieval weapons, tools/sfx_library.py: a katana drawn, sheathed, swung and struck), layered with
-physical models for what the library has no recording of (a blade meeting a body, her feet, the kick, the circle's
-cues). No Jujutsu Shenanigans audio. Fetch the library first: python3 tools/sfx_library.py fetch.
+Kasumi Miwa's sounds (docs/MIWA_POLISH_PROMPT.md), all from CC0 recordings (tools/sfx_library.py): real steel, air and
+wood from Still North Media's medieval weapons library (a katana drawn, sheathed, swung and struck), sword swishes,
+body and meat impacts, punches, footsteps, cloth, a metal ring and a glass tick from smaller CC0 packs; only mixing,
+pitch and a touch of room are done here. No Jujutsu Shenanigans audio. Fetch first: python3 tools/sfx_library.py fetch.
 
 The models (also used on their own where no recording fits):
 
@@ -368,9 +368,44 @@ def rec(name, rng, min_len=0.1, max_len=9.0, pitch=1.0, trim=False):
     return norm(x)
 
 
+def pick(pool, rng, pitch=1.0, max_len=None):
+    """One recording from an extra-pack pool (a glob, tools/sfx_library.extra), a different one per variant, pitched."""
+    files = lib.extra(pool)
+    import zlib
+    start = zlib.crc32((_MAKING[0] + '|' + pool).encode()) % len(files)
+    x = lib.load_any(files[(start + _MAKING[1]) % len(files)])
+    if max_len:
+        x = x[:int(SR * max_len)]
+    if abs(pitch - 1) > 1e-3:
+        x = resample(x, max(16, int(len(x) / pitch)))
+    return norm(x)
+
+
+SWISH = 'swishes/**/swish-*.wav'
+SWING = 'rpg_sound_pack/**/battle/swing*.wav'
+MEAT = 'qubodup_impact/**/qubodupImpactMeat0*.flac'
+PUNCH = 'qubodup_punch/**/qubodupPunch0*.flac'
+HITS = 'ljudbank_hits/**/hit*.flac'
+STEP = 'kenney_rpg/**/OGG/footstep0*.ogg'
+CLOTH = 'kenney_rpg/**/OGG/cloth*.ogg'
+TICK = 'kenney_interface/**/Audio/glass_00*.ogg'
+RING = 'rpg_sound_pack/**/inventory/metal-ringing.wav'
+
+
+def body_hit(rng, out, at, gain=1.0, heavy=False):
+    """A blade meeting a body, from recordings: a wet meat impact over a dull body hit (a punch, for weight)."""
+    place(out, pick(MEAT, rng, rng.uniform(0.9, 1.1)), at, 0.7 * gain)
+    place(out, pick(HITS, rng, rng.uniform(0.85, 1.0)), at + 0.002, (0.55 if heavy else 0.4) * gain)
+    if heavy:
+        place(out, pick(PUNCH, rng, 0.8), at + 0.004, 0.5 * gain)
+
+
 def r_swing(rng):
-    src = 'Katana Swing' if rng.random() < 0.5 else 'Sabre Swing'
-    return pad(rec(src, rng, 0.14, 0.45, rng.uniform(0.98, 1.08), trim=True), 0.5)
+    """The swing: a recorded sword swish, with a breath of real katana air under it."""
+    out = np.zeros(int(SR * 0.45))
+    place(out, pick(SWISH, rng, rng.uniform(0.95, 1.08)), 0.0, 1.0)
+    place(out, rec('Katana Swing', rng, 0.14, 0.45, 1.1, trim=True), 0.0, 0.3)
+    return out
 
 
 def r_draw(rng):
@@ -387,9 +422,7 @@ def r_sheath(rng):
 
 def r_stance(rng):
     out = np.zeros(int(SR * 0.9))
-    t = t_axis(0.5)
-    cloth = band(rng.standard_normal(len(t)), 500, 3500) * np.minimum(1, t / 0.06) * np.exp(-t / 0.16)
-    place(out, norm(cloth), 0.0, 0.35)
+    place(out, pick(CLOTH, rng), 0.0, 0.55)
     # The thumb easing the guard off the mouth of the scabbard: the recorded koiguchi click.
     place(out, rec('Katana Draw Slow', rng, 0.15, 0.4), 0.3, 0.8)
     return out
@@ -397,44 +430,47 @@ def r_stance(rng):
 
 def r_perfect(rng):
     out = np.zeros(int(SR * 2.2))
-    place(out, norm(swish(0.32, 500, 2600, rng, q=1.5, peak=0.97)), 0.0, 0.3)
+    # The hush before it: a swish slowed right down.
+    place(out, pick(SWISH, rng, 0.35), 0.0, 0.3)
     at = 0.36
     place(out, rec('Katana Draw Fast', rng, 0.3), at - 0.03, 0.9)
-    place(out, rec('Sabre Swing', rng, 0.15, 0.4, 0.9), at, 0.7)
-    place(out, norm(thump(0.8, 95, 30, 0.32)), at, 1.0)
-    place(out, norm(flesh(rng, 0.2)), at, 0.55)
-    y = room(out, rng, 0.35, 0.9, 5000)
-    return np.tanh(1.5 * norm(y)) / np.tanh(1.5)
+    place(out, pick(SWISH, rng, 0.8), at, 0.7)
+    body_hit(rng, out, at, 1.0, heavy=True)
+    # (Clean: no saturation, a modest room.)
+    return room(out, rng, 0.22, 0.7, 6000)
 
 
 def r_parry(rng):
     out = np.zeros(int(SR * 1.0))
     src = 'Norse Sword Katana Blade on Blade' if rng.random() < 0.5 else 'Sabre Katana Blade on Blade'
     place(out, rec(src, rng, 0.2, trim=True), 0.0, 1.0)
-    place(out, norm(thump(0.12, 240, 90, 0.035)), 0.0, 0.3)
     return room(out, rng, 0.18, 0.4)
 
 
 def r_cut(rng):
     out = np.zeros(int(SR * 0.7))
-    place(out, rec('Sabre Swing', rng, 0.15, 0.4, trim=True), 0.0, 0.8)
-    place(out, norm(flesh(rng)), 0.03, 0.6)
-    place(out, norm(thump(0.2, 150, 48, 0.06)), 0.03, 0.7)
-    place(out, norm(crack(rng, 0.01, 2500)), 0.03, 0.5)
+    place(out, pick(SWISH, rng, 0.9), 0.0, 0.8)
+    body_hit(rng, out, 0.03, 1.0, heavy=True)
     return room(out, rng, 0.14, 0.3)
 
 
 def r_hit(rng):
     out = np.zeros(int(SR * 0.5))
-    place(out, rec('Katana Swing', rng, 0.14, 0.35, 1.05, trim=True), 0.0, 0.6)
-    place(out, norm(flesh(rng, 0.09)), 0.02, 0.6)
-    place(out, norm(thump(0.12, 160, 70, 0.035)), 0.02, 0.5)
-    place(out, norm(crack(rng, 0.008, 3000)), 0.02, 0.4)
+    place(out, pick(SWISH, rng, 1.05), 0.0, 0.6)
+    body_hit(rng, out, 0.02, 0.9)
     return out
 
 
 def r_thrust(rng):
     return pad(rec('Seax Swing', rng, 0.12, 0.35, rng.uniform(1.15, 1.3), trim=True), 0.35)
+
+
+def r_kick(rng):
+    out = np.zeros(int(SR * 0.5))
+    place(out, pick(PUNCH, rng, rng.uniform(0.75, 0.85)), 0.0, 1.0)
+    place(out, pick(HITS, rng, 0.8), 0.003, 0.6)
+    place(out, pick(CLOTH, rng, 1.2, 0.2), 0.0, 0.3)
+    return room(out, rng, 0.12, 0.3)
 
 
 def r_scabbard_throw(rng):
@@ -447,14 +483,32 @@ def r_scabbard_throw(rng):
 def r_scabbard_hit(rng):
     out = np.zeros(int(SR * 0.5))
     place(out, rec('Spear Spear Haft on Haft', rng, 0.2, trim=True), 0.0, 1.0)
-    place(out, norm(thump(0.1, 220, 110, 0.03)), 0.0, 0.4)
+    place(out, pick(HITS, rng, 1.0), 0.0, 0.35)
     return out
+
+
+def r_step(rng):
+    out = np.zeros(int(SR * 0.35))
+    place(out, pick(STEP, rng, rng.uniform(0.95, 1.05)), 0.0, 1.0)
+    place(out, pick(CLOTH, rng, 1.3, 0.25), 0.0, 0.45)
+    return out
+
+
+def r_line(rng):
+    """The cut line hanging in the air: a soft, short, high ring (a recorded metal ring, pitched up and faded quickly)."""
+    x = pick(RING, rng, 1.6, 0.5)
+    x = x * np.exp(-np.arange(len(x)) / (SR * 0.09))
+    return pad(lp(x, 9000), 0.4)
+
+
+def r_cross(rng):
+    """Someone crossing her circle: a sharp glassy tick."""
+    return pad(pick(TICK, rng, rng.uniform(1.0, 1.1)), 0.3)
 
 
 def r_bite(rng):
     out = np.zeros(int(SR * 0.45))
-    place(out, norm(thump(0.16, 120, 55, 0.05)), 0.0, 0.9)
-    place(out, norm(flesh(rng, 0.14)), 0.0, 0.7)
+    body_hit(rng, out, 0.0, 1.0, heavy=True)
     # The blade binding under load: a recorded strike on the katana, darkened and slowed.
     place(out, norm(lp(rec('Mace Katana Blade', rng, 0.2, 0.5, 0.8, trim=True), 3500)), 0.004, 0.4)
     return lp(out, 6000)
@@ -462,18 +516,17 @@ def r_bite(rng):
 
 def r_through(rng):
     out = np.zeros(int(SR * 0.55))
-    place(out, norm(flesh(rng, 0.1)), 0.0, 0.55)
-    place(out, rec('Katana Swing', rng, 0.15, 0.4, 1.08, trim=True), 0.0, 0.9)
+    place(out, pick(MEAT, rng, 1.15), 0.0, 0.5)
+    place(out, pick(SWISH, rng, 1.0), 0.0, 0.9)
     return room(out, rng, 0.12, 0.3)
 
 
 def r_yank(rng):
     out = np.zeros(int(SR * 0.9))
-    place(out, norm(flesh(rng, 0.16)), 0.0, 0.7)
-    place(out, norm(thump(0.12, 110, 60, 0.04)), 0.0, 0.45)
+    body_hit(rng, out, 0.0, 0.9)
     # Steel dragged back out: a recorded draw, a little low, then the swing it carries on into.
     place(out, rec('Katana Draw Fast', rng, 0.3, 0.8, 0.9), 0.0, 0.85)
-    place(out, rec('Sabre Swing', rng, 0.15, 0.4), 0.12, 0.6)
+    place(out, pick(SWISH, rng, 0.85), 0.12, 0.6)
     return room(out, rng, 0.16, 0.35)
 
 
@@ -491,9 +544,9 @@ def r_m1_sheath(rng):
 
 # (name: (maker, variants)). Kept in this order: each sound's seeds follow from its position.
 SOUNDS = {'miwa_draw': (r_draw, 2), 'miwa_cut': (r_cut, 3), 'miwa_sheath': (r_sheath, 2), 'miwa_stance': (r_stance, 1),
-          'miwa_perfect': (r_perfect, 1), 'miwa_parry': (r_parry, 2), 'miwa_thrust': (r_thrust, 4), 'miwa_kick': (kick, 2),
-          'miwa_scabbard_throw': (r_scabbard_throw, 2), 'miwa_scabbard_hit': (r_scabbard_hit, 2), 'miwa_step': (step, 2),
-          'miwa_swing': (r_swing, 3), 'miwa_hit': (r_hit, 3), 'miwa_line': (line, 1), 'miwa_cross': (cross, 2),
+          'miwa_perfect': (r_perfect, 1), 'miwa_parry': (r_parry, 2), 'miwa_thrust': (r_thrust, 4), 'miwa_kick': (r_kick, 2),
+          'miwa_scabbard_throw': (r_scabbard_throw, 2), 'miwa_scabbard_hit': (r_scabbard_hit, 2), 'miwa_step': (r_step, 2),
+          'miwa_swing': (r_swing, 3), 'miwa_hit': (r_hit, 3), 'miwa_line': (r_line, 1), 'miwa_cross': (r_cross, 2),
           'miwa_bite': (r_bite, 3), 'miwa_through': (r_through, 3),
           'miwa_yank': (r_yank, 2), 'miwa_m1_draw': (r_m1_draw, 3), 'miwa_m1_sheath': (r_m1_sheath, 3)}
 

@@ -56,11 +56,24 @@ public final class MiwaCombat {
 
     /** Who has an M1's draw-cut out, and on which game tick it is slid home. */
     private static final java.util.Map<LivingEntity, Long> M1_SHEATHE = new java.util.WeakHashMap<>();
+    /**
+     * Who is mid-chain, holding the ready stance between swings (miwa_m1_ready), and until when (game tick): the combo
+     * window after the last swing, unless the chain finishes or a move cuts in first.
+     */
+    private static final java.util.Map<LivingEntity, Long> READY = new java.util.WeakHashMap<>();
+
+    /** Whether she is in an M1 chain right now (swinging, or holding the ready stance between swings). */
+    public static boolean inChain(LivingEntity user) {
+        return READY.containsKey(user) || M1_SHEATHE.containsKey(user);
+    }
+
+    /** Whose draw-cut out now ends a chain (only then does the sheathing click play: mid-chain it is silent). */
+    private static final java.util.Set<LivingEntity> CHAIN_END = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     /**
      * A katana M1: every one is a draw-cut. The sword comes out of the scabbard with a short draw (its sound), and is
-     * slid home on the clip's sheath tick with the click of the guard meeting the mouth (tools/gen_miwa_anims.py
-     * m1_clips: light cuts 6 ticks, the finisher and specials 7, the heavy 8). A bite on the way through holds it out
+     * slid home on the clip's sheath tick (tools/gen_miwa_anims.py m1_clips: light cuts 6 ticks, the finisher and
+     * specials 7), the click of the guard meeting the mouth only when the chain is over. A bite on the way through holds it out
      * that much longer ({@link #bite}); another swing before then draws it afresh.
      */
     public static void katanaSwing(LivingEntity user) {
@@ -70,8 +83,12 @@ public final class MiwaCombat {
         AbilityCaster c = Casters.getOrNull(user);
         var move = c == null ? null : dev.rick.jjk.core.combat.melee.MeleeSystem.currentMove(c);
         String anim = move == null ? "" : move.anim();
-        int ticks = anim.endsWith("heavy") ? 8 : anim.matches(".*_(light|air)_[123]") ? 6 : 7;
+        int ticks = anim.matches(".*_(light|air)_[123]") ? 6 : 7;
         M1_SHEATHE.put(user, level.getGameTime() + ticks);
+        READY.remove(user);
+        // The finisher, the air chain's last cut and the special cuts end a chain; the rest are mid-chain.
+        if (anim.matches(".*_(light_[123]|air_[12])")) CHAIN_END.remove(user);
+        else CHAIN_END.add(user);
     }
 
     /** Slides home every M1 draw-cut that is due (unless an ability has taken the sword up since). */
@@ -89,7 +106,28 @@ public final class MiwaCombat {
             if (c != null && c.cast() != null) continue;
             if (!dev.rick.jjk.core.combat.Combat.has(u, CombatStatus.KATANA)) continue;
             sheathe(u);
-            Fx.play(level, "miwa_m1_sheath", u.position().add(0, 0.9, 0), HakariCombat.flat(u), 1f, u.getId());
+            if (CHAIN_END.remove(u)) {
+                Fx.play(level, "miwa_m1_sheath", u.position().add(0, 0.9, 0), HakariCombat.flat(u), 1f, u.getId());
+            } else if (u.onGround()) {
+                // Mid-chain: the ready stance held dead still until the next swing, or until the chain lapses.
+                dev.rick.jjk.core.anim.Anim.play(u, "miwa_m1_ready");
+                READY.put(u, level.getGameTime() + Math.max(2, JJKConfig.get().melee.chainResetTicks - 6));
+            }
+        }
+    }
+
+    /** Lets go of the ready stance once the chain has lapsed or a move has cut in. */
+    private static void tickReady(net.minecraft.server.MinecraftServer server) {
+        if (READY.isEmpty()) return;
+        for (var e : java.util.List.copyOf(READY.entrySet())) {
+            LivingEntity u = e.getKey();
+            AbilityCaster c = Casters.getOrNull(u);
+            boolean over = u.isRemoved() || !u.isAlive() || !(u.level() instanceof net.minecraft.server.level.ServerLevel level)
+                    || level.getGameTime() > e.getValue() || (c != null && c.cast() != null)
+                    || dev.rick.jjk.core.combat.Combat.has(u, CombatStatus.HITSTUN);
+            if (!over) continue;
+            READY.remove(u);
+            if (!u.isRemoved() && (c == null || c.cast() == null)) dev.rick.jjk.core.anim.Anim.play(u, "");
         }
     }
 
@@ -169,6 +207,7 @@ public final class MiwaCombat {
         if (hooked) return;
         hooked = true;
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(MiwaCombat::tickSheathes);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(MiwaCombat::tickReady);
         CombatEvents.HIT_RESOLVED.add(r -> {
             if (!r.connected() || r.target() == r.hit().attacker) return;
             AbilityCaster c = Casters.getOrNull(r.hit().attacker);

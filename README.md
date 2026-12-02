@@ -379,7 +379,7 @@ cut is a button press. Designed for this mod (docs/MIWA_KIT_PROMPT.md); every so
 
 | Key | Off the stance | While holding 2 (the stance) |
 |---|---|---|
-| M1 | Katana combo | — |
+| M1 | Katana combo: every cut a draw from the sheath, the slash all that shows · hold M1 to run the whole chain (she has no heavy) | — |
 | 1 | **Scabbard Toss**: the sheath thrown about 12 blocks; staggers (3) and interrupts | **Rising Draw** on someone inside (launch, 7, she leaps after them) · **Scabbard Lure** with nobody inside: yanks the crosshair target into the circle, the stance stays up |
 | 2 | — | Hold: the circle grows from 2.2 to 5 blocks while CE drains · release: one draw cuts everyone inside (9 small, 5 large) · released within 0.25 s of someone entering: the **Perfect Draw** (double, unblockable, knockdown, reaches 4 blocks up) |
 | 3 | **Passing Cut**, short: through the target within 5 blocks, the cut lands a beat later (6) | **Passing Cut**: through them to behind, untouchable on the way, the cut a beat later (10, unblockable) |

@@ -182,6 +182,14 @@ public final class ClientFx {
                 }
                 victimFeedback(p, 0.6f);
             }
+            // The air lock snapping on (every character): a blink level with the foe, and the two hang there.
+            case "air_lock" -> {
+                sound("dash", pos, 0.6f, 1.3f);
+                if (drawn) {
+                    Flashes.flash(pos, 0.9f, 0.2f, WHITE, 0.8f, 3, now);
+                    Flashes.ripple(pos, new Vec3(0, 1, 0), 0.2f, 1.6f, WHITE, 0.5f, 6, now);
+                }
+            }
             case "heavy_charge" -> {
                 sound("heavy_charge", pos, 0.7f, 1f);
                 Entity e = level.getEntity(p.entityId());

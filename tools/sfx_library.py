@@ -8,6 +8,13 @@ mirrored on OpenGameArt:
     https://opengameart.org/content/medieval-sound-effects-weapon-textures   (draws, sheaths, swings, bows, crossbow)
     https://opengameart.org/content/medieval-sound-effects-weapon-impacts    (weapon on weapon: blade, hilt, haft)
 
+Plus smaller CC0 packs for what the weapons library has no recording of (all from OpenGameArt, all CC0):
+
+    artisticdude "Swishes Sound Pack" and "RPG Sound Pack"          (sword swishes and swings, cloth, metal ring)
+    Kenney "50 RPG sound effects" and "Interface Sounds"            (footsteps, cloth, knife; clicks, glass ticks)
+    qubodup "Impact" and "Punch"                                    (wet meat impacts, body punches)
+    Independent nu ljudbank "37 hits/punches"                       (body hits)
+
 The raw library (~490 MB) is not kept in the repository: it is fetched once into a cache (JJK_SFX_CACHE, default
 ~/.cache/jjk-sfx) and the generators bake the parts they use into the mod's .ogg files.
 
@@ -30,8 +37,13 @@ SR = 44100
 BASE = 'https://opengameart.org/sites/default/files/'
 ARCHIVES = ['medieval_sfx_textures_1_of_2.7z', 'medieval_sfx_textures_2_of_2.7z',
             'medieval_sfx_weapon_on_weapon_1_of_2.7z', 'medieval_sfx_weapon_on_weapon_2_of_2.7z']
+# Extra CC0 packs: archive -> folder name under the cache's "extra" directory.
+EXTRAS = {'swishes.zip': 'swishes', 'rpg_sound_pack.zip': 'rpg_sound_pack', 'RPGsounds_Kenney.zip': 'kenney_rpg',
+          'kenney_interfaceSounds.zip': 'kenney_interface', 'qubodupImpact.7z': 'qubodup_impact',
+          'qubodupPunch.7z': 'qubodup_punch', 'independent_nu_ljudbank-hits_and_punches.7z': 'ljudbank_hits'}
 CACHE = os.environ.get('JJK_SFX_CACHE', os.path.join(os.path.expanduser('~'), '.cache', 'jjk-sfx'))
 WAVS = os.path.join(CACHE, 'wav')
+EXTRA = os.path.join(CACHE, 'extra')
 
 
 def fetch():
@@ -45,10 +57,50 @@ def fetch():
         with py7zr.SevenZipFile(path) as z:
             z.extractall(WAVS)
     print(len(glob.glob(os.path.join(WAVS, '*.wav'))), 'recordings in', WAVS)
+    import zipfile
+    for a, folder in EXTRAS.items():
+        path = os.path.join(CACHE, a)
+        if not os.path.exists(path):
+            print('downloading', a)
+            urllib.request.urlretrieve(BASE + a, path)
+        out = os.path.join(EXTRA, folder)
+        os.makedirs(out, exist_ok=True)
+        if a.endswith('.zip'):
+            zipfile.ZipFile(path).extractall(out)
+        else:
+            with py7zr.SevenZipFile(path) as z:
+                z.extractall(out)
+    print('extra packs in', EXTRA)
+
+
+EXTRA_ENV = None
+
+
+def extra(pattern):
+    """Every file of the extra packs matching a glob under the extra directory (e.g. 'swishes/**/swish-*.wav'), sorted;
+    macOS resource-fork junk skipped."""
+    return sorted(p for p in glob.glob(os.path.join(EXTRA, pattern), recursive=True) if '__MACOSX' not in p)
+
+
+_DECODED = {}
+
+
+def load_any(path):
+    """Any audio file (wav, ogg, flac, mp3), mono at 44.1 kHz, trimmed of leading silence."""
+    if path not in _DECODED:
+        import subprocess
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                             capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(float)
+        x = x - np.mean(x) if len(x) else x
+        env = np.abs(x)
+        i = int(np.argmax(env > 0.05 * (env.max() or 1)))
+        _DECODED[path] = x[max(0, i - int(SR * 0.003)):]
+    return _DECODED[path]
 
 
 def available():
-    return os.path.isdir(WAVS) and bool(glob.glob(os.path.join(WAVS, '*.wav')))
+    return os.path.isdir(WAVS) and bool(glob.glob(os.path.join(WAVS, '*.wav'))) and bool(extra('swishes/**/*.wav'))
 
 
 def _read(path):

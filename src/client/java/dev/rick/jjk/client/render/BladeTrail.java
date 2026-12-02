@@ -98,6 +98,18 @@ public final class BladeTrail {
     private static final java.util.Set<dev.rick.jjk.client.anim.AnimPlayer.Instance> EMITTED =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
+    /** Whether her clip has the sword back in its scabbard right now (hand on the hilt, or the last slide home). */
+    public static boolean sheathedPose(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
+        if (p == null) return false;
+        dev.rick.jjk.client.anim.AnimPlayer.Instance top = p.top();
+        if (top == null || top.stopping) return false;
+        float[] sp = top.clip.sheathedSpans;
+        if (sp == null) return false;
+        for (int k = 0; k + 1 < sp.length; k += 2) if (top.time >= sp[k] && top.time <= sp[k + 1]) return true;
+        return false;
+    }
+
     /** Whether her drawn sword is mid-cut on this entity (too fast to see: not drawn, only its slash). */
     public static boolean bladeHidden(int id) {
         dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
