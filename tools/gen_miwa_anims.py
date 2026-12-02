@@ -540,9 +540,6 @@ def m1_clips():
     shared melee's, unchanged: only the cut itself got faster."""
     global M1_READY
     M1_READY = stance_body(0.6, twist=22)
-    # Held between the swings of a chain, until it ends (MiwaCombat): the same stance, dead still.
-    build('miwa_m1_ready', 1000, [K(0, M1_READY, None, 'saya'), K(1000, M1_READY, None, 'saya', 'linear')],
-          hold=True, priority='ATTACK', blend_in=0, blend_out=160, step=50, layer='UPPER_BODY')
     # Her legs through a ground chain (the client lays these under the upper-body swings, ClientAnimations#stance):
     # planted in the stance, or, walking, a slow suriashi: the front foot slides forward, the back foot draws up after it,
     # low and level the whole time.
@@ -575,100 +572,121 @@ def m1_clips():
         return pose(body(twist=tw, lean=14 + 12 * deep, crouch=3.2 + 2.2 * deep, fwd=fwd, head_down=6, head_turn=-tw * 0.3),
                     leg('right', -34 - 14 * deep, 36 + 22 * deep, 5, -6), leg('left', 28 + 8 * deep, 24 + 10 * deep, 5, 8))
 
-    def iai(name, dur, contact, start, through, end, sheath_ms, air=False, hold=70, prio='ATTACK', blend_in=30,
-            ready=None, left_through='two', layer=None):
-        """start / through / end: (grip, blade, edge, body) at the start of the arc, at contact, at its far end. Her body
-        barely moves: only the arm flashes out through the arc and back (the sword hidden meanwhile, the slash baked
-        from the solved arc); she is seen gripping the sheathed hilt, and again sliding it home."""
-        del hold, sheath_ms
-        # One ready stance, held dead still before and after every swing of the chain (and between swings by
-        # miwa_m1_ready): only during the strike itself, while the sword is hidden, does the body shift at all.
-        rest = ready if ready is not None else (air_body(0) if air else M1_READY)
+    def edge_to(blade, motion):
+        """The edge facing the way the blade moves (square to the blade)."""
+        bv = np.array(blade, float) / np.linalg.norm(blade)
+        m = np.array(motion, float)
+        e = m - np.dot(m, bv) * bv
+        return tuple(np.round(e / np.linalg.norm(e), 3))
 
-        def still(tw):
-            return air_body(tw * 0.4) if air else stance_body(0.6, twist=tw)
-        keys = [
-            K(0, rest, None, 'saya'),
-            K(contact - 48, rest, None, 'saya', 'linear'),
-            K(contact - FAST_IN, still(26), start[:3], left_through, 'linear'),
-            K(contact, still(14), through[:3], left_through, 'linear'),
-            K(contact + FAST_OUT, still(4), end[:3], left_through, 'out'),
-            # Back at the mouth of the scabbard at once (the sword shows again here), and slid home.
-            K(contact + 90, rest, NOTO, 'saya', 'inout'),
-            K(contact + 145, rest, None, 'saya', 'in'),
-            K(dur, rest, None, 'saya', 'linear'),
-        ]
-        build(name, dur, keys, priority=prio, blend_in=blend_in, blend_out=160, step=8,
-              slash=(contact - FAST_IN, contact + FAST_OUT), hide_blade=(contact - 48, contact + 90), layer=layer)
+    def settled(bod, amount=0.3):
+        """A finishing pose eased back a little from its extreme (the body settling after the cut, still committed)."""
+        out = {k: {kk: list(vv) for kk, vv in v.items()} for k, v in bod.items()}
+        for bname in ('chest', 'hips', 'head'):
+            if bname in out:
+                out[bname]['rot'] = [x * (1 - amount) for x in out[bname]['rot']]
+        return out
 
-    # Kesa-giri: over the right side of her head, diagonally through them, down past her left foot.
+    def swing(name, dur, contact, prev, start, through, end, sheath_ms=None, air=False, layer=None, left='two'):
+        """One M1 of the chain; each position is (grip, blade, edge, body). ``prev``: where the last swing left her (None:
+        the chain's first swing, which spends the run-up settling into her stance, hand on the hilt, before the draw);
+        ``start`` (optional) the arc's start if it isn't there; ``through`` at contact; ``end`` the cut's far end, her
+        body following through into it, then easing a little and holding that pose (the clip is held) until the next
+        swing cuts on from it, or the chain lapses and it is slid home (miwa_m1_sheathe_*). ``sheath_ms``: a chain's last
+        swing slides it home itself. The cut itself crosses in ~50 ms: the blur the baked slash records."""
+        if prev is None:
+            setup = air_body(4) if air else stance_body(0.35, twist=12)
+            ready = air_body(10) if air else M1_READY
+            keys = [K(0, setup, None, 'saya'), K(75, ready, None, 'saya', 'out'), K(contact - 34, ready, None, 'saya', 'linear'),
+                    K(contact - FAST_IN, start[3], start[:3], left, 'linear')]
+            hide0, slash0 = contact - 34, contact - FAST_IN
+        else:
+            pb = settled(prev[3])
+            keys = [K(0, pb, prev[:3], 'two'), K(contact - 30, pb, prev[:3], 'two', 'linear')]
+            if start is not None:
+                keys.append(K(contact - FAST_IN, start[3], start[:3], 'two', 'linear'))
+            hide0, slash0 = contact - 30, contact - 30
+        keys += [K(contact, through[3], through[:3], left, 'linear'), K(contact + FAST_OUT, end[3], end[:3], left, 'out'),
+                 K(contact + 140, settled(end[3]), end[:3], left, 'out')]
+        if sheath_ms:
+            keys += [K(sheath_ms - 90, settled(end[3]), end[:3], left, 'linear'),
+                     K(sheath_ms - 40, cut_body(-22, crouch=2.4) if not air else air_body(-10), NOTO, 'saya', 'inout'),
+                     K(sheath_ms, M1_READY if not air else air_body(0), None, 'saya', 'in'),
+                     K(dur, M1_READY if not air else air_body(0), None, 'saya', 'linear')]
+        else:
+            keys.append(K(dur, settled(end[3]), end[:3], left, 'linear'))
+        build(name, dur, keys, priority='ATTACK', blend_in=0 if prev is not None else 40, blend_out=160, step=8,
+              hold=not sheath_ms, slash=(slash0, contact + FAST_OUT), hide_blade=(hide0, contact + FAST_OUT), layer=layer)
+
+    def sheathe(name, frm):
+        """The chain lapsed: from where the sword rests, out to the scabbard's mouth and slid home (sheathed at 175 ms)."""
+        build(name, 400, [K(0, settled(frm[3]), frm[:3], 'two'), K(120, cut_body(-22, crouch=2.4), NOTO, 'saya', 'inout'),
+                          K(175, M1_READY, None, 'saya', 'in'), K(400, M1_READY, None, 'saya', 'linear')],
+              priority='ATTACK', blend_in=0, blend_out=160, step=10, layer='UPPER_BODY')
+
+    # The chain's path: each swing cuts on from where the last came to rest, the body following each cut through.
+    # Kesa-giri: drawn up over the right side of her head, diagonally through them, down past her left foot.
     over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), wind_body(30))
     kesa_thru = ((0.0, 17.0, 11.5), (-0.55, -0.35, 0.76), (-0.5, -0.8, -0.3), sink_body(-14, 0.4))
     feet_l = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), sink_body(-32, 1.0))
-    # Gyaku-kesa: from down by her left foot, up through them, to over her right shoulder.
-    gyaku_thru = ((1.0, 18.0, 11.5), (0.45, 0.55, 0.7), (0.3, 0.8, -0.5), sink_body(6, 0.3))
-    over_r2 = (ext((0.3, 1.0, -0.15), 8.4), (0.3, 0.85, -0.43), (0.25, 0.3, -0.92), wind_body(24))
-    # Yoko: the classic draw: out of the scabbard level across the front, left to right.
-    yoko_l = ((-6.0, 15.0, 6.5), (-0.6, 0.0, 0.8), (0.8, 0.0, 0.6), cut_body(10, crouch=2.6))
-    yoko_thru = ((1.0, 16.0, 11.5), (0.2, 0.02, 0.98), (0.98, 0.0, -0.2), cut_body(-14, crouch=3.0, fwd=1.5))
-    yoko_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-40, crouch=3.2, fwd=2.0))
-    def edge_to(blade, motion):
-        """The edge facing the way the blade moves (square to the blade)."""
-        b = np.array(blade, float) / np.linalg.norm(blade)
-        m = np.array(motion, float)
-        e = m - np.dot(m, b) * b
-        return tuple(np.round(e / np.linalg.norm(e), 3))
-
-    # Do: level at the waist, from out on her right across to her left (a backhand draw).
-    do_r = ((6.0, 14.5, 6.0), (0.85, 0.0, 0.5), edge_to((0.85, 0.0, 0.5), (-1, 0, 0.2)), cut_body(-10, crouch=2.6))
-    do_thru = ((0.0, 14.5, 11.0), (-0.15, 0.0, 0.99), edge_to((-0.15, 0.0, 0.99), (-1, 0, 0)), cut_body(6, crouch=2.8))
-    do_l = ((-7.0, 14.5, 5.0), (-0.9, 0.0, 0.4), edge_to((-0.9, 0.0, 0.4), (-0.3, 0, -1)), cut_body(24, crouch=2.8))
-    # Kiriage: rising on the other diagonal, from down by her right foot up past her left shoulder.
-    low_r = (ext((0.45, -0.85, 0.3), 8.6), (0.45, -0.85, 0.3), edge_to((0.45, -0.85, 0.3), (-0.6, 0.75, 0.3)), sink_body(-20, 0.8))
-    kiri_thru = ((-1.0, 18.0, 11.5), (-0.45, 0.55, 0.7), edge_to((-0.45, 0.55, 0.7), (-0.6, 0.75, -0.2)), sink_body(4, 0.3))
-    over_l = (ext((-0.3, 1.0, -0.15), 8.4), (-0.3, 0.85, -0.43), edge_to((-0.3, 0.85, -0.43), (-0.3, 0.4, -0.9)), wind_body(-10))
-    # Reverse kesa: from over her left shoulder down through them to past her right foot.
-    over_l2 = (ext((-0.32, 1.0, -0.12), 8.4), (-0.25, 0.72, -0.64), edge_to((-0.25, 0.72, -0.64), (0.4, 0.3, 0.9)), wind_body(-10))
-    gk_thru = ((0.0, 17.0, 11.5), (0.55, -0.35, 0.76), edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), sink_body(10, 0.4))
-    feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), sink_body(-20, 1.0))
-    # The chain never repeats a line: down-left diagonal, level right-to-left, rising up-left, straight down (finisher).
-    iai('miwa_light_1', 440, 110, over_r, kesa_thru, feet_l, 300, layer='UPPER_BODY')
-    iai('miwa_light_2', 440, 110, do_r, do_thru, do_l, 300, layer='UPPER_BODY')
-    iai('miwa_light_3', 450, 110, low_r, kiri_thru, over_l, 300, layer='UPPER_BODY')
-    # In the air: down-right diagonal, rising up-left, level left-to-right.
-    iai('miwa_air_1', 410, 110, over_l2, gk_thru, feet_r, 300, air=True)
-    iai('miwa_air_2', 410, 110, low_r, kiri_thru, over_l, 300, air=True)
-    iai('miwa_air_3', 410, 110, yoko_l, yoko_thru, yoko_r, 300, air=True, left_through='saya')
-
-    # The finisher: shomen, straight down from high over her head to the ground at her feet.
-    over = (ext((0.05, 1.0, -0.22), 8.6), (0.0, 0.42, -0.91), (0.0, 0.91, 0.42), wind_body(4))
+    # From down by her left foot, a shallow rising cut out to her right at the waist, the body turning with it.
+    rise_thru = ((1.0, 16.5, 11.5), (0.35, 0.15, 0.92), edge_to((0.35, 0.15, 0.92), (1, 0.4, 0)), cut_body(4, crouch=2.8, fwd=1.5))
+    mid_r = (ext((0.9, -0.1, 0.35), 8.6), (0.92, 0.05, 0.38), edge_to((0.92, 0.05, 0.38), (0.3, 0.2, -1)), cut_body(30, crouch=2.6, fwd=1.5))
+    # From out on her right, rising up across to over her left shoulder, rising tall with it.
+    up_thru = ((-0.5, 19.5, 11.0), (-0.3, 0.6, 0.74), edge_to((-0.3, 0.6, 0.74), (-0.7, 0.6, 0)), cut_body(4, lean=2, crouch=1.6))
+    over_l = (ext((-0.3, 1.0, -0.15), 8.4), (-0.3, 0.85, -0.43), edge_to((-0.3, 0.85, -0.43), (-0.3, 0.4, -0.9)), wind_body(-20))
+    # The finisher: from over her left shoulder straight down through them to the ground, sinking deep into it.
     shomen_thru = ((0.0, 15.5, 13.0), (0.0, -0.35, 0.94), (0.0, -0.94, -0.35), sink_body(-4, 0.5, fwd=4.5))
     ground = (ext((0.0, -0.8, 0.6), 8.6), (0.0, -0.88, 0.47), (0.0, -0.47, -0.88), sink_body(-4, 1.2, fwd=5.0))
-    iai('miwa_light_4', 690, 150, over, shomen_thru, ground, 350, hold=110, layer='UPPER_BODY')
-    iai('miwa_downslam', 610, 150, over, shomen_thru, ground, 350, air=True, hold=100)
-    # The uppercut: a vertical rising draw from low to high.
+    U = 'UPPER_BODY'
+    swing('miwa_light_1', 440, 110, None, over_r, kesa_thru, feet_l, layer=U)
+    swing('miwa_light_2', 440, 110, feet_l, None, rise_thru, mid_r, layer=U)
+    swing('miwa_light_3', 450, 110, mid_r, None, up_thru, over_l, layer=U)
+    swing('miwa_light_4', 690, 150, over_l, None, shomen_thru, ground, sheath_ms=420, layer=U)
+    # The uppercut (jump held on the 4th): whipped down low from over her left shoulder, then a vertical rising cut.
     low = ((1.5, 10.0, 7.0), (0.0, -0.7, 0.7), (0.0, 0.7, 0.7), cut_body(-6, crouch=3.6))
     rise = ((1.0, 20.0, 10.0), (0.0, 0.72, 0.7), (0.0, 0.7, -0.72), cut_body(-4, lean=0, crouch=1.4, fwd=1.5))
     high = ((1.5, 28.0, 4.0), (0.0, 0.97, -0.25), (0.0, 0.25, 0.97), cut_body(-4, lean=-8, crouch=0.6, fwd=1.5))
-    iai('miwa_uppercut', 620, 150, low, rise, high, 350, hold=100)
-    # The sprint cut: running, a level draw-cut left to right as she passes.
+    swing('miwa_uppercut', 620, 150, over_l, low, rise, high, sheath_ms=420, layer=U)
+    # In the air: reverse kesa from over her left shoulder down past her right foot; rising up across to over her left
+    # shoulder; down from there to level and out to her right; the downslam (up over her head, down to the ground).
+    over_l2 = (ext((-0.32, 1.0, -0.12), 8.4), (-0.25, 0.72, -0.64), edge_to((-0.25, 0.72, -0.64), (0.4, 0.3, 0.9)), air_body(-14))
+    gk_thru = ((0.0, 17.0, 11.5), (0.55, -0.35, 0.76), edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), air_body(6))
+    feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), air_body(24))
+    kiri_thru = ((-1.0, 18.0, 11.5), (-0.45, 0.55, 0.7), edge_to((-0.45, 0.55, 0.7), (-0.6, 0.75, -0.2)), air_body(4))
+    over_l_air = (over_l[0], over_l[1], over_l[2], air_body(-18))
+    yoko_thru = ((1.0, 16.0, 11.5), (0.2, 0.02, 0.98), (0.98, 0.0, -0.2), air_body(-4))
+    yoko_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), air_body(-30))
+    over = (ext((0.05, 1.0, -0.22), 8.6), (0.0, 0.42, -0.91), (0.0, 0.91, 0.42), air_body(4))
+    shomen_air = (shomen_thru[0], shomen_thru[1], shomen_thru[2], air_body(-4))
+    ground_air = (ground[0], ground[1], ground[2], air_body(-6))
+    swing('miwa_air_1', 410, 110, None, over_l2, gk_thru, feet_r, air=True)
+    swing('miwa_air_2', 410, 110, feet_r, None, kiri_thru, over_l_air, air=True)
+    swing('miwa_air_3', 410, 110, over_l_air, None, yoko_thru, yoko_r, air=True)
+    swing('miwa_downslam', 610, 150, yoko_r, over, shomen_air, ground_air, sheath_ms=420, air=True)
+    # The sprint cut: running, a level draw-cut left to right as she passes; slid home after.
     run = pose(body(twist=10, lean=22, crouch=2.6, fwd=2.0, head_down=-8), leg('right', -50, 60, 4), leg('left', 36, 40, 4))
     s_l = ((-6.0, 14.0, 7.0), (-0.8, 0.0, 0.6), (0.6, 0.0, 0.8), run)
     s_thru = ((2.0, 15.0, 12.0), (0.3, 0.02, 0.95), (0.95, 0.0, -0.3), cut_body(-24, lean=20, crouch=3.0, fwd=4.0, lunge=1.2))
     s_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-44, lean=18, crouch=3.0, fwd=4.0, lunge=1.2))
-    iai('miwa_sprint', 580, 150, s_l, s_thru, s_r, 350, hold=90, ready=run, left_through='saya')
-    # The stomp: drawn straight up and stabbed down into someone on the ground.
+    swing('miwa_sprint', 580, 150, None, s_l, s_thru, s_r, sheath_ms=420, left='saya')
+    # The stomp: drawn straight up and stabbed down into someone on the ground; slid home after.
     up = ((1.0, 24.0, 7.0), (0.0, -0.97, 0.25), (0.0, 0.25, 0.97), guard_body(0, crouch=1.0))
     stab = ((0.5, 12.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=22, crouch=4.4, fwd=3.0))
     deep = ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=26, crouch=5.0, fwd=3.0))
-    iai('miwa_stomp', 570, 150, up, stab, deep, 350, hold=110)
+    swing('miwa_stomp', 570, 150, None, up, stab, deep, sheath_ms=420)
+    # The chain lapsed: slid home from wherever the last swing left the sword.
+    sheathe('miwa_m1_sheathe_1', feet_l)
+    sheathe('miwa_m1_sheathe_2', mid_r)
+    sheathe('miwa_m1_sheathe_3', over_l)
+    sheathe('miwa_m1_sheathe_air_1', (feet_r[0], feet_r[1], feet_r[2], M1_READY))
+    sheathe('miwa_m1_sheathe_air_3', (yoko_r[0], yoko_r[1], yoko_r[2], M1_READY))
+
     # (No heavy: holding M1 runs the chain. MiwaCharacter)
     # Finishing touches on the written clips: arms still through the cut, the head tucked (tools/miwa_m1_post.py).
     if not os.environ.get('SPANS_ONLY'):
         import miwa_m1_post
-        for n in miwa_m1_post.CLIPS:
-            if not ONLY or n in ONLY:
-                miwa_m1_post.process(n)
+        miwa_m1_post.process_all([n for n in miwa_m1_post.CLIPS if not ONLY or n in ONLY])
 
 
 def main():

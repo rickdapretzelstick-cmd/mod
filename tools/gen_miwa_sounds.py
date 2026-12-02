@@ -421,11 +421,11 @@ def r_sheath(rng):
 
 
 def r_stance(rng):
-    out = np.zeros(int(SR * 0.9))
-    place(out, pick(CLOTH, rng), 0.0, 0.55)
-    # The thumb easing the guard off the mouth of the scabbard: the recorded koiguchi click.
-    place(out, rec('Katana Draw Slow', rng, 0.15, 0.4), 0.3, 0.8)
-    return out
+    """The thumb easing the guard off the mouth of the scabbard: just the recorded koiguchi click, clean (no cloth: its
+    rustle read as static)."""
+    out = np.zeros(int(SR * 0.6))
+    place(out, rec('Katana Draw Slow', rng, 0.15, 0.4, trim=True), 0.0, 1.0)
+    return lp(out, 9000)
 
 
 def r_perfect(rng):
@@ -502,8 +502,10 @@ def r_line(rng):
 
 
 def r_cross(rng):
-    """Someone crossing her circle: a sharp glassy tick."""
-    return pad(pick(TICK, rng, rng.uniform(1.0, 1.1)), 0.3)
+    """Someone crossing her circle: a crisp metal tick (a recorded koiguchi click, pitched up, the top end rolled off)."""
+    x = rec('Katana Draw Slow', rng, 0.15, 0.4, rng.uniform(1.35, 1.5), trim=True)[:int(SR * 0.18)]
+    x = x * np.exp(-np.arange(len(x)) / (SR * 0.05))
+    return pad(lp(x, 8000), 0.3)
 
 
 def r_bite(rng):

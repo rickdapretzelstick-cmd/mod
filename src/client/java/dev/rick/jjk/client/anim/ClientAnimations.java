@@ -251,8 +251,8 @@ public final class ClientAnimations {
     }
 
     /** Her ground M1 chain's clips (upper body only: the legs keep her stance, walking or not, under them). */
-    private static final java.util.Set<String> MIWA_CHAIN = java.util.Set.of("miwa_m1_ready", "miwa_light_1", "miwa_light_2",
-            "miwa_light_3", "miwa_light_4");
+    private static final java.util.Set<String> MIWA_CHAIN = java.util.Set.of("miwa_light_1", "miwa_light_2", "miwa_light_3",
+            "miwa_light_4", "miwa_uppercut", "miwa_m1_sheathe_1", "miwa_m1_sheathe_2", "miwa_m1_sheathe_3");
 
     /**
      * Miwa through a ground M1 chain: her legs in the stance under the swings, planted when she stands, a slow suriashi
