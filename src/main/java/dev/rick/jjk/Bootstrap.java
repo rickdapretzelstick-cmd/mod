@@ -86,6 +86,8 @@ public final class Bootstrap {
             dev.rick.jjk.gojo.UnlimitedPurple.tick(level);
             dev.rick.jjk.util.Crater.tick(level);
             dev.rick.jjk.core.clash.BeamClashManager.tick(level);
+            // Last: the edge's neighbour updates and the sampled break effects for everything destroyed this tick.
+            dev.rick.jjk.util.Destruction.flush(level);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> dev.rick.jjk.core.clash.BeamClashManager.clear());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

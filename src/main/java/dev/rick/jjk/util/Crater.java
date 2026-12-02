@@ -2,6 +2,7 @@ package dev.rick.jjk.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -42,6 +43,10 @@ public final class Crater {
     /** Starts blowing out a crater (nothing happens where block destruction is off). */
     public static void start(ServerLevel level, @Nullable Entity breaker, Vec3 center, double radius, float maxHardness, int limit, String source) {
         if (!Destruction.allowed(level) || radius <= 0 || limit <= 0) return;
+        // One crater a spot: a move calling every tick at (nearly) the same place doesn't stack copies of it.
+        for (Crater o : ACTIVE) {
+            if (o.level == level && o.source.equals(source) && o.radius >= radius - 0.25 && o.center.distanceToSqr(center) < 1.0) return;
+        }
         Crater c = new Crater(level, breaker, center, radius, maxHardness, limit, source);
         if (!c.carve()) ACTIVE.add(c);
     }
@@ -75,7 +80,13 @@ public final class Crater {
             }
             if (Destruction.budgetExhausted(level)) return false;
             BlockPos p = pending.poll();
-            if (level.isLoaded(p) && !level.getBlockState(p).isAir() && Destruction.destroy(level, p, maxHardness, breaker, source)) carved++;
+            if (!level.isLoaded(p) || level.getBlockState(p).isAir()) continue;
+            if (Destruction.destroy(level, p, maxHardness, breaker, source)) carved++;
+            else if (Destruction.budgetExhausted(level)) {
+                // Refused for the tick's budget, not the block: it goes back for next tick.
+                pending.addFirst(p);
+                return false;
+            }
         }
         return true;
     }
@@ -86,14 +97,17 @@ public final class Crater {
         BlockPos c = BlockPos.containing(center);
         double lo = k * (double) k, hi = Math.min(k + 1.0, radius) * Math.min(k + 1.0, radius);
         if (hi <= lo) return;
+        Destruction.Scan scan = new Destruction.Scan(level);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int y = r; y >= -r; y--) {
             for (int x = -r; x <= r; x++) {
                 for (int z = -r; z <= r; z++) {
                     double dx = x + 0.5 + c.getX() - center.x, dy = y + 0.5 + c.getY() - center.y, dz = z + 0.5 + c.getZ() - center.z;
                     double d2 = dx * dx + dy * dy + dz * dz;
                     if (d2 < lo || d2 >= hi) continue;
-                    BlockPos p = new BlockPos(c.getX() + x, c.getY() + y, c.getZ() + z);
-                    if (level.isLoaded(p) && !level.getBlockState(p).isAir()) pending.add(p);
+                    m.set(c.getX() + x, c.getY() + y, c.getZ() + z);
+                    BlockState s = scan.state(m);
+                    if (s != null && !s.isAir()) pending.add(m.immutable());
                 }
             }
         }

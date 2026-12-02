@@ -105,6 +105,10 @@ public final class JJKConfig {
         public float maxDestructibleHardness = 20f;
         /** Hard cap on blocks destroyed per server tick across all techniques, to protect TPS. */
         public int maxBlocksPerTick = 400;
+        /** Server time (ms) destruction may take a tick; past it, the rest waits for the next tick. */
+        public int maxDestructionMillis = 4;
+        /** Destroyed blocks a tick that show vanilla's break particles and sound (sampled from all of them). */
+        public int destructionEffectsPerTick = 12;
         /** Drop items for destroyed blocks. */
         public boolean destroyedBlocksDropItems = false;
     }

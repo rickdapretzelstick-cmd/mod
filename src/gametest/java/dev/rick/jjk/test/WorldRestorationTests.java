@@ -1,6 +1,7 @@
 package dev.rick.jjk.test;
 
 import dev.rick.jjk.config.JJKConfig;
+import net.minecraft.world.phys.Vec3;
 import dev.rick.jjk.core.domain.structure.DomainStructure;
 import dev.rick.jjk.core.domain.structure.DomainStructures;
 import dev.rick.jjk.core.domain.structure.StructureSpec;
@@ -323,5 +324,31 @@ public class WorldRestorationTests {
                 .thenIdle(DELAY + 2)
                 .thenExecute(() -> h.assertTrue(h.getBlockState(new BlockPos(3, 1, 3)).is(Blocks.LAPIS_BLOCK), "restored after the restart"))
                 .thenSucceed();
+    }
+
+    @GameTest(maxTicks = 120, padding = 6, environment = "jjk-test:restore_a")
+    public void aHugeDestructionStaysALightLoadAndStillPopsWhatHungOnIt(GameTestHelper h) {
+        applyConfig();
+        // A solid 15x9x15 block of stone (about 2000 blocks), a torch standing on top of it just outside the sphere.
+        for (int x = 0; x < 15; x++) for (int y = 1; y <= 9; y++) for (int z = 0; z < 15; z++) h.setBlock(x, y, z, Blocks.STONE);
+        h.setBlock(7, 10, 7, Blocks.TORCH);
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        Vec3 c = Vec3.atCenterOf(h.absolutePos(new BlockPos(7, 5, 7)));
+        long t0 = System.nanoTime();
+        int first = Destruction.sphere(level, c, 4.5, 60f, 4000, null, null, "jjk:test");
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        h.assertTrue(first <= JJKConfig.get().general.maxBlocksPerTick, "one tick takes no more than its budget (" + first + ")");
+        h.assertTrue(ms < 60, "and doesn't stall the tick (" + ms + " ms)");
+        // (Before restoration's DELAY puts the first blocks back.)
+        h.runAfterDelay(DELAY - 12, () -> {
+            int left = 0;
+            for (int x = 3; x <= 11; x++) for (int y = 2; y <= 8; y++) for (int z = 3; z <= 11; z++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (Vec3.atCenterOf(h.absolutePos(p)).distanceTo(c) < 4.0 && !h.getBlockState(p).isAir()) left++;
+            }
+            h.assertTrue(left == 0, "the rest carved over the next ticks (" + left + " left inside)");
+            h.assertTrue(h.getBlockState(new BlockPos(7, 10, 7)).isAir(), "the torch on the destroyed top popped off");
+            h.succeed();
+        });
     }
 }

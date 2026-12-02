@@ -17,13 +17,38 @@ import java.util.function.Predicate;
 /**
  * Controlled terrain destruction. Every technique that breaks blocks goes through here so the rules are uniform:
  * config switch + mobGriefing gamerule, hardness cap, never unbreakable or domain blocks or the places the mod builds
- * (the archived survival system's), only loaded chunks, a global
- * per-tick budget so a Hollow Purple can't stall the server, and (by default) temporary: {@link WorldRestoration} puts
- * every destroyed block back exactly a few minutes later.
+ * (the archived survival system's), only loaded chunks, and (by default) temporary: {@link WorldRestoration} puts every
+ * destroyed block back exactly a few minutes later.
+ *
+ * <p>Built to stay a light load however big the destruction:
+ * <ul>
+ *   <li><b>A light removal.</b> A block is set straight to air (or the fluid it held) and sent to clients, without
+ *   vanilla's per-block break effects, drops or neighbour cascade.</li>
+ *   <li><b>Neighbours once, at the edge.</b> At the end of the tick, only blocks on the surface of what was destroyed
+ *   tell their remaining neighbours (torches pop, sand falls, water flows in), inside restoration's scope so those knock-on
+ *   changes are recorded too: the cost follows the destruction's surface, not its volume.</li>
+ *   <li><b>Sampled effects.</b> Break particles and sounds for at most {@code destructionEffectsPerTick} blocks a tick,
+ *   picked evenly from all of them, not one packet and a burst of particles per block.</li>
+ *   <li><b>Budgets.</b> At most {@code maxBlocksPerTick} blocks and {@code maxDestructionMillis} of server time a tick;
+ *   a sphere that runs out goes on carving over the next ticks ({@link Crater}) instead of being cut short.</li>
+ *   <li><b>Cheap scans.</b> Sphere and crater scans skip all-air chunk sections and read straight from the sections.</li>
+ * </ul>
  */
 public final class Destruction {
     private static long budgetTick = -1;
     private static int budgetUsed;
+    private static long budgetStartNanos;
+
+    /** What was destroyed this tick in a level: for the edge's neighbour updates and the sampled effects. */
+    private static final class Batch {
+        final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<String> removed = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        final long[] effectPos = new long[64];
+        final BlockState[] effectState = new BlockState[64];
+        int effects, seen;
+    }
+
+    private static final java.util.Map<ServerLevel, Batch> BATCHES = new java.util.WeakHashMap<>();
+    private static final net.minecraft.util.RandomSource RNG = net.minecraft.util.RandomSource.create();
 
     private Destruction() {}
 
@@ -59,7 +84,76 @@ public final class Destruction {
             return false;
         }
         if (WorldRestoration.enabled()) return WorldRestoration.destroy(level, pos, state, breaker, source);
-        return level.destroyBlock(pos, JJKConfig.get().general.destroyedBlocksDropItems, breaker, 512);
+        return remove(level, pos, state, JJKConfig.get().general.destroyedBlocksDropItems, breaker, source);
+    }
+
+    /**
+     * The light removal: straight to air (or the fluid it held), sent to clients, no per-block effects and no neighbour
+     * cascade (that happens once at the edge, at the end of the tick: {@link #flush}). Drops only if asked for.
+     */
+    public static boolean remove(ServerLevel level, BlockPos pos, BlockState state, boolean drops, @Nullable Entity breaker, String source) {
+        if (drops) {
+            net.minecraft.world.level.block.entity.BlockEntity be = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+            net.minecraft.world.level.block.Block.dropResources(state, level, pos, be, breaker, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        BlockState after = state.getFluidState().createLegacyBlock();
+        int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+        if (!level.setBlock(pos, after, flags, 512)) return false;
+        note(level, pos, state, source);
+        return true;
+    }
+
+    private static void note(ServerLevel level, BlockPos pos, BlockState state, String source) {
+        Batch b = BATCHES.computeIfAbsent(level, k -> new Batch());
+        b.removed.put(pos.asLong(), source);
+        int cap = Math.min(b.effectPos.length, Math.max(0, JJKConfig.get().general.destructionEffectsPerTick));
+        // Reservoir sampling: every destroyed block equally likely to show its break effect.
+        int i = b.seen++;
+        if (i < cap) {
+            b.effectPos[i] = pos.asLong();
+            b.effectState[i] = state;
+            b.effects = i + 1;
+        } else if (cap > 0) {
+            int j = RNG.nextInt(i + 1);
+            if (j < cap) {
+                b.effectPos[j] = pos.asLong();
+                b.effectState[j] = state;
+            }
+        }
+    }
+
+    /**
+     * The end of a level's tick: blocks on the surface of what was destroyed tell their remaining neighbours (shape and
+     * neighbour updates, inside restoration's scope so knock-on changes are recorded), and the sampled break effects play.
+     */
+    public static void flush(ServerLevel level) {
+        Batch b = BATCHES.remove(level);
+        if (b == null || b.removed.isEmpty()) return;
+        BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (var e : b.removed.long2ObjectEntrySet()) {
+            long p = e.getLongKey();
+            at.set(p);
+            boolean edge = false;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                n.setWithOffset(at, d);
+                if (!b.removed.containsKey(n.asLong()) && !level.getBlockState(n).isAir()) {
+                    edge = true;
+                    break;
+                }
+            }
+            if (!edge || !level.isLoaded(at)) continue;
+            BlockPos pos = at.immutable();
+            BlockState now = level.getBlockState(pos);
+            WorldRestoration.scoped(level, e.getValue(), () -> {
+                now.updateNeighbourShapes(level, pos, net.minecraft.world.level.block.Block.UPDATE_ALL, 511);
+                level.updateNeighborsAt(pos, now.getBlock(), null);
+            });
+        }
+        for (int i = 0; i < b.effects; i++) {
+            BlockPos pos = BlockPos.of(b.effectPos[i]);
+            level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(b.effectState[i]));
+        }
     }
 
     private static String sourceOf(@Nullable Entity breaker) {
@@ -80,21 +174,61 @@ public final class Destruction {
         BlockPos c = BlockPos.containing(center);
         double r2 = radius * radius;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        Scan scan = new Scan(level);
         for (int y = r; y >= -r && count < limit; y--) {
             for (int x = -r; x <= r && count < limit; x++) {
                 for (int z = -r; z <= r && count < limit; z++) {
                     double dx = x + 0.5 + c.getX() - center.x, dy = y + 0.5 + c.getY() - center.y, dz = z + 0.5 + c.getZ() - center.z;
                     if (dx * dx + dy * dy + dz * dz > r2) continue;
                     p.set(c.getX() + x, c.getY() + y, c.getZ() + z);
-                    if (!level.isLoaded(p)) continue;
-                    BlockState s = level.getBlockState(p);
-                    if (s.isAir() || filter != null && !filter.test(s)) continue;
+                    BlockState s = scan.state(p);
+                    if (s == null || s.isAir() || filter != null && !filter.test(s)) continue;
                     if (destroy(level, p.immutable(), maxHardness, breaker, source)) count++;
-                    if (budgetExhausted(level)) return count;
+                    if (budgetExhausted(level)) {
+                        // Out of budget this tick: the rest goes on carving over the next ticks instead of being cut short.
+                        if (filter == null && count < limit) Crater.start(level, breaker, center, radius, maxHardness, limit - count, source);
+                        return count;
+                    }
                 }
             }
         }
         return count;
+    }
+
+    /**
+     * Cheap block reads for scans: straight from the chunk section, the last chunk and section kept; null where the
+     * chunk isn't loaded, air for a whole all-air section without looking further.
+     */
+    public static final class Scan {
+        private final ServerLevel level;
+        private long chunkKey = Long.MIN_VALUE;
+        @Nullable private net.minecraft.world.level.chunk.LevelChunk chunk;
+        private int sectionIndex = Integer.MIN_VALUE;
+        @Nullable private net.minecraft.world.level.chunk.LevelChunkSection section;
+
+        public Scan(ServerLevel level) {
+            this.level = level;
+        }
+
+        @Nullable
+        public BlockState state(BlockPos p) {
+            int cx = p.getX() >> 4, cz = p.getZ() >> 4;
+            long key = net.minecraft.world.level.ChunkPos.pack(cx, cz);
+            if (key != chunkKey) {
+                chunkKey = key;
+                chunk = level.getChunkSource().getChunkNow(cx, cz);
+                sectionIndex = Integer.MIN_VALUE;
+            }
+            if (chunk == null) return null;
+            if (p.getY() < level.getMinY() || p.getY() > level.getMaxY()) return Blocks.AIR.defaultBlockState();
+            int si = level.getSectionIndex(p.getY());
+            if (si != sectionIndex) {
+                sectionIndex = si;
+                section = chunk.getSection(si);
+            }
+            if (section == null || section.hasOnlyAir()) return Blocks.AIR.defaultBlockState();
+            return section.getBlockState(p.getX() & 15, p.getY() & 15, p.getZ() & 15);
+        }
     }
 
     private static boolean takeBudget(ServerLevel level) {
@@ -102,8 +236,14 @@ public final class Destruction {
         if (now != budgetTick) {
             budgetTick = now;
             budgetUsed = 0;
+            budgetStartNanos = System.nanoTime();
         }
         if (budgetUsed >= JJKConfig.get().general.maxBlocksPerTick) return false;
+        // The time cap too, looked at every 32 blocks.
+        if ((budgetUsed & 31) == 31 && System.nanoTime() - budgetStartNanos > JJKConfig.get().general.maxDestructionMillis * 1_000_000L) {
+            budgetUsed = JJKConfig.get().general.maxBlocksPerTick;
+            return false;
+        }
         budgetUsed++;
         return true;
     }

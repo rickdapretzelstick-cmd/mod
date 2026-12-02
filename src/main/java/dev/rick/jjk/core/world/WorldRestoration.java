@@ -218,7 +218,22 @@ public final class WorldRestoration {
         }
         beginScope(level, source, fresh);
         try {
-            return level.destroyBlock(pos, !fresh && JJKConfig.get().general.destroyedBlocksDropItems, breaker, 512);
+            // The light removal (dev.rick.jjk.util.Destruction): its neighbours are told once, at the edge, end of tick.
+            return dev.rick.jjk.util.Destruction.remove(level, pos, state, !fresh && JJKConfig.get().general.destroyedBlocksDropItems, breaker, source);
+        } finally {
+            endScope();
+        }
+    }
+
+    /** Runs {@code r} as damage from {@code source}: what it changes is recorded and restored like the damage itself. */
+    public static void scoped(ServerLevel level, String source, Runnable r) {
+        if (!enabled()) {
+            r.run();
+            return;
+        }
+        beginScope(level, source, true);
+        try {
+            r.run();
         } finally {
             endScope();
         }

@@ -114,7 +114,13 @@ public final class UnlimitedPurple {
             }
             if (Destruction.budgetExhausted(level)) return false;
             BlockPos p = pending.poll();
-            if (level.isLoaded(p) && !level.getBlockState(p).isAir() && Destruction.destroy(level, p, 50f, owner, "jjk:unlimited_purple")) carved++;
+            if (!level.isLoaded(p) || level.getBlockState(p).isAir()) continue;
+            if (Destruction.destroy(level, p, 50f, owner, "jjk:unlimited_purple")) carved++;
+            else if (Destruction.budgetExhausted(level)) {
+                // Refused for the tick's budget, not the block: it goes back for next tick.
+                pending.addFirst(p);
+                return false;
+            }
         }
         return true;
     }
@@ -125,14 +131,18 @@ public final class UnlimitedPurple {
         BlockPos c = BlockPos.containing(center);
         double lo = k * (double) k, hi = Math.min(k + 1.0, outer) * Math.min(k + 1.0, outer);
         if (hi <= lo) return;
+        // Cheap reads straight from the chunk sections (all-air sections skipped): Destruction.Scan.
+        Destruction.Scan scan = new Destruction.Scan(level);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int y = r; y >= -r; y--) {
             for (int x = -r; x <= r; x++) {
                 for (int z = -r; z <= r; z++) {
                     double dx = x + 0.5 + c.getX() - center.x, dy = y + 0.5 + c.getY() - center.y, dz = z + 0.5 + c.getZ() - center.z;
                     double d2 = dx * dx + dy * dy + dz * dz;
                     if (d2 < lo || d2 >= hi) continue;
-                    BlockPos p = new BlockPos(c.getX() + x, c.getY() + y, c.getZ() + z);
-                    if (level.isLoaded(p) && !level.getBlockState(p).isAir()) pending.add(p);
+                    m.set(c.getX() + x, c.getY() + y, c.getZ() + z);
+                    net.minecraft.world.level.block.state.BlockState st = scan.state(m);
+                    if (st != null && !st.isAir()) pending.add(m.immutable());
                 }
             }
         }
