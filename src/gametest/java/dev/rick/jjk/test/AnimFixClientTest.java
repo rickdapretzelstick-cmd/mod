@@ -31,7 +31,7 @@ public class AnimFixClientTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s run kill @e[type=jjk:training_dummy,distance=..60]");
             server.runCommand("execute as @a run jjk nocooldown true");
             server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
-            server.runOnServer(srv -> CharacterService.assign(srv.getPlayerList().getPlayers().getFirst(), Characters.get("ryu")));
+            server.runOnServer(srv -> CharacterService.assign(srv.getPlayerList().getPlayers().get(0), Characters.get("ryu")));
             ctx.waitTicks(30);
             ctx.runOnClient(mc -> {
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();

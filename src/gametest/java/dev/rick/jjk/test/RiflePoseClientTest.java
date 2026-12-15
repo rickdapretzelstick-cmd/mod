@@ -52,7 +52,7 @@ public class RiflePoseClientTest implements FabricClientGameTest {
                 at = new Vec3(0.5, mc.player.getY(), 0.5);
                 dummy = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), "Stand_In"));
                 dummy.setId(900_000);
-                dummy.snapTo(at.x, at.y, at.z, 180, 0);
+                dummy.moveTo(at.x, at.y, at.z, 180, 0);
                 mc.level.addEntity(dummy);
                 CursedGear.TEST_DRAWN.put(dummy.getId(), new ItemStack(ProgressionItems.CURSED_RIFLE));
             });

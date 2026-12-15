@@ -2,13 +2,11 @@ package dev.rick.jjk.client.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -32,12 +30,15 @@ public final class ImpactMaskMixin {
 
     @Mixin(LevelRenderer.class)
     public abstract static class Outline {
-        @ModifyArg(method = "render", at = @At(value = "INVOKE",
-                target = "Lnet/minecraft/client/renderer/ShaderManager;getPostChain(Lnet/minecraft/resources/ResourceLocation;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"),
-                index = 0)
-        private ResourceLocation jjk$inkChain(ResourceLocation id) {
-            ResourceLocation ink = dev.rick.jjk.client.fx.ImpactFrames.maskChain();
-            return ink != null ? ink : id;
+        @org.spongepowered.asm.mixin.Shadow private net.minecraft.client.renderer.PostChain entityEffect;
+        @org.spongepowered.asm.mixin.Shadow private com.mojang.blaze3d.pipeline.RenderTarget entityTarget;
+
+        /** Keeps the solid silhouettes for the inked look before the game blurs them into outlines. */
+        @org.spongepowered.asm.mixin.injection.Redirect(method = "renderLevel", at = @At(value = "INVOKE",
+                target = "Lnet/minecraft/client/renderer/PostChain;process(F)V"))
+        private void jjk$captureFigures(net.minecraft.client.renderer.PostChain chain, float partialTick) {
+            if (chain == entityEffect && entityTarget != null) dev.rick.jjk.client.fx.PostFx.captureFigures(entityTarget);
+            chain.process(partialTick);
         }
     }
 }

@@ -291,7 +291,7 @@ public final class RikaCarry {
         for (BlockPos p : at) {
             BlockState left = level.getFluidState(p).createLegacyBlock();
             level.removeBlockEntity(p);
-            level.setBlock(p, left.isAir() ? Blocks.AIR.defaultBlockState() : left, BlockSnapshots.EXACT);
+            dev.rick.jjk.core.world.BlockSnapshots.setQuiet(level, p, left.isAir() ? Blocks.AIR.defaultBlockState() : left, BlockSnapshots.EXACT);
         }
         for (int i = 0; i < at.size(); i++) level.updateNeighborsAt(at.get(i), parts.get(i).state().getBlock());
 

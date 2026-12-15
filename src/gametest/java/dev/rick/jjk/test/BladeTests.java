@@ -18,7 +18,8 @@ import dev.rick.jjk.progression.tool.kit.CursedKits;
 import dev.rick.jjk.progression.tool.kit.CursedSlot;
 import dev.rick.jjk.progression.tool.kit.GripProfile;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,8 +44,7 @@ public class BladeTests {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.setGameMode(GameType.SURVIVAL);
         p.getAbilities().invulnerable = false;
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        p.snapTo(h.absoluteVec(new Vec3(x, 1, z)).x, h.absoluteVec(new Vec3(x, 1, z)).y, h.absoluteVec(new Vec3(x, 1, z)).z, 0f, 0f);
+        p.moveTo(h.absoluteVec(new Vec3(x, 1, z)).x, h.absoluteVec(new Vec3(x, 1, z)).y, h.absoluteVec(new Vec3(x, 1, z)).z, 0f, 0f);
         p.setYHeadRot(0f);
         CursedSlot.set(p, new ItemStack(ProgressionItems.CURSED_BLADE));
         CursedKits.update(p);
@@ -72,13 +72,12 @@ public class BladeTests {
         c.input(slot, false, 0, 0, null);
     }
 
-    @GameTest(environment = "jjk-test:blade_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "jjk-test:blade_a")
     public void itsMovesetComesOnlyFromTheSlot(GameTestHelper h) {
         JJKConfig.get().general.autoAssignGojo = false;
         JJKConfig.get().mastery.enabled = true;
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         AbilityCaster c = Casters.get(p);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ProgressionItems.CURSED_BLADE));
         CursedKits.update(p);
@@ -98,7 +97,7 @@ public class BladeTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 80, environment = "jjk-test:blade_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "jjk-test:blade_b")
     public void heavySlashCleavesAndRisingCutLaunches(GameTestHelper h) {
         ServerPlayer p = wielder(h, 3.5, 3.5);
         AbilityCaster c = Casters.get(p);
@@ -119,7 +118,7 @@ public class BladeTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 8, environment = "jjk-test:blade_c")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad8_BladeTests_cursedWaveTravelsCutsAndTheCutPlantsComeBack")
     public void cursedWaveTravelsCutsAndTheCutPlantsComeBack(GameTestHelper h) {
         // The test plot is walled in with barriers eight blocks deep (which stop the crescent, as any wall does).
         ServerPlayer p = wielder(h, 3.5, 0.5);
@@ -127,7 +126,7 @@ public class BladeTests {
         AbilityCaster c = Casters.get(p);
         TrainingDummy far = dummy(h, 3.5, 6.5);
         BlockPos grass = h.absolutePos(new BlockPos(3, 1, 3));
-        h.getLevel().setBlock(grass, Blocks.SHORT_GRASS.defaultBlockState(), 3);
+        h.getLevel().setBlock(grass, Blocks.GRASS.defaultBlockState(), 3);
         float hp = far.getHealth();
         c.input(AbilitySlot.SKILL_2, true, 0, 0, null);
         h.assertTrue(c.isCasting("cb_cursed_wave"), "charging: " + c.lastRefusal);
@@ -142,7 +141,7 @@ public class BladeTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 80, environment = "jjk-test:blade_d")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "jjk-test:blade_d")
     public void thornGuardStopsABlowAndAnswersWithThorns(GameTestHelper h) {
         ServerPlayer p = wielder(h, 3.5, 3.5);
         masterAll(p);
@@ -162,7 +161,7 @@ public class BladeTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 8, environment = "jjk-test:blade_e")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad8_BladeTests_blackThornLaunchesEverythingRoundIt")
     public void blackThornLaunchesEverythingRoundIt(GameTestHelper h) {
         ServerPlayer p = wielder(h, 8.5, 8.5);
         masterAll(p);

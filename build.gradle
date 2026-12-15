@@ -27,7 +27,20 @@ loom {
     }
 }
 
-// (Gametests are ported later: 1.20.1 has the older gametest API. See docs/FORGE_1_20_1_PORT_PROMPT.md, Phase 5.)
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "jjk-test"
+        enableGameTests = true
+        // Fabric API for 1.20.1 has no client gametest module: the client tests (screenshots, films) stay on the main branch.
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
+sourceSets.gametest.java {
+    exclude '**/*ClientTest.java', '**/*ClientGameTest.java', '**/test/mixin/**', '**/ShowcaseCamera.java', '**/SoundLog.java'
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -44,6 +57,11 @@ test { useJUnitPlatform() }
 // Server gametests start with no pending battle damage: the test world lives in build/ and outlives each run, and the
 // restoration file left behind by earlier runs (hundreds of thousands of records in far-off test areas) would otherwise
 // load at startup and flood the restore queue while the restoration tests run.
+tasks.matching { it.name == 'runGameTest' }.configureEach {
+    // A fresh world every run, as on 26.3: tests land at the same places each time, so a saved world would load the
+    // last run's entities (and blocks) into this run's plots.
+    doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
+}
 
 processResources {
     inputs.property "version", project.version

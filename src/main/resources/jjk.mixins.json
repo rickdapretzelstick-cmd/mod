@@ -3,6 +3,7 @@
   "package": "dev.rick.jjk.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "ClipContextMixin",
     "BlockDropMixin",
     "LevelSetBlockMixin",
     "LivingEntityMixin",

@@ -21,7 +21,8 @@ import dev.rick.jjk.yuji.YujiCharacter;
 import dev.rick.jjk.yuta.AuthenticMutualLove;
 import dev.rick.jjk.yuta.DomainBladeEntity;
 import dev.rick.jjk.yuta.YutaCharacter;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -144,27 +145,27 @@ public class DomainClashRulesTests {
         };
     }
 
-    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad40_DomainClashRulesTests_authenticMutualLoveCounteredWhileFormingRunsItsRulesAfterWinning")
     public void authenticMutualLoveCounteredWhileFormingRunsItsRulesAfterWinning(GameTestHelper h) {
         winClash(h, YutaCharacter.ID, AuthenticMutualLove.INSTANCE, false, amlRules(h));
     }
 
-    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad40_DomainClashRulesTests_authenticMutualLoveAlreadyOpenRunsItsRulesAfterWinning")
     public void authenticMutualLoveAlreadyOpenRunsItsRulesAfterWinning(GameTestHelper h) {
         winClash(h, YutaCharacter.ID, AuthenticMutualLove.INSTANCE, true, amlRules(h));
     }
 
-    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_c")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad40_DomainClashRulesTests_idleDeathGambleCounteredWhileFormingSpinsAfterWinning")
     public void idleDeathGambleCounteredWhileFormingSpinsAfterWinning(GameTestHelper h) {
         winClash(h, HakariCharacter.ID, IdleDeathGamble.INSTANCE, false, idgRules(h, false));
     }
 
-    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_d")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad40_DomainClashRulesTests_idleDeathGambleAlreadyOpenKeepsItsGambleThroughTheClash")
     public void idleDeathGambleAlreadyOpenKeepsItsGambleThroughTheClash(GameTestHelper h) {
         winClash(h, HakariCharacter.ID, IdleDeathGamble.INSTANCE, true, idgRules(h, true));
     }
 
-    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_e")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad40_DomainClashRulesTests_malevolentShrineSlicesAfterWinning")
     public void malevolentShrineSlicesAfterWinning(GameTestHelper h) {
         float[] hp = new float[1];
         winClash(h, YujiCharacter.ID, MalevolentShrine.INSTANCE, false, (won, owner, loser) -> {
@@ -173,7 +174,7 @@ public class DomainClashRulesTests {
         });
     }
 
-    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_f")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad40_DomainClashRulesTests_infiniteVoidOverloadsAfterWinning")
     public void infiniteVoidOverloadsAfterWinning(GameTestHelper h) {
         winClash(h, GojoCharacter.ID, UnlimitedVoid.INSTANCE, false, (won, owner, loser) ->
                 h.assertTrue(Combat.has(loser, CombatStatus.IN_DOMAIN) || Combat.has(loser, CombatStatus.OVERLOAD), "the Void's sure-hit takes them"));

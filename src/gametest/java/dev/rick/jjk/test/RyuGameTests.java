@@ -15,7 +15,8 @@ import dev.rick.jjk.ryu.RyuCharacter;
 import dev.rick.jjk.ryu.RyuCombat;
 import dev.rick.jjk.yuta.YutaCharacter;
 import dev.rick.jjk.yuta.YutaState;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -96,24 +97,24 @@ public class RyuGameTests {
 
     // --- Kit ---
 
-    @GameTest(maxTicks = 20, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "pad8_RyuGameTests_hisKitIsBoundAndSelectable")
     public void hisKitIsBoundAndSelectable(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy r = character(h, RyuCharacter.ID, 2, 2, null);
         AbilityCaster c = Casters.get(r);
-        h.assertValueEqual(c.character().id, RyuCharacter.ID, "True Cannon assigned");
+        Gt.assertValueEqual(h, c.character().id, RyuCharacter.ID, "True Cannon assigned");
         AbilitySlot[] slots = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5, AbilitySlot.ULTIMATE};
         String[] base = {"granite_blast", "unsatisfied", "second_helping", "appetizer", "restyle", "every_last_drop"};
-        for (int i = 0; i < slots.length; i++) h.assertValueEqual(c.ability(slots[i]).id, base[i], "base slot " + slots[i]);
+        for (int i = 0; i < slots.length; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, base[i], "base slot " + slots[i]);
         c.enterAwakening();
         String[] awk = {"what_are_you_after", "no_idea", "dessert", "not_invited"};
-        for (int i = 0; i < 4; i++) h.assertValueEqual(c.ability(slots[i]).id, awk[i], "Decadence slot " + slots[i]);
+        for (int i = 0; i < 4; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, awk[i], "Decadence slot " + slots[i]);
         h.succeed();
     }
 
     // --- Overheat ---
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_RyuGameTests_graniteBlastHitsAndHeatsHim")
     public void graniteBlastHitsAndHeatsHim(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 2.5, 10.5);
@@ -133,7 +134,7 @@ public class RyuGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad8_RyuGameTests_overheatedHeCannotDischargeUntilHeRestyles")
     public void overheatedHeCannotDischargeUntilHeRestyles(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy r = character(h, RyuCharacter.ID, 2.5, 2.5, null);
@@ -147,7 +148,7 @@ public class RyuGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_RyuGameTests_restyleCoolsSixtyPercent")
     public void restyleCoolsSixtyPercent(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy r = character(h, RyuCharacter.ID, 2.5, 2.5, null);
@@ -161,7 +162,7 @@ public class RyuGameTests {
 
     // --- Every Last Drop ---
 
-    @GameTest(maxTicks = 200, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad8_RyuGameTests_everyLastDropFromEightyPercentAwakensHim")
     public void everyLastDropFromEightyPercentAwakensHim(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy target = dummy(h, 2.5, 12.5);
@@ -193,7 +194,7 @@ public class RyuGameTests {
         });
     }
 
-    @GameTest(maxTicks = 420, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 420, batch = "pad8_RyuGameTests_everyLastDropAnswersTrueLoveBeamAndTheClashIsDecided")
     public void everyLastDropAnswersTrueLoveBeamAndTheClashIsDecided(GameTestHelper h) {
         floor(h, 16);
         // Both inside the plot (entities beyond it don't tick), Rika's spot behind Yuta too.
@@ -232,7 +233,7 @@ public class RyuGameTests {
         });
     }
 
-    @GameTest(maxTicks = 360, padding = 8, environment = "jjk-test:ryu")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 360, batch = "pad8_RyuGameTests_trueLoveBeamAnswersEveryLastDropAndDeathEndsTheClash")
     public void trueLoveBeamAnswersEveryLastDropAndDeathEndsTheClash(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy r = character(h, RyuCharacter.ID, 3.5, 0.8, null);
@@ -254,7 +255,7 @@ public class RyuGameTests {
             if (s != null) session[0] = s;
             // Mid-duel, Ryu dies: the clash must end and let Yuta go.
             if (killedAt[0] < 0 && s != null && s.phase() == BeamClashSession.Phase.DUEL) {
-                r.kill((ServerLevel) h.getLevel());
+                r.kill();
                 killedAt[0] = h.getTick();
             }
         });

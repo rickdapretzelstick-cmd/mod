@@ -59,7 +59,7 @@ public class NoKitClientTest implements FabricClientGameTest {
 
     private static boolean serverHasNone(TestServerContext server) {
         boolean[] none = new boolean[1];
-        server.runOnServer(srv -> none[0] = Casters.get(srv.getPlayerList().getPlayers().getFirst()).character() == null);
+        server.runOnServer(srv -> none[0] = Casters.get(srv.getPlayerList().getPlayers().get(0)).character() == null);
         return none[0];
     }
 

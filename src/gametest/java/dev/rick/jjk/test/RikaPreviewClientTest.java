@@ -28,7 +28,7 @@ public class RikaPreviewClientTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             int[] rika = new int[1];
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var dummy = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, p.level());
                 dummy.setPos(p.getX(), p.getY(), p.getZ() + 7);
                 dummy.setNoAi(true);

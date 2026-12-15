@@ -104,7 +104,7 @@ public class HakariClientGameTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s rotated ~ 0 run summon jjk:training_dummy ^2 ^ ^6");
             server.runCommand("execute as @a at @s rotated ~ 0 run summon jjk:training_dummy ^-2 ^ ^6");
             server.runCommand("execute as @a run jjk awakening 100");
-            server.runOnServer(s -> HakariState.of(s.getPlayerList().getPlayers().getFirst()).oddsBonus = 5f);
+            server.runOnServer(s -> HakariState.of(s.getPlayerList().getPlayers().get(0)).oddsBonus = 5f);
             ctx.waitTicks(20);
             ctx.takeScreenshot("h11_gamble_ready");
             in.pressKey(ult);
@@ -192,7 +192,7 @@ public class HakariClientGameTest implements FabricClientGameTest {
             }
             ctx.waitTicks(20);
             ctx.takeScreenshot("h24_rhythm_done");
-            boolean streak = server.computeOnServer(s -> dev.rick.jjk.core.combat.Combat.has(s.getPlayerList().getPlayers().getFirst(),
+            boolean streak = server.computeOnServer(s -> dev.rick.jjk.core.combat.Combat.has(s.getPlayerList().getPlayers().get(0),
                     dev.rick.jjk.core.combat.CombatStatus.LUCKY_STREAK));
             if (hit.size() < beats) throw new AssertionError("every beat should have been played (" + hit.size() + ")");
             if (!streak) System.out.println("[jjk-test] Rhythm: not every beat judged GREAT+ (no Lucky Streak) — timing on this machine");
@@ -215,7 +215,7 @@ public class HakariClientGameTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             ctx.takeScreenshot("h25_back_to_gojo");
             if (server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return Casters.get(p).ability(dev.rick.jjk.core.ability.AbilitySlot.SKILL_1).id;
             }).equals("reserve_balls")) throw new AssertionError("no Hakari abilities left after switching");
         }
@@ -238,7 +238,7 @@ public class HakariClientGameTest implements FabricClientGameTest {
         server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 6");
         ctx.waitTicks(5);
         server.runOnServer(s -> {
-            ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             var level = p.level();
             var rival = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);
             var look = p.getLookAngle().multiply(1, 0, 1).normalize();
@@ -297,7 +297,7 @@ public class HakariClientGameTest implements FabricClientGameTest {
         ctx.waitTicks(30);
         ctx.takeScreenshot(tag + "_conquered");
         String result = server.computeOnServer(s -> {
-            ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             var mine = dev.rick.jjk.core.domain.DomainManager.ownedBy(p);
             if (play) return mine != null && mine.phase() == dev.rick.jjk.core.domain.DomainInstance.Phase.ACTIVE && mine.annexes().size() == 1
                     ? "" : "Hakari should have won and taken the Void's space (" + (mine == null ? "none" : mine.phase() + ", " + mine.annexes().size()) + ")";

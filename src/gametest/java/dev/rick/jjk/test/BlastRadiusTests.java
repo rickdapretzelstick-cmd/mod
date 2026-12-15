@@ -11,7 +11,8 @@ import dev.rick.jjk.gojo.UnlimitedPurple;
 import dev.rick.jjk.registry.ModEntities;
 import dev.rick.jjk.yuji.OpenAbility;
 import dev.rick.jjk.yuji.YujiCharacter;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -31,8 +32,8 @@ public class BlastRadiusTests {
     private static final String ENV = "jjk-test:blast";
 
     private static TrainingDummy dummy(GameTestHelper h, Vec3 abs) {
-        TrainingDummy d = ModEntities.TRAINING_DUMMY.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        d.snapTo(abs.x, abs.y, abs.z, 0, 0);
+        TrainingDummy d = ModEntities.TRAINING_DUMMY.create(h.getLevel());
+        d.moveTo(abs.x, abs.y, abs.z, 0, 0);
         d.setMode(TrainingDummy.Mode.STAND);
         d.setAutoHeal(false);
         d.setNoGravity(true);
@@ -44,23 +45,25 @@ public class BlastRadiusTests {
     private static List<ChunkPos> forceLoad(ServerLevel level, Vec3 at, double reach) {
         List<ChunkPos> out = new ArrayList<>();
         int r = (int) Math.ceil(reach / 16) + 1;
-        ChunkPos c = ChunkPos.containing(BlockPos.containing(at));
+        ChunkPos c = new ChunkPos(BlockPos.containing(at));
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
-            ChunkPos p = new ChunkPos(c.x() + dx, c.z() + dz);
-            level.setChunkForced(p.x(), p.z(), true);
+            ChunkPos p = new ChunkPos(c.x + dx, c.z + dz);
+            level.setChunkForced(p.x, p.z, true);
             out.add(p);
         }
         return out;
     }
 
     private static void release(ServerLevel level, List<ChunkPos> chunks) {
-        for (ChunkPos p : chunks) level.setChunkForced(p.x(), p.z(), false);
+        for (ChunkPos p : chunks) level.setChunkForced(p.x, p.z, false);
     }
 
-    @GameTest(maxTicks = 160, padding = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "pad60_BlastRadiusTests_unlimitedPurpleErasesThreeTimesItsOriginalRadius")
     public void unlimitedPurpleErasesThreeTimesItsOriginalRadius(GameTestHelper h) {
+        // Batches run in a different order on 1.20.1: start from the shipped defaults, not another class's test config.
+        JJKConfig.set(new JJKConfig());
         JJKConfig.Gojo cfg = JJKConfig.get().gojo;
-        h.assertValueEqual(cfg.unlimitedPurpleRadius, 48.0, "radius tripled from 16");
+        Gt.assertValueEqual(h, cfg.unlimitedPurpleRadius, 48.0, "radius tripled from 16");
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(x, 0, z, Blocks.STONE);
         ServerLevel level = h.getLevel();
         Vec3 center = h.absoluteVec(new Vec3(4.5, 1.5, 4.5));
@@ -71,26 +74,36 @@ public class BlastRadiusTests {
         // Inside the old 16: hit as before. Out at 30 (only the new radius reaches): hit. Past 48: untouched.
         TrainingDummy near = dummy(h, center.add(6, -0.5, 0));
         TrainingDummy far = dummy(h, center.add(0, -0.5, 30));
+        // Something to stand on out there (on 1.20.1 there is ground a few blocks below the plots, and the fall would hurt).
+        level.setBlockAndUpdate(net.minecraft.core.BlockPos.containing(center.add(-52, -1.5, 0)), Blocks.STONE.defaultBlockState());
         TrainingDummy beyond = dummy(h, center.add(-52, -0.5, 0));
         float[] hp = {near.getHealth(), far.getHealth(), beyond.getHealth()};
         BlueEntity blue = BlueEntity.spawn(level, g, center, BlueEntity.Params.max());
         UnlimitedPurple.start(level, g, blue);
+        String[] hurt = {"never"};
+        h.onEachTick(() -> {
+            if ("never".equals(hurt[0]) && beyond.getHealth() < hp[2])
+                hurt[0] = "tick " + h.getTick() + " at " + h.relativeVec(beyond.position()) + " v " + beyond.getDeltaMovement() + " fall " + beyond.fallDistance
+                        + " by " + beyond.getLastDamageSource() + " near " + level.getEntities(beyond, beyond.getBoundingBox().inflate(3)).stream().map(e -> e.getType().toShortString()).toList();
+        });
         h.runAfterDelay(cfg.unlimitedPurpleFuse + 6, () -> {
             h.assertTrue(hp[0] - near.getHealth() >= cfg.unlimitedPurpleMinDamage * 0.9f, "near: hit (" + (hp[0] - near.getHealth()) + ")");
             h.assertTrue(hp[1] - far.getHealth() >= cfg.unlimitedPurpleMinDamage * 0.9f, "30 blocks out: inside the tripled radius (" + (hp[1] - far.getHealth()) + ")");
             h.assertTrue(far.getHealth() > 0 || hp[1] - far.getHealth() <= cfg.unlimitedPurpleMaxDamage + 1, "hit once, not repeatedly");
-            h.assertValueEqual(beyond.getHealth(), hp[2], "past its edge: untouched");
+            Gt.assertValueEqual(h, beyond.getHealth(), hp[2], "past its edge: untouched (hurt " + hurt[0] + ")");
             for (TrainingDummy d : new TrainingDummy[] {g, near, far, beyond}) d.discard();
             release(level, chunks);
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "pad60_BlastRadiusTests_opensBlastReachesUnlimitedPurplesOriginalRadius")
     public void opensBlastReachesUnlimitedPurplesOriginalRadius(GameTestHelper h) {
+        // Batches run in a different order on 1.20.1: start from the shipped defaults, not another class's test config.
+        JJKConfig.set(new JJKConfig());
         JJKConfig cfg = JJKConfig.get();
         double blast = OpenAbility.blastRadius();
-        h.assertValueEqual(blast, 16.0, "Open's zone is Unlimited Purple's original radius");
+        Gt.assertValueEqual(h, blast, 16.0, "Open's zone is Unlimited Purple's original radius");
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(x, 0, z, Blocks.STONE);
         ServerLevel level = h.getLevel();
         Vec3 at = h.absoluteVec(new Vec3(4.5, 1, 4.5));
@@ -110,7 +123,7 @@ public class BlastRadiusTests {
             float inPillar = hp[0] - pillar.getHealth(), atEdge = hp[1] - edge.getHealth();
             h.assertTrue(inPillar >= cfg.yuji.openDamage * 0.9f, "the pillar's full blow (" + inPillar + ")");
             h.assertTrue(atEdge > 0 && atEdge < inPillar, "the blast reaches out to its edge, weaker there (" + atEdge + ")");
-            h.assertValueEqual(beyond.getHealth(), hp[2], "past the blast: untouched");
+            Gt.assertValueEqual(h, beyond.getHealth(), hp[2], "past the blast: untouched");
             h.runAfterDelay(20, () -> {
                 h.assertTrue(hp[1] - edge.getHealth() == atEdge, "one hit, no repeats");
                 for (TrainingDummy d : new TrainingDummy[] {y, pillar, edge, beyond}) d.discard();
@@ -120,8 +133,10 @@ public class BlastRadiusTests {
         });
     }
 
-    @GameTest(maxTicks = 200, padding = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad60_BlastRadiusTests_openBlowsOutTheWholeBlastRadius")
     public void openBlowsOutTheWholeBlastRadius(GameTestHelper h) {
+        // Batches run in a different order on 1.20.1: start from the shipped defaults, not another class's test config.
+        JJKConfig.set(new JJKConfig());
         ServerLevel level = h.getLevel();
         Vec3 at = h.absoluteVec(new Vec3(4.5, 1, 4.5));
         List<ChunkPos> chunks = forceLoad(level, at, 30);

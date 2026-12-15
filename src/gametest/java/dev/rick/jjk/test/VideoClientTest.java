@@ -64,7 +64,7 @@ public class VideoClientTest implements FabricClientGameTest {
             server.runCommand("execute as @a run jjk domain cancel");
             ctx.waitTicks(80);
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
                 var c = Casters.get(p);
                 c.endAwakening("video");
@@ -76,7 +76,7 @@ public class VideoClientTest implements FabricClientGameTest {
             ctx.waitTicks(3);
             // A rival opens their domain...
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var level = p.level();
                 var rival = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);
                 var look = p.getLookAngle().multiply(1, 0, 1).normalize();

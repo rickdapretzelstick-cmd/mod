@@ -1,0 +1,77 @@
+{
+  "targets": [
+    "swap",
+    "figures"
+  ],
+  "passes": [
+    {
+      "name": "jjk_ink_mask",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "auxtargets": [
+        {
+          "name": "DepthSampler",
+          "id": "minecraft:main:depth"
+        },
+        {
+          "name": "MaskSampler",
+          "id": "figures"
+        }
+      ],
+      "uniforms": [
+        {
+          "name": "InkColor",
+          "values": [
+            0.01,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "name": "PaperColor",
+          "values": [
+            0.78,
+            0.03,
+            0.06,
+            1.0
+          ]
+        },
+        {
+          "name": "LineColor",
+          "values": [
+            0.05,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Params",
+          "values": [
+            0.0,
+            4.0,
+            120.0,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main",
+      "uniforms": [
+        {
+          "name": "ColorModulate",
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

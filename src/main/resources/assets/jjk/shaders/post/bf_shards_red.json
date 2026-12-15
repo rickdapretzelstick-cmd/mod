@@ -1,0 +1,57 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "jjk_bf_shards",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "uniforms": [
+        {
+          "name": "Seed",
+          "values": [
+            1.0,
+            9.0,
+            0.42,
+            0.55
+          ]
+        },
+        {
+          "name": "Hot",
+          "values": [
+            0.95,
+            0.05,
+            0.08,
+            0.38
+          ]
+        },
+        {
+          "name": "Cold",
+          "values": [
+            1.0,
+            0.92,
+            0.9,
+            0.12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main",
+      "uniforms": [
+        {
+          "name": "ColorModulate",
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

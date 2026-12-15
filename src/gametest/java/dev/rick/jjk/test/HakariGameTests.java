@@ -27,7 +27,8 @@ import dev.rick.jjk.registry.ModBlocks;
 import dev.rick.jjk.registry.ModDamageTypes;
 import dev.rick.jjk.registry.ModEntities;
 import net.minecraft.core.BlockPos;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -109,7 +110,7 @@ public class HakariGameTests {
 
     // --- Kits and switching ---
 
-    @GameTest(maxTicks = 5)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 5, batch = "cls_HakariGameTests")
     public void hakariHasHisBaseAndJackpotKits(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = hakari(h, 1.5, 1.5, null);
@@ -117,16 +118,16 @@ public class HakariGameTests {
         String[] base = {"reserve_balls", "shutter_doors", "rough_energy", "fever_breaker", "door_guard", "idle_death_gamble"};
         String[] jackpot = {"lucky_volley", "lucky_rushdown", "overwhelming_luck", "energy_surge", "rhythm"};
         AbilitySlot[] slots = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5, AbilitySlot.ULTIMATE};
-        for (int i = 0; i < base.length; i++) h.assertValueEqual(c.ability(slots[i]).id, base[i], "base " + slots[i]);
+        for (int i = 0; i < base.length; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, base[i], "base " + slots[i]);
         c.enterAwakening();
-        for (int i = 0; i < jackpot.length; i++) h.assertValueEqual(c.ability(slots[i]).id, jackpot[i], "jackpot " + slots[i]);
+        for (int i = 0; i < jackpot.length; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, jackpot[i], "jackpot " + slots[i]);
         h.assertTrue(c.ability(AbilitySlot.ULTIMATE) == null, "no domain while in Jackpot");
         h.assertTrue(Characters.get(HakariCharacter.ID).title().equals("Restless Gambler") && Characters.get(GojoCharacter.ID).title().equals("Honored One"),
                 "both characters carry their identity for the select screen");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_HakariGameTests")
     public void switchingCharactersIsOnlyAllowedFromNeutral(GameTestHelper h) {
         floor(h, 6);
         var player = h.makeMockServerPlayerInLevel();
@@ -134,13 +135,13 @@ public class HakariGameTests {
         AbilityCaster c = Casters.get(player);
         c.setNoCost(true);
         h.assertTrue(CharacterService.select(player, HakariCharacter.ID) == null, "neutral: switching to Hakari works");
-        h.assertValueEqual(c.character().id, HakariCharacter.ID, "now Hakari");
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_1).id, "reserve_balls", "Hakari's moveset is loaded");
+        Gt.assertValueEqual(h, c.character().id, HakariCharacter.ID, "now Hakari");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_1).id, "reserve_balls", "Hakari's moveset is loaded");
         // Mid-technique: refused, and nothing changes.
         press(player, AbilitySlot.SKILL_3);
         h.assertTrue(c.isCasting(), "Rough Energy winding up");
         h.assertTrue(CharacterService.select(player, GojoCharacter.ID) != null, "can't switch mid-technique");
-        h.assertValueEqual(c.character().id, HakariCharacter.ID, "still Hakari");
+        Gt.assertValueEqual(h, c.character().id, HakariCharacter.ID, "still Hakari");
         // In Jackpot: refused too.
         c.interrupt("test");
         h.runAfterDelay(2, () -> {
@@ -149,7 +150,7 @@ public class HakariGameTests {
             c.endAwakening("test");
             player.setLastHurtByMob(null);
             h.assertTrue(CharacterService.select(player, GojoCharacter.ID) == null, "back to neutral: switching to Gojo works");
-            h.assertValueEqual(c.ability(AbilitySlot.SKILL_1).id, "blue", "Gojo's moveset, none of Hakari's left");
+            Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_1).id, "blue", "Gojo's moveset, none of Hakari's left");
             h.assertTrue(!Combat.has(player, CombatStatus.JACKPOT), "no Jackpot state carried over");
             player.discard();
             h.succeed();
@@ -158,7 +159,7 @@ public class HakariGameTests {
 
     // --- Base moves ---
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_HakariGameTests")
     public void aReserveBallStunsFromRangeAndRagdollsUpClose(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy far = dummy(h, 7.5, 1.5);
@@ -181,7 +182,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_HakariGameTests")
     public void reserveBallsAndShutterDoorsCombine(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -204,7 +205,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_HakariGameTests")
     public void shutterDoorsSlamShutOnTheTarget(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 8.5, 2.5);
@@ -222,7 +223,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 200)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "cls_HakariGameTests")
     public void missedShutterDoorsLingerAndBounceHakari(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy g = hakari(h, 1.5, 2.5, null);
@@ -235,9 +236,9 @@ public class HakariGameTests {
                 .thenExecute(() -> {
                     var doors = h.getLevel().getEntitiesOfClass(HakariDoorEntity.class, new AABB(g.blockPosition()).inflate(12), dd -> dd.owner() == g);
                     h.assertTrue(doors.size() == 2, "the doors caught nobody and stayed (" + doors.size() + ")");
-                    door[0] = doors.getFirst();
+                    door[0] = doors.get(0);
                     // Drop Hakari onto them.
-                    Vec3 top = doors.getFirst().position().add(doors.get(1).position()).scale(0.5).add(0, 3.2, 0);
+                    Vec3 top = doors.get(0).position().add(doors.get(1).position()).scale(0.5).add(0, 3.2, 0);
                     g.teleportTo(top.x, top.y, top.z);
                     g.setDeltaMovement(0, -0.2, 0);
                 })
@@ -249,7 +250,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_HakariGameTests")
     public void shutterDoorsFinishALowTarget(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 6.5, 2.5);
@@ -259,7 +260,7 @@ public class HakariGameTests {
         h.succeedWhen(() -> h.assertTrue(!target.isAlive(), "shut in completely: the finisher"));
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void roughEnergyInTheAirIsAStompThatLaunches(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy target = dummy(h, 4.5, 2.5);
@@ -282,7 +283,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_HakariGameTests")
     public void roughEnergyIsACommittedGuardBreakingStrike(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 3.8, 1.5);
@@ -295,7 +296,7 @@ public class HakariGameTests {
         h.succeedWhen(() -> h.assertTrue(Combat.has(target, CombatStatus.GUARD_BROKEN) || target.getHealth() < hp - 5, "the strike broke through the guard"));
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void feverBreakerKicksRushesAndBreaks(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 3.5, 2.5);
@@ -313,7 +314,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void feverCrushClampsAndAxeKicks(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -330,7 +331,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void feverCrushOnARagdolledTargetHitsTwiceAsHard(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -348,17 +349,17 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 30)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 30, batch = "cls_HakariGameTests")
     public void shutterDoorsSetYouToYourThirdHit(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 5.5, 2.5);
         TrainingDummy g = hakari(h, 1.5, 2.5, target);
         press(g, AbilitySlot.SKILL_2);
-        h.assertValueEqual(Casters.get(g).melee.chainIndex(), 2, "the next light attack is the 3rd of the chain");
+        Gt.assertValueEqual(h, Casters.get(g).melee.chainIndex(), 2, "the next light attack is the 3rd of the chain");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 220)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 220, batch = "cls_HakariGameTests")
     public void bouncingOffTheDoorsIntoAHighAirStomp(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy g = hakari(h, 1.5, 2.5, null);
@@ -372,7 +373,7 @@ public class HakariGameTests {
                 .thenExecute(() -> {
                     var doors = h.getLevel().getEntitiesOfClass(HakariDoorEntity.class, new AABB(g.blockPosition()).inflate(12), dd -> dd.owner() == g);
                     h.assertTrue(doors.size() == 2, "the doors are lingering");
-                    Vec3 mid = doors.getFirst().position().add(doors.get(1).position()).scale(0.5);
+                    Vec3 mid = doors.get(0).position().add(doors.get(1).position()).scale(0.5);
                     // Someone standing just past the doors, where Hakari will come down.
                     victim[0] = dummy(h, 0, 0);
                     victim[0].teleportTo(mid.x, mid.y, mid.z + 2);
@@ -395,7 +396,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 200)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "cls_HakariGameTests")
     public void aRagdolledEnemyBouncesOnLingeringDoors(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy g = hakari(h, 1.5, 2.5, null);
@@ -408,7 +409,7 @@ public class HakariGameTests {
                 .thenExecute(() -> {
                     var doors = h.getLevel().getEntitiesOfClass(HakariDoorEntity.class, new AABB(g.blockPosition()).inflate(12), dd -> dd.owner() == g);
                     h.assertTrue(doors.size() == 2, "the doors are lingering");
-                    Vec3 mid = doors.getFirst().position().add(doors.get(1).position()).scale(0.5);
+                    Vec3 mid = doors.get(0).position().add(doors.get(1).position()).scale(0.5);
                     victim[0] = dummy(h, 0, 0);
                     victim[0].teleportTo(mid.x, mid.y + 3.4, mid.z);
                     victim[0].setDeltaMovement(0, -0.3, 0);
@@ -420,7 +421,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_HakariGameTests")
     public void doorGuardPunchesBackThroughTheDoors(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy front = dummy(h, 4.5, 2.5);
@@ -435,7 +436,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_HakariGameTests")
     public void doorGuardStopsFrontalAttacksButNotFromBehind(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy front = dummy(h, 4.5, 2.5);
@@ -444,7 +445,7 @@ public class HakariGameTests {
         press(g, AbilitySlot.SKILL_5);
         h.runAfterDelay(10, () -> {
             HitResult r = HitResolver.resolve(Hit.builder(front, "t").damage(6).tag(AttackTag.TECHNIQUE).origin(front.getEyePosition()).build(), g);
-            h.assertValueEqual(r.outcome(), HitResult.Outcome.NEGATED, "a technique from the front hits the door");
+            Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.NEGATED, "a technique from the front hits the door");
             float hp = g.getHealth();
             HitResult b = HitResolver.resolve(Hit.builder(back, "t").damage(4).tag(AttackTag.MELEE).origin(back.getEyePosition()).build(), g);
             h.assertTrue(b.connected() && g.getHealth() < hp, "an attack from behind gets around it");
@@ -468,7 +469,7 @@ public class HakariGameTests {
                 .thenExecute(after);
     }
 
-    @GameTest(maxTicks = 320, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 320, batch = "pad10_HakariGameTests_idleDeathGambleRunsToAJackpot")
     public void idleDeathGambleRunsToAJackpot(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 7.5, 4.5);
@@ -487,7 +488,7 @@ public class HakariGameTests {
             h.assertTrue(d[0] != null && d[0].structure() != null, "built as a physical domain");
             h.assertTrue(riichi[0], "two visual moves led to a Riichi");
             h.assertTrue(c.isAwakened(), "JACKPOT");
-            h.assertValueEqual(c.ability(AbilitySlot.SKILL_1).id, "lucky_volley", "Jackpot moveset");
+            Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_1).id, "lucky_volley", "Jackpot moveset");
             h.assertTrue(g.getHealth() == g.getMaxHealth(), "health restored");
             h.assertTrue(!Combat.has(g, CombatStatus.BURNOUT), "no burnout out of a jackpot");
             h.assertTrue(DomainManager.ownedBy(g) == null || !DomainManager.ownedBy(g).isLive(), "the domain closed on the jackpot");
@@ -496,7 +497,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 200, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad10_HakariGameTests_idleDeathGambleBuildsItsOwnCasino")
     public void idleDeathGambleBuildsItsOwnCasino(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy g = hakari(h, 4.5, 4.5, null);
@@ -521,7 +522,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 320, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 320, batch = "pad10_HakariGameTests_aMissedGambleKeepsGoingAndRefundsOnClose")
     public void aMissedGambleKeepsGoingAndRefundsOnClose(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy g = hakari(h, 4.5, 4.5, null);
@@ -543,7 +544,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 400, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400, batch = "pad10_HakariGameTests_renewalRewindsToWhereTheBallLanded")
     public void renewalRewindsToWhereTheBallLanded(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 7.5, 4.5);
@@ -559,7 +560,7 @@ public class HakariGameTests {
                     spot[0] = target.position();
                     hp[0] = g.getHealth();
                     target.teleportTo(target.getX() - 1.5, target.getY(), target.getZ() + 1.5);
-                    g.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 6);
+                    g.hurt(h.getLevel().damageSources().generic(), 6);
                     h.assertTrue(g.getHealth() < hp[0], "Hakari took damage");
                     Combat.state(g).clearAll();
                     var r = HakariState.of(g).renewal;
@@ -574,7 +575,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 900, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad10_HakariGameTests_theFourthScenarioIsAPityJackpot")
     public void theFourthScenarioIsAPityJackpot(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 7.5, 4.5);
@@ -602,7 +603,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 400, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400, batch = "pad10_HakariGameTests_visualMovesCountAgainAfterAMiss")
     public void visualMovesCountAgainAfterAMiss(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 7.5, 4.5);
@@ -645,7 +646,7 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_HakariGameTests")
     public void jackpotIsImmortalWhileItsMeterLasts(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy attacker = dummy(h, 3.5, 1.5);
@@ -668,7 +669,7 @@ public class HakariGameTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_HakariGameTests")
     public void survivingAJackpotRefundsMoreEachTimeInARow(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = hakari(h, 1.5, 1.5, null);
@@ -686,7 +687,7 @@ public class HakariGameTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_HakariGameTests")
     public void jackpotRegeneratesAndHasUnlimitedEnergy(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = hakari(h, 1.5, 1.5, null);
@@ -706,7 +707,7 @@ public class HakariGameTests {
 
     // --- Jackpot moves ---
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void luckyVolleyIsAnOpenerAFlurryAndAFinalStrike(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.5, 2.5);
@@ -722,7 +723,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void luckyVolleyFinishesALowTarget(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.5, 2.5);
@@ -733,7 +734,7 @@ public class HakariGameTests {
         h.succeedWhen(() -> h.assertTrue(!target.isAlive(), "the flurry brought them low and the swipe finished them"));
     }
 
-    @GameTest(maxTicks = 80, padding = 12)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad12_HakariGameTests_luckyRushdownRunsThemDownAndThrowsThem")
     public void luckyRushdownRunsThemDownAndThrowsThem(GameTestHelper h) {
         floor(h, 22);
         // Inside the test area (it is walled at x = 8): the run, the drag and the throw all go toward that wall.
@@ -750,7 +751,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 16)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad16_HakariGameTests_luckyRushdownWhiffLeavesHakariFree")
     public void luckyRushdownWhiffLeavesHakariFree(GameTestHelper h) {
         floor(h, 22);
         // Nobody to run into: the run plays out and ends on its own.
@@ -767,7 +768,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 90, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 90, batch = "pad10_HakariGameTests_overwhelmingLuckMarchesForwardAndEndsBig")
     public void overwhelmingLuckMarchesForwardAndEndsBig(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -781,7 +782,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad10_HakariGameTests_energySurgeDashesVanishesAndKicksFromAbove")
     public void energySurgeDashesVanishesAndKicksFromAbove(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 5.5, 2.5);
@@ -798,7 +799,7 @@ public class HakariGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_HakariGameTests")
     public void rhythmStacksSpeedAndCutsCooldowns(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = hakari(h, 1.5, 1.5, null);
@@ -813,7 +814,7 @@ public class HakariGameTests {
         });
         h.succeedWhen(() -> {
             h.assertTrue(!c.isCasting(), "the dance finished");
-            h.assertValueEqual(HakariState.of(g).rhythmStacks, 1, "a stack of speed");
+            Gt.assertValueEqual(h, HakariState.of(g).rhythmStacks, 1, "a stack of speed");
             h.assertTrue(c.character().castSpeed(c) > 1f, "his moves play out faster");
             int elapsed = 200 - c.cooldown(AbilitySlot.SKILL_1);
             h.assertTrue(elapsed >= JJKConfig.get().hakari.rhythmCooldownCut + 10, "cooldowns finished sooner (" + elapsed + " gone)");
@@ -822,7 +823,7 @@ public class HakariGameTests {
 
     // --- Counter, clash, per-life bonus ---
 
-    @GameTest(maxTicks = 120, padding = 14)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad14_HakariGameTests_hakariCountersADomainAndTheyClash")
     public void hakariCountersADomainAndTheyClash(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy gojo = dummy(h, 5.5, 4.5);
@@ -862,7 +863,7 @@ public class HakariGameTests {
      * shells open into one room, the winner's side then consumes the loser's step by step, the winner keeps the whole
      * space under its normal rules, and when it finally ends every block of both comes back exactly.
      */
-    @GameTest(maxTicks = 700, padding = 24)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 700, batch = "pad24_HakariGameTests_aClashSplitsTheSpaceAndTheWinnerConsumesTheLoser")
     public void aClashSplitsTheSpaceAndTheWinnerConsumesTheLoser(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy gojo = dummy(h, 4.5, 4.5);
@@ -905,7 +906,7 @@ public class HakariGameTests {
                 })
                 .thenWaitUntil(() -> h.assertTrue(!d[1].isLive(), "the clash was decided and Hakari's space consumed"))
                 .thenExecute(() -> {
-                    h.assertValueEqual(d[1].endReason(), DomainInstance.EndReason.CLASH_LOST, "Hakari lost the clash");
+                    Gt.assertValueEqual(h, d[1].endReason(), DomainInstance.EndReason.CLASH_LOST, "Hakari lost the clash");
                     h.assertTrue(d[0].phase() == DomainInstance.Phase.ACTIVE, "Gojo's domain runs by its normal rules");
                     h.assertTrue(shares.size() >= dev.rick.jjk.core.domain.ClashFront.CONQUEST_TICKS - 1, "the conquest took time (" + shares.size() + " ticks)");
                     for (double[] band : new double[][] {{0.55, 0.68}, {0.7, 0.8}, {0.85, 0.95}}) {
@@ -934,12 +935,12 @@ public class HakariGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_HakariGameTests")
     public void theJackpotBonusIsLostOnDeath(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = hakari(h, 1.5, 1.5, null);
         HakariState.of(g).oddsBonus = 0.25f;
-        g.kill(h.getLevel());
+        g.kill();
         h.runAfterDelay(2, () -> {
             h.assertTrue(HakariState.of(g).oddsBonus == 0, "death cleared the bonus");
             h.succeed();

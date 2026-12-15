@@ -31,7 +31,7 @@ public class ShortClientTest extends PresentationClientTest {
             cmd("execute as @a at @s run jjk arena");
             cmd("execute as @a run jjk nocooldown true");
             center = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return new double[] {p.getX(), p.getY(), p.getZ()};
             });
             clearDummies();
@@ -141,7 +141,7 @@ public class ShortClientTest extends PresentationClientTest {
             cmd("execute as @a run jjk domain cancel all");
             ctx.waitTicks(60);
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
                 var cst = Casters.get(p);
                 cst.endAwakening("short");
@@ -155,7 +155,7 @@ public class ShortClientTest extends PresentationClientTest {
 
             section("RIVAL DOMAIN");
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var level = p.level();
                 var rival = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);
                 var look = p.getLookAngle().multiply(1, 0, 1).normalize();

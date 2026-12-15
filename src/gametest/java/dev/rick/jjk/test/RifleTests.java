@@ -13,7 +13,8 @@ import dev.rick.jjk.progression.tool.rifle.RifleBeam;
 import dev.rick.jjk.progression.tool.rifle.RifleRules;
 import dev.rick.jjk.progression.tool.rifle.RifleServer;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -52,7 +53,6 @@ public class RifleTests {
         p.setGameMode(mode);
         p.getAbilities().invulnerable = false;
         p.setPos(h.absoluteVec(new Vec3(x, 1, z)));
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         equip(p, new ItemStack(ProgressionItems.CURSED_RIFLE));
         RifleServer.setEnergy(p, JJKConfig.get().rifle.capacity);
         return p;
@@ -113,7 +113,7 @@ public class RifleTests {
         return d;
     }
 
-    @GameTest(maxTicks = 100, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = ENV)
     public void aShotCostsTheReserveHitsAndWaitsItsInterval(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -129,7 +129,7 @@ public class RifleTests {
             h.assertTrue(RifleServer.phase(p) == RifleServer.Phase.IDLE, "fired");
             h.assertTrue(Math.abs(full - RifleServer.energy(p) - RifleRules.shotCost(p)) < 0.5f, "paid its cost: " + (full - RifleServer.energy(p)));
             h.assertTrue(d.getHealth() < hp, "the round hit what the scope was on (" + hp + " -> " + d.getHealth() + ")");
-            h.assertTrue(p.getCooldowns().isOnCooldown(rifle(p)), "and the bolt has to cycle");
+            h.assertTrue(p.getCooldowns().isOnCooldown(rifle(p).getItem()), "and the bolt has to cycle");
             float after = RifleServer.energy(p), hit = d.getHealth();
             press(p);
             letGo(p);
@@ -138,7 +138,7 @@ public class RifleTests {
         });
     }
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void anEmptyReserveRefusesAShot(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -150,12 +150,12 @@ public class RifleTests {
         h.runAfterDelay(20, () -> {
             letGo(p);
             h.assertTrue(d.getHealth() == hp, "nothing fired");
-            h.assertTrue(!p.getCooldowns().isOnCooldown(rifle(p)), "no interval started");
+            h.assertTrue(!p.getCooldowns().isOnCooldown(rifle(p).getItem()), "no interval started");
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 300, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300, batch = "pad16_RifleTests_theBeamRunsItsWholeSequenceOnTheServersClock")
     public void theBeamRunsItsWholeSequenceOnTheServersClock(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -192,7 +192,7 @@ public class RifleTests {
         });
     }
 
-    @GameTest(maxTicks = 200, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad16_RifleTests_unequippingMidBeamEndsIt")
     public void unequippingMidBeamEndsIt(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -213,7 +213,7 @@ public class RifleTests {
         });
     }
 
-    @GameTest(maxTicks = 200, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = ENV)
     public void runningDryWhileReadyCancels(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -226,21 +226,21 @@ public class RifleTests {
         });
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void dyingClearsTheRifle(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
         learn(p, TO_BEAM);
         RifleServer.forcePhaseForTest(p, RifleServer.Phase.CHARGE);
         RifleBeam b = RifleServer.beam(p);
-        p.hurtServer(h.getLevel(), p.damageSources().genericKill(), 10_000f);
+        p.hurt(p.damageSources().genericKill(), 10_000f);
         h.assertTrue(!p.isAlive(), "dead");
         h.assertTrue(RifleServer.phase(p) == RifleServer.Phase.IDLE && RifleServer.beam(p) == null, "nothing of the beam runs on");
         h.assertTrue(b != null && !dev.rick.jjk.core.clash.BeamClashManager.threatening(b), "and nothing is threatened any more");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void aRifleInTheHandDoesNothing(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -258,7 +258,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 80, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = ENV)
     public void holsteringForTheTechniqueEndsWhateverTheRifleWasDoing(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -286,7 +286,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 300, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300, batch = "pad16_RifleTests_dyingAfterTheBeamKeepsTheArrayCooling")
     public void dyingAfterTheBeamKeepsTheArrayCooling(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -296,7 +296,7 @@ public class RifleTests {
         RifleServer.forcePhaseForTest(p, RifleServer.Phase.READY);
         letGo(p);
         h.assertTrue(RifleServer.phase(p) == RifleServer.Phase.FIRE, "firing");
-        p.hurtServer(h.getLevel(), p.damageSources().genericKill(), 10_000f);
+        p.hurt(p.damageSources().genericKill(), 10_000f);
         h.assertTrue(RifleServer.phase(p) == RifleServer.Phase.IDLE && RifleServer.beam(p) == null, "dead: at rest");
         // Back with the rifle and a full reserve: still the array has to cool.
         equip(p, rifle);
@@ -305,7 +305,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void theArrayNeedsAFullMeter(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -323,7 +323,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void aRifleFightingFillsTheMeter(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -337,21 +337,21 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void shotsGoExactlyWhereTheViewPoints(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
         // Several aims (level, up, down, to the sides): the round lands on the view's own ray every time, no spread.
         float[][] aims = {{0, 0}, {35, -20}, {-60, 25}, {120, 8}, {-150, -40}};
         for (float[] a : aims) {
-            p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(rifle(p)));
+            p.getCooldowns().removeCooldown(rifle(p).getItem());
             RifleServer.setEnergy(p, JJKConfig.get().rifle.capacity);
             p.setYRot(a[0]);
             p.setYHeadRot(a[0]);
             p.setXRot(a[1]);
             RifleServer.lastShot = null;
             for (int i = 0; i < 3; i++) {
-                p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(rifle(p)));
+                p.getCooldowns().removeCooldown(rifle(p).getItem());
                 RifleServer.kitShot(p);
                 var shot = RifleServer.lastShot;
                 h.assertTrue(shot != null, "fired at " + a[0] + "/" + a[1]);
@@ -368,7 +368,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void combatModeOffPutsTheRifleAwayAndOnBringsItBack(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -390,7 +390,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void creativeTakingTheRifleOutOfTheSlotUnequipsIt(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.CREATIVE);
@@ -408,7 +408,7 @@ public class RifleTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 300, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300, batch = "pad16_RifleTests_aTapOfGRunsTheWholeArrayOnce")
     public void aTapOfGRunsTheWholeArrayOnce(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -420,7 +420,7 @@ public class RifleTests {
         java.util.List<RifleServer.Phase> seen = new java.util.ArrayList<>();
         h.onEachTick(() -> {
             RifleServer.Phase ph = RifleServer.phase(p);
-            if (seen.isEmpty() || seen.getLast() != ph) seen.add(ph);
+            if (seen.isEmpty() || seen.get(seen.size() - 1) != ph) seen.add(ph);
         });
         h.succeedWhen(() -> {
             h.assertTrue(RifleServer.phase(p) == RifleServer.Phase.IDLE, "back at rest: " + seen);
@@ -442,7 +442,7 @@ public class RifleTests {
         return dev.rick.jjk.core.combat.HitResolver.resolve(b.build(), p);
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void theRifleGuardsByTheOrdinaryRules(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 3.5, 3.5, GameType.SURVIVAL);
@@ -454,7 +454,7 @@ public class RifleTests {
         h.runAfterDelay(10, () -> {
             float hp = p.getHealth();
             var r = blow(front, p);
-            h.assertValueEqual(r.outcome(), dev.rick.jjk.core.combat.HitResult.Outcome.BLOCKED, "a blow from the front is caught on the rifle");
+            Gt.assertValueEqual(h, r.outcome(), dev.rick.jjk.core.combat.HitResult.Outcome.BLOCKED, "a blow from the front is caught on the rifle");
             h.assertTrue(p.getHealth() == hp, "and does nothing");
             var st = dev.rick.jjk.core.combat.Combat.state(p);
             var r2 = blow(back, p);
@@ -467,21 +467,21 @@ public class RifleTests {
             st.clearAll();
             st.startGuard(h.getLevel().getGameTime() - 40);
             var r4 = blow(front, p, dev.rick.jjk.core.combat.AttackTag.GUARD_BREAK);
-            h.assertValueEqual(r4.outcome(), dev.rick.jjk.core.combat.HitResult.Outcome.GUARD_BROKEN, "a guard break breaks it");
+            Gt.assertValueEqual(h, r4.outcome(), dev.rick.jjk.core.combat.HitResult.Outcome.GUARD_BROKEN, "a guard break breaks it");
             h.assertTrue(!dev.rick.jjk.core.combat.Combat.isGuarding(p), "and it is down");
             c.input(AbilitySlot.GUARD, false, 0, 0, null);
             // Raised just now, the first moments are a parry.
             st.clearAll();
             st.startGuard(h.getLevel().getGameTime());
             var r5 = blow(front, p);
-            h.assertValueEqual(r5.outcome(), dev.rick.jjk.core.combat.HitResult.Outcome.PARRIED, "caught at once, it parries");
+            Gt.assertValueEqual(h, r5.outcome(), dev.rick.jjk.core.combat.HitResult.Outcome.PARRIED, "caught at once, it parries");
             front.discard();
             back.discard();
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void guardingNeverFiresOrSpends(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);
@@ -515,7 +515,7 @@ public class RifleTests {
         });
     }
 
-    @GameTest(maxTicks = 300, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300, batch = "pad16_RifleTests_theGuardLowersTheScopeButNeverCutsTheArray")
     public void theGuardLowersTheScopeButNeverCutsTheArray(GameTestHelper h) {
         floor(h);
         ServerPlayer p = shooter(h, 1.5, 1.5, GameType.SURVIVAL);

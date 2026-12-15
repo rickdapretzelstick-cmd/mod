@@ -190,7 +190,7 @@ public final class DomainStructure {
             if (times != null && times[cursor] > progress) break;
             p.set(positions[cursor]);
             BlockState painted = paint != null ? paint[cursor] : null;
-            level.setBlock(p, painted != null ? painted : targets[cursor], FLAGS);
+            dev.rick.jjk.core.world.BlockSnapshots.setQuiet(level, p, painted != null ? painted : targets[cursor], FLAGS);
         }
         if (cursor >= positions.length) {
             state = State.BUILT;
@@ -254,7 +254,7 @@ public final class DomainStructure {
     }
 
     void restoreOne(BlockPos pos, BlockState original, @Nullable CompoundTag beTag) {
-        level.setBlock(pos, original, FLAGS);
+        dev.rick.jjk.core.world.BlockSnapshots.setQuiet(level, pos, original, FLAGS);
         if (beTag != null) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be != null) {
@@ -295,7 +295,7 @@ public final class DomainStructure {
         // Grass that died under the structure comes back.
         for (Map.Entry<Long, BlockState> e : covered.entrySet()) {
             p.set(e.getKey());
-            if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.DIRT)) level.setBlock(p, e.getValue(), FLAGS);
+            if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.DIRT)) dev.rick.jjk.core.world.BlockSnapshots.setQuiet(level, p, e.getValue(), FLAGS);
         }
         covered.clear();
     }

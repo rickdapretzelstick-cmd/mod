@@ -132,7 +132,7 @@ public final class DomainStructures {
             BlockState target = other.spec.targetAt(p.getX() - other.center.getX(), p.getY() - other.center.getY(), p.getZ() - other.center.getZ());
             if (target == null) continue;
             other.adopted.put(packed, new DomainStructure.Adopted(original, be));
-            from.level.setBlock(p, target, DomainStructure.FLAGS);
+            dev.rick.jjk.core.world.BlockSnapshots.setQuiet(from.level, p, target, DomainStructure.FLAGS);
             persist(other);
             return true;
         }

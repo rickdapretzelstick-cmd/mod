@@ -53,7 +53,7 @@ public class ImpactKitFilmClientTest extends DomainCinematicClientTest {
                 section(shot.toUpperCase().replace(':', '_') + ";;;;0.5");
                 film(1);
                 server.runOnServer(s -> {
-                    ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                    ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                     Vec3 dummy = p.position().add(3, 0, 0);
                     // A ground slam lands at the dummy's feet; the rest on its chest, the blow running east, away from him.
                     // (The shockwave is played at the fist: a little short of the dummy, the arm reaching back toward him.)

@@ -1,0 +1,128 @@
+{
+  "blend": {
+    "func": "add",
+    "srcrgb": "one",
+    "dstrgb": "zero"
+  },
+  "vertex": "blit",
+  "fragment": "jjk_ink_mask",
+  "attributes": [
+    "Position"
+  ],
+  "samplers": [
+    {
+      "name": "DiffuseSampler"
+    },
+    {
+      "name": "DepthSampler"
+    },
+    {
+      "name": "MaskSampler"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "ProjMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "OutSize",
+      "type": "float",
+      "count": 2,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "InSize",
+      "type": "float",
+      "count": 2,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "AuxSize0",
+      "type": "float",
+      "count": 2,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "AuxSize1",
+      "type": "float",
+      "count": 2,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "InkColor",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.02,
+        0.02,
+        0.03,
+        1.0
+      ]
+    },
+    {
+      "name": "PaperColor",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.97,
+        0.96,
+        0.93,
+        1.0
+      ]
+    },
+    {
+      "name": "LineColor",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.08,
+        0.08,
+        0.1,
+        1.0
+      ]
+    },
+    {
+      "name": "Params",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.0,
+        1.0,
+        150.0,
+        0.45
+      ]
+    }
+  ]
+}

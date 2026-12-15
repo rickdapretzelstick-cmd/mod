@@ -24,7 +24,8 @@ import dev.rick.jjk.yuta.DomainBladeEntity;
 import dev.rick.jjk.yuta.RikaEntity;
 import dev.rick.jjk.yuta.YutaCharacter;
 import dev.rick.jjk.yuta.YutaState;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -134,32 +135,32 @@ public class YutaGameTests {
 
     // --- Kits ---
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_YutaGameTests")
     public void fourMovesetsAndNinetyHealth(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy y = yuta(h, 2, 2, null);
         AbilityCaster c = Casters.get(y);
         AbilitySlot[] slots = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4};
         String[] base = {"severing_path", "resolute_slash", "outburst", "second_wind"};
-        for (int i = 0; i < 4; i++) h.assertValueEqual(c.ability(slots[i]).id, base[i], "base slot " + i);
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_5).id, "rika", "special");
-        h.assertValueEqual(c.ability(AbilitySlot.ULTIMATE).id, "true_love", "awakening key");
+        for (int i = 0; i < 4; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, base[i], "base slot " + i);
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_5).id, "rika", "special");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.ULTIMATE).id, "true_love", "awakening key");
         h.assertTrue(Math.abs(y.getMaxHealth() - 200 * 0.9f) < 0.5f, "Cursed Partners has 90% max health (" + y.getMaxHealth() + ")");
         h.assertTrue(press(y, AbilitySlot.SKILL_5), "summon Rika (" + c.lastRefusal + ")");
         h.runAfterDelay(10, () -> {
             h.assertTrue(YutaState.of(y).rika() != null, "Rika is out");
             h.assertTrue(press(y, AbilitySlot.SKILL_5), "switch to her moveset");
-            h.assertValueEqual(c.mode(), YutaCharacter.RIKA, "Rika's moveset");
+            Gt.assertValueEqual(h, c.mode(), YutaCharacter.RIKA, "Rika's moveset");
             String[] rika = {"rika_smash", "rika_launch", "rika_haymaker"};
-            for (int i = 0; i < 3; i++) h.assertValueEqual(c.ability(slots[i]).id, rika[i], "Rika slot " + i);
+            for (int i = 0; i < 3; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, rika[i], "Rika slot " + i);
             YutaState.of(y).rikaMode = false;
             awaken(y);
             String[] awk = {"elbow_rush", "copy", "energy_ripple", "authentic_mutual_love"};
-            for (int i = 0; i < 4; i++) h.assertValueEqual(c.ability(slots[i]).id, awk[i], "True Love slot " + i);
-            h.assertValueEqual(c.ability(AbilitySlot.ULTIMATE).id, "copy_wheel", "the Copy Wheel on the Awakening key");
+            for (int i = 0; i < 4; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, awk[i], "True Love slot " + i);
+            Gt.assertValueEqual(h, c.ability(AbilitySlot.ULTIMATE).id, "copy_wheel", "the Copy Wheel on the Awakening key");
             YutaState.of(y).rikaMode = true;
             String[] awkRika = {"rika_downslam", "rika_slam", "true_love_beam", "rika_throw"};
-            for (int i = 0; i < 4; i++) h.assertValueEqual(c.ability(slots[i]).id, awkRika[i], "awakened Rika slot " + i);
+            for (int i = 0; i < 4; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, awkRika[i], "awakened Rika slot " + i);
             CharacterService.assign(y, Characters.get(HakariCharacter.ID));
             h.assertTrue(Math.abs(y.getMaxHealth() - 200) < 0.5f, "health back to normal after switching");
             h.assertTrue(YutaState.get(y) == null || YutaState.get(y).rika() == null, "Rika leaves with him");
@@ -169,7 +170,7 @@ public class YutaGameTests {
 
     // --- Base kit ---
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YutaGameTests")
     public void severingPathLocksSwingsAndLaunches(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 5.5, 2.5);
@@ -186,7 +187,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YutaGameTests")
     public void veilstepRollsBackAndLaunches(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy y = yuta(h, 8.5, 2.5, null);
@@ -202,7 +203,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_YutaGameTests")
     public void resoluteSlashUsedAgainIsABlackFlash(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 6.5, 2.5);
@@ -214,12 +215,12 @@ public class YutaGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(!Casters.get(y).isBusy(), "finished");
             h.assertTrue(!y.isInvisible(), "visible again");
-            h.assertTrue(y.distanceTo(target) < 4.5, "reappeared by the target");
+            h.assertTrue(y.distanceTo(target) < 4.5, "reappeared by the target (" + y.distanceTo(target) + ", yuta " + h.relativeVec(y.position()) + ", target " + h.relativeVec(target.position()) + ")");
             h.assertTrue(hp - target.getHealth() >= 12, "the Black Flash landed (" + (hp - target.getHealth()) + ")");
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_YutaGameTests")
     public void outburstParriesMeleeOnAShortCooldown(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy attacker = dummy(h, 3.5, 2.5);
@@ -233,7 +234,7 @@ public class YutaGameTests {
         h.runAfterDelay(2, () -> {
             Hit punch = Hit.builder(attacker, "test_punch").damage(6).tag(AttackTag.MELEE).origin(attacker.getEyePosition()).knockback(Knockback.NONE).build();
             HitResult r = HitResolver.resolve(punch, y);
-            h.assertValueEqual(r.outcome(), HitResult.Outcome.NEGATED, "the swing parries it");
+            Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.NEGATED, "the swing parries it");
         });
         h.runAfterDelay(8, () -> {
             h.assertTrue(Combat.has(attacker, CombatStatus.GUARD_BROKEN), "the attacker is pushed off stunned");
@@ -245,7 +246,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YutaGameTests")
     public void outburstBurstsThroughAGuardButCannotKill(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy target = dummy(h, 3.3, 2.5);
@@ -262,7 +263,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_YutaGameTests")
     public void secondWindGetsASecondTryAfterAWhiff(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy y = yuta(h, 1.5, 2.5, null);
@@ -288,7 +289,7 @@ public class YutaGameTests {
 
     // --- Rika ---
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YutaGameTests")
     public void rikaSmashPutsHerMovesetAwayAndSharesItsCooldown(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 5.5, 2.5);
@@ -299,7 +300,7 @@ public class YutaGameTests {
         h.runAfterDelay(10, () -> {
             h.assertTrue(press(y, AbilitySlot.SKILL_5), "her moveset");
             h.assertTrue(press(y, AbilitySlot.SKILL_1, target), "Rika Smash (" + c.lastRefusal + ")");
-            h.assertValueEqual(c.mode(), 0, "back to his own moveset");
+            Gt.assertValueEqual(h, c.mode(), 0, "back to his own moveset");
             for (AbilitySlot s : new AbilitySlot[] {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3}) {
                 h.assertTrue(c.cooldown(s, YutaCharacter.RIKA) > 0, "her whole moveset is on cooldown (" + s + ")");
             }
@@ -311,7 +312,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YutaGameTests")
     public void aRikaKillGivesYutaTheirTechnique(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy gojo = dummy(h, 5.0, 2.5);
@@ -331,7 +332,7 @@ public class YutaGameTests {
 
     // --- True Love ---
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YutaGameTests")
     public void trueLoveManifestsRikaFullyAndWrapsTheSteelArm(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy y = yuta(h, 3, 3, null);
@@ -348,7 +349,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YutaGameTests")
     public void copyWheelPicksCursedSpeechAndItStuns(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 5.5, 2.5);
@@ -367,7 +368,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_YutaGameTests")
     public void energyRippleUsedAgainIsTheFakeout(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -383,7 +384,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "cls_YutaGameTests")
     public void elbowRushHaltsTheAwakeningsDrain(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy target = dummy(h, 6.5, 2.5);
@@ -404,7 +405,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "cls_YutaGameTests")
     public void rikaThrowCrashesHimIntoThem(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy target = dummy(h, 9.5, 2.5);
@@ -433,7 +434,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 280, padding = 16, environment = "jjk-test:beam")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 280, batch = "pad16_YutaGameTests_trueLoveBeamHitsItsFiveByFiveSquareInTicks")
     public void trueLoveBeamHitsItsFiveByFiveSquareInTicks(GameTestHelper h) {
         floor(h, 16);
         JJKConfig.Yuta cfg = JJKConfig.get().yuta;
@@ -478,7 +479,7 @@ public class YutaGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(pressed[0] >= 0 && h.getTick() - pressed[0] > cfg.beamWindup + cfg.beamTicks + cfg.beamCollapseTicks + 2, "the beam is over");
             float a = hp[0] - onAxis.getHealth(), b = hp[1] - edge.getHealth();
-            h.assertTrue(a >= cfg.beamDamage + cfg.beamTickDamage * (ticks - 2) && a <= most, "on the axis: first contact then every interval (" + a + ")");
+            h.assertTrue(a >= cfg.beamDamage + cfg.beamTickDamage * (ticks - 2) && a <= most, "on the axis: first contact then every interval (" + a + " of " + (cfg.beamDamage + cfg.beamTickDamage * (ticks - 2)) + ".." + most + ", hit on " + dealtTicks[0] + " ticks, last by " + onAxis.getLastDamageSource() + ")");
             h.assertTrue(b >= cfg.beamDamage + cfg.beamTickDamage * (ticks - 2) && b <= most, "2 off the axis, inside the square: the same (" + b + ")");
             h.assertTrue(dealtTicks[0] <= ticks + 2, "periodic, not every tick (" + dealtTicks[0] + " damage ticks)");
             h.assertTrue(hp[2] - wide.getHealth() < 5, "outside its square: untouched by it (" + (hp[2] - wide.getHealth()) + ")");
@@ -486,7 +487,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 240, padding = 16, environment = "jjk-test:beam")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 240, batch = "pad16_YutaGameTests_trueLoveBeamIsCancelledIfYutaDiesInTheWindup")
     public void trueLoveBeamIsCancelledIfYutaDiesInTheWindup(GameTestHelper h) {
         floor(h, 16);
         JJKConfig.Yuta cfg = JJKConfig.get().yuta;
@@ -501,16 +502,16 @@ public class YutaGameTests {
         });
         h.onEachTick(() -> {
             if (pressed[0] >= 0 && h.getTick() - pressed[0] == cfg.beamConjureTicks + 6 && y.isAlive()) {
-                y.kill((net.minecraft.server.level.ServerLevel) h.getLevel());
+                y.kill();
             }
         });
         h.succeedWhen(() -> {
             h.assertTrue(pressed[0] >= 0 && h.getTick() - pressed[0] > cfg.beamWindup + cfg.beamTicks + 4, "past when it would have fired");
-            h.assertValueEqual(target.getHealth(), hp, "no beam once he was dead");
+            Gt.assertValueEqual(h, target.getHealth(), hp, "no beam once he was dead");
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 16, environment = "jjk-test:beam")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad16_YutaGameTests_trueLoveBeamPressedAgainIsTheQuickBeam")
     public void trueLoveBeamPressedAgainIsTheQuickBeam(GameTestHelper h) {
         floor(h, 16);
         JJKConfig.Yuta cfg = JJKConfig.get().yuta;
@@ -538,7 +539,7 @@ public class YutaGameTests {
 
     // --- Authentic Mutual Love ---
 
-    @GameTest(maxTicks = 120, padding = 24, environment = "jjk-test:yuta_domain")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad24_YutaGameTests_authenticMutualLoveBreaksWithNobodyInside")
     public void authenticMutualLoveBreaksWithNobodyInside(GameTestHelper h) {
         floor(h, 18);
         TrainingDummy y = yuta(h, 8, 8, null);
@@ -560,7 +561,7 @@ public class YutaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 260, padding = 24, environment = "jjk-test:yuta_domain_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 260, batch = "pad24_YutaGameTests_bladesFallAndJacobsLadderShattersTheDomain")
     public void bladesFallAndJacobsLadderShattersTheDomain(GameTestHelper h) {
         floor(h, 18);
         TrainingDummy target = dummy(h, 9.5, 8.5);
@@ -603,7 +604,7 @@ public class YutaGameTests {
             long t = h.getTick() - pressedAt[0];
             // One blow at the end of the lift: nothing before it, and the domain holds until then.
             if (t < impact - 1) {
-                h.assertValueEqual(target.getHealth(), hp, "no damage before the final blow (t=" + t + ")");
+                Gt.assertValueEqual(h, target.getHealth(), hp, "no damage before the final blow (t=" + t + ")");
                 h.assertTrue(DomainManager.ownedBy(y) != null, "the domain holds through the lift");
                 h.fail("lifting");
             }

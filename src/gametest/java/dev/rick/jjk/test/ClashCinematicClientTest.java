@@ -33,7 +33,7 @@ public class ClashCinematicClientTest extends PresentationClientTest {
             cmd("execute as @a run jjk character @s gojo");
             cmd("execute as @a run jjk nocooldown true");
             center = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return new double[] {p.getX(), p.getY(), p.getZ()};
             });
             clearDummies();
@@ -41,7 +41,7 @@ public class ClashCinematicClientTest extends PresentationClientTest {
             cmd("execute as @a at @s run tp @s ~ ~ ~ 120 8");
             ctx.waitTicks(20);
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var c = Casters.get(p);
                 c.setAwakening(c.maxAwakening());
                 // Sukuna: the Vessel with the King of Curses awake, twelve blocks away, facing Gojo.
@@ -98,7 +98,7 @@ public class ClashCinematicClientTest extends PresentationClientTest {
             film(3);
             server.runOnServer(s -> {
                 // The key press can be lost while the game is frozen; answer the domain directly if it was.
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 if (dev.rick.jjk.core.domain.DomainManager.ownedBy(p) == null) dev.rick.jjk.core.domain.DomainCounter.tryCounter(Casters.get(p));
             });
             ShowcaseCamera.set(200, 4.5f, 1f, 0f);

@@ -11,11 +11,12 @@ import dev.rick.jjk.core.fx.BlackFlash;
 import dev.rick.jjk.hakari.HakariCombat;
 import net.minecraft.world.entity.LivingEntity;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -40,7 +41,7 @@ public class BlackFlashTests {
 
     private static dev.rick.jjk.entity.TrainingDummy hound(GameTestHelper h, ServerPlayer p) {
         ServerLevel level = h.getLevel();
-        dev.rick.jjk.entity.TrainingDummy c = ModEntities.TRAINING_DUMMY.create(level, EntitySpawnReason.EVENT);
+        dev.rick.jjk.entity.TrainingDummy c = ModEntities.TRAINING_DUMMY.create(level);
         c.setPos(p.getX() + 1.4, p.getY(), p.getZ());
         c.setNoAi(true);
         level.addFreshEntity(c);
@@ -54,7 +55,7 @@ public class BlackFlashTests {
         return HitResolver.resolve(b.build(), c);
     }
 
-    @GameTest(maxTicks = 60, environment = "jjk-test:black_flash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "jjk-test:black_flash_a")
     public void itShowsWhatTheBlowActuallyDid(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer p = fighter(h);
@@ -89,7 +90,7 @@ public class BlackFlashTests {
         });
     }
 
-    @GameTest(environment = "jjk-test:black_flash_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "jjk-test:black_flash_b")
     public void theLethalOneIsDecidedByTheKillAndShownOnce(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer p = fighter(h);

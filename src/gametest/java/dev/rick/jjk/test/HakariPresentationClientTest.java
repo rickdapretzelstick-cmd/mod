@@ -42,7 +42,7 @@ public class HakariPresentationClientTest extends PresentationClientTest {
             ctx.waitTicks(5);
             if (!ctx.computeOnClient(mc -> "hakari".equals(ClientState.character))) throw new AssertionError("the player should be Hakari");
             center = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return new double[] {p.getX(), p.getY(), p.getZ()};
             });
             clearDummies();
@@ -158,7 +158,7 @@ public class HakariPresentationClientTest extends PresentationClientTest {
 
             // --- Domain clash with Gojo ---
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
                 var cst = Casters.get(p);
                 cst.setAwakening(cst.maxAwakening());
@@ -170,7 +170,7 @@ public class HakariPresentationClientTest extends PresentationClientTest {
             ctx.waitTicks(20);
             section("Gojo opens Infinite Void...");
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var level = p.level();
                 var rival = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);
                 var look = p.getLookAngle().multiply(1, 0, 1).normalize();
@@ -202,7 +202,7 @@ public class HakariPresentationClientTest extends PresentationClientTest {
 
             // --- How to hit the Jackpot ---
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
                 var cst = Casters.get(p);
                 cst.setAwakening(cst.maxAwakening());
@@ -226,10 +226,10 @@ public class HakariPresentationClientTest extends PresentationClientTest {
             section("Riichi! Transit Card (1 star) or Travel Emergency (2 stars): the third reel decides");
             for (int i = 0; i < 150 && gambleState() != GamblePayload.MISS; i++) film(1);
             section("A miss: back to spinning. 4 attempts, and the 4th is a guaranteed pity jackpot");
-            server.runOnServer(s -> HakariState.of(s.getPlayerList().getPlayers().getFirst()).oddsBonus = 5f);
+            server.runOnServer(s -> HakariState.of(s.getPlayerList().getPlayers().get(0)).oddsBonus = 5f);
             film(30);
             // (Reserve Balls again within 8s of the first ball hitting would be Renewal, the rewind; start this round fresh.)
-            server.runOnServer(s -> HakariState.of(s.getPlayerList().getPlayers().getFirst()).renewal = null);
+            server.runOnServer(s -> HakariState.of(s.getPlayerList().getPlayers().get(0)).renewal = null);
             section("Two more visual moves...");
             visualMovesUntilRiichi(z, x);
             section("...Riichi again...");

@@ -67,7 +67,7 @@ public class RyuKitClientTest implements FabricClientGameTest {
             ctx.waitTicks(30);
             // Overheated: the bar flashes, the comb cools him all the way.
             server.runCommand("execute as @a run jjk awakening 0");
-            server.runOnServer(s -> dev.rick.jjk.ryu.RyuCombat.setHeat(s.getPlayerList().getPlayers().getFirst(), 100));
+            server.runOnServer(s -> dev.rick.jjk.ryu.RyuCombat.setHeat(s.getPlayerList().getPlayers().get(0), 100));
             ctx.waitTicks(10);
             ShowcaseCamera.off();
             ctx.waitTicks(2);
@@ -78,7 +78,7 @@ public class RyuKitClientTest implements FabricClientGameTest {
             ctx.takeScreenshot("ryu_5_restyle_comb");
             ctx.waitTicks(50);
             // Every Last Drop from 85%: the charge, the beam, and Decadence.
-            server.runOnServer(s -> dev.rick.jjk.ryu.RyuCombat.setHeat(s.getPlayerList().getPlayers().getFirst(), 85));
+            server.runOnServer(s -> dev.rick.jjk.ryu.RyuCombat.setHeat(s.getPlayerList().getPlayers().get(0), 85));
             server.runCommand("execute as @a run jjk awakening 100");
             ctx.waitTicks(5);
             ShowcaseCamera.set(60, 8f, 2.4f, 6f);

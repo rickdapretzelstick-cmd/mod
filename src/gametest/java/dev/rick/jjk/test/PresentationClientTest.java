@@ -50,7 +50,7 @@ public class PresentationClientTest implements FabricClientGameTest {
             cmd("execute as @a at @s run jjk arena");
             cmd("execute as @a run jjk nocooldown true");
             center = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return new double[] {p.getX(), p.getY(), p.getZ()};
             });
             clearDummies();
@@ -284,7 +284,7 @@ public class PresentationClientTest implements FabricClientGameTest {
 
             // --- Counter and clash ---
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
                 var cst = Casters.get(p);
                 cst.endAwakening("presentation");
@@ -298,7 +298,7 @@ public class PresentationClientTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             section("A rival opens their domain...");
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var level = p.level();
                 var rival = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);
                 var look = p.getLookAngle().multiply(1, 0, 1).normalize();
@@ -354,7 +354,7 @@ public class PresentationClientTest implements FabricClientGameTest {
     protected void resetPlayer() {
         if (center != null) cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f 10", center[0], center[1], center[2], YAW));
         server.runOnServer(s -> {
-            ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
             p.setHealth(p.getMaxHealth());
         });

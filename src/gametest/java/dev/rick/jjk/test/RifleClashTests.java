@@ -16,7 +16,8 @@ import dev.rick.jjk.registry.ModEntities;
 import dev.rick.jjk.ryu.RyuCharacter;
 import dev.rick.jjk.yuta.YutaCharacter;
 import dev.rick.jjk.yuta.YutaState;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -137,12 +138,12 @@ public class RifleClashTests {
         });
     }
 
-    @GameTest(maxTicks = 700, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 700, batch = "pad16_RifleClashTests_rifleAgainstRifleAtMaximumOutputIsAnEvenDuel")
     public void rifleAgainstRifleAtMaximumOutputIsAnEvenDuel(GameTestHelper h) {
         rifleDuel(h, RifleTests.TO_MAX, RifleTests.TO_MAX, false);
     }
 
-    @GameTest(maxTicks = 600, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600, batch = "pad16_RifleClashTests_maximumOutputAnswersEveryLastDropOnEvenTerms")
     public void maximumOutputAnswersEveryLastDropOnEvenTerms(GameTestHelper h) {
         floor(h);
         ServerPlayer p = ready(h, 3.5, 7.0, RifleTests.TO_MAX);
@@ -179,7 +180,7 @@ public class RifleClashTests {
         });
     }
 
-    @GameTest(maxTicks = 700, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 700, batch = "pad16_RifleClashTests_trueLoveBeamIsAnsweredByTheRifle")
     public void trueLoveBeamIsAnsweredByTheRifle(GameTestHelper h) {
         floor(h);
         ServerPlayer p = ready(h, 3.5, 7.0, RifleTests.TO_MAX);

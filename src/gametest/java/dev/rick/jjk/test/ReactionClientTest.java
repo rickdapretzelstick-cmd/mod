@@ -37,7 +37,7 @@ public class ReactionClientTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s run kill @e[type=jjk:training_dummy,distance=..60]");
             server.runCommand("execute as @a at @s rotated 0 0 run summon jjk:training_dummy ^ ^ ^4");
             ctx.waitTicks(20);
-            int dummy = server.computeOnServer(srv -> dummy(srv.getPlayerList().getPlayers().getFirst()).getId());
+            int dummy = server.computeOnServer(srv -> dummy(srv.getPlayerList().getPlayers().get(0)).getId());
             List<String> wrong = new ArrayList<>();
             // From each side, light: the flinch for that side (the front alternates between its two).
             expect(ctx, server, dummy, 0, 10, wrong, "reaction_hit_front", "reaction_hit_front_b");
@@ -48,12 +48,12 @@ public class ReactionClientTest implements FabricClientGameTest {
             expect(ctx, server, dummy, 0, 24, wrong, "reaction_hit_front_heavy");
             expect(ctx, server, dummy, 180, 24, wrong, "reaction_hit_back_heavy");
             // Floored, then up.
-            server.runOnServer(srv -> Statuses.apply(dummy(srv.getPlayerList().getPlayers().getFirst()), CombatStatus.KNOCKDOWN, 20));
+            server.runOnServer(srv -> Statuses.apply(dummy(srv.getPlayerList().getPlayers().get(0)), CombatStatus.KNOCKDOWN, 20));
             ctx.waitTicks(5);
             String down = ctx.computeOnClient(mc -> ClientAnimations.reactionOf(dummy));
             if (!"reaction_knockdown".equals(down)) wrong.add("knockdown -> " + down);
             server.runOnServer(srv -> {
-                LivingEntity d = dummy(srv.getPlayerList().getPlayers().getFirst());
+                LivingEntity d = dummy(srv.getPlayerList().getPlayers().get(0));
                 dev.rick.jjk.core.combat.Combat.state(d).remove(CombatStatus.KNOCKDOWN);
                 Statuses.apply(d, CombatStatus.WAKEUP, 10);
             });
@@ -68,7 +68,7 @@ public class ReactionClientTest implements FabricClientGameTest {
     private static void expect(ClientGameTestContext ctx, TestServerContext server, int dummyId, float side, int stun, List<String> wrong,
                                String... want) {
         server.runOnServer(srv -> {
-            ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
             LivingEntity d = dummy(p);
             float yaw = (d.yBodyRot + side) * Mth.DEG_TO_RAD;
             // (A point 2 blocks out on that side of where it faces; for its left, the side of its left hand.)

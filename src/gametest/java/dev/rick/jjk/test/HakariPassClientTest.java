@@ -55,17 +55,17 @@ public class HakariPassClientTest implements FabricClientGameTest {
             // Whose clips: the player's, or (Rika's) the curse Yuta summons.
             int target = ctx.computeOnClient(mc -> mc.player.getId());
             if (pass.equals("rika")) {
-                server.runOnServer(srv -> dev.rick.jjk.core.character.CharacterService.assign(srv.getPlayerList().getPlayers().getFirst(),
+                server.runOnServer(srv -> dev.rick.jjk.core.character.CharacterService.assign(srv.getPlayerList().getPlayers().get(0),
                         dev.rick.jjk.core.character.Characters.get("yuta")));
                 ctx.waitTicks(10);
                 server.runOnServer(srv -> {
-                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var p = srv.getPlayerList().getPlayers().get(0);
                     dev.rick.jjk.core.ability.Casters.get(p).input(dev.rick.jjk.core.ability.AbilitySlot.SKILL_5, true, 0, 0, null);
                     dev.rick.jjk.core.ability.Casters.get(p).input(dev.rick.jjk.core.ability.AbilitySlot.SKILL_5, false, 0, 0, null);
                 });
                 ctx.waitTicks(60); // summoned and settled
                 target = server.computeOnServer(srv -> {
-                    var r = dev.rick.jjk.yuta.YutaState.of(srv.getPlayerList().getPlayers().getFirst()).rika();
+                    var r = dev.rick.jjk.yuta.YutaState.of(srv.getPlayerList().getPlayers().get(0)).rika();
                     if (r == null) throw new AssertionError("Rika wasn't summoned");
                     return r.getId();
                 });
@@ -112,7 +112,7 @@ public class HakariPassClientTest implements FabricClientGameTest {
                 Files.createDirectories(dir);
                 for (int s = 0; s * 6 < rows.size(); s++) {
                     List<BufferedImage> part = rows.subList(s * 6, Math.min(rows.size(), (s + 1) * 6));
-                    BufferedImage sheet = new BufferedImage(part.getFirst().getWidth(), part.size() * (TH + 18), BufferedImage.TYPE_INT_RGB);
+                    BufferedImage sheet = new BufferedImage(part.get(0).getWidth(), part.size() * (TH + 18), BufferedImage.TYPE_INT_RGB);
                     Graphics2D g = sheet.createGraphics();
                     for (int r = 0; r < part.size(); r++) g.drawImage(part.get(r), 0, r * (TH + 18), null);
                     g.dispose();

@@ -28,14 +28,15 @@ import dev.rick.jjk.gojo.TeleportAbility;
 import dev.rick.jjk.gojo.InfinityAbility;
 import dev.rick.jjk.registry.ModDamageTypes;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -135,7 +136,7 @@ public class GojoGameTests {
 
     // --- melee ---
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_GojoGameTests")
     public void lightChainEndsInKnockbackFinisher(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy target = dummy(h, 5, 4);
@@ -150,7 +151,7 @@ public class GojoGameTests {
                 })
                 .thenIdle(7).thenExecute(() -> light(g, 0))
                 .thenIdle(7).thenExecute(() -> {
-                    h.assertValueEqual(Combat.state(target).comboCount(h.getLevel().getGameTime(), 40), 3, "combo after 3 lights");
+                    Gt.assertValueEqual(h, Combat.state(target).comboCount(h.getLevel().getGameTime(), 40), 3, "combo after 3 lights");
                     light(g, 0);
                 })
                 .thenIdle(10).thenExecute(() -> {
@@ -160,7 +161,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_GojoGameTests")
     public void uppercutLaunchesWhenJumpHeld(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy target = dummy(h, 5, 4);
@@ -177,7 +178,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_GojoGameTests")
     public void guardBlocksLightsAndHeavyBreaksIt(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy target = dummy(h, 5, 4);
@@ -189,17 +190,17 @@ public class GojoGameTests {
         float hp = target.getHealth();
         Hit light = Hit.builder(g, "t").damage(3).tag(AttackTag.MELEE).origin(g.getEyePosition()).hitstun(10).knockback(Knockback.NONE).build();
         HitResult r = HitResolver.resolve(light, target);
-        h.assertValueEqual(r.outcome(), HitResult.Outcome.BLOCKED, "guarded light");
+        Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.BLOCKED, "guarded light");
         h.assertTrue(target.getHealth() == hp, "blocked melee deals no damage");
         h.assertTrue(!ts.has(CombatStatus.HITSTUN), "blocked hit causes no hitstun");
         Hit heavy = Hit.builder(g, "t").damage(8).tag(AttackTag.MELEE, AttackTag.HEAVY, AttackTag.GUARD_BREAK).origin(g.getEyePosition()).hitstun(20).build();
         HitResult r2 = HitResolver.resolve(heavy, target);
-        h.assertValueEqual(r2.outcome(), HitResult.Outcome.GUARD_BROKEN, "heavy breaks guard");
+        Gt.assertValueEqual(h, r2.outcome(), HitResult.Outcome.GUARD_BROKEN, "heavy breaks guard");
         h.assertTrue(ts.has(CombatStatus.GUARD_BROKEN) && !ts.isGuarding(), "defender is guard-broken");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void perfectGuardParriesAttacker(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy target = dummy(h, 5, 4);
@@ -207,12 +208,12 @@ public class GojoGameTests {
         face(target, g.getEyePosition());
         Combat.state(target).startGuard(h.getLevel().getGameTime());
         HitResult r = HitResolver.resolve(Hit.builder(g, "t").damage(3).tag(AttackTag.MELEE).origin(g.getEyePosition()).build(), target);
-        h.assertValueEqual(r.outcome(), HitResult.Outcome.PARRIED, "parry");
+        Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.PARRIED, "parry");
         h.assertTrue(Combat.has(g, CombatStatus.GUARD_BROKEN), "attacker punished");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 120)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "cls_GojoGameTests")
     public void downslamKnocksDownAndOnlyGroundAttacksConnect(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy target = dummy(h, 5, 4);
@@ -237,15 +238,15 @@ public class GojoGameTests {
                 .thenWaitUntil(() -> h.assertTrue(Combat.has(target, CombatStatus.KNOCKDOWN), "spiked target is knocked down on landing"))
                 .thenExecute(() -> {
                     HitResult whiff = HitResolver.resolve(Hit.builder(g, "t").damage(3).tag(AttackTag.MELEE).build(), target);
-                    h.assertValueEqual(whiff.outcome(), HitResult.Outcome.WHIFF, "normal melee whiffs on a downed target");
+                    Gt.assertValueEqual(h, whiff.outcome(), HitResult.Outcome.WHIFF, "normal melee whiffs on a downed target");
                     HitResult otg = HitResolver.resolve(Hit.builder(g, "t").damage(3).tag(AttackTag.MELEE, AttackTag.OTG)
                             .knockback(Knockback.set(new Vec3(0, 0.5, 0))).build(), target);
-                    h.assertValueEqual(otg.outcome(), HitResult.Outcome.HIT, "ground attack connects");
+                    Gt.assertValueEqual(h, otg.outcome(), HitResult.Outcome.HIT, "ground attack connects");
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void longCombosLoseHitstun(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy target = dummy(h, 5, 4);
@@ -262,7 +263,7 @@ public class GojoGameTests {
 
     private static void airLight(GameTestHelper h, LivingEntity g, LivingEntity target, int expectedChain) {
         h.assertTrue(!g.onGround(), "attacker still airborne before air hit " + (expectedChain + 1) + " (y " + (g.getY() - h.absoluteVec(Vec3.ZERO).y) + ")");
-        h.assertValueEqual(Casters.get(g).melee.chainIndex(), expectedChain, "chain index");
+        Gt.assertValueEqual(h, Casters.get(g).melee.chainIndex(), expectedChain, "chain index");
         face(g, target.getBoundingBox().getCenter());
         light(g, MeleeInputPayload.FLAG_AIRBORNE);
         h.assertTrue(Casters.get(g).melee.current() != null, "air attack " + (expectedChain + 1) + " started");
@@ -270,22 +271,22 @@ public class GojoGameTests {
 
     // --- Infinity ---
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void baseKitIsTheJjsKit(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy g = gojo(h, 4, 4, null);
         AbilityCaster c = Casters.get(g);
         h.assertTrue(!c.toggled(InfinityAbility.ID), "Infinity isn't raised by default");
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_1).id, BlueAbility.ID, "1 Lapse Blue");
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_2).id, RedAbility.ID, "2 Reversal Red");
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_3).id, dev.rick.jjk.gojo.RapidPunchesAbility.ID, "3 Rapid Punches");
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_4).id, dev.rick.jjk.gojo.TwofoldKickAbility.ID, "4 Twofold Kick");
-        h.assertValueEqual(c.ability(AbilitySlot.SKILL_5).id, TeleportAbility.ID, "R Limitless");
-        h.assertValueEqual(c.ability(AbilitySlot.ULTIMATE).id, "awaken", "G Awakening");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_1).id, BlueAbility.ID, "1 Lapse Blue");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_2).id, RedAbility.ID, "2 Reversal Red");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_3).id, dev.rick.jjk.gojo.RapidPunchesAbility.ID, "3 Rapid Punches");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_4).id, dev.rick.jjk.gojo.TwofoldKickAbility.ID, "4 Twofold Kick");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_5).id, TeleportAbility.ID, "R Limitless");
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.ULTIMATE).id, "awaken", "G Awakening");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void infinityStopsMeleeAndCostsEnergy(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy attacker = dummy(h, 3, 4);
@@ -295,24 +296,24 @@ public class GojoGameTests {
         float before = c.energy();
         float hp = g.getHealth();
         HitResult r = HitResolver.resolve(Hit.builder(attacker, "t").damage(6).tag(AttackTag.MELEE).origin(attacker.getEyePosition()).hitstun(10).build(), g);
-        h.assertValueEqual(r.outcome(), HitResult.Outcome.NEGATED, "Infinity negates melee");
+        Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.NEGATED, "Infinity negates melee");
         h.assertTrue(g.getHealth() == hp && !Combat.has(g, CombatStatus.HITSTUN), "no damage, no hitstun");
         h.assertTrue(c.energy() < before, "stopping it cost cursed energy");
         // Vanilla melee is stopped too.
-        attacker.doHurtTarget(h.getLevel(), g);
+        attacker.doHurtTarget(g);
         h.assertTrue(g.getHealth() == hp, "vanilla mob attack stopped");
         // Sure-hit and bypass tags pass.
         HitResult sure = HitResolver.resolve(Hit.builder(attacker, "t").type(ModDamageTypes.SURE_HIT).damage(1).tag(AttackTag.SURE_HIT).build(), g);
-        h.assertValueEqual(sure.outcome(), HitResult.Outcome.HIT, "sure-hit bypasses Infinity");
+        Gt.assertValueEqual(h, sure.outcome(), HitResult.Outcome.HIT, "sure-hit bypasses Infinity");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_GojoGameTests")
     public void infinityHoldsArrowsInTheAir(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy g = withInfinity(gojo(h, 4, 6, null));
         float hp = g.getHealth();
-        Arrow arrow = new Arrow(net.minecraft.world.entity.EntityTypes.ARROW, h.getLevel());
+        Arrow arrow = new Arrow(net.minecraft.world.entity.EntityType.ARROW, h.getLevel());
         Vec3 from = h.absoluteVec(new Vec3(4, 2.2, 0.5));
         arrow.setPos(from.x, from.y, from.z);
         arrow.shoot(0, 0, 1, 2.5f, 0);
@@ -326,7 +327,7 @@ public class GojoGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void infinityCollapsesWhenEnergyRunsOut(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy attacker = dummy(h, 3, 4);
@@ -335,14 +336,14 @@ public class GojoGameTests {
         c.setNoCost(false);
         c.setEnergy(5);
         HitResult r = HitResolver.resolve(Hit.builder(attacker, "t").damage(4).tag(AttackTag.MELEE).build(), g);
-        h.assertValueEqual(r.outcome(), HitResult.Outcome.HIT, "attack lands once Infinity can't be paid for");
+        Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.HIT, "attack lands once Infinity can't be paid for");
         h.assertTrue(!c.toggled(InfinityAbility.ID), "Infinity collapsed");
         h.succeed();
     }
 
     // --- Blue / Red ---
 
-    @GameTest(maxTicks = 100, padding = 16, skyAccess = true, environment = "jjk-test:pull_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "pad16_GojoGameTests_lapseBluePullsSuspendsThenKicks")
     public void lapseBluePullsSuspendsThenKicks(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 7, 4);
@@ -372,7 +373,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 40, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "pad16_GojoGameTests_lapseBlueAtNobodyWhiffs")
     public void lapseBlueAtNobodyWhiffs(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy g = gojo(h, 1, 4, null);
@@ -385,7 +386,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 80, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad16_GojoGameTests_redPointBlankLaunchesAway")
     public void redPointBlankLaunchesAway(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 5.5, 4);
@@ -405,7 +406,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad16_GojoGameTests_limitlessDuringRedPhasesBehindForPointBlank")
     public void limitlessDuringRedPhasesBehindForPointBlank(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 6.5, 4.5);
@@ -430,7 +431,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 100, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "pad16_GojoGameTests_rapidPunchesLocksBarragesAndLaunches")
     public void rapidPunchesLocksBarragesAndLaunches(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 3.5, 4.5);
@@ -457,7 +458,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad16_GojoGameTests_rapidPunchesCantCatchARagdoll")
     public void rapidPunchesCantCatchARagdoll(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 3.5, 4.5);
@@ -475,7 +476,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 80, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad16_GojoGameTests_twofoldKickKicksTwiceAndBouncesHigher")
     public void twofoldKickKicksTwiceAndBouncesHigher(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 3.5, 4.5);
@@ -504,7 +505,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad16_GojoGameTests_twofoldKickFinisherIsPointBlankRed")
     public void twofoldKickFinisherIsPointBlankRed(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 3.5, 4.5);
@@ -520,7 +521,7 @@ public class GojoGameTests {
 
     // --- Hollow Purple ---
 
-    @GameTest(maxTicks = 160, padding = 8)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "pad8_GojoGameTests_hollowPurpleErasesWallAndIgnoresInfinity")
     public void hollowPurpleErasesWallAndIgnoresInfinity(GameTestHelper h) {
         floor(h, 6);
         for (int y = 1; y < 5; y++) for (int z = 1; z < 8; z++) {
@@ -547,7 +548,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_GojoGameTests")
     public void purpleInterruptedByStunRefunds(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy g = gojo(h, 4, 4, null);
@@ -572,7 +573,7 @@ public class GojoGameTests {
 
     // --- Teleport ---
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void limitlessAppearsInFrontOfTarget(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 6.5, 4.5);
@@ -594,7 +595,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void limitlessNeedsATarget(GameTestHelper h) {
         floor(h, 6);
         for (int y = 1; y < 6; y++) for (int z = -2; z < 10; z++) h.setBlock(3, y, z, Blocks.STONE);
@@ -608,7 +609,7 @@ public class GojoGameTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "pad16_GojoGameTests_limitlessOnAnAirborneTargetKicksThemDown")
     public void limitlessOnAnAirborneTargetKicksThemDown(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 5.5, 4.5);
@@ -631,7 +632,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 140, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 140, batch = "pad16_GojoGameTests_faceGraterFollowsRapidPunches")
     public void faceGraterFollowsRapidPunches(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 3.5, 4.5);
@@ -654,7 +655,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_GojoGameTests")
     public void dashBreaksOutOfARagdoll(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy g = gojo(h, 4, 4, null);
@@ -672,7 +673,7 @@ public class GojoGameTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_GojoGameTests")
     public void sixEyesHealsAndLastsSixtySeconds(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy g = gojo(h, 4, 4, null);
@@ -690,7 +691,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 200, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad16_GojoGameTests_zeroTwoDomainOverloadsRushesThenBurnsOut")
     public void zeroTwoDomainOverloadsRushesThenBurnsOut(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy victim = dummy(h, 6, 4);
@@ -716,7 +717,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 32, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad32_GojoGameTests_redMaxReboundDeliversABlackFlash")
     public void redMaxReboundDeliversABlackFlash(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 6.5, 4.5);
@@ -736,7 +737,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 32, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad32_GojoGameTests_redMaxReboundWithNobodyHurtsGojo")
     public void redMaxReboundWithNobodyHurtsGojo(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy g = gojo(h, 1.5, 4.5, null);
@@ -752,7 +753,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 200, padding = 32, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad32_GojoGameTests_unlimitedPurpleFromMaxBlueAndMaxRed")
     public void unlimitedPurpleFromMaxBlueAndMaxRed(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy g = gojo(h, 0.5, 4.5, null);
@@ -783,7 +784,7 @@ public class GojoGameTests {
 
     // --- Domain ---
 
-    @GameTest(maxTicks = 200, padding = 6)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad6_GojoGameTests_unlimitedVoidOverloadsThenBurnsOut")
     public void unlimitedVoidOverloadsThenBurnsOut(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy victim = dummy(h, 6, 4);
@@ -813,7 +814,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 600, padding = 6)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600, batch = "pad6_GojoGameTests_domainClashCollapsesOne")
     public void domainClashCollapsesOne(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy a = gojo(h, 2, 4, null);
@@ -831,19 +832,19 @@ public class GojoGameTests {
                 .thenExecute(() -> {
                     DomainInstance loser = da[0].isLive() ? db[0] : da[0];
                     DomainInstance winner = loser == da[0] ? db[0] : da[0];
-                    h.assertValueEqual(loser.endReason(), DomainInstance.EndReason.CLASH_LOST, "loser reason");
+                    Gt.assertValueEqual(h, loser.endReason(), DomainInstance.EndReason.CLASH_LOST, "loser reason");
                     h.assertTrue(winner.isLive() && winner.clashingWith() == null, "winner continues");
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_GojoGameTests")
     public void domainCollapsesWhenOwnerDies(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = gojo(h, 4, 4, null);
         DomainInstance d = DomainManager.expand(g, dev.rick.jjk.gojo.UnlimitedVoid.INSTANCE);
         h.assertTrue(d != null, "expanded");
-        g.kill(h.getLevel());
+        g.kill();
         h.runAfterDelay(2, () -> {
             h.assertTrue(!d.isLive(), "domain ended with its owner");
             h.succeed();
@@ -852,7 +853,7 @@ public class GojoGameTests {
 
     // --- Edge cases ---
 
-    @GameTest(maxTicks = 80, padding = 16, skyAccess = true, environment = "jjk-test:pull_c")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad16_GojoGameTests_targetDyingDuringBlueIsHandled")
     public void targetDyingDuringBlueIsHandled(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy target = dummy(h, 7, 4);
@@ -867,7 +868,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_GojoGameTests")
     public void casterRemovedMidCastCleansUp(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy g = gojo(h, 2, 4, null);
@@ -883,23 +884,23 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_GojoGameTests")
     public void invulnerableAndCreativeTargetsAreImmune(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy target = dummy(h, 5, 4);
         TrainingDummy g = gojo(h, 3, 4, target);
-        target.setPermanentlyInvulnerable(true);
+        target.setInvulnerable(true);
         infinityOff(target);
         HitResult r = HitResolver.resolve(Hit.builder(g, "t").damage(5).tag(AttackTag.MELEE).hitstun(10).build(), target);
         h.assertTrue(r.outcome() == HitResult.Outcome.INVALID && !Combat.has(target, CombatStatus.HITSTUN), "invulnerable entity unaffected");
         var creative = h.makeMockServerPlayerInLevel();
         HitResult r2 = HitResolver.resolve(Hit.builder(g, "t").damage(5).tag(AttackTag.MELEE).build(), creative);
-        h.assertValueEqual(r2.outcome(), HitResult.Outcome.INVALID, "creative player");
+        Gt.assertValueEqual(h, r2.outcome(), HitResult.Outcome.INVALID, "creative player");
         creative.discard();
         h.succeed();
     }
 
-    @GameTest(maxTicks = 100, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "pad16_GojoGameTests_simultaneousCastersDontInterfere")
     public void simultaneousCastersDontInterfere(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy a = gojo(h, 1.5, 4, null);
@@ -916,7 +917,7 @@ public class GojoGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void playerCasterSyncsWithoutErrors(GameTestHelper h) {
         applyConfig();
         var player = h.makeMockServerPlayerInLevel();
@@ -930,7 +931,7 @@ public class GojoGameTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_GojoGameTests")
     public void dashGivesEvasionFrames(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy attacker = dummy(h, 3, 4);
@@ -938,12 +939,12 @@ public class GojoGameTests {
         infinityOff(g);
         press(g, AbilitySlot.DASH);
         HitResult r = HitResolver.resolve(Hit.builder(attacker, "t").damage(3).tag(AttackTag.MELEE).build(), g);
-        h.assertValueEqual(r.outcome(), HitResult.Outcome.WHIFF, "dash evades");
+        Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.WHIFF, "dash evades");
         h.assertTrue(g.getDeltaMovement().horizontalDistance() > 0.5, "dash moves");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_GojoGameTests")
     public void techniquesRespectAlliesAndOwnPets(GameTestHelper h) {
         floor(h, 2);
         TrainingDummy ally = dummy(h, 5, 4);
@@ -953,13 +954,13 @@ public class GojoGameTests {
         level.getScoreboard().addPlayerToTeam(g.getScoreboardName(), team);
         level.getScoreboard().addPlayerToTeam(ally.getScoreboardName(), team);
         HitResult r = HitResolver.resolve(Hit.builder(g, "t").damage(5).tag(AttackTag.MELEE).build(), ally);
-        h.assertValueEqual(r.outcome(), HitResult.Outcome.INVALID, "teammates are not hit");
+        Gt.assertValueEqual(h, r.outcome(), HitResult.Outcome.INVALID, "teammates are not hit");
         level.getScoreboard().removePlayerTeam(team);
         h.succeed();
     }
 
     // A 48-block blast: its own widely spaced batch.
-    @GameTest(maxTicks = 140, padding = 60, environment = "jjk-test:blast")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 140, batch = "pad60_GojoGameTests_unlimitedPurpleErasesItsRadiusWhenTheFuseRunsOut")
     public void unlimitedPurpleErasesItsRadiusWhenTheFuseRunsOut(GameTestHelper h) {
         floor(h, 4);
         TrainingDummy target = dummy(h, 6, 4);
@@ -977,7 +978,7 @@ public class GojoGameTests {
                     before[0] = target.getHealth();
                 })
                 .thenIdle(fuse - 5)
-                .thenExecute(() -> h.assertValueEqual(target.getHealth(), before[0], "nothing is erased before the fuse runs out"))
+                .thenExecute(() -> Gt.assertValueEqual(h, target.getHealth(), before[0], "nothing is erased before the fuse runs out"))
                 .thenIdle(8)
                 .thenExecute(() -> h.assertTrue(before[0] - target.getHealth() >= JJKConfig.get().gojo.unlimitedPurpleMinDamage * 0.9f,
                         "the detonation hits for 50-100 inside its radius (took " + (before[0] - target.getHealth()) + ")"))

@@ -24,7 +24,8 @@ import dev.rick.jjk.gojo.UnlimitedVoid;
 import dev.rick.jjk.registry.ModEntities;
 import dev.rick.jjk.ryu.RyuCharacter;
 import dev.rick.jjk.ryu.UnsatisfiedAbility;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -91,7 +92,7 @@ public class StabilityTests {
         return r;
     }
 
-    @GameTest(maxTicks = 80, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = ENV)
     public void unsatisfiedEndsAfterTheFullCombo(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy target = dummy(h, 3.5, 3.8);
@@ -107,7 +108,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void unsatisfiedEndsAfterAWhiff(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy r = ryuFacing(h, null);
@@ -118,7 +119,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void unsatisfiedEndsWhenItsFirstBlowKills(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy target = dummy(h, 3.5, 3.8);
@@ -132,7 +133,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void unsatisfiedEndsWhenInterrupted(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy target = dummy(h, 3.5, 3.8);
@@ -147,7 +148,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = ENV)
     public void unsatisfiedEndsWhenItsTargetIsLost(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy target = dummy(h, 3.5, 3.8);
@@ -162,7 +163,7 @@ public class StabilityTests {
 
     // --- Animation recovery ---
 
-    @GameTest(maxTicks = 80, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = ENV)
     public void aHeldPoseWithNothingBehindItIsReleased(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy g = character(h, GojoCharacter.ID, 3.5, 3.5);
@@ -176,7 +177,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 120, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = ENV)
     public void aHeldPoseThatBelongsToSomethingIsKept(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy g = character(h, GojoCharacter.ID, 3.5, 3.5);
@@ -210,7 +211,7 @@ public class StabilityTests {
         };
     }
 
-    @GameTest(maxTicks = 300, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300, batch = ENV)
     public void aCastStuckFarPastItsLengthIsEnded(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy g = character(h, GojoCharacter.ID, 3.5, 3.5);
@@ -226,7 +227,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 320, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 320, batch = ENV)
     public void aCastHeldUpByAClashIsNeverCut(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy g = character(h, GojoCharacter.ID, 3.5, 3.5);
@@ -241,7 +242,7 @@ public class StabilityTests {
         });
     }
 
-    @GameTest(maxTicks = 20, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = ENV)
     public void respawningStartsFromACleanPose(GameTestHelper h) {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         Anim.play(p, "guard");
@@ -255,7 +256,7 @@ public class StabilityTests {
 
     // --- Hakari's Jackpot ---
 
-    @GameTest(maxTicks = 40, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = ENV)
     public void jackpotHealsEverySurvivableHitAtOnce(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy hk = character(h, dev.rick.jjk.hakari.HakariCharacter.ID, 3.5, 3.5);
@@ -267,7 +268,7 @@ public class StabilityTests {
                 .tag(dev.rick.jjk.core.combat.AttackTag.MELEE, dev.rick.jjk.core.combat.AttackTag.UNBLOCKABLE).noComboScaling().build();
         var r = dev.rick.jjk.core.combat.HitResolver.resolve(hit, hk);
         h.assertTrue(r.outcome() == dev.rick.jjk.core.combat.HitResult.Outcome.HIT, "the hit landed (" + r.outcome() + ")");
-        h.assertValueEqual(hk.getHealth(), max, "healed back to full the instant it landed");
+        Gt.assertValueEqual(h, hk.getHealth(), max, "healed back to full the instant it landed");
         h.assertTrue(hk.isAlive(), "and alive");
         h.runAfterDelay(12, () -> {
             // One blow that would kill him from full health: that is the one thing that ends him.
@@ -292,7 +293,7 @@ public class StabilityTests {
         return d;
     }
 
-    @GameTest(maxTicks = 100, padding = 8, skyAccess = true, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "pad8_StabilityTests_aLaunchThatLandsWhereItStartedDealsNoFallDamage")
     public void aLaunchThatLandsWhereItStartedDealsNoFallDamage(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy d = dummy(h, 3.5, 3.5);
@@ -303,13 +304,13 @@ public class StabilityTests {
         h.runAfterDelay(8, () -> h.assertTrue(d.getY() > h.absoluteVec(new Vec3(0, 4, 0)).y, "high in the air"));
         h.runAfterDelay(80, () -> {
             h.assertTrue(d.onGround(), "landed");
-            h.assertValueEqual(d.getHealth(), hp, "no fall damage: the height was the move's");
+            Gt.assertValueEqual(h, d.getHealth(), hp, "no fall damage: the height was the move's");
             h.assertTrue(!dev.rick.jjk.core.combat.LaunchHeight.tracking(d), "and the launch is forgotten");
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 8, skyAccess = true, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad8_StabilityTests_onlyTheDropBelowTheLaunchPointCounts")
     public void onlyTheDropBelowTheLaunchPointCounts(GameTestHelper h) {
         floor(h, 8);
         // Two dummies on 6-block pillars: one simply walks off, the other is launched off it by a move.
@@ -341,7 +342,7 @@ public class StabilityTests {
     private static void trackFalls() {
         if (fallsHooked) return;
         fallsHooked = true;
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
+        dev.rick.jjk.compat.DamageEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) FALLS.merge(e.getId(), taken, Float::sum);
         });
     }
@@ -350,7 +351,7 @@ public class StabilityTests {
         return FALLS.getOrDefault(e.getId(), 0f);
     }
 
-    @GameTest(maxTicks = 200, padding = 12, skyAccess = true, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad12_StabilityTests_sukunasRushNeverHurtsEitherOfThemOnTheWayDown")
     public void sukunasRushNeverHurtsEitherOfThemOnTheWayDown(GameTestHelper h) {
         trackFalls();
         floor(h, 18);
@@ -375,16 +376,16 @@ public class StabilityTests {
                 .thenIdle(50)
                 .thenExecute(() -> {
                     h.assertTrue(airborne[0] && airborne[1], "both went up into the air (" + airborne[0] + "/" + airborne[1] + ")");
-                    h.assertTrue(s.onGround() && target.onGround(), "both back down");
+                    h.assertTrue(s.onGround() && target.onGround(), "both back down (" + h.relativeVec(s.position()) + " " + s.onGround() + " / " + h.relativeVec(target.position()) + " " + target.onGround() + ")");
                     h.assertTrue(hp - target.getHealth() >= 20, "the move landed (" + (hp - target.getHealth()) + ")");
-                    h.assertValueEqual(fell(s), 0f, "Sukuna takes no fall damage from his own leap");
-                    h.assertValueEqual(fell(target), 0f, "nor does his victim from the knee and slam");
+                    Gt.assertValueEqual(h, fell(s), 0f, "Sukuna takes no fall damage from his own leap");
+                    Gt.assertValueEqual(h, fell(target), 0f, "nor does his victim from the knee and slam");
                     h.assertTrue(s.isAlive() && target.isAlive(), "both alive");
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 8, skyAccess = true, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad8_StabilityTests_heightFromATeleportOrAMidComboHitIsNeverFallDamage")
     public void heightFromATeleportOrAMidComboHitIsNeverFallDamage(GameTestHelper h) {
         trackFalls();
         floor(h, 8);
@@ -408,8 +409,8 @@ public class StabilityTests {
                 .thenIdle(90)
                 .thenExecute(() -> {
                     h.assertTrue(teleported.onGround() && juggled.onGround() && plain.onGround(), "all landed");
-                    h.assertValueEqual(fell(teleported), 0f, "a move's teleport upward: no fall damage");
-                    h.assertValueEqual(fell(juggled), 0f, "airborne mid-combo: no fall damage above where it stood");
+                    Gt.assertValueEqual(h, fell(teleported), 0f, "a move's teleport upward: no fall damage");
+                    Gt.assertValueEqual(h, fell(juggled), 0f, "airborne mid-combo: no fall damage above where it stood");
                     h.assertTrue(fell(plain) > 0, "an ordinary twelve-block fall still hurts (" + fell(plain) + ")");
                 })
                 .thenSucceed();
@@ -449,7 +450,7 @@ public class StabilityTests {
     private static JJKConfig.Domain savedDomain;
     private static Object[] saved;
 
-    @GameTest(maxTicks = 700, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 700, batch = "pad16_StabilityTests_anOpenDomainOutlastsItsOwnerAndVictimWalkingOut")
     public void anOpenDomainOutlastsItsOwnerAndVictimWalkingOut(GameTestHelper h) {
         Runnable restore = domainConfig();
         floor(h, 8);
@@ -486,7 +487,7 @@ public class StabilityTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 400, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400, batch = "pad16_StabilityTests_authenticMutualLoveStaysOpenWhenItsEnemyWalksOut")
     public void authenticMutualLoveStaysOpenWhenItsEnemyWalksOut(GameTestHelper h) {
         Runnable restore = domainConfig();
         floor(h, 8);
@@ -511,7 +512,7 @@ public class StabilityTests {
     }
 
     // Its own batch: it sets the shared domain length to "for ever", which the other domain tests here mustn't see.
-    @GameTest(maxTicks = 600, padding = 16, environment = "jjk-test:domain_ceiling")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600, batch = "pad16_StabilityTests_noDomainOutlivesItsCeiling")
     public void noDomainOutlivesItsCeiling(GameTestHelper h) {
         Runnable restore = domainConfig();
         JJKConfig.Domain cfg = JJKConfig.get().domain;
@@ -545,7 +546,7 @@ public class StabilityTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 200, padding = 16, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad16_StabilityTests_cancellingAnOpenDomainStillCleansUp")
     public void cancellingAnOpenDomainStillCleansUp(GameTestHelper h) {
         Runnable restore = domainConfig();
         floor(h, 8);

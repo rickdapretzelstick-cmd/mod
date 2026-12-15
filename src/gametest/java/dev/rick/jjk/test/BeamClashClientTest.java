@@ -46,7 +46,7 @@ public class BeamClashClientTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s run kill @e[type=jjk:training_dummy,distance=..60]");
             server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
             double[] home = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return new double[] {p.getX(), p.getY(), p.getZ()};
             });
             server.runCommand("effect give @a minecraft:resistance infinite 4 true");
@@ -80,7 +80,7 @@ public class BeamClashClientTest implements FabricClientGameTest {
             }
             if (!answered) {
                 String why = server.computeOnServer(s -> {
-                    ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                    ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                     var c = Casters.get(p);
                     return "player casting " + (c.cast() == null ? "-" : c.cast().ability.id + "@" + c.cast().age()) + ", refusal " + c.lastRefusal
                             + ", rival " + (rival(s) != null) + ", miss " + BeamClashManager.lastMiss;
@@ -140,7 +140,7 @@ public class BeamClashClientTest implements FabricClientGameTest {
             }
             if (!prompt) {
                 String why = server.computeOnServer(s -> {
-                    ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                    ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                     TrainingDummy r = rival(s);
                     return "rival casting " + (r == null || Casters.get(r).cast() == null ? "-" : Casters.get(r).cast().ability.id + "@" + Casters.get(r).cast().age())
                             + " refusal " + (r == null ? "?" : Casters.get(r).lastRefusal) + ", miss " + BeamClashManager.lastMiss;
@@ -166,7 +166,7 @@ public class BeamClashClientTest implements FabricClientGameTest {
 
     private void spawnRyu(double ahead) {
         server.runOnServer(s -> {
-            ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             var level = p.level();
             var look = p.getLookAngle().multiply(1, 0, 1).normalize();
             var r = new TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);

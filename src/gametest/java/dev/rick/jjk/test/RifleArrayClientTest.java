@@ -24,7 +24,7 @@ public class RifleArrayClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> {
                 dummy = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), "Arr"));
                 dummy.setId(900_001);
-                dummy.snapTo(mc.player.getX(), mc.player.getY(), mc.player.getZ() + 3, 0, 0);
+                dummy.moveTo(mc.player.getX(), mc.player.getY(), mc.player.getZ() + 3, 0, 0);
                 mc.level.addEntity(dummy);
             });
             Object[][] seq = {{RifleServer.Phase.DEPLOY, 28}, {RifleServer.Phase.CHARGE, 30}, {RifleServer.Phase.READY, 0, 15},
@@ -55,7 +55,7 @@ public class RifleArrayClientTest implements FabricClientGameTest {
             var server = sp.getServer();
             server.runCommand("gamemode survival @a");
             server.runOnServer(srv -> {
-                var p = srv.getPlayerList().getPlayers().getFirst();
+                var p = srv.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.character.CharacterService.assign(p, null);
                 dev.rick.jjk.progression.tool.kit.CursedSlot.set(p, new net.minecraft.world.item.ItemStack(dev.rick.jjk.progression.ProgressionItems.CURSED_RIFLE));
                 dev.rick.jjk.progression.tool.kit.CursedKits.update(p);
@@ -69,7 +69,7 @@ public class RifleArrayClientTest implements FabricClientGameTest {
             for (int i = 0; i < 200; i++) {
                 if (i == 70) ctx.getInput().releaseKey(ult);
                 ctx.waitTicks(1);
-                String ph = server.computeOnServer(srv -> RifleServer.phase(srv.getPlayerList().getPlayers().getFirst()).name());
+                String ph = server.computeOnServer(srv -> RifleServer.phase(srv.getPlayerList().getPlayers().get(0)).name());
                 float z = ctx.computeOnClient(mc -> {
                     PoseFrame f = RifleClient.pose(mc.player, mc.level.getGameTime());
                     float[] v = f == null ? null : f.named("arm_left_slider", Clip.POS);

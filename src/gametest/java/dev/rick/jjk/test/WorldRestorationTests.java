@@ -8,13 +8,14 @@ import dev.rick.jjk.core.domain.structure.StructureSpec;
 import dev.rick.jjk.core.world.WorldRestoration;
 import dev.rick.jjk.registry.ModBlocks;
 import dev.rick.jjk.util.Destruction;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,7 +68,7 @@ public class WorldRestorationTests {
     private static List<ItemEntity> items(GameTestHelper h) {
         // This test's own area only: tests run side by side, and a neighbour's drops (one hands its block back as an item
         // on purpose) must not count here.
-        return h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(2), e -> true);
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, Gt.bounds(h).inflate(2), e -> true);
     }
 
     /** What lies about, and where (relative to the test), for a failure message. */
@@ -91,7 +92,7 @@ public class WorldRestorationTests {
 
     // --- Timing ---
 
-    @GameTest(maxTicks = 160, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "jjk-test:restore_a")
     public void everyBlockHasItsOwnTimer(GameTestHelper h) {
         floor(h);
         BlockState stairs = Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP)
@@ -120,7 +121,7 @@ public class WorldRestorationTests {
 
     // --- Attachments ---
 
-    @GameTest(maxTicks = 200, padding = 4, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad4_WorldRestorationTests_attachedBlocksAndEntitiesComeBackWithTheirSupports")
     public void attachedBlocksAndEntitiesComeBackWithTheirSupports(GameTestHelper h) {
         floor(h);
         ServerLevel level = h.getLevel();
@@ -135,13 +136,13 @@ public class WorldRestorationTests {
         level.addFreshEntity(frame);
         BlockPos paintingPos = h.absolutePos(new BlockPos(4, 2, 4));
         var kebab = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
-                .getOrThrow(net.minecraft.world.entity.decoration.painting.PaintingVariants.KEBAB);
+                .getOrThrow(net.minecraft.world.entity.decoration.PaintingVariants.KEBAB);
         level.addFreshEntity(new Painting(level, paintingPos, Direction.NORTH, kebab));
         // Ground cover and things standing on the floor.
         h.setBlock(1, 0, 1, Blocks.GRASS_BLOCK);
         h.setBlock(1, 1, 1, Blocks.POPPY);
         h.setBlock(2, 0, 1, Blocks.GRASS_BLOCK);
-        h.setBlock(2, 1, 1, Blocks.SHORT_GRASS);
+        h.setBlock(2, 1, 1, Blocks.GRASS);
         h.setBlock(3, 1, 1, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
         h.setBlock(4, 1, 1, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.FACING, Direction.SOUTH));
         h.setBlock(4, 2, 1, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.FACING, Direction.SOUTH));
@@ -173,7 +174,7 @@ public class WorldRestorationTests {
                     assertSame(h, before, "restored scene");
                     h.assertTrue(level.getEntitiesOfClass(Painting.class, new AABB(paintingPos).inflate(1)).size() == 1, "painting back");
                     List<ItemFrame> frames = level.getEntitiesOfClass(ItemFrame.class, new AABB(framePos).inflate(1));
-                    h.assertTrue(frames.size() == 1 && frames.getFirst().getItem().is(Items.DIAMOND), "frame back with its diamond");
+                    h.assertTrue(frames.size() == 1 && frames.get(0).getItem().is(Items.DIAMOND), "frame back with its diamond");
                     h.assertTrue(items(h).isEmpty(), "still nothing duplicated as drops");
                 })
                 .thenSucceed();
@@ -181,7 +182,7 @@ public class WorldRestorationTests {
 
     // --- Block entities ---
 
-    @GameTest(maxTicks = 160, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "jjk-test:restore_a")
     public void containersComeBackWithTheirContentsAndNeverDuplicate(GameTestHelper h) {
         floor(h);
         BlockState left = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT);
@@ -189,10 +190,10 @@ public class WorldRestorationTests {
         // Double chest facing north: the left half (x=2) pairs with the right half to its east (x=3).
         h.setBlock(2, 1, 3, left);
         h.setBlock(3, 1, 3, right);
-        h.getBlockEntity(new BlockPos(2, 1, 3), ChestBlockEntity.class).setItem(0, new ItemStack(Items.DIAMOND, 5));
-        h.getBlockEntity(new BlockPos(3, 1, 3), ChestBlockEntity.class).setItem(4, new ItemStack(Items.EMERALD, 7));
+        Gt.be(h, new BlockPos(2, 1, 3), ChestBlockEntity.class).setItem(0, new ItemStack(Items.DIAMOND, 5));
+        Gt.be(h, new BlockPos(3, 1, 3), ChestBlockEntity.class).setItem(4, new ItemStack(Items.EMERALD, 7));
         h.setBlock(5, 1, 5, Blocks.BARREL);
-        ((net.minecraft.world.level.block.entity.BarrelBlockEntity) h.getBlockEntity(new BlockPos(5, 1, 5),
+        ((net.minecraft.world.level.block.entity.BarrelBlockEntity) Gt.be(h, new BlockPos(5, 1, 5),
                 net.minecraft.world.level.block.entity.BarrelBlockEntity.class)).setItem(2, new ItemStack(Items.GOLD_INGOT, 3));
         h.startSequence()
                 .thenExecute(() -> {
@@ -205,16 +206,16 @@ public class WorldRestorationTests {
                     BlockState other = h.getBlockState(new BlockPos(3, 1, 3));
                     h.assertTrue(other.is(Blocks.CHEST) && other.getValue(ChestBlock.TYPE) == ChestType.SINGLE, "the other half became a single chest: " + other);
                     // A player takes the emeralds out of the surviving half before the restore.
-                    h.getBlockEntity(new BlockPos(3, 1, 3), ChestBlockEntity.class).setItem(4, ItemStack.EMPTY);
+                    Gt.be(h, new BlockPos(3, 1, 3), ChestBlockEntity.class).setItem(4, ItemStack.EMPTY);
                 })
                 .thenIdle(DELAY)
                 .thenExecute(() -> {
                     h.assertTrue(h.getBlockState(new BlockPos(2, 1, 3)) == left && h.getBlockState(new BlockPos(3, 1, 3)) == right, "double chest rejoined");
-                    ChestBlockEntity l = h.getBlockEntity(new BlockPos(2, 1, 3), ChestBlockEntity.class);
+                    ChestBlockEntity l = Gt.be(h, new BlockPos(2, 1, 3), ChestBlockEntity.class);
                     h.assertTrue(l.getItem(0).is(Items.DIAMOND) && l.getItem(0).getCount() == 5, "destroyed half has its diamonds back");
-                    ChestBlockEntity r = h.getBlockEntity(new BlockPos(3, 1, 3), ChestBlockEntity.class);
+                    ChestBlockEntity r = Gt.be(h, new BlockPos(3, 1, 3), ChestBlockEntity.class);
                     h.assertTrue(r.getItem(4).isEmpty(), "the surviving half keeps what the player took (no duplication)");
-                    var barrel = h.getBlockEntity(new BlockPos(5, 1, 5), net.minecraft.world.level.block.entity.BarrelBlockEntity.class);
+                    var barrel = Gt.be(h, new BlockPos(5, 1, 5), net.minecraft.world.level.block.entity.BarrelBlockEntity.class);
                     h.assertTrue(barrel.getItem(2).is(Items.GOLD_INGOT) && barrel.getItem(2).getCount() == 3, "barrel contents back");
                     h.assertTrue(items(h).isEmpty(), "no items anywhere");
                 })
@@ -223,7 +224,7 @@ public class WorldRestorationTests {
 
     // --- Knock-on effects ---
 
-    @GameTest(maxTicks = 160, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "jjk-test:restore_a")
     public void fallingBlocksSetLooseComeBackInPlace(GameTestHelper h) {
         floor(h);
         h.setBlock(4, 1, 4, Blocks.STONE);
@@ -248,7 +249,7 @@ public class WorldRestorationTests {
 
     // --- Repeated damage and conflicts ---
 
-    @GameTest(maxTicks = 160, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "jjk-test:restore_a")
     public void repeatedDamageRestoresTheOriginalAndPlayerChangesArePreserved(GameTestHelper h) {
         floor(h);
         h.setBlock(2, 1, 2, Blocks.DEEPSLATE_BRICKS);
@@ -277,7 +278,7 @@ public class WorldRestorationTests {
 
     // --- Domains ---
 
-    @GameTest(maxTicks = 200, padding = 8, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad8_WorldRestorationTests_domainBlocksWaitForTheirDomainThenDamageRestores")
     public void domainBlocksWaitForTheirDomainThenDamageRestores(GameTestHelper h) {
         floor(h);
         h.setBlock(4, 1, 4, Blocks.EMERALD_BLOCK);
@@ -302,7 +303,7 @@ public class WorldRestorationTests {
 
     // --- Restarts ---
 
-    @GameTest(maxTicks = 120, environment = "jjk-test:restore_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "jjk-test:restore_b")
     public void pendingRestorationSurvivesARestart(GameTestHelper h) {
         floor(h);
         h.setBlock(3, 1, 3, Blocks.LAPIS_BLOCK);
@@ -326,7 +327,7 @@ public class WorldRestorationTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 6, environment = "jjk-test:restore_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad6_WorldRestorationTests_aHugeDestructionStaysALightLoadAndStillPopsWhatHungOnIt")
     public void aHugeDestructionStaysALightLoadAndStillPopsWhatHungOnIt(GameTestHelper h) {
         applyConfig();
         // A solid 15x9x15 block of stone (about 2000 blocks), a torch standing on top of it just outside the sphere.

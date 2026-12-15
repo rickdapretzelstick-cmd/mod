@@ -26,21 +26,21 @@ public class RifleFpClientTest implements FabricClientGameTest {
             server.runCommand("gamemode creative @a");
             server.runCommand("tp @a 0 ~ 0 0 10");
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 CursedSlot.set(p, new ItemStack(ProgressionItems.CURSED_RIFLE));
                 CursedKits.update(p);
             });
             ctx.waitTicks(60);
             shot(ctx, "ready");
             // Braced to guard (raised on the server, as the key does), a blow caught on it, and down again.
-            server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst())
+            server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().get(0))
                     .input(dev.rick.jjk.core.ability.AbilitySlot.GUARD, true, 0, 0, null));
             ctx.waitTicks(10);
             shot(ctx, "guard");
             ctx.runOnClient(mc -> RifleClient.guardHit(mc.player.getId(), mc.level.getGameTime(), false));
             ctx.waitTicks(1);
             shot(ctx, "guard_hit");
-            server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst())
+            server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().get(0))
                     .input(dev.rick.jjk.core.ability.AbilitySlot.GUARD, false, 0, 0, null));
             ctx.waitTicks(14);
             shot(ctx, "guard_down");

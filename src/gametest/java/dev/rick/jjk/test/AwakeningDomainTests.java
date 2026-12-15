@@ -25,7 +25,8 @@ import dev.rick.jjk.gojo.UnlimitedVoid;
 import dev.rick.jjk.registry.ModBlocks;
 import dev.rick.jjk.registry.ModEntities;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -82,7 +83,7 @@ public class AwakeningDomainTests {
 
     // --- Awakening ---
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_AwakeningDomainTests")
     public void meterFillsFromCombatAndGatesAwakening(GameTestHelper h) {
         floor(h);
         TrainingDummy target = dummy(h, 5, 4);
@@ -103,11 +104,11 @@ public class AwakeningDomainTests {
                 .thenExecute(() -> h.assertTrue(Combat.has(g, CombatStatus.AWAKENING), "transition state (untouchable, rooted)"))
                 .thenWaitUntil(() -> h.assertTrue(c.isAwakened(), "awakened after the transition"))
                 .thenExecute(() -> {
-                    h.assertValueEqual(c.ability(AbilitySlot.SKILL_1).id, BlueAbility.MAX_ID, "1 is Lapse Blue MAX");
-                    h.assertValueEqual(c.ability(AbilitySlot.SKILL_2).id, RedAbility.MAX_ID, "2 is Reversal Red MAX");
-                    h.assertValueEqual(c.ability(AbilitySlot.SKILL_3).id, HollowPurpleAbility.ID, "3 is Hollow Purple");
-                    h.assertValueEqual(c.ability(AbilitySlot.SKILL_4).id, UnlimitedVoid.ID, "4 is Infinite Void");
-                    h.assertValueEqual(c.ability(AbilitySlot.SKILL_5).id, dev.rick.jjk.gojo.TeleportAbility.ID, "R is still Limitless");
+                    Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_1).id, BlueAbility.MAX_ID, "1 is Lapse Blue MAX");
+                    Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_2).id, RedAbility.MAX_ID, "2 is Reversal Red MAX");
+                    Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_3).id, HollowPurpleAbility.ID, "3 is Hollow Purple");
+                    Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_4).id, UnlimitedVoid.ID, "4 is Infinite Void");
+                    Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_5).id, dev.rick.jjk.gojo.TeleportAbility.ID, "R is still Limitless");
                     h.assertTrue(!c.toggled("infinity"), "Infinity is out of the moveset, so awakening doesn't raise it");
                 })
                 .thenIdle(20)
@@ -118,14 +119,14 @@ public class AwakeningDomainTests {
                 .thenIdle(3)
                 .thenExecute(() -> {
                     h.assertTrue(!c.isAwakened(), "empty meter ends Awakening");
-                    h.assertValueEqual(c.ability(AbilitySlot.SKILL_1).id, BlueAbility.ID, "back to base Blue");
+                    Gt.assertValueEqual(h, c.ability(AbilitySlot.SKILL_1).id, BlueAbility.ID, "back to base Blue");
                     c.gainAwakening(10);
                     h.assertTrue(c.awakening() == 0, "no refill right after Awakening ends");
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 5)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 5, batch = "cls_AwakeningDomainTests")
     public void hollowPurpleIsAwakeningOnlyAndMaxIsATierAbove(GameTestHelper h) {
         applyConfig();
         var gojo = Characters.get(GojoCharacter.ID);
@@ -145,7 +146,7 @@ public class AwakeningDomainTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_AwakeningDomainTests")
     public void awakenedMovesLeaveTheMeterAlone(GameTestHelper h) {
         floor(h);
         TrainingDummy g = gojo(h, 2, 4);
@@ -168,7 +169,7 @@ public class AwakeningDomainTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 12, environment = "jjk-test:pull_d")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad12_AwakeningDomainTests_maxBlueOutclassesBlue")
     public void maxBlueOutclassesBlue(GameTestHelper h) {
         floor(h);
         // A target just outside normal Blue's reach but well inside Max Blue's.
@@ -196,7 +197,7 @@ public class AwakeningDomainTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_AwakeningDomainTests")
     public void ultimateKillsGetFinisherPresentation(GameTestHelper h) {
         floor(h);
         TrainingDummy victim = dummy(h, 5, 4);
@@ -247,7 +248,7 @@ public class AwakeningDomainTests {
         return n;
     }
 
-    @GameTest(maxTicks = 200, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad10_AwakeningDomainTests_domainBuildsSealedStructureAndRestoresExactly")
     public void domainBuildsSealedStructureAndRestoresExactly(GameTestHelper h) {
         floor(h);
         Scene sc = scene(h);
@@ -269,7 +270,7 @@ public class AwakeningDomainTests {
                     h.assertTrue(level.getBlockState(c.below(6)).is(ModBlocks.DOMAIN_BARRIER), "sealed underneath");
                     h.assertTrue(level.getBlockState(c.east(6)).is(ModBlocks.DOMAIN_BARRIER), "walls");
                     h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(c).inflate(10)).isEmpty(),
-                            "replacing the chest dropped nothing");
+                            "replacing the chest dropped nothing (" + level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(c).inflate(10)).stream().map(i -> i.getItem() + "@" + h.relativeVec(i.position())).toList() + ")");
                     // Protection: breaking is refused, explosions do nothing.
                     var breaker = h.makeMockServerPlayerInLevel();
                     BlockPos wall = c.east(6);
@@ -301,7 +302,7 @@ public class AwakeningDomainTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad10_AwakeningDomainTests_crashedDomainIsRecoveredFromDisk")
     public void crashedDomainIsRecoveredFromDisk(GameTestHelper h) {
         floor(h);
         Scene sc = scene(h);
@@ -325,7 +326,7 @@ public class AwakeningDomainTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 160, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "pad10_AwakeningDomainTests_entitiesAreLiftedOutOfRestoredBlocks")
     public void entitiesAreLiftedOutOfRestoredBlocks(GameTestHelper h) {
         floor(h);
         ServerLevel level = h.getLevel();
@@ -350,7 +351,7 @@ public class AwakeningDomainTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 160, padding = 10)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "pad10_AwakeningDomainTests_domainBuildsFromTheFeetOutwardThenUpThenUnderneath")
     public void domainBuildsFromTheFeetOutwardThenUpThenUnderneath(GameTestHelper h) {
         floor(h);
         ServerLevel level = h.getLevel();
@@ -360,8 +361,8 @@ public class AwakeningDomainTests {
         h.setBlock(5, 2, 4, Blocks.WALL_TORCH.defaultBlockState().setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.WEST));
         BlockPos paintingPos = h.absolutePos(new BlockPos(5, 1, 4));
         var kebab = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
-                .getOrThrow(net.minecraft.world.entity.decoration.painting.PaintingVariants.KEBAB);
-        level.addFreshEntity(new net.minecraft.world.entity.decoration.painting.Painting(level, paintingPos, Direction.WEST, kebab));
+                .getOrThrow(net.minecraft.world.entity.decoration.PaintingVariants.KEBAB);
+        level.addFreshEntity(new net.minecraft.world.entity.decoration.Painting(level, paintingPos, Direction.WEST, kebab));
         BlockPos anchor = h.absolutePos(new BlockPos(4, 1, 4));
         var spec = new dev.rick.jjk.core.domain.structure.StructureSpec(5, 1, ModBlocks.DOMAIN_BARRIER.defaultBlockState(),
                 ModBlocks.DOMAIN_FLOOR.defaultBlockState(), true);
@@ -377,7 +378,7 @@ public class AwakeningDomainTests {
                 .thenExecuteAfter(8, () -> {
                     h.assertTrue(ModBlocks.isDomainBlock(at.apply(feet)), "the floor under the caster's feet forms first");
                     h.assertTrue(!ModBlocks.isDomainBlock(at.apply(groundRing)), "the outer ring hasn't been reached yet");
-                    h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.painting.Painting.class,
+                    h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.Painting.class,
                             new net.minecraft.world.phys.AABB(paintingPos).inflate(1)).isEmpty(), "painting taken down whole (no drop)");
                 })
                 .thenExecuteAfter(14, () -> {
@@ -398,7 +399,7 @@ public class AwakeningDomainTests {
                     for (Map.Entry<BlockPos, BlockState> e : before.entrySet()) {
                         h.assertTrue(level.getBlockState(e.getKey()) == e.getValue(), "restored exactly at " + e.getKey() + ": " + level.getBlockState(e.getKey()));
                     }
-                    h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.painting.Painting.class,
+                    h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.Painting.class,
                             new net.minecraft.world.phys.AABB(paintingPos).inflate(1)).size() == 1, "painting hung back up");
                     h.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(anchor).inflate(8)).isEmpty(), "still nothing dropped");
                 })

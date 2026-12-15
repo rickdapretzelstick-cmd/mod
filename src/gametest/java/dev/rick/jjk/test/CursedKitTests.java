@@ -12,7 +12,8 @@ import dev.rick.jjk.progression.tool.CursedTools;
 import dev.rick.jjk.progression.tool.kit.CursedKits;
 import dev.rick.jjk.progression.tool.kit.CursedSlot;
 import dev.rick.jjk.progression.tool.kit.SlaughterDemonKit;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -33,12 +34,11 @@ public class CursedKitTests {
         JJKConfig.get().mastery.enabled = true;
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         p.setPos(h.absoluteVec(new Vec3(1, 1, 1)));
         return p;
     }
 
-    @GameTest(environment = "jjk-test:kit_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "jjk-test:kit_a")
     public void theSlotTakesOnlyCursedToolsAndGivesTheirKit(GameTestHelper h) {
         ServerPlayer p = survivor(h);
         AbilityCaster c = Casters.get(p);
@@ -57,7 +57,7 @@ public class CursedKitTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 80, environment = "jjk-test:kit_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "jjk-test:kit_b")
     public void theSwitchSwapsMovesetsOnlyFromAFreeMomentAndKeepsEachOnesCooldowns(GameTestHelper h) {
         ServerPlayer p = survivor(h);
         CharacterService.assign(p, Characters.get("gojo"));
@@ -87,7 +87,7 @@ public class CursedKitTests {
         h.succeed();
     }
 
-    @GameTest(environment = "jjk-test:kit_d")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "jjk-test:kit_d")
     public void toolMovesCreditTheTool(GameTestHelper h) {
         ServerPlayer p = survivor(h);
         AbilityCaster c = Casters.get(p);

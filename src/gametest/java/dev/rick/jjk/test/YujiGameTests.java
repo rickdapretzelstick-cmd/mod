@@ -23,7 +23,8 @@ import dev.rick.jjk.yuji.DismantleAbility;
 import dev.rick.jjk.yuji.MalevolentShrine;
 import dev.rick.jjk.yuji.YujiCharacter;
 import dev.rick.jjk.yuji.YujiState;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
@@ -115,7 +116,7 @@ public class YujiGameTests {
 
     // --- Kits ---
 
-    @GameTest(maxTicks = 5)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 5, batch = "cls_YujiGameTests")
     public void kitsAndVesselHealth(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy g = yuji(h, 2, 2, null);
@@ -123,10 +124,10 @@ public class YujiGameTests {
         String[] base = {"cursed_strikes", "crushing_blow", "divergent_fist", "manji_kick", "combat_instincts"};
         String[] awk = {"dismantle", "open", "rush", "malevolent_shrine", "cleave"};
         AbilitySlot[] slots = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5};
-        for (int i = 0; i < 5; i++) h.assertValueEqual(c.ability(slots[i]).id, base[i], "base slot " + i);
-        h.assertValueEqual(c.ability(AbilitySlot.ULTIMATE).id, "king_of_curses", "awakening key");
+        for (int i = 0; i < 5; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, base[i], "base slot " + i);
+        Gt.assertValueEqual(h, c.ability(AbilitySlot.ULTIMATE).id, "king_of_curses", "awakening key");
         c.enterAwakening();
-        for (int i = 0; i < 5; i++) h.assertValueEqual(c.ability(slots[i]).id, awk[i], "King of Curses slot " + i);
+        for (int i = 0; i < 5; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, awk[i], "King of Curses slot " + i);
         h.assertTrue(Math.abs(g.getMaxHealth() - 200 * 0.85f) < 0.5f, "Vessel has 85% max health (" + g.getMaxHealth() + ")");
         CharacterService.assign(g, Characters.get(HakariCharacter.ID));
         h.assertTrue(Math.abs(g.getMaxHealth() - 200) < 0.5f, "health back to normal after switching (" + g.getMaxHealth() + ")");
@@ -135,7 +136,7 @@ public class YujiGameTests {
 
     // --- Base kit ---
 
-    @GameTest(maxTicks = 120)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "cls_YujiGameTests")
     public void cursedStrikesSlidesFlurriesAndKicks(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -147,13 +148,13 @@ public class YujiGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(!c.isBusy(), "finished");
             h.assertTrue(hp - target.getHealth() >= 13, "grab, flurry and calf kick landed (" + (hp - target.getHealth()) + ")");
-            h.assertValueEqual(c.melee.chainIndex(), 2, "his M1 count was kept");
+            Gt.assertValueEqual(h, c.melee.chainIndex(), 2, "his M1 count was kept");
             h.assertTrue(!c.input(AbilitySlot.DASH, true, 1, 0, null) && "front_dash_locked".equals(c.lastRefusal)
                     || h.getLevel().getGameTime() >= YujiState.of(g).frontDashLockedUntil, "front dash shut off for a moment (" + c.lastRefusal + ")");
         });
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YujiGameTests")
     public void cursedStrikesBlockedCutsTheSlideShort(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 5.5, 2.5);
@@ -168,7 +169,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YujiGameTests")
     public void airCursedStrikesDropkicksToTheGround(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 6.5, 2.5);
@@ -185,7 +186,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "cls_YujiGameTests")
     public void crushingBlowSlamsTwiceAndLaunches(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -201,7 +202,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YujiGameTests")
     public void crushingBlowWhiffShockwave(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 5.3, 2.5);
@@ -215,7 +216,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YujiGameTests")
     public void divergentFistPunchThenDelayedImpact(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -232,7 +233,7 @@ public class YujiGameTests {
     }
 
     /** Black Flash on the target's back, four times: each keeps Divergent Fist ready, the fourth ends it on cooldown. */
-    @GameTest(maxTicks = 260)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 260, batch = "cls_YujiGameTests")
     public void blackFlashChainsFromBehind(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 4.3, 2.5);
@@ -258,13 +259,13 @@ public class YujiGameTests {
             }).thenIdle(cfg.blackFlashWindowStart + 1).thenExecute(() -> h.assertTrue(press(g, AbilitySlot.SKILL_3), "Black Flash timing " + n))
                     .thenWaitUntil(() -> h.assertTrue(!c.isBusy(), "punch " + n + " done")).thenExecute(() -> {
                         if (n < 4) {
-                            h.assertValueEqual(YujiState.of(g).chain, n, "chain count");
+                            Gt.assertValueEqual(h, YujiState.of(g).chain, n, "chain count");
                             h.assertTrue(c.isReady(AbilitySlot.SKILL_3), "Divergent Fist stays off cooldown in the chain");
                             h.assertTrue(!Combat.has(target, CombatStatus.LAUNCHED), "stunned, not ragdolled");
                             target.setDeltaMovement(Vec3.ZERO);
                             target.teleportTo(h.absoluteVec(new Vec3(4.3, 1, 2.5)).x, h.absoluteVec(new Vec3(4.3, 1, 2.5)).y, h.absoluteVec(new Vec3(4.3, 1, 2.5)).z);
                         } else {
-                            h.assertValueEqual(YujiState.of(g).chain, 0, "the fourth ends it");
+                            Gt.assertValueEqual(h, YujiState.of(g).chain, 0, "the fourth ends it");
                             h.assertTrue(!c.isReady(AbilitySlot.SKILL_3), "and Divergent Fist goes on cooldown");
                             h.assertTrue(target.position().distanceTo(h.absoluteVec(new Vec3(4.3, 1, 2.5))) > 2, "the heavy one blasts them away");
                         }
@@ -273,7 +274,7 @@ public class YujiGameTests {
         seq.thenSucceed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YujiGameTests")
     public void blackFlashFromTheFrontBlastsAway(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -291,7 +292,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YujiGameTests")
     public void manjiKickCountersMelee(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy attacker = dummy(h, 3.5, 2.5);
@@ -307,7 +308,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 70)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 70, batch = "cls_YujiGameTests")
     public void manjiKickDodgesBulletsAndSwoops(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy shooter = dummy(h, 7.5, 2.5);
@@ -322,7 +323,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_YujiGameTests")
     public void combatInstinctsFeintsASkill(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -346,7 +347,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_YujiGameTests")
     public void combatInstinctsFeintsAnM1(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.4, 2.5);
@@ -363,7 +364,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YujiGameTests")
     public void combatInstinctsHurlsAThrowable(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -381,7 +382,7 @@ public class YujiGameTests {
 
     // --- King of Curses ---
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_YujiGameTests")
     public void kingOfCursesTakesOverAndHeals(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy g = yuji(h, 2, 2, null);
@@ -398,7 +399,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_YujiGameTests")
     public void shrineM1sReachThreeTimesAsFar(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -418,7 +419,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_YujiGameTests")
     public void cleaveTakesFortyPercent(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy target = dummy(h, 3.8, 2.5);
@@ -432,7 +433,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_YujiGameTests")
     public void dismantleSlashesFromRange(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -447,7 +448,7 @@ public class YujiGameTests {
     }
 
     // Open's blast reaches 48 blocks: these run in their own widely spaced batch so it never touches another test.
-    @GameTest(maxTicks = 160, padding = 60, environment = "jjk-test:blast")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "pad60_YujiGameTests_worldCuttingSlashChantsAndCutsTheWorld")
     public void worldCuttingSlashChantsAndCutsTheWorld(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -476,7 +477,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 60, environment = "jjk-test:blast")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad60_YujiGameTests_openLoosesTheArrowAndThePillarLifts")
     public void openLoosesTheArrowAndThePillarLifts(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy target = dummy(h, 7.5, 2.5);
@@ -493,7 +494,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "cls_YujiGameTests")
     public void rushHurlsKneesAndSlams(GameTestHelper h) {
         floor(h, 18);
         TrainingDummy target = dummy(h, 6.5, 2.5);
@@ -507,7 +508,7 @@ public class YujiGameTests {
         });
     }
 
-    @GameTest(maxTicks = 200, padding = 12)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad12_YujiGameTests_malevolentShrineSlicesEveryoneInside")
     public void malevolentShrineSlicesEveryoneInside(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy target = dummy(h, 5.5, 5.5);

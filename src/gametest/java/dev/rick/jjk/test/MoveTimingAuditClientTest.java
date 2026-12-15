@@ -45,7 +45,7 @@ public class MoveTimingAuditClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
             int playerId = ctx.computeOnClient(mc -> mc.player.getId());
             String home = server.computeOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 return String.format(Locale.ROOT, "%.2f %.2f %.2f", p.getX(), p.getY(), p.getZ());
             });
 
@@ -58,7 +58,7 @@ public class MoveTimingAuditClientTest implements FabricClientGameTest {
             String only = System.getenv("JJK_AUDIT_CHARS");
             List<String> chars = only == null || only.isBlank() ? List.of("gojo", "hakari", "yuji", "yuta", "ryu") : List.of(only.split(","));
             for (String charId : chars) {
-                server.runOnServer(srv -> CharacterService.assign(srv.getPlayerList().getPlayers().getFirst(), Characters.get(charId)));
+                server.runOnServer(srv -> CharacterService.assign(srv.getPlayerList().getPlayers().get(0), Characters.get(charId)));
                 ctx.waitTicks(10);
                 for (boolean awakened : new boolean[] {false, true}) {
                     for (AbilitySlot slot : AbilitySlot.values()) {
@@ -96,32 +96,32 @@ public class MoveTimingAuditClientTest implements FabricClientGameTest {
         if (awakened) {
             server.runCommand("execute as @a run jjk awakening 100");
             server.runOnServer(srv -> {
-                AbilityCaster c = Casters.get(srv.getPlayerList().getPlayers().getFirst());
+                AbilityCaster c = Casters.get(srv.getPlayerList().getPlayers().get(0));
                 if (!c.isAwakened()) c.enterAwakening();
             });
             ctx.waitTicks(40); // let the transformation play out
         }
         // The dummy too: its hit reactions (a pop or a stuck pose in how it takes the blows is listed as "dummy").
         int dummyId = server.computeOnServer(srv -> {
-            ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
             return p.level().getEntities(p, new AABB(p.blockPosition()).inflate(8), e -> e.getType() == dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY)
                     .stream().findFirst().map(Entity::getId).orElse(-1);
         });
         AnimTrace.start(charId + "_" + label + "_" + abilityId, playerId, dummyId);
         server.runOnServer(srv -> {
-            ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
             AbilityCaster c = Casters.get(p);
             Entity dummy = p.level().getEntities(p, new AABB(p.blockPosition()).inflate(8), e -> e.getType() == dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY)
                     .stream().findFirst().orElse(null);
             c.input(slot, true, 0, 0, dummy);
         });
         ctx.waitTicks(hold);
-        server.runOnServer(srv -> Casters.get(srv.getPlayerList().getPlayers().getFirst()).input(slot, false, 0, 0, null));
+        server.runOnServer(srv -> Casters.get(srv.getPlayerList().getPlayers().get(0)).input(slot, false, 0, 0, null));
         // Until the move has been over for a second (a long move gets 15 s at most).
         int idle = 0;
         for (int t = 0; t < 300 && idle < 20; t++) {
             ctx.waitTicks(1);
-            boolean casting = server.computeOnServer(srv -> Casters.get(srv.getPlayerList().getPlayers().getFirst()).isCasting());
+            boolean casting = server.computeOnServer(srv -> Casters.get(srv.getPlayerList().getPlayers().get(0)).isCasting());
             idle = casting ? 0 : idle + 1;
         }
         ctx.waitTicks(15);
@@ -144,7 +144,7 @@ public class MoveTimingAuditClientTest implements FabricClientGameTest {
     /** A clean slate between moves: no cast, no domain, full energy, the arena restored, one dummy 3 blocks ahead. */
     private static void reset(ClientGameTestContext ctx, TestServerContext server, String home) {
         server.runOnServer(srv -> {
-            ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
             Casters.get(p).interrupt("removed");
         });
         server.runCommand("jjk domain cancel all");

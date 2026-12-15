@@ -17,7 +17,8 @@ import dev.rick.jjk.ryu.RyuCharacter;
 import dev.rick.jjk.yuta.TrueLoveBeamAbility;
 import dev.rick.jjk.yuta.YutaCharacter;
 import dev.rick.jjk.yuta.YutaState;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -105,7 +106,7 @@ public class BeamClashMatchupTests {
 
     // --- The same character on both sides ---
 
-    @GameTest(maxTicks = 700, padding = 8, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 700, batch = "pad8_BeamClashMatchupTests_yutaAgainstYutaClashesFromTheChargeAndIsDecided")
     public void yutaAgainstYutaClashesFromTheChargeAndIsDecided(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy a = character(h, YutaCharacter.ID, 3.5, 1.6);
@@ -148,7 +149,7 @@ public class BeamClashMatchupTests {
         });
     }
 
-    @GameTest(maxTicks = 600, padding = 8, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600, batch = "pad8_BeamClashMatchupTests_ryuAgainstRyuClashesFromTheChargeAndIsDecided")
     public void ryuAgainstRyuClashesFromTheChargeAndIsDecided(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy a = character(h, RyuCharacter.ID, 3.5, 0.8);
@@ -187,7 +188,7 @@ public class BeamClashMatchupTests {
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 8, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120, batch = "pad8_BeamClashMatchupTests_theCounterWindowClosesAfterTheBeamFires")
     public void theCounterWindowClosesAfterTheBeamFires(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy a = character(h, RyuCharacter.ID, 3.5, 0.8);
@@ -250,7 +251,7 @@ public class BeamClashMatchupTests {
         return new StandIn[] {new StandIn(a, oa, ob, sa), new StandIn(b, ob, oa, sb)};
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad8_BeamClashMatchupTests_aFarStrongerBeamOverpowersAtOnce")
     public void aFarStrongerBeamOverpowersAtOnce(GameTestHelper h) {
         StandIn[] p = pair(h, 1f, 0.3f);
         BeamClashSession s = BeamClashManager.clashNow(p[0], p[1]);
@@ -265,12 +266,12 @@ public class BeamClashMatchupTests {
         });
     }
 
-    @GameTest(maxTicks = 420, padding = 8, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 420, batch = "pad8_BeamClashMatchupTests_evenBeamsStruggleTwiceAsLongThenResolve")
     public void evenBeamsStruggleTwiceAsLongThenResolve(GameTestHelper h) {
         StandIn[] p = pair(h, 1f, 0.8f);
         BeamClashSession s = BeamClashManager.clashNow(p[0], p[1]);
         h.assertTrue(!s.overpowered() && s.phase() == BeamClashSession.Phase.INTRO, "close in strength: no instant win");
-        h.assertValueEqual(BeamClashSession.DUEL_TICKS, 2 * 104, "the sustained duel is twice the original 104 ticks");
+        Gt.assertValueEqual(h, BeamClashSession.DUEL_TICKS, 2 * 104, "the sustained duel is twice the original 104 ticks");
         Watch w = new Watch();
         w.session = s;
         h.onEachTick(() -> w.see(h, p[0].owner));
@@ -284,7 +285,7 @@ public class BeamClashMatchupTests {
         });
     }
 
-    @GameTest(maxTicks = 160, padding = 8, environment = ENV)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 160, batch = "pad8_BeamClashMatchupTests_aCancelledBeamEndsTheClashCleanly")
     public void aCancelledBeamEndsTheClashCleanly(GameTestHelper h) {
         StandIn[] p = pair(h, 1f, 1f);
         BeamClashSession s = BeamClashManager.clashNow(p[0], p[1]);

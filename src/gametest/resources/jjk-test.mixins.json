@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "dev.rick.jjk.test.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["HeadlessGlBackendMixin", "ShowcaseCameraMixin", "DeltaTrackerRecordingMixin", "SoundLogMixin"],
+  "package": "dev.rick.jjk.test.servermixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["EncaseMixin", "PaddingMixin", "TestCrashMixin", "TestHeightMixin"],
   "injectors": { "defaultRequire": 1 }
 }

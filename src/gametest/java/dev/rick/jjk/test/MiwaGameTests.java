@@ -19,7 +19,8 @@ import dev.rick.jjk.miwa.PassingCutAbility;
 import dev.rick.jjk.miwa.SimpleDomainAbility;
 import dev.rick.jjk.registry.ModDamageTypes;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -86,22 +87,22 @@ public class MiwaGameTests {
         release(e, slot);
     }
 
-    @GameTest(maxTicks = 20, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "pad8_MiwaGameTests_herKitIsBoundAndTheAwakeningKeyIsEmpty")
     public void herKitIsBoundAndTheAwakeningKeyIsEmpty(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy m = miwa(h, 2, 2, null);
         AbilityCaster c = Casters.get(m);
-        h.assertValueEqual(c.character().id, MiwaCharacter.ID, "New Shadow Style assigned");
+        Gt.assertValueEqual(h, c.character().id, MiwaCharacter.ID, "New Shadow Style assigned");
         AbilitySlot[] slots = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5};
         String[] ids = {"scabbard", "simple_domain", "passing_cut", "piercing_flurry", "iai_step"};
-        for (int i = 0; i < slots.length; i++) h.assertValueEqual(c.ability(slots[i]).id, ids[i], "slot " + slots[i]);
+        for (int i = 0; i < slots.length; i++) Gt.assertValueEqual(h, c.ability(slots[i]).id, ids[i], "slot " + slots[i]);
         h.assertTrue(c.ability(AbilitySlot.ULTIMATE) == null, "G is empty");
         double base = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getBaseValue();
         h.assertTrue(Math.abs(m.getMaxHealth() - base * 0.9) < 0.01, "90% health (" + m.getMaxHealth() + " of " + base + ")");
         h.succeed();
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_releasingTheStanceCutsInsideTheCircleOnly")
     public void releasingTheStanceCutsInsideTheCircleOnly(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy in = dummy(h, 4.5, 6.0);
@@ -115,13 +116,13 @@ public class MiwaGameTests {
         });
         h.runAfterDelay(24, () -> {
             h.assertTrue(in.getHealth() < inHp - 4f, "the one inside was cut (" + (inHp - in.getHealth()) + ")");
-            h.assertValueEqual(out.getHealth(), outHp, "the one outside wasn't");
+            Gt.assertValueEqual(h, out.getHealth(), outHp, "the one outside wasn't");
             h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 100, "the stance's cooldown started when it ended");
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad8_MiwaGameTests_aPerfectDrawOnSomeoneEnteringHitsHarder")
     public void aPerfectDrawOnSomeoneEnteringHitsHarder(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy t = dummy(h, 4.5, 12.5);
@@ -144,7 +145,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_passingCutGoesThroughAndTheCutLandsABeatLater")
     public void passingCutGoesThroughAndTheCutLandsABeatLater(GameTestHelper h) {
         floor(h, 14);
         // Kept near the plot's corner: she ends up behind the target, still inside the plot's ticking chunks.
@@ -157,7 +158,7 @@ public class MiwaGameTests {
         h.runAfterDelay(7, () -> {
             h.assertTrue(Casters.get(m).cast() instanceof PassingCutAbility.Instance p && p.passed(), "she passed through");
             h.assertTrue(m.getZ() > t.getZ() + 0.5, "she stands behind them (" + m.position() + " vs " + t.position() + ")");
-            h.assertValueEqual(t.getHealth(), hp, "the cut hasn't landed yet");
+            Gt.assertValueEqual(h, t.getHealth(), hp, "the cut hasn't landed yet");
         });
         h.runAfterDelay(16, () -> {
             h.assertTrue(t.getHealth() < hp - 5f, "the cut caught up (" + (hp - t.getHealth()) + ")");
@@ -167,7 +168,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_theParryNegatesABlowAndMakesTheFollowUpFree")
     public void theParryNegatesABlowAndMakesTheFollowUpFree(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy a = dummy(h, 4.5, 6.5);
@@ -178,17 +179,17 @@ public class MiwaGameTests {
         h.runAfterDelay(5, () -> HitResolver.resolve(Hit.builder(a, "test_blow").type(ModDamageTypes.MELEE).damage(6f).tag(AttackTag.MELEE)
                 .origin(a.getEyePosition()).hitstun(10).build(), m));
         h.runAfterDelay(7, () -> {
-            h.assertValueEqual(m.getHealth(), hp, "the blow was parried");
+            Gt.assertValueEqual(h, m.getHealth(), hp, "the blow was parried");
             h.assertTrue(Combat.has(a, CombatStatus.GUARD_BROKEN), "the attacker is staggered");
             h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_5) > 100, "R's full cooldown");
             h.assertTrue(press(m, AbilitySlot.SKILL_3), "the free follow-up (" + Casters.get(m).lastRefusal + ")");
             h.assertTrue(Casters.get(m).cast() instanceof PassingCutAbility.Instance, "Passing Cut on the attacker");
-            h.assertValueEqual(Casters.get(m).cooldown(AbilitySlot.SKILL_3), 0, "free: no cooldown started");
+            Gt.assertValueEqual(h, Casters.get(m).cooldown(AbilitySlot.SKILL_3), 0, "free: no cooldown started");
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_aWhiffedParryKeepsTheStanceAndCostsOnlyR")
     public void aWhiffedParryKeepsTheStanceAndCostsOnlyR(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
@@ -203,7 +204,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "pad8_MiwaGameTests_scabbardLurePullsThemIntoTheCircleAndTheStanceStays")
     public void scabbardLurePullsThemIntoTheCircleAndTheStanceStays(GameTestHelper h) {
         floor(h, 16);
         // Kept near the plot's corner, inside its ticking chunks.
@@ -225,7 +226,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 100, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100, batch = "pad8_MiwaGameTests_piercingFlurryEndsKickingThemOffTheBlade")
     public void piercingFlurryEndsKickingThemOffTheBlade(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 6.3);
@@ -241,7 +242,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_offStanceHitsTakeTimeOffTheStancesCooldown")
     public void offStanceHitsTakeTimeOffTheStancesCooldown(GameTestHelper h) {
         floor(h, 14);
         // Kept near the plot's corner: she ends up behind the target, still inside the plot's ticking chunks.
@@ -258,7 +259,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "pad8_MiwaGameTests_aStunBreaksTheStance")
     public void aStunBreaksTheStance(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
@@ -271,7 +272,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "pad8_MiwaGameTests_anM1BitesThenDrivesThrough")
     public void anM1BitesThenDrivesThrough(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy t = dummy(h, 3.5, 4.5);
@@ -293,7 +294,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_anM1DrawsTheSwordWhichRestsUntilTheChainLapses")
     public void anM1DrawsTheSwordWhichRestsUntilTheChainLapses(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
@@ -309,7 +310,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_passingCutFromTheStanceLandsAsADelayedMultislash")
     public void passingCutFromTheStanceLandsAsADelayedMultislash(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy t = dummy(h, 4.5, 2.5);
@@ -327,7 +328,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "pad8_MiwaGameTests_anAirM1NearAFoeLocksThemBothInTheAir")
     public void anAirM1NearAFoeLocksThemBothInTheAir(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy t = h.spawn(ModEntities.TRAINING_DUMMY, new Vec3(3.5, 5, 6.0));
@@ -354,7 +355,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 30, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 30, batch = "pad8_MiwaGameTests_anAirM1AtAGroundedFoeDoesNotLock")
     public void anAirM1AtAGroundedFoeDoesNotLock(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy t = dummy(h, 3.5, 6.0);

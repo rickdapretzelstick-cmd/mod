@@ -4,7 +4,8 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.rick.jjk.command.TestCommand;
 import dev.rick.jjk.config.JJKConfig;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -27,7 +28,6 @@ public class TestMenuTests {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.setGameMode(GameType.SURVIVAL);
         p.setPos(h.absoluteVec(new Vec3(2.5, 1, 2.5)));
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         p.setYRot(-90);
         return p;
     }
@@ -45,7 +45,7 @@ public class TestMenuTests {
         }
     }
 
-    @GameTest(environment = "jjk-test:test_menu_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "jjk-test:test_menu_a")
     public void everyButtonRunsARealCommand(GameTestHelper h) {
         MinecraftServer s = h.getLevel().getServer();
         ServerPlayer p = player(h);

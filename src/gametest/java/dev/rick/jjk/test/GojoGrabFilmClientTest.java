@@ -51,13 +51,13 @@ public class GojoGrabFilmClientTest extends DomainCinematicClientTest {
             film(8);
             section("PULL;;;;1");
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 Utilities.input(p, AbilitySlot.ULTIMATE.ordinal(), true);
             });
             // Released before the auto-snatch (15 ticks after the last item arrives), so the swipe is filmed below.
             film(22);
             String where = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 StringBuilder b = new StringBuilder("eye " + p.getEyePosition() + " look " + p.getLookAngle());
                 for (var e : dev.rick.jjk.gojo.GojoUtilities.held(p)) b.append(" | ").append(e.getItem().getItem()).append(" at ").append(e.position().subtract(p.getEyePosition()));
                 return b.toString();
@@ -67,14 +67,14 @@ public class GojoGrabFilmClientTest extends DomainCinematicClientTest {
             sub = 6;
             section("SNATCH;;;;0.5");
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 Utilities.input(p, AbilitySlot.ULTIMATE.ordinal(), false);
             });
             film(26);
             save();
             cmd("tick unfreeze");
             int got = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) + p.getInventory().countItem(net.minecraft.world.item.Items.GOLDEN_APPLE)
                         + p.getInventory().countItem(net.minecraft.world.item.Items.ENDER_PEARL);
             });

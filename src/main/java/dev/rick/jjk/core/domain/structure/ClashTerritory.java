@@ -130,7 +130,7 @@ public final class ClashTerritory {
             s.paint[i] = want;
             if (s.placed(i)) {
                 BlockState now = s.level.getBlockState(m);
-                if (now != want && (ModBlocks.isDomainBlock(now) || now.isAir() || now == s.targets[i])) s.level.setBlock(m, want, DomainStructure.FLAGS);
+                if (now != want && (ModBlocks.isDomainBlock(now) || now.isAir() || now == s.targets[i])) dev.rick.jjk.core.world.BlockSnapshots.setQuiet(s.level, m, want, DomainStructure.FLAGS);
             }
         }
     }
@@ -157,7 +157,7 @@ public final class ClashTerritory {
                 if (!s.placed(i)) continue;
                 m.set(s.positions[i]);
                 BlockState now = s.level.getBlockState(m);
-                if (now != s.targets[i] && (ModBlocks.isDomainBlock(now) || now.isAir())) s.level.setBlock(m, s.targets[i], DomainStructure.FLAGS);
+                if (now != s.targets[i] && (ModBlocks.isDomainBlock(now) || now.isAir())) dev.rick.jjk.core.world.BlockSnapshots.setQuiet(s.level, m, s.targets[i], DomainStructure.FLAGS);
             }
         }
     }

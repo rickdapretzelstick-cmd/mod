@@ -15,7 +15,8 @@ import dev.rick.jjk.entity.TrainingDummy;
 import dev.rick.jjk.gojo.GojoCharacter;
 import dev.rick.jjk.gojo.UnlimitedVoid;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -75,7 +76,7 @@ public class ClashTests {
         }
     }
 
-    @GameTest(maxTicks = 400, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400, batch = "jjk-test:clash_a")
     public void theBetterPlayerWinsNotTheFirstToExpand(GameTestHelper h) {
         floor(h);
         // The first to expand is the weaker player: activation order must not decide it.
@@ -89,21 +90,21 @@ public class ClashTests {
                 .thenWaitUntil(() -> h.assertTrue(!d[0].isLive() || !d[1].isLive(), "the clash was decided"))
                 .thenExecute(() -> {
                     h.assertTrue(d[1].isLive() && !d[0].isLive(), "the better player's domain survives");
-                    h.assertValueEqual(d[0].endReason(), DomainInstance.EndReason.CLASH_LOST, "the loser lost the clash");
+                    Gt.assertValueEqual(h, d[0].endReason(), DomainInstance.EndReason.CLASH_LOST, "the loser lost the clash");
                     h.assertTrue(d[1].phase() == DomainInstance.Phase.ACTIVE, "the winner's domain takes over");
                     h.assertTrue(!Combat.has(second, CombatStatus.CLASHING), "released after the clash");
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 400, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400, batch = "jjk-test:clash_a")
     public void timingIsJudgedAndDrivesTheMeter(GameTestHelper h) {
         floor(h);
         JJKConfig.Clash cfg = JJKConfig.get().clash;
-        h.assertValueEqual(ClashSession.rate(0), ClashJudgement.PERFECT, "dead on");
-        h.assertValueEqual(ClashSession.rate(cfg.perfectWindowMs + 1), ClashJudgement.GREAT, "just outside perfect");
-        h.assertValueEqual(ClashSession.rate(-(cfg.greatWindowMs + 1)), ClashJudgement.GOOD, "a little early");
-        h.assertValueEqual(ClashSession.rate(cfg.goodWindowMs + 30), ClashJudgement.MISS, "far off");
+        Gt.assertValueEqual(h, ClashSession.rate(0), ClashJudgement.PERFECT, "dead on");
+        Gt.assertValueEqual(h, ClashSession.rate(cfg.perfectWindowMs + 1), ClashJudgement.GREAT, "just outside perfect");
+        Gt.assertValueEqual(h, ClashSession.rate(-(cfg.greatWindowMs + 1)), ClashJudgement.GOOD, "a little early");
+        Gt.assertValueEqual(h, ClashSession.rate(cfg.goodWindowMs + 30), ClashJudgement.MISS, "far off");
         // Two human-driven sorcerers: one plays perfectly, the other never presses.
         TrainingDummy player = gojo(h, 2, 4, -1f);
         TrainingDummy idle = gojo(h, 6, 4, -1f);
@@ -119,20 +120,20 @@ public class ClashTests {
                 .thenWaitUntil(() -> h.assertTrue(s.phase() == ClashSession.Phase.ENDED, "clash over"))
                 .thenExecute(() -> {
                     ClashParticipant p = s.participant(player), q = s.participant(idle);
-                    h.assertValueEqual(p.index, 0, "participants are in expansion order");
+                    Gt.assertValueEqual(h, p.index, 0, "participants are in expansion order");
                     h.assertTrue(p.perfects() > 0 && p.misses() == 0, "on-time presses are PERFECT (" + p.perfects() + " perfect, " + p.misses() + " miss)");
                     h.assertTrue(q.misses() > 0 && q.score() == 0, "silence is all misses");
                     h.assertTrue(meterAfterFirst[0] > 0, "a perfect pushes the meter toward its player");
                     h.assertTrue(p.maxStreak() >= 3, "streak tracked");
                     h.assertTrue(p.accuracy() > 0.99f, "accuracy tracked (" + p.accuracy() + ")");
-                    h.assertValueEqual(s.winner(), 0, "the player who played wins");
-                    h.assertValueEqual(s.outcome(), ClashSession.Outcome.KNOCKOUT, "overwhelmed before the chart ended");
+                    Gt.assertValueEqual(h, s.winner(), 0, "the player who played wins");
+                    Gt.assertValueEqual(h, s.outcome(), ClashSession.Outcome.KNOCKOUT, "overwhelmed before the chart ended");
                     h.assertTrue(!d[1].isLive(), "the silent side's domain collapsed");
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 600, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600, batch = "jjk-test:clash_a")
     public void aDeadEvenClashGoesToSuddenDeath(GameTestHelper h) {
         floor(h);
         TrainingDummy a = gojo(h, 2, 4, -1f);
@@ -155,14 +156,14 @@ public class ClashTests {
                 .thenWaitUntil(() -> h.assertTrue(s.phase() == ClashSession.Phase.ENDED, "clash over"))
                 .thenExecute(() -> {
                     h.assertTrue(s.round() >= 1, "a tie went to sudden death (round " + s.round() + ")");
-                    h.assertValueEqual(s.winner(), 0, "sudden death decided it");
+                    Gt.assertValueEqual(h, s.winner(), 0, "sudden death decided it");
                     h.assertTrue(s.outcome() == ClashSession.Outcome.SUDDEN_DEATH || s.outcome() == ClashSession.Outcome.KNOCKOUT,
                             "decided by play, not a coin flip: " + s.outcome());
                 })
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 400, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400, batch = "jjk-test:clash_a")
     public void strayPressesAndStaleTimesAreHandled(GameTestHelper h) {
         floor(h);
         TrainingDummy a = gojo(h, 2, 4, -1f);
@@ -208,7 +209,7 @@ public class ClashTests {
     }
 
     /** Solo practice: /jjk dummy domain makes a dummy open any domain, and the Awakening button answers it. */
-    @GameTest(maxTicks = 200, environment = "jjk-test:clash_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "jjk-test:clash_b")
     public void dummyDomainCommandCanBeCounteredIntoAClash(GameTestHelper h) {
         floor(h);
         String[][] domains = {{"gojo"}, {"hakari"}, {"yuji"}};
@@ -235,7 +236,7 @@ public class ClashTests {
     }
 
     /** Gojo answers Sukuna's Malevolent Shrine with Infinite Void: the shrine still opens and the two clash. */
-    @GameTest(maxTicks = 200, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "jjk-test:clash_a")
     public void gojoCountersMalevolentShrine(GameTestHelper h) {
         floor(h);
         TrainingDummy sukuna = h.spawn(ModEntities.TRAINING_DUMMY, new Vec3(2, 1, 4));
@@ -264,7 +265,7 @@ public class ClashTests {
     }
 
     /** Vessel answers Infinite Void with the King of Curses and Malevolent Shrine at once, into a clash. */
-    @GameTest(maxTicks = 200, environment = "jjk-test:clash_b")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "jjk-test:clash_b")
     public void yujiCountersWithMalevolentShrine(GameTestHelper h) {
         floor(h);
         TrainingDummy a = opener(h, 2, 4);
@@ -292,7 +293,7 @@ public class ClashTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 200, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "jjk-test:clash_a")
     public void awakeningButtonCountersAnOpeningDomainIntoAClash(GameTestHelper h) {
         floor(h);
         TrainingDummy a = opener(h, 2, 4);
@@ -318,7 +319,7 @@ public class ClashTests {
     }
 
     // Padded past the 34-block counter range: a neighbouring plot opening its own domain would offer this test a fresh window.
-    @GameTest(maxTicks = 200, padding = 40, environment = "jjk-test:clash_a")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200, batch = "pad40_ClashTests_aLateOrUnchargedPressIsANormalAwakening")
     public void aLateOrUnchargedPressIsANormalAwakening(GameTestHelper h) {
         floor(h);
         TrainingDummy a = opener(h, 2, 4);

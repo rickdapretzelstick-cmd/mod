@@ -43,7 +43,7 @@ public class RikaCarryFilmClientTest extends DomainCinematicClientTest {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 dev.rick.jjk.client.CombatMode.set(false);
             });
-            server.runOnServer(s -> dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(s.getPlayerList().getPlayers().getFirst(), false));
+            server.runOnServer(s -> dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(s.getPlayerList().getPlayers().get(0), false));
             ShowcaseCamera.set(70, 7.5f, 2.4f, 2.6f);
             hud(false);
             ctx.waitTicks(20);
@@ -73,7 +73,7 @@ public class RikaCarryFilmClientTest extends DomainCinematicClientTest {
     /** Yuta looks at the point (forward, up, right of his feet) and presses R. */
     private void press(double ahead, double up, double right) {
         server.runOnServer(s -> {
-            ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             float yaw = p.getYRot() * Mth.DEG_TO_RAD;
             Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), rt = new Vec3(-fwd.z, 0, fwd.x);
             Vec3 at = p.position().add(fwd.scale(ahead)).add(rt.scale(right)).add(0, up, 0);

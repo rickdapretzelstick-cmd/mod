@@ -78,7 +78,7 @@ public class GojoClientGameTest implements FabricClientGameTest {
             server.runCommand("execute as @a run jjk nocooldown false");
             server.runCommand("execute as @a run jjk awakening 100");
             server.runOnServer(s -> {
-                var p = s.getPlayerList().getPlayers().getFirst();
+                var p = s.getPlayerList().getPlayers().get(0);
                 Casters.get(p).setEnergy(Casters.get(p).maxEnergy() * 0.62f);
             });
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -101,13 +101,13 @@ public class GojoClientGameTest implements FabricClientGameTest {
 
             // --- Vanilla Minecraft mode: HUD gone and ability keys inert. ---
             ctx.runOnClient(mc -> dev.rick.jjk.client.CombatMode.set(false));
-            float ceBefore = server.computeOnServer(s -> Casters.get(s.getPlayerList().getPlayers().getFirst()).energy());
+            float ceBefore = server.computeOnServer(s -> Casters.get(s.getPlayerList().getPlayers().get(0)).energy());
             in.pressKey(z);
             in.pressKey(x);
             ctx.waitTicks(10);
             ctx.takeScreenshot("01c_vanilla_mode");
             boolean fired = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return Casters.get(p).energy() < ceBefore - 1 || !p.level().getEntitiesOfClass(dev.rick.jjk.entity.BlueEntity.class, p.getBoundingBox().inflate(30)).isEmpty();
             });
             if (fired) throw new AssertionError("ability keys must do nothing in Vanilla Minecraft mode");
@@ -218,7 +218,7 @@ public class GojoClientGameTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s rotated ~ 0 run summon jjk:training_dummy ^-2 ^ ^5");
             ctx.waitTicks(10);
             Map<BlockPos, BlockState> before = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 Map<BlockPos, BlockState> m = new HashMap<>();
                 BlockPos c0 = p.blockPosition();
                 for (BlockPos pos : BlockPos.betweenClosed(c0.offset(-21, -21, -21), c0.offset(21, 21, 21))) m.put(pos.immutable(), p.level().getBlockState(pos));
@@ -255,7 +255,7 @@ public class GojoClientGameTest implements FabricClientGameTest {
             ctx.waitTicks(320);
             ctx.takeScreenshot("23_after_domain");
             String diff = server.computeOnServer(s -> {
-                var level = s.getPlayerList().getPlayers().getFirst().level();
+                var level = s.getPlayerList().getPlayers().get(0).level();
                 if (!DomainStructures.all(level).isEmpty()) return "structure still active";
                 int wrong = 0;
                 String example = "";
@@ -280,7 +280,7 @@ public class GojoClientGameTest implements FabricClientGameTest {
 
             // --- Domain counter: a rival starts opening their domain; with a full meter, the Awakening key answers it. ---
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 dev.rick.jjk.core.combat.Statuses.remove(p, CombatStatus.BURNOUT);
                 var caster = Casters.get(p);
                 caster.endAwakening("test");
@@ -290,7 +290,7 @@ public class GojoClientGameTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s run tp @s ~ ~ ~ ~ 5");
             ctx.waitTicks(5);
             server.runOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var level = p.level();
                 var rival = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, level);
                 var look = p.getLookAngle().multiply(1, 0, 1).normalize();
@@ -352,7 +352,7 @@ public class GojoClientGameTest implements FabricClientGameTest {
             }
             ctx.takeScreenshot("29_clash_won");
             String result = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 var mine = dev.rick.jjk.core.domain.DomainManager.ownedBy(p);
                 return mine != null && mine.isLive() ? "" : "the player's domain should have won the clash";
             });

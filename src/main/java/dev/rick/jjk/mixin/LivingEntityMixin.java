@@ -17,10 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityMixin implements CombatHolder, CasterHolder {
     /** Falls from height a move created don't hurt: only the drop below the launch point counts. */
     @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private double jjk$launchFall(double fallDistance) {
+    private float jjk$launchFall(float fallDistance) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.level().isClientSide()) return fallDistance;
-        return dev.rick.jjk.core.combat.LaunchHeight.adjust(self, fallDistance);
+        return (float) dev.rick.jjk.core.combat.LaunchHeight.adjust(self, fallDistance);
     }
 
     @Unique private CombatState jjk$combat;
@@ -74,7 +74,14 @@ public abstract class LivingEntityMixin implements CombatHolder, CasterHolder {
     private void jjk$hurtHead(net.minecraft.world.damagesource.DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (jjk$hurtDepth++ == 0) jjk$hpBefore = self.getHealth() + self.getAbsorptionAmount();
+        // 1.20.1 has no #minecraft:bypasses_cooldown (later versions do, and the mod tags its damage with it): a tagged
+        // hit lands in full even inside the half-second after another, as a combo needs.
+        if (source.is(JJK$BYPASSES_COOLDOWN)) self.invulnerableTime = 0;
     }
+
+    @Unique
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> JJK$BYPASSES_COOLDOWN = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.DAMAGE_TYPE, new net.minecraft.resources.ResourceLocation("minecraft", "bypasses_cooldown"));
 
     @Inject(method = "hurt", at = @At("RETURN"))
     private void jjk$hurtReturn(net.minecraft.world.damagesource.DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {

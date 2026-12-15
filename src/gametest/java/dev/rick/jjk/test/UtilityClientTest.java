@@ -31,10 +31,10 @@ public class UtilityClientTest implements FabricClientGameTest {
             KeyMapping r = ctx.computeOnClient(mc -> Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().equals("key.jjk.skill_5")).findFirst().orElseThrow());
 
             // Combat Mode (the default): R is Limitless, which with nobody in front does nothing like a travel.
-            Vec3 start = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+            Vec3 start = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).position());
             ctx.getInput().pressKey(r);
             ctx.waitTicks(10);
-            Vec3 after = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+            Vec3 after = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).position());
             if (after.distanceTo(start) > 1.5) throw new AssertionError("Combat Mode: R travelled (" + start + " -> " + after + ")");
 
             // Vanilla mode: the same key travels.
@@ -42,11 +42,11 @@ public class UtilityClientTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             server.runCommand("execute as @a run jjk reset");
             ctx.waitTicks(30);
-            Vec3 before = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+            Vec3 before = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).position());
             ctx.getInput().pressKey(r);
             ctx.waitTicks(10);
             Vec3 moved = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return p.position();
             });
             if (moved.distanceTo(before) < 2) throw new AssertionError("Vanilla mode: R didn't travel (" + before + " -> " + moved + ")");

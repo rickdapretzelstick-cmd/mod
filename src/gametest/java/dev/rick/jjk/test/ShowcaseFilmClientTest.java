@@ -73,7 +73,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             cmd("execute as @a at @s run jjk arena");
             cmd("execute as @a run jjk nocooldown true");
             center = server.computeOnServer(s -> {
-                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                 return new double[] {p.getX(), p.getY(), p.getZ()};
             });
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -187,7 +187,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     private ServerPlayer hero(net.minecraft.server.MinecraftServer s) {
-        return s.getPlayerList().getPlayers().getFirst();
+        return s.getPlayerList().getPlayers().get(0);
     }
 
     private static Entity nearestDummy(ServerPlayer p) {

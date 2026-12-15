@@ -22,6 +22,16 @@ public final class BlockSnapshots {
 
     private BlockSnapshots() {}
 
+    /**
+     * {@code level.setBlock} with {@code flags}, without the old block's container spilling its contents: 26.3's
+     * UPDATE_SKIP_ALL_SIDEEFFECTS skipped that, 1.20.1 has no such flag. Its data is already in the snapshot.
+     */
+    public static boolean setQuiet(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, int flags) {
+        BlockState old = level.getBlockState(pos);
+        if (old.hasBlockEntity() && !old.is(state.getBlock())) net.minecraft.world.Clearable.tryClear(level.getBlockEntity(pos));
+        return level.setBlock(pos, state, flags);
+    }
+
     @Nullable
     public static CompoundTag blockEntity(ServerLevel level, BlockPos pos, BlockState state) {
         if (!state.hasBlockEntity()) return null;
@@ -31,7 +41,7 @@ public final class BlockSnapshots {
 
     /** Puts {@code state} (and its block-entity data) back exactly. */
     public static void place(ServerLevel level, BlockPos pos, BlockState state, @Nullable CompoundTag beTag) {
-        level.setBlock(pos, state, EXACT);
+        setQuiet(level, pos, state, EXACT);
         if (beTag != null) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be != null) {

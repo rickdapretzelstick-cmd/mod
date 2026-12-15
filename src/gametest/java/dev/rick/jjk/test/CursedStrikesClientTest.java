@@ -28,7 +28,7 @@ public class CursedStrikesClientTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s run jjk arena");
             server.runCommand("execute as @a run jjk nocooldown true");
             server.runCommand("effect give @a minecraft:resistance infinite 4 true");
-            server.runOnServer(srv -> CharacterService.assign(srv.getPlayerList().getPlayers().getFirst(), Characters.get("yuji")));
+            server.runOnServer(srv -> CharacterService.assign(srv.getPlayerList().getPlayers().get(0), Characters.get("yuji")));
             ctx.waitTicks(40);
             ctx.runOnClient(mc -> {
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();

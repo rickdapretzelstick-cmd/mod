@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 
 /**
  * The beam clash camera through a real client: the local player (Yuta) answers a Ryu's Every Last Drop the moment its
@@ -42,12 +42,12 @@ public class BeamClashCameraClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
             ctx.waitTicks(20);
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 CharacterService.assign(p, Characters.get(YutaCharacter.ID));
                 Casters.get(p).setNoCost(true);
                 p.teleportTo(p.level(), p.getX(), p.getY(), p.getZ(), java.util.Set.of(), 0f, 0f, true);
-                TrainingDummy r = ModEntities.TRAINING_DUMMY.create(p.level(), EntitySpawnReason.COMMAND);
-                r.snapTo(p.getX(), p.getY(), p.getZ() + 14, 180f, 0f);
+                TrainingDummy r = ModEntities.TRAINING_DUMMY.create(p.level());
+                r.moveTo(p.getX(), p.getY(), p.getZ() + 14, 180f, 0f);
                 r.setMode(TrainingDummy.Mode.STAND);
                 r.setAutoHeal(false);
                 p.level().addFreshEntity(r);
@@ -59,7 +59,7 @@ public class BeamClashCameraClientTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             // Ryu starts charging; the player's window opens with it, and they answer at once.
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 var r = p.level().getEntity(RYU[0]);
                 if (!(r instanceof TrainingDummy ryu)) throw new AssertionError("Ryu is there");
                 if (!Casters.get(ryu).input(AbilitySlot.ULTIMATE, true, 0, 0, null)) throw new AssertionError("Every Last Drop");

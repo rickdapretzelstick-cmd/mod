@@ -13,7 +13,8 @@ import dev.rick.jjk.entity.TrainingDummy;
 import dev.rick.jjk.gojo.GojoCharacter;
 import dev.rick.jjk.hakari.HakariCharacter;
 import dev.rick.jjk.registry.ModEntities;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.util.Mth;
@@ -69,7 +70,7 @@ public class MovesetAuditTests {
         e.setXRot(pitch);
     }
 
-    @GameTest(maxTicks = 5)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 5, batch = "cls_MovesetAuditTests")
     public void configCooldownsMatchTheWiki(GameTestHelper h) {
         JJKConfig defaults = new JJKConfig();
         JJKConfig saved = JJKConfig.get();
@@ -80,7 +81,7 @@ public class MovesetAuditTests {
                 for (Ability a : ch.abilitiesAllModes()) {
                     Integer want = WIKI_COOLDOWN.get(a.id);
                     if (want == null) continue;
-                    h.assertValueEqual(a.cooldown(null), want, a.id + " cooldown (wiki)");
+                    Gt.assertValueEqual(h, a.cooldown(null), want, a.id + " cooldown (wiki)");
                 }
             }
         } finally {
@@ -143,33 +144,33 @@ public class MovesetAuditTests {
         seq.thenSucceed();
     }
 
-    @GameTest(maxTicks = 900, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad16_MovesetAuditTests_gojoBaseKitPlaysOut")
     public void gojoBaseKitPlaysOut(GameTestHelper h) {
         runKit(h, GojoCharacter.ID, false);
     }
 
-    @GameTest(maxTicks = 900, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad16_MovesetAuditTests_gojoSixEyesKitPlaysOut")
     public void gojoSixEyesKitPlaysOut(GameTestHelper h) {
         runKit(h, GojoCharacter.ID, true);
     }
 
-    @GameTest(maxTicks = 900, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad16_MovesetAuditTests_hakariBaseKitPlaysOut")
     public void hakariBaseKitPlaysOut(GameTestHelper h) {
         runKit(h, HakariCharacter.ID, false);
     }
 
-    @GameTest(maxTicks = 900, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad16_MovesetAuditTests_yujiBaseKitPlaysOut")
     public void yujiBaseKitPlaysOut(GameTestHelper h) {
         runKit(h, dev.rick.jjk.yuji.YujiCharacter.ID, false);
     }
 
     // Open's blast reaches 48 blocks: its own widely spaced batch.
-    @GameTest(maxTicks = 1200, padding = 60, skyAccess = true, environment = "jjk-test:blast")
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 1200, batch = "pad60_MovesetAuditTests_yujiKingOfCursesKitPlaysOut")
     public void yujiKingOfCursesKitPlaysOut(GameTestHelper h) {
         runKit(h, dev.rick.jjk.yuji.YujiCharacter.ID, true);
     }
 
-    @GameTest(maxTicks = 900, padding = 16, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 900, batch = "pad16_MovesetAuditTests_hakariJackpotKitPlaysOut")
     public void hakariJackpotKitPlaysOut(GameTestHelper h) {
         runKit(h, HakariCharacter.ID, true);
     }

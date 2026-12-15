@@ -38,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 public class JJKClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        dev.rick.jjk.compat.client.Reload.register(dev.rick.jjk.JJK.id("post_fx"), rm -> Boolean.TRUE, x -> dev.rick.jjk.client.fx.PostFx.reload());
         EntityRendererRegistry.register(ModEntities.BLUE, TechniqueRenderer.blue());
         EntityRendererRegistry.register(ModEntities.RED, TechniqueRenderer.red());
         EntityRendererRegistry.register(ModEntities.HOLLOW_PURPLE, TechniqueRenderer.purple());

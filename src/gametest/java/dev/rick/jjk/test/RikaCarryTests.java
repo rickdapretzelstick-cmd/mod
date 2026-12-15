@@ -9,14 +9,15 @@ import dev.rick.jjk.core.character.Characters;
 import dev.rick.jjk.core.utility.Utilities;
 import dev.rick.jjk.progression.tool.kit.CursedKits;
 import dev.rick.jjk.yuta.RikaCarry;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +50,6 @@ public class RikaCarryTests {
         p.setGameMode(GameType.SURVIVAL);
         p.getAbilities().invulnerable = false;
         p.setPos(h.absoluteVec(new Vec3(1.5, 1, 1.5)));
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         CharacterService.assign(p, Characters.get("yuta"));
         AbilityCaster c = Casters.get(p);
         c.setEnergy(c.maxEnergy());
@@ -80,14 +80,14 @@ public class RikaCarryTests {
 
     private static int itemsAround(GameTestHelper h) {
         // This test's own area only (tests run side by side; a neighbour's drops must not count here).
-        return h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(2)).size();
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, Gt.bounds(h).inflate(2)).size();
     }
 
-    @GameTest(maxTicks = 80, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_RikaCarryTests")
     public void aChestIsLiftedWithItsItemsAndComesBackWithThem(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.CHEST);
-        ((Container) h.getBlockEntity(new BlockPos(5, 1, 1), net.minecraft.world.level.block.entity.ChestBlockEntity.class)).setItem(3, new ItemStack(Items.DIAMOND, 7));
+        ((Container) Gt.be(h, new BlockPos(5, 1, 1), net.minecraft.world.level.block.entity.ChestBlockEntity.class)).setItem(3, new ItemStack(Items.DIAMOND, 7));
         ServerPlayer p = yuta(h);
         liftAt(h, p, 5, 1, 1);
         h.assertTrue(RikaCarry.carried(p) != null && RikaCarry.carried(p).is(Blocks.CHEST), "Rika holds the chest");
@@ -97,7 +97,7 @@ public class RikaCarryTests {
         h.runAfterDelay(FLY, () -> putDownOn(h, p, 3, 5));
         h.runAfterDelay(FLY * 2 + 1, () -> {
             h.assertBlockPresent(Blocks.CHEST, 3, 1, 5);
-            Container back = (Container) h.getBlockEntity(new BlockPos(3, 1, 5), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+            Container back = (Container) Gt.be(h, new BlockPos(3, 1, 5), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
             h.assertTrue(back.getItem(3).is(Items.DIAMOND) && back.getItem(3).getCount() == 7, "put down with its 7 diamonds");
             h.assertTrue(RikaCarry.carried(p) == null, "her arms are empty");
             h.assertTrue(itemsAround(h) == 0, "nothing was dropped");
@@ -105,7 +105,7 @@ public class RikaCarryTests {
         });
     }
 
-    @GameTest(maxTicks = 60, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_RikaCarryTests")
     public void liftingNeverStopsWorldRestorationTrackingDamage(GameTestHelper h) {
         // Rika asks other mods for permission to break what she lifts; every check must be closed (AFTER or CANCELED),
         // or world restoration thinks a player is still mid-break and stops recording knock-on damage for good.
@@ -125,7 +125,7 @@ public class RikaCarryTests {
         });
     }
 
-    @GameTest(maxTicks = 20, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_RikaCarryTests")
     public void bedrockAndBarriersAreRefusedAndCostNothing(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.BEDROCK);
@@ -141,7 +141,7 @@ public class RikaCarryTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 20, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 20, batch = "cls_RikaCarryTests")
     public void obsidianIsLiftedToo(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.OBSIDIAN);
@@ -151,7 +151,7 @@ public class RikaCarryTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 80, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_RikaCarryTests")
     public void aDoorIsLiftedWholeAndPutDownWhole(GameTestHelper h) {
         floor(h);
         BlockState lower = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
@@ -172,7 +172,7 @@ public class RikaCarryTests {
         });
     }
 
-    @GameTest(maxTicks = 80, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_RikaCarryTests")
     public void aDoubleChestIsLiftedWholeWithBothHalvesContents(GameTestHelper h) {
         floor(h);
         // Two chests facing west, side by side along z: a double chest.
@@ -180,8 +180,8 @@ public class RikaCarryTests {
         h.setBlock(5, 1, 1, c.setValue(ChestBlock.TYPE, ChestType.RIGHT));
         h.setBlock(5, 1, 2, c.setValue(ChestBlock.TYPE, ChestType.LEFT));
         var cbe = net.minecraft.world.level.block.entity.ChestBlockEntity.class;
-        ((Container) h.getBlockEntity(new BlockPos(5, 1, 1), cbe)).setItem(0, new ItemStack(Items.GOLD_INGOT));
-        ((Container) h.getBlockEntity(new BlockPos(5, 1, 2), cbe)).setItem(0, new ItemStack(Items.EMERALD));
+        ((Container) Gt.be(h, new BlockPos(5, 1, 1), cbe)).setItem(0, new ItemStack(Items.GOLD_INGOT));
+        ((Container) Gt.be(h, new BlockPos(5, 1, 2), cbe)).setItem(0, new ItemStack(Items.EMERALD));
         h.assertTrue(h.getBlockState(new BlockPos(5, 1, 1)).getValue(ChestBlock.TYPE) != ChestType.SINGLE, "set up as a double chest");
         ServerPlayer p = yuta(h);
         liftAt(h, p, 5, 1, 1);
@@ -197,7 +197,7 @@ public class RikaCarryTests {
                     if (!h.getBlockState(at).is(Blocks.CHEST)) continue;
                     found++;
                     h.assertTrue(h.getBlockState(at).getValue(ChestBlock.TYPE) != ChestType.SINGLE, "still a double chest");
-                    Container ct = (Container) h.getBlockEntity(at, cbe);
+                    Container ct = (Container) Gt.be(h, at, cbe);
                     gold |= ct.getItem(0).is(Items.GOLD_INGOT);
                     emerald |= ct.getItem(0).is(Items.EMERALD);
                 }
@@ -208,7 +208,7 @@ public class RikaCarryTests {
         });
     }
 
-    @GameTest(maxTicks = 60, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_RikaCarryTests")
     public void withNoRoomSheKeepsHoldingIt(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.CRAFTING_TABLE);
@@ -216,7 +216,7 @@ public class RikaCarryTests {
         liftAt(h, p, 5, 1, 1);
         h.runAfterDelay(FLY, () -> {
             // Something standing on the spot.
-            var pig = EntityTypes.PIG.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            var pig = EntityType.PIG.create(h.getLevel());
             pig.setNoAi(true);
             pig.setPos(h.absoluteVec(new Vec3(3.5, 1, 5.5)));
             h.getLevel().addFreshEntity(pig);
@@ -227,11 +227,11 @@ public class RikaCarryTests {
         });
     }
 
-    @GameTest(maxTicks = 60, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60, batch = "cls_RikaCarryTests")
     public void switchingToCombatModeSetsItDownSafely(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.BARREL);
-        ((Container) h.getBlockEntity(new BlockPos(5, 1, 1), net.minecraft.world.level.block.entity.BarrelBlockEntity.class)).setItem(0, new ItemStack(Items.APPLE, 3));
+        ((Container) Gt.be(h, new BlockPos(5, 1, 1), net.minecraft.world.level.block.entity.BarrelBlockEntity.class)).setItem(0, new ItemStack(Items.APPLE, 3));
         ServerPlayer p = yuta(h);
         liftAt(h, p, 5, 1, 1);
         h.runAfterDelay(FLY, () -> CursedKits.setCombatMode(p, true));
@@ -242,7 +242,7 @@ public class RikaCarryTests {
                 BlockPos at = new BlockPos(x, y, z);
                 if (h.getBlockState(at).is(Blocks.BARREL)) {
                     barrels++;
-                    Container ct = (Container) h.getBlockEntity(at, net.minecraft.world.level.block.entity.BarrelBlockEntity.class);
+                    Container ct = (Container) Gt.be(h, at, net.minecraft.world.level.block.entity.BarrelBlockEntity.class);
                     h.assertTrue(ct.getItem(0).is(Items.APPLE) && ct.getItem(0).getCount() == 3, "with its apples");
                 }
             }
@@ -251,7 +251,7 @@ public class RikaCarryTests {
         });
     }
 
-    @GameTest(maxTicks = 80, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 80, batch = "cls_RikaCarryTests")
     public void theChestInHerArmsStillOpensAndWhatChangesStays(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.CHEST);
@@ -267,13 +267,13 @@ public class RikaCarryTests {
             h.assertTrue(!p.containerMenu.stillValid(p), "setting it down makes the menu invalid (it closes)");
         });
         h.runAfterDelay(FLY * 2 + 2, () -> {
-            Container back = (Container) h.getBlockEntity(new BlockPos(3, 1, 5), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+            Container back = (Container) Gt.be(h, new BlockPos(3, 1, 5), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
             h.assertTrue(back.getItem(0).is(Items.EMERALD) && back.getItem(0).getCount() == 5, "the emeralds are in the chest put down");
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 40, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 40, batch = "cls_RikaCarryTests")
     public void aCraftingTableInHerArmsOpensItsGrid(GameTestHelper h) {
         floor(h);
         h.setBlock(5, 1, 1, Blocks.CRAFTING_TABLE);

@@ -35,14 +35,14 @@ public class RikaViewClientTest implements FabricClientGameTest {
             server.runCommand("effect give @a minecraft:resistance infinite 4 true");
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 CharacterService.assign(p, Characters.get(YutaCharacter.ID));
                 Casters.get(p).setNoCost(true);
                 Casters.get(p).setAwakening(Casters.get(p).maxAwakening());
             });
             ctx.waitTicks(10);
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 if (!Casters.get(p).input(AbilitySlot.ULTIMATE, true, 0, 0, null)) throw new AssertionError("True Love: " + Casters.get(p).lastRefusal);
                 Casters.get(p).input(AbilitySlot.ULTIMATE, false, 0, 0, null);
             });
@@ -73,13 +73,13 @@ public class RikaViewClientTest implements FabricClientGameTest {
             server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 8");
             ctx.waitTicks(10);
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 Casters.get(p).input(AbilitySlot.SKILL_5, true, 0, 0, null);
                 Casters.get(p).input(AbilitySlot.SKILL_5, false, 0, 0, null);
             });
             ctx.waitTicks(6);
             server.runOnServer(srv -> {
-                ServerPlayer p = srv.getPlayerList().getPlayers().getFirst();
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 if (!Casters.get(p).input(AbilitySlot.SKILL_3, true, 0, 0, null)) throw new AssertionError("True Love Beam: " + Casters.get(p).lastRefusal);
                 Casters.get(p).input(AbilitySlot.SKILL_3, false, 0, 0, null);
             });

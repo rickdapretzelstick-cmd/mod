@@ -1,7 +1,6 @@
 package dev.rick.jjk.client.mixin;
 
 import dev.rick.jjk.progression.tool.kit.CursedSlot;
-import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class CursedSlotFrameMixin {
-    @Inject(method = "extractSlot", at = @At("HEAD"))
-    private void jjk$frame(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+    @Inject(method = "renderSlot", at = @At("HEAD"))
+    private void jjk$frame(net.minecraft.client.gui.GuiGraphics g, Slot slot, CallbackInfo ci) {
         if (!(slot.container instanceof CursedSlot)) return;
         int x = slot.x - 1, y = slot.y - 1;
         g.fill(x, y, x + 18, y + 18, 0xFF373737);
