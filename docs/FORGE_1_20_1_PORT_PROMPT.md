@@ -35,9 +35,13 @@ The hard part is not Fabric → Forge. It is **26.3 → 1.20.1**: three years of
 - **Verify every version number below against the official pages before using it** (Fabric's develop page, Forge's
   downloads page, the Connector / Forgified Fabric API release pages). The ones here are starting points, not facts.
 
-## Phase 0 — make the backport mechanical (on the 26.3 main line, before branching)
+## Phase 0 — make the backport mechanical (optional)
 
-Do this first on the main line, with the build green after each commit: it shrinks every later phase.
+**Status: skipped in the first port session.** Most of these seams are a straight find-and-replace on the port branch,
+and the parts that differ most (rendering, payloads, gametests) can't be shimmed, so the port went straight to Phase 1.
+Worth doing later only if the 26.3 line keeps changing and changes need porting across regularly.
+
+If it is done, do it on the main line, with the build green after each commit:
 
 Add a small `dev.rick.jjk.compat` package and route the version-sensitive calls through it, so the 1.20.1 branch only
 rewrites that package instead of hundreds of call sites:
@@ -54,7 +58,13 @@ Rendering and gametests are too different to shim; they get ported directly (Pha
 
 ## Phase 1 — the 1.20.1 Fabric project
 
-- New branch from the main line after Phase 0.
+- New branch from the main line (first port session: `claude/port-1.20.1-k7x2`, checked out as a separate worktree so
+  the 26.3 checkout is never touched).
+- Build setup used: the classic remapping Loom plugin (`id 'fabric-loom' version '1.18.2'`) with
+  `mappings loom.officialMojangMappings()`, Fabric Loader 0.16.x, **Fabric API `0.92.2+1.20.1`** (the version Forgified
+  Fabric API tracks, so nothing used is missing under Connector), a Java 17 toolchain. If Maven Central answers 429
+  (rate limited), a machine-local Gradle init script pointing at Google's Maven Central mirror
+  (`https://maven-central.storage-download.googleapis.com/maven2/`) gets around it; don't commit that.
 - Toolchain: **Java 17**, Fabric Loader + **Fabric API 0.92.x for 1.20.1**, a Loom version that supports 1.20.1,
   `mappings loom.officialMojangMappings()` (Parchment optional for parameter names).
 - `fabric.mod.json`: `"minecraft": "~1.20.1"`, `"java": ">=17"`.
@@ -109,6 +119,15 @@ then the rest follow the same moves.
 4. Only if that fails: MultiLoader Template (native Forge jar). Loader seams to write: registration (DeferredRegister),
    networking (SimpleChannel), events (Forge event bus), keybinds (RegisterKeyMappingsEvent), HUD (RenderGuiOverlay),
    render hooks (RenderLevelStageEvent), gametests (Forge's `@GameTestHolder`).
+
+## Phase 4b — audio for the Forge build (the user's requirement)
+
+When the port reaches Forge, **all of the mod's audio is to be transformed into Minecraft sounds**. Before doing it,
+confirm with the user which they mean: (a) every custom sound replaced by Minecraft's own vanilla sound events (no
+custom audio shipped at all), or (b) the mod's sounds remade/converted to fit Minecraft's own sound style and format.
+Tools to start from: `docs/ELEVENLABS_AUDIO_PROMPTS.md` (every sound, what it accompanies in game), the existing "clean"
+build (`./gradlew cleanJar`, `src/clean/resources`: every JJS sound already replaced by an original one), and
+`ModSounds.NAMES` / `sounds.json` (a `sounds.json` entry can point at vanilla sound files, e.g. `"minecraft:entity/..."`).
 
 ## Phase 5 — tests
 
