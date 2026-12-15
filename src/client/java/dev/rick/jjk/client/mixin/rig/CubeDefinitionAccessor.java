@@ -14,8 +14,8 @@ import java.util.Set;
 @Mixin(CubeDefinition.class)
 public interface CubeDefinitionAccessor {
     @Accessor("comment") String jjk$comment();
-    @Accessor("origin") Vector3fc jjk$origin();
-    @Accessor("dimensions") Vector3fc jjk$dimensions();
+    @Accessor("origin") org.joml.Vector3f jjk$origin();
+    @Accessor("dimensions") org.joml.Vector3f jjk$dimensions();
     @Accessor("grow") CubeDeformation jjk$grow();
     @Accessor("mirror") boolean jjk$mirror();
     @Accessor("texCoord") UVPair jjk$texCoord();

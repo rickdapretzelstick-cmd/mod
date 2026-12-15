@@ -56,8 +56,10 @@ public class EnergyParticle extends TextureSheetParticle {
     }
 
     private static TextureAtlasSprite sprite(Sprite s) {
-        TextureAtlasSprite sp = Minecraft.getInstance().getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES).apply(s.id);
-        return sp;
+        // 1.20.1: the particle atlas belongs to the particle engine, not the model manager (getTextureAtlas can't find it).
+        var atlas = (net.minecraft.client.renderer.texture.TextureAtlas) Minecraft.getInstance().getTextureManager()
+                .getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES);
+        return atlas.getSprite(s.id);
     }
 
     public EnergyParticle friction(float f) {
