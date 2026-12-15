@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fStack;
 
@@ -16,9 +16,9 @@ import org.joml.Matrix3x2fStack;
  * player is duelling; it vanishes the instant the clash ends.
  */
 public final class ClashHud {
-    private static final Identifier ARROW = JJK.id("textures/gui/clash_arrow.png");
-    private static final Identifier RECEPTOR = JJK.id("textures/gui/clash_receptor.png");
-    private static final Identifier BURST = JJK.id("textures/gui/clash_burst.png");
+    private static final ResourceLocation ARROW = JJK.id("textures/gui/clash_arrow.png");
+    private static final ResourceLocation RECEPTOR = JJK.id("textures/gui/clash_receptor.png");
+    private static final ResourceLocation BURST = JJK.id("textures/gui/clash_burst.png");
     /** Lane colours (←, ↓, ↑, →) and arrow rotations (the texture points left). */
     private static final int[] LANE_COLOR = {0xFFC24BF9, 0xFF3FE0FF, 0xFF3CFA6A, 0xFFFF4B5C};
     private static final float[] LANE_ROT = {0, -90, 90, 180};
@@ -184,7 +184,7 @@ public final class ClashHud {
         if (clock < -30) g.centeredText(font, "Hit the arrows as they reach the top  [← ↓ ↑ →  or  A S W D]", w / 2, h / 2 + 22, 0xFFE0E8F0);
     }
 
-    private static void drawArrow(GuiGraphicsExtractor g, Identifier tex, int cx, int cy, int size, int lane, int color) {
+    private static void drawArrow(GuiGraphicsExtractor g, ResourceLocation tex, int cx, int cy, int size, int lane, int color) {
         Matrix3x2fStack pose = g.pose();
         pose.pushMatrix();
         pose.translate(cx, cy);

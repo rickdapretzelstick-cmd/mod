@@ -1,10 +1,10 @@
 package dev.rick.jjk.core.net;
 
 import dev.rick.jjk.JJK;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.RegistryFriendlyByteBuf;
+import dev.rick.jjk.compat.net.ByteBufCodecs;
+import dev.rick.jjk.compat.net.StreamCodec;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 
 /**
  * Client → server: whether the player's JJK Combat Mode is on (sent on joining and on every toggle). Off, a drawn cursed

@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -126,7 +126,7 @@ public class CharacterSelectScreen extends Screen {
         g.fill(x - 2, y - 2, x + cw + 2, y + ch + 2, current ? accent : hover ? 0xFFFFFFFF : 0xFF2A2A34);
         g.fillGradient(x, y, x + cw, y + ch, 0xFF0C0C12, c == null ? 0x90404048 : (theme.ceBottom() & 0xFFFFFF) | 0x90000000);
         // Portrait.
-        Identifier portrait = JJK.id("textures/gui/portrait/" + (c == null ? "none" : c.id) + ".png");
+        ResourceLocation portrait = JJK.id("textures/gui/portrait/" + (c == null ? "none" : c.id) + ".png");
         // The portrait takes what the text below it leaves (name, title, a few description lines, the tag).
         int ps = Mth.clamp(Math.min(cw - 24, ch - 100), 32, 96);
         int px = x + cw / 2 - ps / 2, py = y + 10;

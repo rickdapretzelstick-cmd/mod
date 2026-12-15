@@ -6,7 +6,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -96,7 +96,7 @@ public abstract class AvatarRendererMixin {
 
     /** The first-person arm is drawn straight, whatever pose the shared model was left in by the last player drawn. */
     @Inject(method = "renderHand", at = @At("TAIL"))
-    private void jjk$straightArm(PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier skin, ModelPart arm, boolean sleeve, CallbackInfo ci) {
+    private void jjk$straightArm(PoseStack poseStack, SubmitNodeCollector collector, int light, ResourceLocation skin, ModelPart arm, boolean sleeve, CallbackInfo ci) {
         Rig.Parts parts = Rig.parts((PlayerModel) ((AvatarRenderer<?>) (Object) this).getModel());
         Rig.resetSegments(parts);
         Rig.syncOverlays(parts);

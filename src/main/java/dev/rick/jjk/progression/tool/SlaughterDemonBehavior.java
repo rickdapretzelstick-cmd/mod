@@ -60,7 +60,7 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
         // (The severing point, a finishing cut on a nearly dead low-grade curse, went with the curses: archived.)
         if (bonus > 0 && target.isAlive()) {
             target.setInvulnerableTime(0);
-            target.hurtServer(level, level.damageSources().playerAttack(player), bonus);
+            target.hurt(level.damageSources().playerAttack(player), bonus);
         }
     }
 
@@ -85,7 +85,7 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
         if (!met.isEmpty()) {
             LivingEntity t = met.getFirst();
             t.setInvulnerableTime(0);
-            t.hurtServer(level, level.damageSources().playerAttack(player), (def.damage() + 1f) * 1.4f);
+            t.hurt(level.damageSources().playerAttack(player), (def.damage() + 1f) * 1.4f);
             onHit(level, player, stack, t);
         }
         player.getCooldowns().addCooldown(stack, 50);

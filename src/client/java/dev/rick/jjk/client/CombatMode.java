@@ -29,15 +29,15 @@ public final class CombatMode {
         // Off, a drawn cursed tool is put away (and comes back out when it's on again).
         sync();
         if (mc.player != null) {
-            mc.player.sendOverlayMessage(on
+            mc.player.displayClientMessage(on
                     ? Component.literal("JJK Combat Mode: ON").withStyle(ChatFormatting.AQUA)
-                    : Component.literal("Vanilla Minecraft Mode: JJK abilities and HUD off").withStyle(ChatFormatting.GRAY));
+                    : Component.literal("Vanilla Minecraft Mode: JJK abilities and HUD off").withStyle(ChatFormatting.GRAY), true);
         }
     }
 
     /** Tells the server whether Combat Mode is on (a drawn cursed tool is holstered while it's off). */
     public static void sync() {
-        if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.rick.jjk.core.net.CombatModePayload.TYPE)) {
+        if (dev.rick.jjk.compat.net.ClientNet.canSend(dev.rick.jjk.core.net.CombatModePayload.TYPE)) {
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rick.jjk.core.net.CombatModePayload(enabled()));
         }
     }

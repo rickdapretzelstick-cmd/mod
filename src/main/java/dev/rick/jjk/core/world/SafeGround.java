@@ -44,7 +44,7 @@ public final class SafeGround {
             for (Direction d : BlockSnapshots.DIRECTIONS) {
                 BlockPos n = at.relative(d);
                 // Open sky, or ground nobody knows yet: not shut in.
-                if (n.getY() >= level.getMaxY() || !level.isLoaded(n)) return false;
+                if (n.getY() >= level.getMaxBuildHeight() - 1 || !level.isLoaded(n)) return false;
                 if (seen.contains(n.asLong()) || !passable(level, n)) continue;
                 seen.add(n.asLong());
                 if (seen.size() >= POCKET) return false;
@@ -88,7 +88,7 @@ public final class SafeGround {
     @Nullable
     static Vec3 surfaceAt(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        if (y <= level.getMinY() || y >= level.getMaxY() - 2) return null;
+        if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 1 - 2) return null;
         BlockPos feet = new BlockPos(x, y, z), floor = feet.below();
         BlockState f = level.getBlockState(floor);
         if (f.getCollisionShape(level, floor).isEmpty() || !f.getFluidState().isEmpty() || f.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)

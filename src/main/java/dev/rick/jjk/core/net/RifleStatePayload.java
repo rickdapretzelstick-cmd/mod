@@ -1,9 +1,9 @@
 package dev.rick.jjk.core.net;
 
 import dev.rick.jjk.JJK;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.RegistryFriendlyByteBuf;
+import dev.rick.jjk.compat.net.StreamCodec;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 
 /**
  * Server → the shooter and everyone tracking them: a rifle's phase (RifleServer.Phase ordinal) and how many ticks it

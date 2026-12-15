@@ -153,7 +153,7 @@ public class RedEntity extends TechniqueEntity {
             dev.rick.jjk.core.fx.BlackFlash.land(level, owner, caught, r, caught.getBoundingBox().getCenter(), dev.rick.jjk.hakari.HakariCombat.flat(owner), 1.5f);
         } else {
             Fx.play(level, "red_explosion", owner.getBoundingBox().getCenter(), Vec3.ZERO, 1f, owner.getId());
-            owner.hurtServer(level, ModDamageTypes.source(level, ModDamageTypes.RED, this, owner), cfg.reboundSelfDamage);
+            owner.hurt(ModDamageTypes.source(level, ModDamageTypes.RED, this, owner), cfg.reboundSelfDamage);
         }
     }
 

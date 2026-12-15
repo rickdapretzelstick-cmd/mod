@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * fully manifested (True Love) she is solid. Her idle loop plays underneath whatever move she is doing.
  */
 public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State> {
-    public static final Identifier TEXTURE = JJK.id("textures/entity/rika.png");
+    public static final ResourceLocation TEXTURE = JJK.id("textures/entity/rika.png");
     private static final RenderType GHOST = RenderTypes.entityTranslucent(TEXTURE);
     private static final RenderType SOLID = RenderTypes.entityCutout(TEXTURE);
     /** Model pixels to blocks, at her size in JJS (about twice a player's height). */

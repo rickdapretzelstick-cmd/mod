@@ -2,7 +2,7 @@ package dev.rick.jjk.client.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,10 +33,10 @@ public final class ImpactMaskMixin {
     @Mixin(LevelRenderer.class)
     public abstract static class Outline {
         @ModifyArg(method = "render", at = @At(value = "INVOKE",
-                target = "Lnet/minecraft/client/renderer/ShaderManager;getPostChain(Lnet/minecraft/resources/Identifier;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"),
+                target = "Lnet/minecraft/client/renderer/ShaderManager;getPostChain(Lnet/minecraft/resources/ResourceLocation;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"),
                 index = 0)
-        private Identifier jjk$inkChain(Identifier id) {
-            Identifier ink = dev.rick.jjk.client.fx.ImpactFrames.maskChain();
+        private ResourceLocation jjk$inkChain(ResourceLocation id) {
+            ResourceLocation ink = dev.rick.jjk.client.fx.ImpactFrames.maskChain();
             return ink != null ? ink : id;
         }
     }

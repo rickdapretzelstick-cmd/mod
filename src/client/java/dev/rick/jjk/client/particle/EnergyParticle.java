@@ -5,7 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -18,10 +18,10 @@ public class EnergyParticle extends SingleQuadParticle {
     public enum Sprite {
         GLOW("glow"), CORE("core"), RING("ring"), STAR("star"), SPARK("spark"), SMOKE("smoke"), SHARD("shard");
 
-        final Identifier id;
+        final ResourceLocation id;
 
         Sprite(String name) {
-            this.id = Identifier.fromNamespaceAndPath("jjk", name);
+            this.id = new ResourceLocation("jjk", name);
         }
     }
 

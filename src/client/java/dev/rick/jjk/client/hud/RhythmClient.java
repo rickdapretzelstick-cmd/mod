@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
  * judges it with the domain clash's timing windows. The judgements pop back here.
  */
 public final class RhythmClient {
-    private static final Identifier ARROW = dev.rick.jjk.JJK.id("textures/gui/clash_receptor.png");
+    private static final ResourceLocation ARROW = dev.rick.jjk.JJK.id("textures/gui/clash_receptor.png");
     private static final String[] JUDGE = {"PERFECT", "GREAT", "GOOD", "MISS"};
     private static final int[] JUDGE_COLOR = {0xFFF0C040, 0xFF5CFFA8, 0xFFFFFFFF, 0xFFFF6060};
     private static final int[] results = new int[16];

@@ -117,7 +117,7 @@ public final class CursedKits {
         if (want != null && p.level() instanceof ServerLevel level) {
             Fx.sound(level, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.8f, 0.7f);
             String how = c.character() == null ? "drawn (X holsters it)" : "X draws it";
-            p.sendOverlayMessage(Component.literal(want.def.displayName() + " equipped: " + how + ".").withStyle(ChatFormatting.DARK_PURPLE));
+            p.displayClientMessage(Component.literal(want.def.displayName() + " equipped: " + how + ".").withStyle(ChatFormatting.DARK_PURPLE), true);
         }
     }
 
@@ -151,7 +151,7 @@ public final class CursedKits {
             Fx.sound(level, p.position(), c.usingTool() ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.3f);
         }
         JJKCharacter k = c.activeKit();
-        p.sendOverlayMessage(Component.literal(k == null ? want(p) + " holstered" : k.displayName()).withStyle(c.usingTool() ? ChatFormatting.DARK_PURPLE : ChatFormatting.AQUA));
+        p.displayClientMessage(Component.literal(k == null ? want(p) + " holstered" : k.displayName()).withStyle(c.usingTool() ? ChatFormatting.DARK_PURPLE : ChatFormatting.AQUA), true);
         return true;
     }
 }

@@ -213,14 +213,14 @@ public final class Destruction {
         @Nullable
         public BlockState state(BlockPos p) {
             int cx = p.getX() >> 4, cz = p.getZ() >> 4;
-            long key = net.minecraft.world.level.ChunkPos.pack(cx, cz);
+            long key = net.minecraft.world.level.ChunkPos.asLong(cx, cz);
             if (key != chunkKey) {
                 chunkKey = key;
                 chunk = level.getChunkSource().getChunkNow(cx, cz);
                 sectionIndex = Integer.MIN_VALUE;
             }
             if (chunk == null) return null;
-            if (p.getY() < level.getMinY() || p.getY() > level.getMaxY()) return Blocks.AIR.defaultBlockState();
+            if (p.getY() < level.getMinBuildHeight() || p.getY() > level.getMaxBuildHeight() - 1) return Blocks.AIR.defaultBlockState();
             int si = level.getSectionIndex(p.getY());
             if (si != sectionIndex) {
                 sectionIndex = si;

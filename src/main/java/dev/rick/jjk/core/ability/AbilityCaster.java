@@ -10,7 +10,7 @@ import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.core.net.CastPayload;
 import dev.rick.jjk.core.net.CasterSyncPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -31,7 +31,7 @@ import java.util.Set;
  * Works for any LivingEntity; players additionally get their state synced for the HUD.
  */
 public final class AbilityCaster {
-    private static final Identifier SLOW_ID = JJK.id("cast_slow");
+    private static final ResourceLocation SLOW_ID = JJK.id("cast_slow");
     private static final int SLOTS = AbilitySlot.values().length;
 
     public final LivingEntity owner;

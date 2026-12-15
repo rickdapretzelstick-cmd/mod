@@ -50,8 +50,8 @@ public final class CursedCleaverBehavior implements ToolBehavior {
     public boolean use(ServerLevel level, ServerPlayer player, ItemStack stack) {
         if (!Mastery.unlocked(player, def.unlockKey("heavy_swing")) || player.getCooldowns().isOnCooldown(stack)) {
             if (!Mastery.unlocked(player, def.unlockKey("heavy_swing"))) {
-                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("You haven't learned to raise this blade for a heavy swing yet.")
-                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("You haven't learned to raise this blade for a heavy swing yet.")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY), true);
             }
             return false;
         }
@@ -84,7 +84,7 @@ public final class CursedCleaverBehavior implements ToolBehavior {
         boolean breaks = Mastery.unlocked(player, def.unlockKey("guard_break"));
         for (LivingEntity t : HitboxQuery.targets(player, HitShape.sphere(at, 2.2), 0.3, true)) {
             t.setInvulnerableTime(0);
-            t.hurtServer(level, level.damageSources().playerAttack(player), damage);
+            t.hurt(level.damageSources().playerAttack(player), damage);
             Motion.set(t, flat.scale(0.8 + 0.6 * charge).add(0, 0.3, 0));
             if (breaks) {
                 Combat.state(t).stopGuard();
@@ -97,7 +97,7 @@ public final class CursedCleaverBehavior implements ToolBehavior {
             Fx.shake(level, ground, 16, 0.6f, 10);
             for (LivingEntity t : HitboxQuery.targets(player, HitShape.sphere(ground, 4.0), 0.3, false)) {
                 t.setInvulnerableTime(0);
-                t.hurtServer(level, level.damageSources().playerAttack(player), damage * 0.6f);
+                t.hurt(level.damageSources().playerAttack(player), damage * 0.6f);
                 Vec3 out = t.position().subtract(ground).multiply(1, 0, 1);
                 Motion.set(t, (out.lengthSqr() < 1e-4 ? flat : out.normalize()).scale(0.7).add(0, 0.55, 0));
             }

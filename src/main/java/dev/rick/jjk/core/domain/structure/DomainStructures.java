@@ -11,7 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -45,7 +45,7 @@ public final class DomainStructures {
     private DomainStructures() {}
 
     public static void init() {
-        ServerTickEvents.END_LEVEL_TICK.register(DomainStructures::tick);
+        ServerTickEvents.END_WORLD_TICK.register(DomainStructures::tick);
         ServerLifecycleEvents.SERVER_STARTED.register(DomainStructures::recoverFromDisk);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> restoreEverythingNow());
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
@@ -92,7 +92,7 @@ public final class DomainStructures {
     }
 
     private static void tick(ServerLevel level) {
-        if (!level.tickRateManager().runsNormally()) return;
+        if (false) return;
         List<DomainStructure> list = ACTIVE.get(level);
         if (list == null || list.isEmpty()) return;
         int budget = Math.max(64, JJKConfig.get().domain.blocksPerTick);
@@ -173,7 +173,7 @@ public final class DomainStructures {
         try {
             Files.createDirectories(dir(s.level.getServer()));
             Path tmp = file(s).resolveSibling(file(s).getFileName() + ".tmp");
-            NbtIo.writeCompressed(s.save(), tmp);
+            NbtIo.writeCompressed(s.save(), tmp.toFile());
             Files.move(tmp, file(s), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             JJK.LOGGER.error("Could not persist domain snapshot {}", s.id, e);
@@ -209,8 +209,8 @@ public final class DomainStructures {
             for (Path f : files.filter(f -> f.toString().endsWith(".dat")).toList()) {
                 if (isLive(server, f)) continue;
                 try {
-                    CompoundTag tag = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
-                    ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(tag.getStringOr("Dimension", "minecraft:overworld")));
+                    CompoundTag tag = NbtIo.readCompressed(f.toFile());
+                    ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dev.rick.jjk.compat.Nbt.stringOr(tag, "Dimension", "minecraft:overworld")));
                     ServerLevel level = server.getLevel(dim);
                     if (level == null) {
                         JJK.LOGGER.warn("Domain snapshot {} is for missing dimension {}; keeping it", f, dim);

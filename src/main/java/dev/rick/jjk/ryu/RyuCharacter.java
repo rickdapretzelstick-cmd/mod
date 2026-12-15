@@ -153,7 +153,7 @@ public final class RyuCharacter extends JJKCharacter {
         LivingEntity user = caster.owner;
         if (user.level() instanceof ServerLevel level) {
             Fx.play(level, "ryu_feint", user.position().add(0, 1, 0), user.getLookAngle(), 1f, user.getId());
-            user.hurtServer(level, user.damageSources().magic(), cfg.feintCost);
+            user.hurt(user.damageSources().magic(), cfg.feintCost);
         }
         // Cancelled: that's it. Feinted into another: it starts right away (the normal input path).
         return ability == cast.ability;

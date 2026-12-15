@@ -24,7 +24,7 @@ import net.minecraft.util.Mth;
 public final class RifleHud {
     private RifleHud() {}
 
-    static final net.minecraft.resources.Identifier OPTIC = dev.rick.jjk.JJK.id("textures/gui/rifle_scope.png");
+    static final net.minecraft.resources.ResourceLocation OPTIC = dev.rick.jjk.JJK.id("textures/gui/rifle_scope.png");
 
     /** Whether the vanilla crosshair should stand down (the scope's own reticle is up). */
     public static boolean hidesCrosshair() {

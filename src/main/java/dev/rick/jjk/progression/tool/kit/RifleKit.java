@@ -423,7 +423,7 @@ public final class RifleKit extends CursedToolKit {
             // Refused before the meter is spent, never after.
             String why = RifleServer.beamRefusal(p);
             if (why != null) {
-                p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(why).withStyle(net.minecraft.ChatFormatting.GRAY));
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(why).withStyle(net.minecraft.ChatFormatting.GRAY), true);
                 return "busy";
             }
             return null;

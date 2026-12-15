@@ -39,7 +39,7 @@ public final class VanillaDamageBridge {
                 if (r.damageScale() > 0 && entity.level() instanceof ServerLevel level) {
                     REAPPLYING.set(true);
                     try {
-                        entity.hurtServer(level, source, amount * r.damageScale());
+                        entity.hurt(source, amount * r.damageScale());
                     } finally {
                         REAPPLYING.set(false);
                     }

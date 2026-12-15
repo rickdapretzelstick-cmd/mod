@@ -164,7 +164,7 @@ public final class RikaThrowAbility extends Ability {
             Fx.play(level, "rika_throw_crash", user.position(), vel.normalize(), 1f + t, user.getId());
             Fx.shake(level, user.position(), 16, 0.4f + t * 0.5f, 8);
             if (user.level() instanceof net.minecraft.server.level.ServerLevel sl) {
-                user.hurtServer(sl, ModDamageTypes.source(sl, ModDamageTypes.MELEE, user, user), dmg);
+                user.hurt(ModDamageTypes.source(sl, ModDamageTypes.MELEE, user, user), dmg);
             }
             Motion.set(user, vel.multiply(0.3, 0, 0.3).add(0, 0.2, 0));
             Statuses.apply(user, CombatStatus.KNOCKDOWN, 20 + Math.round(30 * t));

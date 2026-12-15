@@ -4,7 +4,7 @@ import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.Statuses;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;

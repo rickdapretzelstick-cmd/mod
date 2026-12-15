@@ -282,7 +282,7 @@ public final class RikaCarry {
             BlockEntity be = level.getBlockEntity(p);
             if (be instanceof RandomizableContainer rc) rc.unpackLootTable(player);
             CompoundTag tag = BlockSnapshots.blockEntity(level, p, st);
-            BlockEntity live = tag == null ? null : BlockEntity.loadStatic(p, st, tag, level.registryAccess());
+            BlockEntity live = tag == null ? null : BlockEntity.loadStatic(p, st, tag);
             parts.add(new Part(p.subtract(origin), st, live));
             if (be instanceof Container c) c.clearContent();
         }
@@ -372,7 +372,7 @@ public final class RikaCarry {
             BlockPos p = target.offset(part.offset().rotate(rot));
             BlockState st = part.state().rotate(rot);
             if (st.hasProperty(BlockStateProperties.WATERLOGGED)) st = st.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(p).is(Fluids.WATER));
-            CompoundTag tag = part.live() == null ? null : part.live().saveWithFullMetadata(level.registryAccess());
+            CompoundTag tag = part.live() == null ? null : part.live().saveWithFullMetadata();
             BlockSnapshots.place(level, p, st, tag);
             placed.add(p);
         }
@@ -452,7 +452,7 @@ public final class RikaCarry {
             Carry c = e.getValue();
             ServerPlayer player = c.player.isRemoved() || c.player.hasDisconnected() ? null : c.player;
             ServerLevel level = player != null ? (ServerLevel) player.level() : (ServerLevel) c.rika.level();
-            if (!level.getServer().tickRateManager().runsNormally()) continue;
+            if (false) continue;
             long now = level.getGameTime();
             // Can she keep holding it? (He's here, alive, still Yuta, in Vanilla mode, and she's still out.)
             AbilityCaster caster = player == null ? null : Casters.getOrNull(player);
@@ -650,7 +650,7 @@ public final class RikaCarry {
             }
         }
         if (f == null) {
-            player.sendOverlayMessage(Component.literal("Rika is holding ").append(b.getName()));
+            player.displayClientMessage(Component.literal("Rika is holding ").append(b.getName()), true);
             return false;
         }
         MenuFactory factory = f;
@@ -673,7 +673,7 @@ public final class RikaCarry {
     }
 
     private static void refuse(ServerPlayer player, String why) {
-        player.sendOverlayMessage(Component.literal(why));
+        player.displayClientMessage(Component.literal(why), true);
         player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.4f, 0.6f);
     }
 }

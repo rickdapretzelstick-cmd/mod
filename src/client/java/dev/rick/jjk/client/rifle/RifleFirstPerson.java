@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -119,7 +119,7 @@ public final class RifleFirstPerson {
         Vector3f fore = rifle.transformPosition(new Vector3f(RifleStance.FORE));
         Minecraft mc = Minecraft.getInstance();
         AvatarRenderer<?> renderer = (AvatarRenderer<?>) mc.getEntityRenderDispatcher().getRenderer(s);
-        Identifier skin = s.skin.body().texturePath();
+        ResourceLocation skin = s.skin.body().texturePath();
         boolean rightMain = side > 0;
         arm(ps, c, light, renderer, skin, s, rightMain, grip, new Vector3f(0.55f * side, -1.25f, 0.15f));
         arm(ps, c, light, renderer, skin, s, !rightMain, fore, new Vector3f(-0.30f * side, -1.3f, -0.15f));
@@ -143,7 +143,7 @@ public final class RifleFirstPerson {
     }
 
     /** One arm laid straight from {@code from} (off screen) to {@code target}, the fist on it. */
-    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, Identifier skin, AvatarRenderState s, boolean right,
+    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, ResourceLocation skin, AvatarRenderState s, boolean right,
                             Vector3f target, Vector3f from) {
         Vector3f a = new Vector3f(target).sub(from).normalize();
         Vector3f up = new Vector3f(0, 1, 0);

@@ -7,18 +7,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.HangingEntity;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -40,7 +35,7 @@ public final class DomainStructure {
     public enum State { BUILDING, BUILT, RESTORING, DONE }
 
     /** Place/restore without drops, neighbour cascades, onPlace logic or container side effects. */
-    static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    static final int FLAGS = Block.UPDATE_CLIENTS | (Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 
     public final int id;
     public final ServerLevel level;
@@ -106,7 +101,7 @@ public final class DomainStructure {
         List<Entry> entries = new ArrayList<>();
         Map<Long, CompoundTag> bes = new HashMap<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        int minY = level.getMinY(), maxY = level.getMaxY();
+        int minY = level.getMinBuildHeight(), maxY = level.getMaxBuildHeight() - 1;
         for (int dy = -r; dy <= r; dy++) {
             int y = center.getY() + dy;
             if (y < minY || y > maxY) continue;
@@ -122,7 +117,7 @@ public final class DomainStructure {
                     entries.add(new Entry(packed, original, target, Math.sqrt(dx * dx + dy * dy + dz * dz), spec.buildTime(dx, dy, dz)));
                     if (original.hasBlockEntity()) {
                         BlockEntity be = level.getBlockEntity(p);
-                        if (be != null) bes.put(packed, be.saveWithFullMetadata(level.registryAccess()));
+                        if (be != null) bes.put(packed, be.saveWithFullMetadata());
                     }
                 }
             }
@@ -147,7 +142,7 @@ public final class DomainStructure {
             long below = BlockPos.of(pos[i]).below().asLong();
             if (mine.contains(below) || skip.test(below)) continue;
             BlockState under = level.getBlockState(BlockPos.of(below));
-            if (under.getBlock() instanceof net.minecraft.world.level.block.SpreadingSnowyBlock) s.covered.put(below, under);
+            if (under.getBlock() instanceof net.minecraft.world.level.block.SpreadingSnowyDirtBlock) s.covered.put(below, under);
         }
         s.startTick = level.getGameTime();
         s.formationTicks = Math.max(1, formationTicks);
@@ -161,9 +156,9 @@ public final class DomainStructure {
         Vec3 c = Vec3.atBottomCenterOf(center);
         for (HangingEntity e : level.getEntitiesOfClass(HangingEntity.class, new AABB(center).inflate(r), Entity::isAlive)) {
             if (e.position().distanceTo(c) > r) continue;
-            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            CompoundTag out = new CompoundTag();
             if (!e.save(out)) continue;
-            hanging.add(out.buildResult());
+            hanging.add(out);
             e.discard();
         }
     }
@@ -263,7 +258,7 @@ public final class DomainStructure {
         if (beTag != null) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be != null) {
-                be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), beTag));
+                be.load(beTag);
                 be.setChanged();
                 level.sendBlockUpdated(pos, original, original, Block.UPDATE_CLIENTS);
             }
@@ -275,8 +270,7 @@ public final class DomainStructure {
     private void finish() {
         state = State.DONE;
         for (CompoundTag tag : hanging) {
-            EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag), level,
-                    new EntitySpawnRequest(EntitySpawnReason.LOAD, true)).ifPresent(level::addFreshEntity);
+            EntityType.create(tag, level).ifPresent(level::addFreshEntity);
         }
         hanging.clear();
         // Anyone left standing where a block came back is lifted to the nearest free space.
@@ -352,7 +346,7 @@ public final class DomainStructure {
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Id", id);
-        tag.putString("Dimension", level.dimension().identifier().toString());
+        tag.putString("Dimension", level.dimension().location().toString());
         tag.putLong("Center", center.asLong());
         List<BlockState> palette = new ArrayList<>();
         Map<BlockState, Integer> index = new HashMap<>();
@@ -402,28 +396,28 @@ public final class DomainStructure {
     /** Rebuilds a structure from disk, in the RESTORING state (only restoration is possible after a restart). */
     static DomainStructure load(ServerLevel level, CompoundTag tag) {
         var blocks = level.registryAccess().lookupOrThrow(Registries.BLOCK);
-        ListTag pal = tag.getListOrEmpty("Palette");
+        ListTag pal = dev.rick.jjk.compat.Nbt.listOrEmpty(tag, "Palette");
         BlockState[] palette = new BlockState[pal.size()];
-        for (int i = 0; i < pal.size(); i++) palette[i] = NbtUtils.readBlockState(blocks, pal.getCompoundOrEmpty(i));
-        long[] pos = tag.getLongArray("Positions").orElse(new long[0]);
-        int[] st = tag.getIntArray("States").orElse(new int[0]);
+        for (int i = 0; i < pal.size(); i++) palette[i] = NbtUtils.readBlockState(blocks, pal.getCompound(i));
+        long[] pos = tag.getLongArray("Positions");
+        int[] st = tag.getIntArray("States");
         BlockState[] orig = new BlockState[pos.length];
         for (int i = 0; i < pos.length; i++) orig[i] = palette[st[i]];
         Map<Long, CompoundTag> bes = new HashMap<>();
-        for (net.minecraft.nbt.Tag t : tag.getListOrEmpty("BlockEntities")) {
-            if (t instanceof CompoundTag c) bes.put(c.getLongOr("Pos", 0L), c.getCompoundOrEmpty("Data"));
+        for (net.minecraft.nbt.Tag t : dev.rick.jjk.compat.Nbt.listOrEmpty(tag, "BlockEntities")) {
+            if (t instanceof CompoundTag c) bes.put(dev.rick.jjk.compat.Nbt.longOr(c, "Pos", 0L), c.getCompound("Data"));
         }
-        DomainStructure s = new DomainStructure(tag.getIntOr("Id", -1), level, BlockPos.of(tag.getLongOr("Center", 0L)), null, pos, orig, null, bes,
+        DomainStructure s = new DomainStructure(dev.rick.jjk.compat.Nbt.intOr(tag, "Id", -1), level, BlockPos.of(dev.rick.jjk.compat.Nbt.longOr(tag, "Center", 0L)), null, pos, orig, null, bes,
                 State.RESTORING);
         s.cursor = pos.length - 1;
-        for (net.minecraft.nbt.Tag t : tag.getListOrEmpty("Hanging")) if (t instanceof CompoundTag c) s.hanging.add(c);
-        for (net.minecraft.nbt.Tag t : tag.getListOrEmpty("Covered")) {
-            if (t instanceof CompoundTag c) s.covered.put(c.getLongOr("Pos", 0L), NbtUtils.readBlockState(blocks, c.getCompoundOrEmpty("State")));
+        for (net.minecraft.nbt.Tag t : dev.rick.jjk.compat.Nbt.listOrEmpty(tag, "Hanging")) if (t instanceof CompoundTag c) s.hanging.add(c);
+        for (net.minecraft.nbt.Tag t : dev.rick.jjk.compat.Nbt.listOrEmpty(tag, "Covered")) {
+            if (t instanceof CompoundTag c) s.covered.put(dev.rick.jjk.compat.Nbt.longOr(c, "Pos", 0L), NbtUtils.readBlockState(blocks, c.getCompound("State")));
         }
-        for (net.minecraft.nbt.Tag t : tag.getListOrEmpty("Adopted")) {
+        for (net.minecraft.nbt.Tag t : dev.rick.jjk.compat.Nbt.listOrEmpty(tag, "Adopted")) {
             if (t instanceof CompoundTag c) {
-                s.adopted.put(c.getLongOr("Pos", 0L), new Adopted(NbtUtils.readBlockState(blocks, c.getCompoundOrEmpty("State")),
-                        c.getCompound("Data").orElse(null)));
+                s.adopted.put(dev.rick.jjk.compat.Nbt.longOr(c, "Pos", 0L), new Adopted(NbtUtils.readBlockState(blocks, c.getCompound("State")),
+                        (c.contains("Data") ? c.getCompound("Data") : null)));
             }
         }
         return s;

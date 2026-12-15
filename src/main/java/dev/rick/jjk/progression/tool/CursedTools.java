@@ -4,7 +4,7 @@ import dev.rick.jjk.JJK;
 import dev.rick.jjk.progression.mastery.Mastery;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -41,7 +41,7 @@ public final class CursedTools {
 
     private static final Map<String, CursedToolDefinition> DEFS = new LinkedHashMap<>();
     private static final Map<String, ToolBehavior> BEHAVIORS = new LinkedHashMap<>();
-    private static final Identifier SPEED_ID = JJK.id("cursed_tool_mastery_speed");
+    private static final ResourceLocation SPEED_ID = JJK.id("cursed_tool_mastery_speed");
 
     static {
         register(SLAUGHTER_DEMON, new SlaughterDemonBehavior(SLAUGHTER_DEMON));

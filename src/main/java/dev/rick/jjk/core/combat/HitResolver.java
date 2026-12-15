@@ -82,7 +82,7 @@ public final class HitResolver {
             DamageSource src = ModDamageTypes.source(level, hit.damageType, hit.direct != null ? hit.direct : hit.attacker, hit.attacker);
             if (target.isInvulnerableTo(level, src)) return finish(new HitResult(hit, target, HitResult.Outcome.INVALID, 0, prior));
             float before = target.getHealth() + target.getAbsorptionAmount();
-            target.hurtServer(level, src, damage);
+            target.hurt(src, damage);
             dealt = Math.max(0, before - (target.getHealth() + target.getAbsorptionAmount()));
             if (target.isDeadOrDying()) dealt = Math.max(dealt, damage);
         }

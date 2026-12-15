@@ -4,7 +4,7 @@ import com.google.gson.JsonParser;
 import dev.rick.jjk.JJK;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
@@ -28,7 +28,7 @@ public final class BbModels {
             @Override
             protected Map<String, BbModel> prepare(PreparableReloadListener.SharedState state) {
                 Map<String, BbModel> out = new HashMap<>();
-                for (Map.Entry<Identifier, Resource> e : state.resourceManager().listResources("models/bb", id -> id.getPath().endsWith(".bbmodel")).entrySet()) {
+                for (Map.Entry<ResourceLocation, Resource> e : state.resourceManager().listResources("models/bb", id -> id.getPath().endsWith(".bbmodel")).entrySet()) {
                     String path = e.getKey().getPath();
                     String name = path.substring(path.lastIndexOf('/') + 1, path.length() - ".bbmodel".length());
                     try (Reader r = e.getValue().openAsReader()) {

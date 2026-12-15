@@ -15,7 +15,7 @@ import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.melee.MeleeMoveset;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.hakari.HakariCombat;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,7 +40,7 @@ import java.util.List;
  */
 public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
-    private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
+    private static final ResourceLocation HEALTH_ID = JJK.id("new_shadow_health");
 
     private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
 

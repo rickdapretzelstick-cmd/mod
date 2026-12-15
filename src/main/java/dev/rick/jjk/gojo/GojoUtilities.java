@@ -87,11 +87,11 @@ public final class GojoUtilities {
         if (!(player.level() instanceof ServerLevel level)) return false;
         Vec3 dest = travelSpot(player, cfg().travelRange);
         if (dest == null) {
-            player.sendOverlayMessage(Component.literal("Nowhere to land"));
+            player.displayClientMessage(Component.literal("Nowhere to land"), true);
             return false;
         }
         if (!caster.spend(cfg().travelCost)) {
-            player.sendOverlayMessage(Component.literal("Not enough cursed energy"));
+            player.displayClientMessage(Component.literal("Not enough cursed energy"), true);
             return false;
         }
         Vec3 from = player.position();
@@ -128,7 +128,7 @@ public final class GojoUtilities {
     }
 
     private static boolean fits(ServerPlayer player, ServerLevel level, BlockPos at) {
-        if (!level.hasChunkAt(at) || !level.getWorldBorder().isWithinBounds(at) || at.getY() <= level.getMinY()) return false;
+        if (!level.hasChunkAt(at) || !level.getWorldBorder().isWithinBounds(at) || at.getY() <= level.getMinBuildHeight()) return false;
         BlockPos below = at.below();
         if (level.getBlockState(below).getCollisionShape(level, below).isEmpty()) return false;
         AABB box = player.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.atBottomCenterOf(at));
@@ -162,7 +162,7 @@ public final class GojoUtilities {
     static boolean startPull(ServerPlayer player, AbilityCaster caster) {
         if (PULLS.containsKey(player.getUUID())) return false;
         if (!caster.spend(cfg().pullStartCost)) {
-            player.sendOverlayMessage(Component.literal("Not enough cursed energy"));
+            player.displayClientMessage(Component.literal("Not enough cursed energy"), true);
             return false;
         }
         PULLS.put(player.getUUID(), new Pull(player));
@@ -207,7 +207,7 @@ public final class GojoUtilities {
 
     public static void tick(MinecraftServer server) {
         // /tick freeze stops the pull with everything else (the server tick event keeps firing while frozen).
-        if (PULLS.isEmpty() || !server.tickRateManager().runsNormally()) return;
+        if (PULLS.isEmpty() || false) return;
         PULLS.values().removeIf(pull -> {
             if (!pull.player.isRemoved() && tickPull(pull.player, pull)) return false;
             letGo(pull);
@@ -234,7 +234,7 @@ public final class GojoUtilities {
             return true;
         }
         if (!caster.spend(cfg.pullCostPerSecond / 20f)) {
-            player.sendOverlayMessage(Component.literal("Out of cursed energy"));
+            player.displayClientMessage(Component.literal("Out of cursed energy"), true);
             if (pull.items.isEmpty()) return false;
             beginSnatch(player, pull);
             return true;
@@ -332,7 +332,7 @@ public final class GojoUtilities {
     }
 
     static void send(ServerPlayer player, int phase, java.util.List<ItemStack> items) {
-        if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, dev.rick.jjk.core.net.GojoGrabPayload.TYPE)) {
+        if (dev.rick.jjk.compat.net.ServerNet.canSend(player, dev.rick.jjk.core.net.GojoGrabPayload.TYPE)) {
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new dev.rick.jjk.core.net.GojoGrabPayload(phase, items));
         }
     }

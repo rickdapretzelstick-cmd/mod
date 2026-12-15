@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import dev.rick.jjk.JJK;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -23,7 +23,7 @@ import net.minecraft.util.RandomSource;
 /** Heads-up display for combat: energy, abilities, casts, combos, statuses and full-screen feedback. */
 public final class CombatHud {
     /** How each ability is presented: its pixel-art icon, display name and colour. Awakened moves get gold frames. */
-    private record Meta(String name, int color, boolean ultimate, Identifier icon) {}
+    private record Meta(String name, int color, boolean ultimate, ResourceLocation icon) {}
 
     private static Meta meta(String name, int color, boolean ultimate, String icon) {
         return new Meta(dev.rick.jjk.core.Names.of(name), color, ultimate, JJK.id("textures/gui/ability/" + icon + ".png"));

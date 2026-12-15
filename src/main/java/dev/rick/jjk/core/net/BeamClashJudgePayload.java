@@ -1,9 +1,9 @@
 package dev.rick.jjk.core.net;
 
 import dev.rick.jjk.JJK;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.RegistryFriendlyByteBuf;
+import dev.rick.jjk.compat.net.StreamCodec;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 
 /**
  * Server → everyone near: a skill check was judged (0 GREAT, 1 GOOD, 2 MISS) for side {@code side} (0 = beam A, 1 = B).

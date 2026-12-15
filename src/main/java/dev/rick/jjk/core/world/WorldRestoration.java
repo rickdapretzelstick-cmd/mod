@@ -18,11 +18,8 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.decoration.HangingEntity;
@@ -32,8 +29,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -79,7 +74,7 @@ import java.util.UUID;
  * domain structure is simply postponed until the domain has given it back.
  */
 public final class WorldRestoration {
-    private static final LevelResource DIR = new LevelResource("jjk_restoration");
+    private static final LevelResource DIR = LevelResource.ROOT;   // (1.20.1: its constructor is private; the folder is resolved below)
     private static final Map<ServerLevel, Store> STORES = new IdentityHashMap<>();
 
     // What is happening right now on the server thread.
@@ -156,7 +151,7 @@ public final class WorldRestoration {
     }
 
     public static void init() {
-        ServerTickEvents.END_LEVEL_TICK.register(WorldRestoration::tick);
+        ServerTickEvents.END_WORLD_TICK.register(WorldRestoration::tick);
         // A player's break begins and ends within one tick: whatever is still counted at a tick's start leaked (a mod
         // that asked BEFORE and never sent AFTER or CANCELED). Never let one stop damage tracking for good.
         ServerTickEvents.START_SERVER_TICK.register(server -> playerBreaking = 0);
@@ -322,11 +317,11 @@ public final class WorldRestoration {
     private static void captureHanging(Store st, BlockPos pos, long now) {
         AABB block = new AABB(pos);
         for (HangingEntity e : st.level.getEntitiesOfClass(HangingEntity.class, block.inflate(1.5), Entity::isAlive)) {
-            AABB support = e.getBoundingBox().move(e.getDirection().getUnitVec3().scale(-0.5)).deflate(1.0E-7);
+            AABB support = e.getBoundingBox().move(net.minecraft.world.phys.Vec3.atLowerCornerOf(e.getDirection().getNormal()).scale(-0.5)).deflate(1.0E-7);
             if (!support.intersects(block)) continue;
-            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, st.level.registryAccess());
+            CompoundTag out = new CompoundTag();
             if (!e.save(out)) continue;
-            st.hanging.add(new HangingRecord(out.buildResult(), support, e.getUUID(), now + cfg().delayTicks));
+            st.hanging.add(new HangingRecord(out, support, e.getUUID(), now + cfg().delayTicks));
             // Taken down whole, with whatever it holds, so nothing drops and nothing is duplicated.
             e.discard();
             st.dirty = true;
@@ -358,7 +353,7 @@ public final class WorldRestoration {
     // --- Restoring ---
 
     private static void tick(ServerLevel level) {
-        if (!level.tickRateManager().runsNormally()) return;
+        if (false) return;
         Store st = STORES.get(level);
         if (st == null) return;
         long now = level.getGameTime();
@@ -373,8 +368,8 @@ public final class WorldRestoration {
         var it = st.waitingChunks.long2ObjectEntrySet().fastIterator();
         while (it.hasNext()) {
             var e = it.next();
-            ChunkPos cp = ChunkPos.unpack(e.getLongKey());
-            if (!st.level.hasChunk(cp.x(), cp.z())) continue;
+            ChunkPos cp = new ChunkPos(e.getLongKey());
+            if (!st.level.hasChunk(cp.x, cp.z)) continue;
             for (long p : e.getValue()) {
                 Record r = st.records.get(p);
                 if (r != null) schedule(st, r, now);
@@ -409,7 +404,7 @@ public final class WorldRestoration {
             if (!level.isLoaded(pos)) {
                 // Never force-load a chunk to repair it; it is repaired as soon as it loads.
                 r.restoreAt = -1;
-                st.waitingChunks.computeIfAbsent(ChunkPos.pack(pos), k -> new LongArrayList()).add(r.pos);
+                st.waitingChunks.computeIfAbsent(ChunkPos.asLong(pos), k -> new LongArrayList()).add(r.pos);
                 continue;
             }
             if (DomainStructures.ownerOf(level, r.pos) != null) {
@@ -498,8 +493,7 @@ public final class WorldRestoration {
             it.remove();
             st.dirty = true;
             if (st.level.getEntity(h.uuid) != null) continue;
-            EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, st.level.registryAccess(), h.data), st.level,
-                    new EntitySpawnRequest(EntitySpawnReason.LOAD, true)).ifPresent(e -> st.level.addFreshEntity(e));
+            EntityType.create(h.data, st.level).ifPresent(e -> st.level.addFreshEntity(e));
         }
     }
 
@@ -564,8 +558,8 @@ public final class WorldRestoration {
     // --- Persistence ---
 
     private static Path file(ServerLevel level) {
-        String dim = level.dimension().identifier().toString().replace(':', '_').replace('/', '_');
-        return level.getServer().getWorldPath(DIR).resolve(dim + ".dat");
+        String dim = level.dimension().location().toString().replace(':', '_').replace('/', '_');
+        return level.getServer().getWorldPath(DIR).resolve("jjk_restoration").resolve(dim + ".dat");
     }
 
     static void save(Store st) {
@@ -581,7 +575,7 @@ public final class WorldRestoration {
             Files.createDirectories(f.getParent());
             CompoundTag root = encode(st.records.values(), st.hanging);
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
-            NbtIo.writeCompressed(root, tmp);
+            NbtIo.writeCompressed(root, tmp.toFile());
             Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             JJK.LOGGER.error("Could not save pending world restoration for {}", st.level.dimension(), e);
@@ -637,13 +631,13 @@ public final class WorldRestoration {
         Path f = file(level);
         if (!Files.exists(f)) return 0;
         try {
-            CompoundTag root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            CompoundTag root = NbtIo.readCompressed(f.toFile());
             Store st = store(level);
             long now = level.getGameTime();
             int n = decode(st, root, now);
             st.dirty = false;
             st.lastSave = now;
-            JJK.LOGGER.info("Resuming {} pending world restorations in {}", n, level.dimension().identifier());
+            JJK.LOGGER.info("Resuming {} pending world restorations in {}", n, level.dimension().location());
             return n;
         } catch (Exception e) {
             JJK.LOGGER.error("Could not read pending world restoration {}", f, e);
@@ -654,28 +648,28 @@ public final class WorldRestoration {
     /** Puts the records and hanging entities in {@code root} (a restoration file's tag) into {@code st}, scheduled as saved. */
     static int decode(Store st, CompoundTag root, long now) {
         var blocks = st.level.registryAccess().lookupOrThrow(Registries.BLOCK);
-        ListTag pal = root.getListOrEmpty("Palette");
+        ListTag pal = dev.rick.jjk.compat.Nbt.listOrEmpty(root, "Palette");
         BlockState[] palette = new BlockState[pal.size()];
-        for (int i = 0; i < pal.size(); i++) palette[i] = NbtUtils.readBlockState(blocks, pal.getCompoundOrEmpty(i));
+        for (int i = 0; i < pal.size(); i++) palette[i] = NbtUtils.readBlockState(blocks, pal.getCompound(i));
         int n = 0;
-        for (net.minecraft.nbt.Tag tag : root.getListOrEmpty("Records")) {
+        for (net.minecraft.nbt.Tag tag : dev.rick.jjk.compat.Nbt.listOrEmpty(root, "Records")) {
             if (!(tag instanceof CompoundTag t)) continue;
-            long p = t.getLongOr("P", 0L);
+            long p = dev.rick.jjk.compat.Nbt.longOr(t, "P", 0L);
             if (st.records.containsKey(p)) continue;
-            Record r = new Record(p, palette[t.getIntOr("O", 0)], t.getCompound("BE").orElse(null), t.getLongOr("D", now),
-                    t.getStringOr("S", "unknown"), t.getBooleanOr("H", true));
-            r.left = palette[t.getIntOr("L", 0)];
+            Record r = new Record(p, palette[dev.rick.jjk.compat.Nbt.intOr(t, "O", 0)], (t.contains("BE") ? t.getCompound("BE") : null), dev.rick.jjk.compat.Nbt.longOr(t, "D", now),
+                    dev.rick.jjk.compat.Nbt.stringOr(t, "S", "unknown"), dev.rick.jjk.compat.Nbt.booleanOr(t, "H", true));
+            r.left = palette[dev.rick.jjk.compat.Nbt.intOr(t, "L", 0)];
             st.records.put(p, r);
-            long at = t.getLongOr("R", now);
+            long at = dev.rick.jjk.compat.Nbt.longOr(t, "R", now);
             schedule(st, r, at < 0 ? now : at);
             n++;
         }
-        for (net.minecraft.nbt.Tag tag : root.getListOrEmpty("Hanging")) {
+        for (net.minecraft.nbt.Tag tag : dev.rick.jjk.compat.Nbt.listOrEmpty(root, "Hanging")) {
             if (!(tag instanceof CompoundTag t)) continue;
-            long[] u = t.getLongArray("U").orElse(new long[2]);
-            int[] b = t.getIntArray("Box").orElse(new int[6]);
+            long[] u = t.getLongArray("U");
+            int[] b = t.getIntArray("Box");
             AABB box = new AABB(b[0] / 64.0, b[1] / 64.0, b[2] / 64.0, b[3] / 64.0, b[4] / 64.0, b[5] / 64.0);
-            st.hanging.add(new HangingRecord(t.getCompoundOrEmpty("Data"), box, new UUID(u[0], u[1]), t.getLongOr("R", now)));
+            st.hanging.add(new HangingRecord(t.getCompound("Data"), box, new UUID(u[0], u[1]), dev.rick.jjk.compat.Nbt.longOr(t, "R", now)));
             n++;
         }
         return n;
@@ -700,12 +694,12 @@ public final class WorldRestoration {
         Path f = file(level).resolveSibling("test_" + Long.toHexString(min.asLong()) + ".dat");
         try {
             Files.createDirectories(f.getParent());
-            NbtIo.writeCompressed(encode(mine, hung), f);
+            NbtIo.writeCompressed(encode(mine, hung), f.toFile());
             // "Restart": they're gone from memory (their queue entries are skipped once their record is gone)...
             for (Record r : mine) st.records.remove(r.pos);
             st.hanging.removeAll(hung);
             // ...and come back from disk.
-            CompoundTag root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            CompoundTag root = NbtIo.readCompressed(f.toFile());
             return decode(st, root, level.getGameTime());
         } catch (IOException e) {
             JJK.LOGGER.error("Could not round-trip test restoration file {}", f, e);

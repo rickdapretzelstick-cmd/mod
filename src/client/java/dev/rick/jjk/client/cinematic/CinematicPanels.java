@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +20,7 @@ import org.joml.Matrix3x2fStack;
  * and heavy outlined lettering.
  */
 public final class CinematicPanels {
-    private static final Identifier INK = JJK.id("textures/gui/cinematic_ink.png");
+    private static final ResourceLocation INK = JJK.id("textures/gui/cinematic_ink.png");
     /** Slope of every band edge (screen y per x): edges rise to the right. */
     public static final float SLOPE = -0.07f;
 
@@ -223,7 +223,7 @@ public final class CinematicPanels {
         pose.popMatrix();
     }
 
-    private static final Identifier HELIX = JJK.id("textures/gui/cinematic_helix.png");
+    private static final ResourceLocation HELIX = JJK.id("textures/gui/cinematic_helix.png");
     /** The Jujutsu Shenanigans cut-in is steeper than the house style. */
     public static final float HELIX_SLOPE = -0.11f;
 

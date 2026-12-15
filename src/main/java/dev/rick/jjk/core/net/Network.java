@@ -4,7 +4,7 @@ import dev.rick.jjk.core.ability.AbilityCaster;
 import dev.rick.jjk.core.ability.AbilitySlot;
 import dev.rick.jjk.core.ability.Casters;
 import dev.rick.jjk.core.combat.melee.MeleeSystem;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import dev.rick.jjk.compat.net.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -51,13 +51,13 @@ public final class Network {
         s2c.register(BeamClashCheckPayload.TYPE, BeamClashCheckPayload.CODEC);
         s2c.register(BeamClashJudgePayload.TYPE, BeamClashJudgePayload.CODEC);
 
-        ServerPlayNetworking.registerGlobalReceiver(MovesetSwitchPayload.TYPE, (p, ctx) ->
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(MovesetSwitchPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.progression.tool.kit.CursedKits.switchMoveset(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (p, ctx) ->
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(CombatModePayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(ctx.player(), p.on()));
-        ServerPlayNetworking.registerGlobalReceiver(UtilityInputPayload.TYPE, (p, ctx) ->
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(UtilityInputPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.core.utility.Utilities.input(ctx.player(), p.slot(), p.pressed()));
-        ServerPlayNetworking.registerGlobalReceiver(MeleeInputPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(MeleeInputPayload.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             // (TAP was the survival system's bind tap: archived, nothing answers it.)
             if (p.kind() == MeleeInputPayload.TAP) return;
@@ -65,7 +65,7 @@ public final class Network {
             if (caster == null) return;
             MeleeSystem.handleInput(player, caster, p.kind(), p.flags(), p.targetHint());
         });
-        ServerPlayNetworking.registerGlobalReceiver(AbilityInputPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(AbilityInputPayload.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             AbilityCaster caster = Casters.armed(player);
             AbilitySlot slot = AbilitySlot.byIndex(p.slot());
@@ -74,19 +74,19 @@ public final class Network {
             if (hint != null && hint.distanceToSqr(player) > 64 * 64) hint = null;
             caster.input(slot, p.pressed(), Mth.clamp(p.forward(), -1f, 1f), Mth.clamp(p.strafe(), -1f, 1f), hint);
         });
-        ServerPlayNetworking.registerGlobalReceiver(CharacterSelectPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(CharacterSelectPayload.TYPE, (p, ctx) -> {
             String why = dev.rick.jjk.core.character.CharacterService.select(ctx.player(), p.character());
             var c = dev.rick.jjk.core.character.Characters.get(p.character());
-            ctx.player().sendOverlayMessage(why != null
+            ctx.player().displayClientMessage(why != null
                     ? net.minecraft.network.chat.Component.literal(why).withStyle(net.minecraft.ChatFormatting.RED)
                     : net.minecraft.network.chat.Component.literal(c == null ? "No character" : c.displayName() + " — " + c.title())
-                            .withStyle(net.minecraft.ChatFormatting.AQUA));
+                            .withStyle(net.minecraft.ChatFormatting.AQUA), true);
         });
-        ServerPlayNetworking.registerGlobalReceiver(RhythmInputPayload.TYPE, (p, ctx) ->
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(RhythmInputPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.hakari.RhythmAbility.input(ctx.player(), p.time()));
-        ServerPlayNetworking.registerGlobalReceiver(ClashInputPayload.TYPE, (p, ctx) ->
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(ClashInputPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.core.domain.clash.ClashManager.input(ctx.player(), p.session(), p.lane(), p.time()));
-        ServerPlayNetworking.registerGlobalReceiver(BeamClashInputPayload.TYPE, (p, ctx) ->
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(BeamClashInputPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.core.clash.BeamClashManager.input(ctx.player(), p.session(), p.check(), p.elapsedMs()));
     }
 }

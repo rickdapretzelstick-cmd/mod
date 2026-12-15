@@ -1,9 +1,9 @@
 package dev.rick.jjk.core.net;
 
 import dev.rick.jjk.JJK;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.RegistryFriendlyByteBuf;
+import dev.rick.jjk.compat.net.StreamCodec;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 
 /** Server → client: you can counter this opening domain with your Awakening button until {@code ticks} from now (0 = closed). */
 public record DomainCounterPayload(int openerId, int ticks, String domain) implements CustomPacketPayload {

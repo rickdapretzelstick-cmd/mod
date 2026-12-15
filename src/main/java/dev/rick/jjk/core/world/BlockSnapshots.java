@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.Entity;
@@ -13,14 +12,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 /** Shared helpers for capturing and putting back exact block states with their block-entity data. */
 public final class BlockSnapshots {
     /** Place exactly this state: no drops, no neighbour cascades, no onPlace logic, no container side effects. */
-    public static final int EXACT = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    public static final int EXACT = Block.UPDATE_CLIENTS | (Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 
     private BlockSnapshots() {}
 
@@ -28,7 +26,7 @@ public final class BlockSnapshots {
     public static CompoundTag blockEntity(ServerLevel level, BlockPos pos, BlockState state) {
         if (!state.hasBlockEntity()) return null;
         BlockEntity be = level.getBlockEntity(pos);
-        return be == null ? null : be.saveWithFullMetadata(level.registryAccess());
+        return be == null ? null : be.saveWithFullMetadata();
     }
 
     /** Puts {@code state} (and its block-entity data) back exactly. */
@@ -37,7 +35,7 @@ public final class BlockSnapshots {
         if (beTag != null) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be != null) {
-                be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), beTag));
+                be.load(beTag);
                 be.setChanged();
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
             }
@@ -51,7 +49,7 @@ public final class BlockSnapshots {
      * contents), so nothing whose drops were held back is ever lost.
      */
     public static void dropInstead(ServerLevel level, BlockPos pos, BlockState state, @Nullable CompoundTag beTag) {
-        BlockEntity be = beTag == null ? null : BlockEntity.loadStatic(pos, state, beTag, level.registryAccess());
+        BlockEntity be = beTag == null ? null : BlockEntity.loadStatic(pos, state, beTag);
         if (be != null) be.setLevel(level);
         Block.dropResources(state, level, pos, be);
         if (be instanceof Container c) Containers.dropContents(level, pos, c);

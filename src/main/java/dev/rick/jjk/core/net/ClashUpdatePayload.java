@@ -1,9 +1,9 @@
 package dev.rick.jjk.core.net;
 
 import dev.rick.jjk.JJK;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.RegistryFriendlyByteBuf;
+import dev.rick.jjk.compat.net.StreamCodec;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 
 /** Server → client: one judged input (note -1 for a press with no note) and the new state of the clash. */
 public record ClashUpdatePayload(int session, int participant, int note, int judgement, float offsetMs, float meter, int score, int streak,

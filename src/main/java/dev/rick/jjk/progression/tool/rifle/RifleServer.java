@@ -151,11 +151,11 @@ public final class RifleServer {
         if (s.phase != Phase.IDLE && s.phase != Phase.AIM) return false;
         if (!RifleRules.beamUnlocked(p)) return false;
         if (level.getGameTime() < s.beamReadyAt) {
-            p.sendOverlayMessage(Component.literal("The array is still cooling.").withStyle(ChatFormatting.GRAY));
+            p.displayClientMessage(Component.literal("The array is still cooling.").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
         if (energy(p) < RifleRules.beamCost(p)) {
-            p.sendOverlayMessage(Component.literal("The reserve is too low to open the array.").withStyle(ChatFormatting.GRAY));
+            p.displayClientMessage(Component.literal("The reserve is too low to open the array.").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
         s.kitHold = true;
@@ -243,7 +243,7 @@ public final class RifleServer {
 
     /** The rifle used from the hand: it only says where it has to go. */
     static boolean use(ServerLevel level, ServerPlayer p, ItemStack stack) {
-        p.sendOverlayMessage(Component.literal("Put the Cursed Rifle in your Cursed Item slot to fight with it.").withStyle(ChatFormatting.GRAY));
+        p.displayClientMessage(Component.literal("Put the Cursed Rifle in your Cursed Item slot to fight with it.").withStyle(ChatFormatting.GRAY), true);
         return false;
     }
 
@@ -269,7 +269,7 @@ public final class RifleServer {
         float cost = RifleRules.shotCost(p);
         if (energy(p) < cost) {
             Fx.sound(level, p.getEyePosition(), SoundEvents.DISPENSER_FAIL, 0.6f, 1.6f);
-            p.sendOverlayMessage(Component.literal("The rifle's reserve is empty. Let it refill.").withStyle(ChatFormatting.GRAY));
+            p.displayClientMessage(Component.literal("The rifle's reserve is empty. Let it refill.").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         setEnergy(p, energy(p) - cost);
@@ -348,7 +348,7 @@ public final class RifleServer {
             s.beam.stop();
             s.beam = null;
         }
-        if (why != null) p.sendOverlayMessage(Component.literal(why).withStyle(ChatFormatting.GRAY));
+        if (why != null) p.displayClientMessage(Component.literal(why).withStyle(ChatFormatting.GRAY), true);
         set(p, s, Phase.RETRACT, cfg().retractTicks);
         Fx.sound(level, p.getEyePosition(), SoundEvents.PISTON_CONTRACT, 0.7f, 0.8f);
     }

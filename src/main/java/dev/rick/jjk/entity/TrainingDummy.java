@@ -62,7 +62,7 @@ public class TrainingDummy extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        boolean hurt = super.hurtServer(level, source, damage);
+        boolean hurt = super.hurt(source, damage);
         if (hurt) sinceHit = 0;
         return hurt;
     }
@@ -130,7 +130,7 @@ public class TrainingDummy extends PathfinderMob {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         try {
-            mode = Mode.valueOf(input.getStringOr("DummyMode", "STAND"));
+            mode = Mode.valueOf(dev.rick.jjk.compat.Nbt.stringOr(input, "DummyMode", "STAND"));
         } catch (IllegalArgumentException e) {
             mode = Mode.STAND;
         }

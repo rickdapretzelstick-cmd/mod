@@ -8,7 +8,7 @@ import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.rig.Bone;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
@@ -110,7 +110,7 @@ public final class AnimLibrary {
 
     private static Registry load(ResourceManager rm) {
         Registry r = new Registry();
-        Map<Identifier, Resource> found = new TreeMap<>(rm.listResources("animations", id -> id.getPath().endsWith(".json")));
+        Map<ResourceLocation, Resource> found = new TreeMap<>(rm.listResources("animations", id -> id.getPath().endsWith(".json")));
         Map<String, JsonObject> poseJson = new LinkedHashMap<>();
         Map<String, JsonObject> clipJson = new LinkedHashMap<>();
         Map<String, String> clipGroup = new HashMap<>();

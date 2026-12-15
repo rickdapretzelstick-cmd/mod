@@ -16,7 +16,7 @@ import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.melee.MeleeMoveset;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.yuji.YujiDashAbility;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 public final class YutaCharacter extends JJKCharacter {
     public static final String ID = "yuta";
     public static final int RIKA = 2, RIKA_AWAKENED = 3;
-    private static final Identifier HEALTH_ID = JJK.id("cursed_partners_health");
+    private static final ResourceLocation HEALTH_ID = JJK.id("cursed_partners_health");
     private static boolean hooked;
 
     private final MeleeMoveset katana = new MeleeMoveset("yuta_", "yuta_", 1.0f, 1.0f, 1.0f, 1.0f, true, false, YutaCombat::katanaSwing);

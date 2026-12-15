@@ -2,7 +2,7 @@ package dev.rick.jjk.client.fx;
 
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.config.JJKConfig;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,24 +28,24 @@ public final class ImpactFrames {
     public enum Style { INK, BLACK_FLASH, NEGATIVE, BLACK_FLASH_LETHAL, BLACK_FLASH_STORM, BLACK_FLASH_LAUNCH }
 
     /** An inked look: drawn with the figures-only mask, or (no bodies near enough to mask) from depth alone. */
-    private record Ink(Identifier masked, Identifier depth) {}
+    private record Ink(ResourceLocation masked, ResourceLocation depth) {}
 
     private static final Ink INK_A = new Ink(JJK.id("ink_mask_a"), JJK.id("ink_impact_a")), INK_B = new Ink(JJK.id("ink_mask_b"), JJK.id("ink_impact_b")),
             INK_REVERSE = new Ink(JJK.id("ink_mask_reverse"), JJK.id("ink_reverse")),
             BLACK_FLASH = new Ink(JJK.id("ink_mask_black_flash"), JJK.id("black_flash_impact"));
-    private static final Identifier NEGATIVE = JJK.id("negative_impact"), SLOWMO = JJK.id("slowmo");
+    private static final ResourceLocation NEGATIVE = JJK.id("negative_impact"), SLOWMO = JJK.id("slowmo");
     /** The Black Flash's torn frames: crimson shards, white panes, the picture crushed to black and white. */
-    private static final Identifier SHARDS_RED = JJK.id("bf_shards_red"), SHARDS_WHITE = JJK.id("bf_shards_white"), THRESHOLD = JJK.id("bf_threshold");
+    private static final ResourceLocation SHARDS_RED = JJK.id("bf_shards_red"), SHARDS_WHITE = JJK.id("bf_shards_white"), THRESHOLD = JJK.id("bf_threshold");
     /** Bodies within this many blocks of the camera are inked as figures. */
     public static final double FIGURE_RANGE = 24;
 
     /** One frame of a sequence: an inked look or a plain effect, until how many ms in. */
-    private record Beat(@Nullable Ink ink, @Nullable Identifier effect, double untilMs) {
+    private record Beat(@Nullable Ink ink, @Nullable ResourceLocation effect, double untilMs) {
         Beat(Ink ink, double untilMs) {
             this(ink, null, untilMs);
         }
 
-        Beat(Identifier effect, double untilMs) {
+        Beat(ResourceLocation effect, double untilMs) {
             this(null, effect, untilMs);
         }
     }
@@ -53,7 +53,7 @@ public final class ImpactFrames {
     private static List<Beat> sequence = List.of();
     private static long started;
     private static long slowUntil;
-    @Nullable private static Identifier held;
+    @Nullable private static ResourceLocation held;
     @Nullable private static Ink heldInk;
 
     private ImpactFrames() {}
@@ -98,7 +98,7 @@ public final class ImpactFrames {
                         SHARDS_WHITE};
                 for (int i = 0; i < look.length; i++) {
                     double until = at[i + 1] * k;
-                    beats.add(look[i] instanceof Ink ink ? new Beat(ink, until) : new Beat((Identifier) look[i], until));
+                    beats.add(look[i] instanceof Ink ink ? new Beat(ink, until) : new Beat((ResourceLocation) look[i], until));
                 }
             }
             case BLACK_FLASH_LAUNCH -> {
@@ -150,7 +150,7 @@ public final class ImpactFrames {
 
     /** The figures-only chain to draw in place of the glowing outline this frame, or null. */
     @Nullable
-    public static Identifier maskChain() {
+    public static ResourceLocation maskChain() {
         Ink i = ink();
         return i != null && figuresNear() ? i.masked : null;
     }
@@ -167,8 +167,8 @@ public final class ImpactFrames {
     }
 
     /** The post effects to draw this frame on top of the level (slowed time, a plain impact frame, an unmasked ink look). */
-    public static List<Identifier> current() {
-        List<Identifier> out = new ArrayList<>(2);
+    public static List<ResourceLocation> current() {
+        List<ResourceLocation> out = new ArrayList<>(2);
         if (held != null) {
             out.add(held);
             return out;

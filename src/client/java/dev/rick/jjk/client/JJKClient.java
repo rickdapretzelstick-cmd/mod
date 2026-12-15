@@ -155,21 +155,21 @@ public class JJKClient implements ClientModInitializer {
     }
 
     private static void registerReceivers() {
-        ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
-        ClientPlayNetworking.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.YutaPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.YutaHud.apply(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.RyuPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.RyuHud.apply(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.RifleStatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.rifle.RifleClient.apply(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.ScopeViewPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.rifle.RifleClient.scope(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.BeamClashStatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.state(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.BeamClashCheckPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.check(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.BeamClashJudgePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.judge(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.BeamCounterPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.counter(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GamblePayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.YutaPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.YutaHud.apply(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.RyuPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.RyuHud.apply(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.RifleStatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.rifle.RifleClient.apply(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.ScopeViewPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.rifle.RifleClient.scope(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.BeamClashStatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.state(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.BeamClashCheckPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.check(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.BeamClashJudgePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.judge(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.BeamCounterPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.BeamClashClient.counter(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.GamblePayload.TYPE, (p, ctx) -> {
             if (ctx.client().level != null) ClientState.applyGamble(p, ctx.client().level.getGameTime());
         });
-        ClientPlayNetworking.registerGlobalReceiver(CameraPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(CameraPayload.TYPE, (p, ctx) -> {
             switch (p.kind()) {
                 case CameraPayload.SHAKE -> ScreenEffects.shake(p.intensity(), p.duration());
                 case CameraPayload.FLASH -> ScreenEffects.flash(p.color(), p.duration());
@@ -178,17 +178,17 @@ public class JJKClient implements ClientModInitializer {
                 default -> {}
             }
         });
-        ClientPlayNetworking.registerGlobalReceiver(AnimPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(AnimPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null) ClientAnimations.play(p.entityId(), p.anim(), p.speed(), mc.level.getGameTime());
         });
-        ClientPlayNetworking.registerGlobalReceiver(StatusPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(StatusPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && mc.level.getEntity(p.entityId()) instanceof LivingEntity le) {
                 Combat.state(le).load(p.ticks(), p.guarding());
             }
         });
-        ClientPlayNetworking.registerGlobalReceiver(CastPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(CastPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
             long now = mc.level.getGameTime();
@@ -217,7 +217,7 @@ public class JJKClient implements ClientModInitializer {
                 ScreenEffects.fovHold(p.phase() == HollowPurpleAbility.PHASE_FIRED && p.ability().equals(HollowPurpleAbility.ID) ? 0 : hold);
             }
         });
-        ClientPlayNetworking.registerGlobalReceiver(ComboPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(ComboPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
             ClientState.comboCount = p.count();
@@ -230,12 +230,12 @@ public class JJKClient implements ClientModInitializer {
                 ScreenEffects.fovPunch(0.012f);
             }
         });
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.ClashStartPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.start(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.ClashUpdatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.update(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.ClashEndPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.end(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.DomainCinematicPayload.TYPE,
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.ClashStartPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.start(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.ClashUpdatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.update(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.ClashEndPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.end(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.DomainCinematicPayload.TYPE,
                 (p, ctx) -> dev.rick.jjk.client.cinematic.DomainCinematic.start(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.DomainCounterPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.DomainCounterPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
             ClientState.counterUntilTick = mc.level.getGameTime() + p.ticks();
@@ -243,7 +243,7 @@ public class JJKClient implements ClientModInitializer {
             ClientState.counterDomain = p.domain();
             if (p.ticks() > 0 && mc.player != null) ClientFx.sound("clash_countdown", mc.player.position(), 1f, 1.4f);
         });
-        ClientPlayNetworking.registerGlobalReceiver(DomainPayload.TYPE, (p, ctx) -> {
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(DomainPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null) ClientState.applyDomain(p, mc.level.getGameTime());
         });

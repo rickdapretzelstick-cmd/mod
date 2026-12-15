@@ -58,7 +58,7 @@ public class DomainBladeEntity extends TechniqueEntity {
         if (!landed) {
             // Falling point-first until it bites into the floor.
             BlockPos below = BlockPos.containing(getX(), getY() - 0.05, getZ());
-            if (!level().getBlockState(below).isAir() || getY() < level().getMinY()) {
+            if (!level().getBlockState(below).isAir() || getY() < level().getMinBuildHeight()) {
                 landed = true;
                 setPos(getX(), below.getY() + 1.0, getZ());
                 setDeltaMovement(Vec3.ZERO);

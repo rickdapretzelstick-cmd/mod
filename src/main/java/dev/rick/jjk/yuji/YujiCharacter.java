@@ -12,7 +12,7 @@ import dev.rick.jjk.core.combat.CombatState;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.melee.MeleeMoveset;
 import dev.rick.jjk.core.fx.Fx;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class YujiCharacter extends JJKCharacter {
     public static final String ID = "yuji";
-    private static final Identifier HEALTH_ID = JJK.id("vessel_health");
+    private static final ResourceLocation HEALTH_ID = JJK.id("vessel_health");
     private final MeleeMoveset melee = new MeleeMoveset("", "", 1.0f, 1.0f, 1.05f);
     private final MeleeMoveset shrine = new MeleeMoveset("shrine_", "shrine_", 1.0f, 0.8f, 1.0f,
             JJKConfig.get().yuji.shrineRangeMultiplier, false, true, YujiCombat::shrineSwing);

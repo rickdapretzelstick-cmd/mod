@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -181,7 +181,7 @@ public final class GojoGrabClient {
         float side = right ? 1 : -1;
         Vector3f target = new Vector3f(fist.x * side, fist.y, fist.z);
         AvatarRenderer<?> renderer = (AvatarRenderer<?>) mc.getEntityRenderDispatcher().getRenderer(s);
-        Identifier skin = s.skin.body().texturePath();
+        ResourceLocation skin = s.skin.body().texturePath();
         arm(ps, c, s.lightCoords, renderer, skin, s, right, target, new Vector3f(0.55f * side, -1.25f, 0.15f));
 
         if (phase == SNATCH && !swished && t >= WIND_TICKS) {
@@ -213,7 +213,7 @@ public final class GojoGrabClient {
     }
 
     /** One arm laid straight from {@code from} (off screen) to {@code target}, the fist on it (as the rifle's arms are). */
-    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, Identifier skin, AvatarRenderState s, boolean right,
+    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, ResourceLocation skin, AvatarRenderState s, boolean right,
                             Vector3f target, Vector3f from) {
         Vector3f a = new Vector3f(target).sub(from).normalize();
         Vector3f up = new Vector3f(0, 1, 0);

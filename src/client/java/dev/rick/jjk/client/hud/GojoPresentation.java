@@ -10,7 +10,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -84,7 +84,7 @@ public final class GojoPresentation {
     }
 
     // --- Limitless glass shatter ---
-    private static final Identifier SHATTER_TEX = JJK.id("dynamic/limitless_shatter");
+    private static final ResourceLocation SHATTER_TEX = JJK.id("dynamic/limitless_shatter");
     @Nullable private static DynamicTexture shatterTexture;
     private static int shatterW, shatterH;
     private static long shatterStart = Long.MIN_VALUE;

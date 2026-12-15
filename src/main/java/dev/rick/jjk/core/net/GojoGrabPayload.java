@@ -1,10 +1,10 @@
 package dev.rick.jjk.core.net;
 
 import dev.rick.jjk.JJK;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.rick.jjk.compat.net.RegistryFriendlyByteBuf;
+import dev.rick.jjk.compat.net.ByteBufCodecs;
+import dev.rick.jjk.compat.net.StreamCodec;
+import dev.rick.jjk.compat.net.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -18,7 +18,7 @@ public record GojoGrabPayload(int phase, List<ItemStack> items) implements Custo
     public static final int REACH = 0, SNATCH = 1, END = 2;
     public static final Type<GojoGrabPayload> TYPE = new Type<>(JJK.id("gojo_grab"));
     public static final StreamCodec<RegistryFriendlyByteBuf, GojoGrabPayload> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, GojoGrabPayload::phase, ItemStack.OPTIONAL_LIST_STREAM_CODEC, GojoGrabPayload::items, GojoGrabPayload::new);
+            ByteBufCodecs.VAR_INT, GojoGrabPayload::phase, dev.rick.jjk.compat.net.ByteBufCodecs.ITEM_LIST, GojoGrabPayload::items, GojoGrabPayload::new);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
