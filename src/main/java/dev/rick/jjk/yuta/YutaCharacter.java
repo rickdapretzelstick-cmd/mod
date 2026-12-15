@@ -228,10 +228,10 @@ public final class YutaCharacter extends JJKCharacter {
         AttributeInstance attr = caster.owner.getAttribute(Attributes.MAX_HEALTH);
         if (attr == null) return;
         double want = JJKConfig.get().yuta.maxHealthShare - 1.0;
-        AttributeModifier cur = attr.getModifier(HEALTH_ID);
-        if (cur != null && Math.abs(cur.amount() - want) < 1e-4) return;
-        attr.removeModifier(HEALTH_ID);
-        if (want < 0) attr.addTransientModifier(new AttributeModifier(HEALTH_ID, want, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        AttributeModifier cur = attr.getModifier(dev.rick.jjk.compat.Attr.uuid(HEALTH_ID));
+        if (cur != null && Math.abs(cur.getAmount() - want) < 1e-4) return;
+        attr.removeModifier(dev.rick.jjk.compat.Attr.uuid(HEALTH_ID));
+        if (want < 0) attr.addTransientModifier(dev.rick.jjk.compat.Attr.mod(HEALTH_ID, want, AttributeModifier.Operation.MULTIPLY_TOTAL));
         if (caster.owner.getHealth() > caster.owner.getMaxHealth()) caster.owner.setHealth(caster.owner.getMaxHealth());
     }
 
@@ -265,7 +265,7 @@ public final class YutaCharacter extends JJKCharacter {
     @Override
     public void onRemoved(AbilityCaster caster) {
         AttributeInstance attr = caster.owner.getAttribute(Attributes.MAX_HEALTH);
-        if (attr != null) attr.removeModifier(HEALTH_ID);
+        if (attr != null) attr.removeModifier(dev.rick.jjk.compat.Attr.uuid(HEALTH_ID));
         CombatState st = Combat.state(caster.owner);
         st.remove(CombatStatus.CURSED_PARTNERS);
         st.remove(CombatStatus.KATANA);

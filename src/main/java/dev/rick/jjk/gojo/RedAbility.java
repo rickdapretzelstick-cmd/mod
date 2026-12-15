@@ -123,7 +123,7 @@ public final class RedAbility extends Ability {
             Fx.play(level, "teleport_out", from.add(0, 1, 0), dest.subtract(from), 1f, user.getId());
             // Height the teleport gives is never fall damage (only falling below where they left counts).
             dev.rick.jjk.core.combat.LaunchHeight.displaced(user, user.getY());
-            user.teleportTo(level, dest.x, dest.y, dest.z, java.util.Set.of(), user.getYRot(), user.getXRot(), false);
+            user.teleportTo(level, dest.x, dest.y, dest.z, java.util.Set.of(), user.getYRot(), user.getXRot());
             HakariCombat.faceTowards(user, t.getBoundingBox().getCenter());
             Motion.set(user, Vec3.ZERO);
             Statuses.apply(user, CombatStatus.HOVER, UPSIDE_DOWN_SHOT + 6);

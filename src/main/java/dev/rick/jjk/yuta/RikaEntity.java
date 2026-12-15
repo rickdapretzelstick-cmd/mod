@@ -11,7 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -73,16 +72,16 @@ public class RikaEntity extends TechniqueEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(FLAGS, VISIBLE);
-        builder.define(TARGET, -1);
-        builder.define(CARRIED, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-        builder.define(CARRIED_2, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-        builder.define(CARRIED_2_DIR, -1);
-        builder.define(FLY, FLY_NONE);
-        builder.define(FLY_POS, net.minecraft.core.BlockPos.ZERO);
-        builder.define(FLY_START, 0L);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(FLAGS, VISIBLE);
+        this.entityData.define(TARGET, -1);
+        this.entityData.define(CARRIED, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        this.entityData.define(CARRIED_2, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        this.entityData.define(CARRIED_2_DIR, -1);
+        this.entityData.define(FLY, FLY_NONE);
+        this.entityData.define(FLY_POS, net.minecraft.core.BlockPos.ZERO);
+        this.entityData.define(FLY_START, 0L);
     }
 
     public int flags() {
@@ -209,16 +208,33 @@ public class RikaEntity extends TechniqueEntity {
         else anchorY += (o.getY() - anchorY) * 0.25;
     }
 
+    // Smooth on every client between the server's position updates (she is driven every tick): a 3-step linear lerp.
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+    private float lerpYRot, lerpXRot;
+
     @Override
-    protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
-        // Smooth on every client between the server's position updates (she is driven every tick).
-        return net.minecraft.world.entity.LinearInterpolationHandler.create(this, 3);
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+        lerpX = x; lerpY = y; lerpZ = z; lerpYRot = yRot; lerpXRot = xRot;
+        lerpSteps = 3;
+    }
+
+    private void stepLerp() {
+        if (lerpSteps <= 0) return;
+        double f = 1.0 / lerpSteps;
+        setPos(getX() + (lerpX - getX()) * f, getY() + (lerpY - getY()) * f, getZ() + (lerpZ - getZ()) * f);
+        setYRot(getYRot() + (float) (Mth.wrapDegrees(lerpYRot - getYRot()) * f));
+        setXRot(getXRot() + (float) ((lerpXRot - getXRot()) * f));
+        lerpSteps--;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide()) return;
+        if (level().isClientSide()) {
+            stepLerp();
+            return;
+        }
         LivingEntity o = owner;
         if (ownerLost() || o == null) {
             discard();
@@ -273,7 +289,7 @@ public class RikaEntity extends TechniqueEntity {
 
     /** One tick of flight from the player's movement keys, relative to where they look (jump rises, sneak sinks). */
     private Vec3 pilot(ServerPlayer p) {
-        Input in = p.getLastClientInput();
+        dev.rick.jjk.compat.MoveInput in = dev.rick.jjk.compat.MoveInput.of(p);
         float yaw = p.getYRot() * Mth.DEG_TO_RAD;
         Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 left = new Vec3(fwd.z, 0, -fwd.x);

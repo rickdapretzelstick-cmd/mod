@@ -133,6 +133,7 @@ public class JJKClient implements ClientModInitializer {
         registerReceivers();
 
         ClientTickEvents.END_CLIENT_TICK.register(JJKClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(JJKClient::sendMoveInput);
         ClientTickEvents.START_CLIENT_TICK.register(InputHandler::beforeVanillaKeys);
         // The server holsters a drawn cursed tool while Combat Mode is off: tell it where this client stands.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CombatMode.sync());
@@ -235,6 +236,9 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.ClashEndPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.end(p));
         dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.DomainCinematicPayload.TYPE,
                 (p, ctx) -> dev.rick.jjk.client.cinematic.DomainCinematic.start(p));
+        dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.registry.ModAttachments.SyncPayload.TYPE, (p, ctx) -> {
+            if (ctx.client().level != null) dev.rick.jjk.registry.ModAttachments.apply(ctx.client().level.getEntity(p.entity()), p);
+        });
         dev.rick.jjk.compat.net.ClientNet.registerGlobalReceiver(dev.rick.jjk.core.net.DomainCounterPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
@@ -400,5 +404,20 @@ public class JJKClient implements ClientModInitializer {
                 return true;
             }
         };
+    }
+
+    private static int lastMoveBits = -1;
+
+    /** 1.20.1 only tells the server a player's movement keys while riding: send them (only when they change). */
+    private static void sendMoveInput(net.minecraft.client.Minecraft mc) {
+        if (mc.player == null || mc.getConnection() == null) {
+            lastMoveBits = -1;
+            return;
+        }
+        var in = mc.player.input;
+        int bits = new dev.rick.jjk.compat.MoveInput(in.up, in.down, in.left, in.right, in.jumping, in.shiftKeyDown).bits();
+        if (bits == lastMoveBits || !dev.rick.jjk.compat.net.ClientNet.canSend(dev.rick.jjk.compat.MoveInput.Payload.TYPE)) return;
+        lastMoveBits = bits;
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rick.jjk.compat.MoveInput.Payload(bits));
     }
 }

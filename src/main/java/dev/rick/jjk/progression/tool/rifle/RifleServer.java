@@ -77,7 +77,7 @@ public final class RifleServer {
         ServerTickEvents.END_SERVER_TICK.register(RifleServer::tick);
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> drop(h.player));
         // A beam belongs to the level it was opened in: another dimension starts the rifle at rest.
-        net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((p, from, to) -> {
+        net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((p, from, to) -> {
             if (STATES.containsKey(p.getUUID())) {
                 drop(p);
                 sync(p, state(p), true);
@@ -265,7 +265,7 @@ public final class RifleServer {
     // --- Normal shots ---
 
     static void shoot(ServerLevel level, ServerPlayer p, ItemStack stack, State s) {
-        if (p.getCooldowns().isOnCooldown(stack)) return;
+        if (p.getCooldowns().isOnCooldown(stack.getItem())) return;
         float cost = RifleRules.shotCost(p);
         if (energy(p) < cost) {
             Fx.sound(level, p.getEyePosition(), SoundEvents.DISPENSER_FAIL, 0.6f, 1.6f);
@@ -273,7 +273,7 @@ public final class RifleServer {
             return;
         }
         setEnergy(p, energy(p) - cost);
-        p.getCooldowns().addCooldown(stack, RifleRules.shotInterval(p));
+        p.getCooldowns().addCooldown(stack.getItem(), RifleRules.shotInterval(p));
         // Exactly where the crosshair is: the view's own ray decides the hit; the muzzle is only where it's seen to leave.
         RifleAim.Solution aim = RifleAim.solve(level, p, cfg().shotRange);
         LivingEntity target = aim.target();

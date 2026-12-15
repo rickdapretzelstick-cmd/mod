@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -42,20 +42,20 @@ public final class CursedCleaverBehavior implements ToolBehavior {
     }
 
     @Override
-    public ItemUseAnimation useAnimation(ItemStack stack) {
-        return ItemUseAnimation.SPEAR;
+    public UseAnim useAnimation(ItemStack stack) {
+        return UseAnim.SPEAR;
     }
 
     @Override
     public boolean use(ServerLevel level, ServerPlayer player, ItemStack stack) {
-        if (!Mastery.unlocked(player, def.unlockKey("heavy_swing")) || player.getCooldowns().isOnCooldown(stack)) {
+        if (!Mastery.unlocked(player, def.unlockKey("heavy_swing")) || player.getCooldowns().isOnCooldown(stack.getItem())) {
             if (!Mastery.unlocked(player, def.unlockKey("heavy_swing"))) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("You haven't learned to raise this blade for a heavy swing yet.")
                         .withStyle(net.minecraft.ChatFormatting.GRAY), true);
             }
             return false;
         }
-        Fx.sound(level, player.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.8f, 0.6f);
+        Fx.sound(level, player.position(), SoundEvents.ARMOR_EQUIP_NETHERITE, 0.8f, 0.6f);
         return true;
     }
 
@@ -78,12 +78,12 @@ public final class CursedCleaverBehavior implements ToolBehavior {
         Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
         Vec3 at = player.position().add(flat.scale(2.0)).add(0, 0.9, 0);
         float damage = (def.damage() + 1f) * (1f + 1.5f * charge);
-        player.swingAndResetAttackStrength(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+        player.swing(InteractionHand.MAIN_HAND, true); player.resetAttackStrengthTicker();
         Fx.play(level, "tool_heavy", at, flat, charge, player.getId());
-        Fx.sound(level, at, SoundEvents.MACE_SMASH_GROUND, 1f, 0.8f);
+        Fx.sound(level, at, SoundEvents.ANVIL_LAND, 1f, 0.8f);
         boolean breaks = Mastery.unlocked(player, def.unlockKey("guard_break"));
         for (LivingEntity t : HitboxQuery.targets(player, HitShape.sphere(at, 2.2), 0.3, true)) {
-            t.setInvulnerableTime(0);
+            t.invulnerableTime = 0;
             t.hurt(level.damageSources().playerAttack(player), damage);
             Motion.set(t, flat.scale(0.8 + 0.6 * charge).add(0, 0.3, 0));
             if (breaks) {
@@ -96,13 +96,13 @@ public final class CursedCleaverBehavior implements ToolBehavior {
             Fx.play(level, "tool_shockwave", ground, Vec3.ZERO, 4f, player.getId());
             Fx.shake(level, ground, 16, 0.6f, 10);
             for (LivingEntity t : HitboxQuery.targets(player, HitShape.sphere(ground, 4.0), 0.3, false)) {
-                t.setInvulnerableTime(0);
+                t.invulnerableTime = 0;
                 t.hurt(level.damageSources().playerAttack(player), damage * 0.6f);
                 Vec3 out = t.position().subtract(ground).multiply(1, 0, 1);
                 Motion.set(t, (out.lengthSqr() < 1e-4 ? flat : out.normalize()).scale(0.7).add(0, 0.55, 0));
             }
         }
-        player.getCooldowns().addCooldown(stack, 30);
+        player.getCooldowns().addCooldown(stack.getItem(), 30);
     }
 
     @Override

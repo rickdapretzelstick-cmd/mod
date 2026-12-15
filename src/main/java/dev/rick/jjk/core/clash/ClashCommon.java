@@ -60,7 +60,7 @@ public final class ClashCommon {
         float pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
         pitch = Mth.clamp(pitch, -40f, 40f);
         if (e instanceof ServerPlayer sp && sp.level() instanceof ServerLevel level) {
-            sp.teleportTo(level, sp.getX(), sp.getY(), sp.getZ(), Set.of(), yaw, pitch, false);
+            sp.teleportTo(level, sp.getX(), sp.getY(), sp.getZ(), Set.of(), yaw, pitch);
         } else {
             e.setYRot(yaw);
             e.setXRot(pitch);

@@ -19,9 +19,9 @@ public final class CharacterService {
     private CharacterService() {}
 
     public static void init() {
-        ServerPlayerEvents.JOIN.register(CharacterService::restore);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> CharacterService.restore(h.player));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> restore(newPlayer));
-        ServerPlayerEvents.LEAVE.register(player -> cleanup(player, DomainInstance.EndReason.OWNER_LOST));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> cleanup(h.player, DomainInstance.EndReason.OWNER_LOST));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             AbilityCaster c = Casters.getOrNull(entity);
             if (c != null && c.character() != null) c.character().onDeath(c);

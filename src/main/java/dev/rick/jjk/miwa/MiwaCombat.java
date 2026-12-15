@@ -184,7 +184,7 @@ public final class MiwaCombat {
      */
     public static void blink(LivingEntity user, Vec3 dest, float yaw) {
         if (user instanceof net.minecraft.server.level.ServerPlayer sp) {
-            sp.teleportTo(sp.level(), dest.x, dest.y, dest.z, java.util.Set.of(), yaw, sp.getXRot(), false);
+            sp.teleportTo(sp.serverLevel(), dest.x, dest.y, dest.z, java.util.Set.of(), yaw, sp.getXRot());
             return;
         }
         user.teleportTo(dest.x, dest.y, dest.z);

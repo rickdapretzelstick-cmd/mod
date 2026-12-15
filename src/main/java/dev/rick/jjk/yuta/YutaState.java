@@ -86,8 +86,8 @@ public final class YutaState {
         if (copied.contains(technique)) return false;
         copied.add(technique);
         while (copied.size() > slots) {
-            String gone = copied.removeFirst();
-            if (gone.equals(selected)) selected = copied.getFirst();
+            String gone = copied.remove(0);
+            if (gone.equals(selected)) selected = copied.get(0);
         }
         return true;
     }

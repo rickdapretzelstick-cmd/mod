@@ -184,7 +184,7 @@ public class RedEntity extends TechniqueEntity {
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 impact = null;
         if (!hits.isEmpty()) {
-            LivingEntity first = hits.getFirst();
+            LivingEntity first = hits.get(0);
             impact = first.getBoundingBox().getCenter();
             if (block.getType() != HitResult.Type.MISS && block.getLocation().distanceToSqr(from) < impact.distanceToSqr(from)) impact = null;
         }

@@ -95,7 +95,7 @@ public class PachinkoBallEntity extends TechniqueEntity {
         List<LivingEntity> hits = HitboxQuery.targets(owner, HitShape.capsule(from, to, 0.45 * scale()), 0.2, false);
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (!hits.isEmpty()) {
-            LivingEntity t = hits.getFirst();
+            LivingEntity t = hits.get(0);
             if (block.getType() == HitResult.Type.MISS || block.getLocation().distanceToSqr(from) >= t.getBoundingBox().getCenter().distanceToSqr(from)) {
                 Vec3 dir = velocity.normalize();
                 travelled += t.getBoundingBox().getCenter().distanceTo(from);
@@ -117,7 +117,7 @@ public class PachinkoBallEntity extends TechniqueEntity {
             Vec3 at = block.getLocation();
             travelled += at.distanceTo(from);
             // Off the pin: reflect across the surface and keep going while there is distance left.
-            Vec3 n = Vec3.atLowerCornerOf(block.getDirection().getUnitVec3i());
+            Vec3 n = Vec3.atLowerCornerOf(block.getDirection().getNormal());
             velocity = velocity.subtract(n.scale(2 * velocity.dot(n))).scale(0.92);
             if (velocity.lengthSqr() < 0.05) {
                 land(level, null);

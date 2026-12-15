@@ -12,7 +12,7 @@ public final class ProgressionBootstrap {
         ProgressionItems.init();
         dev.rick.jjk.progression.tool.CursedTools.init();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, ctx, selection) -> dispatcher.register(
-                net.minecraft.commands.Commands.literal("jjk").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                net.minecraft.commands.Commands.literal("jjk").requires(src -> src.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                         .then(dev.rick.jjk.progression.tool.rifle.RifleCommand.node())));
     }
 }

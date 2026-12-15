@@ -59,7 +59,7 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
         }
         // (The severing point, a finishing cut on a nearly dead low-grade curse, went with the curses: archived.)
         if (bonus > 0 && target.isAlive()) {
-            target.setInvulnerableTime(0);
+            target.invulnerableTime = 0;
             target.hurt(level.damageSources().playerAttack(player), bonus);
         }
     }
@@ -67,7 +67,7 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
     @Override
     public boolean use(ServerLevel level, ServerPlayer player, ItemStack stack) {
         // In the hand, use is Quickstep (the moveset's move 1, the same dart).
-        if (player.getCooldowns().isOnCooldown(stack)) return false;
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) return false;
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0, look.z);
         if (flat.lengthSqr() < 1e-4) return false;
@@ -78,17 +78,17 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
         double go = hit.getType() == HitResult.Type.MISS ? reach : Math.max(0, hit.getLocation().distanceTo(from) - 0.6);
         Vec3 to = player.position().add(flat.scale(go));
         List<LivingEntity> met = HitboxQuery.targets(player, HitShape.capsule(from, from.add(flat.scale(go + 0.8)), 0.9), 0.2, true);
-        player.teleportTo(level, to.x, to.y, to.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+        player.teleportTo(level, to.x, to.y, to.z, java.util.Set.of(), player.getYRot(), player.getXRot());
         Motion.set(player, flat.scale(0.3));
         Fx.play(level, "tool_quickstep", from, flat.scale(go), 1f, player.getId());
         Fx.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.5f);
         if (!met.isEmpty()) {
-            LivingEntity t = met.getFirst();
-            t.setInvulnerableTime(0);
+            LivingEntity t = met.get(0);
+            t.invulnerableTime = 0;
             t.hurt(level.damageSources().playerAttack(player), (def.damage() + 1f) * 1.4f);
             onHit(level, player, stack, t);
         }
-        player.getCooldowns().addCooldown(stack, 50);
+        player.getCooldowns().addCooldown(stack.getItem(), 50);
         return true;
     }
 }

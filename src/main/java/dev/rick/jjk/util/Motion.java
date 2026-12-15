@@ -11,8 +11,7 @@ public final class Motion {
         // Height a move creates is never fall damage (only falling below where it started is).
         if (velocity.y > 0.05) dev.rick.jjk.core.combat.LaunchHeight.launched(e);
         e.setDeltaMovement(velocity);
-        e.syncVelocity = true;
-        e.needsSync = true;
+        e.hurtMarked = true;
         if (velocity.y > 0.05) e.setOnGround(false);
         e.resetFallDistance();
     }

@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /**
@@ -33,38 +33,48 @@ public class CursedToolItem extends Item {
     }
 
     @Override
-    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        super.postHurtEnemy(stack, target, attacker);
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (attacker instanceof ServerPlayer sp && sp.level() instanceof ServerLevel sl) behavior().onHit(sl, sp, stack, target);
+        return true;
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+    public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier> getDefaultAttributeModifiers(net.minecraft.world.entity.EquipmentSlot slot) {
+        if (slot != net.minecraft.world.entity.EquipmentSlot.MAINHAND) return super.getDefaultAttributeModifiers(slot);
+        var b = com.google.common.collect.ImmutableMultimap.<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier>builder();
+        b.put(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                BASE_ATTACK_DAMAGE_UUID, "Tool modifier", definition.damage(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+        b.put(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                BASE_ATTACK_SPEED_UUID, "Tool modifier", definition.attackSpeed() - 4.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+        return b.build();
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (hand != InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResultHolder.pass(stack);
         if (behavior().useDuration(stack) > 0) {
-            if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && !behavior().use(sl, sp, stack)) return InteractionResult.PASS;
+            if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && !behavior().use(sl, sp, stack)) return net.minecraft.world.InteractionResultHolder.pass(stack);
             player.startUsingItem(hand);
-            return InteractionResult.CONSUME;
+            return net.minecraft.world.InteractionResultHolder.consume(stack);
         }
-        if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) return behavior().use(sl, sp, stack) ? InteractionResult.SUCCESS : InteractionResult.PASS;
-        return InteractionResult.SUCCESS;
+        if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && !behavior().use(sl, sp, stack)) return net.minecraft.world.InteractionResultHolder.pass(stack);
+        return net.minecraft.world.InteractionResultHolder.success(stack);
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) {
         int d = behavior().useDuration(stack);
         return d > 0 ? 72000 : 0;
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+    public UseAnim getUseAnimation(ItemStack stack) {
         return behavior().useAnimation(stack);
     }
 
     @Override
-    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remaining) {
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remaining) {
         if (level instanceof ServerLevel sl && entity instanceof ServerPlayer sp) behavior().release(sl, sp, stack, 72000 - remaining);
-        return true;
     }
 }

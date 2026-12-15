@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
@@ -76,9 +76,9 @@ public final class CursedKits {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(entity instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level)) return;
             ItemStack s = CursedSlot.get(p);
-            if (s.isEmpty() || level.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+            if (s.isEmpty() || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
             CursedSlot.set(p, ItemStack.EMPTY);
-            p.spawnAtLocation(level, s);
+            p.spawnAtLocation(s);
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> COMBAT_OFF.remove(h.player.getUUID()));
         ServerPlayerEvents.COPY_FROM.register((old, now, alive) -> {
@@ -105,17 +105,18 @@ public final class CursedKits {
         Boolean was = p.getAttached(ModAttachments.TOOL_DRAWN);
         if (was == null || was != drawn) {
             p.setAttached(ModAttachments.TOOL_DRAWN, drawn);
+            ModAttachments.sync(p);
             if (p.level() instanceof ServerLevel level && want != null) {
                 // The draw or the holster: a quick clip and the sound of it.
                 String where = want.grip().holster == GripProfile.Holster.BACK ? "back" : "hip";
                 dev.rick.jjk.core.anim.Anim.play(p, (drawn ? "kit_draw_" : "kit_holster_") + where);
-                Fx.sound(level, p.position(), drawn ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6f, drawn ? 1.2f : 0.9f);
+                Fx.sound(level, p.position(), drawn ? SoundEvents.ARMOR_EQUIP_IRON : SoundEvents.ARMOR_EQUIP_LEATHER, 0.6f, drawn ? 1.2f : 0.9f);
             }
         }
         if (had == want) return;
         c.setToolKit(want);
         if (want != null && p.level() instanceof ServerLevel level) {
-            Fx.sound(level, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.8f, 0.7f);
+            Fx.sound(level, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE, 0.8f, 0.7f);
             String how = c.character() == null ? "drawn (X holsters it)" : "X draws it";
             p.displayClientMessage(Component.literal(want.def.displayName() + " equipped: " + how + ".").withStyle(ChatFormatting.DARK_PURPLE), true);
         }
@@ -146,9 +147,10 @@ public final class CursedKits {
         if (COMBAT_OFF.contains(p.getUUID())) return false;
         if (!c.switchMoveset()) return false;
         p.setAttached(ModAttachments.TOOL_MOVESET, c.toolSelected());
+        ModAttachments.sync(p);
         if (p.level() instanceof ServerLevel level) {
             Fx.play(level, "kit_switch", p.position().add(0, 1, 0), p.getLookAngle(), c.usingTool() ? 1f : 0f, p.getId());
-            Fx.sound(level, p.position(), c.usingTool() ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.3f);
+            Fx.sound(level, p.position(), c.usingTool() ? SoundEvents.ARMOR_EQUIP_IRON : SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.3f);
         }
         JJKCharacter k = c.activeKit();
         p.displayClientMessage(Component.literal(k == null ? want(p) + " holstered" : k.displayName()).withStyle(c.usingTool() ? ChatFormatting.DARK_PURPLE : ChatFormatting.AQUA), true);

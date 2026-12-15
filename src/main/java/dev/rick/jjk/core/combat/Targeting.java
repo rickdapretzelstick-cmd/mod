@@ -23,8 +23,8 @@ public final class Targeting {
             if (!JJKConfig.get().general.playerVsPlayer) return false;
             if (attacker instanceof ServerPlayer sp && !sp.canHarmPlayer(targetPlayer)) return false;
         }
-        if (!JJKConfig.get().general.hitOwnPets && living instanceof OwnableEntity pet && pet.getOwnerReference() != null
-                && pet.getOwnerReference().getUUID().equals(attacker.getUUID())) return false;
+        if (!JJKConfig.get().general.hitOwnPets && living instanceof OwnableEntity pet && pet.getOwnerUUID() != null
+                && pet.getOwnerUUID().equals(attacker.getUUID())) return false;
         return true;
     }
 }

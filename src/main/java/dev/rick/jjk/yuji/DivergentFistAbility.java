@@ -157,7 +157,7 @@ public final class DivergentFistAbility extends Ability {
             LivingEntity t = punched;
             if (t == null || !t.isAlive() || t.distanceTo(user) > cfg.divergentReach + 1.5) {
                 List<LivingEntity> near = HitboxQuery.targets(user, HitShape.sphere(fist, 1.6), 0.3, false);
-                t = near.isEmpty() ? null : near.getFirst();
+                t = near.isEmpty() ? null : near.get(0);
             }
             Fx.play(level, "divergent_impact", t != null ? t.getBoundingBox().getCenter() : fist, HakariCombat.flat(user), 1f, user.getId());
             if (t == null) return;

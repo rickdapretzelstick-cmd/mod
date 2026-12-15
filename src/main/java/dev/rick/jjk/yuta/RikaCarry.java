@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
-import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -124,7 +124,7 @@ public final class RikaCarry {
         }
 
         Part first() {
-            return parts.getFirst();
+            return parts.get(0);
         }
     }
 
@@ -274,13 +274,13 @@ public final class RikaCarry {
 
     /** Takes the blocks at {@code at} (the first is the one aimed at) into Rika's arms. */
     static boolean liftAt(ServerPlayer player, ServerLevel level, RikaEntity rika, List<BlockPos> at) {
-        BlockPos origin = at.getFirst();
+        BlockPos origin = at.get(0);
         List<Part> parts = new ArrayList<>();
         // Copy every part first (a loot chest is filled now, as opening it would), then empty it so nothing spills.
         for (BlockPos p : at) {
             BlockState st = level.getBlockState(p);
             BlockEntity be = level.getBlockEntity(p);
-            if (be instanceof RandomizableContainer rc) rc.unpackLootTable(player);
+            if (be instanceof RandomizableContainerBlockEntity rc) rc.unpackLootTable(player);
             CompoundTag tag = BlockSnapshots.blockEntity(level, p, st);
             BlockEntity live = tag == null ? null : BlockEntity.loadStatic(p, st, tag);
             parts.add(new Part(p.subtract(origin), st, live));
@@ -293,9 +293,9 @@ public final class RikaCarry {
             level.removeBlockEntity(p);
             level.setBlock(p, left.isAir() ? Blocks.AIR.defaultBlockState() : left, BlockSnapshots.EXACT);
         }
-        for (int i = 0; i < at.size(); i++) level.updateNeighborsAt(at.get(i), parts.get(i).state().getBlock(), null);
+        for (int i = 0; i < at.size(); i++) level.updateNeighborsAt(at.get(i), parts.get(i).state().getBlock());
 
-        BlockState first = parts.getFirst().state();
+        BlockState first = parts.get(0).state();
         level.playSound(null, origin, first.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1f, 0.8f);
         Fx.play(level, "rika_carry", Vec3.atCenterOf(origin), Vec3.ZERO, 1f, rika.getId());
         Carry c = new Carry(parts, player.getYRot(), rika, player, level.getGameTime());
@@ -314,7 +314,7 @@ public final class RikaCarry {
         if (c.parts.size() > 1 && first.getBlock() instanceof ChestBlock) {
             Part p = c.parts.get(1);
             second = p.state();
-            dir = Direction.getNearest(p.offset().getX(), p.offset().getY(), p.offset().getZ(), Direction.UP);
+            dir = p.offset().equals(net.minecraft.core.BlockPos.ZERO) ? Direction.UP : Direction.getNearest(p.offset().getX(), p.offset().getY(), p.offset().getZ());
         }
         c.rika.carry(first, second, dir);
     }
@@ -381,7 +381,7 @@ public final class RikaCarry {
             BlockState st = level.getBlockState(p);
             BlockState shaped = Block.updateFromNeighbourShapes(st, level, p);
             if (shaped != st && !shaped.isAir()) level.setBlock(p, shaped, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            level.updateNeighborsAt(p, st.getBlock(), null);
+            level.updateNeighborsAt(p, st.getBlock());
         }
         BlockState first = level.getBlockState(target);
         level.playSound(null, target, first.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1f, 0.9f);
@@ -431,7 +431,7 @@ public final class RikaCarry {
         BlockEntity be = part.live();
         if (be instanceof ShulkerBoxBlockEntity || st.getBlock() instanceof ShulkerBoxBlock) {
             // A shulker box keeps its contents inside it, as when broken.
-            if (be != null && !item.isEmpty()) item.applyComponents(be.collectComponents());
+            if (be != null && !item.isEmpty()) net.minecraft.world.item.BlockItem.setBlockEntityData(item, be.getType(), be.saveWithoutMetadata());
         } else if (be instanceof Container ct) {
             for (int i = 0; i < ct.getContainerSize(); i++) {
                 ItemStack s = ct.getItem(i);

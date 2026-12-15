@@ -186,7 +186,7 @@ public final class ShutterTrap {
         if (mode == Mode.SUSPEND) return; // the kick already landed; the doors are the backdrop
         List<LivingEntity> caught = HitboxQuery.targets(owner, HitShape.orientedBox(center.subtract(across.scale(1.4)).add(0, 1.2, 0), across, 2.8, 1.6, 2.6), 0.3, false);
         if (target != null && !caught.contains(target)) target = null;
-        if (target == null && !caught.isEmpty()) target = caught.getFirst();
+        if (target == null && !caught.isEmpty()) target = caught.get(0);
         if (target == null) return;
         // Shut in completely: the finisher.
         if (mode == Mode.STRIKE && HakariCombat.finishable(target)) {

@@ -1,5 +1,6 @@
 package dev.rick.jjk.entity;
 
+import net.minecraft.nbt.CompoundTag;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatState;
@@ -14,8 +15,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Practice target. Shows HP, combo count and combo damage above its head and heals to full after a few seconds
@@ -61,15 +60,17 @@ public class TrainingDummy extends PathfinderMob {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurt(DamageSource source, float damage) {
+        if (!(level() instanceof ServerLevel level)) return false;
         boolean hurt = super.hurt(source, damage);
         if (hurt) sinceHit = 0;
         return hurt;
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        ServerLevel level = (ServerLevel) level();
         switch (mode) {
             case JUMP -> {
                 if (onGround() && tickCount % 30 == 0) getJumpControl().jump();
@@ -81,7 +82,7 @@ public class TrainingDummy extends PathfinderMob {
                     else getNavigation().stop();
                     getLookControl().setLookAt(p);
                     if (attackCooldown <= 0 && distanceTo(p) < 2.4) {
-                        doHurtTarget(level, p);
+                        doHurtTarget(p);
                         attackCooldown = 20;
                     }
                 }
@@ -121,13 +122,13 @@ public class TrainingDummy extends PathfinderMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putString("DummyMode", mode.name());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
         try {
             mode = Mode.valueOf(dev.rick.jjk.compat.Nbt.stringOr(input, "DummyMode", "STAND"));

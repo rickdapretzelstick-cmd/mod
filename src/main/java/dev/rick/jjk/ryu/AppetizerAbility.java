@@ -74,7 +74,7 @@ public final class AppetizerAbility extends Ability {
                     RyuCombat.addHeat(user, cfg.heatAppetizer);
                     List<RyuCombat.RayHit> hits = RyuCombat.ray(user, from, dir, cfg.appetizerRange, 0.35, false);
                     if (!hits.isEmpty()) {
-                        LivingEntity t = hits.getFirst().target();
+                        LivingEntity t = hits.get(0).target();
                         HakariCombat.hit(RyuCombat.blast(user, ID, cfg.appetizerBlast, from).knockback(Knockback.HOLD).hitstun(22)
                                 .fx("ryu_ray_hit", 0.9f).build(), t);
                     }

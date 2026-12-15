@@ -21,7 +21,7 @@ public final class AwakeningGain {
     public static void init() {
         CombatEvents.HIT_RESOLVED.add(AwakeningGain::onHit);
         // Damage from outside this mod's hit system (mobs, arrows, falling...) still builds the victim's meter.
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+        dev.rick.jjk.compat.DamageEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (!ModDamageTypes.isOurs(source) && taken > 0) gain(entity, taken * JJKConfig.get().awakening.gainPerDamageTaken);
         });
     }

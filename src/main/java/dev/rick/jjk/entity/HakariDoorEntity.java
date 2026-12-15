@@ -28,9 +28,9 @@ public class HakariDoorEntity extends TechniqueEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(OPEN, 0f);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(OPEN, 0f);
     }
 
     public static HakariDoorEntity spawn(ServerLevel level, LivingEntity owner, int kind, Vec3 pos, float yaw, int maxLife) {

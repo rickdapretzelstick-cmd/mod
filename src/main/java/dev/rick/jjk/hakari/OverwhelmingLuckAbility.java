@@ -81,7 +81,7 @@ public final class OverwhelmingLuckAbility extends Ability {
                 caught.removeIf(t -> !t.isAlive());
                 if (grabAt >= 0 && age < grabAt && !caught.isEmpty()) {
                     // Sprinting after them.
-                    var lead = caught.getFirst();
+                    var lead = caught.get(0);
                     HakariCombat.faceTowards(user, lead.getBoundingBox().getCenter());
                     HakariCombat.drive(user, lead.position().subtract(user.position()), 1.1);
                     if (user.distanceTo(lead) < 2.2) grabAt = age;

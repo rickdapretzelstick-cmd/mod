@@ -98,7 +98,7 @@ public final class GojoUtilities {
         Fx.play(level, "teleport_out", from.add(0, 1, 0), dest.subtract(from), 0.6f, player.getId());
         // Height the jump gives is never fall damage (only falling below where he left counts).
         dev.rick.jjk.core.combat.LaunchHeight.displaced(player, player.getY());
-        player.teleportTo(level, dest.x, dest.y, dest.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+        player.teleportTo(level, dest.x, dest.y, dest.z, java.util.Set.of(), player.getYRot(), player.getXRot());
         player.resetFallDistance();
         player.setDeltaMovement(Vec3.ZERO);
         Fx.play(level, "teleport_in", dest.add(0, 1, 0), dest.subtract(from), 0.6f, player.getId());
@@ -343,7 +343,7 @@ public final class GojoUtilities {
         if (!(e instanceof LivingEntity living)) return false;
         // Bosses stay put; so do other players' pets.
         if (living.getMaxHealth() > 100) return false;
-        if (e instanceof OwnableEntity pet && pet.getOwnerReference() != null && !pet.getOwnerReference().getUUID().equals(player.getUUID())) return false;
+        if (e instanceof OwnableEntity pet && pet.getOwnerUUID() != null && !pet.getOwnerUUID().equals(player.getUUID())) return false;
         return true;
     }
 }

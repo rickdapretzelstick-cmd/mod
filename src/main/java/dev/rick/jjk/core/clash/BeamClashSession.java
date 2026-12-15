@@ -343,7 +343,7 @@ public final class BeamClashSession {
             return;
         }
         // Let it pass: the needle has gone beyond the zone (allowing for the player's latency).
-        double rtt = s.entity instanceof ServerPlayer sp ? Math.min(400, sp.connection.latency()) : 0;
+        double rtt = s.entity instanceof ServerPlayer sp ? Math.min(400, sp.latency) : 0;
         double limit = c.msAt(c.zoneStart + c.goodWidth) + rtt + 140;
         if (now - c.startMs > limit) judge(s, c, -1);
     }
@@ -378,7 +378,7 @@ public final class BeamClashSession {
         Check c = s.check;
         long now = System.currentTimeMillis();
         double serverElapsed = now - c.startMs;
-        double rtt = Math.min(400, Math.max(0, player.connection.latency()));
+        double rtt = Math.min(400, Math.max(0, player.latency));
         // The client's claim is believed only within what the round trip can explain: it can't claim a press earlier
         // than its latency allows, nor later than the server saw it.
         double used = Mth.clamp(elapsedMs, serverElapsed - rtt - 60, serverElapsed + 15);

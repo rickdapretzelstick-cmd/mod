@@ -25,13 +25,13 @@ public abstract class CreativeCursedSlotSyncMixin {
 
     @Inject(method = "handleSetCreativeModeSlot", at = @At("HEAD"), cancellable = true)
     private void jjk$cursedSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
-        PacketUtils.ensureRunningOnSameThread(packet, (ServerGamePacketListenerImpl) (Object) this, player.level());
-        int n = packet.slotNum();
+        PacketUtils.ensureRunningOnSameThread(packet, (ServerGamePacketListenerImpl) (Object) this, player.serverLevel());
+        int n = packet.getSlotNum();
         var menu = player.inventoryMenu;
         if (n < 0 || n >= menu.slots.size() || !(menu.getSlot(n) instanceof CursedItemSlot slot)) return;
         ci.cancel();
-        if (!player.hasInfiniteMaterials()) return;
-        ItemStack stack = packet.itemStack();
+        if (!player.getAbilities().instabuild) return;
+        ItemStack stack = packet.getItem();
         if (!stack.isEmpty() && (!CursedSlot.fits(stack) || stack.getCount() > 1)) return;
         slot.setByPlayer(stack.copy());
         menu.setRemoteSlot(n, stack);

@@ -233,7 +233,7 @@ public final class TeleportAbility extends Ability {
         float pitch = (float) -(Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
         // Height the teleport gives is never fall damage (only falling below where they left counts).
         dev.rick.jjk.core.combat.LaunchHeight.displaced(user, user.getY());
-        user.teleportTo(level, dest.x, dest.y, dest.z, Set.of(), yaw, pitch, false);
+        user.teleportTo(level, dest.x, dest.y, dest.z, Set.of(), yaw, pitch);
         Motion.set(user, Vec3.ZERO);
         user.resetFallDistance();
         Statuses.apply(user, CombatStatus.EVADING, JJKConfig.get().teleport.invulnerabilityTicks);

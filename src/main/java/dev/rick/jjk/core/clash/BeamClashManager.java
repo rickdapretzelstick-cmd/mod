@@ -226,7 +226,7 @@ public final class BeamClashManager {
         }
         lastMiss = miss.toString();
         found.sort(Comparator.<LivingEntity>comparingDouble(e -> e.distanceToSqr(o)).thenComparingInt(Entity::getId));
-        return found.isEmpty() ? null : found.getFirst();
+        return found.isEmpty() ? null : found.get(0);
     }
 
     /** Aimed at each other: each source near the other's path, pointing roughly at it. */

@@ -279,7 +279,7 @@ public final class RifleKit extends CursedToolKit {
                     if (age >= VOLLEY_FIRST && (age - VOLLEY_FIRST) % VOLLEY_GAP == 0 && fired < cfg().rfVolleyShots && user instanceof ServerPlayer p) {
                         fired++;
                         // Each round cycles the bolt on its own; the volley ignores the interval between them.
-                        p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(RifleServer.weapon(p)));
+                        p.getCooldowns().removeCooldown(RifleServer.weapon(p).getItem());
                         RifleServer.kitShot(p);
                     }
                     if (age >= volleyEnd()) finish();
@@ -374,7 +374,7 @@ public final class RifleKit extends CursedToolKit {
                 @Override
                 public void start() {
                     Anim.play(user, "rf_bash");
-                    Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.9f, 0.7f);
+                    Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.ARMOR_EQUIP_LEATHER, 0.9f, 0.7f);
                     setPhase(0, 9);
                 }
 
@@ -382,7 +382,7 @@ public final class RifleKit extends CursedToolKit {
                 public void tick() {
                     if (age == 2) {
                         Vec3 dir = HakariCombat.flat(user);
-                        Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.SHIELD_BLOCK.value(), 0.8f, 0.6f);
+                        Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.SHIELD_BLOCK, 0.8f, 0.6f);
                         for (LivingEntity t : HakariCombat.front(user, 2.2, 1.6, 2.0)) {
                             HakariCombat.hit(strike(user, 3f).origin(user.getEyePosition()).knockback(Knockback.directional(dir, 1.1, 0.25)).hitstun(12)
                                     .fx("hit_light", 0.9f).build(), t);

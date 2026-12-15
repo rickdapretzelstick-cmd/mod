@@ -53,13 +53,37 @@ public abstract class LivingEntityMixin implements CombatHolder, CasterHolder {
         if (jjk$combat != null || jjk$caster != null) CombatTicker.tick((LivingEntity) (Object) this, jjk$combat, jjk$caster);
     }
 
-    /** Statuses that lift or pin an entity scale its gravity (hang time for combos, weightless while pulled). */
-    @Inject(method = "getDefaultGravity", at = @At("RETURN"), cancellable = true)
-    private void jjk$gravity(CallbackInfoReturnable<Double> cir) {
+    /**
+     * Statuses that lift or pin an entity scale its gravity (hang time for combos, weightless while pulled). 1.20.1 has
+     * no getDefaultGravity: gravity is travel()'s first double local (0.08, or 0.01 with Slow Falling).
+     */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "travel", at = @At("STORE"), ordinal = 0)
+    private double jjk$gravity(double gravity) {
         if (jjk$combat != null) {
             float scale = jjk$combat.gravityScale();
-            if (scale != 1f) cir.setReturnValue(cir.getReturnValue() * scale);
+            if (scale != 1f) return gravity * scale;
         }
+        return gravity;
+    }
+
+    /** For {@link dev.rick.jjk.compat.DamageEvents#AFTER_DAMAGE}: health + absorption before the outermost hurt(). */
+    @Unique private float jjk$hpBefore;
+    @Unique private int jjk$hurtDepth;
+
+    @Inject(method = "hurt", at = @At("HEAD"))
+    private void jjk$hurtHead(net.minecraft.world.damagesource.DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (jjk$hurtDepth++ == 0) jjk$hpBefore = self.getHealth() + self.getAbsorptionAmount();
+    }
+
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void jjk$hurtReturn(net.minecraft.world.damagesource.DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (--jjk$hurtDepth > 0) return;
+        jjk$hurtDepth = 0;
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (self.level().isClientSide() || !cir.getReturnValue()) return;
+        float taken = Math.max(0f, jjk$hpBefore - (self.getHealth() + self.getAbsorptionAmount()));
+        dev.rick.jjk.compat.DamageEvents.AFTER_DAMAGE.invoker().afterDamage(self, source, amount, taken, false);
     }
 
     /** Movement-locking statuses stop walking and jumping (mobs and players alike, both sides). */

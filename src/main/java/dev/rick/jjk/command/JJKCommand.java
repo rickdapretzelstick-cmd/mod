@@ -28,7 +28,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -56,7 +55,7 @@ public final class JJKCommand {
     private JJKCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("jjk").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        d.register(Commands.literal("jjk").requires(src -> src.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("character")
                         .then(Commands.argument("id", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(concat(Characters.ids(), "none"), b))
@@ -193,7 +192,7 @@ public final class JJKCommand {
 
     private static int dummy(CommandContext<CommandSourceStack> c, TrainingDummy.Mode mode, int count) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        ServerLevel level = p.level();
+        ServerLevel level = p.serverLevel();
         Vec3 look = p.getLookAngle();
         Vec3 fwd = new Vec3(look.x, 0, look.z).normalize();
         Vec3 side = new Vec3(-fwd.z, 0, fwd.x);
@@ -212,7 +211,7 @@ public final class JJKCommand {
      */
     private static int dummyDomain(CommandContext<CommandSourceStack> c, float skill) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        ServerLevel level = p.level();
+        ServerLevel level = p.serverLevel();
         String which = StringArgumentType.getString(c, "domain").toLowerCase(Locale.ROOT);
         dev.rick.jjk.core.domain.DomainDefinition def;
         String character;
@@ -273,9 +272,9 @@ public final class JJKCommand {
     }
 
     public static TrainingDummy spawnDummy(ServerLevel level, Vec3 pos, TrainingDummy.Mode mode, float yaw) {
-        TrainingDummy dummy = ModEntities.TRAINING_DUMMY.create(level, EntitySpawnReason.COMMAND);
+        TrainingDummy dummy = ModEntities.TRAINING_DUMMY.create(level);
         if (dummy == null) return null;
-        dummy.snapTo(pos.x, pos.y, pos.z, yaw, 0);
+        dummy.moveTo(pos.x, pos.y, pos.z, yaw, 0);
         dummy.setMode(mode);
         level.addFreshEntity(dummy);
         return dummy;
@@ -293,7 +292,7 @@ public final class JJKCommand {
             c.getSource().sendFailure(Component.literal("Styles: " + VFX_STYLES + ", palettes: " + VFX_PALETTES));
             return 0;
         }
-        net.minecraft.server.level.ServerLevel level = p.level();
+        net.minecraft.server.level.ServerLevel level = p.serverLevel();
         net.minecraft.world.phys.Vec3 eye = p.getEyePosition(), look = p.getLookAngle(), end = eye.add(look.scale(24));
         net.minecraft.world.phys.Vec3 at = eye.add(look.scale(4));
         var block = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
@@ -308,7 +307,7 @@ public final class JJKCommand {
 
     private static int arena(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        ServerLevel level = p.level();
+        ServerLevel level = p.serverLevel();
         BlockPos center = p.blockPosition();
         int r = 20;
         // Flat floor with a clear dome of air above it, and a ring of blocks to knock things into.

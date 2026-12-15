@@ -44,9 +44,9 @@ public class ThrownPropEntity extends TechniqueEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(BLOCK, Block.getId(Blocks.BARREL.defaultBlockState()));
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BLOCK, Block.getId(Blocks.BARREL.defaultBlockState()));
     }
 
     public BlockState blockState() {
@@ -81,7 +81,7 @@ public class ThrownPropEntity extends TechniqueEntity {
         List<LivingEntity> hits = HitboxQuery.targets(owner, HitShape.capsule(from, to, 0.7), 0.2, false);
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (!hits.isEmpty()) {
-            LivingEntity t = hits.getFirst();
+            LivingEntity t = hits.get(0);
             HitResolver.resolve(Hit.builder(owner, CombatInstinctsAbility.ID).direct(this).type(ModDamageTypes.TECHNIQUE)
                     .damage(YujiCombat.cfg().throwableDamage).tag(AttackTag.PROJECTILE, AttackTag.UNBLOCKABLE).origin(from)
                     .knockback(Knockback.directional(velocity.normalize(), 1.1, 0.35)).hitstun(24).status(CombatStatus.LAUNCHED, 20)

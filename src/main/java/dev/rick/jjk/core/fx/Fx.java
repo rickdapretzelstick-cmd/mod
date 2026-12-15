@@ -70,7 +70,7 @@ public final class Fx {
         }
     }
 
-    public static void toTrackers(Entity entity, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload, boolean includeSelf) {
+    public static void toTrackers(Entity entity, dev.rick.jjk.compat.net.CustomPacketPayload payload, boolean includeSelf) {
         for (ServerPlayer p : PlayerLookup.tracking(entity)) ServerPlayNetworking.send(p, payload);
         if (includeSelf && entity instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, payload);
     }

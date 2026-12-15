@@ -141,7 +141,7 @@ public final class ElbowRushAbility extends Ability {
                     float yaw = (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90f;
                     // Height the teleport gives is never fall damage (only falling below where they left counts).
                     dev.rick.jjk.core.combat.LaunchHeight.displaced(user, user.getY());
-                    user.teleportTo(level, behind.x, behind.y, behind.z, Set.of(), yaw, user.getXRot(), false);
+                    user.teleportTo(level, behind.x, behind.y, behind.z, Set.of(), yaw, user.getXRot());
                 }
                 Fx.play(level, "elbow_appear", user.position().add(0, 1, 0), dir, 1f, user.getId());
                 Anim.play(user, "yuta_elbow_barrage");

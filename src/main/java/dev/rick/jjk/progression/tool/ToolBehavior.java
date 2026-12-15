@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 
 /**
  * What a cursed tool's Mastery unlocks do in a fight. Each tool has its own (a fast blade combos and dashes, a heavy
@@ -27,8 +27,8 @@ public interface ToolBehavior {
         return 0;
     }
 
-    default ItemUseAnimation useAnimation(ItemStack stack) {
-        return ItemUseAnimation.NONE;
+    default UseAnim useAnimation(ItemStack stack) {
+        return UseAnim.NONE;
     }
 
     /** Each tick it is held in the main hand (server). */

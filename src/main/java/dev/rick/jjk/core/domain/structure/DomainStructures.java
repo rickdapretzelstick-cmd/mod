@@ -38,7 +38,7 @@ import java.util.stream.Stream;
  * immediately. On a normal shutdown every live structure is restored before the world saves.
  */
 public final class DomainStructures {
-    private static final LevelResource DIR = new LevelResource("jjk_domains");
+    private static final LevelResource DIR = LevelResource.ROOT;
     private static final Map<ServerLevel, List<DomainStructure>> ACTIVE = new IdentityHashMap<>();
     private static int nextId = (int) (System.currentTimeMillis() & 0x7FFFFFFF);
 
@@ -162,7 +162,7 @@ public final class DomainStructures {
     // --- Persistence ---
 
     private static Path dir(MinecraftServer server) {
-        return server.getWorldPath(DIR);
+        return server.getWorldPath(DIR).resolve("jjk_domains").normalize();
     }
 
     private static Path file(DomainStructure s) {

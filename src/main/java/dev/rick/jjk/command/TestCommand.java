@@ -88,7 +88,7 @@ public final class TestCommand {
 
     /** Under {@code /jjk}: the menu, its pages, and the shortcuts. */
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("jjk").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        d.register(Commands.literal("jjk").requires(src -> src.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("test").executes(TestCommand::menu)
                         .then(Commands.argument("page", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(PAGES.keySet(), b))
                                 .executes(c -> page(c, StringArgumentType.getString(c, "page"))))
@@ -146,8 +146,8 @@ public final class TestCommand {
 
     private static MutableComponent button(String label, String command, String hover, ChatFormatting color) {
         return Component.literal("[" + label + "]").withStyle(Style.EMPTY.withColor(color)
-                .withClickEvent(new ClickEvent.RunCommand(command))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(hover))));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
     }
 
     private static int clear(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

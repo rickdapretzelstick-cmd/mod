@@ -363,7 +363,7 @@ public final class SlaughterDemonKit extends CursedToolKit {
                 if (attacker != null && riposteAt < 0) {
                     riposteAt = age;
                     Anim.play(user, "sd_riposte");
-                    Fx.sound(level, user.position(), SoundEvents.SHIELD_BLOCK.value(), 1f, 1.6f);
+                    Fx.sound(level, user.position(), SoundEvents.SHIELD_BLOCK, 1f, 1.6f);
                     if (attacker.isAlive() && attacker.distanceToSqr(user) < 8 * 8) {
                         // Behind them, and the cut.
                         Vec3 behind = attacker.position().subtract(HakariCombat.flat(attacker).scale(1.4));

@@ -8,7 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,7 +53,7 @@ public final class Destruction {
     private Destruction() {}
 
     public static boolean allowed(ServerLevel level) {
-        return JJKConfig.get().general.allowBlockDestruction && level.getGameRules().get(GameRules.MOB_GRIEFING);
+        return JJKConfig.get().general.allowBlockDestruction && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     /** Whether this block may be destroyed by a technique at all. */
@@ -147,7 +147,7 @@ public final class Destruction {
             BlockState now = level.getBlockState(pos);
             WorldRestoration.scoped(level, e.getValue(), () -> {
                 now.updateNeighbourShapes(level, pos, net.minecraft.world.level.block.Block.UPDATE_ALL, 511);
-                level.updateNeighborsAt(pos, now.getBlock(), null);
+                level.updateNeighborsAt(pos, now.getBlock());
             });
         }
         for (int i = 0; i < b.effects; i++) {

@@ -69,7 +69,7 @@ public final class RushAbility extends Ability {
                     if (age % 2 == 0) Fx.play(level, "rush_step", user.position(), dir, 1f, user.getId());
                     List<LivingEntity> met = CursedStrikesAbility.takeable(user, 1.8, 1.6, 2.2);
                     if (!met.isEmpty()) {
-                        LivingEntity t = met.getFirst();
+                        LivingEntity t = met.get(0);
                         HitResult r = HakariCombat.hit(YujiCombat.strike(user, ID, cfg.rushImpactDamage, true)
                                 .knockback(Knockback.directional(dir, 1.6, 0.25)).hitstun(40).fx("rush_hit", 1.2f).build(), t);
                         if (r.connected()) {

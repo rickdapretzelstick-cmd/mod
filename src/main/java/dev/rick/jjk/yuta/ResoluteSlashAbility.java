@@ -120,7 +120,7 @@ public final class ResoluteSlashAbility extends Ability {
                 float yaw = (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90f;
                 // Height the teleport gives is never fall damage (only falling below where they left counts).
                 dev.rick.jjk.core.combat.LaunchHeight.displaced(user, user.getY());
-                user.teleportTo(level, dest.x, dest.y, dest.z, Set.of(), yaw, user.getXRot(), false);
+                user.teleportTo(level, dest.x, dest.y, dest.z, Set.of(), yaw, user.getXRot());
                 user.resetFallDistance();
             }
             Motion.set(user, Vec3.ZERO);

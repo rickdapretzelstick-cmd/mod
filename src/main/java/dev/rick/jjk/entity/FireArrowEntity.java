@@ -56,7 +56,7 @@ public class FireArrowEntity extends TechniqueEntity {
         List<LivingEntity> hits = HitboxQuery.targets(owner, HitShape.capsule(from, to, 0.8), 0.3, false);
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (!hits.isEmpty()) {
-            burst(level, hits.getFirst().position());
+            burst(level, hits.get(0).position());
             return;
         }
         if (block.getType() != HitResult.Type.MISS) {

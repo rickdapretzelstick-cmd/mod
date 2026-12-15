@@ -119,7 +119,7 @@ public final class CursedStrikesAbility extends Ability {
             HakariCombat.drive(user, HakariCombat.flat(user), cfg.strikesSlideSpeed);
             List<LivingEntity> met = takeable(user, 1.6, 1.4, 2.0);
             if (!met.isEmpty()) {
-                LivingEntity t = met.getFirst();
+                LivingEntity t = met.get(0);
                 HitResult r = HakariCombat.hit(YujiCombat.strike(user, ID, cfg.strikesGrabDamage, false).tag(AttackTag.BLOCKABLE_360)
                         .knockback(Knockback.HOLD).hitstun(40).fx("hit_light", 1f).build(), t);
                 if (r.connected()) {
@@ -253,7 +253,7 @@ public final class CursedStrikesAbility extends Ability {
             Vec3 feet = user.position().add(0, 0.4, 0);
             List<LivingEntity> hits = HitboxQuery.targets(user, HitShape.capsule(feet, feet.add(dir.scale(1.6)), 1.0), 0.3, false);
             if (!hits.isEmpty()) {
-                LivingEntity t = hits.getFirst();
+                LivingEntity t = hits.get(0);
                 if (YujiCombat.finishable(t)) {
                     // A Black Flash surges as it lands, confirming the kill (shown from what the blow actually did).
                     var kill = YujiCombat.execute(user, t, ID, "black_flash_finisher");

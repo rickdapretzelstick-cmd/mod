@@ -4,7 +4,7 @@ import dev.rick.jjk.progression.tool.ToolBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 
 /**
  * The rifle in the hand: nothing to fire. It fights only from the Cursed Item slot (its moveset, {@link RifleServer});
@@ -25,7 +25,7 @@ public final class RifleBehavior implements ToolBehavior {
     }
 
     @Override
-    public ItemUseAnimation useAnimation(ItemStack stack) {
-        return ItemUseAnimation.NONE;
+    public UseAnim useAnimation(ItemStack stack) {
+        return UseAnim.NONE;
     }
 }

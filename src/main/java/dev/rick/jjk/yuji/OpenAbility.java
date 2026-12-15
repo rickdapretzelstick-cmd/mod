@@ -127,7 +127,7 @@ public final class OpenAbility extends Ability {
                 HakariCombat.hit(YujiCombat.slash(owner, ID, cfg.openDamage).tag(AttackTag.UNBLOCKABLE, AttackTag.EXPLOSION).origin(at)
                         .knockback(Knockback.set(new Vec3(0, cfg.openLift, 0))).hitstun(40).status(CombatStatus.LAUNCHED, 44)
                         .fx("open_hit", 1.4f).build(), t);
-                t.igniteForSeconds(4);
+                t.setSecondsOnFire(4);
                 continue;
             }
             // The blast: strongest at the pillar's edge, fading to the rim.
@@ -137,7 +137,7 @@ public final class OpenAbility extends Ability {
             HakariCombat.hit(YujiCombat.slash(owner, ID, dmg).tag(AttackTag.UNBLOCKABLE, AttackTag.EXPLOSION, AttackTag.AREA).origin(at)
                     .knockback(Knockback.radial(at, Mth.lerp(f, 1.3, 0.4), Mth.lerp(f, 0.6, 0.25))).hitstun(Math.round(Mth.lerp(f, 24, 10)))
                     .fx("open_hit", 1f).build(), t);
-            if (f < 0.6f) t.igniteForSeconds(2);
+            if (f < 0.6f) t.setSecondsOnFire(2);
         }
         // The ground goes with it: the whole blast radius is blown out (carved over a few ticks, restored later).
         dev.rick.jjk.util.Crater.start(level, owner, at, blast, cfg.openBlastMaxHardness, cfg.openBlastMaxBlocks, "jjk:open");

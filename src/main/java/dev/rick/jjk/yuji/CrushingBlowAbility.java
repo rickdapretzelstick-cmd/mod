@@ -140,7 +140,7 @@ public final class CrushingBlowAbility extends Ability {
             Motion.set(user, d.scale(cfg.crushingAirDash / 9.0));
             Statuses.apply(user, CombatStatus.HOVER, 2);
             List<LivingEntity> hits = HitboxQuery.targets(user, HitShape.sphere(user.position().add(0, 1, 0).add(d.scale(0.8)), 1.4), 0.3, false);
-            if (!hits.isEmpty() && grab(hits.getFirst(), false)) return;
+            if (!hits.isEmpty() && grab(hits.get(0), false)) return;
             if (age >= dashUntil || user.onGround()) {
                 Motion.set(user, user.getDeltaMovement().scale(0.3));
                 endAt = age + 6;

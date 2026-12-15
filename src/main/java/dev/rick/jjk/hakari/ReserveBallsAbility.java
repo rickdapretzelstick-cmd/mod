@@ -145,7 +145,7 @@ public final class ReserveBallsAbility extends Ability {
             Fx.play(level, "renewal_trail", e.position().add(0, 1, 0), s.pos().subtract(e.position()), 1f, owner.getId());
             e.teleportTo(s.pos().x, s.pos().y, s.pos().z);
             e.setDeltaMovement(Vec3.ZERO);
-            e.needsSync = true;
+            e.hurtMarked = true;
             e.resetFallDistance();
         }
         if (owner.getHealth() < r.health()) owner.setHealth(r.health());

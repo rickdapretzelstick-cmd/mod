@@ -179,7 +179,7 @@ public final class HakariCharacter extends JJKCharacter {
      * as damage always has); the only thing that kills him is a single blow big enough to kill him from full health.
      */
     public static void init() {
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+        dev.rick.jjk.compat.DamageEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             AbilityCaster c = dev.rick.jjk.core.ability.Casters.getOrNull(entity);
             if (c == null || !(c.character() instanceof HakariCharacter) || !c.isAwakened() || !entity.isAlive() || taken <= 0) return;
             drainJackpot(c, taken);

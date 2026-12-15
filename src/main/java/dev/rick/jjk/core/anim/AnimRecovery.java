@@ -6,7 +6,7 @@ import dev.rick.jjk.core.clash.BeamClashManager;
 import dev.rick.jjk.core.clash.ClashCommon;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.domain.DomainManager;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,8 +38,8 @@ public final class AnimRecovery {
 
     public static void init() {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> resync(newPlayer));
-        ServerPlayerEvents.JOIN.register(AnimRecovery::resync);
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> resync(player));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> AnimRecovery.resync(h.player));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> resync(player));
     }
 
     /** A fresh start: nothing held, for the player and everyone tracking them. */

@@ -19,31 +19,31 @@ import net.minecraft.world.entity.MobCategory;
 public final class ModEntities {
     public static final EntityType<BlueEntity> BLUE = register("blue",
             EntityType.Builder.<BlueEntity>of(BlueEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(10).updateInterval(1).noLootTable());
+                    .clientTrackingRange(10).updateInterval(1));
     public static final EntityType<RedEntity> RED = register("red",
             EntityType.Builder.<RedEntity>of(RedEntity::new, MobCategory.MISC).sized(0.6f, 0.6f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(10).updateInterval(1).noLootTable());
+                    .clientTrackingRange(10).updateInterval(1));
     public static final EntityType<HollowPurpleEntity> HOLLOW_PURPLE = register("hollow_purple",
             EntityType.Builder.<HollowPurpleEntity>of(HollowPurpleEntity::new, MobCategory.MISC).sized(1.5f, 1.5f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(16).updateInterval(1).noLootTable());
+                    .clientTrackingRange(16).updateInterval(1));
     public static final EntityType<PachinkoBallEntity> PACHINKO_BALL = register("pachinko_ball",
             EntityType.Builder.<PachinkoBallEntity>of(PachinkoBallEntity::new, MobCategory.MISC).sized(0.35f, 0.35f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(8).updateInterval(1).noLootTable());
+                    .clientTrackingRange(8).updateInterval(1));
     public static final EntityType<HakariDoorEntity> HAKARI_DOOR = register("hakari_door",
             EntityType.Builder.<HakariDoorEntity>of(HakariDoorEntity::new, MobCategory.MISC).sized(1.2f, 2.6f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(8).updateInterval(1).noLootTable());
+                    .clientTrackingRange(8).updateInterval(1));
     public static final EntityType<dev.rick.jjk.entity.ThrownPropEntity> THROWN_PROP = register("thrown_prop",
             EntityType.Builder.<dev.rick.jjk.entity.ThrownPropEntity>of(dev.rick.jjk.entity.ThrownPropEntity::new, MobCategory.MISC).sized(0.9f, 0.9f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(8).updateInterval(1).noLootTable());
+                    .clientTrackingRange(8).updateInterval(1));
     public static final EntityType<dev.rick.jjk.entity.FireArrowEntity> FIRE_ARROW = register("fire_arrow",
             EntityType.Builder.<dev.rick.jjk.entity.FireArrowEntity>of(dev.rick.jjk.entity.FireArrowEntity::new, MobCategory.MISC).sized(0.6f, 0.6f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(16).updateInterval(1).noLootTable());
+                    .clientTrackingRange(16).updateInterval(1));
     public static final EntityType<dev.rick.jjk.yuta.RikaEntity> RIKA = register("rika",
             EntityType.Builder.<dev.rick.jjk.yuta.RikaEntity>of(dev.rick.jjk.yuta.RikaEntity::new, MobCategory.MISC).sized(1.4f, 3.4f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(12).updateInterval(1).noLootTable());
+                    .clientTrackingRange(12).updateInterval(1));
     public static final EntityType<dev.rick.jjk.yuta.DomainBladeEntity> DOMAIN_BLADE = register("domain_blade",
             EntityType.Builder.<dev.rick.jjk.yuta.DomainBladeEntity>of(dev.rick.jjk.yuta.DomainBladeEntity::new, MobCategory.MISC).sized(0.4f, 1.4f).noSave().noSummon().fireImmune()
-                    .clientTrackingRange(10).updateInterval(1).noLootTable());
+                    .clientTrackingRange(10).updateInterval(1));
     public static final EntityType<TrainingDummy> TRAINING_DUMMY = register("training_dummy",
             EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
 
@@ -51,7 +51,7 @@ public final class ModEntities {
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JJK.id(name));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key.location().toString()));
     }
 
     public static void init() {

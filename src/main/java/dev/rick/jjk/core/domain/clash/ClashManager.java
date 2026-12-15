@@ -121,7 +121,7 @@ public final class ClashManager {
             send(s, new ClashStartPayload(s.id, s.round, s.startTick, ents, doms, cols, names, s.chart.times(), s.chart.lanes(), cfg.perfectWindowMs,
                     cfg.greatWindowMs, cfg.goodWindowMs, s.round == 0 ? cfg.bpm : cfg.bpm * 1.1f));
             Vec3 mid = midpoint(s);
-            Fx.play(s.level, s.round == 0 ? "clash_start" : "clash_sudden_death", mid, Vec3.ZERO, (float) s.participants.getFirst().domain.radius, -1);
+            Fx.play(s.level, s.round == 0 ? "clash_start" : "clash_sudden_death", mid, Vec3.ZERO, (float) s.participants.get(0).domain.radius, -1);
         }
 
         @Override

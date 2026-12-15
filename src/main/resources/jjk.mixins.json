@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "dev.rick.jjk.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
     "BlockDropMixin",
     "LevelSetBlockMixin",

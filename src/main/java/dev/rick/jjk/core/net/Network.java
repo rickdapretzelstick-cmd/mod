@@ -17,6 +17,7 @@ public final class Network {
     public static void init() {
         var c2s = PayloadTypeRegistry.serverboundPlay();
         c2s.register(MeleeInputPayload.TYPE, MeleeInputPayload.CODEC);
+        c2s.register(dev.rick.jjk.compat.MoveInput.Payload.TYPE, dev.rick.jjk.compat.MoveInput.Payload.CODEC);
         c2s.register(AbilityInputPayload.TYPE, AbilityInputPayload.CODEC);
         c2s.register(ClashInputPayload.TYPE, ClashInputPayload.CODEC);
         c2s.register(CharacterSelectPayload.TYPE, CharacterSelectPayload.CODEC);
@@ -43,6 +44,7 @@ public final class Network {
         s2c.register(ClashEndPayload.TYPE, ClashEndPayload.CODEC);
         s2c.register(DomainCinematicPayload.TYPE, DomainCinematicPayload.CODEC);
         s2c.register(DomainCounterPayload.TYPE, DomainCounterPayload.CODEC);
+        s2c.register(dev.rick.jjk.registry.ModAttachments.SyncPayload.TYPE, dev.rick.jjk.registry.ModAttachments.SyncPayload.CODEC);
         s2c.register(GamblePayload.TYPE, GamblePayload.CODEC);
         s2c.register(YutaPayload.TYPE, YutaPayload.CODEC);
         s2c.register(BeamCounterPayload.TYPE, BeamCounterPayload.CODEC);
@@ -57,6 +59,9 @@ public final class Network {
                 dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(ctx.player(), p.on()));
         dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(UtilityInputPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.core.utility.Utilities.input(ctx.player(), p.slot(), p.pressed()));
+        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(dev.rick.jjk.compat.MoveInput.Payload.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> dev.rick.jjk.compat.MoveInput.set(ctx.player(), p.bits())));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> dev.rick.jjk.compat.MoveInput.forget(h.player));
         dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(MeleeInputPayload.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             // (TAP was the survival system's bind tap: archived, nothing answers it.)

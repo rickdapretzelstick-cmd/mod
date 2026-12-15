@@ -32,6 +32,6 @@ public final class ModDamageTypes {
 
     /** Damage produced by this mod's hit system (already went through defenses). */
     public static boolean isOurs(DamageSource source) {
-        return source.typeHolder().unwrapKey().map(k -> k.identifier().getNamespace().equals(JJK.MOD_ID)).orElse(false);
+        return source.typeHolder().unwrapKey().map(k -> k.location().getNamespace().equals(JJK.MOD_ID)).orElse(false);
     }
 }

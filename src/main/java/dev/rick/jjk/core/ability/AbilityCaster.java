@@ -816,9 +816,9 @@ public final class AbilityCaster {
         appliedSlow = multiplier;
         AttributeInstance attr = owner.getAttribute(Attributes.MOVEMENT_SPEED);
         if (attr == null) return;
-        attr.removeModifier(SLOW_ID);
+        attr.removeModifier(dev.rick.jjk.compat.Attr.uuid(SLOW_ID));
         if (multiplier < 1f) {
-            attr.addTransientModifier(new AttributeModifier(SLOW_ID, multiplier - 1f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            attr.addTransientModifier(dev.rick.jjk.compat.Attr.mod(SLOW_ID, multiplier - 1f, AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
     }
 

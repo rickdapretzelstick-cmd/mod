@@ -43,7 +43,7 @@ public final class ShutterDoorsAbility extends Ability {
     /** The ground under a point (the doors rise out of it). */
     static Vec3 ground(net.minecraft.world.level.Level level, Vec3 p) {
         var hit = level.clip(new net.minecraft.world.level.ClipContext(p.add(0, 0.5, 0), p.add(0, -6, 0),
-                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity) null));
         return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? p : hit.getLocation();
     }
 

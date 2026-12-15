@@ -26,6 +26,7 @@ public final class CursedSlot implements Container {
     public static void set(Player p, ItemStack s) {
         if (s == null || s.isEmpty()) p.removeAttached(ModAttachments.CURSED_ITEM);
         else p.setAttached(ModAttachments.CURSED_ITEM, s);
+        ModAttachments.sync(p);
     }
 
     /** Whether a stack may go in the slot: a cursed tool. */

@@ -97,7 +97,7 @@ public final class CursedTools {
             CursedToolItem t = held(p);
             double speed = t == null ? 1.0 : Mastery.param(p, t.definition().paramKey("speed"));
             applySpeed(p, speed);
-            if (t != null) t.behavior().heldTick(p.level(), p, p.getMainHandItem());
+            if (t != null) t.behavior().heldTick(p.serverLevel(), p, p.getMainHandItem());
         }
     }
 
@@ -105,19 +105,15 @@ public final class CursedTools {
     private static void applySpeed(ServerPlayer p, double mul) {
         AttributeInstance a = p.getAttribute(Attributes.ATTACK_SPEED);
         if (a == null) return;
-        AttributeModifier cur = a.getModifier(SPEED_ID);
+        AttributeModifier cur = a.getModifier(dev.rick.jjk.compat.Attr.uuid(SPEED_ID));
         double want = mul - 1.0;
         if (Math.abs(want) < 1e-6) {
-            if (cur != null) a.removeModifier(SPEED_ID);
+            if (cur != null) a.removeModifier(dev.rick.jjk.compat.Attr.uuid(SPEED_ID));
             return;
         }
-        if (cur != null && Math.abs(cur.amount() - want) < 1e-6) return;
-        if (cur != null) a.removeModifier(SPEED_ID);
-        a.addTransientModifier(new AttributeModifier(SPEED_ID, want, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (cur != null && Math.abs(cur.getAmount() - want) < 1e-6) return;
+        if (cur != null) a.removeModifier(dev.rick.jjk.compat.Attr.uuid(SPEED_ID));
+        a.addTransientModifier(dev.rick.jjk.compat.Attr.mod(SPEED_ID, want, AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
-    @SuppressWarnings("unused")
-    private static Holder<Attribute> unused() {
-        return Attributes.ATTACK_SPEED;
-    }
 }

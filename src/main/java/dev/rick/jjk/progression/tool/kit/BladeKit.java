@@ -381,7 +381,7 @@ public final class BladeKit extends CursedToolKit {
                         HakariCombat.hit(strike(user, cfg().cbLungeDamage).tag(AttackTag.HEAVY).origin(user.getEyePosition())
                                 .knockback(Knockback.directional(dir, 0.15, 0.05)).hitstun(22).fx("cb_hit_heavy", 1f).build(), t);
                     }
-                    if (age == 4) Fx.sound(level, user.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 1f, 1.2f);
+                    if (age == 4) Fx.sound(level, user.position(), SoundEvents.TRIDENT_RIPTIDE_1, 1f, 1.2f);
                 }
                 if (age == 10) Motion.set(user, Vec3.ZERO);
                 // Then the thorns, under everyone it went through.
@@ -432,7 +432,7 @@ public final class BladeKit extends CursedToolKit {
                 Anim.play(user, "cb_guard");
                 setPhase(0, window());
                 Fx.play(level, "cb_guard", chest(user), HakariCombat.flat(user), 1f, user.getId());
-                Fx.sound(level, user.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1f, 0.7f);
+                Fx.sound(level, user.position(), SoundEvents.ARMOR_EQUIP_NETHERITE, 1f, 0.7f);
             }
 
             int window() {
@@ -454,7 +454,7 @@ public final class BladeKit extends CursedToolKit {
                 if (attacker != null && counterAt < 0) {
                     counterAt = age;
                     Anim.play(user, "cb_guard_counter");
-                    Fx.sound(level, user.position(), SoundEvents.SHIELD_BLOCK.value(), 1f, 0.6f);
+                    Fx.sound(level, user.position(), SoundEvents.SHIELD_BLOCK, 1f, 0.6f);
                     if (attacker.isAlive() && attacker.distanceToSqr(user) < 8 * 8) {
                         thorns(ThornGuard.this, user, attacker, cfg().cbGuardCounterDamage, 1.3f);
                         if (hasNode(user, "thorn_bloom")) {
@@ -623,7 +623,7 @@ public final class BladeKit extends CursedToolKit {
                     setPhase(1, SPREAD + 12);
                     Fx.play(level, "cb_ult_impact", at, Vec3.ZERO, 1.5f, user.getId());
                     Fx.shake(level, at, 24, 0.9f, 16);
-                    Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.55f);
+                    Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE, 1.4f, 0.55f);
                     // The ground splits where the blade goes in (restored like all battle damage).
                     Destruction.sphere(level, at.add(0, -0.5, 0), 2.2, 1.5f, 30, user, null, SOURCE);
                 }

@@ -37,15 +37,13 @@ public final class ModBlocks {
     private ModBlocks() {}
 
     private static Block register(String name, int light) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JJK.id(name));
-        return Blocks.register(key, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f).noLootTable()
-                .lightLevel(s -> light).pushReaction(PushReaction.IMMOVEABLE));
+        return net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK, JJK.id(name), new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f).noLootTable()
+                .lightLevel(s -> light).pushReaction(PushReaction.BLOCK)));
     }
 
     private static PropBlock registerProp() {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JJK.id("idg_prop"));
-        return (PropBlock) Blocks.register(key, PropBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f)
-                .noLootTable().lightLevel(s -> 15).pushReaction(PushReaction.IMMOVEABLE));
+        return net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK, JJK.id("idg_prop"), new PropBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f)
+                .noLootTable().lightLevel(s -> 15).pushReaction(PushReaction.BLOCK)));
     }
 
     public static boolean isDomainBlock(net.minecraft.world.level.block.state.BlockState s) {

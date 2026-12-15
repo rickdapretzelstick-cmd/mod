@@ -309,7 +309,7 @@ public final class CleaverKit extends CursedToolKit {
                     double length = 8 * param(user, "length");
                     double reach = Math.min(length, (age - 7) * length / 7);
                     Vec3 at = user.position().add(dir.scale(reach));
-                    if (age == 8) Fx.sound(level, user.position(), SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 0.8f);
+                    if (age == 8) Fx.sound(level, user.position(), SoundEvents.GENERIC_EXPLODE, 0.6f, 0.8f);
                     Fx.play(level, "tool_shockwave", at, Vec3.ZERO, 0.6f, user.getId());
                     for (LivingEntity t : HitboxQuery.targets(user, HitShape.orientedBox(user.position().add(0, 0.5, 0), dir, reach, 2.2, 2.0), 0.2, false)) {
                         if (!struck.add(t.getUUID())) continue;
@@ -548,7 +548,7 @@ public final class CleaverKit extends CursedToolKit {
                         Anim.play(user, "cl_exec_crash");
                         Vec3 at = user.position();
                         Fx.play(level, "tool_shockwave", at, Vec3.ZERO, 2.2f, user.getId());
-                        Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.6f);
+                        Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE, 1.2f, 0.6f);
                         for (LivingEntity t : HitboxQuery.targets(user, HitShape.sphere(at.add(0, 0.5, 0), 5.0 * param(user, "radius")), 0, false)) {
                             HakariCombat.hit(strike(user, cfg().clUltimateDamage).tag(AttackTag.ULTIMATE, AttackTag.AREA, AttackTag.GUARD_BREAK).noComboScaling()
                                     .origin(at).knockback(Knockback.radial(at, 1.1, 0.6)).status(CombatStatus.LAUNCHED, 26).hitstun(26)

@@ -19,7 +19,7 @@ public final class ServerNet {
     }
 
     public static <T extends CustomPacketPayload> void registerGlobalReceiver(CustomPacketPayload.Type<T> type, Handler<T> handler) {
-        dev.rick.jjk.compat.net.ServerNet.registerGlobalReceiver(PayloadTypeRegistry.packetType(type),
+        ServerPlayNetworking.registerGlobalReceiver(PayloadTypeRegistry.packetType(type),
                 (packet, player, sender) -> handler.receive(packet, new Context(player)));
     }
 

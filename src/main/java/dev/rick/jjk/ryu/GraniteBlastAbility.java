@@ -124,7 +124,7 @@ public final class GraniteBlastAbility extends Ability {
                     hit(h.target(), dmg, true, dir);
                 }
             } else if (!hits.isEmpty()) {
-                hit(hits.getFirst().target(), cfg.graniteDamage, false, dir);
+                hit(hits.get(0).target(), cfg.graniteDamage, false, dir);
             }
         }
 
