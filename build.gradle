@@ -1,5 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18.2'
+    // 1.20.1 is obfuscated: the classic, remapping Loom with Mojang's official mappings.
+    id 'fabric-loom' version '1.18.2'
     id 'maven-publish'
 }
 
@@ -26,29 +27,13 @@ loom {
     }
 }
 
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = "jjk-test"
-        enableGameTests = true
-        enableClientGameTests = true
-        eula = true
-    }
-}
+// (Gametests are ported later: 1.20.1 has the older gametest API. See docs/FORGE_1_20_1_PORT_PROMPT.md, Phase 5.)
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-    // Performance mods for local runs only: ./gradlew runClient -Pperf (or runClientGameTest -Pperf). Off by default, so
-    // the shared build and its gametests run exactly as before; never part of the mod's jar.
-    if (project.hasProperty('perf')) {
-        runtimeOnly "maven.modrinth:sodium:mc26.3-0.9.2-fabric"
-        runtimeOnly "maven.modrinth:lithium:mc26.3-0.26.2-fabric"
-        runtimeOnly "maven.modrinth:ferrite-core:9.0.0-fabric"
-        runtimeOnly "maven.modrinth:immediatelyfast:1.17.1+26.3-fabric"
-    }
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -59,21 +44,18 @@ test { useJUnitPlatform() }
 // Server gametests start with no pending battle damage: the test world lives in build/ and outlives each run, and the
 // restoration file left behind by earlier runs (hundreds of thousands of records in far-off test areas) would otherwise
 // load at startup and flood the restore queue while the restoration tests run.
-tasks.matching { it.name == 'runGameTest' }.configureEach {
-    doFirst { delete layout.buildDirectory.dir('run/gameTest/world/jjk_restoration') }
-}
 
 processResources {
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
 }
 
-tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+tasks.withType(JavaCompile).configureEach { it.options.release = 17 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    // 1.20.1 runs on Java 17: compiled for it, and the game runs on it too.
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
 }
 
 jar { from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } } }
