@@ -1,7 +1,7 @@
 package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.compat.client.VertexConsumer;
 import dev.rick.jjk.client.ClientState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;

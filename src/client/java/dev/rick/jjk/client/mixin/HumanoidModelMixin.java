@@ -9,7 +9,7 @@ import dev.rick.jjk.client.anim.rig.JointedArm;
 import dev.rick.jjk.client.anim.rig.Rig;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import dev.rick.jjk.compat.client.HumanoidRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
@@ -28,8 +28,9 @@ public abstract class HumanoidModelMixin {
     @Unique private final Matrix4f[] jjk$bones = new Matrix4f[Bone.COUNT];
 
     /** Poses the skeleton from the playing clips, on top of vanilla's own animation. */
-    @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
-    private void jjk$apply(HumanoidRenderState state, CallbackInfo ci) {
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+    private void jjk$apply(net.minecraft.world.entity.LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+        HumanoidRenderState state = HumanoidRenderState.of(entity);
         PoseFrame f = state.getData(PoseKeys.FRAME);
         Rig.Parts parts = Rig.parts((HumanoidModel<?>) (Object) this);
         boolean solved = false;
@@ -53,8 +54,8 @@ public abstract class HumanoidModelMixin {
     }
 
     /** Items held in a hand follow the forearm and wrist, not just the upper arm. */
-    @Inject(method = "translateToHand(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
-    private void jjk$hand(HumanoidRenderState state, HumanoidArm arm, PoseStack poseStack, CallbackInfo ci) {
+    @Inject(method = "translateToHand(Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
+    private void jjk$hand(HumanoidArm arm, PoseStack poseStack, CallbackInfo ci) {
         JointedArm.apply(arm == HumanoidArm.LEFT ? leftArm : rightArm, poseStack);
     }
 }

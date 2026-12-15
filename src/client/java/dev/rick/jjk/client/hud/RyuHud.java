@@ -4,7 +4,7 @@ import dev.rick.jjk.client.ClientState;
 import dev.rick.jjk.core.net.RyuPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /**

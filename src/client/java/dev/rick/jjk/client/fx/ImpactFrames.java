@@ -159,7 +159,7 @@ public final class ImpactFrames {
     private static boolean figuresNear() {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return false;
-        var cam = mc.gameRenderer.mainCamera().position();
+        var cam = mc.gameRenderer.getMainCamera().getPosition();
         for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
             if (e instanceof net.minecraft.world.entity.LivingEntity && !e.isInvisible() && e.position().distanceToSqr(cam) < FIGURE_RANGE * FIGURE_RANGE) return true;
         }

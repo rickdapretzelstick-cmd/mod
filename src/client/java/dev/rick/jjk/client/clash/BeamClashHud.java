@@ -5,9 +5,9 @@ import dev.rick.jjk.core.ability.AbilitySlot;
 import dev.rick.jjk.core.net.BeamCounterPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 
 /**
  * The beam clash's private screen, drawn only for its two contestants:
@@ -59,7 +59,7 @@ public final class BeamClashHud {
         if (v.phase == BeamClashClient.INTRO) {
             float age = v.phaseAge;
             float pop = Math.max(1f, 2.6f - age * 0.12f);
-            Matrix3x2fStack pose = g.pose();
+            GuiGraphicsExtractor.Pose pose = g.pose();
             pose.pushMatrix();
             pose.translate(w / 2f, h * 0.3f);
             pose.scale(pop);
@@ -82,7 +82,7 @@ public final class BeamClashHud {
             boolean tie = v.outcome == BeamClashClient.TIE;
             String text = tie ? "STALEMATE" : won ? "BREAKTHROUGH!" : "OVERPOWERED";
             int col = tie ? 0xFFFFFFFF : won ? 0xFFFFE27A : 0xFFFF5A5A;
-            Matrix3x2fStack pose = g.pose();
+            GuiGraphicsExtractor.Pose pose = g.pose();
             pose.pushMatrix();
             pose.translate(w / 2f, h * 0.3f);
             pose.scale(2.2f);
@@ -99,7 +99,7 @@ public final class BeamClashHud {
         int col = colorOf(p.answer());
         g.fill(w / 2 - 110, y - 6, w / 2 + 110, y + 34, 0x90000000);
         g.fill(w / 2 - 110, y + 30, w / 2 - 110 + Math.round(220 * left), y + 34, col);
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(w / 2f, y + 6);
         pose.scale(1.6f);
@@ -136,7 +136,7 @@ public final class BeamClashHud {
     private static void dial(GuiGraphicsExtractor g, Font font, int cx, int cy, long ms, int accent) {
         BeamClashClient.Check c = BeamClashClient.check();
         int r = 30;
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         // Backing disc, then the ring.
         // A dark ring (so the white GOOD arc and the gold GREAT arc read against even a white-hot clash behind it).
         for (int i = 0; i < 90; i++) segment(g, pose, cx, cy, i * 4f, r + 1, 11, 4, 0xB0000000);
@@ -166,7 +166,7 @@ public final class BeamClashHud {
     }
 
     /** A short block of the ring at {@code angle} degrees clockwise from the top. */
-    private static void segment(GuiGraphicsExtractor g, Matrix3x2fStack pose, int cx, int cy, float angle, int radius, int thick, int width, int color) {
+    private static void segment(GuiGraphicsExtractor g, GuiGraphicsExtractor.Pose pose, int cx, int cy, float angle, int radius, int thick, int width, int color) {
         pose.pushMatrix();
         pose.translate(cx, cy);
         pose.rotate((float) Math.toRadians(angle));

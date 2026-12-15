@@ -73,7 +73,7 @@ public final class MeshSplit {
 
         // Pieces per segment, in the part's own space.
         List<List<CubeDefinition>> own = cut(a0.jjk$cubes(), segs, 0, 0, 0);
-        PartDefinition part = withCubes(original, own.getFirst());
+        PartDefinition part = withCubes(original, own.get(0));
         PartDefinitionAccessor a = acc(part);
         PartDefinition[] seg = new PartDefinition[segs.length];
         seg[0] = part;
@@ -90,12 +90,12 @@ public final class MeshSplit {
             if (name.startsWith("jjk_")) continue;
             PartDefinitionAccessor o = acc(e.getValue());
             PartPose op = o.jjk$pose();
-            if (op.xRot() != 0 || op.yRot() != 0 || op.zRot() != 0) continue;
+            if (op.xRot != 0 || op.yRot != 0 || op.zRot != 0) continue;
             boolean any = false;
-            for (CubeDefinition c : o.jjk$cubes()) any |= spans(c, segs, jy[0] - op.y());
+            for (CubeDefinition c : o.jjk$cubes()) any |= spans(c, segs, jy[0] - op.y);
             if (!any) continue;
-            List<List<CubeDefinition>> pieces = cut(o.jjk$cubes(), segs, op.x(), op.y(), op.z(), jy[0]);
-            a.jjk$children().put(name, withCubes(e.getValue(), shift(pieces.getFirst(), -op.x(), -op.y(), -op.z())));
+            List<List<CubeDefinition>> pieces = cut(o.jjk$cubes(), segs, op.x, op.y, op.z, jy[0]);
+            a.jjk$children().put(name, withCubes(e.getValue(), shift(pieces.get(0), -op.x, -op.y, -op.z)));
             for (int i = 1; i < segs.length; i++) {
                 List<CubeDefinition> p = shift(pieces.get(i), -jx, -jy[i], -jz);
                 acc(seg[i]).jjk$children().put(name, PartDefinitionAccessor.jjk$create(new ArrayList<>(p), PartPose.ZERO));
@@ -130,7 +130,7 @@ public final class MeshSplit {
             CubeDefinitionAccessor a = acc(c);
             boolean spans = Float.isNaN(top) ? spans(c, segs) : spans(c, segs, top - oy);
             if (!spans) {
-                out.getFirst().add(shift(c, ox, oy, oz));
+                out.get(0).add(shift(c, ox, oy, oz));
                 continue;
             }
             CubeDeformationAccessor g = (CubeDeformationAccessor) a.jjk$grow();
@@ -150,11 +150,11 @@ public final class MeshSplit {
                 // The far end's cap is drawn by its own sliver below, with the original texture.
                 if (last && segs.length > 1) faces.remove(Direction.DOWN);
                 if (!faces.isEmpty()) {
-                    out.get(i).add(new CubeDefinition(a.jjk$comment(), u, v + start, x, y0, z, w, h, d, grow, a.jjk$mirror(),
+                    out.get(i).add(dev.rick.jjk.client.mixin.rig.CubeDefinitionAccessor.jjk$create(a.jjk$comment(), u, v + start, x, y0, z, w, h, d, grow, a.jjk$mirror(),
                             a.jjk$texScale().u(), a.jjk$texScale().v(), faces));
                 }
                 if (last && segs.length > 1 && a.jjk$faces().contains(Direction.DOWN)) {
-                    out.get(i).add(new CubeDefinition(a.jjk$comment(), u, v, x, y + start + h + gy, z, w, 0, d, flat, a.jjk$mirror(),
+                    out.get(i).add(dev.rick.jjk.client.mixin.rig.CubeDefinitionAccessor.jjk$create(a.jjk$comment(), u, v, x, y + start + h + gy, z, w, 0, d, flat, a.jjk$mirror(),
                             a.jjk$texScale().u(), a.jjk$texScale().v(), EnumSet.of(Direction.DOWN)));
                 }
                 start += segs[i];
@@ -172,7 +172,7 @@ public final class MeshSplit {
     private static CubeDefinition shift(CubeDefinition c, float dx, float dy, float dz) {
         if (dx == 0 && dy == 0 && dz == 0) return c;
         CubeDefinitionAccessor a = acc(c);
-        return new CubeDefinition(a.jjk$comment(), a.jjk$texCoord().u(), a.jjk$texCoord().v(),
+        return dev.rick.jjk.client.mixin.rig.CubeDefinitionAccessor.jjk$create(a.jjk$comment(), a.jjk$texCoord().u(), a.jjk$texCoord().v(),
                 a.jjk$origin().x() + dx, a.jjk$origin().y() + dy, a.jjk$origin().z() + dz,
                 a.jjk$dimensions().x(), a.jjk$dimensions().y(), a.jjk$dimensions().z(),
                 a.jjk$grow(), a.jjk$mirror(), a.jjk$texScale().u(), a.jjk$texScale().v(), a.jjk$faces());

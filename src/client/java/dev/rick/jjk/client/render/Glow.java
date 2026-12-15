@@ -1,10 +1,10 @@
 package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import dev.rick.jjk.compat.client.VertexConsumer;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
+import net.minecraft.client.renderer.RenderType;
+import dev.rick.jjk.compat.client.RenderTypes;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -22,17 +22,7 @@ public final class Glow {
      * Purple's core showed clear wedges where the world came through. Light added on top should never hide anything.
      */
     private static RenderType additive() {
-        var base = net.minecraft.client.renderer.RenderPipelines.LIGHTNING;
-        var snippet = new com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet(base.getShaders(), java.util.Optional.of(base.getShaderDefines()),
-                java.util.Optional.of(base.getBindGroupLayouts()), base.getColorTargetStates().toArray(new com.mojang.renderpearl.api.pipeline.ColorTargetState[0]),
-                base.getColorTargetStates().size(),
-                java.util.Optional.of(new com.mojang.renderpearl.api.pipeline.DepthStencilState(base.getDepthStencilState().depthTest(), false)),
-                java.util.Optional.of(base.getPolygonMode()), java.util.Optional.of(base.isCull()),
-                base.getVertexFormatBindings().toArray(new com.mojang.renderpearl.api.vertex.VertexFormat[0]), java.util.Optional.of(base.getPrimitiveTopology()),
-                base.pushConstantSize());
-        var pipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(snippet).withLocation(dev.rick.jjk.JJK.id("pipeline/glow")).build();
-        return dev.rick.jjk.client.mixin.RenderTypeInvoker.jjk$create("jjk_glow",
-                net.minecraft.client.renderer.rendertype.RenderSetup.builder(pipeline).sortOnUpload().createRenderSetup());
+        return dev.rick.jjk.compat.client.RenderTypes.GLOW;
     }
 
     /** Alpha-blended (not additive) position-colour quads: the "ink" copy of a glow, which shows on white. */
@@ -55,7 +45,7 @@ public final class Glow {
         c.submitCustomGeometry(ps, ADDITIVE, geo);
         if (ink <= 0) return;
         org.joml.Vector3f t = ps.last().pose().getTranslation(new org.joml.Vector3f());
-        net.minecraft.world.phys.Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position();
+        net.minecraft.world.phys.Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         if (!DomainSpace.overWhite(cam.add(t.x, t.y, t.z))) return;
         float strength = ink;
         c.submitCustomGeometry(ps, INK, (pose, buf) -> geo.render(pose, new Ink(buf, strength)));
@@ -189,7 +179,7 @@ public final class Glow {
     public static void halo(SubmitNodeCollector c, PoseStack ps, Quaternionf cameraOrientation, float radius, float r, float g, float b, float alpha) {
         float a = alpha * insideFade(ps, radius);
         ps.pushPose();
-        ps.rotate(cameraOrientation);
+        ps.mulPose(cameraOrientation);
         final int seg = 24;
         submit(c, ps, (pose, buf) -> {
             for (int i = 0; i < seg; i++) {
@@ -299,8 +289,8 @@ public final class Glow {
         java.util.Random rnd = new java.util.Random(seed);
         for (int i = 0; i < count; i++) {
             ps.pushPose();
-            ps.rotate(com.mojang.math.Axis.YP.rotation(rnd.nextFloat() * Mth.TWO_PI));
-            ps.rotate(com.mojang.math.Axis.XP.rotation((rnd.nextFloat() - 0.5f) * Mth.PI));
+            ps.mulPose(com.mojang.math.Axis.YP.rotation(rnd.nextFloat() * Mth.TWO_PI));
+            ps.mulPose(com.mojang.math.Axis.XP.rotation((rnd.nextFloat() - 0.5f) * Mth.PI));
             ps.translate(0, 0, inner);
             beam(c, ps, (outer - inner) * (0.4f + rnd.nextFloat() * 0.6f), width, r, g, b, a * (0.5f + rnd.nextFloat() * 0.5f));
             ps.popPose();
@@ -615,7 +605,7 @@ public final class Glow {
         float s1 = rnd.nextFloat() * 10, s2 = rnd.nextFloat() * 10, s3 = rnd.nextFloat() * 10;
         float a = alpha * insideFade(ps, radius);
         ps.pushPose();
-        ps.rotate(camRot);
+        ps.mulPose(camRot);
         final int seg = 28;
         float[] edge = new float[seg + 1];
         for (int i = 0; i <= seg; i++) {
@@ -652,7 +642,7 @@ public final class Glow {
         float s1 = rnd.nextFloat() * 10, s2 = rnd.nextFloat() * 10, s3 = rnd.nextFloat() * 10;
         float a = alpha * insideFade(ps, outer);
         ps.pushPose();
-        ps.rotate(camRot);
+        ps.mulPose(camRot);
         final int seg = 36;
         float[] out = new float[seg + 1], in = new float[seg + 1];
         for (int i = 0; i <= seg; i++) {

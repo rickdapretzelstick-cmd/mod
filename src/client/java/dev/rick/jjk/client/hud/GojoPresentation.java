@@ -7,15 +7,15 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import org.joml.Vector3fc;
 
 import java.util.ArrayList;
@@ -98,7 +98,7 @@ public final class GojoPresentation {
         if (mc.level == null) return;
         long at = mc.level.getGameTime();
         try {
-            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), 1, image -> mc.execute(() -> startShatter(image, at)));
+            startShatter(Screenshot.takeScreenshot(mc.getMainRenderTarget()), at);
         } catch (Throwable t) {
             // No frame to grab: shards of plain glass instead.
             startShatter(null, at);
@@ -114,7 +114,7 @@ public final class GojoPresentation {
         if (image != null) {
             shatterW = image.getWidth();
             shatterH = image.getHeight();
-            shatterTexture = new DynamicTexture(() -> "jjk limitless shatter", image);
+            shatterTexture = new DynamicTexture(image);
             mc.getTextureManager().register(SHATTER_TEX, shatterTexture);
         }
         shatterStart = mc.level != null ? mc.level.getGameTime() : at;
@@ -136,7 +136,7 @@ public final class GojoPresentation {
     public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getFrameTime();
         long now = mc.level.getGameTime();
         float time = now + partial;
         int w = g.guiWidth(), h = g.guiHeight();
@@ -149,14 +149,14 @@ public final class GojoPresentation {
     /** World position → GUI coordinates, or null behind the camera. */
     @Nullable
     private static float[] project(Minecraft mc, Vec3 p, int w, int h) {
-        Camera cam = mc.gameRenderer.mainCamera();
-        Vec3 d = p.subtract(cam.position());
-        Vector3fc f = cam.forwardVector(), up = cam.upVector(), left = cam.leftVector();
+        Camera cam = mc.gameRenderer.getMainCamera();
+        Vec3 d = p.subtract(cam.getPosition());
+        Vector3fc f = cam.getLookVector(), up = cam.getUpVector(), left = cam.getLeftVector();
         double z = d.x * f.x() + d.y * f.y() + d.z * f.z();
         if (z < 0.2) return null;
         double x = -(d.x * left.x() + d.y * left.y() + d.z * left.z());
         double y = d.x * up.x() + d.y * up.y() + d.z * up.z();
-        double scale = (h / 2.0) / Math.tan(Math.toRadians(cam.getFov()) / 2);
+        double scale = (h / 2.0) / Math.tan(Math.toRadians(dev.rick.jjk.compat.client.Cam.fov()) / 2);
         return new float[] {(float) (w / 2.0 + x / z * scale), (float) (h / 2.0 - y / z * scale), (float) (scale / z)};
     }
 
@@ -200,7 +200,7 @@ public final class GojoPresentation {
                 if (p == null) continue;
                 float size = Mth.clamp(p[2] * 0.02f, 0.4f, 3f);
                 String d = digits.length() == 3 ? String.valueOf(digits.charAt(i)) : "7";
-                Matrix3x2fStack pose = g.pose();
+                GuiGraphicsExtractor.Pose pose = g.pose();
                 pose.pushMatrix();
                 pose.translate(p[0], p[1]);
                 pose.scale(size, size);
@@ -229,7 +229,7 @@ public final class GojoPresentation {
         int tw = 0;
         for (String l : lines) tw = Math.max(tw, font.width(l));
         int pw = tw + 8, ph = lines.length * 10 + 6;
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(p[0], p[1] - (1 - in) * 6);
         pose.scale(size, size);
@@ -252,7 +252,7 @@ public final class GojoPresentation {
             g.fill(0, h / 2 - bandH / 2, w, h / 2 - bandH / 2 + 2, 0xFFF0F0F0);
             g.fill(0, h / 2 + bandH / 2 - 2, w, h / 2 + bandH / 2, 0xFFF0F0F0);
             if (in >= 1) {
-                Matrix3x2fStack pose = g.pose();
+                GuiGraphicsExtractor.Pose pose = g.pose();
                 pose.pushMatrix();
                 pose.translate(w * 0.08f + age * 1.5f, h / 2f - bandH / 2f + 6);
                 pose.scale(2f, 2f);
@@ -277,7 +277,7 @@ public final class GojoPresentation {
         float age = time - shatterStart;
         if (age < 0 || age > SHATTER) return;
         float k = age / SHATTER;
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         for (Shard s : SHARDS) {
             float t = Math.max(0, k * 4 - s.delay);
             float x = s.u * w, y = s.v * h, sw = s.w * w, sh = s.h * h;

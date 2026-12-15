@@ -29,8 +29,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import dev.rick.jjk.compat.client.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,14 +49,15 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.THROWN_PROP, dev.rick.jjk.client.render.YujiRenderers.prop());
         EntityRendererRegistry.register(ModEntities.FIRE_ARROW, dev.rick.jjk.client.render.YujiRenderers.arrow());
         // The Cursed Rifle's held model (posed by its clips).
-        net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(JJK.id("cursed_rifle"), dev.rick.jjk.client.rifle.RifleItemRenderer.Unbaked.MAP_CODEC);
+        net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(dev.rick.jjk.progression.ProgressionItems.CURSED_RIFLE, new dev.rick.jjk.client.rifle.RifleItemRenderer());
+        net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(ctx -> ctx.addModels(dev.rick.jjk.client.rifle.RifleItemRenderer.ICON));
 
         InputHandler.init();
         dev.rick.jjk.client.anim.AnimLibrary.init();
         dev.rick.jjk.client.model.BbModels.init();
         dev.rick.jjk.client.anim.AnimDebug.init();
         dev.rick.jjk.client.render.DummyRenderer.registerLayer();
-        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
                 helper.register(new dev.rick.jjk.client.render.BlindfoldLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
@@ -68,7 +68,7 @@ public class JJKClient implements ClientModInitializer {
         HudElementRegistry.addLast(JJK.id("anim_debug"), (g, delta) -> dev.rick.jjk.client.anim.AnimDebug.renderHud(g));
         HudElementRegistry.addLast(JJK.id("rifle_hud"), (g, delta) -> dev.rick.jjk.client.rifle.RifleHud.render(g));
         // Under the rifle's scope its own reticle is the aim: the vanilla crosshair stands down.
-        HudElementRegistry.replaceElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
+        HudElementRegistry.replaceElement(dev.rick.jjk.compat.client.VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
             if (!dev.rick.jjk.client.rifle.RifleHud.hidesCrosshair()) vanilla.extractRenderState(g, delta);
         });
         registerCameras();
@@ -86,14 +86,14 @@ public class JJKClient implements ClientModInitializer {
                 }
             }
         });
-        for (var id : java.util.List.of(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HOTBAR,
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HEALTH_BAR, net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.FOOD_BAR,
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.ARMOR_BAR, net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.AIR_BAR,
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.INFO_BAR, net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.EXPERIENCE_LEVEL,
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HELD_ITEM_TOOLTIP, net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MOUNT_HEALTH,
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MOB_EFFECTS, net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.OVERLAY_MESSAGE,
+        for (var id : java.util.List.of(dev.rick.jjk.compat.client.VanillaHudElements.HOTBAR,
+                dev.rick.jjk.compat.client.VanillaHudElements.HEALTH_BAR, dev.rick.jjk.compat.client.VanillaHudElements.FOOD_BAR,
+                dev.rick.jjk.compat.client.VanillaHudElements.ARMOR_BAR, dev.rick.jjk.compat.client.VanillaHudElements.AIR_BAR,
+                dev.rick.jjk.compat.client.VanillaHudElements.INFO_BAR, dev.rick.jjk.compat.client.VanillaHudElements.EXPERIENCE_LEVEL,
+                dev.rick.jjk.compat.client.VanillaHudElements.HELD_ITEM_TOOLTIP, dev.rick.jjk.compat.client.VanillaHudElements.MOUNT_HEALTH,
+                dev.rick.jjk.compat.client.VanillaHudElements.MOB_EFFECTS, dev.rick.jjk.compat.client.VanillaHudElements.OVERLAY_MESSAGE,
                 // The chat would sit over the gauges (it comes back, unread lines and all, when the check is over).
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT)) {
+                dev.rick.jjk.compat.client.VanillaHudElements.CHAT)) {
             HudElementRegistry.replaceElement(id, vanilla -> (g, delta) -> vanilla.extractRenderState(g, delta));
         }
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
@@ -124,12 +124,12 @@ public class JJKClient implements ClientModInitializer {
         // "JJK Settings" on the pause menu (Combat Mode ON / VANILLA and HUD options).
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, sw, sh) -> {
             if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
-                net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
+                net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(net.minecraft.client.gui.components.Button.builder(
                         net.minecraft.network.chat.Component.literal("JJK Settings"),
-                        b -> client.gui.setScreen(new dev.rick.jjk.client.hud.JJKSettingsScreen(screen))).bounds(6, 6, 90, 20).build());
+                        b -> client.setScreen(new dev.rick.jjk.client.hud.JJKSettingsScreen(screen))).bounds(6, 6, 90, 20).build());
             }
         });
-        LevelRenderEvents.COLLECT_SUBMITS.register(WorldEffectsRenderer::render);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(WorldEffectsRenderer::render);
         registerReceivers();
 
         ClientTickEvents.END_CLIENT_TICK.register(JJKClient::tick);

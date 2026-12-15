@@ -8,7 +8,7 @@ import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.Targeting;
 import dev.rick.jjk.core.net.AbilityInputPayload;
 import dev.rick.jjk.core.net.MeleeInputPayload;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -28,7 +28,7 @@ import java.util.Map;
  * tap for a light attack, keep holding to charge a heavy, release to throw it.
  */
 public final class InputHandler {
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(JJK.id("gojo"));
+    private static final String CATEGORY = "key.category.jjk.gojo";
     private static final Map<AbilitySlot, KeyMapping> KEYS = new EnumMap<>(AbilitySlot.class);
     /** Utility keys held in Vanilla mode (their release is sent too: Gojo's Blue pull is held). */
     private static final java.util.Set<AbilitySlot> UTILITY_DOWN = java.util.EnumSet.noneOf(AbilitySlot.class);
@@ -48,7 +48,7 @@ public final class InputHandler {
     private InputHandler() {}
 
     /** This mod's key category (for keys registered elsewhere, like the Prison Realm's outside view). */
-    public static KeyMapping.Category category() {
+    public static String category() {
         return CATEGORY;
     }
 
@@ -65,13 +65,13 @@ public final class InputHandler {
         bind(AbilitySlot.ULTIMATE, "ultimate", InputConstants.KEY_G);
         bind(AbilitySlot.GUARD, "guard", InputConstants.KEY_F);
         bind(AbilitySlot.DASH, "dash", InputConstants.KEY_Q);
-        characterKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.character_menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
-        switchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.switch_moveset", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CATEGORY));
-        modeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.combat_mode", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
+        characterKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.jjk.character_menu", InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY));
+        switchKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.jjk.switch_moveset", InputConstants.Type.KEYSYM, InputConstants.KEY_X, CATEGORY));
+        modeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.jjk.combat_mode", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY));
     }
 
     private static void bind(AbilitySlot slot, String name, int key) {
-        KEYS.put(slot, KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk." + name, InputConstants.Type.KEYBOARD, key, CATEGORY)));
+        KEYS.put(slot, KeyBindingHelper.registerKeyBinding(new KeyMapping("key.jjk." + name, InputConstants.Type.KEYSYM, key, CATEGORY)));
         DOWN.put(slot, false);
     }
 
@@ -82,7 +82,7 @@ public final class InputHandler {
      */
     public static void beforeVanillaKeys(Minecraft mc) {
         migrateLayout(mc);
-        if (mc.player == null || mc.gui.screen() != null || !dev.rick.jjk.client.CombatMode.enabled() || !ClientState.hasCharacter()) return;
+        if (mc.player == null || mc.screen != null || !dev.rick.jjk.client.CombatMode.enabled() || !ClientState.hasCharacter()) return;
         java.util.List<KeyMapping> vanilla = new java.util.ArrayList<>(java.util.List.of(mc.options.keyHotbarSlots));
         vanilla.add(mc.options.keyDrop);
         vanilla.add(mc.options.keySwapOffhand);
@@ -112,7 +112,7 @@ public final class InputHandler {
         boolean changed = false;
         for (var e : OLD_DEFAULTS.entrySet()) {
             KeyMapping k = KEYS.get(e.getKey());
-            if (k != null && k.saveString().equals(InputConstants.Type.KEYBOARD.getOrCreate(e.getValue()).getName())) {
+            if (k != null && k.saveString().equals(InputConstants.Type.KEYSYM.getOrCreate(e.getValue()).getName())) {
                 k.setKey(k.getDefaultKey());
                 changed = true;
             }
@@ -131,13 +131,13 @@ public final class InputHandler {
         if (player == null) return;
         while (modeKey.consumeClick()) dev.rick.jjk.client.CombatMode.toggle();
         while (characterKey.consumeClick()) {
-            if (mc.gui.screen() == null) mc.gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(null));
+            if (mc.screen == null) mc.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(null));
         }
         if (!dev.rick.jjk.client.CombatMode.enabled()) {
             // Vanilla Minecraft mode: the combat keys do nothing (swallowed so nothing fires later), but the Special and
             // Awakening keys carry the character's utility kit (Gojo's Limitless travel and Blue pull). The server only
             // answers a player in Vanilla mode, and only for a character that has one.
-            boolean free = mc.gui.screen() == null && ClientState.hasCharacter() && player.isAlive();
+            boolean free = mc.screen == null && ClientState.hasCharacter() && player.isAlive();
             for (Map.Entry<AbilitySlot, KeyMapping> e : KEYS.entrySet()) {
                 AbilitySlot slot = e.getKey();
                 boolean utility = slot == AbilitySlot.SKILL_5 || slot == AbilitySlot.ULTIMATE;
@@ -160,10 +160,10 @@ public final class InputHandler {
             return;
         }
         UTILITY_DOWN.clear();
-        boolean canAct = mc.gui.screen() == null && ClientState.hasCharacter() && player.isAlive();
+        boolean canAct = mc.screen == null && ClientState.hasCharacter() && player.isAlive();
         while (switchKey.consumeClick()) {
             // Drawing or holstering a cursed tool works with no technique too.
-            if (mc.gui.screen() == null && player.isAlive() && ClientState.canSwitchMoveset()) {
+            if (mc.screen == null && player.isAlive() && ClientState.canSwitchMoveset()) {
                 // Keys held across a switch would release onto the other moveset: let them go first.
                 releaseAll(player);
                 ClientPlayNetworking.send(new dev.rick.jjk.core.net.MovesetSwitchPayload());
@@ -220,7 +220,7 @@ public final class InputHandler {
 
     private static void tickAttack(Minecraft mc, LocalPlayer p) {
         if (!attackHeld) return;
-        boolean down = mc.gui.screen() == null && mc.options.keyAttack.isDown() && inStance();
+        boolean down = mc.screen == null && mc.options.keyAttack.isDown() && inStance();
         if (down) {
             attackHeldTicks++;
             if (!heavyStarted && attackHeldTicks >= HEAVY_HOLD_TICKS) {

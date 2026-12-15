@@ -1,43 +1,28 @@
 package dev.rick.jjk.client.mixin;
 
-import dev.rick.jjk.client.anim.ClientAnimations;
-import dev.rick.jjk.client.anim.PoseFrame;
-import dev.rick.jjk.client.anim.PoseKeys;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LevelReader;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(EntityRenderer.class)
+/** Each entity's render state (pose, visual flags, cursed gear) is filled just before it is drawn. */
+@Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRendererMixin {
-    /** Computes this frame's combat pose and stashes it on the render state for the model. */
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void jjk$pose(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
-        // Inside Idle Death Gamble nothing casts a shadow: nothing shows where the floor is.
-        if (!state.shadowPieces.isEmpty() && dev.rick.jjk.client.ClientState.inWhiteRoom(entity.position())) state.shadowPieces.clear();
-        if (entity instanceof LivingEntity le) {
-            float now = le.level().getGameTime() + partialTicks;
-            PoseFrame f = ClientAnimations.compute(le, now);
-            state.setData(PoseKeys.FRAME, f);
-            state.setData(PoseKeys.ENTITY, le.getId());
-            int visual = 0;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.BLINDFOLD)) visual |= PoseKeys.BLINDFOLD;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.AWAKENED)) visual |= PoseKeys.AWAKENED;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.SUKUNA)) visual |= PoseKeys.SUKUNA;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.CURSED_PARTNERS)) visual |= PoseKeys.CURSED_PARTNERS;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.KATANA)) visual |= PoseKeys.KATANA;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.STEEL_ARM)) visual |= PoseKeys.STEEL_ARM;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.NEW_SHADOW)) visual |= PoseKeys.NEW_SHADOW;
-            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.SCABBARD_OUT)) visual |= PoseKeys.SCABBARD_OUT;
-            if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.bladeHidden(le.getId())) visual |= PoseKeys.BLADE_HIDDEN;
-            if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.sheathedPose(le.getId())) visual |= PoseKeys.SHEATHED_POSE;
-            state.setData(PoseKeys.VISUAL, visual);
-            float t = ClientAnimations.elapsed(le.getId(), "awaken", now);
-            state.setData(PoseKeys.BLINDFOLD_OFF, t < 0 ? 0f : net.minecraft.util.Mth.clamp((t - 6f) / 8f, 0f, 1f));
-        }
+    @Inject(method = "render", at = @At("HEAD"))
+    private <E extends Entity> void jjk$state(E entity, double x, double y, double z, float yaw, float partialTicks, PoseStack ps,
+                                              MultiBufferSource buffers, int light, CallbackInfo ci) {
+        dev.rick.jjk.client.render.StateExtract.extract(entity, partialTicks);
+    }
+
+    /** Inside Idle Death Gamble nothing casts a shadow: nothing shows where the floor is. */
+    @Inject(method = "renderShadow", at = @At("HEAD"), cancellable = true)
+    private static void jjk$noShadow(PoseStack ps, MultiBufferSource buffers, Entity entity, float strength, float partialTicks, LevelReader level,
+                                     float size, CallbackInfo ci) {
+        if (dev.rick.jjk.client.ClientState.inWhiteRoom(entity.position())) ci.cancel();
     }
 }

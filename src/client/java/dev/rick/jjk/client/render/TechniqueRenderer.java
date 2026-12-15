@@ -7,13 +7,13 @@ import dev.rick.jjk.entity.BlueEntity;
 import dev.rick.jjk.entity.HollowPurpleEntity;
 import dev.rick.jjk.entity.RedEntity;
 import dev.rick.jjk.entity.TechniqueEntity;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import dev.rick.jjk.compat.client.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import dev.rick.jjk.compat.client.EntityRenderState;
+import dev.rick.jjk.compat.client.RenderTypes;
+import dev.rick.jjk.compat.client.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -65,7 +65,7 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
     }
 
     @Override
-    public boolean shouldRender(T entity, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
+    public boolean shouldRender(T entity, Frustum culler, double camX, double camY, double camZ) {
         return true;
     }
 
@@ -126,14 +126,14 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
         // Light being dragged in: arms wind inward over time (phase runs forward = inward flow).
         for (int i = 0; i < 2; i++) {
             ps.pushPose();
-            ps.rotate(Axis.XP.rotationDegrees(i == 0 ? 70 : -35));
-            ps.rotate(Axis.ZP.rotationDegrees(i * 50));
+            ps.mulPose(Axis.XP.rotationDegrees(i == 0 ? 70 : -35));
+            ps.mulPose(Axis.ZP.rotationDegrees(i * 50));
             Glow.spiral(c, ps, 3, r * 5.5f * (2 - k), r * 0.6f, 0.9f, r * 0.35f, 0.5f, 0.75f, 1f, 0.55f * bright, s.age * 0.35f + i);
             ps.popPose();
         }
         ps.pushPose();
-        ps.rotate(Axis.YP.rotationDegrees(s.age * 22));
-        ps.rotate(Axis.XP.rotationDegrees(62));
+        ps.mulPose(Axis.YP.rotationDegrees(s.age * 22));
+        ps.mulPose(Axis.XP.rotationDegrees(62));
         Glow.ring(c, ps, r * 2.1f, r * 0.3f, 0.55f, 0.8f, 1f, 0.5f);
         ps.popPose();
     }
@@ -150,29 +150,29 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
         c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> WorldEffectsRenderer.shell(pose, buf, r * 0.55f));
         // Photon ring hugging the horizon, always facing the viewer.
         ps.pushPose();
-        ps.rotate(cam.orientation);
-        ps.rotate(Axis.XP.rotationDegrees(90));
+        ps.mulPose(cam.orientation);
+        ps.mulPose(Axis.XP.rotationDegrees(90));
         Glow.ring(c, ps, r * 0.62f, r * 0.12f, 0.85f, 0.95f, 1f, 0.95f * bright);
         Glow.ring(c, ps, r * 0.75f, r * 0.35f, 0.4f, 0.65f, 1f, 0.5f * bright);
         ps.popPose();
         Glow.sphere(c, ps, r * 1.05f, 0.35f, 0.6f, 1f, 0.7f * bright, toCam, true);
         // Accretion disk: dense arms pouring inward, tilted so it reads from any angle.
         ps.pushPose();
-        ps.rotate(Axis.ZP.rotationDegrees(18));
-        ps.rotate(Axis.XP.rotationDegrees(12));
+        ps.mulPose(Axis.ZP.rotationDegrees(18));
+        ps.mulPose(Axis.XP.rotationDegrees(12));
         Glow.spiral(c, ps, 6, r * 4.5f, r * 0.7f, 1.1f, r * 0.28f, 0.45f, 0.72f, 1f, 0.7f * bright, s.age * 0.18f);
         Glow.spiral(c, ps, 4, r * 3.2f, r * 0.7f, 1.4f, r * 0.18f, 0.85f, 0.93f, 1f, 0.5f * bright, s.age * 0.26f + 1.3f);
         for (int i = 0; i < 3; i++) {
             ps.pushPose();
-            ps.rotate(Axis.YP.rotationDegrees(s.age * (9 + i * 5)));
+            ps.mulPose(Axis.YP.rotationDegrees(s.age * (9 + i * 5)));
             Glow.ring(c, ps, r * (1.4f + i * 0.9f), r * 0.25f, 0.4f, 0.65f, 1f, 0.45f - i * 0.1f);
             ps.popPose();
         }
         ps.popPose();
         // A second, steeper disk of debris-light, like matter falling in from above and below.
         ps.pushPose();
-        ps.rotate(Axis.XP.rotationDegrees(75));
-        ps.rotate(Axis.YP.rotationDegrees(-s.age * 4));
+        ps.mulPose(Axis.XP.rotationDegrees(75));
+        ps.mulPose(Axis.YP.rotationDegrees(-s.age * 4));
         Glow.spiral(c, ps, 3, r * 3.6f, r * 0.8f, 0.8f, r * 0.2f, 0.3f, 0.5f, 1f, 0.35f * bright, s.age * 0.22f);
         ps.popPose();
         // Gravitational lensing: nested shells and a wide pale haze owning the whole area.
@@ -260,8 +260,8 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
         if (v.lengthSqr() < 1e-4) return;
         Vec3 back = v.normalize().reverse();
         ps.pushPose();
-        ps.rotate(Axis.YP.rotation((float) Math.atan2(back.x, back.z)));
-        ps.rotate(Axis.XP.rotation((float) Math.asin(Mth.clamp(-back.y, -1, 1))));
+        ps.mulPose(Axis.YP.rotation((float) Math.atan2(back.x, back.z)));
+        ps.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(-back.y, -1, 1))));
         Glow.beam(c, ps, length, width, col[0], col[1], col[2], a);
         Glow.beam(c, ps, length * 0.5f, width * 0.35f, 1f, 1f, 1f, a * 0.8f);
         ps.popPose();

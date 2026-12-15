@@ -1,6 +1,6 @@
 package dev.rick.jjk.client.mixin;
 
-import net.minecraft.client.DeltaTracker;
+import dev.rick.jjk.compat.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;

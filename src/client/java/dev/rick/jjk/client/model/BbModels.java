@@ -2,8 +2,6 @@ package dev.rick.jjk.client.model;
 
 import com.google.gson.JsonParser;
 import dev.rick.jjk.JJK;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -24,11 +22,9 @@ public final class BbModels {
     private BbModels() {}
 
     public static void init() {
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(JJK.id("bb_models"), new SimpleReloadListener<Map<String, BbModel>>() {
-            @Override
-            protected Map<String, BbModel> prepare(PreparableReloadListener.SharedState state) {
+        dev.rick.jjk.compat.client.Reload.<Map<String, BbModel>>register(JJK.id("bb_models"), rm -> {
                 Map<String, BbModel> out = new HashMap<>();
-                for (Map.Entry<ResourceLocation, Resource> e : state.resourceManager().listResources("models/bb", id -> id.getPath().endsWith(".bbmodel")).entrySet()) {
+                for (Map.Entry<ResourceLocation, Resource> e : rm.listResources("models/bb", id -> id.getPath().endsWith(".bbmodel")).entrySet()) {
                     String path = e.getKey().getPath();
                     String name = path.substring(path.lastIndexOf('/') + 1, path.length() - ".bbmodel".length());
                     try (Reader r = e.getValue().openAsReader()) {
@@ -38,14 +34,10 @@ public final class BbModels {
                     }
                 }
                 return out;
-            }
-
-            @Override
-            protected void apply(Map<String, BbModel> loaded, PreparableReloadListener.SharedState state) {
+            }, loaded -> {
                 models = Map.copyOf(loaded);
                 JJK.LOGGER.info("[models] {} Blockbench model(s): {}", loaded.size(), loaded.keySet());
-            }
-        });
+            });
     }
 
     @Nullable

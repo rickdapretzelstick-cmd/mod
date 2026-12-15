@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.compat.client.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -176,7 +176,7 @@ public final class BbModel {
         Group g = bones.get(bone);
         if (g == null) return null;
         List<Group> chain = new ArrayList<>();
-        for (Group c = g; c != null; c = c.parent) chain.addFirst(c);
+        for (Group c = g; c != null; c = c.parent) chain.add(0, c);
         Matrix4f m = new Matrix4f();
         for (Group c : chain) apply(m, c, pose);
         return m.transformPosition(new Vector3f(g.origin).add(offset));

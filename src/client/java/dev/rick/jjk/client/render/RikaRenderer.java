@@ -12,14 +12,14 @@ import dev.rick.jjk.client.model.BbModel;
 import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.yuta.RikaEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import dev.rick.jjk.compat.client.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import dev.rick.jjk.compat.client.EntityRenderState;
+import net.minecraft.client.renderer.RenderType;
+import dev.rick.jjk.compat.client.RenderTypes;
+import dev.rick.jjk.compat.client.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +51,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         public float carriedYaw;
     }
 
-    private final net.minecraft.client.renderer.item.ItemStackRenderState carriedItem = new net.minecraft.client.renderer.item.ItemStackRenderState();
+    private final dev.rick.jjk.compat.client.ItemStackRenderState carriedItem = new dev.rick.jjk.compat.client.ItemStackRenderState();
 
     private final java.util.Map<Integer, Float> fade = new java.util.HashMap<>();
 
@@ -66,7 +66,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
     }
 
     @Override
-    public boolean shouldRender(RikaEntity e, Frustum culler, double x, double y, double z, float partial) {
+    public boolean shouldRender(RikaEntity e, Frustum culler, double x, double y, double z) {
         return true;
     }
 
@@ -155,11 +155,11 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         boolean two = !s.carriedSecond.isAir();
         ps.pushPose();
         ps.translate(s.carriedAt.x, s.carriedAt.y, s.carriedAt.z);
-        ps.rotate(Axis.YP.rotationDegrees(s.carriedYaw));
+        ps.mulPose(Axis.YP.rotationDegrees(s.carriedYaw));
         for (int i = 0; i < (two ? 2 : 1); i++) {
             var stack = new net.minecraft.world.item.ItemStack((i == 0 ? s.carried : s.carriedSecond).getBlock().asItem());
             if (stack.isEmpty()) continue;
-            mc.getItemModelResolver().updateForTopItem(carriedItem, stack, net.minecraft.world.item.ItemDisplayContext.NONE, mc.level, null, i);
+            dev.rick.jjk.compat.client.ItemModelResolver.INSTANCE.updateForTopItem(carriedItem, stack, net.minecraft.world.item.ItemDisplayContext.NONE, mc.level, null, i);
             if (carriedItem.isEmpty()) continue;
             ps.pushPose();
             if (two) ps.translate(i == 0 ? -0.5 : 0.5, 0, 0);
@@ -185,7 +185,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         float want = 0;
         var owner = e.owner();
         if (mc.player != null && owner == mc.player && !mc.options.getCameraType().isFirstPerson()) {
-            var cam = mc.gameRenderer.mainCamera().position();
+            var cam = mc.gameRenderer.getMainCamera().getPosition();
             var eye = mc.player.getEyePosition(partial);
             var box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.4);
             // The camera inside her or her in the line to him: gone from his screen. Close by: lighter.
@@ -217,7 +217,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         submitCarried(s, ps, c);
         ps.pushPose();
         // Her model faces -z in Blockbench: turn it to face where the entity faces.
-        ps.rotate(Axis.YP.rotationDegrees(180f - s.yaw));
+        ps.mulPose(Axis.YP.rotationDegrees(180f - s.yaw));
         ps.scale(SCALE, SCALE, SCALE);
         // Out of her owner's way: faded down to a faint see-through shape (drawn translucent, even when solid).
         // (Also while she is still billowing into her full form: no pop from the see-through apparition to solid.)

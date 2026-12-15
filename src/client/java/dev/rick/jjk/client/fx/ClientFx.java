@@ -1070,7 +1070,7 @@ public final class ClientFx {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float v = volume * JJKConfig.get().client.soundVolume;
-        if (v <= 0 || mc.getSoundManager().getSoundEvent(ModSounds.get(name).location()) == null) return;
+        if (v <= 0 || mc.getSoundManager().getSoundEvent(ModSounds.get(name).getLocation()) == null) return;
         Entity e = mc.level.getEntity(entityId);
         if (e == null) e = mc.player;
         if (e == null) return;
@@ -1089,7 +1089,7 @@ public final class ClientFx {
         float v = volume * JJKConfig.get().client.soundVolume;
         if (v <= 0) return;
         // Events with no audio yet (music whose Roblox asset needs a login) stay silent instead of logging a warning.
-        if (mc.getSoundManager().getSoundEvent(ModSounds.get(name).location()) == null) return;
+        if (mc.getSoundManager().getSoundEvent(ModSounds.get(name).getLocation()) == null) return;
         mc.level.playLocalSound(pos.x, pos.y, pos.z, ModSounds.get(name), SoundSource.PLAYERS, v, pitch, false);
     }
 

@@ -8,7 +8,7 @@ import dev.rick.jjk.yuta.Copies;
 import dev.rick.jjk.yuta.CopyWheelAbility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
@@ -43,8 +43,8 @@ public final class YutaHud {
     public static void apply(YutaPayload p) {
         Minecraft mc = Minecraft.getInstance();
         long now = mc.level != null ? mc.level.getGameTime() : 0;
-        if (p.copied().size() > 0 && !copied.contains(p.copied().getLast())) {
-            newest = p.copied().getLast();
+        if (p.copied().size() > 0 && !copied.contains(p.copied().get(p.copied().size() - 1))) {
+            newest = p.copied().get(p.copied().size() - 1);
             newestAt = now;
         }
         if (p.wheelOpen() != wheelOpen) wheelChangedAt = now;

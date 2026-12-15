@@ -10,11 +10,11 @@ import dev.rick.jjk.core.combat.CombatState;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.net.CasterSyncPayload;
 import dev.rick.jjk.gojo.HollowPurpleAbility;
-import net.minecraft.client.DeltaTracker;
+import dev.rick.jjk.compat.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import dev.rick.jjk.JJK;
 import net.minecraft.util.Mth;
@@ -173,7 +173,7 @@ public final class CombatHud {
         boolean empty = !noCost && ClientState.energy < 1;
         boolean low = !empty && target < 0.25f;
         boolean full = target >= 0.999f;
-        float time = (mc.level.getGameTime() % 100000) + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float time = (mc.level.getGameTime() % 100000) + mc.getFrameTime();
 
         // Anchored to the left edge and centred vertically; its length follows the screen height.
         int bw = 5, bh = Mth.clamp(Math.round(h * 0.4f), 60, 160);
@@ -455,7 +455,7 @@ public final class CombatHud {
         CharacterTheme theme = CharacterTheme.of(ClientState.character);
         boolean awakened = ClientState.awakened();
         long now = mc.level.getGameTime();
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getFrameTime();
         if (awakened && theme.bigTimer()) {
             jackpotTimer(g, font, theme, w, h, now + partial);
             return;

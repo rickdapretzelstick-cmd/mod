@@ -4,15 +4,15 @@ import dev.rick.jjk.JJK;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix3x2f;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 
 /**
  * Anime-style cut-in panels for domain cinematics: full-width bands slanted across the screen, each holding one
@@ -42,7 +42,7 @@ public final class CinematicPanels {
      * on {@code faceX}. {@code slideX} shifts the whole band sideways (for sliding in).
      */
     public static void band(GuiGraphicsExtractor g, Band b, int w, int color, int entityId, float faceX, float slideX, float time) {
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(slideX, 0);
         skew(pose, w);
@@ -80,7 +80,7 @@ public final class CinematicPanels {
      * of teeth hanging from the top edge and another rising from the bottom, gums between — with the caster's close-up.
      */
     public static void shrineBand(GuiGraphicsExtractor g, Band b, int w, int entityId, float faceX, float slideX, float time) {
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(slideX, 0);
         skew(pose, w);
@@ -133,7 +133,7 @@ public final class CinematicPanels {
         float smear = Math.min(speed * 0.6f, w * 0.7f);
         if (smear < 2) return;
         float k = Math.min(1, smear / (w * 0.25f));
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(slideX, 0);
         skew(pose, w);
@@ -172,7 +172,7 @@ public final class CinematicPanels {
 
     /** White slanted border along a band edge (drawn over the bands so their seams are clean). */
     public static void border(GuiGraphicsExtractor g, float y, int w, int thickness) {
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         skew(pose, w);
         g.fill(-40, Math.round(y - thickness / 2f) - 1, w + 40, Math.round(y + thickness / 2f) + 1, 0xFF000000);
@@ -209,7 +209,7 @@ public final class CinematicPanels {
         Component c = Component.literal(text).withStyle(ChatFormatting.BOLD);
         int tw = font.width(c);
         int a = Math.round(Mth.clamp(alpha, 0, 1) * 255) << 24;
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(scale);
@@ -234,7 +234,7 @@ public final class CinematicPanels {
      */
     public static void helixBand(GuiGraphicsExtractor g, int w, float center, float half, float open, int entityId, float faceX, float time) {
         float hh = half * open;
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         if (hh >= 1) {
             pose.pushMatrix();
             skew(pose, w, HELIX_SLOPE);
@@ -268,11 +268,11 @@ public final class CinematicPanels {
         return y + HELIX_SLOPE * (x - w / 2f);
     }
 
-    private static void skew(Matrix3x2fStack pose, int w, float slope) {
+    private static void skew(GuiGraphicsExtractor.Pose pose, int w, float slope) {
         pose.mul(new Matrix3x2f(1, slope, 0, 1, 0, -slope * w / 2f));
     }
 
-    private static void skew(Matrix3x2fStack pose, int w) {
+    private static void skew(GuiGraphicsExtractor.Pose pose, int w) {
         // y' = y + SLOPE * (x - w/2): every horizontal edge becomes a slanted one pivoting on the screen's centre.
         pose.mul(new Matrix3x2f(1, SLOPE, 0, 1, 0, -SLOPE * w / 2f));
     }

@@ -6,7 +6,7 @@ import dev.rick.jjk.core.net.GamblePayload;
 import dev.rick.jjk.hakari.Gamble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /**
@@ -34,7 +34,7 @@ public final class GambleHud {
         GamblePayload p = gamble.p;
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getFrameTime();
         long now = mc.level.getGameTime();
         float age = now - gamble.stateStart + partial;
         float time = now + partial;

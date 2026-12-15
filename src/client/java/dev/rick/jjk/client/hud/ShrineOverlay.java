@@ -6,10 +6,10 @@ import dev.rick.jjk.client.render.ShrineDomainRenderer;
 import dev.rick.jjk.core.net.DomainPayload;
 import dev.rick.jjk.yuji.MalevolentShrine;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 
 import java.util.Random;
 
@@ -42,7 +42,7 @@ public final class ShrineOverlay {
         if (mc.level == null || mc.player == null) return;
         ClientState.Domain d = around(mc);
         if (d == null || dev.rick.jjk.client.clash.ClashClient.playing()) return;
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getFrameTime();
         long now = mc.level.getGameTime();
         float time = now + partial;
         int w = g.guiWidth(), h = g.guiHeight();
@@ -93,7 +93,7 @@ public final class ShrineOverlay {
         if (age > 0.6f) return;
         float fade = (1 - age / 0.6f) * strength;
         Random r = new Random(batch * 7919L + seed);
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         int n = 1 + r.nextInt(3);
         float reach = (float) Math.hypot(w, h);
         for (int i = 0; i < n; i++) {

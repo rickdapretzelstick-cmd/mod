@@ -8,7 +8,7 @@ import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.client.render.PurpleMass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -224,10 +224,10 @@ public final class UnlimitedPurpleFx {
     /** Streaks of light through the core across the view (a lens flare), a long pair and a short, turning pair. */
     private static void flare(SubmitNodeCollector c, PoseStack ps, Quaternionf camRot, float length, float width, float[] col, float a, float t) {
         ps.pushPose();
-        ps.rotate(camRot);
+        ps.mulPose(camRot);
         for (int k = 0; k < 3; k++) {
             ps.pushPose();
-            ps.rotate(Axis.ZP.rotationDegrees(k == 0 ? 8 : k == 1 ? 8 + 90 + t * 0.6f : 8 + 35 - t * 0.9f));
+            ps.mulPose(Axis.ZP.rotationDegrees(k == 0 ? 8 : k == 1 ? 8 + 90 + t * 0.6f : 8 + 35 - t * 0.9f));
             float len = length * (k == 0 ? 1f : k == 1 ? 0.45f : 0.3f);
             Vector3f[] pts = {new Vector3f(-len, 0, 0), new Vector3f(0, 0, 0), new Vector3f(len, 0, 0)};
             Glow.ribbon(c, ps, pts, new float[] {width * 0.15f, width, width * 0.15f}, new float[] {0f, a, 0f}, col[0], col[1], col[2]);

@@ -56,12 +56,12 @@ public final class Rig {
 
             PartPose hp = head.getInitialPose(), bp = body.getInitialPose();
             PartPose lp = leg[0].getInitialPose();
-            rest[Bone.ROOT.ordinal()] = new Vector3f(0, lp.y() + 12, 0);
-            rest[Bone.HIPS.ordinal()] = new Vector3f(0, lp.y(), 0);
-            float waist = bodyLower != null ? bodyLower.getInitialPose().y() : 12;
-            rest[Bone.CHEST.ordinal()] = new Vector3f(bp.x(), bp.y() + waist, bp.z());
-            rest[Bone.NECK.ordinal()] = new Vector3f(bp.x(), bp.y(), bp.z());
-            rest[Bone.HEAD.ordinal()] = new Vector3f(hp.x(), hp.y(), hp.z());
+            rest[Bone.ROOT.ordinal()] = new Vector3f(0, lp.y + 12, 0);
+            rest[Bone.HIPS.ordinal()] = new Vector3f(0, lp.y, 0);
+            float waist = bodyLower != null ? bodyLower.getInitialPose().y : 12;
+            rest[Bone.CHEST.ordinal()] = new Vector3f(bp.x, bp.y + waist, bp.z);
+            rest[Bone.NECK.ordinal()] = new Vector3f(bp.x, bp.y, bp.z);
+            rest[Bone.HEAD.ordinal()] = new Vector3f(hp.x, hp.y, hp.z);
             Bone[][] armBones = {{Bone.RIGHT_ARM, Bone.RIGHT_FOREARM, Bone.RIGHT_HAND}, {Bone.LEFT_ARM, Bone.LEFT_FOREARM, Bone.LEFT_HAND}};
             Bone[][] legBones = {{Bone.RIGHT_THIGH, Bone.RIGHT_SHIN, Bone.RIGHT_FOOT}, {Bone.LEFT_THIGH, Bone.LEFT_SHIN, Bone.LEFT_FOOT}};
             for (int s = 0; s < 2; s++) {
@@ -71,11 +71,11 @@ public final class Rig {
 
             Mesh h = new Mesh(head, null, Bone.HEAD, new Vector3f());
             meshes.add(h);
-            Mesh b = new Mesh(body, null, Bone.CHEST, sub(new Vector3f(bp.x(), bp.y(), bp.z()), rest[Bone.CHEST.ordinal()]));
+            Mesh b = new Mesh(body, null, Bone.CHEST, sub(new Vector3f(bp.x, bp.y, bp.z), rest[Bone.CHEST.ordinal()]));
             meshes.add(b);
             if (bodyLower != null) {
                 PartPose lo = bodyLower.getInitialPose();
-                meshes.add(new Mesh(bodyLower, b, Bone.HIPS, sub(new Vector3f(bp.x() + lo.x(), bp.y() + lo.y(), bp.z() + lo.z()), rest[Bone.HIPS.ordinal()])));
+                meshes.add(new Mesh(bodyLower, b, Bone.HIPS, sub(new Vector3f(bp.x + lo.x, bp.y + lo.y, bp.z + lo.z), rest[Bone.HIPS.ordinal()])));
             }
             for (int s = 0; s < 2; s++) {
                 chainMesh(armBones[s], arm[s], fore[s], hand[s]);
@@ -98,11 +98,11 @@ public final class Rig {
 
         private void chainRest(Bone[] bones, ModelPart top, @Nullable ModelPart mid, @Nullable ModelPart end) {
             PartPose p = top.getInitialPose();
-            Vector3f a = new Vector3f(p.x(), p.y(), p.z());
+            Vector3f a = new Vector3f(p.x, p.y, p.z);
             rest[bones[0].ordinal()] = a;
-            Vector3f m = mid != null ? new Vector3f(mid.getInitialPose().x(), mid.getInitialPose().y(), mid.getInitialPose().z()) : new Vector3f(0, 6, 0);
+            Vector3f m = mid != null ? new Vector3f(mid.getInitialPose().x, mid.getInitialPose().y, mid.getInitialPose().z) : new Vector3f(0, 6, 0);
             rest[bones[1].ordinal()] = new Vector3f(a).add(m);
-            Vector3f e = end != null ? new Vector3f(end.getInitialPose().x(), end.getInitialPose().y(), end.getInitialPose().z()) : new Vector3f(0, 4, 0);
+            Vector3f e = end != null ? new Vector3f(end.getInitialPose().x, end.getInitialPose().y, end.getInitialPose().z) : new Vector3f(0, 4, 0);
             rest[bones[2].ordinal()] = new Vector3f(rest[bones[1].ordinal()]).add(e);
         }
 

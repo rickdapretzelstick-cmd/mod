@@ -7,7 +7,7 @@ import dev.rick.jjk.client.model.BbModel;
 import dev.rick.jjk.client.model.BbModels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -25,8 +25,8 @@ import java.util.Random;
  */
 public final class MutualLoveDomainRenderer {
     private static final Map<Integer, Float> FACING = new HashMap<>();
-    private static final net.minecraft.client.renderer.rendertype.RenderType GHOST =
-            net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(RikaRenderer.TEXTURE);
+    private static final net.minecraft.client.renderer.RenderType GHOST =
+            dev.rick.jjk.compat.client.RenderTypes.entityTranslucent(RikaRenderer.TEXTURE);
 
     private MutualLoveDomainRenderer() {}
 
@@ -81,8 +81,8 @@ public final class MutualLoveDomainRenderer {
             ps.pushPose();
             // Rising: up out of the floor from fully buried (30 px tall at this scale).
             ps.translate(at.x, at.y - (1 - rise) * scale * 30f / 16f, at.z);
-            ps.rotate(Axis.YP.rotationDegrees(turn));
-            ps.rotate(Axis.ZP.rotationDegrees(lean));
+            ps.mulPose(Axis.YP.rotationDegrees(turn));
+            ps.mulPose(Axis.ZP.rotationDegrees(lean));
             ps.scale(scale, scale, scale);
             c.submitCustomGeometry(ps, YutaGear.TYPE, (pose, buf) -> {
                 YutaGear.box(pose, buf, -1.2f, 0, -1.2f, 1.2f, 30, 1.2f, YutaGear.RING, 0xF000F0);
@@ -103,16 +103,16 @@ public final class MutualLoveDomainRenderer {
                 double a = spin + i * Math.PI * 2 / segs;
                 double wave = Math.sin(a * 5) * 1.6;
                 float x = (float) (Math.cos(a) * rr), z = (float) (Math.sin(a) * rr), y = (float) (h + wave);
-                PoseStack.Pose p = pose.copy();
-                p.translate(x, y, z);
-                p.rotate(Axis.YP.rotation((float) -a));
+                PoseStack.Pose p = dev.rick.jjk.compat.client.Poses.copy(pose);
+                dev.rick.jjk.compat.client.Poses.translate(p, x, y, z);
+                dev.rick.jjk.compat.client.Poses.mulPose(p, Axis.YP.rotation((float) -a));
                 YutaGear.box(p, buf, -3, -3, -9, 3, 3, 9, YutaGear.ROPE, 0xF000F0);
                 // Every few segments a knot: a loose loop hanging off the rope.
                 if (i % 8 == 0) {
                     for (int k = 0; k < 10; k++) {
                         double t = k * Math.PI * 2 / 10;
-                        PoseStack.Pose q = p.copy();
-                        q.translate(0, (float) (Math.sin(t) * 1.1 - 1.1), (float) (Math.cos(t) * 1.1));
+                        PoseStack.Pose q = dev.rick.jjk.compat.client.Poses.copy(p);
+                        dev.rick.jjk.compat.client.Poses.translate(q, 0, (float) (Math.sin(t) * 1.1 - 1.1), (float) (Math.cos(t) * 1.1));
                         YutaGear.box(q, buf, -2.5f, -2.5f, -2.5f, 2.5f, 2.5f, 2.5f, YutaGear.ROPE, 0xF000F0);
                     }
                 }
@@ -130,7 +130,7 @@ public final class MutualLoveDomainRenderer {
         if (!DomainSpace.onSide(d, d.center.add(-look.x * back, 0, -look.z * back))) return;
         ps.pushPose();
         ps.translate(-look.x * back, -1 + Mth.sin(time * 0.02f) * 0.4f, -look.z * back);
-        ps.rotate(Axis.YP.rotationDegrees(180f - yaw));
+        ps.mulPose(Axis.YP.rotationDegrees(180f - yaw));
         float s = RikaRenderer.SCALE * Mth.clamp(r / 6f, 1.5f, 4f);
         ps.scale(s, s, s);
         c.submitCustomGeometry(ps, GHOST,

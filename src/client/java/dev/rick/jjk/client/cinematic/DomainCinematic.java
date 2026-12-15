@@ -6,10 +6,10 @@ import dev.rick.jjk.core.net.DomainCinematicPayload;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 
 import java.util.List;
 
@@ -183,7 +183,7 @@ public final class DomainCinematic {
             if (t < 4) {
                 // Two thin white lines racing in from opposite sides.
                 float reach = w * (0.2f + 0.8f * ease(slash));
-                Matrix3x2fStack pose = g.pose();
+                GuiGraphicsExtractor.Pose pose = g.pose();
                 pose.pushMatrix();
                 pose.mul(new org.joml.Matrix3x2f(1, CinematicPanels.HELIX_SLOPE, 0, 1, 0, -CinematicPanels.HELIX_SLOPE * w / 2f));
                 g.fill(-60, Math.round(center - 3), Math.round(-60 + reach + 60), Math.round(center - 1), 0xFFFFFFFF);
@@ -239,9 +239,9 @@ public final class DomainCinematic {
         if (in >= 1 && impact > 0) {
             int size = Math.round(h * (0.5f + 0.6f * (1 - impact)));
             float cy = h * 0.5f;
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, dev.rick.jjk.JJK.id("textures/gui/clash_burst.png"), w / 2 - size / 2,
+            g.blit(dev.rick.jjk.compat.client.RenderPipelines.GUI_TEXTURED, dev.rick.jjk.JJK.id("textures/gui/clash_burst.png"), w / 2 - size / 2,
                     Math.round(cy) - size / 2, 0, 0, size, size, 64, 64, 64, 64, CinematicPanels.withAlpha(0xFFFFFFFF, impact));
-            Matrix3x2fStack pose = g.pose();
+            GuiGraphicsExtractor.Pose pose = g.pose();
             java.util.Random r = new java.util.Random(s.start);
             for (int i = 0; i < 14; i++) {
                 pose.pushMatrix();
@@ -280,7 +280,7 @@ public final class DomainCinematic {
         var me = mc.level.getEntity(entities[local]);
         var them = mc.level.getEntity(entities[1 - local]);
         if (me == null || them == null) return -1;
-        double yaw = Math.toRadians(mc.gameRenderer.mainCamera().yRot());
+        double yaw = Math.toRadians(mc.gameRenderer.getMainCamera().getYRot());
         double rx = -Math.cos(yaw), rz = -Math.sin(yaw);
         double d = (them.getX() - me.getX()) * rx + (them.getZ() - me.getZ()) * rz;
         return Math.abs(d) < 2 ? -1 : d > 0 ? 1 : -1;
@@ -316,7 +316,7 @@ public final class DomainCinematic {
         float in = Mth.clamp(tt / 3f, 0, 1);
         int a = Math.round(in * out * 255) << 24;
         if (a == 0) return;
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(cx, cy - 16);
         pose.scale(1.6f);

@@ -1,10 +1,10 @@
 package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.compat.client.VertexConsumer;
 import dev.rick.jjk.JJK;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import dev.rick.jjk.compat.client.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /**
@@ -103,9 +103,9 @@ public final class YutaGear {
     private static void bent(PoseStack.Pose pose, VertexConsumer buf, float start, float s0, float s1, float y0, float y1, float w, int swatch, int light) {
         float sm = (s0 + s1) * 0.5f;
         float slope = 2 * MIWA_SORI * sm / (MIWA_BLADE * MIWA_BLADE);
-        PoseStack.Pose p = pose.copy();
-        p.translate(0, -miwaSag(s0) / 16f, -(start + s0) / 16f);
-        p.rotate(com.mojang.math.Axis.XP.rotation((float) -Math.atan(slope)));
+        PoseStack.Pose p = dev.rick.jjk.compat.client.Poses.copy(pose);
+        dev.rick.jjk.compat.client.Poses.translate(p, 0, -miwaSag(s0) / 16f, -(start + s0) / 16f);
+        dev.rick.jjk.compat.client.Poses.mulPose(p, com.mojang.math.Axis.XP.rotation((float) -Math.atan(slope)));
         box(p, buf, -w, y0, -(s1 - s0) - 0.02f, w, y1, 0.02f, swatch, light);
     }
 

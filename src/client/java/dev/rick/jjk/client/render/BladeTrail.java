@@ -5,7 +5,7 @@ import dev.rick.jjk.client.anim.HandPos;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;

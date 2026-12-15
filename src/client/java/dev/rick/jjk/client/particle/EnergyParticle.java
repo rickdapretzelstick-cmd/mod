@@ -2,9 +2,9 @@ package dev.rick.jjk.client.particle;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * Full-bright, tintable particle used for all cursed-energy effects. Supports growing/shrinking, fading, drag,
  * and attraction toward (or repulsion from) a point, which is how Blue's inward spiral is drawn.
  */
-public class EnergyParticle extends SingleQuadParticle {
+public class EnergyParticle extends TextureSheetParticle {
     public enum Sprite {
         GLOW("glow"), CORE("core"), RING("ring"), STAR("star"), SPARK("spark"), SMOKE("smoke"), SHARD("shard");
 
@@ -34,7 +34,8 @@ public class EnergyParticle extends SingleQuadParticle {
 
     public EnergyParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, Sprite sprite,
                           float r, float g, float b, float alpha, float startSize, float endSize, int lifetime) {
-        super(level, x, y, z, vx, vy, vz, sprite(sprite));
+        super(level, x, y, z, vx, vy, vz);
+        setSprite(sprite(sprite));
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
@@ -55,7 +56,7 @@ public class EnergyParticle extends SingleQuadParticle {
     }
 
     private static TextureAtlasSprite sprite(Sprite s) {
-        TextureAtlasSprite sp = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES).getSprite(s.id);
+        TextureAtlasSprite sp = Minecraft.getInstance().getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES).apply(s.id);
         return sp;
     }
 
@@ -115,19 +116,19 @@ public class EnergyParticle extends SingleQuadParticle {
 
     /** Particles drifting right past the lens would fill the screen with one flat smear, so they fade out up close. */
     private float nearCameraFade() {
-        Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double d = Math.sqrt(cam.distanceToSqr(x, y, z));
         double near = 0.6 + quadSize * 2.5;
         return (float) Mth.clamp((d - quadSize) / near, 0, 1);
     }
 
     @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     @Override
-    protected int getLightCoords(float partialTick) {
+    public int getLightColor(float partialTick) {
         return 0xF000F0;
     }
 }

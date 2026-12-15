@@ -122,7 +122,7 @@ public final class ClashClient {
             tickNanos = System.nanoTime();
         }
         // Sub-tick progress at the current tick rate (/tick rate changes it; 50 ms at the normal 20 TPS).
-        double perTick = Math.max(1, mc.level.tickRateManager().nanosecondsPerTick());
+        double perTick = Math.max(1, 50_000_000L);
         return tickTime + Mth.clamp((System.nanoTime() - tickNanos) / perTick, 0, 1.2);
     }
 

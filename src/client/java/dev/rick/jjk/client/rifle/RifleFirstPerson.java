@@ -7,10 +7,9 @@ import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.client.render.RikaRenderer;
 import dev.rick.jjk.progression.tool.rifle.RifleServer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.AvatarRenderState;
+import dev.rick.jjk.compat.client.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
@@ -108,7 +107,7 @@ public final class RifleFirstPerson {
                 .translate(-RifleStance.BUTT.x, -RifleStance.BUTT.y, -RifleStance.BUTT.z);
 
         ps.pushPose();
-        ps.mulPose(rifle);
+        ps.mulPoseMatrix(rifle);
         BbModel.Posing pose = RikaRenderer.posing(v.model);
         c.submitCustomGeometry(ps, RenderTypes.entityCutout(JJK.id("textures/entity/cursed_rifle.png")), (p, buf) -> model.render(p, buf, pose, light, 0xFFFFFFFF));
         recordMuzzle(v.id, new Matrix4f(ps.last().pose()).transformPosition(model.locate("beam_origin", pose, new Vector3f())));
@@ -118,8 +117,8 @@ public final class RifleFirstPerson {
         Vector3f grip = rifle.transformPosition(new Vector3f(RifleStance.GRIP));
         Vector3f fore = rifle.transformPosition(new Vector3f(RifleStance.FORE));
         Minecraft mc = Minecraft.getInstance();
-        AvatarRenderer<?> renderer = (AvatarRenderer<?>) mc.getEntityRenderDispatcher().getRenderer(s);
-        ResourceLocation skin = s.skin.body().texturePath();
+        net.minecraft.client.renderer.entity.player.PlayerRenderer renderer = (net.minecraft.client.renderer.entity.player.PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(mc.player);
+        ResourceLocation skin = mc.player.getSkinTextureLocation();
         boolean rightMain = side > 0;
         arm(ps, c, light, renderer, skin, s, rightMain, grip, new Vector3f(0.55f * side, -1.25f, 0.15f));
         arm(ps, c, light, renderer, skin, s, !rightMain, fore, new Vector3f(-0.30f * side, -1.3f, -0.15f));
@@ -132,18 +131,18 @@ public final class RifleFirstPerson {
     private static void recordMuzzle(int id, Vector3f rel) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        var cam = mc.gameRenderer.mainCamera();
+        var cam = mc.gameRenderer.getMainCamera();
         org.joml.Quaternionf rot = new org.joml.Quaternionf(cam.rotation());
         Vector3f view = new org.joml.Quaternionf(rot).conjugate().transform(new Vector3f(rel));
-        float k = (float) (Math.tan(Math.toRadians(cam.getFov() / 2)) / Math.tan(Math.toRadians(70 / 2.0)));
+        float k = (float) (Math.tan(Math.toRadians(dev.rick.jjk.compat.client.Cam.fov() / 2)) / Math.tan(Math.toRadians(70 / 2.0)));
         view.x *= k;
         view.y *= k;
         Vector3f world = rot.transform(view);
-        RifleClient.muzzleDrawn(id, cam.position().add(world.x, world.y, world.z), mc.level.getGameTime());
+        RifleClient.muzzleDrawn(id, cam.getPosition().add(world.x, world.y, world.z), mc.level.getGameTime());
     }
 
     /** One arm laid straight from {@code from} (off screen) to {@code target}, the fist on it. */
-    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, ResourceLocation skin, AvatarRenderState s, boolean right,
+    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, net.minecraft.client.renderer.entity.player.PlayerRenderer renderer, ResourceLocation skin, AvatarRenderState s, boolean right,
                             Vector3f target, Vector3f from) {
         Vector3f a = new Vector3f(target).sub(from).normalize();
         Vector3f up = new Vector3f(0, 1, 0);
@@ -157,12 +156,10 @@ public final class RifleFirstPerson {
         float pivotX = right ? -5 : 5;
         ps.pushPose();
         ps.translate(shoulder.x, shoulder.y, shoulder.z);
-        ps.mulPose(new Matrix4f().set(basis));
-        // (The hand renderer tilts each arm by 0.1 rad about its pivot: undone here.)
-        ps.mulPose(new Matrix4f().rotationZ(right ? -0.1f : 0.1f));
+        ps.mulPoseMatrix(new Matrix4f().set(basis));
         ps.translate(-pivotX / 16f, -2 / 16f, 0);
-        if (right) renderer.renderRightHand(ps, c, light, skin, s.showRightSleeve);
-        else renderer.renderLeftHand(ps, c, light, skin, s.showLeftSleeve);
+        if (right) renderer.renderRightHand(ps, c.buffers(), light, net.minecraft.client.Minecraft.getInstance().player);
+        else renderer.renderLeftHand(ps, c.buffers(), light, net.minecraft.client.Minecraft.getInstance().player);
         ps.popPose();
     }
 }

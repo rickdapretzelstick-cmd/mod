@@ -1,7 +1,7 @@
 package dev.rick.jjk.client.cinematic;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -27,21 +27,20 @@ public final class Portraits {
         org.joml.Quaternionf rotation = new org.joml.Quaternionf().rotateZ((float) Math.PI);
         org.joml.Quaternionf xRotation = new org.joml.Quaternionf().rotateX(yAngle * 20f * ((float) Math.PI / 180f));
         rotation.mul(xRotation);
-        var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-        var state = renderer.createRenderState(entity, 1f);
-        state.shadowPieces.clear();
-        state.outlineColor = 0;
-        state.nameTag = null;
-        if (state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState ls) {
-            ls.bodyRot = 180f + xAngle * 20f;
-            ls.yRot = xAngle * 20f;
-            ls.xRot = -yAngle * 20f;
-            ls.boundingBoxWidth /= ls.scale;
-            ls.boundingBoxHeight /= ls.scale;
-            ls.scale = 1f;
-        }
-        org.joml.Vector3f translation = new org.joml.Vector3f(0, state.boundingBoxHeight / 2f + 0.0625f, 0);
-        g.entity(state, size, translation, rotation, xRotation, x0, y0, x1, y1);
+        // 1.20.1: vanilla's inventory preview, with the entity turned to look the way the card wants for the draw.
+        float bodyRot = entity.yBodyRot, yRot = entity.getYRot(), xRot = entity.getXRot(), headO = entity.yHeadRotO, head = entity.yHeadRot;
+        entity.yBodyRot = 180f + xAngle * 20f;
+        entity.setYRot(180f + xAngle * 40f);
+        entity.setXRot(-yAngle * 20f);
+        entity.yHeadRot = entity.getYRot();
+        entity.yHeadRotO = entity.getYRot();
+        int cy = Math.round(centerY + entity.getBbHeight() / 2f * size);
+        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g.vanilla(), Math.round(centerX), cy, size, rotation, xRotation, entity);
+        entity.yBodyRot = bodyRot;
+        entity.setYRot(yRot);
+        entity.setXRot(xRot);
+        entity.yHeadRotO = headO;
+        entity.yHeadRot = head;
     }
 
     public static void draw(GuiGraphicsExtractor g, int entityId, int x0, int y0, int x1, int y1, float zoom, int frameColor) {

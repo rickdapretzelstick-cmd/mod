@@ -7,8 +7,8 @@ import dev.rick.jjk.core.net.GamblePayload;
 import dev.rick.jjk.registry.ModBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.MovingBlockRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -164,7 +164,7 @@ public final class GambleDomainRenderer {
             if (!DomainSpace.onSide(d, d.center.add(at))) continue;
             ps.pushPose();
             ps.translate(at.x, at.y, at.z);
-            ps.rotate(Axis.YP.rotation(-a));
+            ps.mulPose(Axis.YP.rotation(-a));
             ps.translate(-0.5, 0, -0.5);
             // A quartz block with an iron trapdoor lying shut on top (one self-lit model).
             c.submitMovingBlock(ps, b.state(ModBlocks.PropBlock.KIOSK), 0);
@@ -202,11 +202,11 @@ public final class GambleDomainRenderer {
         double horiz = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         ps.pushPose();
         ps.translate(at.x, at.y, at.z);
-        ps.rotate(Axis.YP.rotation((float) Math.atan2(-dir.z, dir.x)));
-        ps.rotate(Axis.ZP.rotation((float) Math.atan2(dir.y, horiz)));
+        ps.mulPose(Axis.YP.rotation((float) Math.atan2(-dir.z, dir.x)));
+        ps.mulPose(Axis.ZP.rotation((float) Math.atan2(dir.y, horiz)));
         if (roll != 0) {
             ps.translate(0, 0.45 * scale, 0);
-            ps.rotate(Axis.XP.rotation(roll));
+            ps.mulPose(Axis.XP.rotation(roll));
             ps.translate(0, -0.45 * scale, 0);
         }
         ps.scale(scale, scale, scale);
@@ -243,7 +243,7 @@ public final class GambleDomainRenderer {
             if (!DomainSpace.onSide(d, world)) continue;
             ps.pushPose();
             ps.translate(at.x, at.y, at.z);
-            ps.rotate(Axis.YP.rotation((float) Math.atan2(cam.x - world.x, cam.z - world.z)));
+            ps.mulPose(Axis.YP.rotation((float) Math.atan2(cam.x - world.x, cam.z - world.z)));
             // A win lights the counters up in jade; a Riichi pulses its signal colour behind them.
             if (won || riichi && stateAge >= 16) {
                 float[] col = won ? JADE : signal(p.signal(), time);
@@ -295,7 +295,7 @@ public final class GambleDomainRenderer {
             MovingBlockRenderState s = new MovingBlockRenderState();
             s.blockPos = at;
             s.blockState = bs;
-            s.cardinalLighting = level.cardinalLighting();
+            s.cardinalLighting = null;
             s.lightEngine = level.getLightEngine();
             s.biome = biome;
             return s;

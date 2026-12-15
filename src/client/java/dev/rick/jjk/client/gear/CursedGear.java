@@ -5,8 +5,8 @@ import dev.rick.jjk.progression.tool.kit.CursedKits;
 import dev.rick.jjk.progression.tool.kit.CursedToolKit;
 import dev.rick.jjk.progression.tool.kit.GripProfile;
 import dev.rick.jjk.registry.ModAttachments;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import dev.rick.jjk.compat.client.RenderStateDataKey;
+import dev.rick.jjk.compat.client.ItemStackRenderState;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 

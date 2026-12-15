@@ -116,9 +116,9 @@ final class ImpactFx {
 
     /** A blow's glint: a four-pointed star across the view where it will land, there and gone. */
     private static void glint(Minecraft mc, Vec3 pos, float s, long now) {
-        var cam = mc.gameRenderer.mainCamera();
-        Vec3 left = new Vec3(cam.leftVector().x(), cam.leftVector().y(), cam.leftVector().z());
-        Vec3 up = new Vec3(cam.upVector().x(), cam.upVector().y(), cam.upVector().z());
+        var cam = mc.gameRenderer.getMainCamera();
+        Vec3 left = new Vec3(cam.getLeftVector().x(), cam.getLeftVector().y(), cam.getLeftVector().z());
+        Vec3 up = new Vec3(cam.getUpVector().x(), cam.getUpVector().y(), cam.getUpVector().z());
         float r = 1.5f * s;
         Flashes.beam(pos.add(left.scale(r)), pos.subtract(left.scale(r)), 0.11f * s, GLINT, 1f, 6, now);
         Flashes.beam(pos.add(up.scale(r * 0.8)), pos.subtract(up.scale(r * 0.8)), 0.11f * s, GLINT, 1f, 6, now);

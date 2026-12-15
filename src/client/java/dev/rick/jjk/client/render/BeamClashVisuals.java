@@ -2,7 +2,7 @@ package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.clash.BeamClashClient;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;

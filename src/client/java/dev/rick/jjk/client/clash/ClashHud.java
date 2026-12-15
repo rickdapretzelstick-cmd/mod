@@ -4,11 +4,11 @@ import dev.rick.jjk.JJK;
 import dev.rick.jjk.core.domain.clash.ClashJudgement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 
 /**
  * The domain clash screen: cinematic letterbox, the tug-of-war domain meter, both sides' lanes (opponent left, you
@@ -141,7 +141,7 @@ public final class ClashHud {
         if (age > 500) return;
         float pop = age < 90 ? 1.35f - age / 90f * 0.35f : 1f;
         int alpha = age < 350 ? 255 : Math.round(255 * (1 - (age - 350) / 150f));
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(cx, y);
         pose.scale(pop * scale * (j == 0 ? 1.4f : 1.1f));
@@ -175,7 +175,7 @@ public final class ClashHud {
             color = 0xFFFFE08A;
             scale = 3.5f - (float) clock * 0.1f;
         }
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(w / 2f, h / 2f - 10);
         pose.scale(scale);
@@ -185,7 +185,7 @@ public final class ClashHud {
     }
 
     private static void drawArrow(GuiGraphicsExtractor g, ResourceLocation tex, int cx, int cy, int size, int lane, int color) {
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         pose.pushMatrix();
         pose.translate(cx, cy);
         pose.rotate((float) Math.toRadians(LANE_ROT[lane]));

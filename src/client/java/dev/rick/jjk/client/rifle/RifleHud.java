@@ -3,7 +3,7 @@ package dev.rick.jjk.client.rifle;
 import dev.rick.jjk.progression.tool.rifle.RifleServer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /**
@@ -35,7 +35,7 @@ public final class RifleHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         int w = g.guiWidth(), h = g.guiHeight();
-        float time = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float time = mc.level.getGameTime() + mc.getFrameTime();
         if (RifleClient.scopeOn()) {
             optic(g, mc, w, h, 1f, null, time);
             float k = RifleClient.scopeProgress();
@@ -90,10 +90,10 @@ public final class RifleHud {
         int black = al | 0x040306;
         g.fill(0, 0, x0, h, black);
         g.fill(x0 + size, 0, w, h, black);
-        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, OPTIC, x0, 0, 0, 0, size, size, 512, 512, 512, 512, al | 0xFFFFFF);
+        g.blit(dev.rick.jjk.compat.client.RenderPipelines.GUI_TEXTURED, OPTIC, x0, 0, 0, 0, size, size, 512, 512, 512, 512, al | 0xFFFFFF);
 
         // The reticle, in real pixels on the screen's exact centre (between pixels on an even screen: the dot spans it).
-        float scale = mc.getWindow().getGuiScale();
+        float scale = (float) mc.getWindow().getGuiScale();
         int W = mc.getWindow().getWidth(), H = mc.getWindow().getHeight();
         var pose = g.pose();
         pose.pushMatrix();

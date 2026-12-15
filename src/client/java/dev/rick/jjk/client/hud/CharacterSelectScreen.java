@@ -7,11 +7,10 @@ import dev.rick.jjk.core.character.Characters;
 import dev.rick.jjk.core.character.JJKCharacter;
 import dev.rick.jjk.core.net.CharacterSelectPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import dev.rick.jjk.compat.client.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -68,15 +67,15 @@ public class CharacterSelectScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int i = cardAt(event.x(), event.y());
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int i = cardAt(mouseX, mouseY);
         if (i >= 0) {
             String id = idOf(characters.get(i));
             if (!id.equals(ClientState.character)) ClientPlayNetworking.send(new CharacterSelectPayload(id));
             selectedAt = i;
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     /** Where a character's card is (GUI coordinates), or null. */
@@ -101,13 +100,14 @@ public class CharacterSelectScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void render(net.minecraft.client.gui.GuiGraphics gg, int mouseX, int mouseY, float a) {
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg);
         g.fillGradient(0, 0, width, height, 0xC0080810, 0xE0101018);
         hovered = cardAt(mouseX, mouseY);
         float time = (System.currentTimeMillis() - openedAt) / 50f;
         CinematicPanels.labelCentered(g, font, "CHOOSE YOUR SORCERER", width / 2f, 12, 1.4f, 0xFFFFFFFF, 1f);
         for (int i = 0; i < characters.size(); i++) card(g, i, time);
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.render(gg, mouseX, mouseY, a);
     }
 
     private void card(GuiGraphicsExtractor g, int i, float time) {
@@ -161,6 +161,6 @@ public class CharacterSelectScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 }

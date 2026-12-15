@@ -1,6 +1,6 @@
 package dev.rick.jjk.client.anim;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -78,7 +78,7 @@ public class AnimDebugScreen extends Screen {
 
     private void playTyped() {
         String name = clip.getValue().trim();
-        if (AnimLibrary.get(name) == null && matches.size() == 1) name = matches.getFirst();
+        if (AnimLibrary.get(name) == null && matches.size() == 1) name = matches.get(0);
         if (AnimLibrary.get(name) != null) {
             AnimDebug.paused = false;
             pause.setMessage(pauseText());
@@ -87,12 +87,12 @@ public class AnimDebugScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-        if ((event.key() == 257 || event.key() == 335) && clip.isFocused()) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if ((keyCode == 257 || keyCode == 335) && clip.isFocused()) {
             playTyped();
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private static Component pauseText() {
@@ -104,13 +104,14 @@ public class AnimDebugScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void renderBackground(net.minecraft.client.gui.GuiGraphics g) {
         // No blur or dimming: the point is to watch the model.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void render(net.minecraft.client.gui.GuiGraphics gg, int mouseX, int mouseY, float a) {
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg);
+        super.render(gg, mouseX, mouseY, a);
         int y = clip.getY() - 12 - matches.size() * 10;
         for (String m : matches) {
             g.text(font, m, clip.getX() + 2, y, 0xFFB0E0FF, true);

@@ -8,7 +8,7 @@ import dev.rick.jjk.hakari.RhythmAbility;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -33,7 +33,7 @@ public final class RhythmClient {
         if (mc.player == null || mc.level == null || !ClientState.activeCast.equals(RhythmAbility.ID)) return -1;
         ClientState.Cast c = ClientState.CASTS.get(mc.player.getId());
         if (c == null) return -1;
-        return mc.level.getGameTime() - c.startTick() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        return mc.level.getGameTime() - c.startTick() + mc.getFrameTime();
     }
 
     public static boolean active() {
@@ -66,7 +66,7 @@ public final class RhythmClient {
             float beatPulse = 0;
             for (int i = 0; i < cfg.rhythmBeats; i++) beatPulse = Math.max(beatPulse, 1 - Math.abs(t - RhythmAbility.beatTime(i)) / 3f);
             int rs = Math.round(18 + 6 * Math.max(0, beatPulse));
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ARROW, rx - rs / 2, cy - rs / 2, 0, 0, rs, rs, 64, 64, 64, 64, 0xFFF0C040);
+            g.blit(dev.rick.jjk.compat.client.RenderPipelines.GUI_TEXTURED, ARROW, rx - rs / 2, cy - rs / 2, 0, 0, rs, rs, 64, 64, 64, 64, 0xFFF0C040);
             // Notes sliding in from the right, 3.2 px per tick.
             for (int i = 0; i < cfg.rhythmBeats; i++) {
                 float dt = RhythmAbility.beatTime(i) - t;

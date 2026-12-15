@@ -61,7 +61,7 @@ public final class BlackFlashCamera {
         Minecraft mc = Minecraft.getInstance();
         Entity e = mc.level == null ? null : mc.level.getEntity(bodyId);
         if (e != null && !e.isRemoved()) {
-            lastBody = e.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)).add(0, e.getBbHeight() * 0.55, 0);
+            lastBody = e.getPosition(mc.getFrameTime()).add(0, e.getBbHeight() * 0.55, 0);
         }
         return lastBody != null ? lastBody : contact;
     }

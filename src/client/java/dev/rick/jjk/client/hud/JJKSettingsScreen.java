@@ -3,7 +3,7 @@ package dev.rick.jjk.client.hud;
 import dev.rick.jjk.client.CombatMode;
 import dev.rick.jjk.config.JJKConfig;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,7 @@ public class JJKSettingsScreen extends Screen {
             CombatMode.toggle();
             b.setMessage(modeText());
         }).bounds(x, y, bw, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Choose Character..."), b -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(this)))
+        addRenderableWidget(Button.builder(Component.literal("Choose Character..."), b -> net.minecraft.client.Minecraft.getInstance().setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(this)))
                 .bounds(x, y + 24, bw, 20).build());
         addRenderableWidget(Button.builder(toggleText("CE numbers", JJKConfig.get().client.showCeNumbers), b -> {
             JJKConfig.get().client.showCeNumbers = !JJKConfig.get().client.showCeNumbers;
@@ -75,8 +75,9 @@ public class JJKSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void render(net.minecraft.client.gui.GuiGraphics gg, int mouseX, int mouseY, float a) {
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(gg);
+        super.render(gg, mouseX, mouseY, a);
         int y = height / 4 - 14;
         g.centeredText(font, title, width / 2, y, 0xFFFFFFFF);
         String hint = CombatMode.enabled()
@@ -87,6 +88,6 @@ public class JJKSettingsScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 }

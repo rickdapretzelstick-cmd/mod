@@ -41,7 +41,7 @@ final class YutaFx {
     private static Vec3 beamStrike(ClientLevel level, Vec3 from, Vec3 d, double reach) {
         Vec3 end = from.add(d.scale(reach));
         var hit = level.clip(new net.minecraft.world.level.ClipContext(from, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                net.minecraft.world.level.ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity) null));
         return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? end : hit.getLocation();
     }
 
@@ -877,8 +877,8 @@ final class YutaFx {
                 sound("aml_clairvoyance", pos, 1.2f, 1f);
                 if (drawn) {
                     // A manga panel drawn in their blood hangs over them: a white frame with a black border.
-                    var cam = mc.gameRenderer.mainCamera();
-                    double yaw = Math.toRadians(cam.yRot());
+                    var cam = mc.gameRenderer.getMainCamera();
+                    double yaw = Math.toRadians(cam.getYRot());
                     Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
                     Vec3 c0 = pos.add(0, 1.5, 0);
                     Vec3[] corner = {c0.add(right.scale(-0.5)).add(0, -0.35, 0), c0.add(right.scale(0.5)).add(0, -0.35, 0),

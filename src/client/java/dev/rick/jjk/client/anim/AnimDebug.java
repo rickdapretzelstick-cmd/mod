@@ -6,11 +6,11 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.rick.jjk.client.anim.rig.Bone;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -72,7 +72,7 @@ public final class AnimDebug {
         if (mc.level == null) return;
         enabled = true;
         lastClip = name;
-        ClientAnimations.play(targetId(), name, 1f, mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        ClientAnimations.play(targetId(), name, 1f, mc.level.getGameTime() + mc.getFrameTime());
     }
 
     public static void restart() {
@@ -116,7 +116,7 @@ public final class AnimDebug {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Entity e = mc.level.getEntity(targetId());
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getFrameTime();
         if (skeleton && e instanceof LivingEntity le) drawSkeleton(g, mc, le, partial);
         if (!hud) return;
         Font font = mc.font;
@@ -194,10 +194,10 @@ public final class AnimDebug {
     /** GUI coordinates of a world point, or null behind the camera. */
     @Nullable
     private static int[] screen(Minecraft mc, Vec3 world) {
-        Vec3 cam = mc.gameRenderer.mainCamera().position();
-        Vec3 look = Vec3.directionFromRotation(mc.gameRenderer.mainCamera().xRot(), mc.gameRenderer.mainCamera().yRot());
+        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 look = Vec3.directionFromRotation(mc.gameRenderer.getMainCamera().getXRot(), mc.gameRenderer.getMainCamera().getYRot());
         if (world.subtract(cam).dot(look) <= 0.05) return null;
-        Vec3 ndc = mc.gameRenderer.projectPointToScreen(world);
+        Vec3 ndc = dev.rick.jjk.compat.client.Cam.projectPointToScreen(world);
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
         return new int[]{(int) ((ndc.x + 1) / 2 * w), (int) ((1 - ndc.y) / 2 * h)};
     }
@@ -217,16 +217,16 @@ public final class AnimDebug {
     public static void init() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(command()));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (openUi && mc.gui.screen() == null) {
+            if (openUi && mc.screen == null) {
                 openUi = false;
-                mc.gui.setScreen(new AnimDebugScreen());
+                mc.setScreen(new AnimDebugScreen());
             }
         });
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> command() {
-        return ClientCommands.literal("jjkanim")
-                .then(ClientCommands.literal("play").then(ClientCommands.argument("clip", StringArgumentType.greedyString())
+        return ClientCommandManager.literal("jjkanim")
+                .then(ClientCommandManager.literal("play").then(ClientCommandManager.argument("clip", StringArgumentType.greedyString())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(AnimLibrary.names(), b))
                         .executes(c -> {
                             String name = StringArgumentType.getString(c, "clip");
@@ -238,80 +238,80 @@ public final class AnimDebug {
                             play(name);
                             return 1;
                         })))
-                .then(ClientCommands.literal("stop").executes(c -> {
+                .then(ClientCommandManager.literal("stop").executes(c -> {
                     AnimPlayer p = ClientAnimations.player(targetId());
                     if (p != null) p.stopAll();
                     return 1;
                 }))
-                .then(ClientCommands.literal("pause").executes(c -> {
+                .then(ClientCommandManager.literal("pause").executes(c -> {
                     togglePause();
                     c.getSource().sendFeedback(Component.literal(paused ? "Paused" : "Playing"));
                     return 1;
                 }))
-                .then(ClientCommands.literal("restart").executes(c -> {
+                .then(ClientCommandManager.literal("restart").executes(c -> {
                     restart();
                     return 1;
                 }))
-                .then(ClientCommands.literal("step").executes(c -> {
+                .then(ClientCommandManager.literal("step").executes(c -> {
                     step(1);
                     return 1;
-                }).then(ClientCommands.argument("frames", IntegerArgumentType.integer(1, 1000)).executes(c -> {
+                }).then(ClientCommandManager.argument("frames", IntegerArgumentType.integer(1, 1000)).executes(c -> {
                     step(IntegerArgumentType.getInteger(c, "frames"));
                     return 1;
                 })))
-                .then(ClientCommands.literal("back").executes(c -> {
+                .then(ClientCommandManager.literal("back").executes(c -> {
                     step(-1);
                     return 1;
-                }).then(ClientCommands.argument("frames", IntegerArgumentType.integer(1, 1000)).executes(c -> {
+                }).then(ClientCommandManager.argument("frames", IntegerArgumentType.integer(1, 1000)).executes(c -> {
                     step(-IntegerArgumentType.getInteger(c, "frames"));
                     return 1;
                 })))
-                .then(ClientCommands.literal("speed").then(ClientCommands.argument("x", FloatArgumentType.floatArg(0.01f, 10f)).executes(c -> {
+                .then(ClientCommandManager.literal("speed").then(ClientCommandManager.argument("x", FloatArgumentType.floatArg(0.01f, 10f)).executes(c -> {
                     setSpeed(FloatArgumentType.getFloat(c, "x"));
                     return 1;
                 })))
-                .then(ClientCommands.literal("skeleton").executes(c -> {
+                .then(ClientCommandManager.literal("skeleton").executes(c -> {
                     enabled = true;
                     skeleton = !skeleton;
                     return 1;
                 }))
-                .then(ClientCommands.literal("axes").executes(c -> {
+                .then(ClientCommandManager.literal("axes").executes(c -> {
                     enabled = true;
                     skeleton = true;
                     axes = !axes;
                     return 1;
                 }))
-                .then(ClientCommands.literal("names").executes(c -> {
+                .then(ClientCommandManager.literal("names").executes(c -> {
                     names = !names;
                     return 1;
                 }))
-                .then(ClientCommands.literal("hud").executes(c -> {
+                .then(ClientCommandManager.literal("hud").executes(c -> {
                     enabled = true;
                     hud = !hud;
                     return 1;
                 }))
-                .then(ClientCommands.literal("target").executes(c -> {
+                .then(ClientCommandManager.literal("target").executes(c -> {
                     enabled = true;
                     c.getSource().sendFeedback(Component.literal("Debugging " + retarget()));
                     return 1;
                 }))
-                .then(ClientCommands.literal("off").executes(c -> {
+                .then(ClientCommandManager.literal("off").executes(c -> {
                     enabled = false;
                     paused = false;
                     speed = 1;
                     return 1;
                 }))
-                .then(ClientCommands.literal("list").executes(c -> {
+                .then(ClientCommandManager.literal("list").executes(c -> {
                     c.getSource().sendFeedback(Component.literal(String.join(", ", AnimLibrary.names())));
                     return 1;
                 }))
-                .then(ClientCommands.literal("reload").executes(c -> {
+                .then(ClientCommandManager.literal("reload").executes(c -> {
                     List<String> errors = AnimLibrary.reload(c.getSource().getClient().getResourceManager());
                     c.getSource().sendFeedback(Component.literal("Reloaded " + AnimLibrary.names().size() + " clips, " + errors.size() + " errors"));
                     for (String err : errors) c.getSource().sendError(Component.literal(err));
                     return 1;
                 }))
-                .then(ClientCommands.literal("ui").executes(c -> {
+                .then(ClientCommandManager.literal("ui").executes(c -> {
                     enabled = true;
                     // Opened on the next tick, once the chat screen has closed.
                     openUi = true;

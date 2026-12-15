@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.rick.jjk.entity.FireArrowEntity;
 import dev.rick.jjk.entity.ThrownPropEntity;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import dev.rick.jjk.compat.client.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import dev.rick.jjk.compat.client.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -36,7 +36,7 @@ public final class YujiRenderers {
         }
 
         @Override
-        public boolean shouldRender(ThrownPropEntity e, Frustum culler, double x, double y, double z, float partial) {
+        public boolean shouldRender(ThrownPropEntity e, Frustum culler, double x, double y, double z) {
             return true;
         }
 
@@ -53,8 +53,8 @@ public final class YujiRenderers {
             ps.pushPose();
             ps.translate(0, 0.45, 0);
             ps.scale(0.85f, 0.85f, 0.85f);
-            ps.rotate(Axis.XP.rotationDegrees(s.age * 23));
-            ps.rotate(Axis.ZP.rotationDegrees(s.age * 17));
+            ps.mulPose(Axis.XP.rotationDegrees(s.age * 23));
+            ps.mulPose(Axis.ZP.rotationDegrees(s.age * 17));
             ps.translate(-0.5, -0.5, -0.5);
             c.submitMovingBlock(ps, s.block, s.outlineColor);
             ps.popPose();
@@ -74,7 +74,7 @@ public final class YujiRenderers {
         }
 
         @Override
-        public boolean shouldRender(FireArrowEntity e, Frustum culler, double x, double y, double z, float partial) {
+        public boolean shouldRender(FireArrowEntity e, Frustum culler, double x, double y, double z) {
             return true;
         }
 
@@ -97,12 +97,12 @@ public final class YujiRenderers {
             float len = (float) v.length();
             if (len > 0.05f) {
                 Vec3 n = v.scale(-1 / len);
-                ps.rotate(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
-                ps.rotate(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
+                ps.mulPose(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
+                ps.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
                 Glow.beam(c, ps, 5f, 0.35f, 1f, 0.45f, 0.1f, 0.7f);
                 Glow.beam(c, ps, 3.5f, 0.14f, 1f, 0.95f, 0.6f, 0.95f);
                 // The arrowhead ahead of it.
-                ps.rotate(Axis.XP.rotationDegrees(180));
+                ps.mulPose(Axis.XP.rotationDegrees(180));
                 Glow.beam(c, ps, 1.1f, 0.2f, 1f, 0.95f, 0.7f, 0.95f);
             }
             ps.popPose();

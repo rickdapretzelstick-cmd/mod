@@ -3,8 +3,7 @@ package dev.rick.jjk.client.mixin.rig;
 import dev.rick.jjk.client.anim.rig.MeshSplit;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.model.PlayerModel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,12 +17,6 @@ public abstract class PlayerModelMeshMixin {
         MeshSplit.split(cir.getReturnValue());
     }
 
-    @Inject(method = "createArmorMeshSet", at = @At("RETURN"))
-    private static void jjk$splitArmor(CubeDeformation inner, CubeDeformation outer, CallbackInfoReturnable<ArmorModelSet<MeshDefinition>> cir) {
-        ArmorModelSet<MeshDefinition> set = cir.getReturnValue();
-        MeshSplit.split(set.head());
-        MeshSplit.split(set.chest());
-        MeshSplit.split(set.legs());
-        MeshSplit.split(set.feet());
-    }
+    // 26.3 also split the player armour meshes (createArmorMeshSet). 1.20.1 shares one armour mesh between players and
+    // mobs (LayerDefinitions), so armour keeps vanilla's unjointed limbs for now.
 }

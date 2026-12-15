@@ -10,10 +10,10 @@ import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.net.DomainPayload;
 import dev.rick.jjk.gojo.HollowPurpleAbility;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.RenderTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,14 +27,15 @@ import java.util.Map;
 public final class WorldEffectsRenderer {
     private WorldEffectsRenderer() {}
 
-    public static void render(LevelRenderContext ctx) {
+    public static void render(WorldRenderContext ctx) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Vec3 cam = ctx.levelState().cameraRenderState.pos;
-        Quaternionf camRot = ctx.levelState().cameraRenderState.orientation;
-        SubmitNodeCollector c = ctx.submitNodeCollector();
-        PoseStack ps = ctx.poseStack();
+        float partial = mc.getFrameTime();
+        Vec3 cam = ctx.camera().getPosition();
+        Quaternionf camRot = new Quaternionf(ctx.camera().rotation());
+        if (ctx.consumers() == null) return;
+        SubmitNodeCollector c = new SubmitNodeCollector(ctx.consumers());
+        PoseStack ps = ctx.matrixStack();
         long now = mc.level.getGameTime();
 
         for (Map.Entry<Integer, ClientState.Cast> e : ClientState.CASTS.entrySet()) {
@@ -85,8 +86,8 @@ public final class WorldEffectsRenderer {
                     Vec3 between = hand(user, partial, true, 0.9).lerp(hand(user, partial, false, 0.9), 0.5);
                     orbAt(c, ps, cam, camRot, between, 0.15f + 0.55f * g, ClientFx.BLUE, 1.3f);
                     push(ps, cam, between);
-                    ps.rotate(com.mojang.math.Axis.YP.rotationDegrees(totalAge * 30));
-                    ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(60));
+                    ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(totalAge * 30));
+                    ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(60));
                     Glow.ring(c, ps, 0.6f + 1.2f * g, 0.18f, 0.5f, 0.75f, 1f, 0.7f);
                     ps.popPose();
                 }
@@ -97,7 +98,7 @@ public final class WorldEffectsRenderer {
                 Vec3 tip = fingertip(user, partial);
                 orbAt(c, ps, cam, camRot, tip, (0.15f + 0.4f * charge) * flicker, ClientFx.RED, cast.phase() == 1 ? 1.8f : 1.3f);
                 push(ps, cam, tip);
-                ps.rotate(camRot);
+                ps.mulPose(camRot);
                 Glow.halo(c, ps, new org.joml.Quaternionf(), 1.2f + 1.5f * charge, 1f, 0.35f, 0.15f, 0.25f);
                 ps.popPose();
                 // JJS: white wind whips round his arm as it winds up, turning red as the charge fills, with red crackling.
@@ -113,7 +114,7 @@ public final class WorldEffectsRenderer {
                 for (int i = 0; i < 5; i++) {
                     float t = (totalAge * 0.08f + i / 5f) % 1f;
                     push(ps, cam, base.add(0, t * 3.2, 0));
-                    ps.rotate(com.mojang.math.Axis.YP.rotationDegrees(totalAge * 12 + i * 70));
+                    ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(totalAge * 12 + i * 70));
                     Glow.ring(c, ps, (1.8f - t * 1.2f) * (0.5f + f), 0.15f, 0.8f, 0.92f, 1f, 0.7f * (1 - t));
                     ps.popPose();
                 }
@@ -134,7 +135,7 @@ public final class WorldEffectsRenderer {
                     Vec3 fist = hand(user, partial, false, 0);
                     orbAt(c, ps, cam, camRot, fist, 0.12f + 0.3f * f, new float[]{0.36f, 1f, 0.66f}, 0.8f + f);
                     push(ps, cam, fist);
-                    ps.rotate(camRot);
+                    ps.mulPose(camRot);
                     Glow.spikes(c, ps, 7, 0.1f, 0.35f + 0.5f * f, 0.05f, 0.8f, 1f, 0.9f, 0.8f, (long) (totalAge * 0.7f));
                     ps.popPose();
                 }
@@ -144,7 +145,7 @@ public final class WorldEffectsRenderer {
                 for (int i = 0; i < 4; i++) {
                     float t = (totalAge * 0.07f + i / 4f) % 1f;
                     push(ps, cam, base.add(0, t * 2.8, 0));
-                    ps.rotate(Axis.YP.rotationDegrees(-totalAge * 9 + i * 45));
+                    ps.mulPose(Axis.YP.rotationDegrees(-totalAge * 9 + i * 45));
                     // Soft white, like the smoke gathering around the hand sign in Jujutsu Shenanigans.
                     Glow.ring(c, ps, 1.7f - t * 0.9f, 0.13f, 1f, 1f, 1f, 0.45f * (1 - t));
                     ps.popPose();
@@ -195,7 +196,7 @@ public final class WorldEffectsRenderer {
                 for (int i = 0; i < 3; i++) {
                     float t = (totalAge * 0.06f + i / 3f) % 1f;
                     push(ps, cam, base.add(0, t * 2.6, 0));
-                    ps.rotate(Axis.YP.rotationDegrees(-totalAge * 6 + i * 40));
+                    ps.mulPose(Axis.YP.rotationDegrees(-totalAge * 6 + i * 40));
                     Glow.ring(c, ps, 1.7f - t * 0.9f, 0.14f, 0.8f, 0.05f, 0.08f, 0.6f * (1 - t));
                     ps.popPose();
                 }
@@ -208,7 +209,7 @@ public final class WorldEffectsRenderer {
                 for (int i = 0; i < 3; i++) {
                     float t = (totalAge * 0.06f + i / 3f) % 1f;
                     push(ps, cam, base.add(0, t * 2.6, 0));
-                    ps.rotate(Axis.YP.rotationDegrees(totalAge * 6 + i * 40));
+                    ps.mulPose(Axis.YP.rotationDegrees(totalAge * 6 + i * 40));
                     Glow.ring(c, ps, 1.6f - t * 0.9f, 0.12f, 0.85f, 0.92f, 1f, 0.6f * (1 - t));
                     ps.popPose();
                 }
@@ -285,8 +286,8 @@ public final class WorldEffectsRenderer {
         float g = Mth.lerp(charge, 1f, 0.3f), b = Mth.lerp(charge, 1f, 0.25f);
         for (int i = 0; i < n; i++) {
             push(ps, cam, at);
-            ps.rotate(Axis.YP.rotationDegrees(i * 67 + t * 3));
-            ps.rotate(Axis.XP.rotationDegrees(55 + i * 38));
+            ps.mulPose(Axis.YP.rotationDegrees(i * 67 + t * 3));
+            ps.mulPose(Axis.XP.rotationDegrees(55 + i * 38));
             float rad = radius * (0.75f + 0.25f * ((i * 0.37f) % 1f));
             Glow.swirl(c, ps, rad, t * (0.7f + 0.15f * i) + i * 1.7f, 3.4f, radius * 0.13f, 1f, g, b, 0.9f, 0);
             ps.popPose();
@@ -323,8 +324,8 @@ public final class WorldEffectsRenderer {
         orbAt(c, ps, cam, camRot, at, radius, ClientFx.RED, 1.2f);
         for (int i = 0; i < 2; i++) {
             push(ps, cam, at);
-            ps.rotate(Axis.XP.rotationDegrees(i == 0 ? 65 : -40));
-            ps.rotate(Axis.ZP.rotationDegrees(i * 70));
+            ps.mulPose(Axis.XP.rotationDegrees(i == 0 ? 65 : -40));
+            ps.mulPose(Axis.ZP.rotationDegrees(i * 70));
             Glow.swirl(c, ps, radius * 1.9f, t * 0.8f + i * Mth.PI, 3.2f, radius * 0.22f, 1f, 0.35f, 0.25f, 0.85f, 0);
             ps.popPose();
         }
@@ -468,8 +469,8 @@ public final class WorldEffectsRenderer {
         if (len < 1e-3) return;
         Vec3 n = d.scale(1 / len);
         push(ps, cam, a);
-        ps.rotate(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
-        ps.rotate(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
+        ps.mulPose(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
+        ps.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
         Glow.beam(c, ps, len, width, col[0], col[1], col[2], alpha);
         ps.popPose();
     }
@@ -574,8 +575,8 @@ public final class WorldEffectsRenderer {
             float t = (now + partial) * 0.02f;
             for (int i = 0; i < (DomainSpace.split(d) ? 0 : 6); i++) {
                 ps.pushPose();
-                ps.rotate(Axis.YP.rotation(t * (1 + i * 0.15f) + i));
-                ps.rotate(Axis.XP.rotation(0.4f + i * 0.45f + Mth.sin(t + i) * 0.2f));
+                ps.mulPose(Axis.YP.rotation(t * (1 + i * 0.15f) + i));
+                ps.mulPose(Axis.XP.rotation(0.4f + i * 0.45f + Mth.sin(t + i) * 0.2f));
                 Glow.ring(c, ps, r * (0.55f + i * 0.07f), 0.25f, 0.8f, 0.9f, 1f, 0.22f * (1 + pulse) * calm);
                 ps.popPose();
             }
@@ -599,8 +600,8 @@ public final class WorldEffectsRenderer {
             ps.translate(holeOffset.x, holeOffset.y, holeOffset.z);
             float hr = Math.max(1.8f, r * 0.11f);
             c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> sphereShell(pose, buf, hr, false));
-            ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(72));
-            ps.rotate(com.mojang.math.Axis.YP.rotation(t * 3));
+            ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(72));
+            ps.mulPose(com.mojang.math.Axis.YP.rotation(t * 3));
             for (int i = 0; i < 4; i++) Glow.ring(c, ps, hr * (1.5f + i * 0.45f), hr * 0.35f, 1f, 0.85f - i * 0.12f, 0.6f + i * 0.1f, 0.55f - i * 0.1f);
             ps.popPose();
             Vector3f holeToCam = new Vector3f((float) (cam.x - d.center.x), (float) (cam.y - d.center.y - holeOffset.y), (float) (cam.z - d.center.z));
@@ -618,10 +619,10 @@ public final class WorldEffectsRenderer {
                 if (!DomainSpace.onSide(d, d.center.add(at))) continue;
                 ps.pushPose();
                 ps.translate(at.x, at.y, at.z);
-                ps.rotate(camRot);
+                ps.mulPose(camRot);
                 Glow.halo(c, ps, new org.joml.Quaternionf(), gs, col[0], col[1], col[2], 0.35f);
-                ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(90));
-                ps.rotate(com.mojang.math.Axis.YP.rotation(t * (0.5f + i * 0.2f)));
+                ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90));
+                ps.mulPose(com.mojang.math.Axis.YP.rotation(t * (0.5f + i * 0.2f)));
                 Glow.ring(c, ps, gs * 0.6f, gs * 0.25f, col[0], col[1], col[2], 0.35f);
                 ps.popPose();
             }
@@ -636,7 +637,7 @@ public final class WorldEffectsRenderer {
         ps.popPose();
     }
 
-    private static void sphereShell(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buf, float r, boolean inward) {
+    private static void sphereShell(PoseStack.Pose pose, dev.rick.jjk.compat.client.VertexConsumer buf, float r, boolean inward) {
         final int lat = 16, lon = 28;
         for (int i = 0; i < lat; i++) {
             float t0 = Mth.PI * i / lat, t1 = Mth.PI * (i + 1) / lat;
@@ -653,7 +654,7 @@ public final class WorldEffectsRenderer {
     }
 
     /** Outward-facing sphere for position-only render types. */
-    static void shell(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buf, float r) {
+    static void shell(PoseStack.Pose pose, dev.rick.jjk.compat.client.VertexConsumer buf, float r) {
         sphereShell(pose, buf, r, false);
     }
 

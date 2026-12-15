@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.rick.jjk.client.anim.PoseKeys;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import dev.rick.jjk.compat.client.HumanoidRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 
 import static dev.rick.jjk.client.render.YutaGear.*;
@@ -18,13 +18,13 @@ import static dev.rick.jjk.client.render.YutaGear.*;
  * around his right arm (the ring is on his finger then, the necklace gone). Driven by the synced statuses, so everyone
  * sees them.
  */
-public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
-    public YutaGearLayer(RenderLayerParent<S, M> parent) {
+public class YutaGearLayer<T extends net.minecraft.world.entity.LivingEntity, M extends HumanoidModel<T>> extends dev.rick.jjk.compat.client.StateLayer<T, M> {
+    public YutaGearLayer(RenderLayerParent<T, M> parent) {
         super(parent);
     }
 
     @Override
-    public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
+    public void submit(PoseStack ps, SubmitNodeCollector c, int light, HumanoidRenderState state, float yRot, float xRot) {
         Integer flags = state.getData(PoseKeys.VISUAL);
         if (flags == null || (flags & (PoseKeys.CURSED_PARTNERS | PoseKeys.NEW_SHADOW)) == 0 || state.isInvisible) return;
         // While her clip has the sword back in the scabbard (hand on the hilt, the slide home) it is drawn sheathed, never
@@ -41,14 +41,14 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             ps.pushPose();
             model.body.translateAndRotate(ps);
             ps.translate(4.6f / 16f, 10.5f / 16f, -2.5f / 16f);
-            ps.rotate(Axis.XP.rotationDegrees(142f));
-            ps.rotate(Axis.YP.rotationDegrees(8f));
+            ps.mulPose(Axis.XP.rotationDegrees(142f));
+            ps.mulPose(Axis.YP.rotationDegrees(8f));
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
                 sheath(pose, buf, light);
                 if (!drawn) {
                     // Only the handle and guard show above the mouth.
-                    PoseStack.Pose p2 = pose.copy();
-                    p2.rotate(Axis.YP.rotationDegrees(180f));
+                    PoseStack.Pose p2 = dev.rick.jjk.compat.client.Poses.copy(pose);
+                    dev.rick.jjk.compat.client.Poses.mulPose(p2, Axis.YP.rotationDegrees(180f));
                     katana(p2, buf, light, false);
                 }
             });
@@ -60,8 +60,8 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             ps.pushPose();
             model.body.translateAndRotate(ps);
             ps.translate(2.2f / 16f, 9.0f / 16f, -3.4f / 16f);
-            ps.rotate(Axis.XP.rotationDegrees(177f));
-            ps.rotate(Axis.YP.rotationDegrees(-28f));
+            ps.mulPose(Axis.XP.rotationDegrees(177f));
+            ps.mulPose(Axis.YP.rotationDegrees(-28f));
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
                 miwaSheath(pose, buf, light);
                 // The handle and guard stand out of the mouth, forward toward her right hand.
@@ -87,7 +87,7 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
         // (Mid-cut the drawn blade is too fast to see: only its slash shows. client/render/BladeTrail)
         if (drawn && (flags & PoseKeys.BLADE_HIDDEN) == 0) {
             ps.pushPose();
-            model.translateToHand(state, HumanoidArm.RIGHT, ps);
+            model.translateToHand(HumanoidArm.RIGHT, ps);
             // In the fist, pointing forward out of it like a held item (the hand's own rotation angles the blade).
             ps.translate(-1f / 16f, 10f / 16f, -0.2f / 16f);
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
@@ -108,7 +108,7 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             });
             ps.popPose();
             ps.pushPose();
-            model.translateToHand(state, HumanoidArm.RIGHT, ps);
+            model.translateToHand(HumanoidArm.RIGHT, ps);
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
                 box(pose, buf, -3.4f, 4.0f, -2.4f, 1.4f, 10.4f, 2.4f, CASING, light);
                 box(pose, buf, -3.5f, 6.5f, -2.5f, 1.5f, 7.3f, 2.5f, CASING_DARK, light);

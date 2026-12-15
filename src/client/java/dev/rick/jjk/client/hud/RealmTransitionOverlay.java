@@ -1,8 +1,8 @@
 package dev.rick.jjk.client.hud;
 
-import net.minecraft.client.DeltaTracker;
+import dev.rick.jjk.compat.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /**

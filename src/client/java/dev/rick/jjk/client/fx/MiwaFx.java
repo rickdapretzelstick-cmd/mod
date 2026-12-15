@@ -426,7 +426,7 @@ public final class MiwaFx {
     }
 
     /** The circle's dust: plain white, a little under the vanilla redstone size. */
-    private static final net.minecraft.core.particles.DustParticleOptions RING_DUST = new net.minecraft.core.particles.DustParticleOptions(0xFFFFFF, 0.75f);
+    private static final net.minecraft.core.particles.DustParticleOptions RING_DUST = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 1f, 1f), 0.75f);
 
     /**
      * The Simple Domain circle at her feet, in plain Minecraft particles: a ring of still white dust motes just above the

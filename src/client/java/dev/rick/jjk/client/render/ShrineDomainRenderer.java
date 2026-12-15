@@ -1,16 +1,16 @@
 package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.compat.client.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.ClientState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.MovingBlockRenderState;
+import net.minecraft.client.renderer.RenderType;
+import dev.rick.jjk.compat.client.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -58,10 +58,10 @@ public final class ShrineDomainRenderer {
     private static List<Part> build() {
         List<Part> out = new ArrayList<>();
         BlockState stone = Blocks.SMOOTH_STONE.defaultBlockState(), stoneEdge = Blocks.STONE_BRICKS.defaultBlockState();
-        BlockState red = Blocks.CONCRETE.pick(DyeColor.RED).defaultBlockState();
+        BlockState red = dev.rick.jjk.compat.client.DyedBlocks.CONCRETE.pick(DyeColor.RED).defaultBlockState();
         BlockState brick = Blocks.BRICKS.defaultBlockState(), roof = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
-        BlockState ridge = Blocks.DYED_TERRACOTTA.pick(DyeColor.GREEN).defaultBlockState(), maw = Blocks.CONCRETE.pick(DyeColor.BLACK).defaultBlockState();
-        BlockState greyStone = Blocks.CONCRETE.pick(DyeColor.LIGHT_GRAY).defaultBlockState(), greyPillar = Blocks.CONCRETE.pick(DyeColor.GRAY).defaultBlockState();
+        BlockState ridge = dev.rick.jjk.compat.client.DyedBlocks.DYED_TERRACOTTA.pick(DyeColor.GREEN).defaultBlockState(), maw = dev.rick.jjk.compat.client.DyedBlocks.CONCRETE.pick(DyeColor.BLACK).defaultBlockState();
+        BlockState greyStone = dev.rick.jjk.compat.client.DyedBlocks.CONCRETE.pick(DyeColor.LIGHT_GRAY).defaultBlockState(), greyPillar = dev.rick.jjk.compat.client.DyedBlocks.CONCRETE.pick(DyeColor.GRAY).defaultBlockState();
         BlockState greyBrick = Blocks.STONE_BRICKS.defaultBlockState(), greyRoof = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
         // The platform: low and wide, a step out in front of the doorway.
         for (int x = -8; x <= 8; x++) for (int z = -6; z <= 6; z++) {
@@ -142,7 +142,7 @@ public final class ShrineDomainRenderer {
         if (shrineHere) {
             ps.pushPose();
             ps.translate(-look.x * back, -0.5 - (1 - appear) * 1.5f, -look.z * back);
-            ps.rotate(Axis.YP.rotationDegrees(-yaw + 180));
+            ps.mulPose(Axis.YP.rotationDegrees(-yaw + 180));
             ps.scale(scale, scale, scale);
             int light = colour ? 15 : Math.round(9 + 6 * appear);
             BlockPos at = BlockPos.containing(d.center).above(2);
@@ -231,8 +231,8 @@ public final class ShrineDomainRenderer {
             if (!DomainSpace.onSide(d, d.center.add(p))) continue;
             ps.pushPose();
             ps.translate(p.x, p.y, p.z);
-            ps.rotate(Axis.YP.rotation(yawR));
-            ps.rotate(Axis.XP.rotation(pitch));
+            ps.mulPose(Axis.YP.rotation(yawR));
+            ps.mulPose(Axis.XP.rotation(pitch));
             ps.translate(0, 0, -len / 2);
             Glow.beam(c, ps, len, 0.45f, 1f, 0.85f, 0.85f, 0.35f * fade);
             Glow.beam(c, ps, len, 0.14f, 1f, 1f, 1f, 0.95f * fade);
@@ -292,7 +292,7 @@ public final class ShrineDomainRenderer {
             this.blockPos = at;
             this.randomSeedPos = BlockPos.ZERO;
             this.blockState = state;
-            this.cardinalLighting = level.cardinalLighting();
+            this.cardinalLighting = null;
             this.lightEngine = level.getLightEngine();
             this.biome = level.getBiome(at);
             this.light = light;

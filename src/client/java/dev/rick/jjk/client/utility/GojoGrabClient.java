@@ -4,10 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.core.net.GojoGrabPayload;
 import dev.rick.jjk.gojo.GojoUtilities;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.ItemStackRenderState;
+import dev.rick.jjk.compat.client.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -124,7 +123,7 @@ public final class GojoGrabClient {
     /** Where the items hang, as the hands see it: the world point is moved by the two fields of view's ratio. */
     static Vector3f cluster() {
         Minecraft mc = Minecraft.getInstance();
-        float fov = mc.gameRenderer.mainCamera().getFov();
+        float fov = dev.rick.jjk.compat.client.Cam.fov();
         float k = (float) (Math.tan(Math.toRadians(fov / 2)) / Math.tan(Math.toRadians(70 / 2.0)));
         // (Hovering 0.12 below the line of sight, but a dropped item is drawn about a quarter block above where it is.)
         return new Vector3f(0, 0.07f / k, -0.86f);
@@ -180,8 +179,8 @@ public final class GojoGrabClient {
         boolean right = mc.options.mainHand().get() == HumanoidArm.RIGHT;
         float side = right ? 1 : -1;
         Vector3f target = new Vector3f(fist.x * side, fist.y, fist.z);
-        AvatarRenderer<?> renderer = (AvatarRenderer<?>) mc.getEntityRenderDispatcher().getRenderer(s);
-        ResourceLocation skin = s.skin.body().texturePath();
+        net.minecraft.client.renderer.entity.player.PlayerRenderer renderer = (net.minecraft.client.renderer.entity.player.PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(mc.player);
+        ResourceLocation skin = mc.player.getSkinTextureLocation();
         arm(ps, c, s.lightCoords, renderer, skin, s, right, target, new Vector3f(0.55f * side, -1.25f, 0.15f));
 
         if (phase == SNATCH && !swished && t >= WIND_TICKS) {
@@ -194,11 +193,11 @@ public final class GojoGrabClient {
             float k = Mth.clamp((t - GojoUtilities.SNATCH_CONTACT) / (GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS - GojoUtilities.SNATCH_CONTACT), 0, 1);
             float scale = Mth.lerp(k, 0.42f, 0.30f);
             for (int i = 0; i < Math.min(3, items.size()); i++) {
-                mc.getItemModelResolver().updateForTopItem(ITEM, items.get(i), ItemDisplayContext.GROUND, mc.level, mc.player, i);
+                dev.rick.jjk.compat.client.ItemModelResolver.INSTANCE.updateForTopItem(ITEM, items.get(i), ItemDisplayContext.GROUND, mc.level, mc.player, i);
                 if (ITEM.isEmpty()) continue;
                 ps.pushPose();
                 ps.translate(target.x - 0.02f * side + i * 0.025f, target.y + 0.05f + i * 0.02f, target.z - 0.04f);
-                ps.mulPose(new Matrix4f().rotationY((t * 0.15f + i) * side));
+                ps.mulPoseMatrix(new Matrix4f().rotationY((t * 0.15f + i) * side));
                 ps.scale(scale, scale, scale);
                 ITEM.submit(ps, c, s.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 ps.popPose();
@@ -206,14 +205,14 @@ public final class GojoGrabClient {
             // Into the pocket: a soft cloth sound as the fist reaches the hip.
             if (!pocketed && t >= GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS - 6) {
                 pocketed = true;
-                mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER,
                         SoundSource.PLAYERS, 0.45f, 1.35f, false);
             }
         }
     }
 
     /** One arm laid straight from {@code from} (off screen) to {@code target}, the fist on it (as the rifle's arms are). */
-    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, ResourceLocation skin, AvatarRenderState s, boolean right,
+    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, net.minecraft.client.renderer.entity.player.PlayerRenderer renderer, ResourceLocation skin, AvatarRenderState s, boolean right,
                             Vector3f target, Vector3f from) {
         Vector3f a = new Vector3f(target).sub(from).normalize();
         Vector3f up = new Vector3f(0, 1, 0);
@@ -227,12 +226,10 @@ public final class GojoGrabClient {
         float pivotX = right ? -5 : 5;
         ps.pushPose();
         ps.translate(shoulder.x, shoulder.y, shoulder.z);
-        ps.mulPose(new Matrix4f().set(basis));
-        // (The hand renderer tilts each arm by 0.1 rad about its pivot: undone here.)
-        ps.mulPose(new Matrix4f().rotationZ(right ? -0.1f : 0.1f));
+        ps.mulPoseMatrix(new Matrix4f().set(basis));
         ps.translate(-pivotX / 16f, -2 / 16f, 0);
-        if (right) renderer.renderRightHand(ps, c, light, skin, s.showRightSleeve);
-        else renderer.renderLeftHand(ps, c, light, skin, s.showLeftSleeve);
+        if (right) renderer.renderRightHand(ps, c.buffers(), light, net.minecraft.client.Minecraft.getInstance().player);
+        else renderer.renderLeftHand(ps, c.buffers(), light, net.minecraft.client.Minecraft.getInstance().player);
         ps.popPose();
     }
 }

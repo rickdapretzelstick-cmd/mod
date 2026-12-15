@@ -2,7 +2,7 @@ package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -52,7 +52,7 @@ public final class Flashes {
     private Flashes() {}
 
     private static void add(Effect e) {
-        if (ACTIVE.size() >= MAX) ACTIVE.removeFirst();
+        if (ACTIVE.size() >= MAX) ACTIVE.remove(0);
         ACTIVE.add(e);
     }
 
@@ -213,8 +213,8 @@ public final class Flashes {
                 case INK -> Glow.inkBlob(c, ps, camRot, size, col[0], col[1], col[2], Math.min(1f, f.alpha * (1 - t) * Math.min(1f, age / 1.5f)),
                         f.seed, age);
                 case RING -> {
-                    ps.rotate(camRot);
-                    ps.rotate(Axis.XP.rotationDegrees(90));
+                    ps.mulPose(camRot);
+                    ps.mulPose(Axis.XP.rotationDegrees(90));
                     Glow.ring(c, ps, size, Math.max(0.12f, size * 0.16f), col[0], col[1], col[2], a);
                 }
                 case RIPPLE, GROUND -> {
@@ -232,8 +232,8 @@ public final class Flashes {
                     float len = (float) d.length();
                     if (len > 1e-3) {
                         Vec3 n = d.scale(1 / len);
-                        ps.rotate(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
-                        ps.rotate(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
+                        ps.mulPose(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
+                        ps.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
                         Glow.darkBeam(c, ps, len, f.width * (1 - t * 0.4f), col[0], col[1], col[2], Math.min(1f, f.alpha * (1 - t * t)));
                     }
                 }
@@ -276,8 +276,8 @@ public final class Flashes {
                     float len = (float) d.length();
                     if (len > 1e-3) {
                         Vec3 n = d.scale(1 / len);
-                        ps.rotate(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
-                        ps.rotate(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
+                        ps.mulPose(Axis.YP.rotation((float) Math.atan2(n.x, n.z)));
+                        ps.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(-n.y, -1, 1))));
                         float w = f.width * (1 - t * 0.6f);
                         Glow.beam(c, ps, len, w, col[0], col[1], col[2], a);
                         Glow.beam(c, ps, len, w * 0.35f, 1f, 1f, 1f, a);
@@ -292,6 +292,6 @@ public final class Flashes {
     static void orientY(PoseStack ps, Vec3 normal) {
         if (normal.lengthSqr() < 1e-6) return;
         Vector3f n = new Vector3f((float) normal.x, (float) normal.y, (float) normal.z).normalize();
-        ps.rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), n));
+        ps.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), n));
     }
 }

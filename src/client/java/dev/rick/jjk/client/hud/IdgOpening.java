@@ -8,12 +8,12 @@ import dev.rick.jjk.core.net.DomainPayload;
 import dev.rick.jjk.hakari.IdleDeathGamble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3x2fStack;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 
 import java.util.List;
 
@@ -48,7 +48,7 @@ public final class IdgOpening {
         if (mc.level == null || mc.player == null) return;
         ClientState.Domain d = inside(mc);
         if (d == null || dev.rick.jjk.client.clash.ClashClient.playing()) return;
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getFrameTime();
         long now = mc.level.getGameTime();
         float time = now + partial;
         int w = g.guiWidth(), h = g.guiHeight();
@@ -90,7 +90,7 @@ public final class IdgOpening {
         float fade = 1 - Mth.clamp((rush - 32) / 12f, 0, 1);
         if (fade <= 0) return;
         java.util.Random r = new java.util.Random(now / 2 * 7919L);
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         float cx = w / 2f, cy = h / 2f, reach = (float) Math.hypot(w, h) / 2f;
         for (int i = 0; i < 70; i++) {
             float a = r.nextFloat() * Mth.TWO_PI;
@@ -135,7 +135,7 @@ public final class IdgOpening {
     /** Wrapped lines of shadowed text; returns the y below them. */
     private static float paragraph(GuiGraphicsExtractor g, Font font, String text, float x, float y, float scale, int maxWidth, int color, boolean right) {
         List<FormattedCharSequence> lines = font.split(Component.literal(text), Math.round(maxWidth / scale));
-        Matrix3x2fStack pose = g.pose();
+        GuiGraphicsExtractor.Pose pose = g.pose();
         for (FormattedCharSequence line : lines) {
             pose.pushMatrix();
             pose.translate(x, y);

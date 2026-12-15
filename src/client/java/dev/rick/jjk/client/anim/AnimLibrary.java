@@ -6,8 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.rig.Bone;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -52,17 +50,7 @@ public final class AnimLibrary {
     private AnimLibrary() {}
 
     public static void init() {
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(JJK.id("animations"), new SimpleReloadListener<Registry>() {
-            @Override
-            protected Registry prepare(PreparableReloadListener.SharedState state) {
-                return load(state.resourceManager());
-            }
-
-            @Override
-            protected void apply(Registry r, PreparableReloadListener.SharedState state) {
-                install(r);
-            }
-        });
+        dev.rick.jjk.compat.client.Reload.<Registry>register(JJK.id("animations"), AnimLibrary::load, AnimLibrary::install);
     }
 
     /** Reloads straight from the current resources (the debugger's reload; no full resource reload needed). */
@@ -267,7 +255,7 @@ public final class AnimLibrary {
                 // A later key at the same time replaces an earlier one.
                 List<Keyed> dedup = new ArrayList<>();
                 for (Keyed kk : list) {
-                    if (!dedup.isEmpty() && Math.abs(dedup.getLast().time - kk.time) < 1e-3f) dedup.set(dedup.size() - 1, kk);
+                    if (!dedup.isEmpty() && Math.abs(dedup.get(dedup.size() - 1).time - kk.time) < 1e-3f) dedup.set(dedup.size() - 1, kk);
                     else dedup.add(kk);
                 }
                 float[] times = new float[dedup.size()];

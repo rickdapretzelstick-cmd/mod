@@ -1,7 +1,7 @@
 package dev.rick.jjk.client.mixin;
 
 import dev.rick.jjk.progression.tool.kit.CursedSlot;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.rick.jjk.compat.client.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;

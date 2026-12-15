@@ -1,16 +1,16 @@
 package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.compat.client.VertexConsumer;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.PoseKeys;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import dev.rick.jjk.compat.client.HumanoidRenderState;
+import net.minecraft.client.renderer.RenderType;
+import dev.rick.jjk.compat.client.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -19,16 +19,16 @@ import net.minecraft.util.Mth;
  * Gojo's blindfold (a cloth band around the head) while in his base state, and the Six Eyes glowing once it's off.
  * Driven by the BLINDFOLD / AWAKENED statuses, so everyone sees it.
  */
-public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
+public class BlindfoldLayer<T extends net.minecraft.world.entity.LivingEntity, M extends HumanoidModel<T>> extends dev.rick.jjk.compat.client.StateLayer<T, M> {
     private static final RenderType CLOTH = RenderTypes.entityCutout(JJK.id("textures/entity/blindfold.png"));
     private static final RenderType MARKS = RenderTypes.entityCutout(JJK.id("textures/entity/sukuna_marks.png"));
 
-    public BlindfoldLayer(RenderLayerParent<S, M> parent) {
+    public BlindfoldLayer(RenderLayerParent<T, M> parent) {
         super(parent);
     }
 
     @Override
-    public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
+    public void submit(PoseStack ps, SubmitNodeCollector c, int light, HumanoidRenderState state, float yRot, float xRot) {
         Integer flags = state.getData(PoseKeys.VISUAL);
         if (flags == null || flags == 0 || state.isInvisible) return;
         ps.pushPose();

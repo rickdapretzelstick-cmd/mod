@@ -125,7 +125,7 @@ public final class AnimTrace {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Entity e = mc.level.getEntity(entity);
-        double time = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double time = mc.level.getGameTime() + mc.getFrameTime();
         List<ClipState> clips = new ArrayList<>();
         AnimPlayer p = ClientAnimations.player(entity);
         if (p != null) for (AnimPlayer.Instance i : p.ordered()) clips.add(new ClipState(i.clip.name, i.time, i.weight(), i.stopping));
@@ -144,7 +144,7 @@ public final class AnimTrace {
         float pitch = e == null ? 0 : e.getXRot();
         synchronized (AnimTrace.class) {
             if (!FRAMES.isEmpty()) {
-                Frame last = FRAMES.getLast();
+                Frame last = FRAMES.get(FRAMES.size() - 1);
                 if (last.entity == entity && Math.abs(last.time - time) < 1e-4) return; // the same frame drawn twice
             }
             FRAMES.add(new Frame(time, entity, body, head, pitch, clips, rot));

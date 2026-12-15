@@ -24,7 +24,7 @@ public final class ImpactMaskMixin {
         @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
         private void jjk$inkFigures(Entity entity, CallbackInfoReturnable<Boolean> cir) {
             if (!(entity instanceof LivingEntity) || entity.isInvisible() || !dev.rick.jjk.client.fx.ImpactFrames.inking()) return;
-            var cam = ((Minecraft) (Object) this).gameRenderer.mainCamera().position();
+            var cam = ((Minecraft) (Object) this).gameRenderer.getMainCamera().getPosition();
             double r = dev.rick.jjk.client.fx.ImpactFrames.FIGURE_RANGE;
             if (entity.position().distanceToSqr(cam) < r * r) cir.setReturnValue(true);
         }

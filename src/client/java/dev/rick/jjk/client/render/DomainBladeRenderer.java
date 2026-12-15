@@ -5,12 +5,12 @@ import com.mojang.math.Axis;
 import dev.rick.jjk.yuta.DomainBladeEntity;
 import dev.rick.jjk.yuta.DomainTechnique;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import dev.rick.jjk.compat.client.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import dev.rick.jjk.compat.client.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import dev.rick.jjk.compat.client.EntityRenderState;
+import dev.rick.jjk.compat.client.CameraRenderState;
 
 /**
  * An Authentic Mutual Love katana: point-down in the platform (or falling, a streak of its colour behind it). Once it has
@@ -36,7 +36,7 @@ public class DomainBladeRenderer extends EntityRenderer<DomainBladeEntity, Domai
     }
 
     @Override
-    public boolean shouldRender(DomainBladeEntity e, Frustum culler, double x, double y, double z, float partial) {
+    public boolean shouldRender(DomainBladeEntity e, Frustum culler, double x, double y, double z) {
         return true;
     }
 
@@ -62,17 +62,17 @@ public class DomainBladeRenderer extends EntityRenderer<DomainBladeEntity, Domai
     @Override
     protected net.minecraft.network.chat.Component getNameTag(DomainBladeEntity e) {
         DomainTechnique t = e.technique();
-        return net.minecraft.network.chat.Component.literal(t.title).withColor(t.color & 0xFFFFFF);
+        return net.minecraft.network.chat.Component.literal(t.title).withStyle(st -> st.withColor(t.color & 0xFFFFFF));
     }
 
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
         ps.pushPose();
-        ps.rotate(Axis.YP.rotationDegrees(s.yaw));
+        ps.mulPose(Axis.YP.rotationDegrees(s.yaw));
         // Point-down: the tip a little into the floor, the handle at about waist height.
         ps.translate(0, 18f / 16f, 0);
-        ps.rotate(Axis.XP.rotationDegrees(-90f));
-        ps.rotate(Axis.ZP.rotationDegrees(8f));
+        ps.mulPose(Axis.XP.rotationDegrees(-90f));
+        ps.mulPose(Axis.ZP.rotationDegrees(8f));
         c.submitCustomGeometry(ps, YutaGear.TYPE, (pose, buf) -> YutaGear.katana(pose, buf, 0xF000F0, true));
         ps.popPose();
         // Its technique, glowing round the blade.
@@ -80,7 +80,7 @@ public class DomainBladeRenderer extends EntityRenderer<DomainBladeEntity, Domai
         int col = all[Math.floorMod(s.technique, all.length)].color;
         float r = (col >> 16 & 255) / 255f, g = (col >> 8 & 255) / 255f, b = (col & 255) / 255f;
         float pulse = 0.7f + 0.3f * (float) Math.sin(s.age * 0.2f);
-        var camRot = Minecraft.getInstance().gameRenderer.mainCamera().rotation();
+        var camRot = Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
         ps.pushPose();
         ps.translate(0, 0.7, 0);
         Glow.halo(c, ps, camRot, 0.9f, r, g, b, 0.45f * pulse);
@@ -89,7 +89,7 @@ public class DomainBladeRenderer extends EntityRenderer<DomainBladeEntity, Domai
         if (s.landed) {
             // A column of its colour, visible from anywhere in the domain, and a ring round it on the stone.
             ps.pushPose();
-            ps.rotate(Axis.XP.rotationDegrees(-90f));
+            ps.mulPose(Axis.XP.rotationDegrees(-90f));
             Glow.beam(c, ps, 7f, 0.35f, r, g, b, 0.45f * pulse);
             Glow.beam(c, ps, 4f, 0.12f, 1f, 1f, 1f, 0.35f * pulse);
             ps.popPose();
@@ -98,7 +98,7 @@ public class DomainBladeRenderer extends EntityRenderer<DomainBladeEntity, Domai
         } else {
             // Falling: a streak of its colour trailing up behind it.
             ps.translate(0, 1.4, 0);
-            ps.rotate(Axis.XP.rotationDegrees(-90f));
+            ps.mulPose(Axis.XP.rotationDegrees(-90f));
             Glow.beam(c, ps, 3f, 0.25f, r, g, b, 0.6f);
         }
         ps.popPose();

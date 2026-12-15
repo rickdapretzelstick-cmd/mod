@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.rick.jjk.client.clash.ClashClient;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,15 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
-    private void jjk$clashLanes(long handle, int action, KeyEvent event, CallbackInfo ci) {
+    private void jjk$clashLanes(long handle, int keyCode, int scanCode, int action, int modifiers, CallbackInfo ci) {
         // A beam clash's skill check takes the space bar (the contestants are rooted anyway).
-        if (dev.rick.jjk.client.clash.BeamClashClient.playing() && event.key() == InputConstants.KEY_SPACE && Minecraft.getInstance().gui.screen() == null) {
+        if (dev.rick.jjk.client.clash.BeamClashClient.playing() && keyCode == InputConstants.KEY_SPACE && Minecraft.getInstance().screen == null) {
             if (action == 1) dev.rick.jjk.client.clash.BeamClashClient.press();
             ci.cancel();
             return;
         }
-        if (!ClashClient.playing() || !dev.rick.jjk.client.CombatMode.enabled() || Minecraft.getInstance().gui.screen() != null) return;
-        int lane = switch (event.key()) {
+        if (!ClashClient.playing() || !dev.rick.jjk.client.CombatMode.enabled() || Minecraft.getInstance().screen != null) return;
+        int lane = switch (keyCode) {
             case InputConstants.KEY_LEFT, InputConstants.KEY_A -> 0;
             case InputConstants.KEY_DOWN, InputConstants.KEY_S -> 1;
             case InputConstants.KEY_UP, InputConstants.KEY_W -> 2;
