@@ -66,6 +66,9 @@ tasks.matching { it.name == 'runGameTest' }.configureEach {
 processResources {
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
+    // 1.20.1: every sound event plays a vanilla Minecraft sound (sounds.json, from tools/vanilla_sounds_1201.py), so
+    // the original clips stay in the repo for that script but are not shipped.
+    exclude 'assets/jjk/sounds/**'
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -2,6 +2,9 @@
 
 `jujutsu-0.1.0-mc1.20.1.jar` is the 1.20.1 build of the mod. The same jar runs on Fabric and on Forge.
 
+## Sounds
+Every move plays vanilla Minecraft sounds, pitched to sit where the original sound did (the jar carries no custom audio). The full list of which vanilla sound each move uses, and at what pitch, is in `docs/VANILLA_SOUNDS_1201.md`.
+
 ## Fabric 1.20.1
 Put these in `mods/`:
 - `jujutsu-0.1.0-mc1.20.1.jar`
@@ -21,4 +24,4 @@ The first launch takes a little longer while Connector converts the jar. The con
 - **Build:** `./gradlew build` passes, including all 258 server gametests.
 - **Fabric dev client:** the HUD; first and third person; the hold-M1 chain on a training dummy; the impact kit; Yuji's Black Flash with its impact frames.
 - **Forge 47.4.9 with Connector, dedicated server:** starts with the mod loaded.
-- **Forge 47.4.9 with Connector, client:** joins a world; the HUD shows; Black Flash lands with its impact frames.
+- **Forge 47.4.9 with Connector, client:** joins a world; the HUD shows; Black Flash lands with its impact frames; every sound event loads with no missing-file warnings; Black Flash and Miwa's moves play without errors.

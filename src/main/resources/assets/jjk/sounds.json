@@ -1,499 +1,793 @@
 {
   "swing": {
     "sounds": [
-      "jjk:swing"
+      {
+        "name": "minecraft:entity/witch/throw3",
+        "pitch": 0.944,
+        "volume": 0.93
+      }
     ],
     "subtitle": "subtitles.jjk.swing"
   },
   "swing_heavy": {
     "sounds": [
-      "jjk:swing_heavy"
+      {
+        "name": "minecraft:entity/player/attack/strong1"
+      }
     ],
     "subtitle": "subtitles.jjk.swing_heavy"
   },
   "hit_light": {
     "sounds": [
-      "jjk:hit_light",
-      "jjk:hit_light_2",
-      "jjk:hit_light_3"
+      {
+        "name": "minecraft:mob/irongolem/hit3",
+        "pitch": 1.122
+      },
+      {
+        "name": "minecraft:entity/player/attack/knockback4",
+        "pitch": 0.63
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong3",
+        "pitch": 0.53,
+        "volume": 0.64
+      }
     ],
     "subtitle": "subtitles.jjk.hit_light"
   },
   "hit_heavy": {
     "sounds": [
-      "jjk:hit_heavy"
+      {
+        "name": "minecraft:fireworks/blast_far1",
+        "pitch": 1.122
+      }
     ],
     "subtitle": "subtitles.jjk.hit_heavy"
   },
   "hit_slam": {
     "sounds": [
-      "jjk:hit_slam"
+      {
+        "name": "minecraft:mob/irongolem/death",
+        "pitch": 1.414
+      }
     ],
     "subtitle": "subtitles.jjk.hit_slam"
   },
   "block": {
     "sounds": [
-      "jjk:block",
-      "jjk:block_2",
-      "jjk:block_3"
+      {
+        "name": "minecraft:block/basalt/break5",
+        "pitch": 0.841
+      },
+      {
+        "name": "minecraft:block/netherite/step3",
+        "pitch": 0.841
+      },
+      {
+        "name": "minecraft:mob/zombie/wood4",
+        "volume": 0.35
+      }
     ],
     "subtitle": "subtitles.jjk.block"
   },
   "parry": {
     "sounds": [
-      "jjk:parry"
+      {
+        "name": "minecraft:mob/zombie/metal3",
+        "volume": 0.43
+      }
     ],
     "subtitle": "subtitles.jjk.parry"
   },
   "guard_break": {
     "sounds": [
-      "jjk:guard_break"
+      {
+        "name": "minecraft:mob/phantom/bite1",
+        "pitch": 0.63,
+        "volume": 0.98
+      }
     ],
     "subtitle": "subtitles.jjk.guard_break"
   },
   "dash": {
     "sounds": [
-      "jjk:dash"
+      {
+        "name": "minecraft:item/crossbow/shoot3",
+        "pitch": 0.5
+      }
     ],
     "subtitle": "subtitles.jjk.dash"
   },
   "ground_impact": {
     "sounds": [
-      "jjk:ground_impact",
-      "jjk:ground_impact_2",
-      "jjk:ground_impact_4"
+      {
+        "name": "minecraft:mob/irongolem/death",
+        "pitch": 1.26
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit2"
+      },
+      {
+        "name": "minecraft:mob/warden/attack_impact_1",
+        "pitch": 1.587,
+        "volume": 0.98
+      }
     ],
     "subtitle": "subtitles.jjk.ground_impact"
   },
   "heavy_charge": {
     "sounds": [
-      "jjk:heavy_charge"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn1",
+        "pitch": 1.414
+      }
     ],
     "subtitle": "subtitles.jjk.heavy_charge"
   },
   "no_energy": {
     "sounds": [
-      "jjk:no_energy"
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 2.0
+      }
     ],
     "subtitle": "subtitles.jjk.no_energy"
   },
   "infinity_on": {
     "sounds": [
-      "jjk:infinity_on"
+      {
+        "name": "minecraft:block/end_portal/eyeplace2",
+        "pitch": 2.0
+      }
     ],
     "subtitle": "subtitles.jjk.infinity_on"
   },
   "infinity_off": {
     "sounds": [
-      "jjk:infinity_off"
+      {
+        "name": "minecraft:block/end_portal/eyeplace1",
+        "pitch": 2.0
+      }
     ],
     "subtitle": "subtitles.jjk.infinity_off"
   },
   "infinity_ripple": {
     "sounds": [
-      "jjk:infinity_ripple"
+      {
+        "name": "minecraft:mob/warden/heartbeat_2"
+      }
     ],
     "subtitle": "subtitles.jjk.infinity_ripple"
   },
   "infinity_hold": {
     "sounds": [
-      "jjk:infinity_hold"
+      {
+        "name": "minecraft:mob/warden/heartbeat_4"
+      }
     ],
     "subtitle": "subtitles.jjk.infinity_hold"
   },
   "blue_cast": {
     "sounds": [
-      "jjk:blue_cast"
+      {
+        "name": "minecraft:item/crossbow/loading_middle3",
+        "pitch": 1.587
+      }
     ],
     "subtitle": "subtitles.jjk.blue_cast"
   },
   "blue_spawn": {
     "sounds": [
-      "jjk:blue_spawn"
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 2.0
+      }
     ],
     "subtitle": "subtitles.jjk.blue_spawn"
   },
   "blue_hum": {
     "sounds": [
-      "jjk:blue_hum"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn2",
+        "pitch": 2.0
+      }
     ],
     "subtitle": "subtitles.jjk.blue_hum"
   },
   "blue_collapse": {
     "sounds": [
-      "jjk:blue_collapse"
+      {
+        "name": "minecraft:item/crossbow/loading_start",
+        "pitch": 1.888
+      }
     ],
     "subtitle": "subtitles.jjk.blue_collapse"
   },
   "red_charge": {
     "sounds": [
-      "jjk:red_charge"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_mirror",
+        "pitch": 1.888
+      }
     ],
     "subtitle": "subtitles.jjk.red_charge"
   },
   "red_fire": {
     "sounds": [
-      "jjk:red_fire"
+      {
+        "name": "minecraft:entity/shulker/shoot4",
+        "pitch": 0.749
+      }
     ],
     "subtitle": "subtitles.jjk.red_fire"
   },
   "red_explosion": {
     "sounds": [
-      "jjk:red_explosion"
+      {
+        "name": "minecraft:mob/ghast/fireball4",
+        "pitch": 0.561
+      }
     ],
     "subtitle": "subtitles.jjk.red_explosion"
   },
   "red_amplified": {
     "sounds": [
-      "jjk:red_amplified"
+      {
+        "name": "minecraft:entity/shulker/shoot4",
+        "pitch": 0.5
+      }
     ],
     "subtitle": "subtitles.jjk.red_amplified"
   },
   "purple_form": {
     "sounds": [
-      "jjk:purple_form"
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.841,
+        "volume": 0.51
+      }
     ],
     "subtitle": "subtitles.jjk.purple_form"
   },
   "purple_fusion": {
     "sounds": [
-      "jjk:purple_fusion"
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.794,
+        "volume": 0.73
+      }
     ],
     "subtitle": "subtitles.jjk.purple_fusion"
   },
   "purple_fire": {
     "sounds": [
-      "jjk:purple_fire"
+      {
+        "name": "minecraft:mob/evocation_illager/cast1",
+        "pitch": 0.891
+      }
     ],
     "subtitle": "subtitles.jjk.purple_fire"
   },
   "purple_travel": {
     "sounds": [
-      "jjk:purple_travel"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn3",
+        "pitch": 1.498
+      }
     ],
     "subtitle": "subtitles.jjk.purple_travel"
   },
   "purple_end": {
     "sounds": [
-      "jjk:purple_end"
+      {
+        "name": "minecraft:ambient/weather/thunder3",
+        "pitch": 0.595
+      }
     ],
     "subtitle": "subtitles.jjk.purple_end"
   },
   "teleport": {
     "sounds": [
-      "jjk:teleport"
+      {
+        "name": "minecraft:mob/phantom/flap4"
+      }
     ],
     "subtitle": "subtitles.jjk.teleport"
   },
   "domain_charge": {
     "sounds": [
-      "jjk:domain_charge"
+      {
+        "name": "minecraft:mob/evocation_illager/prepare_wololo",
+        "pitch": 1.782
+      }
     ],
     "subtitle": "subtitles.jjk.domain_charge"
   },
   "domain_expand": {
     "sounds": [
-      "jjk:domain_expand"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 0.53
+      }
     ],
     "subtitle": "subtitles.jjk.domain_expand"
   },
   "domain_ambient": {
     "sounds": [
-      "jjk:domain_ambient"
+      {
+        "name": "minecraft:ambient/nether/warped_forest/help1"
+      }
     ],
     "subtitle": "subtitles.jjk.domain_ambient"
   },
   "domain_collapse": {
     "sounds": [
-      "jjk:domain_collapse"
+      {
+        "name": "minecraft:random/fuse"
+      }
     ],
     "subtitle": "subtitles.jjk.domain_collapse"
   },
   "domain_surehit": {
     "sounds": [
-      "jjk:domain_surehit"
+      {
+        "name": "minecraft:ambient/nether/warped_forest/addition6",
+        "pitch": 0.667,
+        "volume": 0.87
+      }
     ],
     "subtitle": "subtitles.jjk.domain_surehit"
   },
   "domain_clash": {
     "sounds": [
-      "jjk:domain_clash"
+      {
+        "name": "minecraft:item/totem/use_totem",
+        "pitch": 2.0,
+        "volume": 0.73
+      }
     ],
     "subtitle": "subtitles.jjk.domain_clash"
   },
   "awaken": {
     "sounds": [
-      "jjk:awaken"
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "pitch": 1.682,
+        "volume": 0.59
+      }
     ],
     "subtitle": "subtitles.jjk.awaken"
   },
   "awaken_end": {
     "sounds": [
-      "jjk:awaken_end"
+      {
+        "name": "minecraft:item/crossbow/loading_start",
+        "pitch": 0.794
+      }
     ],
     "subtitle": "subtitles.jjk.awaken_end"
   },
   "finisher": {
     "sounds": [
-      "jjk:finisher"
+      {
+        "name": "minecraft:liquid/heavy_splash",
+        "pitch": 0.595
+      }
     ],
     "subtitle": "subtitles.jjk.finisher"
   },
   "domain_block": {
     "sounds": [
-      "jjk:domain_block"
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "pitch": 1.782
+      }
     ],
     "subtitle": "subtitles.jjk.domain_block"
   },
   "max_charge": {
     "sounds": [
-      "jjk:max_charge"
+      {
+        "name": "minecraft:item/totem/use_totem",
+        "pitch": 0.749,
+        "volume": 0.79
+      }
     ],
     "subtitle": "subtitles.jjk.max_charge"
   },
   "red_compress": {
     "sounds": [
-      "jjk:red_compress"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn1",
+        "pitch": 2.0
+      }
     ],
     "subtitle": "subtitles.jjk.red_compress"
   },
   "teleport_out": {
     "sounds": [
-      "jjk:teleport_out"
+      {
+        "name": "minecraft:mob/phantom/flap4"
+      }
     ],
     "subtitle": "subtitles.jjk.teleport_out"
   },
   "teleport_in": {
     "sounds": [
-      "jjk:teleport_in"
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed7",
+        "pitch": 1.414
+      }
     ],
     "subtitle": "subtitles.jjk.teleport_in"
   },
   "max_blue_hum": {
     "sounds": [
-      "jjk:max_blue_hum"
+      {
+        "name": "minecraft:ambient/nether/crimson_forest/addition1"
+      }
     ],
     "subtitle": "subtitles.jjk.max_blue_hum"
   },
   "max_blue_collapse": {
     "sounds": [
-      "jjk:max_blue_collapse"
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 1.122
+      }
     ],
     "subtitle": "subtitles.jjk.max_blue_collapse"
   },
   "max_red_explosion": {
     "sounds": [
-      "jjk:max_red_explosion"
+      {
+        "name": "minecraft:mob/evocation_illager/cast2",
+        "pitch": 0.841
+      }
     ],
     "subtitle": "subtitles.jjk.max_red_explosion"
   },
   "purple_collision": {
     "sounds": [
-      "jjk:purple_collision"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete2",
+        "pitch": 0.794
+      }
     ],
     "subtitle": "subtitles.jjk.purple_collision"
   },
   "clash_start": {
     "sounds": [
-      "jjk:clash_start"
+      {
+        "name": "minecraft:item/totem/use_totem",
+        "pitch": 2.0,
+        "volume": 0.51
+      }
     ],
     "subtitle": "subtitles.jjk.clash_start"
   },
   "clash_perfect": {
     "sounds": [
-      "jjk:clash_perfect"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn3",
+        "pitch": 0.794
+      }
     ],
     "subtitle": "subtitles.jjk.clash_perfect"
   },
   "clash_hit": {
     "sounds": [
-      "jjk:clash_hit",
-      "jjk:clash_hit_2",
-      "jjk:clash_hit_3"
+      {
+        "name": "minecraft:entity/player/attack/knockback1",
+        "pitch": 0.667
+      },
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 1.059,
+        "volume": 0.88
+      },
+      {
+        "name": "minecraft:enchant/thorns/hit3",
+        "pitch": 0.841
+      }
     ],
     "subtitle": "subtitles.jjk.clash_hit"
   },
   "clash_miss": {
     "sounds": [
-      "jjk:clash_miss"
+      {
+        "name": "minecraft:block/netherite/break1",
+        "pitch": 0.891
+      }
     ],
     "subtitle": "subtitles.jjk.clash_miss"
   },
   "clash_win": {
     "sounds": [
-      "jjk:clash_win"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn3"
+      }
     ],
     "subtitle": "subtitles.jjk.clash_win"
   },
   "clash_beat": {
     "sounds": [
-      "jjk:clash_beat"
+      {
+        "name": "minecraft:block/iron_trapdoor/close3",
+        "pitch": 0.53
+      }
     ],
     "subtitle": "subtitles.jjk.clash_beat"
   },
   "clash_countdown": {
     "sounds": [
-      "jjk:clash_countdown"
+      {
+        "name": "minecraft:ui/toast/out",
+        "pitch": 1.122
+      }
     ],
     "subtitle": "subtitles.jjk.clash_countdown"
   },
   "ball_throw": {
     "sounds": [
-      "jjk:ball_throw"
+      {
+        "name": "minecraft:entity/player/attack/sweep5"
+      }
     ]
   },
   "ball_hit": {
     "sounds": [
-      "jjk:ball_hit"
+      {
+        "name": "minecraft:mob/ravager/stun1",
+        "pitch": 0.794,
+        "volume": 0.66
+      }
     ]
   },
   "ball_ricochet": {
     "sounds": [
-      "jjk:ball_ricochet"
+      {
+        "name": "minecraft:mob/ravager/stun2",
+        "pitch": 0.891,
+        "volume": 0.66
+      }
     ]
   },
   "shutter_rise": {
     "sounds": [
-      "jjk:shutter_rise"
+      {
+        "name": "minecraft:mob/zombie/wood4",
+        "pitch": 0.5,
+        "volume": 0.31
+      }
     ]
   },
   "shutter_slam": {
     "sounds": [
-      "jjk:shutter_slam"
+      {
+        "name": "minecraft:tile/piston/out",
+        "pitch": 0.5
+      }
     ]
   },
   "rough_charge": {
     "sounds": [
-      "jjk:rough_charge"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn2",
+        "pitch": 1.414
+      }
     ]
   },
   "rough_impact": {
     "sounds": [
-      "jjk:rough_impact"
+      {
+        "name": "minecraft:random/explode3",
+        "pitch": 0.891,
+        "volume": 0.96
+      }
     ]
   },
   "fever_kick": {
     "sounds": [
-      "jjk:fever_kick"
+      {
+        "name": "minecraft:entity/player/attack/knockback3",
+        "pitch": 0.749
+      }
     ]
   },
   "fever_rush": {
     "sounds": [
-      "jjk:fever_rush"
+      {
+        "name": "minecraft:mob/irongolem/throw",
+        "pitch": 0.5
+      }
     ]
   },
   "fever_break": {
     "sounds": [
-      "jjk:fever_break"
+      {
+        "name": "minecraft:mob/phantom/bite2",
+        "pitch": 0.5,
+        "volume": 0.77
+      }
     ]
   },
   "door_open": {
     "sounds": [
-      "jjk:door_open"
+      {
+        "name": "minecraft:tile/piston/out",
+        "pitch": 0.5
+      }
     ]
   },
   "door_block": {
     "sounds": [
-      "jjk:door_block"
+      {
+        "name": "minecraft:mob/zombie/metal3",
+        "pitch": 0.667,
+        "volume": 0.59
+      }
     ]
   },
   "door_slam": {
     "sounds": [
-      "jjk:door_slam"
+      {
+        "name": "minecraft:tile/piston/out",
+        "pitch": 0.5
+      }
     ]
   },
   "gamble_visual": {
     "sounds": [
-      "jjk:gamble_visual"
+      {
+        "name": "minecraft:block/beacon/power1",
+        "pitch": 0.707
+      }
     ]
   },
   "gamble_spin": {
     "sounds": [
-      "jjk:gamble_spin"
+      {
+        "name": "minecraft:note/guitar",
+        "pitch": 0.841
+      }
     ]
   },
   "gamble_riichi": {
     "sounds": [
-      "jjk:gamble_riichi"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn3",
+        "pitch": 0.561
+      }
     ]
   },
   "gamble_signal": {
     "sounds": [
-      "jjk:gamble_signal"
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 2.0
+      }
     ]
   },
   "gamble_stop": {
     "sounds": [
-      "jjk:gamble_stop"
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "pitch": 1.782
+      }
     ]
   },
   "gamble_miss": {
     "sounds": [
-      "jjk:gamble_miss"
+      {
+        "name": "minecraft:block/lodestone/lock2",
+        "pitch": 0.63
+      }
     ]
   },
   "jackpot": {
     "sounds": [
-      "jjk:jackpot"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn2"
+      }
     ]
   },
   "jackpot_heal": {
     "sounds": [
-      "jjk:jackpot_heal"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn1",
+        "pitch": 1.782
+      }
     ]
   },
   "jackpot_end": {
     "sounds": [
-      "jjk:jackpot_end"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn3"
+      }
     ]
   },
   "lucky_hit": {
     "sounds": [
-      "jjk:lucky_hit",
-      "jjk:lucky_hit_2",
-      "jjk:lucky_hit_3",
-      "jjk:lucky_hit_4"
+      {
+        "name": "minecraft:block/amethyst/resonate4",
+        "pitch": 1.414
+      },
+      {
+        "name": "minecraft:ui/toast/in",
+        "pitch": 1.059
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "pitch": 2.0
+      },
+      {
+        "name": "minecraft:block/bell/bell_use02",
+        "pitch": 2.0
+      }
     ]
   },
   "lucky_final": {
     "sounds": [
-      "jjk:lucky_final"
+      {
+        "name": "minecraft:block/bell/bell_use01",
+        "pitch": 2.0
+      }
     ]
   },
   "surge_vanish": {
     "sounds": [
-      "jjk:surge_vanish"
+      {
+        "name": "minecraft:mob/enderdragon/wings3"
+      }
     ]
   },
   "surge_appear": {
     "sounds": [
-      "jjk:surge_appear"
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed4",
+        "pitch": 1.189
+      }
     ]
   },
   "rhythm_beat": {
     "sounds": [
-      "jjk:rhythm_beat"
+      {
+        "name": "minecraft:item/totem/use_totem",
+        "pitch": 1.888,
+        "volume": 0.5
+      }
     ]
   },
   "rhythm_tick": {
     "sounds": [
-      "jjk:rhythm_tick"
+      {
+        "name": "minecraft:ui/loom/select_pattern5",
+        "pitch": 0.5
+      }
     ]
   },
   "idg_ambient": {
     "sounds": [
-      "jjk:idg_ambient"
+      {
+        "name": "minecraft:mob/warden/roar_4",
+        "pitch": 0.561,
+        "volume": 0.84
+      }
     ]
   },
   "side_dash": {
     "sounds": [
-      "jjk:side_dash"
+      {
+        "name": "minecraft:mob/enderdragon/wings3"
+      }
     ]
   },
   "purple_music": {
     "sounds": [
       {
-        "name": "jjk:purple_music",
+        "name": "minecraft:records/11",
+        "pitch": 1.189,
         "stream": true
       }
     ]
@@ -501,171 +795,273 @@
   "uv_music": {
     "sounds": [
       {
-        "name": "jjk:uv_music",
+        "name": "minecraft:music/game/ancestry",
+        "pitch": 1.189,
         "stream": true
       }
     ]
   },
   "awaken_grab": {
     "sounds": [
-      "jjk:awaken_grab"
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 2.0,
+        "volume": 0.93
+      }
     ]
   },
   "max_blue_wind": {
     "sounds": [
-      "jjk:max_blue_wind"
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind1"
+      }
     ]
   },
   "max_blue_absorb": {
     "sounds": [
-      "jjk:max_blue_absorb"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_blind",
+        "pitch": 0.5
+      }
     ]
   },
   "max_red_charge": {
     "sounds": [
-      "jjk:max_red_charge"
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 1.498,
+        "volume": 0.63
+      }
     ]
   },
   "max_red_fire": {
     "sounds": [
-      "jjk:max_red_fire"
+      {
+        "name": "minecraft:mob/warden/sonic_boom2",
+        "pitch": 1.335,
+        "volume": 0.95
+      }
     ]
   },
   "clash_music": {
     "sounds": [
       {
-        "name": "jjk:clash_music",
+        "name": "minecraft:records/11",
+        "pitch": 1.189,
         "stream": true
       }
     ]
   },
   "twofold_swing1": {
     "sounds": [
-      "jjk:twofold_swing1"
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 1.498
+      }
     ]
   },
   "twofold_swing2": {
     "sounds": [
-      "jjk:twofold_swing2"
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 1.335
+      }
     ]
   },
   "twofold_hit1": {
     "sounds": [
-      "jjk:twofold_hit1"
+      {
+        "name": "minecraft:item/trident/return2",
+        "pitch": 1.414
+      }
     ]
   },
   "twofold_hit2": {
     "sounds": [
-      "jjk:twofold_hit2"
+      {
+        "name": "minecraft:enchant/thorns/hit2",
+        "pitch": 0.5
+      }
     ]
   },
   "face_grater_drag": {
     "sounds": [
-      "jjk:face_grater_drag"
+      {
+        "name": "minecraft:mob/phantom/flap1"
+      }
     ]
   },
   "face_grater_throw": {
     "sounds": [
-      "jjk:face_grater_throw"
+      {
+        "name": "minecraft:mob/ghast/fireball4",
+        "pitch": 0.944,
+        "volume": 0.93
+      }
     ]
   },
   "red_max_blackflash": {
     "sounds": [
-      "jjk:red_max_blackflash"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 0.63
+      }
     ]
   },
   "unlimited_purple_start": {
     "sounds": [
-      "jjk:unlimited_purple_start"
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/ambience",
+        "pitch": 1.059
+      }
     ]
   },
   "unlimited_purple_explode": {
     "sounds": [
-      "jjk:unlimited_purple_explode"
+      {
+        "name": "minecraft:ambient/weather/thunder3",
+        "pitch": 0.53
+      }
     ]
   },
   "zero_two_open": {
     "sounds": [
-      "jjk:zero_two_open"
+      {
+        "name": "minecraft:portal/travel",
+        "pitch": 1.059,
+        "volume": 0.7
+      }
     ]
   },
   "zero_two_music": {
     "sounds": [
       {
-        "name": "jjk:zero_two_music",
+        "name": "minecraft:music/game/nether/nether4",
+        "pitch": 1.189,
         "stream": true
       }
     ]
   },
   "zero_two_hit": {
     "sounds": [
-      "jjk:zero_two_hit",
-      "jjk:zero_two_hit_2",
-      "jjk:zero_two_hit_3"
+      {
+        "name": "minecraft:mob/phantom/bite1",
+        "pitch": 1.414
+      },
+      {
+        "name": "minecraft:mob/hoglin/attack2",
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/phantom/bite2",
+        "pitch": 0.749
+      }
     ]
   },
   "zero_two_barrage": {
     "sounds": [
-      "jjk:zero_two_barrage"
+      {
+        "name": "minecraft:mob/blaze/breathe4"
+      }
     ]
   },
   "zero_two_boost": {
     "sounds": [
-      "jjk:zero_two_boost",
-      "jjk:zero_two_boost_2"
+      {
+        "name": "minecraft:mob/phantom/flap3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/blaze/breathe3",
+        "pitch": 0.5
+      }
     ]
   },
   "zero_two_slowdown": {
     "sounds": [
-      "jjk:zero_two_slowdown"
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed8",
+        "pitch": 0.944
+      }
     ]
   },
   "zero_two_breathe": {
     "sounds": [
-      "jjk:zero_two_breathe"
+      {
+        "name": "minecraft:ambient/nether/crimson_forest/addition3",
+        "pitch": 1.414
+      }
     ]
   },
   "ragdoll_fall": {
     "sounds": [
-      "jjk:ragdoll_fall",
-      "jjk:ragdoll_fall_2",
-      "jjk:ragdoll_fall_3"
+      {
+        "name": "minecraft:mob/ravager/step3",
+        "pitch": 0.749
+      },
+      {
+        "name": "minecraft:mob/irongolem/walk2",
+        "pitch": 0.63
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit2"
+      }
     ]
   },
   "shutter_divide": {
     "sounds": [
-      "jjk:shutter_divide"
+      {
+        "name": "minecraft:tile/piston/in",
+        "pitch": 0.794
+      }
     ]
   },
   "rough_air": {
     "sounds": [
-      "jjk:rough_air"
+      {
+        "name": "minecraft:mob/phantom/flap1"
+      }
     ]
   },
   "fever_hit": {
     "sounds": [
-      "jjk:fever_hit"
+      {
+        "name": "minecraft:mob/irongolem/damage2",
+        "pitch": 0.53,
+        "volume": 0.81
+      }
     ]
   },
   "fever_crush": {
     "sounds": [
-      "jjk:fever_crush"
+      {
+        "name": "minecraft:mob/irongolem/death",
+        "pitch": 0.891,
+        "volume": 0.99
+      }
     ]
   },
   "idg_voice": {
     "sounds": [
-      "jjk:idg_voice"
+      {
+        "name": "minecraft:mob/evocation_illager/prepare_wololo",
+        "pitch": 1.414
+      }
     ]
   },
   "idg_sealed": {
     "sounds": [
-      "jjk:idg_sealed"
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "pitch": 0.841,
+        "volume": 0.7
+      }
     ]
   },
   "idg_music": {
     "sounds": [
       {
-        "name": "jjk:idg_music",
+        "name": "minecraft:records/11",
         "stream": true
       }
     ]
@@ -673,1141 +1069,1930 @@
   "jackpot_music": {
     "sounds": [
       {
-        "name": "jjk:jackpot_music",
+        "name": "minecraft:records/pigstep",
+        "volume": 0.94,
         "stream": true
       }
     ]
   },
   "rushdown_rush": {
     "sounds": [
-      "jjk:rushdown_rush"
+      {
+        "name": "minecraft:mob/enderdragon/wings2"
+      }
     ]
   },
   "rushdown_grab": {
     "sounds": [
-      "jjk:rushdown_grab"
+      {
+        "name": "minecraft:item/bundle/insert2",
+        "pitch": 0.794
+      }
     ]
   },
   "overwhelm_fist": {
     "sounds": [
-      "jjk:overwhelm_fist",
-      "jjk:overwhelm_fist_2"
+      {
+        "name": "minecraft:item/shield/block5",
+        "pitch": 1.335,
+        "volume": 0.64
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong6",
+        "volume": 0.79
+      }
     ]
   },
   "overwhelm_swing": {
     "sounds": [
-      "jjk:overwhelm_swing"
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 1.059
+      }
     ]
   },
   "surge_dash": {
     "sounds": [
-      "jjk:surge_dash"
+      {
+        "name": "minecraft:item/crossbow/shoot3",
+        "pitch": 0.5,
+        "volume": 0.95
+      }
     ]
   },
   "surge_hit": {
     "sounds": [
-      "jjk:surge_hit",
-      "jjk:surge_hit_2",
-      "jjk:surge_hit_3"
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.561,
+        "volume": 0.91
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit3",
+        "pitch": 0.63
+      },
+      {
+        "name": "minecraft:mob/hoglin/attack2",
+        "volume": 0.82
+      }
     ]
   },
   "surge_launch": {
     "sounds": [
-      "jjk:surge_launch"
+      {
+        "name": "minecraft:random/explode4",
+        "pitch": 0.749,
+        "volume": 0.55
+      }
     ]
   },
   "cursed_strikes_start": {
     "sounds": [
-      "jjk:cursed_strikes_start"
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "pitch": 1.498,
+        "volume": 0.53
+      }
     ]
   },
   "cursed_strikes_slide": {
     "sounds": [
-      "jjk:cursed_strikes_slide"
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 1.682
+      }
     ]
   },
   "cursed_strikes_hit": {
     "sounds": [
-      "jjk:cursed_strikes_hit"
+      {
+        "name": "minecraft:mob/hoglin/attack1",
+        "pitch": 1.059,
+        "volume": 0.99
+      }
     ]
   },
   "cursed_strikes_spin": {
     "sounds": [
-      "jjk:cursed_strikes_spin"
+      {
+        "name": "minecraft:mob/phantom/flap2",
+        "pitch": 1.335
+      }
     ]
   },
   "cursed_strikes_impact": {
     "sounds": [
-      "jjk:cursed_strikes_impact"
+      {
+        "name": "minecraft:mob/ravager/stun3",
+        "pitch": 1.122
+      }
     ]
   },
   "crushing_charge": {
     "sounds": [
-      "jjk:crushing_charge"
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 1.335
+      }
     ]
   },
   "crushing_fist": {
     "sounds": [
-      "jjk:crushing_fist"
+      {
+        "name": "minecraft:item/shield/block2",
+        "pitch": 1.335,
+        "volume": 0.38
+      }
     ]
   },
   "crushing_impact": {
     "sounds": [
-      "jjk:crushing_impact"
+      {
+        "name": "minecraft:mob/irongolem/hit4",
+        "pitch": 0.53
+      }
     ]
   },
   "crushing_hit": {
     "sounds": [
-      "jjk:crushing_hit"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 1.414
+      }
     ]
   },
   "divergent_charge": {
     "sounds": [
-      "jjk:divergent_charge"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_mirror",
+        "pitch": 1.682
+      }
     ]
   },
   "divergent": {
     "sounds": [
-      "jjk:divergent"
+      {
+        "name": "minecraft:entity/player/attack/crit1",
+        "pitch": 0.53
+      }
     ]
   },
   "divergent_hit": {
     "sounds": [
-      "jjk:divergent_hit"
+      {
+        "name": "minecraft:mob/ravager/step2",
+        "pitch": 0.794
+      }
     ]
   },
   "black_flash": {
     "sounds": [
-      "jjk:black_flash"
+      {
+        "name": "minecraft:mob/warden/sonic_boom1",
+        "pitch": 0.841,
+        "volume": 0.71
+      }
     ]
   },
   "black_flash_chain": {
     "sounds": [
-      "jjk:black_flash_chain"
+      {
+        "name": "minecraft:mob/warden/sonic_boom4",
+        "pitch": 1.587,
+        "volume": 0.71
+      }
     ]
   },
   "black_flash_windup": {
     "sounds": [
-      "jjk:black_flash_windup"
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "pitch": 1.498,
+        "volume": 0.87
+      }
     ]
   },
   "black_flash_heavy": {
     "sounds": [
-      "jjk:black_flash_heavy"
+      {
+        "name": "minecraft:liquid/heavy_splash",
+        "pitch": 0.5
+      }
     ]
   },
   "kokusen": {
     "sounds": [
-      "jjk:kokusen"
+      {
+        "name": "minecraft:mob/warden/attack_impact_2",
+        "pitch": 0.707,
+        "volume": 0.73
+      }
     ]
   },
   "entrusted_music": {
     "sounds": [
       {
-        "name": "jjk:entrusted_music",
+        "name": "minecraft:records/relic",
         "stream": true
       }
     ]
   },
   "manji_startup": {
     "sounds": [
-      "jjk:manji_startup"
+      {
+        "name": "minecraft:item/armor/equip_diamond5",
+        "pitch": 0.5
+      }
     ]
   },
   "manji_dodge": {
     "sounds": [
-      "jjk:manji_dodge"
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.667,
+        "volume": 0.72
+      }
     ]
   },
   "manji_swing": {
     "sounds": [
-      "jjk:manji_swing"
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 1.682
+      }
     ]
   },
   "manji_slam": {
     "sounds": [
-      "jjk:manji_slam"
+      {
+        "name": "minecraft:block/bone_block/step5",
+        "pitch": 0.5
+      }
     ]
   },
   "manji_crush": {
     "sounds": [
-      "jjk:manji_crush"
+      {
+        "name": "minecraft:mob/warden/dig",
+        "pitch": 1.587,
+        "volume": 0.79
+      }
     ]
   },
   "sukuna_awaken": {
     "sounds": [
-      "jjk:sukuna_awaken"
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 1.059
+      }
     ]
   },
   "dismantle_slash": {
     "sounds": [
-      "jjk:dismantle_slash"
+      {
+        "name": "minecraft:item/armor/equip_iron3",
+        "pitch": 1.122
+      }
     ]
   },
   "dismantle_finish": {
     "sounds": [
-      "jjk:dismantle_finish"
+      {
+        "name": "minecraft:entity/player/attack/crit3",
+        "pitch": 1.122,
+        "volume": 0.59
+      }
     ]
   },
   "dismantle_spin": {
     "sounds": [
-      "jjk:dismantle_spin"
+      {
+        "name": "minecraft:item/trident/return1",
+        "pitch": 1.782
+      }
     ]
   },
   "wcs_line": {
     "sounds": [
-      "jjk:wcs_line",
-      "jjk:wcs_line_2",
-      "jjk:wcs_line_3"
+      {
+        "name": "minecraft:mob/wither/hurt4",
+        "pitch": 0.749,
+        "volume": 0.57
+      },
+      {
+        "name": "minecraft:mob/wither/hurt2",
+        "pitch": 0.891,
+        "volume": 0.58
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "volume": 0.55
+      }
     ]
   },
   "wcs_line_1": {
     "sounds": [
-      "jjk:wcs_line_1"
+      {
+        "name": "minecraft:mob/wither/hurt4",
+        "pitch": 0.749,
+        "volume": 0.57
+      }
     ]
   },
   "wcs_line_2": {
     "sounds": [
-      "jjk:wcs_line_2"
+      {
+        "name": "minecraft:mob/wither/hurt3",
+        "pitch": 0.794,
+        "volume": 0.54
+      }
     ]
   },
   "wcs_line_3": {
     "sounds": [
-      "jjk:wcs_line_3"
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "volume": 0.55
+      }
     ]
   },
   "open_hands": {
     "sounds": [
-      "jjk:open_hands"
+      {
+        "name": "minecraft:item/armor/equip_diamond4",
+        "pitch": 0.595
+      }
     ]
   },
   "open_clap": {
     "sounds": [
-      "jjk:open_clap"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_blind"
+      }
     ]
   },
   "open_arrow": {
     "sounds": [
-      "jjk:open_arrow"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_mirror"
+      }
     ]
   },
   "open_idle": {
     "sounds": [
-      "jjk:open_idle"
+      {
+        "name": "minecraft:mob/warden/emerge"
+      }
     ]
   },
   "open_fire": {
     "sounds": [
-      "jjk:open_fire"
+      {
+        "name": "minecraft:mob/blaze/hit3",
+        "pitch": 0.5
+      }
     ]
   },
   "open_explode": {
     "sounds": [
-      "jjk:open_explode"
+      {
+        "name": "minecraft:fireworks/largeblast_far1",
+        "pitch": 0.707
+      }
     ]
   },
   "rush_start": {
     "sounds": [
-      "jjk:rush_start"
+      {
+        "name": "minecraft:item/crossbow/loading_start",
+        "pitch": 0.841
+      }
     ]
   },
   "rush_hit": {
     "sounds": [
-      "jjk:rush_hit"
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.5
+      }
     ]
   },
   "rush_break": {
     "sounds": [
-      "jjk:rush_break"
+      {
+        "name": "minecraft:mob/zombie/woodbreak",
+        "pitch": 0.891,
+        "volume": 0.37
+      }
     ]
   },
   "rush_slam": {
     "sounds": [
-      "jjk:rush_slam"
+      {
+        "name": "minecraft:mob/irongolem/hit3",
+        "pitch": 0.53,
+        "volume": 0.81
+      }
     ]
   },
   "shrine_voice": {
     "sounds": [
-      "jjk:shrine_voice"
+      {
+        "name": "minecraft:mob/endermen/scream4",
+        "pitch": 0.53,
+        "volume": 0.64
+      }
     ]
   },
   "shrine_expand": {
     "sounds": [
-      "jjk:shrine_expand"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete2",
+        "pitch": 1.498
+      }
     ]
   },
   "shrine_ring": {
     "sounds": [
-      "jjk:shrine_ring"
+      {
+        "name": "minecraft:ambient/nether/crimson_forest/shine1",
+        "pitch": 1.587
+      }
     ]
   },
   "shrine_music": {
     "sounds": [
       {
-        "name": "jjk:shrine_music",
+        "name": "minecraft:records/pigstep",
+        "pitch": 1.189,
+        "volume": 0.83,
         "stream": true
       }
     ]
   },
   "shrine_ready": {
     "sounds": [
-      "jjk:shrine_ready"
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind2",
+        "pitch": 0.944
+      }
     ]
   },
   "shrine_splash": {
     "sounds": [
-      "jjk:shrine_splash"
+      {
+        "name": "minecraft:block/end_portal/endportal",
+        "pitch": 0.5,
+        "volume": 0.63
+      }
     ]
   },
   "yuta_swing_1": {
     "sounds": [
-      "jjk:yuta_swing_1"
+      {
+        "name": "minecraft:mob/phantom/flap6",
+        "pitch": 2.0
+      }
     ]
   },
   "yuta_swing_2": {
     "sounds": [
-      "jjk:yuta_swing_2"
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 1.335
+      }
     ]
   },
   "yuta_swing_3": {
     "sounds": [
-      "jjk:yuta_swing_3"
+      {
+        "name": "minecraft:mob/enderdragon/wings4",
+        "pitch": 1.189
+      }
     ]
   },
   "yuta_swing_4": {
     "sounds": [
-      "jjk:yuta_swing_4"
+      {
+        "name": "minecraft:item/crossbow/loading_end",
+        "pitch": 0.667
+      }
     ]
   },
   "yuta_hit_1": {
     "sounds": [
-      "jjk:yuta_hit_1"
+      {
+        "name": "minecraft:mob/zombie/metal1",
+        "pitch": 0.707,
+        "volume": 0.46
+      }
     ]
   },
   "yuta_hit_2": {
     "sounds": [
-      "jjk:yuta_hit_2"
+      {
+        "name": "minecraft:entity/rabbit/attack4",
+        "pitch": 1.059
+      }
     ]
   },
   "yuta_hit_3": {
     "sounds": [
-      "jjk:yuta_hit_3"
+      {
+        "name": "minecraft:entity/rabbit/attack4"
+      }
     ]
   },
   "yuta_hit_down": {
     "sounds": [
-      "jjk:yuta_hit_down"
+      {
+        "name": "minecraft:mob/phantom/bite2",
+        "pitch": 1.782
+      }
     ]
   },
   "yuta_hit_up": {
     "sounds": [
-      "jjk:yuta_hit_up"
+      {
+        "name": "minecraft:entity/rabbit/attack4",
+        "pitch": 1.059
+      }
     ]
   },
   "yuta_metal_hit_1": {
     "sounds": [
-      "jjk:yuta_metal_hit_1"
+      {
+        "name": "minecraft:item/axe/scrape2",
+        "pitch": 0.841
+      }
     ]
   },
   "yuta_metal_hit_2": {
     "sounds": [
-      "jjk:yuta_metal_hit_2"
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 0.841
+      }
     ]
   },
   "yuta_metal_hit_3": {
     "sounds": [
-      "jjk:yuta_metal_hit_3"
+      {
+        "name": "minecraft:entity/shulker_bullet/hit2",
+        "pitch": 0.891
+      }
     ]
   },
   "yuta_heavy_hit": {
     "sounds": [
-      "jjk:yuta_heavy_hit"
+      {
+        "name": "minecraft:random/explode3",
+        "pitch": 1.498,
+        "volume": 0.77
+      }
     ]
   },
   "yuta_slam": {
     "sounds": [
-      "jjk:yuta_slam"
+      {
+        "name": "minecraft:random/explode2",
+        "pitch": 1.782,
+        "volume": 0.75
+      }
     ]
   },
   "yuta_crush": {
     "sounds": [
-      "jjk:yuta_crush"
+      {
+        "name": "minecraft:random/explode3",
+        "pitch": 1.498,
+        "volume": 0.77
+      }
     ]
   },
   "severing_start": {
     "sounds": [
-      "jjk:severing_start"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn1",
+        "pitch": 1.587
+      }
     ]
   },
   "severing_swing_1": {
     "sounds": [
-      "jjk:severing_swing_1"
+      {
+        "name": "minecraft:item/armor/equip_netherite3",
+        "pitch": 0.944
+      }
     ]
   },
   "severing_swing_2": {
     "sounds": [
-      "jjk:severing_swing_2"
+      {
+        "name": "minecraft:item/armor/equip_chain5",
+        "pitch": 0.707
+      }
     ]
   },
   "severing_swing_3": {
     "sounds": [
-      "jjk:severing_swing_3"
+      {
+        "name": "minecraft:item/armor/equip_netherite3",
+        "pitch": 1.122
+      }
     ]
   },
   "severing_hit_1": {
     "sounds": [
-      "jjk:severing_hit_1"
+      {
+        "name": "minecraft:random/bowhit4",
+        "pitch": 1.682
+      }
     ]
   },
   "severing_hit_2": {
     "sounds": [
-      "jjk:severing_hit_2"
+      {
+        "name": "minecraft:random/bowhit4",
+        "pitch": 1.498
+      }
     ]
   },
   "severing_hit_3": {
     "sounds": [
-      "jjk:severing_hit_3"
+      {
+        "name": "minecraft:entity/shulker_bullet/hit3",
+        "pitch": 0.891
+      }
     ]
   },
   "severing_hit_4": {
     "sounds": [
-      "jjk:severing_hit_4"
+      {
+        "name": "minecraft:item/axe/strip1",
+        "pitch": 0.5
+      }
     ]
   },
   "veilstep": {
     "sounds": [
-      "jjk:veilstep"
+      {
+        "name": "minecraft:mob/irongolem/throw",
+        "pitch": 0.5
+      }
     ]
   },
   "resolute_grab": {
     "sounds": [
-      "jjk:resolute_grab"
+      {
+        "name": "minecraft:item/bundle/remove_one3"
+      }
     ]
   },
   "resolute_leap": {
     "sounds": [
-      "jjk:resolute_leap"
+      {
+        "name": "minecraft:liquid/swim2",
+        "pitch": 0.63
+      }
     ]
   },
   "resolute_swing": {
     "sounds": [
-      "jjk:resolute_swing"
+      {
+        "name": "minecraft:item/armor/equip_netherite1",
+        "pitch": 0.891
+      }
     ]
   },
   "resolute_slash": {
     "sounds": [
-      "jjk:resolute_slash"
+      {
+        "name": "minecraft:random/bowhit1",
+        "pitch": 0.5
+      }
     ]
   },
   "resolute_bf_windup": {
     "sounds": [
-      "jjk:resolute_bf_windup"
+      {
+        "name": "minecraft:block/respawn_anchor/set_spawn2",
+        "pitch": 1.498
+      }
     ]
   },
   "resolute_bf_land": {
     "sounds": [
-      "jjk:resolute_bf_land"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 0.707
+      }
     ]
   },
   "resolute_bf_finish": {
     "sounds": [
-      "jjk:resolute_bf_finish"
+      {
+        "name": "minecraft:mob/warden/sonic_boom2",
+        "volume": 0.73
+      }
     ]
   },
   "outburst_start": {
     "sounds": [
-      "jjk:outburst_start"
+      {
+        "name": "minecraft:item/crossbow/quick_charge/quick1_1",
+        "pitch": 0.5
+      }
     ]
   },
   "outburst_charge": {
     "sounds": [
-      "jjk:outburst_charge"
+      {
+        "name": "minecraft:item/crossbow/quick_charge/quick1_3",
+        "pitch": 0.841
+      }
     ]
   },
   "outburst_swing": {
     "sounds": [
-      "jjk:outburst_swing"
+      {
+        "name": "minecraft:mob/enderdragon/wings4"
+      }
     ]
   },
   "outburst_explosion": {
     "sounds": [
-      "jjk:outburst_explosion"
+      {
+        "name": "minecraft:mob/wither/shoot",
+        "pitch": 0.5,
+        "volume": 0.47
+      }
     ]
   },
   "outburst_hit": {
     "sounds": [
-      "jjk:outburst_hit"
+      {
+        "name": "minecraft:entity/player/attack/crit2",
+        "pitch": 0.5,
+        "volume": 0.96
+      }
     ]
   },
   "outburst_parry": {
     "sounds": [
-      "jjk:outburst_parry"
+      {
+        "name": "minecraft:item/armor/equip_netherite2",
+        "pitch": 0.5
+      }
     ]
   },
   "second_wind_dash": {
     "sounds": [
-      "jjk:second_wind_dash"
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 1.122
+      }
     ]
   },
   "second_wind_grab": {
     "sounds": [
-      "jjk:second_wind_grab"
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.561,
+        "volume": 0.9
+      }
     ]
   },
   "rika_summon": {
     "sounds": [
-      "jjk:rika_summon"
+      {
+        "name": "minecraft:mob/hoglin/attack2",
+        "pitch": 0.5
+      }
     ]
   },
   "rika_voice": {
     "sounds": [
-      "jjk:rika_voice"
+      {
+        "name": "minecraft:mob/ghast/moan7",
+        "pitch": 0.891
+      }
     ]
   },
   "rika_move": {
     "sounds": [
-      "jjk:rika_move"
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.5,
+        "volume": 0.85
+      }
     ]
   },
   "rika_launch": {
     "sounds": [
-      "jjk:rika_launch"
+      {
+        "name": "minecraft:mob/warden/sonic_boom4",
+        "pitch": 1.189,
+        "volume": 0.62
+      }
     ]
   },
   "rika_haymaker": {
     "sounds": [
-      "jjk:rika_haymaker"
+      {
+        "name": "minecraft:mob/warden/attack_impact_1",
+        "pitch": 0.5,
+        "volume": 0.77
+      }
     ]
   },
   "rika_throw_start": {
     "sounds": [
-      "jjk:rika_throw_start"
+      {
+        "name": "minecraft:block/conduit/short3",
+        "pitch": 1.888
+      }
     ]
   },
   "rika_throw_finish": {
     "sounds": [
-      "jjk:rika_throw_finish"
+      {
+        "name": "minecraft:item/trident/thunder2",
+        "pitch": 0.944
+      }
     ]
   },
   "true_love_start": {
     "sounds": [
-      "jjk:true_love_start"
+      {
+        "name": "minecraft:portal/trigger",
+        "pitch": 1.26
+      }
     ]
   },
   "true_love_ring": {
     "sounds": [
-      "jjk:true_love_ring"
+      {
+        "name": "minecraft:ambient/nether/warped_forest/mood8",
+        "pitch": 1.782,
+        "volume": 0.71
+      }
     ]
   },
   "true_love_arm": {
     "sounds": [
-      "jjk:true_love_arm"
+      {
+        "name": "minecraft:mob/guardian/attack_loop",
+        "pitch": 1.782
+      }
     ]
   },
   "elbow_dash": {
     "sounds": [
-      "jjk:elbow_dash"
+      {
+        "name": "minecraft:mob/phantom/flap4",
+        "pitch": 1.189
+      }
     ]
   },
   "elbow_hit": {
     "sounds": [
-      "jjk:elbow_hit"
+      {
+        "name": "minecraft:mob/phantom/bite1",
+        "pitch": 0.5,
+        "volume": 0.84
+      }
     ]
   },
   "elbow_teleport": {
     "sounds": [
-      "jjk:elbow_teleport"
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 0.841
+      }
     ]
   },
   "elbow_barrage": {
     "sounds": [
-      "jjk:elbow_barrage"
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 0.749
+      }
     ]
   },
   "elbow_final": {
     "sounds": [
-      "jjk:elbow_final"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete2",
+        "pitch": 1.888
+      }
     ]
   },
   "speech_start": {
     "sounds": [
-      "jjk:speech_start"
+      {
+        "name": "minecraft:mob/warden/listening_angry_2",
+        "pitch": 1.414
+      }
     ]
   },
   "speech_dont_move": {
     "sounds": [
-      "jjk:speech_dont_move"
+      {
+        "name": "minecraft:mob/vex/idle2"
+      }
     ]
   },
   "speech_plummet": {
     "sounds": [
-      "jjk:speech_plummet"
+      {
+        "name": "minecraft:mob/evocation_illager/cast1",
+        "pitch": 0.794
+      }
     ]
   },
   "speech_die": {
     "sounds": [
-      "jjk:speech_die"
+      {
+        "name": "minecraft:mob/warden/listening_angry_5",
+        "pitch": 0.749
+      }
     ]
   },
   "ripple_start": {
     "sounds": [
-      "jjk:ripple_start"
+      {
+        "name": "minecraft:item/crossbow/quick_charge/quick2_1",
+        "pitch": 0.53
+      }
     ]
   },
   "ripple_bomb": {
     "sounds": [
-      "jjk:ripple_bomb"
+      {
+        "name": "minecraft:mob/warden/sonic_boom3",
+        "pitch": 1.888,
+        "volume": 0.69
+      }
     ]
   },
   "fakeout_swing": {
     "sounds": [
-      "jjk:fakeout_swing"
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 1.335
+      }
     ]
   },
   "fakeout_hit": {
     "sounds": [
-      "jjk:fakeout_hit"
+      {
+        "name": "minecraft:mob/phantom/bite2",
+        "pitch": 1.122,
+        "volume": 0.72
+      }
     ]
   },
   "fakeout_burst": {
     "sounds": [
-      "jjk:fakeout_burst"
+      {
+        "name": "minecraft:mob/wither/shoot",
+        "pitch": 0.595,
+        "volume": 0.58
+      }
     ]
   },
   "tlb_charge": {
     "sounds": [
-      "jjk:tlb_charge"
+      {
+        "name": "minecraft:block/respawn_anchor/charge2",
+        "pitch": 1.122
+      }
     ]
   },
   "tlb_power": {
     "sounds": [
-      "jjk:tlb_power"
+      {
+        "name": "minecraft:mob/enderdragon/end",
+        "pitch": 2.0,
+        "volume": 0.31
+      }
     ]
   },
   "tlb_small": {
     "sounds": [
-      "jjk:tlb_small"
+      {
+        "name": "minecraft:block/beacon/power3",
+        "pitch": 1.888
+      }
     ]
   },
   "aml_voice": {
     "sounds": [
-      "jjk:aml_voice"
+      {
+        "name": "minecraft:mob/warden/angry_2",
+        "pitch": 1.888
+      }
     ]
   },
   "aml_start": {
     "sounds": [
-      "jjk:aml_start"
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist2",
+        "pitch": 0.891
+      }
     ]
   },
   "aml_music": {
     "sounds": [
       {
-        "name": "jjk:aml_music",
+        "name": "minecraft:records/pigstep",
+        "pitch": 1.189,
         "stream": true
       }
     ]
   },
   "aml_sword_ground": {
     "sounds": [
-      "jjk:aml_sword_ground",
-      "jjk:aml_sword_ground_2",
-      "jjk:aml_sword_ground_3"
+      {
+        "name": "minecraft:item/armor/equip_chain4",
+        "pitch": 1.587
+      },
+      {
+        "name": "minecraft:block/smithing_table/smithing_table2"
+      },
+      {
+        "name": "minecraft:item/crossbow/shoot2",
+        "pitch": 1.335,
+        "volume": 0.57
+      }
     ]
   },
   "aml_pickup": {
     "sounds": [
-      "jjk:aml_pickup"
+      {
+        "name": "minecraft:item/bundle/remove_one3",
+        "pitch": 0.5
+      }
     ]
   },
   "aml_run_slash": {
     "sounds": [
-      "jjk:aml_run_slash"
+      {
+        "name": "minecraft:item/armor/equip_netherite2",
+        "pitch": 0.5
+      }
     ]
   },
   "aml_cleave": {
     "sounds": [
-      "jjk:aml_cleave"
+      {
+        "name": "minecraft:block/grindstone/grindstone2",
+        "pitch": 1.26
+      }
     ]
   },
   "aml_dismantle": {
     "sounds": [
-      "jjk:aml_dismantle"
+      {
+        "name": "minecraft:item/trident/return3",
+        "pitch": 1.414
+      }
     ]
   },
   "aml_glass": {
     "sounds": [
-      "jjk:aml_glass"
+      {
+        "name": "minecraft:fireworks/twinkle_far1"
+      }
     ]
   },
   "aml_clairvoyance": {
     "sounds": [
-      "jjk:aml_clairvoyance"
+      {
+        "name": "minecraft:mob/enderdragon/wings6",
+        "pitch": 1.189
+      }
     ]
   },
   "aml_mini_rika": {
     "sounds": [
-      "jjk:aml_mini_rika"
+      {
+        "name": "minecraft:mob/blaze/breathe1",
+        "pitch": 0.667
+      }
     ]
   },
   "aml_mini_fly": {
     "sounds": [
-      "jjk:aml_mini_fly"
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 0.667,
+        "volume": 0.94
+      }
     ]
   },
   "jacobs_ladder": {
     "sounds": [
-      "jjk:jacobs_ladder"
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
     ]
   },
   "ryu_granite_charge": {
     "sounds": [
-      "jjk:ryu_granite_charge"
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed8"
+      }
     ]
   },
   "ryu_granite_fire": {
     "sounds": [
-      "jjk:ryu_granite_fire"
+      {
+        "name": "minecraft:mob/blaze/hit4",
+        "pitch": 0.595
+      }
     ]
   },
   "ryu_granite_fire_hard": {
     "sounds": [
-      "jjk:ryu_granite_fire_hard"
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 0.794
+      }
     ]
   },
   "ryu_granite_hit": {
     "sounds": [
-      "jjk:ryu_granite_hit"
+      {
+        "name": "minecraft:mob/blaze/hit2",
+        "pitch": 0.749
+      }
     ]
   },
   "ryu_weave": {
     "sounds": [
-      "jjk:ryu_weave"
+      {
+        "name": "minecraft:mob/blaze/breathe2",
+        "pitch": 2.0,
+        "volume": 0.69
+      }
     ]
   },
   "ryu_unsat_dash": {
     "sounds": [
-      "jjk:ryu_unsat_dash"
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 1.122
+      }
     ]
   },
   "ryu_hit_1": {
     "sounds": [
-      "jjk:ryu_hit_1"
+      {
+        "name": "minecraft:mob/irongolem/damage1"
+      }
     ]
   },
   "ryu_hit_2": {
     "sounds": [
-      "jjk:ryu_hit_2"
+      {
+        "name": "minecraft:mob/zombie/wood2",
+        "volume": 0.58
+      }
     ]
   },
   "ryu_hit_3": {
     "sounds": [
-      "jjk:ryu_hit_3"
+      {
+        "name": "minecraft:entity/player/attack/knockback1"
+      }
     ]
   },
   "ryu_final_hit_1": {
     "sounds": [
-      "jjk:ryu_final_hit_1"
+      {
+        "name": "minecraft:fireworks/blast1",
+        "pitch": 0.63
+      }
     ]
   },
   "ryu_final_hit_2": {
     "sounds": [
-      "jjk:ryu_final_hit_2"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 1.498
+      }
     ]
   },
   "ryu_helping_start": {
     "sounds": [
-      "jjk:ryu_helping_start"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_mirror",
+        "pitch": 1.414
+      }
     ]
   },
   "ryu_helping_slam": {
     "sounds": [
-      "jjk:ryu_helping_slam"
+      {
+        "name": "minecraft:fireworks/blast_far1",
+        "pitch": 0.667
+      }
     ]
   },
   "ryu_helping_hit": {
     "sounds": [
-      "jjk:ryu_helping_hit"
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.53
+      }
     ]
   },
   "ryu_helping_air": {
     "sounds": [
-      "jjk:ryu_helping_air"
+      {
+        "name": "minecraft:mob/enderdragon/wings4",
+        "pitch": 0.794
+      }
     ]
   },
   "ryu_helping_air_2": {
     "sounds": [
-      "jjk:ryu_helping_air_2"
+      {
+        "name": "minecraft:mob/enderdragon/wings6",
+        "pitch": 0.891
+      }
     ]
   },
   "ryu_comb": {
     "sounds": [
-      "jjk:ryu_comb"
+      {
+        "name": "minecraft:block/iron_door/open1",
+        "pitch": 0.5,
+        "volume": 0.36
+      }
     ]
   },
   "ryu_hair": {
     "sounds": [
-      "jjk:ryu_hair"
+      {
+        "name": "minecraft:block/iron_door/open1",
+        "pitch": 0.5
+      }
     ]
   },
   "ryu_sweet_comb": {
     "sounds": [
-      "jjk:ryu_sweet_comb"
+      {
+        "name": "minecraft:item/book/open_flip2",
+        "pitch": 0.561
+      }
     ]
   },
   "ryu_sweet": {
     "sounds": [
-      "jjk:ryu_sweet"
+      {
+        "name": "minecraft:item/bundle/drop_contents2",
+        "pitch": 0.5
+      }
     ]
   },
   "ryu_recovery": {
     "sounds": [
-      "jjk:ryu_recovery"
+      {
+        "name": "minecraft:ui/toast/in",
+        "pitch": 0.5
+      }
     ]
   },
   "ryu_ult_start": {
     "sounds": [
-      "jjk:ryu_ult_start"
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "volume": 0.85
+      }
     ]
   },
   "ryu_ult_fire": {
     "sounds": [
-      "jjk:ryu_ult_fire"
+      {
+        "name": "minecraft:mob/blaze/death",
+        "pitch": 0.749
+      }
     ]
   },
   "ryu_ult_hit": {
     "sounds": [
-      "jjk:ryu_ult_hit"
+      {
+        "name": "minecraft:mob/ghast/fireball4",
+        "pitch": 1.122,
+        "volume": 0.92
+      }
     ]
   },
   "ryu_jingle": {
     "sounds": [
-      "jjk:ryu_jingle"
+      {
+        "name": "minecraft:music/game/end/boss",
+        "pitch": 1.189,
+        "stream": true
+      }
     ]
   },
   "ryu_music": {
     "sounds": [
       {
-        "name": "jjk:ryu_music",
+        "name": "minecraft:music/game/end/end",
         "stream": true
       },
       {
-        "name": "jjk:ryu_music_2",
+        "name": "minecraft:records/relic",
         "stream": true
       }
     ]
   },
   "ryu_after_swing": {
     "sounds": [
-      "jjk:ryu_after_swing"
+      {
+        "name": "minecraft:item/armor/equip_iron4",
+        "pitch": 0.5
+      }
     ]
   },
   "ryu_after_slam": {
     "sounds": [
-      "jjk:ryu_after_slam"
+      {
+        "name": "minecraft:mob/irongolem/hit1",
+        "pitch": 0.5
+      }
     ]
   },
   "ryu_after_dash": {
     "sounds": [
-      "jjk:ryu_after_dash"
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 0.841
+      }
     ]
   },
   "ryu_after_hit": {
     "sounds": [
-      "jjk:ryu_after_hit"
+      {
+        "name": "minecraft:mob/zombie/metal3",
+        "pitch": 0.5,
+        "volume": 0.43
+      }
     ]
   },
   "ryu_after_first_hit": {
     "sounds": [
-      "jjk:ryu_after_first_hit"
+      {
+        "name": "minecraft:item/trident/return3",
+        "pitch": 1.682
+      }
     ]
   },
   "ryu_after_dismember": {
     "sounds": [
-      "jjk:ryu_after_dismember"
+      {
+        "name": "minecraft:mob/zombie/woodbreak",
+        "pitch": 0.749,
+        "volume": 0.52
+      }
     ]
   },
   "ryu_noidea_start": {
     "sounds": [
-      "jjk:ryu_noidea_start"
+      {
+        "name": "minecraft:block/conduit/short5",
+        "pitch": 1.782
+      }
     ]
   },
   "ryu_noidea_second": {
     "sounds": [
-      "jjk:ryu_noidea_second"
+      {
+        "name": "minecraft:mob/ravager/bite1"
+      }
     ]
   },
   "ryu_noidea_hit_1": {
     "sounds": [
-      "jjk:ryu_noidea_hit_1"
+      {
+        "name": "minecraft:entity/player/attack/crit1",
+        "pitch": 0.5,
+        "volume": 0.83
+      }
     ]
   },
   "ryu_dessert_start": {
     "sounds": [
-      "jjk:ryu_dessert_start"
+      {
+        "name": "minecraft:mob/guardian/attack_loop",
+        "pitch": 2.0
+      }
     ]
   },
   "ryu_dessert_dash": {
     "sounds": [
-      "jjk:ryu_dessert_dash"
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 0.707
+      }
     ]
   },
   "ryu_dessert_hit": {
     "sounds": [
-      "jjk:ryu_dessert_hit"
+      {
+        "name": "minecraft:mob/irongolem/damage2",
+        "pitch": 0.5
+      }
     ]
   },
   "ryu_dessert_slide": {
     "sounds": [
-      "jjk:ryu_dessert_slide"
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 0.63
+      }
     ]
   },
   "ryu_dessert_long_hit": {
     "sounds": [
-      "jjk:ryu_dessert_long_hit"
+      {
+        "name": "minecraft:mob/warden/attack_impact_2",
+        "pitch": 0.5,
+        "volume": 0.99
+      }
     ]
   },
   "ryu_dodge": {
     "sounds": [
-      "jjk:ryu_dodge"
+      {
+        "name": "minecraft:item/trident/throw2"
+      }
     ]
   },
   "ryu_dessert_impact": {
     "sounds": [
-      "jjk:ryu_dessert_impact"
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 0.891
+      }
     ]
   },
   "ryu_dessert_final": {
     "sounds": [
-      "jjk:ryu_dessert_final"
+      {
+        "name": "minecraft:random/explode4",
+        "pitch": 2.0,
+        "volume": 0.92
+      }
     ]
   },
   "ryu_invited_windup": {
     "sounds": [
-      "jjk:ryu_invited_windup"
+      {
+        "name": "minecraft:mob/phantom/flap1",
+        "pitch": 1.189
+      }
     ]
   },
   "ryu_invited_swing": {
     "sounds": [
-      "jjk:ryu_invited_swing"
+      {
+        "name": "minecraft:mob/phantom/flap3",
+        "pitch": 1.414
+      }
     ]
   },
   "ryu_invited_charge": {
     "sounds": [
-      "jjk:ryu_invited_charge"
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_blind",
+        "pitch": 0.891
+      }
     ]
   },
   "ryu_invited_power_dash": {
     "sounds": [
-      "jjk:ryu_invited_power_dash"
+      {
+        "name": "minecraft:mob/illusion_illager/mirror_move1"
+      }
     ]
   },
   "ryu_invited_full_charge": {
     "sounds": [
-      "jjk:ryu_invited_full_charge"
+      {
+        "name": "minecraft:mob/evocation_illager/prepare_attack2",
+        "pitch": 1.335,
+        "volume": 0.82
+      }
     ]
   },
   "ryu_invited_dash": {
     "sounds": [
-      "jjk:ryu_invited_dash"
+      {
+        "name": "minecraft:mob/phantom/flap5",
+        "pitch": 1.059
+      }
     ]
   },
   "ryu_invited_hit": {
     "sounds": [
-      "jjk:ryu_invited_hit"
+      {
+        "name": "minecraft:mob/irongolem/hit1",
+        "pitch": 0.707
+      }
     ]
   },
   "ryu_noidea_hit": {
     "sounds": [
-      "jjk:ryu_noidea_hit"
+      {
+        "name": "minecraft:mob/hoglin/attack1",
+        "pitch": 0.749
+      }
     ]
   },
   "kit_hit_light": {
     "sounds": [
-      "jjk:kit_hit_light",
-      "jjk:kit_hit_light_2",
-      "jjk:kit_hit_light_3"
+      {
+        "name": "minecraft:entity/armorstand/hit4",
+        "pitch": 0.707
+      },
+      {
+        "name": "minecraft:mob/zombie/wood1",
+        "volume": 0.97
+      },
+      {
+        "name": "minecraft:entity/armorstand/hit3",
+        "pitch": 0.749
+      }
     ],
     "subtitle": "subtitles.jjk.kit_hit_light"
   },
   "kit_hit_heavy": {
     "sounds": [
-      "jjk:kit_hit_heavy",
-      "jjk:kit_hit_heavy_2",
-      "jjk:kit_hit_heavy_3"
+      {
+        "name": "minecraft:mob/irongolem/hit4",
+        "pitch": 0.891
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit2"
+      },
+      {
+        "name": "minecraft:mob/zombie/wood2",
+        "pitch": 0.53
+      }
     ],
     "subtitle": "subtitles.jjk.kit_hit_heavy"
   },
   "kit_slam": {
     "sounds": [
-      "jjk:kit_slam",
-      "jjk:kit_slam_2"
+      {
+        "name": "minecraft:mob/ravager/stun3"
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit4",
+        "pitch": 0.5
+      }
     ],
     "subtitle": "subtitles.jjk.kit_slam"
   },
   "kit_uppercut": {
     "sounds": [
-      "jjk:kit_uppercut",
-      "jjk:kit_uppercut_2"
+      {
+        "name": "minecraft:mob/irongolem/hit3",
+        "pitch": 0.749
+      },
+      {
+        "name": "minecraft:fireworks/largeblast1",
+        "pitch": 0.944
+      }
     ],
     "subtitle": "subtitles.jjk.kit_uppercut"
   },
   "kit_crush": {
     "sounds": [
-      "jjk:kit_crush",
-      "jjk:kit_crush_2"
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.707
+      },
+      {
+        "name": "minecraft:mob/hoglin/attack1",
+        "pitch": 0.561
+      }
     ],
     "subtitle": "subtitles.jjk.kit_crush"
   },
   "kit_shockwave": {
     "sounds": [
-      "jjk:kit_shockwave",
-      "jjk:kit_shockwave_2"
+      {
+        "name": "minecraft:mob/zombie/metal2",
+        "pitch": 0.5,
+        "volume": 0.75
+      },
+      {
+        "name": "minecraft:mob/zombie/metal1",
+        "pitch": 0.5,
+        "volume": 0.81
+      }
     ],
     "subtitle": "subtitles.jjk.kit_shockwave"
   },
   "miwa_draw": {
     "sounds": [
-      "jjk:miwa_draw",
-      "jjk:miwa_draw_2"
+      {
+        "name": "minecraft:block/smithing_table/smithing_table2",
+        "pitch": 0.667,
+        "volume": 0.59
+      },
+      {
+        "name": "minecraft:item/armor/equip_netherite4",
+        "pitch": 0.707
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_draw"
   },
   "miwa_cut": {
     "sounds": [
-      "jjk:miwa_cut",
-      "jjk:miwa_cut_2",
-      "jjk:miwa_cut_3"
+      {
+        "name": "minecraft:ui/stonecutter/cut2"
+      },
+      {
+        "name": "minecraft:random/bowhit2",
+        "pitch": 0.749
+      },
+      {
+        "name": "minecraft:entity/shulker_bullet/hit1",
+        "pitch": 1.189
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_cut"
   },
   "miwa_sheath": {
     "sounds": [
-      "jjk:miwa_sheath",
-      "jjk:miwa_sheath_2"
+      {
+        "name": "minecraft:item/armor/equip_iron2",
+        "pitch": 0.841
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain2",
+        "pitch": 0.749
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_sheath"
   },
   "miwa_stance": {
     "sounds": [
-      "jjk:miwa_stance"
+      {
+        "name": "minecraft:block/chain/step6",
+        "pitch": 0.5
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_stance"
   },
   "miwa_perfect": {
     "sounds": [
-      "jjk:miwa_perfect"
+      {
+        "name": "minecraft:mob/phantom/flap4"
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_perfect"
   },
   "miwa_parry": {
     "sounds": [
-      "jjk:miwa_parry",
-      "jjk:miwa_parry_2"
+      {
+        "name": "minecraft:block/chain/break2",
+        "pitch": 0.891,
+        "volume": 0.72
+      },
+      {
+        "name": "minecraft:block/chain/break3",
+        "pitch": 0.944,
+        "volume": 0.44
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_parry"
   },
   "miwa_thrust": {
     "sounds": [
-      "jjk:miwa_thrust",
-      "jjk:miwa_thrust_2",
-      "jjk:miwa_thrust_3",
-      "jjk:miwa_thrust_4"
+      {
+        "name": "minecraft:entity/player/attack/weak1",
+        "pitch": 0.63
+      },
+      {
+        "name": "minecraft:item/trident/pierce2",
+        "pitch": 0.749
+      },
+      {
+        "name": "minecraft:entity/player/attack/weak2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:enchant/thorns/hit4",
+        "pitch": 1.122
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_thrust"
   },
   "miwa_kick": {
     "sounds": [
-      "jjk:miwa_kick",
-      "jjk:miwa_kick_2"
+      {
+        "name": "minecraft:mob/zombie/metal2",
+        "pitch": 0.944,
+        "volume": 0.41
+      },
+      {
+        "name": "minecraft:mob/zombie/metal1",
+        "volume": 0.53
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_kick"
   },
   "miwa_scabbard_throw": {
     "sounds": [
-      "jjk:miwa_scabbard_throw",
-      "jjk:miwa_scabbard_throw_2"
+      {
+        "name": "minecraft:item/book/close_put2",
+        "pitch": 0.561
+      },
+      {
+        "name": "minecraft:item/armor/equip_gold5",
+        "pitch": 0.5
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_scabbard_throw"
   },
   "miwa_scabbard_hit": {
     "sounds": [
-      "jjk:miwa_scabbard_hit",
-      "jjk:miwa_scabbard_hit_2"
+      {
+        "name": "minecraft:block/deepslate/step1",
+        "pitch": 1.122
+      },
+      {
+        "name": "minecraft:block/deepslate/break1",
+        "pitch": 0.944
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_scabbard_hit"
   },
   "miwa_step": {
     "sounds": [
-      "jjk:miwa_step",
-      "jjk:miwa_step_2"
+      {
+        "name": "minecraft:block/deepslate/step5",
+        "pitch": 1.26
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "pitch": 0.749,
+        "volume": 0.41
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_step"
   },
   "miwa_swing": {
     "sounds": [
-      "jjk:miwa_swing",
-      "jjk:miwa_swing_2",
-      "jjk:miwa_swing_3"
+      {
+        "name": "minecraft:entity/player/attack/weak3",
+        "pitch": 0.561
+      },
+      {
+        "name": "minecraft:entity/bobber/castfast",
+        "pitch": 2.0
+      },
+      {
+        "name": "minecraft:entity/witch/throw3",
+        "pitch": 0.749
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_swing"
   },
   "miwa_hit": {
     "sounds": [
-      "jjk:miwa_hit",
-      "jjk:miwa_hit_2",
-      "jjk:miwa_hit_3"
+      {
+        "name": "minecraft:mob/zombie/wood3",
+        "pitch": 0.891,
+        "volume": 0.47
+      },
+      {
+        "name": "minecraft:entity/player/attack/knockback1",
+        "pitch": 0.794
+      },
+      {
+        "name": "minecraft:entity/rabbit/attack1",
+        "pitch": 0.794
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_hit"
   },
   "miwa_line": {
     "sounds": [
-      "jjk:miwa_line"
+      {
+        "name": "minecraft:item/shield/block1",
+        "pitch": 1.059,
+        "volume": 0.52
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_line"
   },
   "miwa_cross": {
     "sounds": [
-      "jjk:miwa_cross",
-      "jjk:miwa_cross_2"
+      {
+        "name": "minecraft:item/trident/pierce3",
+        "pitch": 1.414
+      },
+      {
+        "name": "minecraft:item/shield/block3",
+        "volume": 0.42
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_cross"
   },
   "miwa_bite": {
     "sounds": [
-      "jjk:miwa_bite",
-      "jjk:miwa_bite_2",
-      "jjk:miwa_bite_3"
+      {
+        "name": "minecraft:mob/irongolem/damage1",
+        "pitch": 0.944,
+        "volume": 0.97
+      },
+      {
+        "name": "minecraft:entity/player/attack/knockback3",
+        "pitch": 0.944
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong5",
+        "pitch": 0.5,
+        "volume": 0.85
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_bite"
   },
   "miwa_through": {
     "sounds": [
-      "jjk:miwa_through",
-      "jjk:miwa_through_2",
-      "jjk:miwa_through_3"
+      {
+        "name": "minecraft:block/chain/step3",
+        "pitch": 0.667
+      },
+      {
+        "name": "minecraft:item/axe/strip3",
+        "pitch": 0.891
+      },
+      {
+        "name": "minecraft:random/bowhit2",
+        "pitch": 1.414
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_through"
   },
   "miwa_yank": {
     "sounds": [
-      "jjk:miwa_yank",
-      "jjk:miwa_yank_2"
+      {
+        "name": "minecraft:item/bundle/remove_one2",
+        "pitch": 0.595
+      },
+      {
+        "name": "minecraft:item/bundle/remove_one1",
+        "pitch": 0.63
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_yank"
   },
   "miwa_m1_draw": {
     "sounds": [
-      "jjk:miwa_m1_draw",
-      "jjk:miwa_m1_draw_2",
-      "jjk:miwa_m1_draw_3"
+      {
+        "name": "minecraft:item/armor/equip_iron6",
+        "pitch": 1.122
+      },
+      {
+        "name": "minecraft:item/armor/equip_netherite4",
+        "pitch": 1.782,
+        "volume": 0.81
+      },
+      {
+        "name": "minecraft:item/armor/equip_iron3",
+        "pitch": 1.335
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_m1_draw"
   },
   "miwa_m1_sheath": {
     "sounds": [
-      "jjk:miwa_m1_sheath",
-      "jjk:miwa_m1_sheath_2",
-      "jjk:miwa_m1_sheath_3"
+      {
+        "name": "minecraft:item/armor/equip_gold2",
+        "pitch": 1.189
+      },
+      {
+        "name": "minecraft:item/armor/equip_netherite1",
+        "pitch": 0.749,
+        "volume": 0.76
+      },
+      {
+        "name": "minecraft:item/armor/equip_diamond1",
+        "pitch": 0.841
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_m1_sheath"
   }
