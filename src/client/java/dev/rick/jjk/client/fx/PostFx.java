@@ -30,6 +30,7 @@ public final class PostFx {
     private static final Set<ResourceLocation> FAILED = new HashSet<>();
     @Nullable private static RenderTarget figures;
     private static boolean figuresFresh;
+    private static boolean preload = true;
 
     private PostFx() {}
 
@@ -71,6 +72,11 @@ public final class PostFx {
 
     /** Draws this frame's effects over the level (called once the level and its outlines are on screen). */
     public static void render(float partialTick) {
+        if (preload && Minecraft.getInstance().level != null) {
+            // Compiled up front: the first impact frame of a session would otherwise stall the frame it is shown in.
+            preload = false;
+            for (ResourceLocation id : ImpactFrames.allEffects()) chain(id);
+        }
         ResourceLocation mask = ImpactFrames.maskChain();
         List<ResourceLocation> rest = ImpactFrames.current();
         if (mask == null && rest.isEmpty()) {
@@ -80,9 +86,15 @@ public final class PostFx {
         RenderSystem.disableBlend();
         RenderSystem.disableDepthTest();
         RenderSystem.resetTextureMatrix();
-        if (mask != null && figuresFresh) run(mask, partialTick);
+        if (mask != null) {
+            // No silhouettes this frame (its first, before they were captured): the depth-only look instead.
+            ResourceLocation fallback = ImpactFrames.maskFallback();
+            if (figuresFresh) run(mask, partialTick);
+            else if (fallback != null) run(fallback, partialTick);
+        }
         for (ResourceLocation id : rest) run(id, partialTick);
         figuresFresh = false;
+        ImpactFrames.frameDrawn();
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
     }
 
@@ -103,5 +115,6 @@ public final class PostFx {
         for (Optional<PostChain> c : CHAINS.values()) c.ifPresent(PostChain::close);
         CHAINS.clear();
         FAILED.clear();
+        preload = true;
     }
 }

@@ -51,7 +51,10 @@ public final class ImpactFrames {
     }
 
     private static List<Beat> sequence = List.of();
+    /** When the sequence's first frame was drawn (0: not drawn yet, so a slow frame before it costs nothing). */
     private static long started;
+    /** The last beat drawn, and the one this frame shows: a beat is never skipped before it has been on screen. */
+    private static int shown = -1, showing = -1;
     private static long slowUntil;
     @Nullable private static ResourceLocation held;
     @Nullable private static Ink heldInk;
@@ -113,7 +116,8 @@ public final class ImpactFrames {
             }
         }
         sequence = beats;
-        started = System.nanoTime();
+        started = 0;
+        shown = -1;
     }
 
     /** The slowed-time look for {@code ms} (extended if it is already on). */
@@ -129,10 +133,43 @@ public final class ImpactFrames {
     @Nullable
     private static Beat beat() {
         if (sequence.isEmpty()) return null;
-        double t = (System.nanoTime() - started) / 1e6;
-        for (Beat b : sequence) if (t < b.untilMs) return b;
-        sequence = List.of();
-        return null;
+        double t = started == 0 ? 0 : (System.nanoTime() - started) / 1e6;
+        int due = 0;
+        while (due < sequence.size() && t >= sequence.get(due).untilMs) due++;
+        // At a low frame rate (or after a hitch) the clock can pass a beat between two frames: it is shown anyway.
+        int i = Math.min(due, shown + 1);
+        if (i >= sequence.size()) {
+            sequence = List.of();
+            showing = -1;
+            return null;
+        }
+        showing = i;
+        return sequence.get(i);
+    }
+
+    /** A frame with this sequence on screen was drawn: its clock starts at the first one. */
+    public static void frameDrawn() {
+        if (sequence.isEmpty() || showing < 0) return;
+        if (started == 0) started = System.nanoTime();
+        shown = Math.max(shown, showing);
+    }
+
+    /** The inked look's depth-only version, for a frame whose figures weren't captured. */
+    @Nullable
+    public static ResourceLocation maskFallback() {
+        Ink i = ink();
+        return i == null ? null : i.depth;
+    }
+
+    /** Every post effect this can draw (loaded up front, so the first one shown doesn't stall on compiling it). */
+    public static List<ResourceLocation> allEffects() {
+        List<ResourceLocation> out = new ArrayList<>();
+        for (Ink i : new Ink[] {INK_A, INK_B, INK_REVERSE, BLACK_FLASH}) {
+            out.add(i.masked);
+            out.add(i.depth);
+        }
+        out.addAll(List.of(NEGATIVE, SLOWMO, SHARDS_RED, SHARDS_WHITE, THRESHOLD));
+        return out;
     }
 
     @Nullable
@@ -193,6 +230,7 @@ public final class ImpactFrames {
 
     public static void reset() {
         sequence = List.of();
+        shown = showing = -1;
         slowUntil = 0;
         held = null;
         heldInk = null;
