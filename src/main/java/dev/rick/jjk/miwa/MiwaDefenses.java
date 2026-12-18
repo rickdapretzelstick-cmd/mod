@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
-/** Miwa's two defenses: the stance's parry window, and Iai Step's pass-through. */
+/** Miwa's defenses: Batto Circle's parry window and its Simple Domain, and Iai Step's pass-through. */
 public final class MiwaDefenses {
     private MiwaDefenses() {}
 
@@ -46,7 +46,7 @@ public final class MiwaDefenses {
 
         @Override
         public boolean isActive(LivingEntity defender) {
-            return SimpleDomainAbility.parrying(defender);
+            return BattoParryAbility.open(defender);
         }
 
         @Override
@@ -59,7 +59,51 @@ public final class MiwaDefenses {
 
         @Override
         public void afterIntercept(LivingEntity defender, IncomingAttack attack, DefenseResult result) {
-            SimpleDomainAbility.parried(defender, attack.attacker, attack.direct, "miwa_reflect".equals(result.reason()));
+            BattoParryAbility.caught(defender, attack.attacker, attack.direct, "miwa_reflect".equals(result.reason()));
+        }
+    }
+
+    /**
+     * Batto Circle is a Simple Domain: a domain's sure-hit that reaches her inside it is neutralised, for
+     * {@code sureHitCost} cursed energy each. When she can't pay, the circle breaks (its cooldown starts) and the hit
+     * lands. Only the sure-hit's guarantee is answered: anything else that would hit her still does.
+     */
+    public static final class SimpleDomain implements DefenseLayer {
+        @Override
+        public String id() {
+            return "miwa_simple_domain";
+        }
+
+        @Override
+        public int priority() {
+            return 67;
+        }
+
+        @Override
+        public boolean isActive(LivingEntity defender) {
+            return MiwaState.of(defender).batto;
+        }
+
+        @Override
+        public DefenseResult intercept(LivingEntity defender, IncomingAttack attack) {
+            if (!attack.has(AttackTag.SURE_HIT)) return DefenseResult.PASS;
+            AbilityCaster c = Casters.getOrNull(defender);
+            if (c == null) return DefenseResult.PASS;
+            if (!c.spend(MiwaCombat.cfg().sureHitCost)) {
+                BattoCircleAbility.end(c, "broken");
+                if (defender.level() instanceof ServerLevel sl) {
+                    Fx.play(sl, "miwa_circle_break", defender.position().add(0, 0.2, 0), Vec3.ZERO, 1f, defender.getId());
+                }
+                return DefenseResult.PASS;
+            }
+            return DefenseResult.negate("miwa_simple_domain");
+        }
+
+        @Override
+        public void afterIntercept(LivingEntity defender, IncomingAttack attack, DefenseResult result) {
+            if (defender.level() instanceof ServerLevel sl) {
+                Fx.play(sl, "miwa_simple_domain", defender.position().add(0, 0.2, 0), Vec3.ZERO, 1f, defender.getId());
+            }
         }
     }
 

@@ -15,8 +15,7 @@ import dev.rick.jjk.core.combat.Statuses;
 import dev.rick.jjk.entity.TrainingDummy;
 import dev.rick.jjk.miwa.MiwaCharacter;
 import dev.rick.jjk.miwa.MiwaCombat;
-import dev.rick.jjk.miwa.PassingCutAbility;
-import dev.rick.jjk.miwa.SimpleDomainAbility;
+import dev.rick.jjk.miwa.MiwaState;
 import dev.rick.jjk.registry.ModDamageTypes;
 import dev.rick.jjk.registry.ModEntities;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -26,13 +25,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Kasumi Miwa (New Shadow Style): the stance and its release, the Perfect Draw on someone entering, the branches from
- * the stance (Passing Cut, Piercing Flurry, Scabbard Lure), the parry and its free follow-up, a whiffed parry, the
- * stance breaking under a stun, and off-stance hits taking time off the stance's cooldown.
+ * Kasumi Miwa (New Shadow Style), the overhauled kit (docs/MIWA_MOVESET.md): both movesets on the four keys, Batto Circle
+ * (entering, leaving, lapsing, breaking, its Simple Domain against a sure-hit), every move's hits and movement, the
+ * hit-confirm gates (a dodged opening cut ends Crosscut Pursuit and Batto Rush), the true Perfect Draw read at the press,
+ * the parry and its free follow-up, the refund, and the M1s.
  */
 public class MiwaGameTests {
     private static void floor(GameTestHelper h, int size) {
@@ -86,83 +85,289 @@ public class MiwaGameTests {
         release(e, slot);
     }
 
-    @GameTest(maxTicks = 20, padding = 8, environment = "jjk-test:miwa")
-    public void herKitIsBoundAndTheAwakeningKeyIsEmpty(GameTestHelper h) {
+
+    private static String cast(LivingEntity m) {
+        var c = Casters.get(m).cast();
+        return c == null || c.isFinished() ? "" : c.ability.id;
+    }
+
+    /** Enters Batto Circle and waits out the plant. */
+    private static void enter(GameTestHelper h, LivingEntity m) {
+        h.assertTrue(press(m, AbilitySlot.SKILL_2), "Batto Circle (" + Casters.get(m).lastRefusal + ")");
+    }
+
+    @GameTest(maxTicks = 30, padding = 8, environment = "jjk-test:miwa")
+    public void bothMovesetsAreBoundOnTheSameKeys(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy m = miwa(h, 2, 2, null);
         AbilityCaster c = Casters.get(m);
         h.assertValueEqual(c.character().id, MiwaCharacter.ID, "New Shadow Style assigned");
         AbilitySlot[] slots = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5};
-        String[] ids = {"scabbard", "simple_domain", "passing_cut", "piercing_flurry", "iai_step"};
-        for (int i = 0; i < slots.length; i++) h.assertValueEqual(c.ability(slots[i]).id, ids[i], "slot " + slots[i]);
+        String[] base = {"three_beat", "batto_circle", "piercing_advance", "crosscut_pursuit", "iai_step"};
+        String[] batto = {"perfect_draw", "batto_circle", "rising_moon", "batto_rush", "batto_parry"};
+        for (int i = 0; i < slots.length; i++) h.assertValueEqual(c.ability(slots[i]).id, base[i], "slot " + slots[i]);
         h.assertTrue(c.ability(AbilitySlot.ULTIMATE) == null, "G is empty");
-        double base = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getBaseValue();
-        h.assertTrue(Math.abs(m.getMaxHealth() - base * 0.9) < 0.01, "90% health (" + m.getMaxHealth() + " of " + base + ")");
-        h.succeed();
+        double hp = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getBaseValue();
+        h.assertTrue(Math.abs(m.getMaxHealth() - hp * 0.9) < 0.01, "90% health");
+        enter(h, m);
+        h.runAfterDelay(2, () -> {
+            h.assertValueEqual(c.mode(), MiwaCharacter.BATTO, "the stance's moveset");
+            for (int i = 0; i < slots.length; i++) h.assertValueEqual(c.ability(slots[i]).id, batto[i], "stance slot " + slots[i]);
+            h.assertTrue(Combat.has(m, CombatStatus.BATTO), "synced for clients (the circle, the stance pose)");
+            h.succeed();
+        });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
-    public void releasingTheStanceCutsInsideTheCircleOnly(GameTestHelper h) {
-        floor(h, 14);
-        TrainingDummy in = dummy(h, 4.5, 6.0);
-        TrainingDummy out = dummy(h, 4.5, 11.5);
-        TrainingDummy m = miwa(h, 4.5, 4.5, in);
-        float inHp = in.getHealth(), outHp = out.getHealth();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance (" + Casters.get(m).lastRefusal + ")");
-        h.runAfterDelay(4, () -> {
-            h.assertTrue(SimpleDomainAbility.stance(m) != null, "holding the stance");
-            release(m, AbilitySlot.SKILL_2);
+    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    public void pressingTwoAgainLeavesTheStanceAndStartsItsCooldown(GameTestHelper h) {
+        floor(h, 6);
+        TrainingDummy m = miwa(h, 2, 2, null);
+        enter(h, m);
+        h.runAfterDelay(4, () -> h.assertValueEqual(Casters.get(m).cooldown(AbilitySlot.SKILL_2, MiwaCharacter.BASE), 0,
+                "no cooldown while it is up"));
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(MiwaState.of(m).batto, "still up");
+            press(m, AbilitySlot.SKILL_2);
+            h.assertFalse(MiwaState.of(m).batto, "left");
+            h.assertFalse(Combat.has(m, CombatStatus.BATTO), "status cleared");
+            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 150, "its cooldown started as it ended");
+            h.assertValueEqual(Casters.get(m).mode(), MiwaCharacter.BASE, "back to the normal moveset");
+            h.succeed();
         });
-        h.runAfterDelay(24, () -> {
-            h.assertTrue(in.getHealth() < inHp - 4f, "the one inside was cut (" + (inHp - in.getHealth()) + ")");
-            h.assertValueEqual(out.getHealth(), outHp, "the one outside wasn't");
-            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 100, "the stance's cooldown started when it ended");
+    }
+
+    @GameTest(maxTicks = 120, padding = 8, environment = "jjk-test:miwa")
+    public void theStanceLapsesWhenHerEnergyRunsOut(GameTestHelper h) {
+        floor(h, 6);
+        TrainingDummy m = miwa(h, 2, 2, null);
+        enter(h, m);
+        h.runAfterDelay(10, () -> Casters.get(m).setEnergy(8f));
+        h.runAfterDelay(60, () -> {
+            h.assertFalse(MiwaState.of(m).batto, "drained out");
+            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 0, "cooldown started");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    public void aStunBreaksTheStance(GameTestHelper h) {
+        floor(h, 8);
+        TrainingDummy m = miwa(h, 3.5, 3.5, null);
+        enter(h, m);
+        h.runAfterDelay(10, () -> Statuses.apply(m, CombatStatus.HITSTUN, 10));
+        h.runAfterDelay(13, () -> {
+            h.assertFalse(MiwaState.of(m).batto, "the stance broke");
+            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 0, "and its cooldown started");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    public void asASimpleDomainItTurnsASureHitAsideForEnergy(GameTestHelper h) {
+        floor(h, 10);
+        TrainingDummy a = dummy(h, 6.5, 6.5);
+        TrainingDummy m = miwa(h, 3.5, 3.5, null);
+        enter(h, m);
+        h.runAfterDelay(10, () -> {
+            float hp = m.getHealth(), ce = Casters.get(m).energy();
+            HitResolver.resolve(Hit.builder(a, "test_sure_hit").type(ModDamageTypes.SURE_HIT).damage(6f).tag(AttackTag.SURE_HIT, AttackTag.UNBLOCKABLE)
+                    .origin(a.getEyePosition()).build(), m);
+            h.assertValueEqual(m.getHealth(), hp, "the sure-hit was neutralised");
+            h.assertTrue(Casters.get(m).energy() <= ce - MiwaCombat.cfg().sureHitCost + 0.5f, "for its energy");
+            // Without the energy to pay, the circle breaks and the hit lands.
+            Casters.get(m).setEnergy(2f);
+            HitResolver.resolve(Hit.builder(a, "test_sure_hit").type(ModDamageTypes.SURE_HIT).damage(6f).tag(AttackTag.SURE_HIT, AttackTag.UNBLOCKABLE)
+                    .origin(a.getEyePosition()).build(), m);
+            h.assertTrue(m.getHealth() < hp, "unpaid: it lands");
+            h.assertFalse(MiwaState.of(m).batto, "and the circle broke");
             h.succeed();
         });
     }
 
     @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
-    public void aPerfectDrawOnSomeoneEnteringHitsHarder(GameTestHelper h) {
+    public void threeBeatFormLandsThreeCutsAndOnlyTheLastKnocksBack(GameTestHelper h) {
         floor(h, 14);
+        TrainingDummy t = dummy(h, 4.5, 6.8);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        float hp = t.getHealth();
+        int[] at = MiwaCombat.cfg().beatTicks;
+        AtomicReference<Float> afterOne = new AtomicReference<>();
+        AtomicReference<Vec3> before3 = new AtomicReference<>();
+        h.assertTrue(press(m, AbilitySlot.SKILL_1), "Three-Beat Form (" + Casters.get(m).lastRefusal + ")");
+        h.runAfterDelay(at[0] - 1, () -> h.assertValueEqual(t.getHealth(), hp, "nothing before the first beat"));
+        h.runAfterDelay(at[0] + 1, () -> afterOne.set(hp - t.getHealth()));
+        h.runAfterDelay(at[1] + 1, () -> h.assertTrue(hp - t.getHealth() > afterOne.get() + 0.5f, "the second beat is its own hit"));
+        h.runAfterDelay(at[2] - 1, () -> {
+            before3.set(t.position());
+            h.assertTrue(t.distanceTo(m) < 3.2, "the first two keep them in front of her (" + t.distanceTo(m) + ")");
+        });
+        h.runAfterDelay(at[2] + 10, () -> {
+            h.assertTrue(afterOne.get() > 1f, "the first beat landed (" + afterOne.get() + ")");
+            h.assertTrue(hp - t.getHealth() > 10f, "all three landed (" + (hp - t.getHealth()) + ")");
+            h.assertTrue(t.position().distanceTo(before3.get()) > 1.0, "the third knocked them away (" + t.position().distanceTo(before3.get()) + ")");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    public void aPerfectDrawPressedAsTheyCrossInIsTheTrueOne(GameTestHelper h) {
+        floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 12.5);
         TrainingDummy m = miwa(h, 4.5, 4.5, t);
         float hp = t.getHealth();
-        AtomicReference<SimpleDomainAbility.Instance> stance = new AtomicReference<>();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(30, () -> {
-            stance.set(SimpleDomainAbility.stance(m));
-            // Rushes in: inside the circle in one step.
-            t.teleportTo(m.getX(), m.getY(), m.getZ() + 2.0);
+        enter(h, m);
+        h.runAfterDelay(20, () -> t.teleportTo(m.getX(), m.getY(), m.getZ() + 2.6));
+        h.runAfterDelay(23, () -> {
+            face(m, t.getBoundingBox().getCenter());
+            h.assertTrue(press(m, AbilitySlot.SKILL_1), "Perfect Draw (" + Casters.get(m).lastRefusal + ")");
         });
-        h.runAfterDelay(32, () -> release(m, AbilitySlot.SKILL_2));
-        h.runAfterDelay(42, () -> {
-            float plain = MiwaCombat.cfg().drawDamageMin;
+        h.runAfterDelay(23 + MiwaCombat.cfg().perfectStill + 4, () -> {
             float dealt = hp - t.getHealth();
-            h.assertTrue(stance.get() != null && stance.get().wasPerfect(), "a Perfect Draw");
-            h.assertTrue(dealt >= plain * 1.8f, "double the full circle's cut (" + dealt + ")");
+            h.assertTrue(dealt >= MiwaCombat.cfg().truePerfectDamage * 0.9f, "the true draw's damage (" + dealt + ")");
+            h.assertTrue(MiwaState.of(m).batto, "the stance stays up");
+        });
+        h.runAfterDelay(23 + MiwaCombat.cfg().perfectStill + 12, () -> {
+            h.assertTrue(Combat.has(t, CombatStatus.KNOCKDOWN), "the true draw knocks them down");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    public void aPerfectDrawOnSomeoneAlreadyInsideIsThePlainOne(GameTestHelper h) {
+        floor(h, 14);
+        TrainingDummy t = dummy(h, 4.5, 7.0);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        float hp = t.getHealth();
+        enter(h, m);
+        h.runAfterDelay(20, () -> h.assertTrue(press(m, AbilitySlot.SKILL_1), "Perfect Draw (" + Casters.get(m).lastRefusal + ")"));
+        h.runAfterDelay(20 + MiwaCombat.cfg().perfectStill + 1, () -> h.assertValueEqual(t.getHealth(), hp, "the still beat: nothing yet"));
+        h.runAfterDelay(20 + MiwaCombat.cfg().perfectStill + 6, () -> {
+            float dealt = hp - t.getHealth();
+            h.assertTrue(dealt > 4f && dealt < MiwaCombat.cfg().truePerfectDamage * 0.85f, "the plain draw (" + dealt + ")");
+            h.assertFalse(Combat.has(t, CombatStatus.KNOCKDOWN), "no knockdown");
             h.succeed();
         });
     }
 
     @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
-    public void passingCutGoesThroughAndTheCutLandsABeatLater(GameTestHelper h) {
-        floor(h, 14);
-        // Kept near the plot's corner: she ends up behind the target, still inside the plot's ticking chunks.
-        TrainingDummy t = dummy(h, 4.5, 2.5);
-        TrainingDummy m = miwa(h, 4.5, 0.5, t);
+    public void piercingAdvanceReallyTravelsAndStrikesOnce(GameTestHelper h) {
+        floor(h, 16);
+        TrainingDummy t = dummy(h, 2.5, 7.5);
+        TrainingDummy m = miwa(h, 2.5, 1.5, t);
         float hp = t.getHealth();
         Vec3 start = m.position();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(3, () -> h.assertTrue(press(m, AbilitySlot.SKILL_3), "Passing Cut from the stance (" + Casters.get(m).lastRefusal + ")"));
-        h.runAfterDelay(7, () -> {
-            h.assertTrue(Casters.get(m).cast() instanceof PassingCutAbility.Instance p && p.passed(), "she passed through");
-            h.assertTrue(m.getZ() > t.getZ() + 0.5, "she stands behind them (" + m.position() + " vs " + t.position() + ")");
-            h.assertValueEqual(t.getHealth(), hp, "the cut hasn't landed yet");
+        h.assertTrue(press(m, AbilitySlot.SKILL_3), "Piercing Advance (" + Casters.get(m).lastRefusal + ")");
+        h.runAfterDelay(MiwaCombat.cfg().advanceWindup - 1, () -> h.assertTrue(m.position().distanceTo(start) < 0.3, "the coil: rooted"));
+        h.runAfterDelay(MiwaCombat.cfg().advanceWindup + MiwaCombat.cfg().advanceLungeTicks + 3, () -> {
+            h.assertTrue(m.position().distanceTo(start) > 3.0, "her body travelled (" + m.position().distanceTo(start) + ")");
+            float dealt = hp - t.getHealth();
+            h.assertTrue(dealt > 3f && dealt < MiwaCombat.cfg().advanceDamage * 1.6f, "one thrust, struck once (" + dealt + ")");
+            h.succeed();
         });
-        h.runAfterDelay(16, () -> {
-            h.assertTrue(t.getHealth() < hp - 5f, "the cut caught up (" + (hp - t.getHealth()) + ")");
-            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 0 && Casters.get(m).cooldown(AbilitySlot.SKILL_3) > 0,
-                    "the branch ended the stance (both on cooldown)");
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    public void risingMoonLaunchesThemStraightUp(GameTestHelper h) {
+        floor(h, 12);
+        TrainingDummy t = dummy(h, 4.5, 6.8);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        double y0 = t.getY();
+        enter(h, m);
+        h.runAfterDelay(10, () -> h.assertTrue(press(m, AbilitySlot.SKILL_3), "Rising Moon (" + Casters.get(m).lastRefusal + ")"));
+        h.runAfterDelay(10 + MiwaCombat.cfg().risingWindup + 5, () -> {
+            h.assertTrue(t.getY() > y0 + 1.2, "launched (" + (t.getY() - y0) + ")");
+            h.assertTrue(MiwaState.of(m).batto, "the stance stays up");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    public void crosscutPursuitClosesInPivotsAndFinishesHardest(GameTestHelper h) {
+        floor(h, 16);
+        TrainingDummy t = dummy(h, 4.5, 9.0);
+        TrainingDummy m = miwa(h, 4.5, 4.0, t);
+        float hp = t.getHealth();
+        int[] at = MiwaCombat.cfg().crosscutTicks;
+        AtomicReference<Float> two = new AtomicReference<>();
+        AtomicReference<Vec3> side = new AtomicReference<>();
+        h.assertTrue(press(m, AbilitySlot.SKILL_4), "Crosscut Pursuit (" + Casters.get(m).lastRefusal + ")");
+        h.runAfterDelay(at[0] + 1, () -> h.assertTrue(hp - t.getHealth() > 1f, "cut 1 on arrival (" + (hp - t.getHealth()) + ")"));
+        h.runAfterDelay(at[1] + 1, () -> {
+            two.set(hp - t.getHealth());
+            side.set(m.position().subtract(t.position()));
+        });
+        h.runAfterDelay(at[2] + 8, () -> {
+            Vec3 approach = new Vec3(0, 0, -1);
+            Vec3 s = side.get();
+            double ang = Math.toDegrees(Math.acos(Mth.clamp((s.x * approach.x + s.z * approach.z) / Math.max(1e-3, Math.hypot(s.x, s.z)), -1, 1)));
+            h.assertTrue(ang > 45, "she pivoted round them (" + Math.round(ang) + " deg from where she came in)");
+            float third = hp - t.getHealth() - two.get();
+            h.assertTrue(third > two.get() * 0.6f, "the finisher is the biggest blow (" + two.get() + " then " + third + ")");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    public void aDodgedOpeningCutEndsThePursuit(GameTestHelper h) {
+        floor(h, 16);
+        TrainingDummy t = dummy(h, 4.5, 7.5);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        float hp = t.getHealth();
+        Statuses.apply(t, CombatStatus.EVADING, 60);
+        h.assertTrue(press(m, AbilitySlot.SKILL_4), "Crosscut Pursuit");
+        int[] at = MiwaCombat.cfg().crosscutTicks;
+        h.runAfterDelay(at[0] + MiwaCombat.cfg().crosscutEndTicks + 2, () -> {
+            h.assertValueEqual(t.getHealth(), hp, "nothing landed");
+            h.assertValueEqual(cast(m), "", "it broke off into its recovery, not swinging on (would run to " + (at[2] + MiwaCombat.cfg().crosscutEndTicks) + ")");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100, padding = 8, environment = "jjk-test:miwa")
+    public void battoRushSpendsTheStanceAndTheCutsOpenAfterTheNoto(GameTestHelper h) {
+        floor(h, 16);
+        TrainingDummy t = dummy(h, 4.5, 8.5);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        float hp = t.getHealth();
+        JJKConfig.Miwa cfg = MiwaCombat.cfg();
+        AtomicReference<Float> atFinisher = new AtomicReference<>();
+        AtomicReference<Vec3> held = new AtomicReference<>();
+        enter(h, m);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(press(m, AbilitySlot.SKILL_4), "Batto Rush (" + Casters.get(m).lastRefusal + ")");
+            h.assertFalse(MiwaState.of(m).batto, "the stance is spent on it");
+        });
+        h.runAfterDelay(10 + cfg.rushPrep - 1, () -> h.assertValueEqual(t.getHealth(), hp, "the preparation: nothing yet"));
+        h.runAfterDelay(10 + cfg.rushFinisherTick + 1, () -> {
+            atFinisher.set(hp - t.getHealth());
+            held.set(t.position());
+            h.assertTrue(atFinisher.get() > 4f, "the passes and the finisher landed (" + atFinisher.get() + ")");
+        });
+        h.runAfterDelay(10 + cfg.rushFinisherTick + cfg.rushDelay - 1, () ->
+                h.assertTrue(t.position().distanceTo(held.get()) < 0.6, "held where she cut them until the noto"));
+        h.runAfterDelay(10 + cfg.rushFinisherTick + cfg.rushDelay + 6, () -> {
+            float total = hp - t.getHealth();
+            h.assertTrue(total > atFinisher.get() + 2f, "then the delayed cuts opened (" + atFinisher.get() + " -> " + total + ")");
+            h.assertTrue(t.position().distanceTo(held.get()) > 1.0, "and threw them (" + t.position().distanceTo(held.get()) + ")");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    public void battoRushBreaksOffWhenTheFirstCutFindsNothing(GameTestHelper h) {
+        floor(h, 16);
+        TrainingDummy t = dummy(h, 4.5, 8.0);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
+        float hp = t.getHealth();
+        JJKConfig.Miwa cfg = MiwaCombat.cfg();
+        enter(h, m);
+        h.runAfterDelay(10, () -> {
+            Statuses.apply(t, CombatStatus.EVADING, 60);
+            h.assertTrue(press(m, AbilitySlot.SKILL_4), "Batto Rush");
+        });
+        h.runAfterDelay(10 + cfg.rushFinisherTick + cfg.rushDelay + 4, () -> {
+            h.assertValueEqual(t.getHealth(), hp, "nothing landed, no delayed reaction");
+            h.assertValueEqual(cast(m), "", "broken off");
             h.succeed();
         });
     }
@@ -173,16 +378,16 @@ public class MiwaGameTests {
         TrainingDummy a = dummy(h, 4.5, 6.5);
         TrainingDummy m = miwa(h, 4.5, 4.5, a);
         float hp = m.getHealth();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(3, () -> tap(m, AbilitySlot.SKILL_5));
-        h.runAfterDelay(5, () -> HitResolver.resolve(Hit.builder(a, "test_blow").type(ModDamageTypes.MELEE).damage(6f).tag(AttackTag.MELEE)
+        enter(h, m);
+        h.runAfterDelay(10, () -> h.assertTrue(press(m, AbilitySlot.SKILL_5), "the parry (" + Casters.get(m).lastRefusal + ")"));
+        h.runAfterDelay(12, () -> HitResolver.resolve(Hit.builder(a, "test_blow").type(ModDamageTypes.MELEE).damage(6f).tag(AttackTag.MELEE)
                 .origin(a.getEyePosition()).hitstun(10).build(), m));
-        h.runAfterDelay(7, () -> {
+        h.runAfterDelay(14, () -> {
             h.assertValueEqual(m.getHealth(), hp, "the blow was parried");
             h.assertTrue(Combat.has(a, CombatStatus.GUARD_BROKEN), "the attacker is staggered");
             h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_5) > 100, "R's full cooldown");
             h.assertTrue(press(m, AbilitySlot.SKILL_3), "the free follow-up (" + Casters.get(m).lastRefusal + ")");
-            h.assertTrue(Casters.get(m).cast() instanceof PassingCutAbility.Instance, "Passing Cut on the attacker");
+            h.assertValueEqual(cast(m), "rising_moon", "Rising Moon on the attacker");
             h.assertValueEqual(Casters.get(m).cooldown(AbilitySlot.SKILL_3), 0, "free: no cooldown started");
             h.succeed();
         });
@@ -192,81 +397,29 @@ public class MiwaGameTests {
     public void aWhiffedParryKeepsTheStanceAndCostsOnlyR(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(3, () -> tap(m, AbilitySlot.SKILL_5));
-        h.runAfterDelay(3 + MiwaCombat.cfg().parryTicks + 3, () -> {
-            h.assertTrue(SimpleDomainAbility.stance(m) != null, "still in the stance");
+        enter(h, m);
+        h.runAfterDelay(10, () -> press(m, AbilitySlot.SKILL_5));
+        h.runAfterDelay(10 + MiwaCombat.cfg().parryTicks + 3, () -> {
+            h.assertTrue(MiwaState.of(m).batto, "still in the stance");
             int cd = Casters.get(m).cooldown(AbilitySlot.SKILL_5);
             h.assertTrue(cd > 0 && cd <= MiwaCombat.cfg().parryWhiffCooldown, "R's short cooldown (" + cd + ")");
-            release(m, AbilitySlot.SKILL_2);
             h.succeed();
         });
     }
 
     @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
-    public void scabbardLurePullsThemIntoTheCircleAndTheStanceStays(GameTestHelper h) {
-        floor(h, 16);
-        // Kept near the plot's corner, inside its ticking chunks.
-        TrainingDummy t = dummy(h, 1.5, 6.5);
-        TrainingDummy m = miwa(h, 1.5, 0.5, t);
-        AtomicBoolean seen = new AtomicBoolean();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(3, () -> {
-            face(m, t.getBoundingBox().getCenter());
-            h.assertTrue(press(m, AbilitySlot.SKILL_1), "Scabbard Lure (" + Casters.get(m).lastRefusal + ")");
-        });
-        h.succeedWhen(() -> {
-            SimpleDomainAbility.Instance s = SimpleDomainAbility.stance(m);
-            h.assertTrue(s != null, "the stance stayed up");
-            double d = Math.hypot(t.getX() - m.getX(), t.getZ() - m.getZ());
-            h.assertTrue(d <= s.radius() + 0.3, "pulled inside the circle (" + d + " vs " + s.radius() + "; hp " + t.getHealth() + ", overlays "
-                    + Casters.get(m).overlays().size() + ", scabbard " + Casters.get(m).cooldown(AbilitySlot.SKILL_1) + ")");
-            if (!seen.getAndSet(true)) release(m, AbilitySlot.SKILL_2);
-        });
-    }
-
-    @GameTest(maxTicks = 100, padding = 8, environment = "jjk-test:miwa")
-    public void piercingFlurryEndsKickingThemOffTheBlade(GameTestHelper h) {
-        floor(h, 16);
-        TrainingDummy t = dummy(h, 4.5, 6.3);
-        TrainingDummy m = miwa(h, 4.5, 4.5, t);
-        float hp = t.getHealth();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(3, () -> h.assertTrue(press(m, AbilitySlot.SKILL_4), "Piercing Flurry (" + Casters.get(m).lastRefusal + ")"));
-        h.runAfterDelay(50, () -> {
-            double moved = t.position().distanceTo(new Vec3(m.getX(), t.getY(), m.getZ()));
-            h.assertTrue(hp - t.getHealth() > 8f, "the impaling thrust and the kick landed (" + (hp - t.getHealth()) + ")");
-            h.assertTrue(moved > 3.5, "kicked off the blade, away from her (" + moved + ")");
-            h.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
-    public void offStanceHitsTakeTimeOffTheStancesCooldown(GameTestHelper h) {
+    public void offStanceFinishersTakeTimeOffTheStancesCooldown(GameTestHelper h) {
         floor(h, 14);
-        // Kept near the plot's corner: she ends up behind the target, still inside the plot's ticking chunks.
-        TrainingDummy t = dummy(h, 4.5, 3.5);
-        TrainingDummy m = miwa(h, 4.5, 0.5, t);
+        TrainingDummy t = dummy(h, 4.5, 6.8);
+        TrainingDummy m = miwa(h, 4.5, 4.5, t);
         AbilityCaster c = Casters.get(m);
         c.startCooldown(AbilitySlot.SKILL_2, MiwaCharacter.BASE, 200);
         int before = c.cooldown(AbilitySlot.SKILL_2);
-        h.assertTrue(press(m, AbilitySlot.SKILL_3), "off-stance Passing Cut (" + c.lastRefusal + ")");
-        h.runAfterDelay(20, () -> {
+        h.assertTrue(press(m, AbilitySlot.SKILL_1), "Three-Beat Form (" + c.lastRefusal + ")");
+        int end = MiwaCombat.cfg().beatTicks[2] + 2;
+        h.runAfterDelay(end, () -> {
             int now = c.cooldown(AbilitySlot.SKILL_2);
-            h.assertTrue(now <= before - 20 - MiwaCombat.cfg().refundPassing + 2, "refunded (" + before + " -> " + now + ")");
-            h.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
-    public void aStunBreaksTheStance(GameTestHelper h) {
-        floor(h, 8);
-        TrainingDummy m = miwa(h, 3.5, 3.5, null);
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(4, () -> Statuses.apply(m, CombatStatus.HITSTUN, 10));
-        h.runAfterDelay(7, () -> {
-            h.assertTrue(SimpleDomainAbility.stance(m) == null, "the stance broke");
-            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 0, "and its cooldown started");
+            h.assertTrue(now <= before - end - MiwaCombat.cfg().refundBeat + 2, "refunded (" + before + " -> " + now + ")");
             h.succeed();
         });
     }
@@ -305,24 +458,6 @@ public class MiwaGameTests {
         h.runAfterDelay(2 + 12, () -> h.assertTrue(Combat.has(m, CombatStatus.KATANA), "it rests where the swing ended, still out"));
         h.runAfterDelay(2 + JJKConfig.get().melee.chainResetTicks + 8, () -> {
             h.assertFalse(Combat.has(m, CombatStatus.KATANA), "the chain lapsed: slid home");
-            h.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
-    public void passingCutFromTheStanceLandsAsADelayedMultislash(GameTestHelper h) {
-        floor(h, 14);
-        TrainingDummy t = dummy(h, 4.5, 2.5);
-        TrainingDummy m = miwa(h, 4.5, 0.5, t);
-        float hp = t.getHealth();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "stance");
-        h.runAfterDelay(3, () -> h.assertTrue(press(m, AbilitySlot.SKILL_3), "Passing Cut from the stance (" + Casters.get(m).lastRefusal + ")"));
-        AtomicReference<Float> afterOpening = new AtomicReference<>();
-        h.runAfterDelay(13, () -> afterOpening.set(hp - t.getHealth()));
-        h.runAfterDelay(35, () -> {
-            float total = hp - t.getHealth();
-            h.assertTrue(total > afterOpening.get() + 2f, "the slashes kept landing after the opening cut (" + afterOpening.get() + " -> " + total + ")");
-            h.assertTrue(total >= 9f, "the multislash adds up to the full cut (" + total + ")");
             h.succeed();
         });
     }

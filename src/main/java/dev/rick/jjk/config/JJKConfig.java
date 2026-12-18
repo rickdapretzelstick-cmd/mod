@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 15;
+    public static final int CURRENT_VERSION = 16;
     public int version;
 
     public General general = new General();
@@ -1526,8 +1526,9 @@ public final class JJKConfig {
     }
 
     /**
-     * Kasumi Miwa (New Shadow Style): one stance with branches (docs/MIWA_KIT_PROMPT.md). Ticks unless noted; distances in
-     * blocks.
+     * Kasumi Miwa (New Shadow Style): four moves and Batto Circle, the stance (her Simple Domain) that turns 1, 3 and 4
+     * into their draw-cut forms (docs/MIWA_MOVESET.md). Ticks unless noted; distances in blocks. Each move's hit ticks
+     * are counted from its press and match its clips (tools/gen_miwa_anims.py).
      */
     public static final class Miwa {
         public float maxCursedEnergy = 800f;
@@ -1536,30 +1537,84 @@ public final class JJKConfig {
         public float finisherThreshold = 0.2f;
         /** The katana stays drawn this long after her last cut, then goes back in its sheath. */
         public int katanaHolsterTicks = 160;
-        // 2 · Simple Domain: the stance. The circle grows from radiusMin to radiusMax over growTicks; CE drains while held.
-        public float stanceCost = 30f;
-        public float stanceDrainPerSecond = 22f;
-        public int stanceCooldown = 240;
-        public int stanceMaxTicks = 120;
-        public double radiusMin = 2.2, radiusMax = 5.0;
-        public int growTicks = 30;
-        /** How far above and below her the release reaches (the Perfect Draw reaches perfectHeight above). */
-        public double drawHeight = 1.6, perfectHeight = 4.0;
-        /** The release: drawDamageMax at the smallest circle, falling to drawDamageMin at the largest. */
-        public float drawDamageMax = 9f, drawDamageMin = 5f;
-        /** Released this soon after someone entered the circle: the Perfect Draw. */
-        public int perfectWindow = 5;
-        public float perfectMultiplier = 2f;
-        public int perfectKnockdown = 40;
-        /** The cut lands this long after the draw (the line it lays hangs, then snaps). */
-        public int drawSnapDelay = 3, perfectSnapDelay = 2;
-        /** Both of them held in the Perfect Draw's cut, and in the flurry's buried thrust. */
-        public int perfectHitStop = 4, buryHitStop = 3;
         /**
-         * Her M1 bites: on contact the blade meets resistance, both of them held this long (light / heavier blows) while
-         * the swing strains, then it drives through and the knockback lands.
+         * Her blows bite: on contact the blade meets resistance, both of them held this long (light / heavier blows), then
+         * it drives through and the knockback lands.
          */
         public int biteTicks = 2, heavyBiteTicks = 3;
+
+        // 2 · New Shadow Style: Batto Circle (her Simple Domain). Press to enter, press again to leave.
+        public float battoCost = 20f;
+        public float battoDrainPerSecond = 12f;
+        public int battoMaxTicks = 240;
+        public int battoCooldown = 200;
+        /** The plant before the stance is up (moves wait for it). */
+        public int battoEnterTicks = 6;
+        public double battoRadius = 3.6;
+        /** How far below and above her feet the circle reads someone as inside. */
+        public double circleBelow = 1.6, circleAbove = 4.0;
+        /** Her walk in the stance (a slow suriashi). */
+        public float battoMoveSpeed = 0.55f;
+        /** Someone who crossed into the circle this recently is "fresh": the Perfect Draw on them is a true one. */
+        public int perfectWindow = 10;
+        /** A domain's sure-hit the circle neutralises costs this much cursed energy; without it, the stance breaks. */
+        public float sureHitCost = 25f;
+
+        // 1 · Three-Beat Form: three timed cuts, a step into each (hit ticks from the press).
+        public float beatCost = 10f;
+        public int beatCooldown = 120;
+        public int[] beatTicks = {6, 12, 20};
+        public float[] beatDamage = {4f, 4f, 7f};
+        public double beatReach = 3.4, beatStep = 0.5;
+        public int beatGuardDamage = 12;
+        public int beatEndTicks = 30;
+
+        // 1 (stance) · Perfect Draw: stillness, one explosive step, one draw; the cut shows a beat after the blade passes.
+        public float perfectCost = 20f;
+        public int perfectCooldown = 180;
+        public int perfectStill = 7;
+        public double perfectLunge = 3.2, perfectReach = 4.4;
+        public float perfectDamage = 11f, truePerfectDamage = 17f;
+        public int perfectSnapDelay = 2, perfectKnockdown = 40, perfectHitStop = 4;
+        public int perfectEndTicks = 26;
+
+        // 3 · Piercing Advance: the coil, a driving lunge, the thrust carried through, the turn and the withdrawal.
+        public float advanceCost = 15f;
+        public int advanceCooldown = 140;
+        public int advanceWindup = 6, advanceLungeTicks = 4;
+        public double advanceSpeed = 1.3;
+        public float advanceDamage = 7f;
+        public int advanceStagger = 18, advanceGuardDamage = 10;
+        public int advanceEndTicks = 22;
+
+        // 3 (stance) · Rising Moon: low, a step, a rising crescent draw that launches.
+        public float risingCost = 15f;
+        public int risingCooldown = 160;
+        public int risingWindup = 6;
+        public double risingReach = 3.6, risingLaunch = 1.15;
+        public float risingDamage = 7f;
+        public int risingEndTicks = 20;
+
+        // 4 · Crosscut Pursuit: a burst and a draw-cut, a pivot round them and the reverse cut, a planted finisher.
+        public float crosscutCost = 20f;
+        public int crosscutCooldown = 200;
+        public double crosscutRange = 7;
+        public int[] crosscutTicks = {7, 13, 20};
+        public float[] crosscutDamage = {3.5f, 3.5f, 7f};
+        public int crosscutEndTicks = 32;
+
+        // 4 (stance) · Batto Rush: a held beat, a burst through them, three draw-cuts round them, the planted finisher, and
+        // the reaction a beat after it. Ends the stance.
+        public float rushCost = 30f;
+        public int rushCooldown = 320;
+        public double rushRange = 8;
+        public int rushPrep = 8;
+        public int[] rushCutTicks = {10, 13, 16};
+        public int rushFinisherTick = 21;
+        public float rushCutDamage = 2.5f, rushFinisherDamage = 6f, rushDelayedDamage = 4f;
+        public int rushHitStop = 5, rushDelay = 7;
+        public int rushEndTicks = 36;
+
         // R in the stance: the parry.
         public int parryTicks = 7;
         public int parryCooldown = 240;
@@ -1567,50 +1622,13 @@ public final class JJKConfig {
         public int parryStagger = 24;
         /** After a parry, 1, 3 or 4 is free (no CE, no cooldown) for this long. */
         public int freeWindow = 24;
-        // 1 · Scabbard: Rising Draw (stance, invader), Scabbard Lure (stance, nobody inside), Scabbard Toss (alone).
-        public int scabbardCooldown = 160;
-        public float scabbardCost = 15f;
-        public double tossRange = 12, lureRange = 14;
-        public double scabbardSpeed = 1.6;
-        public float tossDamage = 3f;
-        public int tossStagger = 10;
-        public int lureStagger = 14;
-        public float risingDamage = 7f;
-        // 3 · Passing Cut: through them to behind; the cut lands a beat later.
-        public int passingCooldown = 200;
-        public float passingCost = 20f;
-        public double passingRange = 5;
-        public int passingDelay = 6;
-        public float passingDamage = 10f, passingShortDamage = 6f;
-        /**
-         * From the stance, the cut lands as a delayed multislash: an opening cut, then this many more slashes snapping
-         * across them every {@code passingSlashInterval} ticks, the last a cross cut that sends them off. The opening
-         * cut and the slashes share {@code passingDamage}.
-         */
-        public int passingSlashes = 5, passingSlashInterval = 2;
-        public float passingSlashDamage = 0.8f;
-        // 4 · Piercing Thrust (id piercing_flurry): one big lunging thrust that impales, lodged, then kicked off the blade.
-        public int flurryCooldown = 280;
-        public float flurryCost = 25f;
-        /** Ticks from the press to the thrust landing (the coil and gather), and how far the lunge reaches. */
-        public int thrustWindup = 6;
-        public double thrustReach = 4.2;
-        /** The impaling thrust (from the stance / alone) and how much guard it breaks. */
-        public float impaleDamage = 9f, impaleShortDamage = 6f, kickDamage = 5f;
-        public int impaleGuardDamage = 14, impaleShortGuardDamage = 8;
-        public double kickLaunch = 1.9, kickShortLaunch = 1.2;
-        /** The kick's bite: held this long with her foot on them, straining, before the blade is ripped out. */
-        public int kickBiteTicks = 4;
-        public int kickKnockdown = 36;
-        /** The buried blade stays lodged in them this long (both locked, the blade grinding) before the kick rips it out. */
-        public int lodgeTicks = 10;
         // R · Iai Step (off-stance): a sidestep that melee and projectiles pass through.
         public int stepCooldown = 100;
         public float stepCost = 10f;
         public double stepDistance = 4;
         public int stepTicks = 6;
-        // Off-stance hits take time off 2's cooldown.
-        public int refundM1 = 10, refundScabbard = 40, refundPassing = 40, refundFlurry = 60, refundStep = 60;
+        // Hits off the stance take time off 2's cooldown.
+        public int refundM1 = 10, refundBeat = 30, refundAdvance = 40, refundCrosscut = 50, refundStep = 60;
     }
 
     /** Beam clashes (True Love Beam against Every Last Drop): the duel's tuning lives in the session; these are reach. */

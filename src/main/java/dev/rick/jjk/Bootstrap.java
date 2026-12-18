@@ -55,6 +55,7 @@ public final class Bootstrap {
         Defenses.register(new dev.rick.jjk.yuta.OutburstDefense());
         Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.Parry());
         Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.Step());
+        Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.SimpleDomain());
         Defenses.register(new dev.rick.jjk.yuta.ClairvoyanceDefense());
         Defenses.register(new GuardDefense());
         VanillaDamageBridge.init();

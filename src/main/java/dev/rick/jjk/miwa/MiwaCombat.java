@@ -214,16 +214,17 @@ public final class MiwaCombat {
             AbilityCaster c = Casters.getOrNull(r.hit().attacker);
             if (c == null || !(c.character() instanceof MiwaCharacter) || c.usingTool()) return;
             bite(r);
-            if (c.cast() instanceof SimpleDomainAbility.Instance) return;
+            // In the stance its cooldown isn't running: nothing to take off.
+            if (MiwaState.of(r.hit().attacker).batto) return;
             refund(c, refundFor(r));
         });
     }
 
     /**
      * Every blow of hers that lands bites: the blade meets resistance, both held a beat (the knockback waits) while her
-     * move strains, then it drives through. A blunt blow (the kick, the thrown scabbard) catches the same way without the
-     * cut. The hold is per blow: light for M1 lights and flurry thrusts, longer for the heavier ones, longest for the
-     * Perfect Draw and the buried thrust (their own hit-stops). {@code miwa_bite} / {@code miwa_bite_blunt} (on her id;
+     * move strains, then it drives through. The hold is per blow: light for M1 lights and the first two beats, heavier
+     * for the heavy cuts, longest for the true Perfect Draw and Batto Rush's finisher (their hit-stops). Batto Rush's
+     * passing cuts and its delayed reaction don't bite (she is already moving past them). {@code miwa_bite} (on her id;
      * the scale is the hold in ticks) times the client's side.
      */
     private static void bite(HitResult r) {
@@ -232,33 +233,29 @@ public final class MiwaCombat {
         if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
         JJKConfig.Miwa cfg = cfg();
         int ticks = switch (fx) {
-            case "miwa_kick_hit" -> cfg.kickBiteTicks;
-            case "miwa_hit_light", "miwa_scabbard_hit" -> cfg.biteTicks;
+            case "miwa_hit_light", "miwa_cross_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
-            case "miwa_bury" -> cfg.buryHitStop;
-            // (Passing Cut's delayed slashes land with her already past them: nothing to bite.)
-            case "miwa_slash_hit" -> 0;
+            case "miwa_rush_finish_hit" -> cfg.rushHitStop;
+            case "miwa_rush_hit", "miwa_rush_reaction_hit", "miwa_thrust_hit" -> 0;
             default -> cfg.heavyBiteTicks;
         };
         if (ticks <= 0) return;
-        boolean blunt = fx.equals("miwa_kick_hit") || fx.equals("miwa_scabbard_hit");
         LivingEntity user = r.hit().attacker;
         dev.rick.jjk.core.fx.BlackFlash.hold(level, user, r.target(), ticks);
         // The swing is held in them that long: its noto comes that much later.
         M1_SHEATHE.computeIfPresent(user, (u, at) -> at + ticks);
         Vec3 at = r.target().getBoundingBox().getCenter();
-        Fx.play(level, blunt ? "miwa_bite_blunt" : "miwa_bite", at, at.subtract(user.getEyePosition()), ticks, user.getId());
+        Fx.play(level, "miwa_bite", at, at.subtract(user.getEyePosition()), ticks, user.getId());
     }
 
+    /** How much an off-stance hit takes off Batto Circle's cooldown (a move's last blow counts, not every cut). */
     private static int refundFor(HitResult r) {
         JJKConfig.Miwa cfg = cfg();
-        String src = r.hit().source;
-        return switch (src) {
-            case ScabbardAbility.ID, ScabbardAbility.RISING -> cfg.refundScabbard;
-            case PassingCutAbility.ID -> cfg.refundPassing;
-            // Every thrust of the flurry would add up: only the kick that ends it counts.
-            case PiercingFlurryAbility.KICK -> cfg.refundFlurry;
-            case PiercingFlurryAbility.ID, SimpleDomainAbility.ID -> 0;
+        return switch (r.hit().source) {
+            case ThreeBeatAbility.FINAL -> cfg.refundBeat;
+            case PiercingAdvanceAbility.ID -> cfg.refundAdvance;
+            case CrosscutPursuitAbility.FINAL -> cfg.refundCrosscut;
+            case ThreeBeatAbility.ID, CrosscutPursuitAbility.ID -> 0;
             default -> r.hit().tags.contains(AttackTag.MELEE) ? cfg.refundM1 : 0;
         };
     }

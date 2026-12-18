@@ -59,7 +59,7 @@ public final class TestCommand {
                 new Entry("Yuji", "/jjk character yuji @s", "Become Yuji Itadori (Vessel): Black Flash on Divergent Fist."),
                 new Entry("Yuta", "/jjk character yuta @s", "Become Yuta Okkotsu (Cursed Partners): Resolute Black Flash."),
                 new Entry("Ryu", "/jjk character ryu @s", "Become Ryu Ishigori (True Cannon)."),
-                new Entry("Miwa", "/jjk character miwa @s", "Become Kasumi Miwa (New Shadow Style): hold 2 for the stance.")));
+                new Entry("Miwa", "/jjk character miwa @s", "Become Kasumi Miwa (New Shadow Style): 2 plants Batto Circle and turns 1, 3, 4 and R into draw-cuts.")));
         PAGES.put("blackflash", List.of(
                 new Entry("Become Yuji", "/jjk character yuji @s", "Divergent Fist, press again while his body flashes white."),
                 new Entry("Become Yuta", "/jjk character yuta @s", "Resolute Slash, press again as he reappears."),

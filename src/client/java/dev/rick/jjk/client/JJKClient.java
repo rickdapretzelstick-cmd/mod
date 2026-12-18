@@ -306,6 +306,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.clash.BeamClashClient.tick(mc);
         dev.rick.jjk.client.clash.BeamClashCamera.tick(mc);
         dev.rick.jjk.client.fx.BlackFlashCamera.tick(mc);
+        dev.rick.jjk.client.fx.MiwaCamera.tick(mc);
         dev.rick.jjk.client.camera.CameraDirector.tick(mc);
         InputHandler.tick(mc);
         ambientTicks++;
@@ -385,6 +386,9 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.camera.CameraDirector.register("beam_clash", 300, dev.rick.jjk.client.clash.BeamClashCamera::apply);
         dev.rick.jjk.client.camera.CameraDirector.register("black_flash", 452, last(dev.rick.jjk.client.fx.BlackFlashCamera::apply));
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.BlackFlashCamera::active);
+        // Miwa's hit-confirmed shots (Batto Rush, a true Perfect Draw); below Black Flash, which owns the view when both run.
+        dev.rick.jjk.client.camera.CameraDirector.register("miwa", 451, last(dev.rick.jjk.client.fx.MiwaCamera::apply));
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.MiwaCamera::active);
     }
 
     /** A stage that owns the view outright while it is in use. */

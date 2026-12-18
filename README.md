@@ -374,23 +374,26 @@ from Every Last Drop, so the Awakening key never transforms him on its own.
 
 ### Kasumi Miwa — New Shadow Style
 
-90 HP. No innate technique: a sheathed katana and one stance the whole kit branches from. Nothing is automatic; every
-cut is a button press. Designed for this mod (docs/MIWA_KIT_PROMPT.md). Her draws, cuts, thrusts, kicks and hits play
-CC0 recordings the audio judge accepted for the matching moves of other characters (Yuta's katana swings, the dismantle
-slash, the severing hits; `docs/MIWA_AUDIO_REPORT.md`); her sheath clicks, perfect draw, parry, scabbard, step and yank
-come from `tools/gen_miwa_sounds.py`. The Awakening key is empty for now (no Awakening yet).
+90 HP. No innate technique: a sheathed katana and **Batto Circle**, the Simple Domain her style is built on. Like
+Yuta's Rika mode, she has two movesets on the same four keys: pressing 2 plants the circle and turns 1, 3, 4 and R into
+draw-cuts; pressing 2 again (or running out of cursed energy, a stun, or Batto Rush) ends it. Nothing is automatic and
+every cinematic touch (her camera, the impact frames, Batto Rush's delayed reaction) waits for a hit the server has
+resolved, never the button press. Full design and timings: `docs/MIWA_MOVESET.md`. Her sounds are CC0 recordings the
+audio judge accepted for the matching moves of other characters plus `tools/gen_miwa_sounds.py` for the rest
+(`docs/MIWA_AUDIO_REPORT.md`). The Awakening key is empty for now.
 
-| Key | Off the stance | While holding 2 (the stance) |
+| Key | Normal | In Batto Circle |
 |---|---|---|
-| M1 | Katana combo: every cut a draw from the sheath, the slash all that shows · hold M1 to run the whole chain | — |
-| 1 | **Scabbard Toss**: the sheath thrown about 12 blocks; staggers (3) and interrupts | **Rising Draw** on someone inside (launch, 7, she leaps after them) · **Scabbard Lure** with nobody inside: yanks the crosshair target into the circle, the stance stays up |
-| 2 | — | Hold: the circle grows from 2.2 to 5 blocks while CE drains · release: one draw cuts everyone inside (9 small, 5 large) · released within 0.25 s of someone entering: the **Perfect Draw** (double, unblockable, knockdown, reaches 4 blocks up) |
-| 3 | **Passing Cut**, short: through the target within 5 blocks, the cut lands a beat later (6) | **Passing Cut**: through them to behind, untouchable on the way, the cut a beat later (10, unblockable) |
-| 4 | **Piercing Thrust**, lighter: the coil, one lunging thrust that impales, the kick | **Piercing Thrust**: a coil and one big lunging thrust driven in to the hilt (breaks a lot of guard), lodged a beat, then her foot on their chest kicks them off the blade, ripping it out, into a long knockdown; the sheath's click |
-| R | **Iai Step**: a 4-block sidestep; melee and projectiles pass through her (a dodge refunds 3 s of 2) | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. Never sure-hits, ultimates or beams. A whiff only costs R (6 s) |
+| M1 | Katana combo: every cut a draw from the sheath · hold M1 to run the chain | the same |
+| 1 | **Three-Beat Form**: a diagonal cut, a reverse cut level at the waist, a heavier diagonal down (4, 4, 7); only the third knocks back | **Perfect Draw**: a still beat, one explosive step, the fastest horizontal draw (11); pressed within 0.5 s of someone crossing the circle it is the true one on them (17, unblockable, knockdown, hit-stop) |
+| 2 | **Batto Circle**: plant the feet and sink; a fine etched circle (3.6 blocks) on the ground. Drains CE; up to 12 s | leave the stance (its 10 s cooldown starts) |
+| 3 | **Piercing Advance**: coil, then a real lunge (about 5 blocks) with a narrow thrust that staggers (7) and carries them; turn and withdraw | **Rising Moon**: sink, step, a low-to-high crescent that launches (7) with a burst under the target |
+| 4 | **Crosscut Pursuit**: burst in and draw (3.5), pivot round them and cut back (3.5), plant and finish flat (7, knockback). A dodged or blocked cut ends it | **Batto Rush** (spends the stance): a held preparation, a burst with afterimages, three cuts from three sides (2.5 each), a planted finisher with hit-stop (6), then the cuts open as her sword clicks home (4, unblockable, knockdown). Breaks off if the first cut finds nothing |
+| R | **Iai Step**: a 4-block sidestep; melee and projectiles pass through her | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. A whiff only costs R (6 s) |
 
-The stance's cooldown (12 s) starts when it ends, however it ends; a branch ends it (Scabbard Lure aside), a stun breaks
-it. Off-stance hits take time off it (M1 0.5 s, Toss and Passing Cut 2 s, the thrust's kick 3 s).
+As a Simple Domain, the circle turns a domain's sure-hit aside for 25 CE each; when she can't pay, it breaks and the hit
+lands. Off-stance finishers take time off Batto Circle's cooldown (M1 0.5 s, Three-Beat 1.5 s, Piercing Advance 2 s,
+Crosscut Pursuit 2.5 s, an Iai Step dodge 3 s).
 
 
 ## The survival system (archived)

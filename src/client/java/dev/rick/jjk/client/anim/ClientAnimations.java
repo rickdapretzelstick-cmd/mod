@@ -261,12 +261,29 @@ public final class ClientAnimations {
     @Nullable
     private static PoseFrame miwaChainLegs(LivingEntity e, float now) {
         if (!Combat.has(e, CombatStatus.NEW_SHADOW)) return null;
+        if (Combat.has(e, CombatStatus.BATTO)) return battoStance(e, now);
         AnimPlayer p = PLAYERS.get(e.getId());
         if (p == null) return null;
         boolean chain = false;
         for (AnimPlayer.Instance i : p.instances) if (!i.stopping && MIWA_CHAIN.contains(i.clip.name)) chain = true;
         if (!chain) return null;
         Clip idle = AnimLibrary.get("miwa_m1_legs_idle");
+        if (idle == null) return null;
+        float ms = now * 50f;
+        PoseFrame f = new PoseFrame();
+        sampleInto(idle, ms, f, 1f);
+        Clip walk = AnimLibrary.get("miwa_m1_legs_walk");
+        float moving = Math.min(1f, e.walkAnimation.speed(1f) * 3f);
+        if (walk != null) sampleInto(walk, ms, f, moving);
+        return f;
+    }
+
+    /**
+     * Miwa in Batto Circle: the stance under everything (miwa_batto_idle: sunk, hand on the hilt, dead still); walking, a
+     * low suriashi on her legs (miwa_m1_legs_walk, blended by how fast she moves). A move's clip plays over it.
+     */
+    private static PoseFrame battoStance(LivingEntity e, float now) {
+        Clip idle = AnimLibrary.get("miwa_batto_idle");
         if (idle == null) return null;
         float ms = now * 50f;
         PoseFrame f = new PoseFrame();

@@ -24,36 +24,52 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 /**
- * Kasumi Miwa, New Shadow Style (docs/MIWA_KIT_PROMPT.md). 90 max HP, no innate technique: a sheathed katana and one
- * stance that the whole kit branches from.
- * <ul>
- *   <li>2, Simple Domain (hold): the stance and its circle; release to draw (the Perfect Draw on someone entering).</li>
- *   <li>While holding 2: 1 Rising Draw (someone inside) or Scabbard Lure (nobody), 3 Passing Cut, 4 Piercing Flurry,
- *       R the parry (a parried blow makes 1, 3 or 4 free for a moment).</li>
- *   <li>Off the stance: 1 Scabbard Toss, 3 a short Passing Cut, 4 a short Piercing Flurry, R Iai Step. Their hits take
- *       time off the stance's cooldown.</li>
- *   <li>G: nothing yet (no Awakening); the shared domain counter still answers on it.</li>
- * </ul>
+ * Kasumi Miwa, New Shadow Style (docs/MIWA_MOVESET.md). 90 max HP, no innate technique: a katana, its sheath, and
+ * Batto Circle, the Simple Domain her style is built on. Two movesets on the same four keys, like Yuta's Rika mode:
+ * <pre>
+ *  key | normal                      | in Batto Circle ({@link #BATTO})
+ *   1  | Three-Beat Form             | Perfect Draw
+ *   2  | Batto Circle (enter)        | Batto Circle (leave)
+ *   3  | Piercing Advance            | Rising Moon
+ *   4  | Crosscut Pursuit            | Batto Rush (spends the stance)
+ *   R  | Iai Step                    | the parry
+ * </pre>
+ * A parried blow makes 1, 3 or 4 free against the attacker for a moment. Off-stance hits take time off Batto Circle's
+ * cooldown. G: nothing yet (no Awakening); the shared domain counter still answers on it.
  */
 public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
+    /** The Batto Circle moveset. */
+    public static final int BATTO = 2;
     private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
 
     private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
 
     public MiwaCharacter() {
         super(ID);
-        bind(AbilitySlot.DASH, new DashAbility());
-        bind(AbilitySlot.GUARD, new GuardAbility());
-        bind(AbilitySlot.SKILL_1, new ScabbardAbility());
-        bind(AbilitySlot.SKILL_2, new SimpleDomainAbility());
-        bind(AbilitySlot.SKILL_3, new PassingCutAbility());
-        bind(AbilitySlot.SKILL_4, new PiercingFlurryAbility());
+        Ability dash = new DashAbility(), guard = new GuardAbility(), batto = new BattoCircleAbility();
+        bind(AbilitySlot.DASH, dash);
+        bind(AbilitySlot.GUARD, guard);
+        bind(AbilitySlot.SKILL_1, ThreeBeatAbility.create());
+        bind(AbilitySlot.SKILL_2, batto);
+        bind(AbilitySlot.SKILL_3, PiercingAdvanceAbility.create());
+        bind(AbilitySlot.SKILL_4, CrosscutPursuitAbility.create());
         bind(AbilitySlot.SKILL_5, new IaiStepAbility());
+
+        bindMode(BATTO, AbilitySlot.DASH, dash);
+        bindMode(BATTO, AbilitySlot.GUARD, guard);
+        bindMode(BATTO, AbilitySlot.SKILL_1, PerfectDrawAbility.create());
+        bindMode(BATTO, AbilitySlot.SKILL_2, batto);
+        bindMode(BATTO, AbilitySlot.SKILL_3, RisingMoonAbility.create());
+        bindMode(BATTO, AbilitySlot.SKILL_4, BattoRushAbility.create());
+        bindMode(BATTO, AbilitySlot.SKILL_5, new BattoParryAbility());
         MiwaCombat.hook();
+    }
+
+    @Override
+    public int mode(AbilityCaster caster) {
+        return MiwaState.of(caster.owner).batto ? BATTO : BASE;
     }
 
     @Override
@@ -68,7 +84,7 @@ public final class MiwaCharacter extends JJKCharacter {
 
     @Override
     public String description() {
-        return "No technique, only a sheathed katana and a stance. Hold 2 to plant Simple Domain and read what comes in: release to draw, or answer with Rising Draw, Passing Cut, Piercing Flurry or a parry.";
+        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press 2 to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry.";
     }
 
     @Override
@@ -90,68 +106,38 @@ public final class MiwaCharacter extends JJKCharacter {
     public boolean interceptInput(AbilityCaster caster, AbilitySlot slot, Ability ability, @Nullable Entity targetHint) {
         LivingEntity user = caster.owner;
         if (!(user.level() instanceof ServerLevel level)) return false;
-        boolean branchKey = slot == AbilitySlot.SKILL_1 || slot == AbilitySlot.SKILL_3 || slot == AbilitySlot.SKILL_4;
-        SimpleDomainAbility.Instance stance = SimpleDomainAbility.stance(user);
-        if (stance != null) {
-            // R in the stance: the parry (a press while R waits its cooldown does nothing).
-            if (slot == AbilitySlot.SKILL_5) {
-                stance.pressParry();
-                return true;
-            }
-            if (!branchKey) return false;
-            if (!caster.isReady(slot)) return false;
-            AbilityContext ctx = new AbilityContext(caster, user, level, slot, 0, 0, targetHint);
-            List<LivingEntity> inside = stance.insideNow();
-            LivingEntity target = MiwaCombat.pick(inside, targetHint);
-            if (slot == AbilitySlot.SKILL_1) {
-                if (target != null) {
-                    start(caster, slot, ability, ScabbardAbility.rising(ctx, target), false);
-                } else if (!MiwaState.of(user).scabbardOut) {
-                    // Scabbard Lure: thrown from the stance, which stays up.
-                    caster.startCooldown(slot, ability.cooldown(caster));
-                    caster.addOverlay(ScabbardAbility.lure(ctx, stance));
-                }
-                return true;
-            }
-            if (target == null) {
-                Fx.play(level, "miwa_branch_empty", user.position().add(0, 1.0, 0), HakariCombat.flat(user), 1f, user.getId());
-                return true;
-            }
-            start(caster, slot, ability, slot == AbilitySlot.SKILL_3 ? PassingCutAbility.stanceForm(ctx, target) : PiercingFlurryAbility.stanceForm(ctx, target), false);
+        MiwaState s = MiwaState.of(user);
+        // 2 in the stance: she rises out of it (its cooldown starts). Not mid-move: the move finishes first.
+        if (slot == AbilitySlot.SKILL_2 && s.batto) {
+            AbilityInstance cur = caster.cast();
+            if (cur == null || cur.isFinished() || cur instanceof BattoCircleAbility.Enter) BattoCircleAbility.end(caster, "manual");
             return true;
         }
-        // A parried blow: for a moment 1, 3 or 4 is free, aimed at whoever threw it.
-        MiwaState s = MiwaState.of(user);
+        // A parried blow: for a moment 1, 3 or 4 is free (no cost, no cooldown), aimed at whoever threw it.
+        boolean branchKey = slot == AbilitySlot.SKILL_1 || slot == AbilitySlot.SKILL_3 || slot == AbilitySlot.SKILL_4;
         if (branchKey && s.free(level.getGameTime())) {
             LivingEntity t = s.freeTarget;
-            s.freeUntil = -1;
-            s.freeTarget = null;
-            if (MiwaCombat.canTarget(user, t) && t.distanceTo(user) < 8) {
+            if (MiwaCombat.canTarget(user, t) && t.distanceTo(user) < 9) {
+                AbilityInstance cur = caster.cast();
+                if (cur != null && !cur.isFinished() && !(cur instanceof BattoParryAbility.Instance)) return false;
+                s.freeUntil = -1;
+                s.freeTarget = null;
                 AbilityContext ctx = new AbilityContext(caster, user, level, slot, 0, 0, t);
-                AbilityInstance inst = switch (slot) {
-                    case SKILL_1 -> ScabbardAbility.rising(ctx, t);
-                    case SKILL_3 -> PassingCutAbility.stanceForm(ctx, t);
-                    default -> PiercingFlurryAbility.stanceForm(ctx, t);
-                };
-                start(caster, slot, ability, inst, true);
+                AbilityInstance inst = ability.activate(ctx);
+                if (inst == null) return false;
+                caster.begin(inst);
+                Fx.play(level, "miwa_free_follow", user.position().add(0, 1.0, 0), HakariCombat.flat(user), 1f, user.getId());
                 return true;
             }
         }
         return false;
     }
 
-    /** A branch takes over from the stance (ending it, which starts the stance's cooldown). */
-    private static void start(AbilityCaster caster, AbilitySlot slot, Ability ability, AbilityInstance inst, boolean free) {
-        if (!free) caster.startCooldown(slot, ability.cooldown(caster));
-        caster.begin(inst);
-        Fx.play((ServerLevel) caster.owner.level(), free ? "miwa_free_follow" : "miwa_branch", caster.owner.position().add(0, 1.0, 0),
-                HakariCombat.flat(caster.owner), 1f, caster.owner.getId());
-    }
-
     @Override
     public void tick(AbilityCaster caster) {
         CombatState state = Combat.state(caster.owner);
         if (state.get(CombatStatus.NEW_SHADOW) < 20) state.set(CombatStatus.NEW_SHADOW, 200);
+        BattoCircleAbility.tick(caster);
         applyHealth(caster);
     }
 
@@ -174,6 +160,7 @@ public final class MiwaCharacter extends JJKCharacter {
 
     @Override
     public void onDeath(AbilityCaster caster) {
+        BattoCircleAbility.end(caster, "death");
         MiwaState.clear(caster.owner);
     }
 
@@ -185,12 +172,14 @@ public final class MiwaCharacter extends JJKCharacter {
         st.remove(CombatStatus.NEW_SHADOW);
         st.remove(CombatStatus.KATANA);
         st.remove(CombatStatus.SCABBARD_OUT);
+        st.remove(CombatStatus.BATTO);
         MiwaState.clear(caster.owner);
     }
 
-    /** Mid-chain she keeps her stance: walking slowly forward in it, never running. */
+    /** In Batto Circle she walks low and slow in the stance; mid-chain she keeps her footing (never running). */
     @Override
     public float movementMultiplier(dev.rick.jjk.core.ability.AbilityCaster caster) {
+        if (MiwaState.of(caster.owner).batto) return MiwaCombat.cfg().battoMoveSpeed;
         return MiwaCombat.inChain(caster.owner) ? 0.4f : 1f;
     }
 }

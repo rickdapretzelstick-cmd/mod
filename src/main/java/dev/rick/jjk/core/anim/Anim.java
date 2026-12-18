@@ -48,8 +48,9 @@ public final class Anim {
             "ryu_after_leap", "ryu_after_lunge", "ryu_after_slam", "ryu_dessert_run", "ryu_eld_charge", "ryu_eld_fire", "ryu_eld_point",
             "ryu_granite_aim", "ryu_invited_lunge", "ryu_invited_windup", "ryu_no_idea_punch", "ryu_no_idea_windup", "ryu_second_helping",
             "ryu_second_helping_air",
-            // Miwa: the stance, the parry window, the flurry
-            "miwa_stance", "miwa_parry_ready", "miwa_flurry", "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3",
+            // Miwa: the parry window, her held rests between cuts (each cut of a move cuts on from where the last rested)
+            "miwa_parry_ready", "miwa_beat_1", "miwa_beat_2", "miwa_advance", "miwa_crosscut_1", "miwa_crosscut_2",
+            "miwa_rush_prep", "miwa_rush_1", "miwa_rush_2", "miwa_rush_3", "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3",
             // The cursed tools' kits
             "cb_guard", "cb_ult_raise", "cb_wave_charge", "cl_charge", "cl_exec_leap", "cl_heavy_charge", "cl_wall", "sd_parry_stance",
             "sd_sever_windup");

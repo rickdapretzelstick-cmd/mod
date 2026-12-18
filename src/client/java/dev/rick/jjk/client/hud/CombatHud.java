@@ -113,10 +113,14 @@ public final class CombatHud {
             java.util.Map.entry("dessert", meta("This is what dessert is like!", 0xFFFFC04A, true, "dessert")),
             java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A, true, "not_invited")),
             // Miwa (New Shadow Style)
-            java.util.Map.entry("scabbard", meta("Scabbard", 0xFF9DB8F0, false, "scabbard")),
-            java.util.Map.entry("simple_domain", meta("Simple Domain", 0xFFE6F0FF, false, "simple_domain")),
-            java.util.Map.entry("passing_cut", meta("Passing Cut", 0xFFE6F0FF, false, "passing_cut")),
-            java.util.Map.entry("piercing_flurry", meta("Piercing Thrust", 0xFFE6F0FF, false, "piercing_flurry")),
+            java.util.Map.entry("three_beat", meta("Three-Beat Form", 0xFFE6F0FF, false, "three_beat")),
+            java.util.Map.entry("batto_circle", meta("Batto Circle", 0xFF9DB8F0, false, "batto_circle")),
+            java.util.Map.entry("piercing_advance", meta("Piercing Advance", 0xFFE6F0FF, false, "piercing_advance")),
+            java.util.Map.entry("crosscut_pursuit", meta("Crosscut Pursuit", 0xFFE6F0FF, false, "crosscut_pursuit")),
+            java.util.Map.entry("perfect_draw", meta("Perfect Draw", 0xFFFFFFFF, false, "perfect_draw")),
+            java.util.Map.entry("rising_moon", meta("Rising Moon", 0xFFE6F0FF, false, "rising_moon")),
+            java.util.Map.entry("batto_rush", meta("Batto Rush", 0xFFFFFFFF, false, "batto_rush")),
+            java.util.Map.entry("batto_parry", meta("Parry", 0xFF9DB8F0, false, "batto_parry")),
             java.util.Map.entry("iai_step", meta("Iai Step", 0xFF9DB8F0, false, "iai_step")));
     /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,

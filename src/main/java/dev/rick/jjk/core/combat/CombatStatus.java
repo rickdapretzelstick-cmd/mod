@@ -82,6 +82,8 @@ public final class CombatStatus {
     public static final CombatStatus TRUE_RAGDOLL = register(builder("true_ragdoll"));
     /** Cursed Speech's "Stop!": frozen where they stand, in the air too. */
     public static final CombatStatus STOPPED = register(builder("stopped").lockMovement().lockActions().lockTechniques().gravity(0f).interrupts());
+    /** Miwa's Batto Circle is up (informational: the circle on the ground, her stance idle and walk, the HUD's moveset). */
+    public static final CombatStatus BATTO = register(builder("batto"));
 
     public final String id;
     public final int index;

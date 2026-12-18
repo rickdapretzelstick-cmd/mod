@@ -195,15 +195,10 @@ public final class BladeTrail {
     @Nullable
     static float[] cutWindow(String clip) {
         return switch (clip) {
-            // (Her M1s draw their baked slash instead: see emitSlashes.)
-            case "miwa_draw", "miwa_perfect_draw" -> new float[] {30, 230};
+            // (Every cut of hers draws its baked slash instead: see emitSlashes. These have none: the parry's block
+            // and Piercing Advance's thrust, its lunge only; the coil before it doesn't cut.)
             case "miwa_parry" -> new float[] {30, 150};
-            case "miwa_rising_draw" -> new float[] {30, 200};
-            case "miwa_passing_cut" -> new float[] {50, 160};
-            // The big thrust's lunge (the coil before it doesn't cut).
-            case "miwa_flurry" -> new float[] {240, 330};
-            // The blade ripped back out of them and carried up over her shoulder.
-            case "miwa_flurry_kick" -> new float[] {160, 300};
+            case "miwa_advance" -> new float[] {280, 380};
             default -> null;
         };
     }

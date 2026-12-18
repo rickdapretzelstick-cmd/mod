@@ -999,7 +999,7 @@ MIWA_P = 0x9DB8F0
 MIWA_N = 0x22305A
 MIWA_L = 0x3C5A9C
 
-# Simple Domain: the etched circle seen low on the ground, tick marks round it, the hilt waiting in the middle.
+# Batto Circle: the etched circle seen low on the ground, tick marks round it, the hilt waiting in the middle.
 i = Icon()
 for k in range(36):
     a = k * math.pi / 18
@@ -1014,42 +1014,94 @@ for y in range(3, 11):
 i.set(6, 5, 0x2A2420)
 i.set(9, 5, 0x2A2420)
 i.outline()
-i.save('simple_domain')
+i.save('batto_circle')
 
-# Scabbard: the lacquered sheath spinning through the air, its wake behind it.
+
+def slash(i, pts, col=MIWA_W, edge=MIWA_P):
+    """A cut's path through the given points, a paler edge beside it."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        i.line(x0, y0 + 1, x1, y1 + 1, edge)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        i.line(x0, y0, x1, y1, col)
+
+
+# Three-Beat Form: three cuts in rhythm, a diagonal, a level cut back, a heavier diagonal down.
 i = Icon()
-i.line(3, 12, 12, 3, MIWA_N)
-i.line(4, 12, 13, 3, MIWA_L)
-i.line(3, 13, 12, 4, MIWA_N)
-i.set(12, 3, 0xC8A050)
-i.set(13, 3, 0xC8A050)
-for k, (x0, y0) in enumerate(((0, 9), (1, 12), (4, 14))):
-    i.line(x0, y0, x0 + 2, y0 - 2, MIWA_P)
+slash(i, [(2, 2), (8, 8)], MIWA_P, MIWA_L)
+slash(i, [(1, 9), (14, 9)], MIWA_P, MIWA_L)
+slash(i, [(7, 3), (14, 13)])
+i.set(14, 13, 0xFFFFFF)
 i.outline()
-i.save('scabbard')
+i.save('three_beat')
 
-# Passing Cut: speed lines where she was, and the cut left hanging behind her.
+# Perfect Draw: one level line across the whole icon, the hilt just leaving the circle under it.
 i = Icon()
-for y, (x0, x1) in ((4, (0, 6)), (7, (0, 8)), (10, (0, 5))):
-    i.line(x0, y, x1, y, MIWA_P)
-i.line(8, 14, 15, 1, MIWA_W)
-i.line(9, 14, 15, 2, MIWA_P)
-i.set(12, 7, 0xFFFFFF)
-i.set(13, 6, 0xFFFFFF)
+for k in range(0, 36, 2):
+    a = k * math.pi / 18
+    i.set(round(C + math.cos(a) * 6.5), round(12.5 + math.sin(a) * 2.2), MIWA_P)
+slash(i, [(0, 7), (15, 6)])
+for x in (5, 9, 13):
+    i.set(x, 6, 0xFFFFFF)
+i.set(7, 11, MIWA_N)
+i.set(8, 11, 0x7A1418)
 i.outline()
-i.save('passing_cut')
+i.save('perfect_draw')
 
-# Piercing Flurry: a blur of thrusts, one blade tip sharp at the front.
+# Piercing Advance: a long thrust, speed lines behind her point.
 i = Icon()
-for y, x1 in ((4, 11), (6, 13), (8, 15), (10, 13), (12, 11)):
-    i.line(2, y, x1, y, MIWA_P if y != 8 else MIWA_W)
-i.line(4, 8, 15, 8, 0xFFFFFF)
-for x in range(0, 4):
+for y, (x0, x1) in ((5, (0, 5)), (11, (0, 4))):
+    i.line(x0, y, x1, y, MIWA_L)
+i.line(3, 8, 15, 8, 0xFFFFFF)
+i.line(3, 9, 14, 9, MIWA_P)
+for x in range(0, 3):
     i.set(x, 8, 0x7A1418)
-i.set(4, 7, 0x2A2420)
-i.set(4, 9, 0x2A2420)
+i.set(3, 7, 0x2A2420)
+i.set(3, 10, 0x2A2420)
 i.outline()
-i.save('piercing_flurry')
+i.save('piercing_advance')
+
+# Rising Moon: a crescent from low left to high right, a burst under it.
+i = Icon()
+pts = [(2, 14), (4, 10), (7, 6), (10, 3), (14, 1)]
+slash(i, pts)
+for x in range(1, 7):
+    i.set(x, 15, MIWA_P)
+i.set(3, 14, MIWA_W)
+i.outline()
+i.save('rising_moon')
+
+# Crosscut Pursuit: two cuts crossing, and the flat finisher under them.
+i = Icon()
+slash(i, [(2, 12), (12, 2)], MIWA_P, MIWA_L)
+slash(i, [(3, 2), (13, 12)], MIWA_P, MIWA_L)
+slash(i, [(0, 13), (15, 13)])
+i.outline()
+i.save('crosscut_pursuit')
+
+# Batto Rush: cuts round a point from three sides, the circle broken under them.
+i = Icon()
+for k in range(36):
+    if k % 9 in (0, 1):
+        continue
+    a = k * math.pi / 18
+    i.set(round(C + math.cos(a) * 7.0), round(C + math.sin(a) * 7.0), MIWA_L)
+slash(i, [(2, 4), (13, 6)], MIWA_P, MIWA_L)
+slash(i, [(3, 12), (12, 3)], MIWA_P, MIWA_L)
+slash(i, [(1, 9), (15, 10)])
+i.set(8, 8, 0xFFFFFF)
+i.outline()
+i.save('batto_rush')
+
+# The parry: the blade a finger out of the sheath, a spark where the blow meets it.
+i = Icon()
+for y in range(2, 14):
+    i.set(7, y, MIWA_N if y > 6 else MIWA_W)
+    i.set(8, y, MIWA_L if y > 6 else MIWA_P)
+i.line(5, 7, 10, 7, 0xC8A050)
+for dx, dy in ((-3, -2), (3, -2), (-3, 2), (3, 2), (0, -3)):
+    i.set(8 + dx, 4 + dy, 0xFFFFFF)
+i.outline()
+i.save('batto_parry')
 
 # Iai Step: a figure stepping aside, two fading afterimages where she was.
 i = Icon()
