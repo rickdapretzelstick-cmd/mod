@@ -168,8 +168,39 @@ def kind_of(event):
 # ---------------------------------------------------------------- Part A: gates
 
 
+def decay_time(x, sr=SR):
+    """Seconds from the loudest moment until the level stays 40 dB below it (how much ring or room follows)."""
+    env = envelope(x, sr)
+    rel = db(env / env.max())
+    ipk = int(np.argmax(env))
+    above = np.nonzero(rel[ipk:] > -40)[0]
+    return (above[-1] + 1) * 0.005 if len(above) else 0.0
+
+
+def hum_peak(x, sr=SR):
+    """The mains frequency (50/60/100/120 Hz) standing > 15 dB above its neighbours, or None."""
+    if len(x) < sr // 4:
+        return None
+    n = 1 << int(np.ceil(np.log2(len(x))))
+    sp = db(np.abs(np.fft.rfft(x * np.hanning(len(x)), n)))
+    f = np.fft.rfftfreq(n, 1 / sr)
+    for hz in (50, 60, 100, 120):
+        i = np.argmin(np.abs(f - hz))
+        nb = np.r_[sp[max(0, i - 40):max(0, i - 8)], sp[i + 8:i + 40]]
+        if len(nb) and sp[max(0, i - 2):i + 3].max() - np.median(nb) > 15:
+            return hz
+    return None
+
+
 def gates(x, kind, ref=None, sr=SR, source_floor_db=None):
-    """Every measured rule this sound breaks (empty list = passes). ref: the reference clip, for loudness and length."""
+    """Every measured rule this sound breaks (empty list = passes).
+
+    Two sorts of rule. Craft rules hold for every sound: no clipping, a peak at most -1 dBFS, the attack right at the
+    start, a tail that finishes, faded ends, no impulse clicks, a quiet source. Character rules are measured against
+    the move's reference (ref), because a heavy hit is meant to be boomy and a domain is meant to ring: the length, the
+    loudness, the low-end balance, how long it rings, and mains hum only where the reference has none.
+    Calibrated in tools/audio_calibrate.py: the originals (after the builder's trim, fade and level) must pass, and
+    deliberately broken sounds must not."""
     fails = []
     if len(x) < sr * 0.02:
         return ["empty"]
@@ -184,8 +215,7 @@ def gates(x, kind, ref=None, sr=SR, source_floor_db=None):
     if (lens >= 3).sum() >= 2:
         fails.append(f"clipped ({int((lens >= 3).sum())} flat tops)")
     env = envelope(x, sr)
-    pk = env.max()
-    rel = db(env / pk)
+    rel = db(env / env.max())
     on = np.nonzero(rel > -30)[0]
     lead = on[0] * 5 if len(on) else 0
     if lead > lead_ms:
@@ -193,47 +223,46 @@ def gates(x, kind, ref=None, sr=SR, source_floor_db=None):
     tail = rel[-2:].max() if len(rel) > 2 else 0
     if tail > -55 and kind not in ("loop", "music"):
         fails.append(f"tail cut off ({tail:.0f} dB at the end)")
-    a, b = active_span(x, sr, -50)
-    dur = b - a
-    if not (mn <= dur <= mx):
-        fails.append(f"length {dur:.2f}s outside {mn}-{mx}s for {kind}")
-    if ref is not None and kind not in ("music", "loop"):
-        ra, rb = active_span(ref, sr, -50)
-        rdur = rb - ra
-        if rdur > 0 and not (0.55 * rdur <= dur <= 1.6 * rdur + 0.1):
-            fails.append(f"length {dur:.2f}s vs the move's {rdur:.2f}s")
-        ld, rl = loudness_db(x, sr), loudness_db(ref, sr)
-        if abs(ld - rl) > 3.0:
-            fails.append(f"loudness {ld:.1f} dB vs the move's {rl:.1f} dB")
-    # clicks: one-sample jumps
-    if len(x) > 2 and np.max(np.abs(np.diff(x))) > 0.5:
-        fails.append("click (sample jump > 0.5)")
     if abs(x[0]) > 0.01 or abs(x[-1]) > 0.01:
         fails.append("not faded at the ends")
-    # mains hum: narrow peaks at 50/60/100/120 Hz over the whole clip
-    seg = x[int(a * sr):int(b * sr)] if b > a else x
-    if len(seg) > sr // 4:
-        n = 1 << int(np.ceil(np.log2(len(seg))))
-        sp = db(np.abs(np.fft.rfft(seg * np.hanning(len(seg)), n)))
-        f = np.fft.rfftfreq(n, 1 / sr)
-        for hz in (50, 60, 100, 120):
-            i = np.argmin(np.abs(f - hz))
-            nb = np.r_[sp[max(0, i - 40):max(0, i - 8)], sp[i + 8:i + 40]]
-            if len(nb) and sp[max(0, i - 2):i + 3].max() - np.median(nb) > 15:
-                fails.append(f"mains hum at {hz} Hz")
+    # an impulse click: one sample jumping away from both neighbours, standing far above the sound around it (dense
+    # noise jumps between samples too, but its neighbourhood is just as loud)
+    if len(x) > 64:
+        d1, d2 = x[1:-1] - x[:-2], x[1:-1] - x[2:]
+        cand = np.nonzero((np.abs(d1) > 0.3) & (np.abs(d2) > 0.3) & (np.sign(d1) == np.sign(d2)))[0] + 1
+        for i in cand[:200]:
+            nb = np.r_[x[max(0, i - 48):i - 1], x[i + 2:i + 49]]
+            if len(nb) and abs(x[i]) > 6 * np.sqrt(np.mean(nb ** 2)) + 1e-9:
+                fails.append("impulse click")
                 break
     if source_floor_db is not None and source_floor_db > -60:
         fails.append(f"noisy source (floor {source_floor_db:.0f} dB)")
-    lf = low_fraction(seg, sr)
-    if weight and lf < 0.25:
-        fails.append(f"thin: {lf:.0%} energy below 250 Hz (needs 25%)")
-    if kind in ("hit_light", "swing", "blade", "tick") and lf > 0.35:
-        fails.append(f"boomy: {lf:.0%} energy below 250 Hz (max 35%)")
-    if dry:
-        ipk = int(np.argmax(env))
-        after = np.nonzero(rel[ipk:] < -40)[0]
-        if len(after) == 0 or after[0] * 0.005 > 0.4:
-            fails.append("room reverb (no -40 dB decay within 0.4 s)")
+    a, b = active_span(x, sr, -50)
+    dur = b - a
+    seg = x[int(a * sr):int(b * sr)] if b > a else x
+    if ref is None:
+        if not (mn <= dur <= mx):
+            fails.append(f"length {dur:.2f}s outside {mn}-{mx}s for {kind}")
+        return fails
+    ra, rb = active_span(ref, sr, -50)
+    rdur = rb - ra
+    rseg = ref[int(ra * sr):int(rb * sr)] if rb > ra else ref
+    if kind not in ("music", "loop") and rdur > 0 and not (0.55 * rdur <= dur <= 1.6 * rdur + 0.1):
+        fails.append(f"length {dur:.2f}s vs the move's {rdur:.2f}s")
+    ld, rl = loudness_db(x, sr), loudness_db(ref, sr)
+    if abs(ld - rl) > 3.0:
+        fails.append(f"loudness {ld:.1f} dB vs the move's {rl:.1f} dB")
+    lf, rlf = low_fraction(seg, sr), low_fraction(rseg, sr)
+    if lf < rlf - 0.3:
+        fails.append(f"thin: {lf:.0%} energy below 250 Hz vs the move's {rlf:.0%}")
+    if lf > rlf + 0.3:
+        fails.append(f"boomy: {lf:.0%} energy below 250 Hz vs the move's {rlf:.0%}")
+    dt, rdt = decay_time(x, sr), decay_time(ref, sr)
+    if dt > max(0.3, 1.25 * rdt + 0.1):
+        fails.append(f"rings or echoes {dt:.2f}s after the peak vs the move's {rdt:.2f}s")
+    h = hum_peak(seg, sr) if kind in ("loop", "domain", "charge", "beam", "music") else None
+    if h and not hum_peak(rseg, sr):
+        fails.append(f"mains hum at {h} Hz")
     return fails
 
 

@@ -84,8 +84,7 @@ def shape(x, kind, ref_dur, ref_loud):
     rel = aj.db(env / env.max())
     tail = np.nonzero(rel > -50)[0]
     end = (tail[-1] + 1) * 240 if len(tail) else len(y)
-    mn, mx = aj.KINDS[kind][0], aj.KINDS[kind][1]
-    cap = int(min(mx, max(mn, ref_dur * 1.35 + 0.05)) * aj.SR)
+    cap = int((ref_dur * 1.35 + 0.05) * aj.SR)  # never much longer than the move's own sound
     end = min(end, cap, len(y))
     y = y[:end]
     if len(y) < aj.SR * 0.03:
@@ -107,19 +106,56 @@ def shape(x, kind, ref_dur, ref_loud):
     return y
 
 
-def candidates(takes, kind, ref_dur, ref_loud):
-    """(clip, [take ids], semitones, description) for the best takes, at a few pitches, alone and layered."""
+def match_low(y, rlf):
+    """Shelf EQ (split at 250 Hz) moving the low-end share toward the move's; at most +-12 dB."""
+    n = len(y)
+    sp = np.fft.rfft(y)
+    f = np.fft.rfftfreq(n, 1 / aj.SR)
+    lo = (f > 20) & (f < 250)
+    el, eh = np.sum(np.abs(sp[lo]) ** 2) + 1e-18, np.sum(np.abs(sp[f >= 250]) ** 2) + 1e-18
+    rlf = min(max(rlf, 0.02), 0.98)
+    g = np.sqrt(rlf * eh / ((1 - rlf) * el))
+    g = float(np.clip(g, 10 ** (-12 / 20), 10 ** (12 / 20)))
+    # smooth 1-octave transition so it is a shelf, not a brick wall
+    t = np.clip(np.log2(np.maximum(f, 1) / 250) + 0.5, 0, 1)
+    sp *= g * (1 - t) + t
+    return np.fft.irfft(sp, n)
+
+
+def tighten(y, target_s):
+    """Exponential release after the peak so the ring falls 40 dB within target_s (a gate, as a mixer would)."""
+    env = aj.envelope(y)
+    ipk = int(np.argmax(env)) * 240
+    t = np.arange(len(y) - ipk) / aj.SR
+    y = y.copy()
+    y[ipk:] *= 10 ** (-40 * np.clip(t / max(target_s, 0.05), 0, None) ** 1.5 / 20)
+    return y
+
+
+def candidates(takes, kind, ref_dur, ref_loud, R=None):
+    """(clip, [take ids], semitones, description) for the best takes, at a few pitches, alone and layered, raw and
+    corrected toward the move's low-end balance and ring length."""
     out = []
     shifts = (-3, 0, 3) if kind not in ("tick", "chime") else (0,)
-    for tid, x in takes[:6]:
+    rlf = aj.low_fraction(R) if R is not None else None
+    rdt = aj.decay_time(R) if R is not None else None
+    for tid, x in takes[:10]:
         for s in shifts:
             y = shape(pitch(x, s), kind, ref_dur, ref_loud)
-            if y is not None:
-                out.append((y, [tid], s, "single"))
+            if y is None:
+                continue
+            out.append((y, [tid], s, "single"))
+            if R is not None:
+                z = match_low(y, rlf)
+                if aj.decay_time(z) > 1.2 * rdt + 0.08:
+                    z = tighten(z, 1.1 * rdt + 0.05)
+                z = shape(z, kind, ref_dur, ref_loud)
+                if z is not None:
+                    out.append((z, [tid], s, "single, eq+gate"))
     if kind in ("hit_light", "hit_heavy", "blade", "boom", "grab") and len(takes) >= 2:
         # a body from one take, a second take layered under it 6 dB down, onsets aligned
-        for (ta, a), (tb, b) in [(takes[0], takes[1]), (takes[0], takes[2] if len(takes) > 2 else takes[1]),
-                                 (takes[1], takes[2] if len(takes) > 2 else takes[0])]:
+        pairs = [(takes[i], takes[j]) for i in range(min(4, len(takes))) for j in range(min(4, len(takes))) if i != j]
+        for (ta, a), (tb, b) in pairs:
             if ta == tb:
                 continue
             sa, sb = shape(a, kind, ref_dur, -20), shape(b, kind, ref_dur, -26)
@@ -130,6 +166,10 @@ def candidates(takes, kind, ref_dur, ref_loud):
             y = shape(mix, kind, ref_dur, ref_loud)
             if y is not None:
                 out.append((y, [ta, tb], 0, "layered"))
+                if R is not None:
+                    z = shape(match_low(y, rlf), kind, ref_dur, ref_loud)
+                    if z is not None:
+                        out.append((z, [ta, tb], 0, "layered, eq"))
     return out
 
 
@@ -157,6 +197,16 @@ def main(only):
     def total(e, fp):
         return w["text"] * 0 + w["ref"] * float(e) - w["fp"] * fp
 
+    # JJK_RESUME=<earlier build log>: keep the rows that log finished (except synth fallbacks, now vanilla-first)
+    done = {}
+    if os.environ.get("JJK_RESUME"):
+        for line in open(os.environ["JJK_RESUME"]):
+            if line.startswith("{"):
+                r = json.loads(line)
+                if r["result"] != "fallback:synth":
+                    done[r["file"]] = r
+        report.extend(done.values())
+
     for event, entry in sj.items():
         if only and event not in only:
             continue
@@ -165,6 +215,8 @@ def main(only):
         kind = aj.kind_of(event)
         for item in entry["sounds"]:
             name = (item if isinstance(item, str) else item["name"]).split(":")[1]
+            if name in done:
+                continue
             R = aj.load(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds/{name}.ogg"), limit=30)
             ra, rb = aj.active_span(R)
             ref_dur, ref_loud = rb - ra, aj.loudness_db(R)
@@ -181,12 +233,13 @@ def main(only):
                 if V is not None:
                     rivals["vanilla"] = (total(judge.audio_emb([V])[0] @ re_, aj.fp_distance(aj.fingerprint(V), rfp)),
                                          V, vanilla[name])
-            bar = max([r[0] for r in rivals.values()] + [cfg["total_floor"]]) + cfg["margin"]
+            # at least as good as a real take of a move scores, and clearly better than both rivals
+            bar = max([r[0] + cfg["margin"] for r in rivals.values()] + [cfg["total_floor"]])
             sims = E @ re_
-            top = np.argsort(-sims)[:12]
+            top = np.argsort(-sims)[:16]
             takes = [(ids[i], np.load(os.path.join(lib.TAKES, ids[i] + ".npy")).astype(np.float64)) for i in top]
             best = None
-            for y, used, semis, how in candidates(takes, kind, ref_dur, ref_loud):
+            for y, used, semis, how in candidates(takes, kind, ref_dur, ref_loud, R):
                 e = judge.audio_emb([y])[0]
                 ref = float(e @ re_)
                 fp = aj.fp_distance(aj.fingerprint(y), rfp)
@@ -224,7 +277,9 @@ def main(only):
                            source=", ".join(ledger["recordings"][r["recording"]]["entry"] for r in recs))
             else:
                 # fallback: the better of the rivals
-                pick = max(rivals.items(), key=lambda kv: kv[1][0]) if rivals else None
+                # the owner's verdict on the synthesised set ("sounds like crap"): vanilla whenever there is one
+                pick = ("vanilla", rivals["vanilla"]) if "vanilla" in rivals else \
+                    (max(rivals.items(), key=lambda kv: kv[1][0]) if rivals else None)
                 why = (best[7] if best else ["no candidate"]) if best else ["no candidate"]
                 if best and not best[7]:
                     why = [f"best total {best[6]:.2f} < bar {bar:.2f}" if best[6] < bar else
@@ -289,17 +344,59 @@ def vanilla_table():
         c = [x.strip().strip("`") for x in line.split("|")[1:-1]]
         if len(c) >= 5 and c[0] and c[0] != "Event" and not c[0].startswith("-"):
             out[c[1]] = (c[2], float(c[3]))
+    # the table was made against 1.20.1; a few vanilla files moved by 26.3: follow them by content hash, else drop
+    old, new = asset_index("1.20.1"), asset_index(None)
+    if old and new:
+        by_hash = {o["hash"]: k for k, o in new.items() if k.startswith("minecraft/sounds/")}
+        for f, (path, p) in list(out.items()):
+            k = f"minecraft/sounds/{path}.ogg"
+            if k in new:
+                continue
+            moved = by_hash.get(old.get(k, {}).get("hash"))
+            if not moved:  # same mob and file name under another folder (entity/rabbit -> mob/rabbit)
+                tail = "/" + "/".join(path.split("/")[-2:]) + ".ogg"
+                same = [n for n in by_hash.values() if n.endswith(tail)]
+                moved = same[0] if len(same) == 1 else None
+            if moved:
+                out[f] = (moved[len("minecraft/sounds/"):-4], p)
+            else:
+                del out[f]
     return out
 
 
-def vanilla_clip(path, p):
-    idx = os.path.expanduser("~/.gradle/caches/fabric-loom/assets/indexes/1.20.1-5.json")
-    if not os.path.exists(idx):
+def asset_index(version):
+    """The asset index objects for 1.20.1 (Loom's cache) or, with None, for the version this branch builds."""
+    if version:
+        p = os.path.expanduser(f"~/.gradle/caches/fabric-loom/assets/indexes/{version}-5.json")
+        return json.load(open(p))["objects"] if os.path.exists(p) else None
+    mc = re.search(r"minecraft_version=(\S+)", open(os.path.join(ROOT, "gradle.properties")).read()).group(1)
+    info = os.path.expanduser(f"~/.gradle/caches/fabric-loom/{mc}/mojang_minecraft_info.json")
+    if not os.path.exists(info):
         return None
-    o = json.load(open(idx))["objects"].get(f"minecraft/sounds/{path}.ogg")
+    ai = json.load(open(info))["assetIndex"]
+    cache = os.path.join(lib.CACHE, f"assets-{ai['id']}.json")
+    if not os.path.exists(cache):
+        import urllib.request
+        with urllib.request.urlopen(ai["url"]) as r:
+            open(cache, "wb").write(r.read())
+    return json.load(open(cache))["objects"]
+
+
+def vanilla_clip(path, p):
+    """The vanilla sound as this branch's Minecraft version ships it, at the mapped pitch."""
+    o = (asset_index(None) or {}).get(f"minecraft/sounds/{path}.ogg")
     if not o:
         return None
-    x = aj.load(os.path.expanduser(f"~/.gradle/caches/fabric-loom/assets/objects/{o['hash'][:2]}/{o['hash']}"))
+    h = o["hash"]
+    f = os.path.expanduser(f"~/.gradle/caches/fabric-loom/assets/objects/{h[:2]}/{h}")
+    if not os.path.exists(f):
+        f = os.path.join(lib.CACHE, "vanilla", h)
+        if not os.path.exists(f):
+            import urllib.request
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            with urllib.request.urlopen(f"https://resources.download.minecraft.net/{h[:2]}/{h}") as r:
+                open(f, "wb").write(r.read())
+    x = aj.load(f)
     return aj.resample(x, int(aj.SR * p), aj.SR) if p != 1.0 else x
 
 
@@ -316,6 +413,9 @@ def apply_vanilla(ledger):
                     item = {"name": f"minecraft:{path}", "pitch": p} if p != 1.0 else {"name": f"minecraft:{path}"}
             new.append(item)
         entry["sounds"] = new
+    for f, e in ledger["files"].items():  # a sound that now plays a vanilla one is no longer shipped
+        if "vanilla" in e and os.path.exists(os.path.join(SND, f)):
+            os.remove(os.path.join(SND, f))
     with open(SOUNDS_JSON, "w") as fh:
         json.dump(sj, fh, indent=2)
         fh.write("\n")

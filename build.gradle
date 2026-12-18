@@ -78,21 +78,31 @@ java {
 
 jar { from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } } }
 
-// The clean build: the regular jar with every sound that came from Jujutsu Shenanigans replaced by an original synthesised
-// one (tools/gen_clean_sounds.py) and simplified names for the moves and titles JJS named (display_names.json), both from
-// src/clean/resources laid over the jar. ./gradlew cleanJar -> build/libs/jujutsu-<version>-clean.jar
+// Every shipped sound must have clean provenance in tools/audio_sources.json (CC0 recordings, the mod's own generators,
+// vanilla Minecraft sounds, or an original the owner chose to keep). tools/check_audio_ledger.py; part of `check`.
+tasks.register('checkAudioLedger', Exec) {
+    group = 'verification'
+    description = 'Fails when a shipped sound has no clean provenance in tools/audio_sources.json.'
+    inputs.dir('src/main/resources/assets/jjk/sounds')
+    inputs.file('src/main/resources/assets/jjk/sounds.json')
+    inputs.file('tools/audio_sources.json')
+    outputs.upToDateWhen { true }
+    commandLine 'python3', 'tools/check_audio_ledger.py'
+}
+tasks.named('check') { dependsOn 'checkAudioLedger' }
+
+// The CurseForge build: the regular jar with simplified names for the moves and titles Jujutsu Shenanigans named
+// (src/clean/resources/assets/jjk/display_names.json laid over it). ./gradlew cleanJar -> build/libs/jujutsu-<version>-clean.jar
+// (The synthesised sounds under src/clean/resources are only the judge's rivals now: tools/build_sounds.py writes the
+// one that wins into the main sounds.)
 tasks.register('cleanJar', Zip) {
     group = 'build'
-    description = 'Builds the jar with original sounds and simplified names (src/clean/resources overlaid).'
+    description = 'Builds the jar with simplified move names (display_names.json overlaid).'
     def base = tasks.named('jar')
     dependsOn base
     archiveFileName = "jujutsu-${project.version}-clean.jar"
     destinationDirectory = layout.buildDirectory.dir('libs')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    // The overlay first: where both have a file, the clean one is kept.
-    from('src/clean/resources')
-    from({ zipTree(base.get().archiveFile) }) {
-        // Old Jujutsu Shenanigans clips no sound event uses any more: not shipped in the clean jar.
-        exclude 'assets/jjk/sounds/dash_hit.ogg', 'assets/jjk/sounds/rapid_hit*.ogg'
-    }
+    from('src/clean/resources') { include 'assets/jjk/display_names.json' }
+    from({ zipTree(base.get().archiveFile) })
 }

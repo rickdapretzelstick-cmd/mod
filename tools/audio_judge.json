@@ -23,5 +23,9 @@
   "mangled_rejected": [
     212,
     212
+  ],
+  "originals_pass": [
+    367,
+    374
   ]
 }

@@ -60,6 +60,16 @@ def main():
                 fails.append(f"{f}: {rec.get('entry')} is {rec.get('licence')}, not an allowed licence")
     for f in used - set(files):
         fails.append(f"{f}: used by sounds.json but missing")
+    # vanilla targets must exist in this Minecraft version (checked when tools/build_sounds.py cached its asset index)
+    import glob
+    idx = sorted(glob.glob(os.path.expanduser("~/.cache/jjk-sfx/cc0/assets-*.json")))
+    if idx:
+        objs = json.load(open(idx[-1]))["objects"]
+        for ev, e in sj.items():
+            for s in e["sounds"]:
+                n = s if isinstance(s, str) else s["name"]
+                if n.startswith("minecraft:") and f"minecraft/sounds/{n[10:]}.ogg" not in objs:
+                    fails.append(f"{ev}: plays {n}, which this Minecraft version does not have")
     print(f"audio ledger: {len(files)} files, {len(kept)} kept originals (not licence-cleared, owner's decision)")
     if fails:
         print("\n".join("  FAIL " + x for x in fails[:60]))
