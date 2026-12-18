@@ -107,7 +107,7 @@ def shape(x, kind, ref_dur, ref_loud):
 
 
 def match_low(y, rlf):
-    """Shelf EQ (split at 250 Hz) moving the low-end share toward the move's; at most +-12 dB."""
+    """Shelf EQ (split at 250 Hz) moving the low-end share toward the move's; at most +-18 dB."""
     n = len(y)
     sp = np.fft.rfft(y)
     f = np.fft.rfftfreq(n, 1 / aj.SR)
@@ -115,9 +115,9 @@ def match_low(y, rlf):
     el, eh = np.sum(np.abs(sp[lo]) ** 2) + 1e-18, np.sum(np.abs(sp[f >= 250]) ** 2) + 1e-18
     rlf = min(max(rlf, 0.02), 0.98)
     g = np.sqrt(rlf * eh / ((1 - rlf) * el))
-    g = float(np.clip(g, 10 ** (-12 / 20), 10 ** (12 / 20)))
-    # smooth 1-octave transition so it is a shelf, not a brick wall
-    t = np.clip(np.log2(np.maximum(f, 1) / 250) + 0.5, 0, 1)
+    g = float(np.clip(g, 10 ** (-18 / 20), 10 ** (18 / 20)))
+    # smooth half-octave transition so it is a shelf, not a brick wall
+    t = np.clip(2 * np.log2(np.maximum(f, 1) / 250) + 0.5, 0, 1)
     sp *= g * (1 - t) + t
     return np.fft.irfft(sp, n)
 
@@ -182,6 +182,7 @@ def main(only):
     w = cfg["weights"]
     judge = aj.Judge()
     sj = json.load(open(SOUNDS_JSON))
+    old_sj = json.loads(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds.json"))
     jjs = jjs_events()
     meta = json.load(open(os.path.join(lib.CACHE, "takes.json")))
     emb = np.load(os.path.join(lib.CACHE, "emb.npz"))
@@ -213,8 +214,20 @@ def main(only):
         if event not in jjs or KEEP.search(event):
             continue
         kind = aj.kind_of(event)
-        for item in entry["sounds"]:
-            name = (item if isinstance(item, str) else item["name"]).split(":")[1]
+        old_list = old_sj.get(event, {}).get("sounds", [])
+        for slot, item in enumerate(entry["sounds"]):
+            raw = item if isinstance(item, str) else item["name"]
+            if raw.startswith("minecraft:"):
+                # mapped to a vanilla sound by an earlier run: only --redo-vanilla rebuilds it, from the original it replaced
+                o = old_list[slot] if slot < len(old_list) else None
+                oname = (o if isinstance(o, str) else o["name"]) if o else ""
+                if not REDO or not oname.startswith("jjk:"):
+                    continue
+                name = oname[4:]
+            else:
+                if REDO:
+                    continue
+                name = raw.split(":")[1]
             if name in done:
                 continue
             R = aj.load(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds/{name}.ogg"), limit=30)
@@ -234,11 +247,12 @@ def main(only):
                     rivals["vanilla"] = (total(judge.audio_emb([V])[0] @ re_, aj.fp_distance(aj.fingerprint(V), rfp)),
                                          V, vanilla[name])
             # at least as good as a real take of a move scores, and clearly better than both rivals
-            bar = max([r[0] + cfg["margin"] for r in rivals.values()] + [cfg["total_floor"]])
+            # --redo-vanilla: the vanilla mapping is what is being replaced (the owner: it "sounds weird"), so it sets no bar
+            bar = max([r[0] + cfg["margin"] for k, r in rivals.items() if not (REDO and k == "vanilla")] + [cfg["total_floor"]])
             sims = E @ re_
             top = np.argsort(-sims)[:16]
             takes = [(ids[i], np.load(os.path.join(lib.TAKES, ids[i] + ".npy")).astype(np.float64)) for i in top]
-            best = None
+            best = decent = None
             for y, used, semis, how in candidates(takes, kind, ref_dur, ref_loud, R):
                 e = judge.audio_emb([y])[0]
                 ref = float(e @ re_)
@@ -250,7 +264,14 @@ def main(only):
                 key = (ok, t)
                 if best is None or key > best[0]:
                     best = (key, y, used, semis, how, ref, t, g)
+                # the "decent" tier (--redo-vanilla only): every craft gate passed, the character gates (length, low end,
+                # ring) within DECENT_SLACK of the move's, clearly the right kind of sound (reference match over the
+                # calibrated floor), the closest such take; the total bar not reached
+                gd = aj.gates(y, kind, R, source_floor_db=floor, slack=DECENT_SLACK) if (REDO and g) else g
+                if not gd and ref >= cfg["ref_floor"] and (decent is None or t > decent[6]):
+                    decent = ((False, t), y, used, semis, how, ref, t, g)
             accepted = False
+            tier = "recording"
             tags = []
             if best and best[0][0]:
                 tags = judge.tags(best[1])
@@ -258,6 +279,10 @@ def main(only):
                 accepted = not bad
                 if bad:
                     best = best[:7] + (["tags: " + ", ".join(bad)],)
+            if not accepted and REDO and decent is not None:
+                tags = judge.tags(decent[1])
+                if not judge.bad_tags(tags, kind):
+                    best, accepted, tier = decent, True, "recording (decent)"
             row = {"event": event, "file": name, "kind": kind, "bar": round(bar, 3),
                    "rivals": {k: round(v[0], 3) for k, v in rivals.items()}}
             if accepted:
@@ -273,7 +298,10 @@ def main(only):
                 ledger["files"][name + ".ogg"] = {"event": event, "built_by": "tools/build_sounds.py", "from": recs,
                                                   "processing": f"{how}, pitch {semis:+d} st, trim, fade, loudness",
                                                   "judge": {"ref": round(ref, 3), "total": round(t, 3), "bar": round(bar, 3)}}
-                row.update(result="recording", ref=round(ref, 3), total=round(t, 3), tags=tags[:3],
+                ledger["files"][name + ".ogg"]["tier"] = tier
+                if raw.startswith("minecraft:"):
+                    entry["sounds"][slot] = "jjk:" + name  # back to the mod's own file
+                row.update(result="recording", tier=tier, ref=round(ref, 3), total=round(t, 3), tags=tags[:3],
                            source=", ".join(ledger["recordings"][r["recording"]]["entry"] for r in recs))
             else:
                 # fallback: the better of the rivals
@@ -296,6 +324,10 @@ def main(only):
             print(json.dumps(row), file=sys.stderr)
             json.dump(ledger, open(LEDGER, "w"), indent=1)
     write_report(report)
+    if REDO:
+        with open(SOUNDS_JSON, "w") as fh:
+            json.dump(sj, fh, indent=2)
+            fh.write("\n")
     apply_vanilla(ledger)
     write_credits(ledger)
 
@@ -461,17 +493,25 @@ def write_report(rows):
                  f"{sum(r['result'] == 'fallback:synth' for r in rows)} kept as the synthesised sound, "
                  f"{sum(r['result'] == 'fallback:vanilla' for r in rows)} mapped to a vanilla Minecraft sound "
                  "(not yet good enough: no recording passed the judge).\n\n")
+        dec = sum(r.get("tier") == "recording (decent)" for r in rows)
+        if dec:
+            fh.write(f"Of the recordings, {dec} are the \"decent\" tier (--redo-vanilla: every gate passed and the right kind "
+                     "of sound, but under the calibrated total bar); they replaced vanilla mappings at the owner's request.\n\n")
         fh.write("| File | Kind | Result | Judge (ref / total vs bar) | Source or reason |\n|---|---|---|---|---|\n")
         for r in sorted(rows, key=lambda r: r["file"]):
             if r["result"] == "recording":
-                fh.write(f"| `{r['file']}` | {r['kind']} | recording | {r['ref']} / {r['total']} vs {r['bar']} | "
+                fh.write(f"| `{r['file']}` | {r['kind']} | {r.get('tier', 'recording')} | {r['ref']} / {r['total']} vs {r['bar']} | "
                          f"{r['source']} |\n")
             else:
                 fh.write(f"| `{r['file']}` | {r['kind']} | {r['result']} | best {r.get('best_total')} vs {r['bar']} | "
                          f"{r.get('why', '')} |\n")
 
 
+# --redo-vanilla: rebuild only the sounds an earlier run mapped to vanilla, accepting the "decent" tier as well
+REDO = "--redo-vanilla" in sys.argv
+DECENT_SLACK = 1.6
+
 if __name__ == "__main__":
     t0 = time.time()
-    main(set(sys.argv[1:]))
+    main(set(a for a in sys.argv[1:] if not a.startswith("--")))
     print(f"done in {time.time() - t0:.0f}s", file=sys.stderr)
