@@ -229,6 +229,10 @@ def main(only):
                     continue
                 name = raw.split(":")[1]
             if name in done:
+                # a resumed --redo-vanilla row that became a recording: its file and ledger entry are already written,
+                # point sounds.json back at it (sounds.json itself is only saved at the end of a run)
+                if REDO and done[name]["result"] == "recording" and raw.startswith("minecraft:"):
+                    entry["sounds"][slot] = "jjk:" + name
                 continue
             R = aj.load(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds/{name}.ogg"), limit=30)
             ra, rb = aj.active_span(R)
