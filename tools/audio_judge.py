@@ -133,6 +133,13 @@ KINDS = {
 KIND_RULES = [
     (r"_music$|jingle", "music"),
     (r"_voice$|^speech_|^wcs_line", "voice"),
+    # Miwa's events by what they are, not all as blades (docs/MIWA_AUDIO_PROMPT.md): the sheath click and the stance are
+    # ticks, the sidestep is movement, the perfect draw a heavy hit, the scabbard and her foot plain hits
+    (r"^miwa_(m1_)?sheath$|^miwa_stance$", "tick"),
+    (r"^miwa_step$", "step"),
+    (r"^miwa_perfect$", "hit_heavy"),
+    (r"^miwa_(kick|scabbard_hit|hit)$", "hit_light"),
+    (r"^miwa_(swing|scabbard_throw)$", "swing"),
     (r"_ambient$|_hum$|_hold$|_idle$|infinity_ripple|breathe|purple_travel|domain_surehit", "loop"),
     (r"domain|expand|^awaken|sukuna_awaken|shrine_(expand|ring|ready|splash)|idg_sealed|true_love_(start|ring)|"
      r"unlimited_purple_start|zero_two_open|ryu_ult_start|aml_start", "domain"),

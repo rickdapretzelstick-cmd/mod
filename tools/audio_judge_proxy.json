@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "weights": {
+    "text": 3,
+    "ref": 1.5,
+    "fp": 0
+  },
+  "cases": 260,
+  "good_over_wrong": [
+    198,
+    260
+  ],
+  "mangled_rejected": [
+    934,
+    934
+  ],
+  "good_total_p25": 1.2741,
+  "good_total_p10": 0.9107,
+  "good_ref_p25": 0.4988,
+  "same_take_line": 1.444,
+  "different_take_median": 3.9324
+}

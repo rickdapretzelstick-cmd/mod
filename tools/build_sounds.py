@@ -511,11 +511,399 @@ def write_report(rows):
                          f"{r.get('why', '')} |\n")
 
 
+# ---------------------------------------------------------------- Miwa (docs/MIWA_AUDIO_PROMPT.md)
+
+# Miwa has no original clips: each event is judged against the original (at REF_COMMIT) of the closest existing move
+# with the same role and feel. Variant slots cycle through the list. Adjustments to the prompt's table, with reasons:
+#   * sheath: only yuta_metal_hit_1 (0.72 s; _2 and _3 ring 1.25-1.3 s, far too long for a click), as the table says
+#     ("the shortest yuta_metal_hit_* clip").
+PROXY_REF = {
+    "miwa_draw": ["yuta_swing_1", "yuta_swing_2", "resolute_swing", "yuta_swing_3", "yuta_swing_4"],
+    "miwa_m1_draw": ["yuta_swing_3", "yuta_swing_4", "resolute_swing", "yuta_swing_1", "yuta_swing_2"],
+    "miwa_cut": ["dismantle_slash", "severing_swing_1", "severing_swing_2", "severing_swing_3", "aml_run_slash"],
+    "miwa_line": ["severing_swing_1", "dismantle_slash", "aml_run_slash"],
+    "miwa_cross": ["severing_swing_2", "dismantle_slash", "aml_run_slash"],
+    "miwa_through": ["aml_run_slash", "severing_swing_3", "dismantle_slash"],
+    "miwa_sheath": ["yuta_metal_hit_1"],
+    "miwa_m1_sheath": ["yuta_metal_hit_1"],
+    "miwa_stance": ["ryu_hair"],
+    "miwa_perfect": ["black_flash", "clash_perfect"],
+    "miwa_parry": ["parry"],
+    "miwa_thrust": ["resolute_slash", "severing_hit_1", "severing_hit_2", "severing_hit_3", "severing_hit_4"],
+    "miwa_bite": ["severing_hit_1", "severing_hit_2", "severing_hit_3", "resolute_slash"],
+    "miwa_kick": ["twofold_hit1", "twofold_hit2"],
+    "miwa_scabbard_throw": ["ball_throw"],
+    "miwa_scabbard_hit": ["hit_light"],
+    "miwa_step": ["dash"],
+    "miwa_swing": ["swing"],
+    "miwa_hit": ["hit_light"],
+    "miwa_yank": ["rushdown_grab", "resolute_grab"],
+}
+# The generator's output (tools/gen_miwa_sounds.py) as it stood before this rebuild: the rival every recording must beat.
+GEN_COMMIT = "0e49c31"
+MIWA_LOG = os.path.join(ROOT, "docs/MIWA_AUDIO_REPORT.json")
+MIWA_REPORT = os.path.join(ROOT, "docs/MIWA_AUDIO_REPORT.md")
+
+
+class ProxySet:
+    """A Miwa event's proxy references as one measuring stick: CLAP similarity to the set's centroid and to the event's
+    written description, fingerprint distance to the closest member, and the gates against the slot's own proxy plus
+    two stricter rules (no ringing past the set's shortest-ringing member's allowance, nor, for a dry kind, past the
+    kind's longest length). Calibrated by tools/audio_calibrate.py --proxy (tools/audio_judge_proxy.json)."""
+
+    def __init__(self, clips, embs, text_e=None):
+        c = np.mean(np.stack(embs), axis=0)
+        self.centroid = c / (np.linalg.norm(c) + 1e-12)
+        self.text = text_e
+        self.fps = [aj.fingerprint(x) for x in clips]
+        self.ring = min(aj.decay_time(x) for x in clips)
+
+    def parts(self, y, e):
+        return {"ref": float(e @ self.centroid), "text": float(e @ self.text) if self.text is not None else 0.0,
+                "fp": min(aj.fp_distance(aj.fingerprint(y), f) for f in self.fps)}
+
+    @staticmethod
+    def total(c, w):
+        return w.get("text", 0) * c["text"] + w["ref"] * c["ref"] - w["fp"] * c["fp"]
+
+    def score(self, y, e, w):
+        c = self.parts(y, e)
+        return self.total(c, w), c["ref"]
+
+    def gates(self, y, kind, slot_ref, source_floor_db=None):
+        g = aj.gates(y, kind, slot_ref, source_floor_db=source_floor_db)
+        dt = aj.decay_time(y)
+        if dt > max(0.3, 1.25 * self.ring + 0.1):
+            g.append(f"rings {dt:.2f}s vs the proxy set's {self.ring:.2f}s")
+        elif aj.KINDS[kind][3] and dt > aj.KINDS[kind][1]:
+            g.append(f"rings {dt:.2f}s, longer than a {kind} may")
+        return g
+
+
+def main_miwa(only):
+    """Rebuilds Miwa's sounds: each file judged against its proxy reference, against two rivals (the generator's sound
+    and the closest loud-enough vanilla sound), with variants of one event kept clearly different takes."""
+    import audio_levels as al
+    import vanilla_repick as vr
+    cfg = json.load(open(aj.CONFIG))
+    assert cfg.get("passed"), "the judge has not passed calibration (tools/audio_calibrate.py)"
+    pcfg_path = os.path.join(HERE, "audio_judge_proxy.json")
+    pcfg = json.load(open(pcfg_path)) if os.path.exists(pcfg_path) else {}
+    proxy_ok = bool(pcfg.get("passed"))  # never ship a Miwa recording on a proxy round that did not pass
+    same_line = pcfg.get("same_take_line") or 0.0
+    # the proxy round's own weights and floors: a proxy reference is measured on its own scale
+    w = pcfg.get("weights") or cfg["weights"]
+    ref_floor = pcfg.get("good_ref_p25", cfg["ref_floor"])
+    total_floor = pcfg.get("good_total_p25", cfg["total_floor"])
+    desc = aj.descriptions()
+    judge = aj.Judge()
+    sj = json.load(open(SOUNDS_JSON))
+    meta = json.load(open(os.path.join(lib.CACHE, "takes.json")))
+    emb = np.load(os.path.join(lib.CACHE, "emb.npz"))
+    ids = [t for t in emb.files if meta[t]["source_ok"] and meta[t]["floor"] <= -60]
+    E = np.stack([emb[t] for t in ids])
+    downloads = json.load(open(os.path.join(lib.CACHE, "downloads.json")))
+    index = json.load(open(lib.INDEX))
+    ledger = json.load(open(LEDGER))
+    vlib = vr.vanilla_library(judge)
+    vnames = list(vlib)
+    VL = np.array([vlib[n][0] for n in vnames])
+    VE = np.stack([vlib[n][1:] for n in vnames])
+    rows = {}
+    if os.path.exists(MIWA_LOG) and os.environ.get("JJK_MIWA_RESUME"):
+        rows = {r["file"]: r for r in json.load(open(MIWA_LOG))}
+
+    def save():
+        json.dump(ledger, open(LEDGER, "w"), indent=1)
+        with open(SOUNDS_JSON, "w") as fh:
+            json.dump(sj, fh, indent=2)
+            fh.write("\n")
+        json.dump(list(rows.values()), open(MIWA_LOG, "w"), indent=1)
+
+    for event, entry in sj.items():
+        if event not in PROXY_REF or (only and event not in only):
+            continue
+        kind = aj.kind_of(event)
+        tgt = al.target_db(event)
+        pnames = list(dict.fromkeys(PROXY_REF[event]))
+        pclips = [aj.load(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds/{f}.ogg"), limit=30) for f in pnames]
+        ps = ProxySet(pclips, list(judge.audio_emb(pclips)), judge.text_emb([desc[event]])[0])
+        re_ = ps.centroid
+        used_takes, used_vanilla, kept = set(), set(), []  # kept: fingerprints of this event's finished variants
+        for slot, item in enumerate(entry["sounds"]):
+            d = {"name": item} if isinstance(item, str) else dict(item)
+            name = event if slot == 0 else f"{event}_{slot + 1}"
+            if name in rows:
+                r = rows[name]
+                used_takes.update(r.get("takes", []))
+                if r.get("vanilla"):
+                    used_vanilla.add(r["vanilla"][0])
+                if r["result"] == "recording" and os.path.exists(os.path.join(SND, name + ".ogg")):
+                    kept.append(aj.fingerprint(aj.load(os.path.join(SND, name + ".ogg"))))
+                continue
+            proxy = PROXY_REF[event][slot % len(PROXY_REF[event])]
+            R = pclips[pnames.index(proxy)]  # the slot's proxy: the length and loudness to shape to, the gates' reference
+            ra, rb = aj.active_span(R)
+            ref_dur, ref_loud = rb - ra, aj.loudness_db(R)
+            rivals = {}
+            try:
+                G = aj.load(git_bytes(f"{GEN_COMMIT}:src/main/resources/assets/jjk/sounds/{name}.ogg"))
+                rivals["generator"] = (ps.score(G, judge.audio_emb([G])[0], w)[0], G, None)
+            except subprocess.CalledProcessError:
+                G = None
+            # vanilla: CLAP-closest to the proxy among the sounds loud enough to reach the move's level, best total
+            ok = np.nonzero(VL >= (tgt - 1.0 if tgt is not None else -99))[0]
+            ok = np.array([j for j in ok if vnames[j] not in used_vanilla], dtype=int)
+            best_v = None
+            for j in ok[np.argsort(-(VE[ok] @ re_))[:10]]:
+                base = vanilla_clip(vnames[j], 1.0)
+                if base is None:
+                    continue
+                for p in vr.PITCHES:
+                    y = aj.resample(base, int(aj.SR * p), aj.SR) if p != 1.0 else base
+                    if tgt is not None and al.level(y) < tgt - 1.0:
+                        continue
+                    t = ps.score(y, judge.audio_emb([y])[0], w)[0]
+                    if best_v is None or t > best_v[0]:
+                        best_v = (t, y, (vnames[j], p))
+            if best_v:
+                rivals["vanilla"] = best_v
+            bar = max([r[0] + cfg["margin"] for r in rivals.values()] + [total_floor])
+            sims = E @ re_
+            order = [i for i in np.argsort(-sims)[:40] if ids[i] not in used_takes][:16]
+            takes = [(ids[i], np.load(os.path.join(lib.TAKES, ids[i] + ".npy")).astype(np.float64)) for i in order]
+            best = None
+            for y, used, semis, how in candidates(takes, kind, ref_dur, ref_loud, R):
+                fpy = aj.fingerprint(y)
+                if any(aj.fp_distance(fpy, k) <= same_line for k in kept):
+                    continue  # too close to a variant this event already has
+                e = judge.audio_emb([y])[0]
+                t, ref = ps.score(y, e, w)
+                floor = max(meta[u]["floor"] for u in used)
+                g = ps.gates(y, kind, R, source_floor_db=floor)
+                ok_ = proxy_ok and not g and ref >= ref_floor and t >= bar
+                if best is None or (ok_, t) > best[0]:
+                    best = ((ok_, t), y, used, semis, how, ref, t, g)
+            accepted, tags = False, []
+            if best and best[0][0]:
+                tags = judge.tags(best[1])
+                accepted = not judge.bad_tags(tags, kind)
+            row = {"event": event, "file": name, "kind": kind, "proxy": proxy, "bar": round(bar, 3),
+                   "rivals": {k: round(v[0], 3) for k, v in rivals.items()},
+                   "best_total": round(best[6], 3) if best else None, "best_ref": round(best[5], 3) if best else None}
+            if accepted:
+                _, y, used, semis, how, ref, t, _ = best
+                aj.write_ogg(y, os.path.join(SND, name + ".ogg"))
+                recs = []
+                for u in used:
+                    m = meta[u]
+                    if m["path"] not in ledger["recordings"]:
+                        ledger["recordings"][m["path"]] = provenance(m["path"], downloads, index)
+                    recs.append({"recording": m["path"], "take": m["take"], "start_s": round(m["start"], 3)})
+                ledger["files"][name + ".ogg"] = {
+                    "event": event, "built_by": "tools/build_sounds.py", "from": recs,
+                    "processing": f"{how}, pitch {semis:+d} st, trim, fade, loudness",
+                    "judge": {"proxy_ref": proxy, "ref": round(ref, 3), "total": round(t, 3), "bar": round(bar, 3)}}
+                d["name"] = "jjk:" + name
+                entry["sounds"][slot] = d
+                used_takes.update(used)
+                kept.append(aj.fingerprint(y))
+                row.update(result="recording", takes=list(used), tags=tags[:3],
+                           source=", ".join(ledger["recordings"][r["recording"]]["entry"] for r in recs))
+            else:
+                why = "proxy round not passed" if not proxy_ok else (
+                    "; ".join(best[7][:3]) if best and best[7] else
+                    (f"best total {best[6]:.2f} < bar {bar:.2f}" if best and best[6] < bar else
+                     f"reference match {best[5]:.2f} < floor {ref_floor}" if best and best[5] < ref_floor
+                     else ("tags: " + ", ".join(judge.bad_tags(tags, kind)) if best else "no candidate")))
+                # the better rival stays; synthesis must clearly win (by the margin) to keep its place over vanilla,
+                # the owner's verdict on it ("sounds like crap")
+                gen_t = rivals.get("generator", (-1e9,))[0]
+                van_t = rivals.get("vanilla", (-1e9,))[0]
+                if "vanilla" in rivals and van_t + cfg["margin"] >= gen_t:
+                    path, p = rivals["vanilla"][2]
+                    ledger["files"][name + ".ogg"] = {"event": event, "vanilla": [path, p],
+                                                      "judge": {"proxy_ref": proxy, "total": round(van_t, 3)}}
+                    nd = {"name": f"minecraft:{path}"}
+                    if p != 1.0:
+                        nd["pitch"] = p
+                    if "volume" in d:
+                        nd["volume"] = d["volume"]
+                    entry["sounds"][slot] = nd
+                    used_vanilla.add(path)
+                    if os.path.exists(os.path.join(SND, name + ".ogg")):
+                        os.remove(os.path.join(SND, name + ".ogg"))
+                    row.update(result="vanilla", vanilla=[path, p], why=why)
+                else:
+                    if G is not None:
+                        aj.write_ogg(G, os.path.join(SND, name + ".ogg")) if not os.path.exists(
+                            os.path.join(SND, name + ".ogg")) else None
+                    row.update(result="generator", why=why)
+            rows[name] = row
+            print(json.dumps(row), file=sys.stderr)
+            save()
+    save()
+    write_credits(ledger)
+    write_miwa_report(list(rows.values()), cfg, pcfg)
+
+
+# The proxy round failed three times (tools/audio_judge_proxy.json: a single proxy clip, a proxy set, a proxy set with
+# the written description; best 198/260 GOOD > WRONG, 130/163 on Miwa's own kinds, against the 90% it needs), so no
+# recording is accepted for her by the judge against a proxy. What is proven instead: the recordings that already passed
+# the judge against the REAL original of the move her event borrows its role from (PROXY_REF). Her events play those
+# (every take of the proxy's event that is a judged recording), each variant a different take where there are enough,
+# else the same take at a clearly different pitch. Events whose proxies have no judged recording keep the generator.
+# miwa_line and miwa_cross are not slashes (a soft high ring under the draw's cut line; the tick of someone crossing the
+# circle): they keep the generator too.
+MIWA_REUSE_SKIP = {"miwa_line", "miwa_cross"}
+MIWA_PITCH = {"blade": 1.06, "swing": 1.08}   # a lighter blade than Yuta's: the same recordings a little higher
+PITCH_STEPS = (1.0, 1.12, 0.9, 1.2)
+
+
+def miwa_reuse():
+    ledger = json.load(open(LEDGER))
+    sj = json.load(open(SOUNDS_JSON))
+    by_file = {}
+    for e, v in sj.items():
+        if e.startswith("miwa_"):
+            continue  # (idempotent: a rerun finds the proxies' own events, not Miwa's that now play them)
+        for s in v["sounds"]:
+            n = s if isinstance(s, str) else s["name"]
+            if n.startswith("jjk:"):
+                by_file.setdefault(n[4:], e)
+
+    def judged(f):
+        e = ledger["files"].get(f + ".ogg", {})
+        return e.get("built_by") == "tools/build_sounds.py" and e.get("from") and os.path.exists(os.path.join(SND, f + ".ogg"))
+
+    rows = []
+    for event, proxies in PROXY_REF.items():
+        entry = sj[event]
+        n = len(entry["sounds"])
+        takes = []
+        for f in dict.fromkeys(proxies):
+            ev = by_file.get(f)
+            if not ev or ev.startswith("miwa_"):
+                continue
+            for s in sj[ev]["sounds"]:
+                g = (s if isinstance(s, str) else s["name"])
+                if g.startswith("jjk:") and judged(g[4:]) and g[4:] not in takes:
+                    takes.append(g[4:])
+        if event in MIWA_REUSE_SKIP or not takes:
+            rows.append({"event": event, "result": "generator", "files": n,
+                         "why": "not a slash (see MIWA_REUSE_SKIP)" if event in MIWA_REUSE_SKIP else
+                         "no proxy of this role plays a judged recording"})
+            continue
+        base = MIWA_PITCH.get(aj.kind_of(event), 1.0)
+        new, used = [], []
+        for i in range(n):
+            old = entry["sounds"][i]
+            f = takes[i % len(takes)]
+            p = round(base * PITCH_STEPS[(i // len(takes)) % len(PITCH_STEPS)], 3)
+            item = {"name": "jjk:" + f}
+            if abs(p - 1.0) > 1e-3:
+                item["pitch"] = p
+            if isinstance(old, dict) and "volume" in old:
+                item["volume"] = old["volume"]
+            new.append(item)
+            used.append({"file": f, "pitch": p, "judge": ledger["files"][f + ".ogg"].get("judge")})
+            own = event if i == 0 else f"{event}_{i + 1}"
+            if os.path.exists(os.path.join(SND, own + ".ogg")):
+                os.remove(os.path.join(SND, own + ".ogg"))
+            ledger["files"].pop(own + ".ogg", None)
+        entry["sounds"] = new
+        rows.append({"event": event, "result": "recording", "files": n, "plays": used})
+    json.dump(ledger, open(LEDGER, "w"), indent=1)
+    with open(SOUNDS_JSON, "w") as fh:
+        json.dump(sj, fh, indent=2)
+        fh.write("\n")
+    write_credits(ledger)
+    json.dump(rows, open(MIWA_LOG, "w"), indent=1)
+    write_reuse_report(rows)
+    return rows
+
+
+def write_reuse_report(rows):
+    pcfg = json.load(open(os.path.join(HERE, "audio_judge_proxy.json")))
+    rec = [r for r in rows if r["result"] == "recording"]
+    with open(MIWA_REPORT, "w") as fh:
+        fh.write("# Kasumi Miwa: sound build report\n\n_Generated by `tools/build_sounds.py --miwa-reuse` "
+                 "(docs/MIWA_AUDIO_PROMPT.md)._\n\n")
+        fh.write(f"{len(rows)} events, {sum(r['files'] for r in rows)} sound slots: **{len(rec)} events "
+                 f"({sum(r['files'] for r in rec)} slots) play judged CC0 recordings**, {len(rows) - len(rec)} events "
+                 f"({sum(r['files'] for r in rows if r['result'] != 'recording')} slots) keep `tools/gen_miwa_sounds.py`. "
+                 "Nothing is mapped to vanilla.\n\n")
+        fh.write("## Why not new recordings judged against proxies\n\n"
+                 "Miwa has no original clips. The prompt's plan was to judge new CC0 takes against a *proxy*: the original "
+                 "clip of the closest existing move (`PROXY_REF`). Before trusting that, `tools/audio_calibrate.py --proxy` "
+                 "tests it on moves that do have originals (each judged against other moves of its role, never its own): "
+                 "the judge must rank the real take above an unrelated one in 90% of cases and the gates must reject every "
+                 "broken sound. Three versions were tried, none passed:\n\n"
+                 "| Version | GOOD > WRONG | Mangled rejected |\n|---|---|---|\n"
+                 "| one proxy clip | 157/260 (60%) | 933/936 |\n"
+                 "| a proxy set (centroid) | 162/260 (62%) | 932/934 |\n"
+                 f"| a proxy set + the written description | {pcfg['good_over_wrong'][0]}/{pcfg['good_over_wrong'][1]} "
+                 f"({100 * pcfg['good_over_wrong'][0] // pcfg['good_over_wrong'][1]}%; 130/163 on Miwa's own kinds) | "
+                 f"{pcfg['mangled_rejected'][0]}/{pcfg['mangled_rejected'][1]} |\n\n"
+                 "So the judge cannot pick a sound for a move it has no clip of, and no recording was accepted that way "
+                 "(the hard rule: never ship on a round that did not pass, never lower a threshold).\n\n"
+                 "## What she plays instead\n\n"
+                 "The recordings that already passed the judge against the **real** original of the move each Miwa event "
+                 "borrows its role from: Yuta's katana swings for her draws, the dismantle slash for her cuts, the severing "
+                 "hits for her thrust and bite, the twofold kicks, the light hit, the swing, Ryu's hair tick for the stance. "
+                 "Variants use different takes where the role has them, else the same take at a clearly different pitch; "
+                 "her blades are pitched a little higher than Yuta's.\n\n")
+        fh.write("| Event | Result | Plays (file @ pitch; its judge score against its own original) |\n|---|---|---|\n")
+        for r in rows:
+            if r["result"] == "recording":
+                plays = "; ".join(f"`{u['file']}` @ {u['pitch']} ({(u['judge'] or {}).get('ref', '?')} / "
+                                  f"{(u['judge'] or {}).get('total', '?')})" for u in r["plays"])
+            else:
+                plays = "generator: " + r["why"]
+            fh.write(f"| `{r['event']}` | {r['result']} | {plays} |\n")
+
+
+def write_miwa_report(rows, cfg, pcfg):
+    n = {k: sum(r["result"] == k for r in rows) for k in ("recording", "vanilla", "generator")}
+    with open(MIWA_REPORT, "w") as fh:
+        fh.write("# Kasumi Miwa: sound build report\n\n_Generated by `tools/build_sounds.py --miwa` "
+                 "(docs/MIWA_AUDIO_PROMPT.md)._\n\n")
+        fh.write(f"{len(rows)} files judged: **{n['recording']} CC0 recordings**, {n['vanilla']} vanilla Minecraft "
+                 f"sounds, {n['generator']} kept from `tools/gen_miwa_sounds.py`.\n\n")
+        fh.write("Miwa has no original clips, so each file is judged against a **proxy reference**: the original clip of "
+                 "the closest existing move with the same role (`PROXY_REF` in `tools/build_sounds.py`). A recording ships "
+                 f"only if it passes every gate, reaches the calibrated floors (reference match {cfg['ref_floor']}, total "
+                 f"{cfg['total_floor']}), has no wrong AudioSet tag, and beats both rivals (the generator's sound and the "
+                 f"closest loud-enough vanilla sound) by the margin {cfg['margin']}. Otherwise the better rival stays; the "
+                 "generator keeps its place only if it beats vanilla by the margin.\n\n")
+        if pcfg:
+            fh.write(f"**Proxy round {'PASSED' if pcfg['passed'] else 'FAILED'}** (`docs/AUDIO_JUDGE_PROXY_CALIBRATION.md`): "
+                     f"GOOD > WRONG {pcfg['good_over_wrong'][0]}/{pcfg['good_over_wrong'][1]}, mangled rejected "
+                     f"{pcfg['mangled_rejected'][0]}/{pcfg['mangled_rejected'][1]}; GOOD totals against a proxy, 25th "
+                     f"percentile {pcfg['good_total_p25']}. Variants of one event must be different takes and sit above "
+                     f"the same-take line (fingerprint distance {pcfg['same_take_line']}).\n\n")
+        fh.write("| File | Kind | Proxy | Result | Judge (ref / total vs bar) | Rivals | Source or reason |\n"
+                 "|---|---|---|---|---|---|---|\n")
+        for r in sorted(rows, key=lambda r: r["file"]):
+            riv = ", ".join(f"{k} {v}" for k, v in r["rivals"].items())
+            src = r.get("source") if r["result"] == "recording" else (
+                (f"`minecraft:{r['vanilla'][0]}` @ {r['vanilla'][1]}; " if r.get("vanilla") else "") + r.get("why", ""))
+            fh.write(f"| `{r['file']}` | {r['kind']} | `{r['proxy']}` | {r['result']} | {r['best_ref']} / "
+                     f"{r['best_total']} vs {r['bar']} | {riv} | {src} |\n")
+
+
 # --redo-vanilla: rebuild only the sounds an earlier run mapped to vanilla, accepting the "decent" tier as well
 REDO = "--redo-vanilla" in sys.argv
 DECENT_SLACK = 1.6
 
 if __name__ == "__main__":
     t0 = time.time()
-    main(set(a for a in sys.argv[1:] if not a.startswith("--")))
+    args = set(a for a in sys.argv[1:] if not a.startswith("--"))
+    if "--miwa-reuse" in sys.argv:
+        for r in miwa_reuse():
+            print(r["event"], r["result"], [(u["file"], u["pitch"]) for u in r.get("plays", [])] or r.get("why"))
+    elif "--miwa" in sys.argv:
+        main_miwa(args)
+    else:
+        main(args)
     print(f"done in {time.time() - t0:.0f}s", file=sys.stderr)

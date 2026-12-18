@@ -1296,36 +1296,6 @@
    "from": [],
    "processing": "synthesised (no samples)"
   },
-  "miwa_draw.ogg": {
-   "event": "miwa_draw",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_draw_2.ogg": {
-   "event": "miwa_draw",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_cut.ogg": {
-   "event": "miwa_cut",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_cut_2.ogg": {
-   "event": "miwa_cut",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_cut_3.ogg": {
-   "event": "miwa_cut",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
   "miwa_sheath.ogg": {
    "event": "miwa_sheath",
    "built_by": "tools/gen_miwa_sounds.py",
@@ -1334,12 +1304,6 @@
   },
   "miwa_sheath_2.ogg": {
    "event": "miwa_sheath",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_stance.ogg": {
-   "event": "miwa_stance",
    "built_by": "tools/gen_miwa_sounds.py",
    "from": [],
    "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
@@ -1362,42 +1326,6 @@
    "from": [],
    "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
   },
-  "miwa_thrust.ogg": {
-   "event": "miwa_thrust",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_thrust_2.ogg": {
-   "event": "miwa_thrust",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_thrust_3.ogg": {
-   "event": "miwa_thrust",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_thrust_4.ogg": {
-   "event": "miwa_thrust",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_kick.ogg": {
-   "event": "miwa_kick",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_kick_2.ogg": {
-   "event": "miwa_kick",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
   "miwa_scabbard_throw.ogg": {
    "event": "miwa_scabbard_throw",
    "built_by": "tools/gen_miwa_sounds.py",
@@ -1410,18 +1338,6 @@
    "from": [],
    "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
   },
-  "miwa_scabbard_hit.ogg": {
-   "event": "miwa_scabbard_hit",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_scabbard_hit_2.ogg": {
-   "event": "miwa_scabbard_hit",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
   "miwa_step.ogg": {
    "event": "miwa_step",
    "built_by": "tools/gen_miwa_sounds.py",
@@ -1430,42 +1346,6 @@
   },
   "miwa_step_2.ogg": {
    "event": "miwa_step",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_swing.ogg": {
-   "event": "miwa_swing",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_swing_2.ogg": {
-   "event": "miwa_swing",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_swing_3.ogg": {
-   "event": "miwa_swing",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_hit.ogg": {
-   "event": "miwa_hit",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_hit_2.ogg": {
-   "event": "miwa_hit",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_hit_3.ogg": {
-   "event": "miwa_hit",
    "built_by": "tools/gen_miwa_sounds.py",
    "from": [],
    "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
@@ -1488,42 +1368,6 @@
    "from": [],
    "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
   },
-  "miwa_bite.ogg": {
-   "event": "miwa_bite",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_bite_2.ogg": {
-   "event": "miwa_bite",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_bite_3.ogg": {
-   "event": "miwa_bite",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_through.ogg": {
-   "event": "miwa_through",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_through_2.ogg": {
-   "event": "miwa_through",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_through_3.ogg": {
-   "event": "miwa_through",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
   "miwa_yank.ogg": {
    "event": "miwa_yank",
    "built_by": "tools/gen_miwa_sounds.py",
@@ -1532,24 +1376,6 @@
   },
   "miwa_yank_2.ogg": {
    "event": "miwa_yank",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_m1_draw.ogg": {
-   "event": "miwa_m1_draw",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_m1_draw_2.ogg": {
-   "event": "miwa_m1_draw",
-   "built_by": "tools/gen_miwa_sounds.py",
-   "from": [],
-   "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"
-  },
-  "miwa_m1_draw_3.ogg": {
-   "event": "miwa_m1_draw",
    "built_by": "tools/gen_miwa_sounds.py",
    "from": [],
    "processing": "CC0 recordings (tools/sfx_library.py: Still North Media and other OpenGameArt CC0 packs) mixed with synthesis"

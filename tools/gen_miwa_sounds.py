@@ -18,7 +18,13 @@ The models (also used on their own where no recording fits):
     python3 tools/gen_miwa_sounds.py --reel R.wav   # also writes a listening reel of every sound, in order
 
 Each sound gets a few variants (different seeds) where it repeats in play.
+
+Since the Miwa audio rebuild (docs/MIWA_AUDIO_PROMPT.md, docs/MIWA_AUDIO_REPORT.md) this generator only supplies the
+events no judged CC0 recording covers: the sheath clicks, the perfect draw, the parry, the scabbard throw, the step, the
+yank, and the circle's line and cross ticks. Her other events play the judged recordings of the move each borrows its role
+from (tools/build_sounds.py --miwa-reuse). Only files sounds.json still uses are written; the rest are reel-only.
 """
+import json
 import os
 import subprocess
 import sys
@@ -582,13 +588,21 @@ def main():
     if not lib.available():
         sys.exit('The recorded library is missing: run  python3 tools/sfx_library.py fetch  first.')
     parts = []
+    used = set()
+    for v in json.load(open(os.path.join(OUT, '..', 'sounds.json'))).values():
+        for item in v['sounds']:
+            n = item if isinstance(item, str) else item['name']
+            if n.startswith('jjk:'):
+                used.add(n[4:])
     for k, (name, (fn, variants)) in enumerate(SOUNDS.items()):
         if only and name not in only:
             continue
         for v in range(variants):
             _MAKING[0], _MAKING[1] = name, v
             x = finish(fn(np.random.default_rng(9100 + 100 * k + v)))
-            write_ogg(os.path.join(OUT, name + ('' if v == 0 else '_' + str(v + 1)) + '.ogg'), x)
+            file = name + ('' if v == 0 else '_' + str(v + 1))
+            if file in used:
+                write_ogg(os.path.join(OUT, file + '.ogg'), x)
             if v == 0:
                 parts.append((name, x))
         print('wrote', name, 'x', variants)

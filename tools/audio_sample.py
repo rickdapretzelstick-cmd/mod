@@ -3,6 +3,7 @@
 old clip, a short gap, then the new one. Writes an MP3 and a timestamped track list.
 
     python3 tools/audio_sample.py OUT.mp3 [max pairs]
+    python3 tools/audio_sample.py --miwa OUT.mp3     # Miwa only: the generator's sound, then what replaced it
 """
 import json
 import os
@@ -16,15 +17,24 @@ import audio_judge as aj  # noqa: E402
 import build_sounds as bs  # noqa: E402
 
 
-def main(out, limit=60):
-    rows = [r for r in json.load(open(os.path.join(bs.ROOT, "docs/AUDIO_BUILD_REPORT.md.json")))
-            if r["result"] == "recording"][:limit]
+def main(out, limit=60, miwa=False):
+    if miwa:
+        rows = [r for r in json.load(open(bs.MIWA_LOG)) if r["result"] != "generator"]
+    else:
+        rows = [r for r in json.load(open(os.path.join(bs.ROOT, "docs/AUDIO_BUILD_REPORT.md.json")))
+                if r["result"] == "recording"][:limit]
     parts, lines, t = [], [], 0.0
     gap, pause = np.zeros(int(aj.SR * 0.4)), np.zeros(int(aj.SR * 1.0))
     for r in rows:
-        old = aj.load(bs.git_bytes(f"{bs.REF_COMMIT}:src/main/resources/assets/jjk/sounds/{r['file']}.ogg"), limit=6)
-        new = aj.load(os.path.join(bs.SND, r["file"] + ".ogg"), limit=6)
-        lines.append(f"{int(t // 60)}:{t % 60:05.2f}  {r['file']}  (old, then new)  from {r['source']}")
+        old_at = bs.GEN_COMMIT if miwa else bs.REF_COMMIT
+        old = aj.load(bs.git_bytes(f"{old_at}:src/main/resources/assets/jjk/sounds/{r['file']}.ogg"), limit=6)
+        if r["result"] == "vanilla":
+            new = bs.vanilla_clip(*r["vanilla"])[:6 * aj.SR]
+            src = f"minecraft:{r['vanilla'][0]} @ {r['vanilla'][1]}"
+        else:
+            new = aj.load(os.path.join(bs.SND, r["file"] + ".ogg"), limit=6)
+            src = r["source"]
+        lines.append(f"{int(t // 60)}:{t % 60:05.2f}  {r['file']}  (old, then new)  from {src}")
         for seg in (old, gap, new, pause):
             parts.append(seg)
             t += len(seg) / aj.SR
@@ -41,4 +51,5 @@ def main(out, limit=60):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 60)
+    a = [x for x in sys.argv[1:] if x != "--miwa"]
+    main(a[0], int(a[1]) if len(a) > 1 else 60, miwa="--miwa" in sys.argv)

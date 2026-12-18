@@ -2555,12 +2555,14 @@
   "miwa_draw": {
     "sounds": [
       {
-        "name": "jjk:miwa_draw",
-        "volume": 0.99
+        "name": "jjk:yuta_swing_2",
+        "pitch": 1.06,
+        "volume": 0.47
       },
       {
-        "name": "jjk:miwa_draw_2",
-        "volume": 0.77
+        "name": "jjk:yuta_swing_3",
+        "pitch": 1.06,
+        "volume": 0.33
       }
     ],
     "subtitle": "subtitles.jjk.miwa_draw"
@@ -2568,26 +2570,32 @@
   "miwa_cut": {
     "sounds": [
       {
-        "name": "jjk:miwa_cut",
-        "volume": 0.5
+        "name": "jjk:dismantle_slash",
+        "pitch": 1.06,
+        "volume": 0.4
       },
       {
-        "name": "jjk:miwa_cut_2",
-        "volume": 0.58
+        "name": "jjk:dismantle_slash",
+        "pitch": 1.187,
+        "volume": 0.41
       },
       {
-        "name": "jjk:miwa_cut_3",
-        "volume": 0.51
+        "name": "jjk:dismantle_slash",
+        "pitch": 0.954,
+        "volume": 0.39
       }
     ],
     "subtitle": "subtitles.jjk.miwa_cut"
   },
   "miwa_sheath": {
     "sounds": [
-      "jjk:miwa_sheath",
+      {
+        "name": "jjk:miwa_sheath",
+        "volume": 0.78
+      },
       {
         "name": "jjk:miwa_sheath_2",
-        "volume": 0.75
+        "volume": 0.42
       }
     ],
     "subtitle": "subtitles.jjk.miwa_sheath"
@@ -2595,8 +2603,8 @@
   "miwa_stance": {
     "sounds": [
       {
-        "name": "jjk:miwa_stance",
-        "volume": 0.63
+        "name": "jjk:ryu_hair",
+        "volume": 0.29
       }
     ],
     "subtitle": "subtitles.jjk.miwa_stance"
@@ -2605,7 +2613,7 @@
     "sounds": [
       {
         "name": "jjk:miwa_perfect",
-        "volume": 0.6
+        "volume": 0.85
       }
     ],
     "subtitle": "subtitles.jjk.miwa_perfect"
@@ -2623,20 +2631,24 @@
   "miwa_thrust": {
     "sounds": [
       {
-        "name": "jjk:miwa_thrust",
-        "volume": 0.97
+        "name": "jjk:severing_hit_1",
+        "pitch": 1.06,
+        "volume": 0.59
       },
       {
-        "name": "jjk:miwa_thrust_2",
-        "volume": 1.09
+        "name": "jjk:severing_hit_2",
+        "pitch": 1.06,
+        "volume": 0.63
       },
       {
-        "name": "jjk:miwa_thrust_3",
-        "volume": 1.21
+        "name": "jjk:severing_hit_3",
+        "pitch": 1.06,
+        "volume": 0.66
       },
       {
-        "name": "jjk:miwa_thrust_4",
-        "volume": 0.45
+        "name": "jjk:severing_hit_4",
+        "pitch": 1.06,
+        "volume": 0.47
       }
     ],
     "subtitle": "subtitles.jjk.miwa_thrust"
@@ -2644,12 +2656,12 @@
   "miwa_kick": {
     "sounds": [
       {
-        "name": "jjk:miwa_kick",
-        "volume": 0.62
+        "name": "jjk:twofold_hit1",
+        "volume": 0.46
       },
       {
-        "name": "jjk:miwa_kick_2",
-        "volume": 0.47
+        "name": "jjk:twofold_hit2",
+        "volume": 0.32
       }
     ],
     "subtitle": "subtitles.jjk.miwa_kick"
@@ -2658,11 +2670,11 @@
     "sounds": [
       {
         "name": "jjk:miwa_scabbard_throw",
-        "volume": 0.69
+        "volume": 0.44
       },
       {
         "name": "jjk:miwa_scabbard_throw_2",
-        "volume": 0.97
+        "volume": 0.61
       }
     ],
     "subtitle": "subtitles.jjk.miwa_scabbard_throw"
@@ -2670,12 +2682,12 @@
   "miwa_scabbard_hit": {
     "sounds": [
       {
-        "name": "jjk:miwa_scabbard_hit",
-        "volume": 0.65
+        "name": "jjk:hit_light",
+        "volume": 0.47
       },
       {
-        "name": "jjk:miwa_scabbard_hit_2",
-        "volume": 0.81
+        "name": "jjk:hit_light_2",
+        "volume": 0.53
       }
     ],
     "subtitle": "subtitles.jjk.miwa_scabbard_hit"
@@ -2684,11 +2696,11 @@
     "sounds": [
       {
         "name": "jjk:miwa_step",
-        "volume": 0.66
+        "volume": 0.3
       },
       {
         "name": "jjk:miwa_step_2",
-        "volume": 0.7
+        "volume": 0.31
       }
     ],
     "subtitle": "subtitles.jjk.miwa_step"
@@ -2696,16 +2708,19 @@
   "miwa_swing": {
     "sounds": [
       {
-        "name": "jjk:miwa_swing",
-        "volume": 0.72
+        "name": "jjk:swing",
+        "pitch": 1.08,
+        "volume": 0.76
       },
       {
-        "name": "jjk:miwa_swing_2",
-        "volume": 0.88
+        "name": "jjk:swing",
+        "pitch": 1.21,
+        "volume": 0.8
       },
       {
-        "name": "jjk:miwa_swing_3",
-        "volume": 0.61
+        "name": "jjk:swing",
+        "pitch": 0.972,
+        "volume": 0.73
       }
     ],
     "subtitle": "subtitles.jjk.miwa_swing"
@@ -2713,14 +2728,18 @@
   "miwa_hit": {
     "sounds": [
       {
-        "name": "jjk:miwa_hit",
-        "volume": 1.02
+        "name": "jjk:hit_light",
+        "volume": 0.95
       },
       {
-        "name": "jjk:miwa_hit_2",
-        "volume": 1.18
+        "name": "jjk:hit_light_2",
+        "volume": 1.06
       },
-      "jjk:miwa_hit_3"
+      {
+        "name": "jjk:hit_light",
+        "pitch": 1.12,
+        "volume": 0.96
+      }
     ],
     "subtitle": "subtitles.jjk.miwa_hit"
   },
@@ -2749,16 +2768,19 @@
   "miwa_bite": {
     "sounds": [
       {
-        "name": "jjk:miwa_bite",
-        "volume": 0.46
+        "name": "jjk:severing_hit_1",
+        "pitch": 1.06,
+        "volume": 0.47
       },
       {
-        "name": "jjk:miwa_bite_2",
-        "volume": 0.52
+        "name": "jjk:severing_hit_2",
+        "pitch": 1.06,
+        "volume": 0.5
       },
       {
-        "name": "jjk:miwa_bite_3",
-        "volume": 0.49
+        "name": "jjk:severing_hit_3",
+        "pitch": 1.06,
+        "volume": 0.53
       }
     ],
     "subtitle": "subtitles.jjk.miwa_bite"
@@ -2766,16 +2788,19 @@
   "miwa_through": {
     "sounds": [
       {
-        "name": "jjk:miwa_through",
-        "volume": 0.74
+        "name": "jjk:dismantle_slash",
+        "pitch": 1.06,
+        "volume": 0.4
       },
       {
-        "name": "jjk:miwa_through_2",
-        "volume": 0.59
+        "name": "jjk:dismantle_slash",
+        "pitch": 1.187,
+        "volume": 0.41
       },
       {
-        "name": "jjk:miwa_through_3",
-        "volume": 0.74
+        "name": "jjk:dismantle_slash",
+        "pitch": 0.954,
+        "volume": 0.39
       }
     ],
     "subtitle": "subtitles.jjk.miwa_through"
@@ -2796,16 +2821,19 @@
   "miwa_m1_draw": {
     "sounds": [
       {
-        "name": "jjk:miwa_m1_draw",
-        "volume": 0.95
+        "name": "jjk:yuta_swing_3",
+        "pitch": 1.06,
+        "volume": 0.39
       },
       {
-        "name": "jjk:miwa_m1_draw_2",
-        "volume": 1.18
+        "name": "jjk:yuta_swing_2",
+        "pitch": 1.06,
+        "volume": 0.56
       },
       {
-        "name": "jjk:miwa_m1_draw_3",
-        "volume": 1.18
+        "name": "jjk:yuta_swing_3",
+        "pitch": 1.187,
+        "volume": 0.4
       }
     ],
     "subtitle": "subtitles.jjk.miwa_m1_draw"
@@ -2814,15 +2842,15 @@
     "sounds": [
       {
         "name": "jjk:miwa_m1_sheath",
-        "volume": 1.25
+        "volume": 0.8
       },
       {
         "name": "jjk:miwa_m1_sheath_2",
-        "volume": 1.25
+        "volume": 0.79
       },
       {
         "name": "jjk:miwa_m1_sheath_3",
-        "volume": 1.1
+        "volume": 0.62
       }
     ],
     "subtitle": "subtitles.jjk.miwa_m1_sheath"

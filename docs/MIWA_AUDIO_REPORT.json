@@ -1,0 +1,394 @@
+[
+ {
+  "event": "miwa_draw",
+  "result": "recording",
+  "files": 2,
+  "plays": [
+   {
+    "file": "yuta_swing_2",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.792,
+     "total": 1.468,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "yuta_swing_3",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.82,
+     "total": 1.572,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_m1_draw",
+  "result": "recording",
+  "files": 3,
+  "plays": [
+   {
+    "file": "yuta_swing_3",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.82,
+     "total": 1.572,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "yuta_swing_2",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.792,
+     "total": 1.468,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "yuta_swing_3",
+    "pitch": 1.187,
+    "judge": {
+     "ref": 0.82,
+     "total": 1.572,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_cut",
+  "result": "recording",
+  "files": 3,
+  "plays": [
+   {
+    "file": "dismantle_slash",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.786,
+     "total": 1.81,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "dismantle_slash",
+    "pitch": 1.187,
+    "judge": {
+     "ref": 0.786,
+     "total": 1.81,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "dismantle_slash",
+    "pitch": 0.954,
+    "judge": {
+     "ref": 0.786,
+     "total": 1.81,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_line",
+  "result": "generator",
+  "files": 1,
+  "why": "not a slash (see MIWA_REUSE_SKIP)"
+ },
+ {
+  "event": "miwa_cross",
+  "result": "generator",
+  "files": 2,
+  "why": "not a slash (see MIWA_REUSE_SKIP)"
+ },
+ {
+  "event": "miwa_through",
+  "result": "recording",
+  "files": 3,
+  "plays": [
+   {
+    "file": "dismantle_slash",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.786,
+     "total": 1.81,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "dismantle_slash",
+    "pitch": 1.187,
+    "judge": {
+     "ref": 0.786,
+     "total": 1.81,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "dismantle_slash",
+    "pitch": 0.954,
+    "judge": {
+     "ref": 0.786,
+     "total": 1.81,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_sheath",
+  "result": "generator",
+  "files": 2,
+  "why": "no proxy of this role plays a judged recording"
+ },
+ {
+  "event": "miwa_m1_sheath",
+  "result": "generator",
+  "files": 3,
+  "why": "no proxy of this role plays a judged recording"
+ },
+ {
+  "event": "miwa_stance",
+  "result": "recording",
+  "files": 1,
+  "plays": [
+   {
+    "file": "ryu_hair",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.784,
+     "total": 1.423,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_perfect",
+  "result": "generator",
+  "files": 1,
+  "why": "no proxy of this role plays a judged recording"
+ },
+ {
+  "event": "miwa_parry",
+  "result": "generator",
+  "files": 2,
+  "why": "no proxy of this role plays a judged recording"
+ },
+ {
+  "event": "miwa_thrust",
+  "result": "recording",
+  "files": 4,
+  "plays": [
+   {
+    "file": "severing_hit_1",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.799,
+     "total": 1.807,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "severing_hit_2",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.778,
+     "total": 1.644,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "severing_hit_3",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.779,
+     "total": 1.136,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "severing_hit_4",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.817,
+     "total": 1.656,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_bite",
+  "result": "recording",
+  "files": 3,
+  "plays": [
+   {
+    "file": "severing_hit_1",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.799,
+     "total": 1.807,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "severing_hit_2",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.778,
+     "total": 1.644,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "severing_hit_3",
+    "pitch": 1.06,
+    "judge": {
+     "ref": 0.779,
+     "total": 1.136,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_kick",
+  "result": "recording",
+  "files": 2,
+  "plays": [
+   {
+    "file": "twofold_hit1",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.869,
+     "total": 1.786,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "twofold_hit2",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.823,
+     "total": 1.96,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_scabbard_throw",
+  "result": "generator",
+  "files": 2,
+  "why": "no proxy of this role plays a judged recording"
+ },
+ {
+  "event": "miwa_scabbard_hit",
+  "result": "recording",
+  "files": 2,
+  "plays": [
+   {
+    "file": "hit_light",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.877,
+     "total": 2.097,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "hit_light_2",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.863,
+     "total": 2.034,
+     "bar": 1.918
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_step",
+  "result": "generator",
+  "files": 2,
+  "why": "no proxy of this role plays a judged recording"
+ },
+ {
+  "event": "miwa_swing",
+  "result": "recording",
+  "files": 3,
+  "plays": [
+   {
+    "file": "swing",
+    "pitch": 1.08,
+    "judge": {
+     "ref": 0.805,
+     "total": 1.485,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "swing",
+    "pitch": 1.21,
+    "judge": {
+     "ref": 0.805,
+     "total": 1.485,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "swing",
+    "pitch": 0.972,
+    "judge": {
+     "ref": 0.805,
+     "total": 1.485,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_hit",
+  "result": "recording",
+  "files": 3,
+  "plays": [
+   {
+    "file": "hit_light",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.877,
+     "total": 2.097,
+     "bar": 1.813
+    }
+   },
+   {
+    "file": "hit_light_2",
+    "pitch": 1.0,
+    "judge": {
+     "ref": 0.863,
+     "total": 2.034,
+     "bar": 1.918
+    }
+   },
+   {
+    "file": "hit_light",
+    "pitch": 1.12,
+    "judge": {
+     "ref": 0.877,
+     "total": 2.097,
+     "bar": 1.813
+    }
+   }
+  ]
+ },
+ {
+  "event": "miwa_yank",
+  "result": "generator",
+  "files": 2,
+  "why": "no proxy of this role plays a judged recording"
+ }
+]

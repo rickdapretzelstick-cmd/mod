@@ -375,8 +375,10 @@ from Every Last Drop, so the Awakening key never transforms him on its own.
 ### Kasumi Miwa — New Shadow Style
 
 90 HP. No innate technique: a sheathed katana and one stance the whole kit branches from. Nothing is automatic; every
-cut is a button press. Designed for this mod (docs/MIWA_KIT_PROMPT.md); every sound is original
-(`tools/gen_miwa_sounds.py`). The Awakening key is empty for now (no Awakening yet).
+cut is a button press. Designed for this mod (docs/MIWA_KIT_PROMPT.md). Her draws, cuts, thrusts, kicks and hits play
+CC0 recordings the audio judge accepted for the matching moves of other characters (Yuta's katana swings, the dismantle
+slash, the severing hits; `docs/MIWA_AUDIO_REPORT.md`); her sheath clicks, perfect draw, parry, scabbard, step and yank
+come from `tools/gen_miwa_sounds.py`. The Awakening key is empty for now (no Awakening yet).
 
 | Key | Off the stance | While holding 2 (the stance) |
 |---|---|---|
@@ -841,7 +843,8 @@ sound volume). `/jjk config reload` applies changes.
 - `tools/roblox_sounds.py` rebuilds every sound from the Jujutsu Shenanigans audio (the Roblox IDs per move, fetched from
   Roblox or the JJS Skill Builder mirror at ossaamm.github.io, plus the wiki's jackpot sound); `tools/gen_textures.py`
   regenerates the textures
-- Miwa's sounds (`tools/gen_miwa_sounds.py`) are built from real weapon recordings in Still North Media's "Medieval
+- Miwa's generated sounds (`tools/gen_miwa_sounds.py`: the events no judged recording covers, see
+  `docs/MIWA_AUDIO_REPORT.md`) are built from real weapon recordings in Still North Media's "Medieval
   sound effects" library (katana draws, sheaths, swings and blade-on-blade strikes; CC0, no rights reserved, from
   [OpenGameArt: weapon textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) and
   [weapon impacts](https://opengameart.org/content/medieval-sound-effects-weapon-impacts)), layered with synthesised

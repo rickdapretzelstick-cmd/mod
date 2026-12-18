@@ -214,5 +214,175 @@ def main():
     print(json.dumps(cfg, indent=2))
 
 
+def stem(event):
+    import re
+    return re.sub(r"_?\d+$", "", event)
+
+
+def proxy_round():
+    """The proxy round (docs/MIWA_AUDIO_PROMPT.md): Miwa has no original clips, so her sounds are judged against the
+    original clip of a *different* move of the same role (tools/build_sounds.py PROXY_REF). Shows the judge still ranks
+    right with such a stand-in: every original move X (at build_sounds.REF_COMMIT) is judged against a proxy Y, a
+    different move of the same kind (and the PROXY_REF role groups against each other):
+      * GOOD:    X's own original clip, judged against the proxy set exactly as a builder candidate is;
+      * WRONG:   a clip from an unrelated group, judged against the same set;
+      * MANGLED: X clipped, late, cut off or drowned in reverb, run through the builder's gates with the set.
+    The first version judged against a single proxy clip and failed (GOOD > WRONG 157/260): one clip of another move
+    does not pin down a role. The second judged against a set (the role group, or three moves of the kind) and its
+    centroid, and failed too (162/260). This one adds the move's written description (CLAP text similarity,
+    docs/elevenlabs_audio_prompts.csv) and chooses the weights on the round, as the main calibration does.
+    Pass: GOOD > WRONG on >= 90% of cases and 100% of MANGLED rejected. Also measured: the GOOD totals' floor (25th
+    percentile, as total_floor), and the "same take" line: the fingerprint distance between a clip and the same clip
+    re-pitched by +-3 semitones and re-trimmed (95th percentile), which variants of one event must exceed.
+    Written to tools/audio_judge_proxy.json and docs/AUDIO_JUDGE_PROXY_CALIBRATION.md. Never touches audio_judge.json.
+
+        python3 tools/audio_calibrate.py --proxy
+    """
+    import build_sounds as bs
+    rng = random.Random(11)
+    nrng = np.random.default_rng(11)
+    cfg = json.load(open(aj.CONFIG))
+    w = cfg["weights"]
+    old_sj = json.loads(bs.git_bytes(f"{bs.REF_COMMIT}:src/main/resources/assets/jjk/sounds.json"))
+    jjs = bs.jjs_events()
+    files = {}
+    for e, v in old_sj.items():
+        if e not in jjs or bs.KEEP.search(e):
+            continue
+        fs = [(s if isinstance(s, str) else s["name"]) for s in v["sounds"]]
+        fs = [f[4:] for f in fs if f.startswith("jjk:")]
+        if fs and aj.kind_of(e) not in ("music", "voice", "loop", "domain"):
+            files[e] = fs
+    owner = {f: e for e, fs in files.items() for f in fs}
+    by_kind = {}
+    for e in files:
+        by_kind.setdefault(aj.kind_of(e), []).append(e)
+    # A case: a move clip X, a proxy SET P of other moves' clips (never X's own move), and the slot proxy P[0] that X
+    # is shaped to and gated against. Scored as the Miwa builder scores: CLAP similarity to the set's centroid and the
+    # fingerprint distance to the closest member (build_sounds.proxy_score), plus the builder's extra ring rule.
+    cases = []
+    # the role groups the Miwa table uses, leave-one-out: X against the rest of its group
+    for refs in {tuple(dict.fromkeys(v)) for v in bs.PROXY_REF.values()}:
+        for x in refs:
+            P = [y for y in refs if y in owner and x in owner and stem(owner[y]) != stem(owner[x])]
+            if P:
+                rng.shuffle(P)
+                cases.append((x, tuple(P), aj.kind_of(owner[x])))
+    # every other move against three different moves of its kind
+    for e, fs in sorted(files.items()):
+        k = aj.kind_of(e)
+        others = sorted({stem(o): o for o in by_kind[k] if stem(o) != stem(e)}.values())
+        if len(others) >= 2:
+            P = tuple(files[o][0] for o in rng.sample(others, min(3, len(others))))
+            cases.append((fs[0], P, k))
+    cases = list(dict.fromkeys(cases))
+    rng.shuffle(cases)
+    cases = cases[:260]
+    pool = {}
+    for e in files:
+        pool.setdefault(group_of(aj.kind_of(e)), []).append(e)
+    judge = aj.Judge()
+    desc = aj.descriptions()
+    tcache = {}
+
+    def text(event):
+        if event not in tcache:
+            tcache[event] = judge.text_emb([desc.get(event, event.replace("_", " "))])[0]
+        return tcache[event]
+
+    cache, ecache = {}, {}
+
+    def clip(f):
+        if f not in cache:
+            cache[f] = aj.load(bs.git_bytes(f"{bs.REF_COMMIT}:src/main/resources/assets/jjk/sounds/{f}.ogg"), limit=12)
+        return cache[f]
+
+    def emb(f):
+        if f not in ecache:
+            ecache[f] = judge.audio_emb([clip(f)])[0]
+        return ecache[f]
+
+    rows, mangled, same = [], [], []
+    for n, (x, P, k) in enumerate(cases):
+        wrong = files[rng.choice([e for g, es in pool.items() if g != group_of(k) for e in es])][0]
+        X, W, Y = clip(x), clip(wrong), clip(P[0])
+        ps = bs.ProxySet([clip(f) for f in P], [emb(f) for f in P], text(owner[x]))
+        a0, b0 = aj.active_span(Y)
+        ydur, yl = b0 - a0, aj.loudness_db(Y)
+        # judged as the builder judges a candidate: shaped to the slot proxy's length and loudness
+        Xs, Ws = bs.shape(X, k, ydur, yl), bs.shape(W, k, ydur, yl)
+        if Xs is None or Ws is None:
+            continue
+        ex, ew = judge.audio_emb([Xs, Ws])
+        rows.append({"x": x, "proxy": "+".join(P), "kind": k, "wrong": wrong,
+                     "c": {"good": ps.parts(Xs, ex), "wrong": ps.parts(Ws, ew)}})
+        xa, xb = aj.active_span(X)
+        Xn = bs.shape(X, k, xb - xa, aj.loudness_db(X))
+        if Xn is not None:
+            for how in ("clip", "lead", "cut") + (("reverb",) if aj.KINDS[k][3] else ()):
+                mangled.append({"x": x, "proxy": P[0], "how": how, "fails": ps.gates(mangle(Xn, how, nrng), k, Y)})
+            if n < 120:
+                f0 = aj.fingerprint(Xn)
+                for s in (-3, 3):
+                    z = bs.shape(bs.pitch(X, s), k, (xb - xa) * 0.8, aj.loudness_db(X))
+                    if z is not None:
+                        same.append(aj.fp_distance(aj.fingerprint(z), f0))
+        if n % 20 == 0:
+            print(f"  proxy round {n}/{len(cases)}", file=sys.stderr)
+    # The weights are chosen on this round, as the main calibration chooses its own: the best GOOD > WRONG rate.
+    best = None
+    for wt in itertools.product([0, 0.5, 1, 1.5, 2, 3], [0, 0.5, 1, 1.5, 2, 3], [0, 0.05, 0.1, 0.2, 0.3, 0.5]):
+        if wt[0] == wt[1] == 0:
+            continue
+        ww = {"text": wt[0], "ref": wt[1], "fp": wt[2]}
+        n_ok = sum(bs.ProxySet.total(r["c"]["good"], ww) > bs.ProxySet.total(r["c"]["wrong"], ww) for r in rows)
+        sep = np.mean([bs.ProxySet.total(r["c"]["good"], ww) - bs.ProxySet.total(r["c"]["wrong"], ww) for r in rows])
+        sep /= np.std([bs.ProxySet.total(r["c"][q], ww) for r in rows for q in ("good", "wrong")]) + 1e-9
+        if best is None or (n_ok, sep) > best[0]:
+            best = ((n_ok, sep), ww)
+    w = best[1]
+    for r in rows:
+        r["good"], r["wrong_t"] = bs.ProxySet.total(r["c"]["good"], w), bs.ProxySet.total(r["c"]["wrong"], w)
+        r["good_ref"] = r["c"]["good"]["ref"]
+    gw = sum(r["good"] > r["wrong_t"] for r in rows)
+    mok = sum(bool(m["fails"]) for m in mangled)
+    passed = bool(gw >= 0.9 * len(rows) and mok == len(mangled))
+    goods = [r["good"] for r in rows]
+    out = {"passed": passed, "weights": w, "cases": len(rows), "good_over_wrong": [int(gw), len(rows)],
+           "mangled_rejected": [int(mok), len(mangled)],
+           "good_total_p25": round(float(np.percentile(goods, 25)), 4),
+           "good_total_p10": round(float(np.percentile(goods, 10)), 4),
+           "good_ref_p25": round(float(np.percentile([r["good_ref"] for r in rows], 25)), 4),
+           "same_take_line": round(float(np.percentile(same, 95)), 4) if same else None,
+           "different_take_median": round(float(np.median([aj.fp_distance(aj.fingerprint(clip(r["x"])),
+                                                                          aj.fingerprint(clip(r["proxy"].split("+")[0])))
+                                                           for r in rows[:120]])), 4)}
+    json.dump(out, open(os.path.join(os.path.dirname(aj.CONFIG), "audio_judge_proxy.json"), "w"), indent=2)
+    with open(os.path.join(ROOT, "docs/AUDIO_JUDGE_PROXY_CALIBRATION.md"), "w") as fh:
+        fh.write("# Audio judge: proxy round\n\n_Generated by `tools/audio_calibrate.py --proxy`._\n\n")
+        fh.write(f"**{'PASSED' if passed else 'FAILED'}** ({len(rows)} cases, each original move judged against the "
+                 f"original of a different move of the same kind): GOOD > WRONG {gw}/{len(rows)} (needs 90%); gates "
+                 f"rejected {mok}/{len(mangled)} mangled sounds with the proxy as reference (needs all).\n\n")
+        fh.write(f"Weights chosen on this round: text {w['text']}, centroid {w['ref']}, fingerprint {w['fp']}.\n\n")
+        fh.write(f"GOOD totals against a proxy: 25th percentile {out['good_total_p25']}, 10th {out['good_total_p10']} "
+                 f"(the calibrated total floor, against the move's own clip, is {cfg['total_floor']}; Miwa's bar never "
+                 f"goes under it). Reference match, 25th percentile: {out['good_ref_p25']} (floor {cfg['ref_floor']}).\n\n")
+        fh.write(f"Same-take line (fingerprint distance of a clip to itself re-pitched +-3 st and re-trimmed, 95th "
+                 f"percentile): {out['same_take_line']}; two different moves' clips sit at a median of "
+                 f"{out['different_take_median']}.\n\n")
+        fh.write("| Move clip | Proxy reference | Kind | WRONG | total GOOD / WRONG |\n|---|---|---|---|---|\n")
+        for r in rows:
+            fh.write(f"| `{r['x']}` | `{r['proxy']}` | {r['kind']} | `{r['wrong']}` | {r['good']:.2f} / {r['wrong_t']:.2f} |\n")
+        missed = [m for m in mangled if not m["fails"]]
+        fh.write(f"\n## Mangled sounds the gates missed\n\n{len(missed)} of {len(mangled)}.\n\n")
+        for m in missed:
+            fh.write(f"- `{m['x']}` ({m['how']}) against `{m['proxy']}`\n")
+    print(json.dumps(out, indent=2))
+    return out
+
+
 if __name__ == "__main__":
-    main()
+    if "--proxy" in sys.argv:
+        proxy_round()
+    else:
+        main()
