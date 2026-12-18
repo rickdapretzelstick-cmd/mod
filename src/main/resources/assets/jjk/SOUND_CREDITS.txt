@@ -1,0 +1,30 @@
+Jujutsu: sound credits
+
+Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain/zero/1.0/):
+
+- 150 Combat Sound Effects by untamedpixels  <https://opengameart.org/content/150-combat-sound-effects>
+    used in: max_red_explosion, open_fire, outburst_charge, red_explosion, resolute_leap, ripple_start, ryu_granite_hit, ryu_invited_swing, ryu_invited_windup, severing_start
+- 35 wooden cracks/hits/destructions by qubodup  <https://opengameart.org/content/35-wooden-crackshitsdestructions>
+    used in: crushing_hit, elbow_hit, face_grater_drag, fever_break, fever_crush, ground_impact_2, hit_slam, ryu_helping_slam
+- 37 hits/punches by qubodup  <https://opengameart.org/content/37-hitspunches>
+    used in: aml_cleave, clash_hit, clash_hit_2, cursed_strikes_hit, hit_light, hit_light_2, lucky_hit, lucky_hit_2, ragdoll_fall, ragdoll_fall_3, ryu_after_first_hit, ryu_hit_1, ryu_hit_2, ryu_hit_3, ryu_ult_hit, twofold_hit2
+- Battle at sea by thimras  <https://opengameart.org/content/battle-at-sea>
+    used in: elbow_hit, purple_end, yuta_slam
+- Cannon hit by thimras  <https://opengameart.org/content/cannon-hit>
+    used in: ryu_after_slam
+- Cannon hit wall by thimras  <https://opengameart.org/content/cannon-hit-wall>
+    used in: ground_impact_4
+- Fireball by diligentcircle  <https://opengameart.org/content/fireball-1>
+    used in: cursed_strikes_start
+- RPG Sound Pack by artisticdude  <https://opengameart.org/content/rpg-sound-pack>
+    used in: ground_impact_4
+- Space Laser by bart  <https://opengameart.org/content/space-laser>
+    used in: open_fire, outburst_explosion, ripple_bomb, ryu_granite_fire, ryu_granite_fire_hard, ryu_helping_air_2, ryu_helping_start, ryu_invited_dash
+- Swishes Sound Pack by artisticdude  <https://opengameart.org/content/swishes-sound-pack>
+    used in: swing_heavy
+- Tiny Naval Battle Sounds Set by qubodup  <https://opengameart.org/content/tiny-naval-battle-sounds-set>
+    used in: aml_clairvoyance, divergent, purple_fire, purple_travel, rush_hit, ryu_helping_hit, ryu_invited_power_dash, surge_hit_3
+
+223 sounds play Minecraft's own sounds (not shipped in this jar).
+46 domain expansion, theme and voice clips are earlier recordings kept by the author and are not covered by the licence above.
+Other sounds are synthesised by the mod's own tools (tools/gen_*.py).

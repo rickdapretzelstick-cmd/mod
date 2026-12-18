@@ -297,6 +297,31 @@ def main(only):
             json.dump(ledger, open(LEDGER, "w"), indent=1)
     write_report(report)
     apply_vanilla(ledger)
+    write_credits(ledger)
+
+
+def write_credits(ledger):
+    """assets/jjk/SOUND_CREDITS.txt in the jar: every recording used, its author and entry (CC0 asks for none; given
+    anyway), and which sounds are Minecraft's own or kept originals."""
+    used = {}
+    for f, e in sorted(ledger["files"].items()):
+        for r in e.get("from", []):
+            used.setdefault(r["recording"], []).append(f[:-4])
+    by_entry = {}
+    for rid, files in used.items():
+        rec = ledger["recordings"][rid]
+        by_entry.setdefault((rec.get("title") or rec["entry"], rec.get("author"), rec["entry"]), set()).update(files)
+    lines = ["Jujutsu: sound credits", "",
+             "Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain/zero/1.0/):", ""]
+    for (title, author, url), files in sorted(by_entry.items(), key=lambda kv: kv[0][0].lower()):
+        lines.append(f"- {title}" + (f" by {author}" if author else "") + f"  <{url}>")
+        lines.append(f"    used in: {', '.join(sorted(files))}")
+    van = sorted(f[:-4] for f, e in ledger["files"].items() if "vanilla" in e)
+    lines += ["", f"{len(van)} sounds play Minecraft's own sounds (not shipped in this jar).",
+              f"{sum(1 for e in ledger['files'].values() if e.get('kept'))} domain expansion, theme and voice clips are "
+              "earlier recordings kept by the author and are not covered by the licence above.",
+              "Other sounds are synthesised by the mod's own tools (tools/gen_*.py)."]
+    open(os.path.join(ROOT, "src/main/resources/assets/jjk/SOUND_CREDITS.txt"), "w").write("\n".join(lines) + "\n")
 
 
 def seed_ledger(ledger, sj, jjs):

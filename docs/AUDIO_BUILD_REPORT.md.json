@@ -1,0 +1,4441 @@
+[
+ {
+  "event": "swing",
+  "file": "swing",
+  "kind": "swing",
+  "bar": 2.405,
+  "rivals": {
+   "synth": -0.12,
+   "vanilla": 1.701
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.49 < bar 2.41",
+  "best_total": 1.485
+ },
+ {
+  "event": "swing_heavy",
+  "file": "swing_heavy",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.88,
+   "vanilla": 0.668
+  },
+  "result": "recording",
+  "ref": 0.839,
+  "total": 1.923,
+  "tags": [
+   [
+    "Sound effect",
+    0.13239122927188873
+   ],
+   [
+    "Scratch",
+    0.08575674146413803
+   ],
+   [
+    "Music",
+    0.028667664155364037
+   ]
+  ],
+  "source": "https://opengameart.org/content/swishes-sound-pack"
+ },
+ {
+  "event": "hit_light",
+  "file": "hit_light",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.109,
+   "vanilla": 0.792
+  },
+  "result": "recording",
+  "ref": 0.877,
+  "total": 2.097,
+  "tags": [
+   [
+    "Bang",
+    0.1999729573726654
+   ],
+   [
+    "Sound effect",
+    0.12988661229610443
+   ],
+   [
+    "Smash, crash",
+    0.07997771352529526
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "hit_light",
+  "file": "hit_light_2",
+  "kind": "hit_light",
+  "bar": 1.918,
+  "rivals": {
+   "synth": -1.048,
+   "vanilla": 1.213
+  },
+  "result": "recording",
+  "ref": 0.863,
+  "total": 2.034,
+  "tags": [
+   [
+    "Bang",
+    0.2059960663318634
+   ],
+   [
+    "Sound effect",
+    0.13175521790981293
+   ],
+   [
+    "Smash, crash",
+    0.08078876882791519
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "hit_light",
+  "file": "hit_light_3",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.536,
+   "vanilla": 0.882
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.75 < floor 0.7762",
+  "best_total": 1.868
+ },
+ {
+  "event": "hit_heavy",
+  "file": "hit_heavy",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.099,
+   "vanilla": 0.883
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.68 < bar 1.81",
+  "best_total": 1.683
+ },
+ {
+  "event": "hit_slam",
+  "file": "hit_slam",
+  "kind": "hit_heavy",
+  "bar": 1.921,
+  "rivals": {
+   "synth": -0.018,
+   "vanilla": 1.216
+  },
+  "result": "recording",
+  "ref": 0.867,
+  "total": 1.949,
+  "tags": [
+   [
+    "Explosion",
+    0.5300769805908203
+   ],
+   [
+    "Burst, pop",
+    0.3636211156845093
+   ],
+   [
+    "Bang",
+    0.1208299845457077
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "block",
+  "file": "block",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.058,
+   "vanilla": 0.022
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.22s vs the move's 0.45s",
+  "best_total": 0.829
+ },
+ {
+  "event": "block",
+  "file": "block_2",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.187,
+   "vanilla": 0.753
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.50 < bar 1.81",
+  "best_total": 1.496
+ },
+ {
+  "event": "block",
+  "file": "block_3",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.191,
+   "vanilla": 0.908
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 52% energy below 250 Hz vs the move's 15%",
+  "best_total": 0.994
+ },
+ {
+  "event": "parry",
+  "file": "parry",
+  "kind": "hit_light",
+  "bar": 1.994,
+  "rivals": {
+   "synth": -0.827,
+   "vanilla": 1.289
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.97 < bar 1.99",
+  "best_total": 0.971
+ },
+ {
+  "event": "guard_break",
+  "file": "guard_break",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.664,
+   "vanilla": -0.433
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.66 < bar 1.81",
+  "best_total": 1.662
+ },
+ {
+  "event": "dash",
+  "file": "dash",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.428,
+   "vanilla": 0.667
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 60% energy below 250 Hz vs the move's 28%",
+  "best_total": 1.682
+ },
+ {
+  "event": "ground_impact",
+  "file": "ground_impact",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.456,
+   "vanilla": 0.807
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.78s vs the move's 1.51s",
+  "best_total": 1.15
+ },
+ {
+  "event": "ground_impact",
+  "file": "ground_impact_2",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.138,
+   "vanilla": 0.773
+  },
+  "result": "recording",
+  "ref": 0.803,
+  "total": 1.928,
+  "tags": [
+   [
+    "Breaking",
+    0.649720311164856
+   ],
+   [
+    "Smash, crash",
+    0.06821265071630478
+   ],
+   [
+    "Glass",
+    0.045601051300764084
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "ground_impact",
+  "file": "ground_impact_4",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.582,
+   "vanilla": 0.987
+  },
+  "result": "recording",
+  "ref": 0.808,
+  "total": 1.826,
+  "tags": [
+   [
+    "Smash, crash",
+    0.134566068649292
+   ],
+   [
+    "Whack, thwack",
+    0.1155809685587883
+   ],
+   [
+    "Bang",
+    0.0642409697175026
+   ]
+  ],
+  "source": "https://opengameart.org/content/rpg-sound-pack, https://opengameart.org/content/cannon-hit-wall"
+ },
+ {
+  "event": "heavy_charge",
+  "file": "heavy_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.657,
+   "vanilla": 0.351
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 25% energy below 250 Hz vs the move's 72%",
+  "best_total": 1.277
+ },
+ {
+  "event": "no_energy",
+  "file": "no_energy",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.293,
+   "vanilla": -0.27
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.17 < bar 1.81",
+  "best_total": 1.167
+ },
+ {
+  "event": "infinity_hold",
+  "file": "infinity_hold",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.595,
+   "vanilla": -0.117
+  },
+  "result": "fallback:vanilla",
+  "why": "loudness -11.1 dB vs the move's -7.9 dB",
+  "best_total": 1.206
+ },
+ {
+  "event": "blue_cast",
+  "file": "blue_cast",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.298,
+   "vanilla": 0.323
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 72% energy below 250 Hz vs the move's 35%; rings or echoes 0.35s after the peak vs the move's 0.12s",
+  "best_total": 1.476
+ },
+ {
+  "event": "blue_spawn",
+  "file": "blue_spawn",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.225,
+   "vanilla": 0.315
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 37% energy below 250 Hz vs the move's 5%; mains hum at 100 Hz",
+  "best_total": 1.258
+ },
+ {
+  "event": "blue_hum",
+  "file": "blue_hum",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.456,
+   "vanilla": 0.189
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 72% energy below 250 Hz vs the move's 35%; rings or echoes 0.35s after the peak vs the move's 0.12s",
+  "best_total": 1.402
+ },
+ {
+  "event": "blue_collapse",
+  "file": "blue_collapse",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.71,
+   "vanilla": -0.197
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.55 < bar 1.81",
+  "best_total": 1.55
+ },
+ {
+  "event": "red_charge",
+  "file": "red_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.028,
+   "vanilla": 0.796
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.45 < bar 1.81",
+  "best_total": 1.454
+ },
+ {
+  "event": "red_fire",
+  "file": "red_fire",
+  "kind": "beam",
+  "bar": 1.953,
+  "rivals": {
+   "synth": -0.666,
+   "vanilla": 1.249
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.48 < bar 1.95",
+  "best_total": 1.479
+ },
+ {
+  "event": "red_explosion",
+  "file": "red_explosion",
+  "kind": "boom",
+  "bar": 1.943,
+  "rivals": {
+   "synth": -0.368,
+   "vanilla": 1.238
+  },
+  "result": "recording",
+  "ref": 0.829,
+  "total": 2.007,
+  "tags": [
+   [
+    "Bang",
+    0.21975035965442657
+   ],
+   [
+    "Burst, pop",
+    0.08300087600946426
+   ],
+   [
+    "Explosion",
+    0.0805797204375267
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "red_amplified",
+  "file": "red_amplified",
+  "kind": "boom",
+  "bar": 2.066,
+  "rivals": {
+   "synth": -0.714,
+   "vanilla": 1.361
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 5.03s after the peak vs the move's 3.69s",
+  "best_total": 1.579
+ },
+ {
+  "event": "purple_form",
+  "file": "purple_form",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.388,
+   "vanilla": 0.671
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.48 < bar 1.81",
+  "best_total": 1.477
+ },
+ {
+  "event": "purple_fusion",
+  "file": "purple_fusion",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.36,
+   "vanilla": 0.777
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.52 < bar 1.81",
+  "best_total": 1.525
+ },
+ {
+  "event": "purple_fire",
+  "file": "purple_fire",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.007,
+   "vanilla": 0.948
+  },
+  "result": "recording",
+  "ref": 0.78,
+  "total": 1.903,
+  "tags": [
+   [
+    "Explosion",
+    0.7856548428535461
+   ],
+   [
+    "Burst, pop",
+    0.6002591848373413
+   ],
+   [
+    "Bang",
+    0.07216265052556992
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "purple_travel",
+  "file": "purple_travel",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.022,
+   "vanilla": 0.261
+  },
+  "result": "recording",
+  "ref": 0.787,
+  "total": 1.923,
+  "tags": [
+   [
+    "Explosion",
+    0.7854614853858948
+   ],
+   [
+    "Burst, pop",
+    0.6002647280693054
+   ],
+   [
+    "Bang",
+    0.07239306718111038
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "purple_end",
+  "file": "purple_end",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.322,
+   "vanilla": 0.301
+  },
+  "result": "recording",
+  "ref": 0.836,
+  "total": 2.079,
+  "tags": [
+   [
+    "Boom",
+    0.8476136922836304
+   ],
+   [
+    "Eruption",
+    0.35241520404815674
+   ],
+   [
+    "Explosion",
+    0.12671354413032532
+   ]
+  ],
+  "source": "https://opengameart.org/content/battle-at-sea, https://opengameart.org/content/battle-at-sea"
+ },
+ {
+  "event": "teleport",
+  "file": "teleport",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.128,
+   "vanilla": 1.085
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.64 < bar 1.81",
+  "best_total": 1.641
+ },
+ {
+  "event": "finisher",
+  "file": "finisher",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.881,
+   "vanilla": -0.042
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.13 < bar 1.81",
+  "best_total": 1.126
+ },
+ {
+  "event": "max_charge",
+  "file": "max_charge",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.651,
+   "vanilla": 0.795
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.72 < bar 1.81",
+  "best_total": 1.721
+ },
+ {
+  "event": "red_compress",
+  "file": "red_compress",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.441,
+   "vanilla": 0.469
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.51 < bar 1.81",
+  "best_total": 1.508
+ },
+ {
+  "event": "teleport_out",
+  "file": "teleport_out",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.107,
+   "vanilla": 1.085
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.64 < bar 1.81",
+  "best_total": 1.641
+ },
+ {
+  "event": "max_blue_hum",
+  "file": "max_blue_hum",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.289,
+   "vanilla": 0.583
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.99 < bar 1.81",
+  "best_total": 0.989
+ },
+ {
+  "event": "max_blue_collapse",
+  "file": "max_blue_collapse",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.209,
+   "vanilla": 0.238
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.63 < bar 1.81",
+  "best_total": 1.633
+ },
+ {
+  "event": "max_red_explosion",
+  "file": "max_red_explosion",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.324,
+   "vanilla": 1.077
+  },
+  "result": "recording",
+  "ref": 0.807,
+  "total": 2.029,
+  "tags": [
+   [
+    "Explosion",
+    0.33469825983047485
+   ],
+   [
+    "Burst, pop",
+    0.20145511627197266
+   ],
+   [
+    "Bang",
+    0.12720219790935516
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects, https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "purple_collision",
+  "file": "purple_collision",
+  "kind": "boom",
+  "bar": 1.935,
+  "rivals": {
+   "synth": -0.622,
+   "vanilla": 1.23
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 55% energy below 250 Hz vs the move's 88%",
+  "best_total": 1.732
+ },
+ {
+  "event": "clash_start",
+  "file": "clash_start",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.137,
+   "vanilla": 0.912
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.67 < bar 1.81",
+  "best_total": 1.673
+ },
+ {
+  "event": "clash_perfect",
+  "file": "clash_perfect",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.001,
+   "vanilla": 0.369
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.81 < bar 1.81",
+  "best_total": 0.805
+ },
+ {
+  "event": "clash_hit",
+  "file": "clash_hit",
+  "kind": "hit_light",
+  "bar": 1.821,
+  "rivals": {
+   "synth": -0.849,
+   "vanilla": 1.117
+  },
+  "result": "recording",
+  "ref": 0.877,
+  "total": 2.097,
+  "tags": [
+   [
+    "Bang",
+    0.1999729573726654
+   ],
+   [
+    "Sound effect",
+    0.12988661229610443
+   ],
+   [
+    "Smash, crash",
+    0.07997771352529526
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "clash_hit",
+  "file": "clash_hit_2",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.972,
+   "vanilla": 0.542
+  },
+  "result": "recording",
+  "ref": 0.863,
+  "total": 2.034,
+  "tags": [
+   [
+    "Bang",
+    0.2059960663318634
+   ],
+   [
+    "Sound effect",
+    0.13175521790981293
+   ],
+   [
+    "Smash, crash",
+    0.08078876882791519
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "clash_hit",
+  "file": "clash_hit_3",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.473,
+   "vanilla": 0.893
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.75 < floor 0.7762",
+  "best_total": 1.868
+ },
+ {
+  "event": "clash_miss",
+  "file": "clash_miss",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.711,
+   "vanilla": 0.368
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.52 < bar 1.81",
+  "best_total": 1.525
+ },
+ {
+  "event": "clash_win",
+  "file": "clash_win",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.859,
+   "vanilla": -0.058
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.05 < bar 1.81",
+  "best_total": 1.046
+ },
+ {
+  "event": "clash_beat",
+  "file": "clash_beat",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.827,
+   "vanilla": 0.238
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.77 < floor 0.7762",
+  "best_total": 1.859
+ },
+ {
+  "event": "clash_countdown",
+  "file": "clash_countdown",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.367,
+   "vanilla": 0.634
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.53 < bar 1.81",
+  "best_total": 1.527
+ },
+ {
+  "event": "ball_throw",
+  "file": "ball_throw",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.604,
+   "vanilla": 1.031
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.10s vs the move's 0.34s",
+  "best_total": 1.29
+ },
+ {
+  "event": "ball_hit",
+  "file": "ball_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.701,
+   "vanilla": 0.166
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.91 < bar 1.81",
+  "best_total": 0.905
+ },
+ {
+  "event": "ball_ricochet",
+  "file": "ball_ricochet",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.779,
+   "vanilla": 0.01
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.12s vs the move's 2.37s",
+  "best_total": 1.106
+ },
+ {
+  "event": "shutter_rise",
+  "file": "shutter_rise",
+  "kind": "door",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.456,
+   "vanilla": -0.204
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.31s vs the move's 2.45s",
+  "best_total": 1.227
+ },
+ {
+  "event": "shutter_slam",
+  "file": "shutter_slam",
+  "kind": "door",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.797,
+   "vanilla": 0.122
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.78 < bar 1.81",
+  "best_total": 1.776
+ },
+ {
+  "event": "rough_charge",
+  "file": "rough_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.113,
+   "vanilla": 0.158
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 25% energy below 250 Hz vs the move's 72%",
+  "best_total": 1.277
+ },
+ {
+  "event": "infinity_on",
+  "file": "infinity_on",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.612,
+   "vanilla": -0.891
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.33 < bar 1.81",
+  "best_total": 1.329
+ },
+ {
+  "event": "infinity_off",
+  "file": "infinity_off",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.184,
+   "vanilla": -0.831
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 0.55s after the peak vs the move's 0.31s",
+  "best_total": 1.667
+ },
+ {
+  "event": "infinity_ripple",
+  "file": "infinity_ripple",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.07,
+   "vanilla": -0.36
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.66 < bar 1.81",
+  "best_total": 1.657
+ },
+ {
+  "event": "teleport_in",
+  "file": "teleport_in",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.251,
+   "vanilla": -0.527
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.66 < bar 1.81",
+  "best_total": 1.662
+ },
+ {
+  "event": "rough_impact",
+  "file": "rough_impact",
+  "kind": "hit_heavy",
+  "bar": 1.815,
+  "rivals": {
+   "synth": -0.627,
+   "vanilla": 1.11
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.65 < bar 1.81",
+  "best_total": 1.652
+ },
+ {
+  "event": "fever_kick",
+  "file": "fever_kick",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.22,
+   "vanilla": 0.508
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.21s vs the move's 0.59s",
+  "best_total": 0.83
+ },
+ {
+  "event": "fever_rush",
+  "file": "fever_rush",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.745,
+   "vanilla": 0.72
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.57 < bar 1.81",
+  "best_total": 1.566
+ },
+ {
+  "event": "fever_break",
+  "file": "fever_break",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.832,
+   "vanilla": -0.157
+  },
+  "result": "recording",
+  "ref": 0.786,
+  "total": 1.838,
+  "tags": [
+   [
+    "Breaking",
+    0.1513739973306656
+   ],
+   [
+    "Smash, crash",
+    0.10484596341848373
+   ],
+   [
+    "Explosion",
+    0.06699731945991516
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions, https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "door_open",
+  "file": "door_open",
+  "kind": "door",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.27,
+   "vanilla": -0.038
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.11 < bar 1.81",
+  "best_total": 1.113
+ },
+ {
+  "event": "door_block",
+  "file": "door_block",
+  "kind": "door",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.325,
+   "vanilla": 1.055
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.51 < bar 1.81",
+  "best_total": 1.511
+ },
+ {
+  "event": "door_slam",
+  "file": "door_slam",
+  "kind": "door",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.367,
+   "vanilla": 0.235
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.81 < bar 1.81",
+  "best_total": 1.809
+ },
+ {
+  "event": "gamble_spin",
+  "file": "gamble_spin",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.095,
+   "vanilla": 1.099
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.36 < bar 1.81",
+  "best_total": 0.358
+ },
+ {
+  "event": "gamble_riichi",
+  "file": "gamble_riichi",
+  "kind": "chime",
+  "bar": 1.826,
+  "rivals": {
+   "synth": -0.511,
+   "vanilla": 1.121
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.13 < bar 1.83",
+  "best_total": 1.125
+ },
+ {
+  "event": "gamble_signal",
+  "file": "gamble_signal",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.518,
+   "vanilla": 0.166
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.80 < bar 1.81",
+  "best_total": 0.798
+ },
+ {
+  "event": "gamble_stop",
+  "file": "gamble_stop",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.579,
+   "vanilla": -0.073
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.10 < bar 1.81",
+  "best_total": 1.104
+ },
+ {
+  "event": "gamble_miss",
+  "file": "gamble_miss",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.839,
+   "vanilla": -1.081
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.22s vs the move's 2.80s",
+  "best_total": 1.099
+ },
+ {
+  "event": "jackpot",
+  "file": "jackpot",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.043,
+   "vanilla": -0.807
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.04s vs the move's 3.15s",
+  "best_total": 0.117
+ },
+ {
+  "event": "jackpot_heal",
+  "file": "jackpot_heal",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.445,
+   "vanilla": 0.283
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.51 < bar 1.81",
+  "best_total": 1.507
+ },
+ {
+  "event": "jackpot_end",
+  "file": "jackpot_end",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.846,
+   "vanilla": -0.277
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.22s vs the move's 2.80s",
+  "best_total": 1.099
+ },
+ {
+  "event": "lucky_hit",
+  "file": "lucky_hit",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.896,
+   "vanilla": -0.486
+  },
+  "result": "recording",
+  "ref": 0.825,
+  "total": 1.944,
+  "tags": [
+   [
+    "Bang",
+    0.2444608360528946
+   ],
+   [
+    "Sound effect",
+    0.13903512060642242
+   ],
+   [
+    "Whack, thwack",
+    0.07031495869159698
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "lucky_hit",
+  "file": "lucky_hit_2",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.943,
+   "vanilla": -0.369
+  },
+  "result": "recording",
+  "ref": 0.78,
+  "total": 1.834,
+  "tags": [
+   [
+    "Bang",
+    0.2668273448944092
+   ],
+   [
+    "Sound effect",
+    0.2569931447505951
+   ],
+   [
+    "Whack, thwack",
+    0.14253325760364532
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "lucky_hit",
+  "file": "lucky_hit_3",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.405,
+   "vanilla": -1.365
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.77 < floor 0.7762",
+  "best_total": 1.859
+ },
+ {
+  "event": "lucky_hit",
+  "file": "lucky_hit_4",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.594,
+   "vanilla": 0.078
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.32 < bar 1.81",
+  "best_total": 1.318
+ },
+ {
+  "event": "lucky_final",
+  "file": "lucky_final",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.887,
+   "vanilla": 0.081
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.32 < bar 1.81",
+  "best_total": 1.318
+ },
+ {
+  "event": "surge_vanish",
+  "file": "surge_vanish",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.684,
+   "vanilla": 0.777
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.78 < bar 1.81",
+  "best_total": 1.784
+ },
+ {
+  "event": "surge_appear",
+  "file": "surge_appear",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.619,
+   "vanilla": -0.153
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.19s vs the move's 0.55s",
+  "best_total": 0.243
+ },
+ {
+  "event": "rhythm_beat",
+  "file": "rhythm_beat",
+  "kind": "tick",
+  "bar": 2.301,
+  "rivals": {
+   "synth": -0.759,
+   "vanilla": 1.597
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.82 < bar 2.30",
+  "best_total": 1.816
+ },
+ {
+  "event": "rhythm_tick",
+  "file": "rhythm_tick",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.511,
+   "vanilla": -0.58
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.27 < bar 1.81",
+  "best_total": 1.266
+ },
+ {
+  "event": "side_dash",
+  "file": "side_dash",
+  "kind": "blink",
+  "bar": 2.364,
+  "rivals": {
+   "synth": 0.336,
+   "vanilla": 1.66
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.68 < bar 2.36",
+  "best_total": 1.684
+ },
+ {
+  "event": "awaken_grab",
+  "file": "awaken_grab",
+  "kind": "domain",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.122,
+   "vanilla": 0.08
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.29s vs the move's 0.57s; boomy: 76% energy below 250 Hz vs the move's 26%; mains hum at 60 Hz",
+  "best_total": 1.443
+ },
+ {
+  "event": "max_blue_wind",
+  "file": "max_blue_wind",
+  "kind": "charge",
+  "bar": 1.943,
+  "rivals": {
+   "synth": -0.876,
+   "vanilla": 1.238
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.99 < bar 1.94",
+  "best_total": 0.989
+ },
+ {
+  "event": "max_blue_absorb",
+  "file": "max_blue_absorb",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.402,
+   "vanilla": 0.798
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.45 < bar 1.81",
+  "best_total": 1.449
+ },
+ {
+  "event": "max_red_charge",
+  "file": "max_red_charge",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.619,
+   "vanilla": 0.257
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.52 < bar 1.81",
+  "best_total": 1.523
+ },
+ {
+  "event": "max_red_fire",
+  "file": "max_red_fire",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.461,
+   "vanilla": 0.694
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.73 < bar 1.81",
+  "best_total": 1.734
+ },
+ {
+  "event": "twofold_swing1",
+  "file": "twofold_swing1",
+  "kind": "blade",
+  "bar": 1.941,
+  "rivals": {
+   "synth": -0.159,
+   "vanilla": 1.236
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.64 < bar 1.94",
+  "best_total": 1.635
+ },
+ {
+  "event": "twofold_swing2",
+  "file": "twofold_swing2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.273,
+   "vanilla": 0.384
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 38% energy below 250 Hz vs the move's 7%",
+  "best_total": 1.409
+ },
+ {
+  "event": "twofold_hit1",
+  "file": "twofold_hit1",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.781,
+   "vanilla": 0.504
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 49% energy below 250 Hz vs the move's 87%",
+  "best_total": 1.786
+ },
+ {
+  "event": "twofold_hit2",
+  "file": "twofold_hit2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.016,
+   "vanilla": 0.051
+  },
+  "result": "recording",
+  "ref": 0.823,
+  "total": 1.96,
+  "tags": [
+   [
+    "Breaking",
+    0.23222021758556366
+   ],
+   [
+    "Bang",
+    0.11804565787315369
+   ],
+   [
+    "Sound effect",
+    0.11104867607355118
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "face_grater_drag",
+  "file": "face_grater_drag",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.575,
+   "vanilla": 0.067
+  },
+  "result": "recording",
+  "ref": 0.817,
+  "total": 1.924,
+  "tags": [
+   [
+    "Explosion",
+    0.39987170696258545
+   ],
+   [
+    "Burst, pop",
+    0.1357848048210144
+   ],
+   [
+    "Sound effect",
+    0.0552251823246479
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "face_grater_throw",
+  "file": "face_grater_throw",
+  "kind": "beam",
+  "bar": 2.045,
+  "rivals": {
+   "synth": -1.37,
+   "vanilla": 1.34
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.77 < bar 2.05",
+  "best_total": 1.773
+ },
+ {
+  "event": "red_max_blackflash",
+  "file": "red_max_blackflash",
+  "kind": "boom",
+  "bar": 2.04,
+  "rivals": {
+   "synth": -1.407,
+   "vanilla": 1.335
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.53 < bar 2.04",
+  "best_total": 1.529
+ },
+ {
+  "event": "unlimited_purple_start",
+  "file": "unlimited_purple_start",
+  "kind": "domain",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.096,
+   "vanilla": -0.363
+  },
+  "result": "fallback:vanilla",
+  "why": "length 14.96s vs the move's 30.00s; boomy: 93% energy below 250 Hz vs the move's 34%",
+  "best_total": 0.391
+ },
+ {
+  "event": "unlimited_purple_explode",
+  "file": "unlimited_purple_explode",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.368,
+   "vanilla": 0.421
+  },
+  "result": "fallback:vanilla",
+  "why": "tags: Music 0.28",
+  "best_total": 2.125
+ },
+ {
+  "event": "zero_two_hit",
+  "file": "zero_two_hit",
+  "kind": "hit_light",
+  "bar": 2.086,
+  "rivals": {
+   "synth": -0.928,
+   "vanilla": 1.381
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.64 < bar 2.09",
+  "best_total": 1.637
+ },
+ {
+  "event": "zero_two_hit",
+  "file": "zero_two_hit_2",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.875,
+   "vanilla": 0.911
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.56 < bar 1.81",
+  "best_total": 1.561
+ },
+ {
+  "event": "zero_two_hit",
+  "file": "zero_two_hit_3",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.295,
+   "vanilla": 0.536
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 41% energy below 250 Hz vs the move's 84%",
+  "best_total": 1.901
+ },
+ {
+  "event": "zero_two_barrage",
+  "file": "zero_two_barrage",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.113,
+   "vanilla": -0.643
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.63 < bar 1.81",
+  "best_total": 0.627
+ },
+ {
+  "event": "zero_two_boost",
+  "file": "zero_two_boost",
+  "kind": "step",
+  "bar": 1.819,
+  "rivals": {
+   "synth": -0.681,
+   "vanilla": 1.114
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 53% energy below 250 Hz vs the move's 91%",
+  "best_total": 1.442
+ },
+ {
+  "event": "zero_two_boost",
+  "file": "zero_two_boost_2",
+  "kind": "step",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.547,
+   "vanilla": 0.422
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.26 < bar 1.81",
+  "best_total": 1.257
+ },
+ {
+  "event": "zero_two_slowdown",
+  "file": "zero_two_slowdown",
+  "kind": "step",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.606,
+   "vanilla": 0.263
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.80 < bar 1.81",
+  "best_total": 1.804
+ },
+ {
+  "event": "zero_two_breathe",
+  "file": "zero_two_breathe",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.533,
+   "vanilla": -0.255
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 3.04s after the peak vs the move's 0.42s",
+  "best_total": 0.029
+ },
+ {
+  "event": "ragdoll_fall",
+  "file": "ragdoll_fall",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.295,
+   "vanilla": 1.085
+  },
+  "result": "recording",
+  "ref": 0.827,
+  "total": 1.887,
+  "tags": [
+   [
+    "Sound effect",
+    0.05464177578687668
+   ],
+   [
+    "Bang",
+    0.026745997369289398
+   ],
+   [
+    "Burst, pop",
+    0.026368675753474236
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches, https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "ragdoll_fall",
+  "file": "ragdoll_fall_2",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.379,
+   "vanilla": 0.696
+  },
+  "result": "fallback:vanilla",
+  "why": "clipped (2 flat tops)",
+  "best_total": 1.869
+ },
+ {
+  "event": "ragdoll_fall",
+  "file": "ragdoll_fall_3",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.308,
+   "vanilla": 0.518
+  },
+  "result": "recording",
+  "ref": 0.8,
+  "total": 1.854,
+  "tags": [
+   [
+    "Sound effect",
+    0.055360328406095505
+   ],
+   [
+    "Slam",
+    0.029677046462893486
+   ],
+   [
+    "Explosion",
+    0.029121344909071922
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "shutter_divide",
+  "file": "shutter_divide",
+  "kind": "door",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.222,
+   "vanilla": 0.585
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.63 < bar 1.81",
+  "best_total": 1.633
+ },
+ {
+  "event": "rough_air",
+  "file": "rough_air",
+  "kind": "step",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.168,
+   "vanilla": 0.687
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 1.78s after the peak vs the move's 1.03s",
+  "best_total": 1.822
+ },
+ {
+  "event": "fever_hit",
+  "file": "fever_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.243,
+   "vanilla": 1.073
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 77% energy below 250 Hz vs the move's 43%",
+  "best_total": 1.676
+ },
+ {
+  "event": "fever_crush",
+  "file": "fever_crush",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.856,
+   "vanilla": 0.291
+  },
+  "result": "recording",
+  "ref": 0.811,
+  "total": 1.969,
+  "tags": [
+   [
+    "Explosion",
+    0.2573932111263275
+   ],
+   [
+    "Breaking",
+    0.16584250330924988
+   ],
+   [
+    "Burst, pop",
+    0.1202295795083046
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "rushdown_rush",
+  "file": "rushdown_rush",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.272,
+   "vanilla": 0.487
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.65 < bar 1.81",
+  "best_total": 1.654
+ },
+ {
+  "event": "rushdown_grab",
+  "file": "rushdown_grab",
+  "kind": "grab",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.497,
+   "vanilla": 0.222
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 43% energy below 250 Hz vs the move's 8%",
+  "best_total": 1.333
+ },
+ {
+  "event": "overwhelm_fist",
+  "file": "overwhelm_fist",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.603,
+   "vanilla": -0.072
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 38% energy below 250 Hz vs the move's 7%",
+  "best_total": 1.409
+ },
+ {
+  "event": "overwhelm_fist",
+  "file": "overwhelm_fist_2",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.833,
+   "vanilla": 0.696
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.64 < bar 1.81",
+  "best_total": 1.635
+ },
+ {
+  "event": "overwhelm_swing",
+  "file": "overwhelm_swing",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.963,
+   "vanilla": 0.786
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.54 < bar 1.81",
+  "best_total": 1.537
+ },
+ {
+  "event": "surge_dash",
+  "file": "surge_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.454,
+   "vanilla": 0.342
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.55 < bar 1.81",
+  "best_total": 1.547
+ },
+ {
+  "event": "surge_hit",
+  "file": "surge_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.498,
+   "vanilla": 0.364
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.79 < bar 1.81",
+  "best_total": 1.789
+ },
+ {
+  "event": "surge_hit",
+  "file": "surge_hit_2",
+  "kind": "hit_light",
+  "bar": 2.368,
+  "rivals": {
+   "synth": -0.674,
+   "vanilla": 1.664
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.73 < bar 2.37",
+  "best_total": 1.729
+ },
+ {
+  "event": "surge_hit",
+  "file": "surge_hit_3",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.94,
+   "vanilla": 0.7
+  },
+  "result": "recording",
+  "ref": 0.808,
+  "total": 2.028,
+  "tags": [
+   [
+    "Explosion",
+    0.7771547436714172
+   ],
+   [
+    "Burst, pop",
+    0.553316056728363
+   ],
+   [
+    "Bang",
+    0.0694650337100029
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "surge_launch",
+  "file": "surge_launch",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.904,
+   "vanilla": 0.14
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.29s vs the move's 3.83s",
+  "best_total": 1.336
+ },
+ {
+  "event": "cursed_strikes_start",
+  "file": "cursed_strikes_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.31,
+   "vanilla": 0.852
+  },
+  "result": "recording",
+  "ref": 0.79,
+  "total": 1.847,
+  "tags": [
+   [
+    "Whoosh, swoosh, swish",
+    0.3344922363758087
+   ],
+   [
+    "Sound effect",
+    0.12378464639186859
+   ],
+   [
+    "Bang",
+    0.10230886936187744
+   ]
+  ],
+  "source": "https://opengameart.org/content/fireball-1"
+ },
+ {
+  "event": "cursed_strikes_slide",
+  "file": "cursed_strikes_slide",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.069,
+   "vanilla": 0.989
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.15 < bar 1.81",
+  "best_total": 1.148
+ },
+ {
+  "event": "cursed_strikes_hit",
+  "file": "cursed_strikes_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.501,
+   "vanilla": 0.888
+  },
+  "result": "recording",
+  "ref": 0.828,
+  "total": 2.221,
+  "tags": [
+   [
+    "Bang",
+    0.3832293748855591
+   ],
+   [
+    "Burst, pop",
+    0.10607357323169708
+   ],
+   [
+    "Explosion",
+    0.08913305401802063
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches, https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "cursed_strikes_spin",
+  "file": "cursed_strikes_spin",
+  "kind": "swing",
+  "bar": 1.917,
+  "rivals": {
+   "synth": -1.283,
+   "vanilla": 1.212
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.49 < bar 1.92",
+  "best_total": 1.485
+ },
+ {
+  "event": "cursed_strikes_impact",
+  "file": "cursed_strikes_impact",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.071,
+   "vanilla": 0.75
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.75 < bar 1.81",
+  "best_total": 1.755
+ },
+ {
+  "event": "crushing_charge",
+  "file": "crushing_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.285,
+   "vanilla": 0.563
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.65 < bar 1.81",
+  "best_total": 1.649
+ },
+ {
+  "event": "crushing_fist",
+  "file": "crushing_fist",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.566,
+   "vanilla": -0.119
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.49 < bar 1.81",
+  "best_total": 1.485
+ },
+ {
+  "event": "crushing_impact",
+  "file": "crushing_impact",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.18,
+   "vanilla": 0.616
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.75 < bar 1.81",
+  "best_total": 1.755
+ },
+ {
+  "event": "crushing_hit",
+  "file": "crushing_hit",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.279,
+   "vanilla": 0.445
+  },
+  "result": "recording",
+  "ref": 0.804,
+  "total": 1.854,
+  "tags": [
+   [
+    "Breaking",
+    0.19666370749473572
+   ],
+   [
+    "Explosion",
+    0.16545073688030243
+   ],
+   [
+    "Burst, pop",
+    0.11058155447244644
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions, https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "divergent_charge",
+  "file": "divergent_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.48,
+   "vanilla": 0.328
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.39 < bar 1.81",
+  "best_total": 1.395
+ },
+ {
+  "event": "divergent",
+  "file": "divergent",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.329,
+   "vanilla": 0.954
+  },
+  "result": "recording",
+  "ref": 0.834,
+  "total": 2.013,
+  "tags": [
+   [
+    "Explosion",
+    0.8439091444015503
+   ],
+   [
+    "Burst, pop",
+    0.5415610074996948
+   ],
+   [
+    "Eruption",
+    0.16614848375320435
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set, https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "divergent_hit",
+  "file": "divergent_hit",
+  "kind": "hit_heavy",
+  "bar": 2.333,
+  "rivals": {
+   "synth": 0.86,
+   "vanilla": 1.628
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.96 < bar 2.33",
+  "best_total": 1.96
+ },
+ {
+  "event": "black_flash",
+  "file": "black_flash",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.559,
+   "vanilla": 0.175
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.15 < bar 1.81",
+  "best_total": 1.154
+ },
+ {
+  "event": "black_flash_chain",
+  "file": "black_flash_chain",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.193,
+   "vanilla": 0.883
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.67 < bar 1.81",
+  "best_total": 1.671
+ },
+ {
+  "event": "black_flash_windup",
+  "file": "black_flash_windup",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.474,
+   "vanilla": 0.067
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.87 < bar 1.81",
+  "best_total": 0.874
+ },
+ {
+  "event": "black_flash_heavy",
+  "file": "black_flash_heavy",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.915,
+   "vanilla": -0.178
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.68 < bar 1.81",
+  "best_total": 1.684
+ },
+ {
+  "event": "kokusen",
+  "file": "kokusen",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.337,
+   "vanilla": 0.944
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.36 < bar 1.81",
+  "best_total": 1.362
+ },
+ {
+  "event": "manji_startup",
+  "file": "manji_startup",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.769,
+   "vanilla": 0.251
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 0.91s after the peak vs the move's 0.55s",
+  "best_total": 1.715
+ },
+ {
+  "event": "manji_dodge",
+  "file": "manji_dodge",
+  "kind": "blink",
+  "bar": 2.543,
+  "rivals": {
+   "synth": -0.576,
+   "vanilla": 1.838
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.29 < bar 2.54",
+  "best_total": 1.287
+ },
+ {
+  "event": "manji_swing",
+  "file": "manji_swing",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.493,
+   "vanilla": -0.251
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.31s vs the move's 0.88s; boomy: 82% energy below 250 Hz vs the move's 20%",
+  "best_total": 1.009
+ },
+ {
+  "event": "manji_slam",
+  "file": "manji_slam",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.084,
+   "vanilla": 0.416
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.27 < bar 1.81",
+  "best_total": 0.272
+ },
+ {
+  "event": "manji_crush",
+  "file": "manji_crush",
+  "kind": "hit_heavy",
+  "bar": 2.257,
+  "rivals": {
+   "synth": -1.12,
+   "vanilla": 1.552
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.99 < bar 2.26",
+  "best_total": 1.987
+ },
+ {
+  "event": "dismantle_slash",
+  "file": "dismantle_slash",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.781,
+   "vanilla": 0.23
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.77 < floor 0.7762",
+  "best_total": 1.888
+ },
+ {
+  "event": "dismantle_finish",
+  "file": "dismantle_finish",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.856,
+   "vanilla": -0.328
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.10 < bar 1.81",
+  "best_total": 1.098
+ },
+ {
+  "event": "dismantle_spin",
+  "file": "dismantle_spin",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.177,
+   "vanilla": 0.765
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.54 < bar 1.81",
+  "best_total": 1.537
+ },
+ {
+  "event": "open_hands",
+  "file": "open_hands",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.66,
+   "vanilla": 0.752
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.04 < bar 1.81",
+  "best_total": 1.038
+ },
+ {
+  "event": "open_clap",
+  "file": "open_clap",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.499,
+   "vanilla": 0.624
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.33 < bar 1.81",
+  "best_total": 1.333
+ },
+ {
+  "event": "open_arrow",
+  "file": "open_arrow",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.41,
+   "vanilla": 1.045
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.74 < floor 0.7762",
+  "best_total": 1.828
+ },
+ {
+  "event": "open_idle",
+  "file": "open_idle",
+  "kind": "loop",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.403,
+   "vanilla": 0.682
+  },
+  "result": "fallback:vanilla",
+  "why": "mains hum at 60 Hz",
+  "best_total": 1.426
+ },
+ {
+  "event": "open_fire",
+  "file": "open_fire",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.538,
+   "vanilla": 0.16
+  },
+  "result": "recording",
+  "ref": 0.877,
+  "total": 2.204,
+  "tags": [
+   [
+    "Sound effect",
+    0.3412472903728485
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.11545556783676147
+   ],
+   [
+    "Car",
+    0.07239489257335663
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects, https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "open_explode",
+  "file": "open_explode",
+  "kind": "boom",
+  "bar": 1.899,
+  "rivals": {
+   "synth": 0.279,
+   "vanilla": 1.194
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.88 < bar 1.90",
+  "best_total": 1.883
+ },
+ {
+  "event": "rush_start",
+  "file": "rush_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.365,
+   "vanilla": -0.073
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.02 < bar 1.81",
+  "best_total": 1.024
+ },
+ {
+  "event": "rush_hit",
+  "file": "rush_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.761,
+   "vanilla": 0.958
+  },
+  "result": "recording",
+  "ref": 0.829,
+  "total": 1.905,
+  "tags": [
+   [
+    "Explosion",
+    0.8410863280296326
+   ],
+   [
+    "Burst, pop",
+    0.5319907069206238
+   ],
+   [
+    "Eruption",
+    0.0883508250117302
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "rush_break",
+  "file": "rush_break",
+  "kind": "hit_heavy",
+  "bar": 2.105,
+  "rivals": {
+   "synth": -0.892,
+   "vanilla": 1.401
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.88 < bar 2.11",
+  "best_total": 1.883
+ },
+ {
+  "event": "rush_slam",
+  "file": "rush_slam",
+  "kind": "hit_heavy",
+  "bar": 1.89,
+  "rivals": {
+   "synth": 0.092,
+   "vanilla": 1.185
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 54% energy below 250 Hz vs the move's 84%",
+  "best_total": 1.595
+ },
+ {
+  "event": "yuta_swing_1",
+  "file": "yuta_swing_1",
+  "kind": "blade",
+  "bar": 1.897,
+  "rivals": {
+   "synth": -1.379,
+   "vanilla": 1.192
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.36 < bar 1.90",
+  "best_total": 1.364
+ },
+ {
+  "event": "yuta_swing_2",
+  "file": "yuta_swing_2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.139,
+   "vanilla": 0.147
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.42 < bar 1.81",
+  "best_total": 1.423
+ },
+ {
+  "event": "yuta_swing_3",
+  "file": "yuta_swing_3",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.155,
+   "vanilla": 0.19
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.54 < bar 1.81",
+  "best_total": 1.539
+ },
+ {
+  "event": "yuta_swing_4",
+  "file": "yuta_swing_4",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.772,
+   "vanilla": -0.157
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.67 < bar 1.81",
+  "best_total": 1.665
+ },
+ {
+  "event": "yuta_hit_1",
+  "file": "yuta_hit_1",
+  "kind": "hit_light",
+  "bar": 2.018,
+  "rivals": {
+   "synth": -0.846,
+   "vanilla": 1.313
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.90 < bar 2.02",
+  "best_total": 1.901
+ },
+ {
+  "event": "yuta_hit_2",
+  "file": "yuta_hit_2",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.329,
+   "vanilla": 0.219
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.63 < bar 1.81",
+  "best_total": 1.634
+ },
+ {
+  "event": "yuta_hit_3",
+  "file": "yuta_hit_3",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.843,
+   "vanilla": 0.345
+  },
+  "result": "fallback:vanilla",
+  "why": "boomy: 55% energy below 250 Hz vs the move's 23%",
+  "best_total": 1.817
+ },
+ {
+  "event": "yuta_hit_down",
+  "file": "yuta_hit_down",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.597,
+   "vanilla": 0.682
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.73 < bar 1.81",
+  "best_total": 1.729
+ },
+ {
+  "event": "yuta_hit_up",
+  "file": "yuta_hit_up",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.871,
+   "vanilla": 0.199
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.65 < bar 1.81",
+  "best_total": 1.652
+ },
+ {
+  "event": "yuta_metal_hit_1",
+  "file": "yuta_metal_hit_1",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.849,
+   "vanilla": 0.128
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.47 < bar 1.81",
+  "best_total": 1.475
+ },
+ {
+  "event": "yuta_metal_hit_2",
+  "file": "yuta_metal_hit_2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.897,
+   "vanilla": 0.126
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.97 < bar 1.81",
+  "best_total": 0.97
+ },
+ {
+  "event": "yuta_metal_hit_3",
+  "file": "yuta_metal_hit_3",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.218,
+   "vanilla": 0.693
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.28 < bar 1.81",
+  "best_total": 1.278
+ },
+ {
+  "event": "yuta_heavy_hit",
+  "file": "yuta_heavy_hit",
+  "kind": "hit_heavy",
+  "bar": 2.37,
+  "rivals": {
+   "synth": -0.027,
+   "vanilla": 1.665
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 2.02 < bar 2.37",
+  "best_total": 2.017
+ },
+ {
+  "event": "yuta_slam",
+  "file": "yuta_slam",
+  "kind": "hit_heavy",
+  "bar": 2.012,
+  "rivals": {
+   "synth": 0.599,
+   "vanilla": 1.307
+  },
+  "result": "recording",
+  "ref": 0.899,
+  "total": 2.074,
+  "tags": [
+   [
+    "Explosion",
+    0.480658620595932
+   ],
+   [
+    "Burst, pop",
+    0.36342814564704895
+   ],
+   [
+    "Bang",
+    0.09863065183162689
+   ]
+  ],
+  "source": "https://opengameart.org/content/battle-at-sea"
+ },
+ {
+  "event": "yuta_crush",
+  "file": "yuta_crush",
+  "kind": "hit_heavy",
+  "bar": 2.426,
+  "rivals": {
+   "synth": 0.42,
+   "vanilla": 1.721
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 2.24 < bar 2.43",
+  "best_total": 2.241
+ },
+ {
+  "event": "severing_start",
+  "file": "severing_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.844,
+   "vanilla": 0.934
+  },
+  "result": "recording",
+  "ref": 0.791,
+  "total": 1.855,
+  "tags": [
+   [
+    "Whoosh, swoosh, swish",
+    0.2316747009754181
+   ],
+   [
+    "Sound effect",
+    0.06682169437408447
+   ],
+   [
+    "Drill",
+    0.043937865644693375
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "severing_swing_1",
+  "file": "severing_swing_1",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.702,
+   "vanilla": 0.454
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.50 < bar 1.81",
+  "best_total": 1.501
+ },
+ {
+  "event": "severing_swing_2",
+  "file": "severing_swing_2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.538,
+   "vanilla": 0.494
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.21s vs the move's 0.45s",
+  "best_total": 1.268
+ },
+ {
+  "event": "severing_swing_3",
+  "file": "severing_swing_3",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.625,
+   "vanilla": 0.544
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.49 < bar 1.81",
+  "best_total": 1.486
+ },
+ {
+  "event": "severing_hit_1",
+  "file": "severing_hit_1",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.979,
+   "vanilla": -0.147
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.36s vs the move's 0.72s",
+  "best_total": 1.821
+ },
+ {
+  "event": "severing_hit_2",
+  "file": "severing_hit_2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.194,
+   "vanilla": -0.135
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.40s vs the move's 0.93s",
+  "best_total": 1.778
+ },
+ {
+  "event": "severing_hit_3",
+  "file": "severing_hit_3",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.828,
+   "vanilla": 0.978
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.75 < bar 1.81",
+  "best_total": 1.754
+ },
+ {
+  "event": "severing_hit_4",
+  "file": "severing_hit_4",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.382,
+   "vanilla": -0.407
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.77 < bar 1.81",
+  "best_total": 1.767
+ },
+ {
+  "event": "veilstep",
+  "file": "veilstep",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.447,
+   "vanilla": -0.017
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.66 < bar 1.81",
+  "best_total": 1.663
+ },
+ {
+  "event": "resolute_grab",
+  "file": "resolute_grab",
+  "kind": "grab",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.536,
+   "vanilla": -0.01
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.20 < bar 1.81",
+  "best_total": 1.201
+ },
+ {
+  "event": "resolute_leap",
+  "file": "resolute_leap",
+  "kind": "step",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.389,
+   "vanilla": 0.063
+  },
+  "result": "recording",
+  "ref": 0.804,
+  "total": 1.909,
+  "tags": [
+   [
+    "Whoosh, swoosh, swish",
+    0.3571320176124573
+   ],
+   [
+    "Sound effect",
+    0.08344199508428574
+   ],
+   [
+    "Burst, pop",
+    0.02227589674293995
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "resolute_swing",
+  "file": "resolute_swing",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.092,
+   "vanilla": 0.437
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.12 < bar 1.81",
+  "best_total": 1.125
+ },
+ {
+  "event": "resolute_slash",
+  "file": "resolute_slash",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.006,
+   "vanilla": -0.031
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.77 < bar 1.81",
+  "best_total": 1.768
+ },
+ {
+  "event": "resolute_bf_windup",
+  "file": "resolute_bf_windup",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.148,
+   "vanilla": 0.881
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.74 < floor 0.7762",
+  "best_total": 1.84
+ },
+ {
+  "event": "resolute_bf_land",
+  "file": "resolute_bf_land",
+  "kind": "hit_light",
+  "bar": 2.09,
+  "rivals": {
+   "synth": -0.691,
+   "vanilla": 1.385
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.73 < bar 2.09",
+  "best_total": 1.733
+ },
+ {
+  "event": "resolute_bf_finish",
+  "file": "resolute_bf_finish",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.714,
+   "vanilla": -0.493
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.55 < bar 1.81",
+  "best_total": 0.55
+ },
+ {
+  "event": "outburst_start",
+  "file": "outburst_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.014,
+   "vanilla": -0.727
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 1.22s after the peak vs the move's 0.62s",
+  "best_total": 1.828
+ },
+ {
+  "event": "outburst_charge",
+  "file": "outburst_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.549,
+   "vanilla": -0.939
+  },
+  "result": "recording",
+  "ref": 0.783,
+  "total": 1.843,
+  "tags": [
+   [
+    "Sound effect",
+    0.30695655941963196
+   ],
+   [
+    "Bang",
+    0.19844630360603333
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.06893739849328995
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "outburst_swing",
+  "file": "outburst_swing",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.075,
+   "vanilla": 0.229
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.67 < bar 1.81",
+  "best_total": 1.667
+ },
+ {
+  "event": "outburst_explosion",
+  "file": "outburst_explosion",
+  "kind": "boom",
+  "bar": 2.01,
+  "rivals": {
+   "synth": -0.178,
+   "vanilla": 1.306
+  },
+  "result": "recording",
+  "ref": 0.832,
+  "total": 2.189,
+  "tags": [
+   [
+    "Burst, pop",
+    0.1606418490409851
+   ],
+   [
+    "Bang",
+    0.14723734557628632
+   ],
+   [
+    "Sound effect",
+    0.13765282928943634
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "outburst_hit",
+  "file": "outburst_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.003,
+   "vanilla": 0.697
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.78 < floor 0.7762",
+  "best_total": 1.838
+ },
+ {
+  "event": "outburst_parry",
+  "file": "outburst_parry",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.895,
+   "vanilla": 0.055
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.62 < bar 1.81",
+  "best_total": 1.618
+ },
+ {
+  "event": "second_wind_dash",
+  "file": "second_wind_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.002,
+   "vanilla": 0.865
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.74 < bar 1.81",
+  "best_total": 1.737
+ },
+ {
+  "event": "second_wind_grab",
+  "file": "second_wind_grab",
+  "kind": "grab",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.029,
+   "vanilla": 0.487
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.62 < bar 1.81",
+  "best_total": 1.621
+ },
+ {
+  "event": "rika_summon",
+  "file": "rika_summon",
+  "kind": "grab",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.989,
+   "vanilla": 0.563
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.71 < bar 1.81",
+  "best_total": 1.707
+ },
+ {
+  "event": "rika_move",
+  "file": "rika_move",
+  "kind": "grab",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.888,
+   "vanilla": 0.552
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.74 < floor 0.7762",
+  "best_total": 1.878
+ },
+ {
+  "event": "rika_launch",
+  "file": "rika_launch",
+  "kind": "hit_heavy",
+  "bar": 1.851,
+  "rivals": {
+   "synth": -1.628,
+   "vanilla": 1.146
+  },
+  "result": "fallback:vanilla",
+  "why": "length 1.17s vs the move's 2.75s",
+  "best_total": 1.491
+ },
+ {
+  "event": "rika_haymaker",
+  "file": "rika_haymaker",
+  "kind": "hit_heavy",
+  "bar": 1.972,
+  "rivals": {
+   "synth": -1.583,
+   "vanilla": 1.267
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.88 < bar 1.97",
+  "best_total": 1.875
+ },
+ {
+  "event": "rika_throw_start",
+  "file": "rika_throw_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.768,
+   "vanilla": -0.253
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.38 < bar 1.81",
+  "best_total": 1.384
+ },
+ {
+  "event": "rika_throw_finish",
+  "file": "rika_throw_finish",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.406,
+   "vanilla": -0.005
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.67 < bar 1.81",
+  "best_total": 0.67
+ },
+ {
+  "event": "true_love_arm",
+  "file": "true_love_arm",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.287,
+   "vanilla": 0.074
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.60 < bar 1.81",
+  "best_total": 1.602
+ },
+ {
+  "event": "elbow_dash",
+  "file": "elbow_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.314,
+   "vanilla": 0.775
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.67 < bar 1.81",
+  "best_total": 1.667
+ },
+ {
+  "event": "elbow_hit",
+  "file": "elbow_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.921,
+   "vanilla": 0.199
+  },
+  "result": "recording",
+  "ref": 0.828,
+  "total": 2.082,
+  "tags": [
+   [
+    "Explosion",
+    0.30322229862213135
+   ],
+   [
+    "Burst, pop",
+    0.1737319976091385
+   ],
+   [
+    "Gunshot, gunfire",
+    0.04131276160478592
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions, https://opengameart.org/content/battle-at-sea"
+ },
+ {
+  "event": "elbow_teleport",
+  "file": "elbow_teleport",
+  "kind": "blink",
+  "bar": 2.023,
+  "rivals": {
+   "synth": 0.229,
+   "vanilla": 1.318
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 0.90s after the peak vs the move's 0.59s",
+  "best_total": 1.837
+ },
+ {
+  "event": "elbow_barrage",
+  "file": "elbow_barrage",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.586,
+   "vanilla": 0.05
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.42 < bar 1.81",
+  "best_total": 1.419
+ },
+ {
+  "event": "elbow_final",
+  "file": "elbow_final",
+  "kind": "hit_heavy",
+  "bar": 2.227,
+  "rivals": {
+   "synth": 0.595,
+   "vanilla": 1.522
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.99 < bar 2.23",
+  "best_total": 1.989
+ },
+ {
+  "event": "ripple_start",
+  "file": "ripple_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.333,
+   "vanilla": -0.567
+  },
+  "result": "recording",
+  "ref": 0.781,
+  "total": 1.868,
+  "tags": [
+   [
+    "Breaking",
+    0.11483383178710938
+   ],
+   [
+    "Sound effect",
+    0.10069876164197922
+   ],
+   [
+    "Chink, clink",
+    0.052391696721315384
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "ripple_bomb",
+  "file": "ripple_bomb",
+  "kind": "boom",
+  "bar": 1.919,
+  "rivals": {
+   "synth": -0.761,
+   "vanilla": 1.214
+  },
+  "result": "recording",
+  "ref": 0.816,
+  "total": 2.06,
+  "tags": [
+   [
+    "Burst, pop",
+    0.20721498131752014
+   ],
+   [
+    "Bang",
+    0.16567081212997437
+   ],
+   [
+    "Explosion",
+    0.15791240334510803
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "fakeout_swing",
+  "file": "fakeout_swing",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.442,
+   "vanilla": 0.728
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.37 < bar 1.81",
+  "best_total": 1.366
+ },
+ {
+  "event": "fakeout_hit",
+  "file": "fakeout_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.821,
+   "vanilla": 0.992
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.71s vs the move's 1.31s",
+  "best_total": 1.535
+ },
+ {
+  "event": "fakeout_burst",
+  "file": "fakeout_burst",
+  "kind": "boom",
+  "bar": 2.302,
+  "rivals": {
+   "synth": -0.077,
+   "vanilla": 1.597
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.51 < bar 2.30",
+  "best_total": 1.51
+ },
+ {
+  "event": "tlb_charge",
+  "file": "tlb_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.01,
+   "vanilla": 0.471
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.22 < bar 1.81",
+  "best_total": 1.223
+ },
+ {
+  "event": "tlb_power",
+  "file": "tlb_power",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.065,
+   "vanilla": 0.381
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.29 < bar 1.81",
+  "best_total": 1.289
+ },
+ {
+  "event": "tlb_small",
+  "file": "tlb_small",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.584,
+   "vanilla": -0.151
+  },
+  "result": "fallback:vanilla",
+  "why": "clipped (2 flat tops)",
+  "best_total": 1.962
+ },
+ {
+  "event": "aml_sword_ground",
+  "file": "aml_sword_ground",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.321,
+   "vanilla": 0.915
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 15% energy below 250 Hz vs the move's 51%",
+  "best_total": 0.978
+ },
+ {
+  "event": "aml_sword_ground",
+  "file": "aml_sword_ground_2",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.313,
+   "vanilla": 0.397
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.52s vs the move's 0.97s",
+  "best_total": 1.024
+ },
+ {
+  "event": "aml_sword_ground",
+  "file": "aml_sword_ground_3",
+  "kind": "blade",
+  "bar": 2.06,
+  "rivals": {
+   "synth": -2.187,
+   "vanilla": 1.355
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.20s vs the move's 0.42s",
+  "best_total": 1.205
+ },
+ {
+  "event": "aml_pickup",
+  "file": "aml_pickup",
+  "kind": "grab",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.315,
+   "vanilla": -0.155
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.49 < bar 1.81",
+  "best_total": 1.494
+ },
+ {
+  "event": "aml_run_slash",
+  "file": "aml_run_slash",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.192,
+   "vanilla": 0.654
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.62 < bar 1.81",
+  "best_total": 1.621
+ },
+ {
+  "event": "aml_cleave",
+  "file": "aml_cleave",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.151,
+   "vanilla": -0.047
+  },
+  "result": "recording",
+  "ref": 0.822,
+  "total": 1.927,
+  "tags": [
+   [
+    "Bang",
+    0.16172750294208527
+   ],
+   [
+    "Sound effect",
+    0.1607031673192978
+   ],
+   [
+    "Whack, thwack",
+    0.042363476008176804
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "aml_dismantle",
+  "file": "aml_dismantle",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.63,
+   "vanilla": 1.045
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.81 < bar 1.81",
+  "best_total": 1.805
+ },
+ {
+  "event": "aml_glass",
+  "file": "aml_glass",
+  "kind": "glass",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.757,
+   "vanilla": -0.66
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.33 < bar 1.81",
+  "best_total": 1.328
+ },
+ {
+  "event": "aml_clairvoyance",
+  "file": "aml_clairvoyance",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.846,
+   "vanilla": -0.053
+  },
+  "result": "recording",
+  "ref": 0.808,
+  "total": 1.944,
+  "tags": [
+   [
+    "Explosion",
+    0.6836634278297424
+   ],
+   [
+    "Burst, pop",
+    0.49374842643737793
+   ],
+   [
+    "Bang",
+    0.10008442401885986
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "aml_mini_rika",
+  "file": "aml_mini_rika",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.93,
+   "vanilla": 0.718
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 4.04s after the peak vs the move's 2.96s",
+  "best_total": 1.892
+ },
+ {
+  "event": "aml_mini_fly",
+  "file": "aml_mini_fly",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.833,
+   "vanilla": 0.72
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.71 < bar 1.81",
+  "best_total": 1.711
+ },
+ {
+  "event": "jacobs_ladder",
+  "file": "jacobs_ladder",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.138,
+   "vanilla": 0.605
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.40 < bar 1.81",
+  "best_total": 1.401
+ },
+ {
+  "event": "ryu_granite_charge",
+  "file": "ryu_granite_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.052,
+   "vanilla": 0.264
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.43 < bar 1.81",
+  "best_total": 1.429
+ },
+ {
+  "event": "ryu_granite_fire",
+  "file": "ryu_granite_fire",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.783,
+   "vanilla": 0.578
+  },
+  "result": "recording",
+  "ref": 0.874,
+  "total": 2.055,
+  "tags": [
+   [
+    "Burst, pop",
+    0.17661292850971222
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.14159582555294037
+   ],
+   [
+    "Bang",
+    0.10417502373456955
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "ryu_granite_fire_hard",
+  "file": "ryu_granite_fire_hard",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.765,
+   "vanilla": 0.689
+  },
+  "result": "recording",
+  "ref": 0.865,
+  "total": 2.277,
+  "tags": [
+   [
+    "Burst, pop",
+    0.20166397094726562
+   ],
+   [
+    "Bang",
+    0.13663069903850555
+   ],
+   [
+    "Sound effect",
+    0.11329952627420425
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "ryu_granite_hit",
+  "file": "ryu_granite_hit",
+  "kind": "beam",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.779,
+   "vanilla": 1.093
+  },
+  "result": "recording",
+  "ref": 0.78,
+  "total": 1.833,
+  "tags": [
+   [
+    "Bang",
+    0.16290925443172455
+   ],
+   [
+    "Music",
+    0.12815958261489868
+   ],
+   [
+    "Sound effect",
+    0.08550749719142914
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "ryu_weave",
+  "file": "ryu_weave",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.152,
+   "vanilla": -0.314
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.21s vs the move's 0.94s",
+  "best_total": 0.523
+ },
+ {
+  "event": "ryu_unsat_dash",
+  "file": "ryu_unsat_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.188,
+   "vanilla": 0.933
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.64 < bar 1.81",
+  "best_total": 1.638
+ },
+ {
+  "event": "ryu_hit_1",
+  "file": "ryu_hit_1",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.766,
+   "vanilla": 0.611
+  },
+  "result": "recording",
+  "ref": 0.804,
+  "total": 2.111,
+  "tags": [
+   [
+    "Bang",
+    0.2999490201473236
+   ],
+   [
+    "Sound effect",
+    0.15562264621257782
+   ],
+   [
+    "Breaking",
+    0.13648167252540588
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "ryu_hit_2",
+  "file": "ryu_hit_2",
+  "kind": "hit_light",
+  "bar": 1.834,
+  "rivals": {
+   "synth": 0.001,
+   "vanilla": 1.129
+  },
+  "result": "recording",
+  "ref": 0.824,
+  "total": 2.0,
+  "tags": [
+   [
+    "Bang",
+    0.2621511220932007
+   ],
+   [
+    "Burst, pop",
+    0.11287295818328857
+   ],
+   [
+    "Breaking",
+    0.11138159781694412
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "ryu_hit_3",
+  "file": "ryu_hit_3",
+  "kind": "hit_light",
+  "bar": 1.898,
+  "rivals": {
+   "synth": -0.359,
+   "vanilla": 1.193
+  },
+  "result": "recording",
+  "ref": 0.839,
+  "total": 2.077,
+  "tags": [
+   [
+    "Bang",
+    0.24501517415046692
+   ],
+   [
+    "Burst, pop",
+    0.08808121085166931
+   ],
+   [
+    "Sound effect",
+    0.05018182843923569
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches, https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "ryu_final_hit_1",
+  "file": "ryu_final_hit_1",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.448,
+   "vanilla": 0.249
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.62 < bar 1.81",
+  "best_total": 1.62
+ },
+ {
+  "event": "ryu_final_hit_2",
+  "file": "ryu_final_hit_2",
+  "kind": "hit_heavy",
+  "bar": 2.298,
+  "rivals": {
+   "synth": -0.172,
+   "vanilla": 1.593
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 2.12s after the peak vs the move's 1.39s",
+  "best_total": 2.176
+ },
+ {
+  "event": "ryu_helping_start",
+  "file": "ryu_helping_start",
+  "kind": "charge",
+  "bar": 1.912,
+  "rivals": {
+   "synth": -0.994,
+   "vanilla": 1.207
+  },
+  "result": "recording",
+  "ref": 0.793,
+  "total": 2.014,
+  "tags": [
+   [
+    "Burst, pop",
+    0.27782464027404785
+   ],
+   [
+    "Bang",
+    0.18443383276462555
+   ],
+   [
+    "Explosion",
+    0.1740739643573761
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "ryu_helping_slam",
+  "file": "ryu_helping_slam",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.241,
+   "vanilla": 0.624
+  },
+  "result": "recording",
+  "ref": 0.852,
+  "total": 2.156,
+  "tags": [
+   [
+    "Explosion",
+    0.25054869055747986
+   ],
+   [
+    "Burst, pop",
+    0.21360185742378235
+   ],
+   [
+    "Breaking",
+    0.11056239902973175
+   ]
+  ],
+  "source": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+ },
+ {
+  "event": "ryu_helping_hit",
+  "file": "ryu_helping_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.918,
+   "vanilla": 0.265
+  },
+  "result": "recording",
+  "ref": 0.778,
+  "total": 1.926,
+  "tags": [
+   [
+    "Explosion",
+    0.7856770157814026
+   ],
+   [
+    "Burst, pop",
+    0.5700647830963135
+   ],
+   [
+    "Bang",
+    0.07688286155462265
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "ryu_helping_air",
+  "file": "ryu_helping_air",
+  "kind": "step",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.779,
+   "vanilla": 0.213
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.75 < bar 1.81",
+  "best_total": 1.753
+ },
+ {
+  "event": "ryu_helping_air_2",
+  "file": "ryu_helping_air_2",
+  "kind": "step",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.192,
+   "vanilla": 0.046
+  },
+  "result": "recording",
+  "ref": 0.847,
+  "total": 2.119,
+  "tags": [
+   [
+    "Burst, pop",
+    0.25265538692474365
+   ],
+   [
+    "Explosion",
+    0.19957159459590912
+   ],
+   [
+    "Bang",
+    0.15625673532485962
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "ryu_comb",
+  "file": "ryu_comb",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.785,
+   "vanilla": -0.017
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.47s vs the move's 1.01s; boomy: 95% energy below 250 Hz vs the move's 6%",
+  "best_total": 0.486
+ },
+ {
+  "event": "ryu_hair",
+  "file": "ryu_hair",
+  "kind": "tick",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.731,
+   "vanilla": -0.173
+  },
+  "result": "fallback:vanilla",
+  "why": "30 ms silence before the attack (max 10)",
+  "best_total": 1.619
+ },
+ {
+  "event": "ryu_sweet_comb",
+  "file": "ryu_sweet_comb",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.501,
+   "vanilla": 0.519
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.80 < bar 1.81",
+  "best_total": 1.799
+ },
+ {
+  "event": "ryu_sweet",
+  "file": "ryu_sweet",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.073,
+   "vanilla": -0.711
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.92 < bar 1.81",
+  "best_total": 0.917
+ },
+ {
+  "event": "ryu_recovery",
+  "file": "ryu_recovery",
+  "kind": "chime",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.998,
+   "vanilla": -0.334
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 0.91 < bar 1.81",
+  "best_total": 0.911
+ },
+ {
+  "event": "ryu_ult_fire",
+  "file": "ryu_ult_fire",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.639,
+   "vanilla": 0.169
+  },
+  "result": "fallback:vanilla",
+  "why": "tags: Music 0.24",
+  "best_total": 2.217
+ },
+ {
+  "event": "ryu_ult_hit",
+  "file": "ryu_ult_hit",
+  "kind": "boom",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.964,
+   "vanilla": 0.994
+  },
+  "result": "recording",
+  "ref": 0.877,
+  "total": 2.097,
+  "tags": [
+   [
+    "Bang",
+    0.1999729573726654
+   ],
+   [
+    "Sound effect",
+    0.12988661229610443
+   ],
+   [
+    "Smash, crash",
+    0.07997771352529526
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "ryu_after_swing",
+  "file": "ryu_after_swing",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.89,
+   "vanilla": 0.584
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.62 < bar 1.81",
+  "best_total": 1.621
+ },
+ {
+  "event": "ryu_after_slam",
+  "file": "ryu_after_slam",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.237,
+   "vanilla": 0.606
+  },
+  "result": "recording",
+  "ref": 0.809,
+  "total": 1.945,
+  "tags": [
+   [
+    "Explosion",
+    0.30212506651878357
+   ],
+   [
+    "Sound effect",
+    0.23128634691238403
+   ],
+   [
+    "Burst, pop",
+    0.16050152480602264
+   ]
+  ],
+  "source": "https://opengameart.org/content/cannon-hit"
+ },
+ {
+  "event": "ryu_after_dash",
+  "file": "ryu_after_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.455,
+   "vanilla": 1.012
+  },
+  "result": "fallback:vanilla",
+  "why": "length 0.67s vs the move's 1.29s",
+  "best_total": 1.264
+ },
+ {
+  "event": "ryu_after_hit",
+  "file": "ryu_after_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.836,
+   "vanilla": 0.014
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.76 < bar 1.81",
+  "best_total": 1.756
+ },
+ {
+  "event": "ryu_after_first_hit",
+  "file": "ryu_after_first_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.881,
+   "vanilla": 0.536
+  },
+  "result": "recording",
+  "ref": 0.884,
+  "total": 2.235,
+  "tags": [
+   [
+    "Bang",
+    0.1863851249217987
+   ],
+   [
+    "Sound effect",
+    0.12373464554548264
+   ],
+   [
+    "Smash, crash",
+    0.07766905426979065
+   ]
+  ],
+  "source": "https://opengameart.org/content/37-hitspunches"
+ },
+ {
+  "event": "ryu_after_dismember",
+  "file": "ryu_after_dismember",
+  "kind": "hit_heavy",
+  "bar": 2.269,
+  "rivals": {
+   "synth": -1.095,
+   "vanilla": 1.564
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.99 < bar 2.27",
+  "best_total": 1.986
+ },
+ {
+  "event": "ryu_noidea_start",
+  "file": "ryu_noidea_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.204,
+   "vanilla": 0.126
+  },
+  "result": "fallback:vanilla",
+  "why": "rings or echoes 1.22s after the peak vs the move's 0.60s",
+  "best_total": 1.58
+ },
+ {
+  "event": "ryu_noidea_second",
+  "file": "ryu_noidea_second",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.561,
+   "vanilla": 0.721
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.81 < bar 1.81",
+  "best_total": 1.811
+ },
+ {
+  "event": "ryu_noidea_hit_1",
+  "file": "ryu_noidea_hit_1",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.755,
+   "vanilla": 0.329
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.73 < bar 1.81",
+  "best_total": 1.729
+ },
+ {
+  "event": "ryu_dessert_start",
+  "file": "ryu_dessert_start",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.542,
+   "vanilla": -0.066
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.60 < bar 1.81",
+  "best_total": 1.595
+ },
+ {
+  "event": "ryu_dessert_dash",
+  "file": "ryu_dessert_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.729,
+   "vanilla": 0.412
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.81 < bar 1.81",
+  "best_total": 1.808
+ },
+ {
+  "event": "ryu_dessert_hit",
+  "file": "ryu_dessert_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.238,
+   "vanilla": -0.05
+  },
+  "result": "fallback:vanilla",
+  "why": "reference match 0.77 < floor 0.7762",
+  "best_total": 1.814
+ },
+ {
+  "event": "ryu_dessert_slide",
+  "file": "ryu_dessert_slide",
+  "kind": "swing",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.493,
+   "vanilla": 0.146
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.55 < bar 1.81",
+  "best_total": 1.549
+ },
+ {
+  "event": "ryu_dessert_long_hit",
+  "file": "ryu_dessert_long_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -2.132,
+   "vanilla": -0.244
+  },
+  "result": "fallback:vanilla",
+  "why": "thin: 33% energy below 250 Hz vs the move's 72%",
+  "best_total": 1.526
+ },
+ {
+  "event": "ryu_dodge",
+  "file": "ryu_dodge",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.747,
+   "vanilla": 0.696
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.29 < bar 1.81",
+  "best_total": 1.287
+ },
+ {
+  "event": "ryu_dessert_impact",
+  "file": "ryu_dessert_impact",
+  "kind": "hit_heavy",
+  "bar": 2.097,
+  "rivals": {
+   "synth": -0.921,
+   "vanilla": 1.392
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.87 < bar 2.10",
+  "best_total": 1.874
+ },
+ {
+  "event": "ryu_dessert_final",
+  "file": "ryu_dessert_final",
+  "kind": "hit_heavy",
+  "bar": 1.813,
+  "rivals": {
+   "synth": 0.687,
+   "vanilla": 0.807
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.73 < bar 1.81",
+  "best_total": 1.729
+ },
+ {
+  "event": "ryu_invited_windup",
+  "file": "ryu_invited_windup",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.388,
+   "vanilla": 0.466
+  },
+  "result": "recording",
+  "ref": 0.793,
+  "total": 1.962,
+  "tags": [
+   [
+    "Bang",
+    0.21150636672973633
+   ],
+   [
+    "Sound effect",
+    0.06425422430038452
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.055760353803634644
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "ryu_invited_swing",
+  "file": "ryu_invited_swing",
+  "kind": "blade",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.611,
+   "vanilla": 1.092
+  },
+  "result": "recording",
+  "ref": 0.821,
+  "total": 2.075,
+  "tags": [
+   [
+    "Whoosh, swoosh, swish",
+    0.19308702647686005
+   ],
+   [
+    "Sound effect",
+    0.11669351905584335
+   ],
+   [
+    "Bang",
+    0.11505880206823349
+   ]
+  ],
+  "source": "https://opengameart.org/content/150-combat-sound-effects, https://opengameart.org/content/150-combat-sound-effects"
+ },
+ {
+  "event": "ryu_invited_charge",
+  "file": "ryu_invited_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.093,
+   "vanilla": 0.692
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.68 < bar 1.81",
+  "best_total": 1.683
+ },
+ {
+  "event": "ryu_invited_power_dash",
+  "file": "ryu_invited_power_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.374,
+   "vanilla": 0.816
+  },
+  "result": "recording",
+  "ref": 0.791,
+  "total": 1.892,
+  "tags": [
+   [
+    "Explosion",
+    0.7896834015846252
+   ],
+   [
+    "Burst, pop",
+    0.5803349614143372
+   ],
+   [
+    "Bang",
+    0.07911416888237
+   ]
+  ],
+  "source": "https://opengameart.org/content/tiny-naval-battle-sounds-set"
+ },
+ {
+  "event": "ryu_invited_full_charge",
+  "file": "ryu_invited_full_charge",
+  "kind": "charge",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -1.21,
+   "vanilla": 0.878
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.30 < bar 1.81",
+  "best_total": 1.302
+ },
+ {
+  "event": "ryu_invited_dash",
+  "file": "ryu_invited_dash",
+  "kind": "blink",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.661,
+   "vanilla": 0.463
+  },
+  "result": "recording",
+  "ref": 0.787,
+  "total": 1.962,
+  "tags": [
+   [
+    "Burst, pop",
+    0.23526054620742798
+   ],
+   [
+    "Explosion",
+    0.196442648768425
+   ],
+   [
+    "Bang",
+    0.15039226412773132
+   ]
+  ],
+  "source": "https://opengameart.org/content/space-laser"
+ },
+ {
+  "event": "ryu_invited_hit",
+  "file": "ryu_invited_hit",
+  "kind": "hit_light",
+  "bar": 2.194,
+  "rivals": {
+   "synth": -0.898,
+   "vanilla": 1.49
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.85 < bar 2.19",
+  "best_total": 1.846
+ },
+ {
+  "event": "ryu_noidea_hit",
+  "file": "ryu_noidea_hit",
+  "kind": "hit_light",
+  "bar": 1.813,
+  "rivals": {
+   "synth": -0.645,
+   "vanilla": 0.694
+  },
+  "result": "fallback:vanilla",
+  "why": "best total 1.79 < bar 1.81",
+  "best_total": 1.791
+ }
+]
