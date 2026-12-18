@@ -1,0 +1,27 @@
+{
+  "weights": {
+    "text": 0,
+    "ref": 3,
+    "fp": 0.3
+  },
+  "ref_floor": 0.7762,
+  "total_floor": 1.8135,
+  "margin": 0.7049,
+  "passed": true,
+  "good_over_wrong": [
+    54,
+    54
+  ],
+  "good_over_weak": [
+    31,
+    31
+  ],
+  "weak_over_wrong": [
+    5,
+    31
+  ],
+  "mangled_rejected": [
+    212,
+    212
+  ]
+}
