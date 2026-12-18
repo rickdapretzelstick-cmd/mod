@@ -197,6 +197,10 @@ public final class ImpactFrames {
         if (b != null) {
             if (b.effect != null) out.add(b.effect);
             else if (!figuresNear()) out.add(b.ink.depth);
+        } else if (!slow()) {
+            // The motion-blur screen streak, only when no impact frame or slowed time is on screen (it would fight them).
+            Identifier streak = dev.rick.jjk.client.render.MotionBlur.streakEffect();
+            if (streak != null) out.add(streak);
         }
         return out;
     }

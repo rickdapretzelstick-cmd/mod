@@ -61,13 +61,31 @@ public class JJKSettingsScreen extends Screen {
             JJKConfig.save();
             b.setMessage(toggleText("Reduced shake", JJKConfig.get().client.reducedShake));
         }).bounds(x + bw - half, y + 148, half, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(x, y + 182, bw, 20).build());
+        addRenderableWidget(Button.builder(motionText(), b -> {
+            JJKConfig.get().client.motionBlur = (JJKConfig.get().client.motionBlur + 1) % 3;
+            JJKConfig.save();
+            b.setMessage(motionText());
+        }).bounds(x, y + 172, half, 20).build());
+        addRenderableWidget(Button.builder(toggleText("Screen blur", JJKConfig.get().client.screenBlur), b -> {
+            JJKConfig.get().client.screenBlur = !JJKConfig.get().client.screenBlur;
+            JJKConfig.save();
+            b.setMessage(toggleText("Screen blur", JJKConfig.get().client.screenBlur));
+        }).bounds(x + bw - half, y + 172, half, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(x, y + 206, bw, 20).build());
     }
 
     private static Component modeText() {
         return CombatMode.enabled()
                 ? Component.literal("Combat Mode: ").append(Component.literal("ON").withStyle(ChatFormatting.AQUA))
                 : Component.literal("Combat Mode: ").append(Component.literal("VANILLA").withStyle(ChatFormatting.GRAY));
+    }
+
+    private static Component motionText() {
+        return Component.literal("Motion blur: " + switch (JJKConfig.get().client.motionBlur) {
+            case 0 -> "OFF";
+            case 1 -> "SUBTLE";
+            default -> "FULL";
+        });
     }
 
     private static Component toggleText(String name, boolean on) {
@@ -82,7 +100,7 @@ public class JJKSettingsScreen extends Screen {
         String hint = CombatMode.enabled()
                 ? "The JJK HUD and ability keys are active."
                 : "Vanilla mode: JJK HUD hidden and ability keys disabled.";
-        g.centeredText(font, hint, width / 2, height / 4 + 170 + 40, 0xFFA0A8B8);
+        g.centeredText(font, hint, width / 2, height / 4 + 194 + 40, 0xFFA0A8B8);
     }
 
     @Override

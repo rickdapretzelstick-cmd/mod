@@ -508,6 +508,13 @@ public final class JJKConfig {
         public boolean reducedShake = false;
         /** Each character's JJS track during their relic trial. */
         public boolean trialMusic = true;
+        /**
+         * Motion blur on fast moves (client/render/MotionBlur): 0 off (nothing drawn or kept), 1 subtle (smears only,
+         * thinner and shorter), 2 full (smears, afterimages, barrage speed lines, and the screen streak if allowed).
+         */
+        public int motionBlur = 2;
+        /** The short directional screen blur on your own dashes, lunges, teleports and slams (off for motion sensitivity). */
+        public boolean screenBlur = true;
     }
 
     /**
