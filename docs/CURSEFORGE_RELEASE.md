@@ -13,6 +13,7 @@ jar with simplified move names, and the audio described under "Audio" below).
 | Extra categories | Magic, Armor, Tools, and Weapons |
 | Licence | All Rights Reserved (matches `fabric.mod.json`) |
 | Project avatar | `release/curseforge/avatar.png` (400×400, made by `tools/make_avatar.py`) |
+| Description header | `release/curseforge/banner.png` (1400×400): upload it with the editor's image button as the first line of the description, in place of the `# Jujutsu: Cursed Combat` heading |
 
 ## File upload settings
 
