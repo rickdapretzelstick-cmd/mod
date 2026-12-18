@@ -192,7 +192,7 @@ def hum_peak(x, sr=SR):
     return None
 
 
-def gates(x, kind, ref=None, sr=SR, source_floor_db=None):
+def gates(x, kind, ref=None, sr=SR, source_floor_db=None, slack=1.0):
     """Every measured rule this sound breaks (empty list = passes).
 
     Two sorts of rule. Craft rules hold for every sound: no clipping, a peak at most -1 dBFS, the attack right at the
@@ -200,7 +200,8 @@ def gates(x, kind, ref=None, sr=SR, source_floor_db=None):
     the move's reference (ref), because a heavy hit is meant to be boomy and a domain is meant to ring: the length, the
     loudness, the low-end balance, how long it rings, and mains hum only where the reference has none.
     Calibrated in tools/audio_calibrate.py: the originals (after the builder's trim, fade and level) must pass, and
-    deliberately broken sounds must not."""
+    deliberately broken sounds must not. slack (> 1) widens only the character rules (length, low end, ring); the
+    builder's "decent" tier uses it, the calibrated judgement never does."""
     fails = []
     if len(x) < sr * 0.02:
         return ["empty"]
@@ -247,18 +248,18 @@ def gates(x, kind, ref=None, sr=SR, source_floor_db=None):
     ra, rb = active_span(ref, sr, -50)
     rdur = rb - ra
     rseg = ref[int(ra * sr):int(rb * sr)] if rb > ra else ref
-    if kind not in ("music", "loop") and rdur > 0 and not (0.55 * rdur <= dur <= 1.6 * rdur + 0.1):
+    if kind not in ("music", "loop") and rdur > 0 and not (0.55 / slack * rdur <= dur <= 1.6 * slack * rdur + 0.1):
         fails.append(f"length {dur:.2f}s vs the move's {rdur:.2f}s")
     ld, rl = loudness_db(x, sr), loudness_db(ref, sr)
     if abs(ld - rl) > 3.0:
         fails.append(f"loudness {ld:.1f} dB vs the move's {rl:.1f} dB")
     lf, rlf = low_fraction(seg, sr), low_fraction(rseg, sr)
-    if lf < rlf - 0.3:
+    if lf < rlf - 0.3 * slack:
         fails.append(f"thin: {lf:.0%} energy below 250 Hz vs the move's {rlf:.0%}")
-    if lf > rlf + 0.3:
+    if lf > rlf + 0.3 * slack:
         fails.append(f"boomy: {lf:.0%} energy below 250 Hz vs the move's {rlf:.0%}")
     dt, rdt = decay_time(x, sr), decay_time(ref, sr)
-    if dt > max(0.3, 1.25 * rdt + 0.1):
+    if dt > max(0.3, 1.25 * slack * rdt + 0.1):
         fails.append(f"rings or echoes {dt:.2f}s after the peak vs the move's {rdt:.2f}s")
     h = hum_peak(seg, sr) if kind in ("loop", "domain", "charge", "beam", "music") else None
     if h and not hum_peak(rseg, sr):

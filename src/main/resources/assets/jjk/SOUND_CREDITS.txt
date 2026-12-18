@@ -2,29 +2,55 @@ Jujutsu: sound credits
 
 Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain/zero/1.0/):
 
+- 100 CC0 metal and wood SFX by rubberduck  <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>
+    used in: yuta_hit_3
 - 150 Combat Sound Effects by untamedpixels  <https://opengameart.org/content/150-combat-sound-effects>
-    used in: max_red_explosion, open_fire, outburst_charge, red_explosion, resolute_leap, ripple_start, ryu_granite_hit, ryu_invited_swing, ryu_invited_windup, severing_start
+    used in: aml_mini_fly, aml_mini_rika, elbow_dash, elbow_final, hit_heavy, max_red_explosion, open_fire, outburst_charge, outburst_start, outburst_swing, ragdoll_fall_2, red_explosion, resolute_bf_land, resolute_bf_windup, resolute_leap, ripple_start, ryu_granite_hit, ryu_hair, ryu_invited_swing, ryu_invited_windup, severing_start, yuta_hit_1, yuta_hit_3
+- 2 wooden squish splatter sequences by qubodup  <https://opengameart.org/content/2-wooden-squish-splatter-sequences>
+    used in: severing_hit_3
+- 25 CC0 bang / firework SFX by rubberduck  <https://opengameart.org/content/25-cc0-bang-firework-sfx>
+    used in: surge_launch
 - 35 wooden cracks/hits/destructions by qubodup  <https://opengameart.org/content/35-wooden-crackshitsdestructions>
-    used in: crushing_hit, elbow_hit, face_grater_drag, fever_break, fever_crush, ground_impact_2, hit_slam, ryu_helping_slam
+    used in: crushing_hit, elbow_hit, face_grater_drag, fever_break, fever_crush, ground_impact_2, hit_slam, manji_crush, ryu_after_dismember, ryu_helping_slam, twofold_hit1, yuta_crush, yuta_hit_down, zero_two_hit_3
 - 37 hits/punches by qubodup  <https://opengameart.org/content/37-hitspunches>
-    used in: aml_cleave, clash_hit, clash_hit_2, cursed_strikes_hit, hit_light, hit_light_2, lucky_hit, lucky_hit_2, ragdoll_fall, ragdoll_fall_3, ryu_after_first_hit, ryu_hit_1, ryu_hit_2, ryu_hit_3, ryu_ult_hit, twofold_hit2
+    used in: aml_cleave, clash_hit, clash_hit_2, cursed_strikes_hit, dismantle_slash, divergent_hit, hit_light, hit_light_2, lucky_hit, lucky_hit_2, ragdoll_fall, ragdoll_fall_2, ragdoll_fall_3, rush_break, ryu_after_first_hit, ryu_hit_1, ryu_hit_2, ryu_hit_3, ryu_noidea_second, ryu_ult_hit, severing_hit_1, severing_hit_2, severing_hit_3, severing_hit_4, twofold_hit2, yuta_hit_1, zero_two_hit_2, zero_two_hit_3
+- 8 wet squish, slurp impacts by qubodup  <https://opengameart.org/content/8-wet-squish-slurp-impacts>
+    used in: rush_break, severing_hit_4
+- Air Woosh Move by almitory  <https://opengameart.org/content/air-woosh-move>
+    used in: second_wind_dash, teleport, teleport_out
 - Battle at sea by thimras  <https://opengameart.org/content/battle-at-sea>
-    used in: elbow_hit, purple_end, yuta_slam
+    used in: elbow_hit, open_explode, purple_end, unlimited_purple_explode, yuta_heavy_hit, yuta_slam
+- Battle Sound Effects by ogrebane  <https://opengameart.org/content/battle-sound-effects>
+    used in: overwhelm_fist_2, twofold_swing1
+- Cannon fire by thimras  <https://opengameart.org/content/cannon-fire>
+    used in: outburst_hit
 - Cannon hit by thimras  <https://opengameart.org/content/cannon-hit>
-    used in: ryu_after_slam
+    used in: crushing_impact, cursed_strikes_impact, ryu_after_slam
 - Cannon hit wall by thimras  <https://opengameart.org/content/cannon-hit-wall>
     used in: ground_impact_4
+- Dark Ambiences by ogrebane  <https://opengameart.org/content/dark-ambiences>
+    used in: aml_mini_fly
+- Fantasy Weapons and Apparel SFX Library by vehicle  <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library>
+    used in: outburst_swing, yuta_swing_2, yuta_swing_3
+- Fire Staff Sound Effects by legit-audio  <https://opengameart.org/content/fire-staff-sound-effects>
+    used in: elbow_teleport
 - Fireball by diligentcircle  <https://opengameart.org/content/fireball-1>
     used in: cursed_strikes_start
+- flash bang sound by teeeece  <https://opengameart.org/content/flash-bang-sound>
+    used in: purple_collision
+- Heartbeat sounds by bart  <https://opengameart.org/content/heartbeat-sounds>
+    used in: infinity_hold, infinity_on
+- Muffled Distant Explosion by nenadsimic  <https://opengameart.org/content/muffled-distant-explosion>
+    used in: infinity_off, infinity_ripple
 - RPG Sound Pack by artisticdude  <https://opengameart.org/content/rpg-sound-pack>
-    used in: ground_impact_4
+    used in: crushing_fist, ground_impact_4, overwhelm_fist, swing, twofold_swing2
 - Space Laser by bart  <https://opengameart.org/content/space-laser>
-    used in: open_fire, outburst_explosion, ripple_bomb, ryu_granite_fire, ryu_granite_fire_hard, ryu_helping_air_2, ryu_helping_start, ryu_invited_dash
+    used in: hit_heavy, open_fire, outburst_explosion, purple_collision, ripple_bomb, ryu_dessert_dash, ryu_dessert_final, ryu_dessert_impact, ryu_final_hit_2, ryu_granite_fire, ryu_granite_fire_hard, ryu_helping_air_2, ryu_helping_start, ryu_invited_charge, ryu_invited_dash, ryu_noidea_hit_1, surge_hit_2
 - Swishes Sound Pack by artisticdude  <https://opengameart.org/content/swishes-sound-pack>
     used in: swing_heavy
 - Tiny Naval Battle Sounds Set by qubodup  <https://opengameart.org/content/tiny-naval-battle-sounds-set>
-    used in: aml_clairvoyance, divergent, purple_fire, purple_travel, rush_hit, ryu_helping_hit, ryu_invited_power_dash, surge_hit_3
+    used in: aml_clairvoyance, aml_dismantle, divergent, open_explode, purple_fire, purple_travel, resolute_bf_land, rush_hit, ryu_after_hit, ryu_dessert_hit, ryu_helping_hit, ryu_invited_hit, ryu_invited_power_dash, surge_hit_3, tlb_small
 
-223 sounds play Minecraft's own sounds (not shipped in this jar).
+159 sounds play Minecraft's own sounds (not shipped in this jar).
 46 domain expansion, theme and voice clips are earlier recordings kept by the author and are not covered by the licence above.
 Other sounds are synthesised by the mod's own tools (tools/gen_*.py).

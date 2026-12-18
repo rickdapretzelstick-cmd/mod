@@ -573,6 +573,458 @@
    "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
    "downloaded": "2026-12-18",
    "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Ice Spell Impact 5_s06.wav"
+  },
+  "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2026-12-18",
+   "member": "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing.wav"
+  },
+  "heartbeat-sounds/heartbeat_fast_0.wav": {
+   "entry": "https://opengameart.org/content/heartbeat-sounds",
+   "title": "Heartbeat sounds",
+   "author": "bart",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heartbeat_fast_0.wav",
+   "download_sha256": "cda9235df232a5a06724a02798f7240e3e6eca96a992fa5560edd5b4b24823ce",
+   "downloaded": "2026-12-18",
+   "member": "heartbeat-sounds/heartbeat_fast_0.wav"
+  },
+  "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav": {
+   "entry": "https://opengameart.org/content/muffled-distant-explosion",
+   "title": "Muffled Distant Explosion",
+   "author": "nenadsimic",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "NenadSimic - Muffled Distant Explosion.wav",
+   "download_sha256": "13a0bf75af94ec6d332bc71cba489b573466e05c4b17288158b3d683b41de39f",
+   "downloaded": "2026-12-18",
+   "member": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav"
+  },
+  "air-woosh-move/air_move.wav": {
+   "entry": "https://opengameart.org/content/air-woosh-move",
+   "title": "Air Woosh Move",
+   "author": "almitory",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "air_move.wav",
+   "download_sha256": "b4e7bdf9f0c3d79dd4d48a0d56a5861847256b31e97bb74b948e95d5cb2fa26e",
+   "downloaded": "2026-12-18",
+   "member": "air-woosh-move/air_move.wav"
+  },
+  "flash-bang-sound/flash_bang.wav": {
+   "entry": "https://opengameart.org/content/flash-bang-sound",
+   "title": "flash bang sound",
+   "author": "teeeece",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "flash_bang.wav",
+   "download_sha256": "826986140ad8ce40aeb19e37ee904dfb9d74364e548ce2b9624dd730d8962cda",
+   "downloaded": "2026-12-18",
+   "member": "flash-bang-sound/flash_bang.wav"
+  },
+  "battle-sound-effects/battle_sound_effects_0.zip.d/battle_sound_effects/swish_2.wav": {
+   "entry": "https://opengameart.org/content/battle-sound-effects",
+   "title": "Battle Sound Effects",
+   "author": "ogrebane",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC-BY 3.0",
+    "CC-BY-SA 3.0",
+    "GPL 3.0",
+    "GPL 2.0",
+    "CC0"
+   ],
+   "download": "battle_sound_effects_0.zip",
+   "download_sha256": "44e3d26b2378d2eb3a4f28b4c5cbc71908ad13c7389038348dbe9b8cde4f4c05",
+   "downloaded": "2026-12-18",
+   "member": "battle-sound-effects/battle_sound_effects_0.zip.d/battle_sound_effects/swish_2.wav"
+  },
+  "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing3.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2026-12-18",
+   "member": "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing3.wav"
+  },
+  "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack10.mp3.flac": {
+   "entry": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+   "title": "35 wooden cracks/hits/destructions",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wood_crack_hit_destruction.7z",
+   "download_sha256": "2f9723be0147c32ea07db8ef7406229fb8f1a6ce8feabdf0dbf2dc5ee2aacd1a",
+   "downloaded": "2026-12-18",
+   "member": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack10.mp3.flac"
+  },
+  "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit12.mp3.flac": {
+   "entry": "https://opengameart.org/content/37-hitspunches",
+   "title": "37 hits/punches",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-hits_and_punches.7z",
+   "download_sha256": "641c65d2e1a00002171c23e2c6fa14e925ae4c12db09d3f79d130a4538916032",
+   "downloaded": "2026-12-18",
+   "member": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit12.mp3.flac"
+  },
+  "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit08.mp3.flac": {
+   "entry": "https://opengameart.org/content/37-hitspunches",
+   "title": "37 hits/punches",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-hits_and_punches.7z",
+   "download_sha256": "641c65d2e1a00002171c23e2c6fa14e925ae4c12db09d3f79d130a4538916032",
+   "downloaded": "2026-12-18",
+   "member": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit08.mp3.flac"
+  },
+  "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 1_s07.wav": {
+   "entry": "https://opengameart.org/content/150-combat-sound-effects",
+   "title": "150 Combat Sound Effects",
+   "author": "untamedpixels",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "150gameeffectsounds.zip",
+   "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+   "downloaded": "2026-12-18",
+   "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 1_s07.wav"
+  },
+  "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/fw_04.ogg": {
+   "entry": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "title": "25 CC0 bang / firework SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "25-CC0-bang-sfx.zip",
+   "download_sha256": "c0c9ecc11e2dc0d190f0cced755569858234b8528286bc83becb6314c663407f",
+   "downloaded": "2026-12-18",
+   "member": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/fw_04.ogg"
+  },
+  "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit06.mp3.flac": {
+   "entry": "https://opengameart.org/content/37-hitspunches",
+   "title": "37 hits/punches",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-hits_and_punches.7z",
+   "download_sha256": "641c65d2e1a00002171c23e2c6fa14e925ae4c12db09d3f79d130a4538916032",
+   "downloaded": "2026-12-18",
+   "member": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit06.mp3.flac"
+  },
+  "battle-at-sea/ship_destroyed_short.ogg": {
+   "entry": "https://opengameart.org/content/battle-at-sea",
+   "title": "Battle at sea",
+   "author": "thimras",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "ship_destroyed_short.ogg",
+   "download_sha256": "2baa66871484b5545f2215b723e140e65a6ee6e82ed103d7798e8742543b2ff2",
+   "downloaded": "2026-12-18",
+   "member": "battle-at-sea/ship_destroyed_short.ogg"
+  },
+  "8-wet-squish-slurp-impacts/independent_nu_ljudbank-wet_squish_slurp_impacts.7z.d/impsplat/impactsplat02.mp3.flac": {
+   "entry": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+   "title": "8 wet squish, slurp impacts",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wet_squish_slurp_impacts.7z",
+   "download_sha256": "81fba6009d1b3e48c258b122eef735ed27e86a2dcace9b6a2c93d05b80c83515",
+   "downloaded": "2026-12-18",
+   "member": "8-wet-squish-slurp-impacts/independent_nu_ljudbank-wet_squish_slurp_impacts.7z.d/impsplat/impactsplat02.mp3.flac"
+  },
+  "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-03.wav": {
+   "entry": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library",
+   "title": "Fantasy Weapons and Apparel SFX Library",
+   "author": "vehicle",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "weapons-apparel.zip",
+   "download_sha256": "81cc6317f21b68f8e7f2b23a5a0f5f33c301c39ee41347307eec02201be989e5",
+   "downloaded": "2026-12-18",
+   "member": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-03.wav"
+  },
+  "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-04.wav": {
+   "entry": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library",
+   "title": "Fantasy Weapons and Apparel SFX Library",
+   "author": "vehicle",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "weapons-apparel.zip",
+   "download_sha256": "81cc6317f21b68f8e7f2b23a5a0f5f33c301c39ee41347307eec02201be989e5",
+   "downloaded": "2026-12-18",
+   "member": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-04.wav"
+  },
+  "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip.d/tools_08.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2026-12-18",
+   "member": "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip.d/tools_08.ogg"
+  },
+  "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack07.mp3.flac": {
+   "entry": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+   "title": "35 wooden cracks/hits/destructions",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wood_crack_hit_destruction.7z",
+   "download_sha256": "2f9723be0147c32ea07db8ef7406229fb8f1a6ce8feabdf0dbf2dc5ee2aacd1a",
+   "downloaded": "2026-12-18",
+   "member": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack07.mp3.flac"
+  },
+  "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/impactwood17.mp3.flac": {
+   "entry": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+   "title": "35 wooden cracks/hits/destructions",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wood_crack_hit_destruction.7z",
+   "download_sha256": "2f9723be0147c32ea07db8ef7406229fb8f1a6ce8feabdf0dbf2dc5ee2aacd1a",
+   "downloaded": "2026-12-18",
+   "member": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/impactwood17.mp3.flac"
+  },
+  "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit01.mp3.flac": {
+   "entry": "https://opengameart.org/content/37-hitspunches",
+   "title": "37 hits/punches",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-hits_and_punches.7z",
+   "download_sha256": "641c65d2e1a00002171c23e2c6fa14e925ae4c12db09d3f79d130a4538916032",
+   "downloaded": "2026-12-18",
+   "member": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit01.mp3.flac"
+  },
+  "2-wooden-squish-splatter-sequences/independent_nu_ljudbank-extreme_splatter.7z.d/extreme_splatter/crack12.mp3.flac": {
+   "entry": "https://opengameart.org/content/2-wooden-squish-splatter-sequences",
+   "title": "2 wooden squish splatter sequences",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-extreme_splatter.7z",
+   "download_sha256": "377257e2a68ce629ec330342adf9471283c4229329127eb924e162c6a974f372",
+   "downloaded": "2026-12-18",
+   "member": "2-wooden-squish-splatter-sequences/independent_nu_ljudbank-extreme_splatter.7z.d/extreme_splatter/crack12.mp3.flac"
+  },
+  "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 13_s08.wav": {
+   "entry": "https://opengameart.org/content/150-combat-sound-effects",
+   "title": "150 Combat Sound Effects",
+   "author": "untamedpixels",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "150gameeffectsounds.zip",
+   "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+   "downloaded": "2026-12-18",
+   "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 13_s08.wav"
+  },
+  "cannon-fire/cannon_fire_0.ogg": {
+   "entry": "https://opengameart.org/content/cannon-fire",
+   "title": "Cannon fire",
+   "author": "thimras",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "cannon_fire_0.ogg",
+   "download_sha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d",
+   "downloaded": "2026-12-18",
+   "member": "cannon-fire/cannon_fire_0.ogg"
+  },
+  "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 3_s07.wav": {
+   "entry": "https://opengameart.org/content/150-combat-sound-effects",
+   "title": "150 Combat Sound Effects",
+   "author": "untamedpixels",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "150gameeffectsounds.zip",
+   "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+   "downloaded": "2026-12-18",
+   "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 3_s07.wav"
+  },
+  "fire-staff-sound-effects/legit_audio_fire_staff_-_free_0.zip.d/LEGIT Audio_FIRE STAFF - FREE/Wavs/LEGIT_FIR_Fire_Staff 3-Audio.wav": {
+   "entry": "https://opengameart.org/content/fire-staff-sound-effects",
+   "title": "Fire Staff Sound Effects",
+   "author": "legit-audio",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "legit_audio_fire_staff_-_free_0.zip",
+   "download_sha256": "8c0668fdde03de52b9b201e672244992ae739438937d4bef6908d1618a86b020",
+   "downloaded": "2026-12-18",
+   "member": "fire-staff-sound-effects/legit_audio_fire_staff_-_free_0.zip.d/LEGIT Audio_FIRE STAFF - FREE/Wavs/LEGIT_FIR_Fire_Staff 3-Audio.wav"
+  },
+  "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion07.wav": {
+   "entry": "https://opengameart.org/content/tiny-naval-battle-sounds-set",
+   "title": "Tiny Naval Battle Sounds Set",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "qubodup-NavalBattleSoundSet-cc0_0.7z",
+   "download_sha256": "c2a75c2f93a558dd2a5d8420b6bc0375c2d0e41c1f59a78a925ac6052d6ef05c",
+   "downloaded": "2026-12-18",
+   "member": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion07.wav"
+  },
+  "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion08.wav": {
+   "entry": "https://opengameart.org/content/tiny-naval-battle-sounds-set",
+   "title": "Tiny Naval Battle Sounds Set",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "qubodup-NavalBattleSoundSet-cc0_0.7z",
+   "download_sha256": "c2a75c2f93a558dd2a5d8420b6bc0375c2d0e41c1f59a78a925ac6052d6ef05c",
+   "downloaded": "2026-12-18",
+   "member": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion08.wav"
+  },
+  "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Wind Spell Impact 1_s07.wav": {
+   "entry": "https://opengameart.org/content/150-combat-sound-effects",
+   "title": "150 Combat Sound Effects",
+   "author": "untamedpixels",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "150gameeffectsounds.zip",
+   "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+   "downloaded": "2026-12-18",
+   "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Wind Spell Impact 1_s07.wav"
+  },
+  "dark-ambiences/dark_ambiences.zip.d/dark_ambiences/ambience-3.wav": {
+   "entry": "https://opengameart.org/content/dark-ambiences",
+   "title": "Dark Ambiences",
+   "author": "ogrebane",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "dark_ambiences.zip",
+   "download_sha256": "4e95c28a468cbde21d6300aa0bb9a5aedbee01b393e712418c49d6b4b8a758bb",
+   "downloaded": "2026-12-18",
+   "member": "dark-ambiences/dark_ambiences.zip.d/dark_ambiences/ambience-3.wav"
+  },
+  "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 5_s08.wav": {
+   "entry": "https://opengameart.org/content/150-combat-sound-effects",
+   "title": "150 Combat Sound Effects",
+   "author": "untamedpixels",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "150gameeffectsounds.zip",
+   "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+   "downloaded": "2026-12-18",
+   "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 5_s08.wav"
+  },
+  "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Lightning Spell Impact 2_s06.wav": {
+   "entry": "https://opengameart.org/content/150-combat-sound-effects",
+   "title": "150 Combat Sound Effects",
+   "author": "untamedpixels",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "150gameeffectsounds.zip",
+   "download_sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+   "downloaded": "2026-12-18",
+   "member": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Lightning Spell Impact 2_s06.wav"
   }
  },
  "files": {
@@ -1122,10 +1574,21 @@
   },
   "swing.ogg": {
    "event": "swing",
-   "vanilla": [
-    "entity/witch/throw3",
-    0.944
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing.wav",
+     "take": 0,
+     "start_s": 0.02
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.805,
+    "total": 1.485,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "swing_heavy.ogg": {
    "event": "swing_heavy",
@@ -1187,10 +1650,26 @@
   },
   "hit_heavy.ogg": {
    "event": "hit_heavy",
-   "vanilla": [
-    "fireworks/blast_far1",
-    1.122
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Ice Spell Impact 5_s06.wav",
+     "take": 0,
+     "start_s": 0.005
+    },
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.796,
+    "total": 1.402,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "hit_slam.ogg": {
    "event": "hit_slam",
@@ -1313,31 +1792,75 @@
   },
   "infinity_on.ogg": {
    "event": "infinity_on",
-   "vanilla": [
-    "block/end_portal/eyeplace2",
-    2.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "heartbeat-sounds/heartbeat_fast_0.wav",
+     "take": 1,
+     "start_s": 0.55
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.832,
+    "total": 1.329,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "infinity_off.ogg": {
    "event": "infinity_off",
-   "vanilla": [
-    "block/end_portal/eyeplace1",
-    2.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.777,
+    "total": 1.591,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "infinity_ripple.ogg": {
    "event": "infinity_ripple",
-   "vanilla": [
-    "mob/warden/heartbeat_2",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.806,
+    "total": 1.658,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "infinity_hold.ogg": {
    "event": "infinity_hold",
-   "vanilla": [
-    "mob/warden/heartbeat_4",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "heartbeat-sounds/heartbeat_fast_0.wav",
+     "take": 1,
+     "start_s": 0.55
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.777,
+    "total": 1.198,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "blue_cast.ogg": {
    "event": "blue_cast",
@@ -1477,10 +2000,21 @@
   },
   "teleport.ogg": {
    "event": "teleport",
-   "vanilla": [
-    "mob/phantom/flap4",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "air-woosh-move/air_move.wav",
+     "take": 0,
+     "start_s": 0.035
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.8,
+    "total": 1.467,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "finisher.ogg": {
    "event": "finisher",
@@ -1505,10 +2039,21 @@
   },
   "teleport_out.ogg": {
    "event": "teleport_out",
-   "vanilla": [
-    "mob/phantom/flap4",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "air-woosh-move/air_move.wav",
+     "take": 0,
+     "start_s": 0.035
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.8,
+    "total": 1.467,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "teleport_in.ogg": {
    "event": "teleport_in",
@@ -1555,10 +2100,26 @@
   },
   "purple_collision.ogg": {
    "event": "purple_collision",
-   "vanilla": [
-    "block/respawn_anchor/deplete2",
-    0.794
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "flash-bang-sound/flash_bang.wav",
+     "take": 0,
+     "start_s": 0.0
+    },
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.776,
+    "total": 1.747,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "clash_start.ogg": {
    "event": "clash_start",
@@ -1932,24 +2493,57 @@
   },
   "twofold_swing1.ogg": {
    "event": "twofold_swing1",
-   "vanilla": [
-    "item/trident/throw2",
-    1.498
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "battle-sound-effects/battle_sound_effects_0.zip.d/battle_sound_effects/swish_2.wav",
+     "take": 0,
+     "start_s": 0.03
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.812,
+    "total": 1.636,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "twofold_swing2.ogg": {
    "event": "twofold_swing2",
-   "vanilla": [
-    "item/trident/throw1",
-    1.335
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing3.wav",
+     "take": 0,
+     "start_s": 0.015
+    }
+   ],
+   "processing": "single, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.779,
+    "total": 0.834,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "twofold_hit1.ogg": {
    "event": "twofold_hit1",
-   "vanilla": [
-    "item/trident/return2",
-    1.414
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack10.mp3.flac",
+     "take": 0,
+     "start_s": 0.09
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.869,
+    "total": 1.786,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "twofold_hit2.ogg": {
    "event": "twofold_hit2",
@@ -2008,10 +2602,26 @@
   },
   "unlimited_purple_explode.ogg": {
    "event": "unlimited_purple_explode",
-   "vanilla": [
-    "ambient/weather/thunder3",
-    0.53
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_1.ogg",
+     "take": 0,
+     "start_s": 0.0
+    },
+    {
+     "recording": "battle-at-sea/ship_destroyed_1.ogg",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.85,
+    "total": 2.121,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "zero_two_hit.ogg": {
    "event": "zero_two_hit",
@@ -2022,17 +2632,49 @@
   },
   "zero_two_hit_2.ogg": {
    "event": "zero_two_hit",
-   "vanilla": [
-    "mob/hoglin/attack2",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit37.mp3.flac",
+     "take": 0,
+     "start_s": 0.105
+    },
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit12.mp3.flac",
+     "take": 0,
+     "start_s": 0.115
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.809,
+    "total": 1.441,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "zero_two_hit_3.ogg": {
    "event": "zero_two_hit",
-   "vanilla": [
-    "mob/phantom/bite2",
-    0.749
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit12.mp3.flac",
+     "take": 0,
+     "start_s": 0.115
+    },
+    {
+     "recording": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/impactwood08.mp3.flac",
+     "take": 0,
+     "start_s": 0.075
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.786,
+    "total": 1.901,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "zero_two_barrage.ogg": {
    "event": "zero_two_barrage",
@@ -2093,10 +2735,26 @@
   },
   "ragdoll_fall_2.ogg": {
    "event": "ragdoll_fall",
-   "vanilla": [
-    "mob/irongolem/walk2",
-    0.63
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit08.mp3.flac",
+     "take": 0,
+     "start_s": 0.145
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 1_s07.wav",
+     "take": 0,
+     "start_s": 0.045
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.782,
+    "total": 1.848,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ragdoll_fall_3.ogg": {
    "event": "ragdoll_fall",
@@ -2169,17 +2827,39 @@
   },
   "overwhelm_fist.ogg": {
    "event": "overwhelm_fist",
-   "vanilla": [
-    "item/shield/block5",
-    1.335
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing3.wav",
+     "take": 0,
+     "start_s": 0.015
+    }
+   ],
+   "processing": "single, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.779,
+    "total": 0.834,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "overwhelm_fist_2.ogg": {
    "event": "overwhelm_fist",
-   "vanilla": [
-    "entity/player/attack/strong6",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "battle-sound-effects/battle_sound_effects_0.zip.d/battle_sound_effects/swish_2.wav",
+     "take": 0,
+     "start_s": 0.03
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.812,
+    "total": 1.636,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "overwhelm_swing.ogg": {
    "event": "overwhelm_swing",
@@ -2204,10 +2884,21 @@
   },
   "surge_hit_2.ogg": {
    "event": "surge_hit",
-   "vanilla": [
-    "mob/irongolem/hit3",
-    0.63
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.798,
+    "total": 1.864,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "surge_hit_3.ogg": {
    "event": "surge_hit",
@@ -2228,10 +2919,21 @@
   },
   "surge_launch.ogg": {
    "event": "surge_launch",
-   "vanilla": [
-    "random/explode4",
-    0.749
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/fw_04.ogg",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.781,
+    "total": 0.899,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "cursed_strikes_start.ogg": {
    "event": "cursed_strikes_start",
@@ -2288,10 +2990,21 @@
   },
   "cursed_strikes_impact.ogg": {
    "event": "cursed_strikes_impact",
-   "vanilla": [
-    "mob/ravager/stun3",
-    1.122
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "cannon-hit/cannon_hit_0.ogg",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.786,
+    "total": 1.755,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "crushing_charge.ogg": {
    "event": "crushing_charge",
@@ -2302,17 +3015,39 @@
   },
   "crushing_fist.ogg": {
    "event": "crushing_fist",
-   "vanilla": [
-    "item/shield/block2",
-    1.335
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/rpg_sound_pack.zip.d/RPG Sound Pack/battle/swing.wav",
+     "take": 0,
+     "start_s": 0.02
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.805,
+    "total": 1.485,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "crushing_impact.ogg": {
    "event": "crushing_impact",
-   "vanilla": [
-    "mob/irongolem/hit4",
-    0.53
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "cannon-hit/cannon_hit_0.ogg",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.786,
+    "total": 1.755,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "crushing_hit.ogg": {
    "event": "crushing_hit",
@@ -2367,10 +3102,21 @@
   },
   "divergent_hit.ogg": {
    "event": "divergent_hit",
-   "vanilla": [
-    "mob/ravager/step2",
-    0.794
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit24.mp3.flac",
+     "take": 0,
+     "start_s": 0.15
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.822,
+    "total": 1.958,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "black_flash.ogg": {
    "event": "black_flash",
@@ -2437,17 +3183,39 @@
   },
   "manji_crush.ogg": {
    "event": "manji_crush",
-   "vanilla": [
-    "mob/warden/dig",
-    1.587
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/impactwood16.mp3.flac",
+     "take": 0,
+     "start_s": 0.005
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.829,
+    "total": 1.941,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "dismantle_slash.ogg": {
    "event": "dismantle_slash",
-   "vanilla": [
-    "item/armor/equip_iron3",
-    1.122
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit06.mp3.flac",
+     "take": 0,
+     "start_s": 0.245
+    }
+   ],
+   "processing": "single, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.786,
+    "total": 1.81,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "dismantle_finish.ogg": {
    "event": "dismantle_finish",
@@ -2515,10 +3283,26 @@
   },
   "open_explode.ogg": {
    "event": "open_explode",
-   "vanilla": [
-    "fireworks/largeblast_far1",
-    0.707
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion04.wav",
+     "take": 0,
+     "start_s": 0.0
+    },
+    {
+     "recording": "battle-at-sea/ship_destroyed_short.ogg",
+     "take": 0,
+     "start_s": 0.14
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.824,
+    "total": 1.846,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "rush_start.ogg": {
    "event": "rush_start",
@@ -2546,10 +3330,26 @@
   },
   "rush_break.ogg": {
    "event": "rush_break",
-   "vanilla": [
-    "mob/zombie/woodbreak",
-    0.891
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit24.mp3.flac",
+     "take": 0,
+     "start_s": 0.15
+    },
+    {
+     "recording": "8-wet-squish-slurp-impacts/independent_nu_ljudbank-wet_squish_slurp_impacts.7z.d/impsplat/impactsplat02.mp3.flac",
+     "take": 0,
+     "start_s": 0.14
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.805,
+    "total": 1.883,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "rush_slam.ogg": {
    "event": "rush_slam",
@@ -2567,17 +3367,49 @@
   },
   "yuta_swing_2.ogg": {
    "event": "yuta_swing_2",
-   "vanilla": [
-    "mob/enderdragon/wings2",
-    1.335
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-03.wav",
+     "take": 0,
+     "start_s": 0.03
+    },
+    {
+     "recording": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-04.wav",
+     "take": 0,
+     "start_s": 0.01
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.792,
+    "total": 1.468,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "yuta_swing_3.ogg": {
    "event": "yuta_swing_3",
-   "vanilla": [
-    "mob/enderdragon/wings4",
-    1.189
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-03.wav",
+     "take": 0,
+     "start_s": 0.03
+    },
+    {
+     "recording": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-04.wav",
+     "take": 0,
+     "start_s": 0.01
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.82,
+    "total": 1.572,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "yuta_swing_4.ogg": {
    "event": "yuta_swing_4",
@@ -2588,10 +3420,26 @@
   },
   "yuta_hit_1.ogg": {
    "event": "yuta_hit_1",
-   "vanilla": [
-    "mob/zombie/metal1",
-    0.707
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit11.mp3.flac",
+     "take": 0,
+     "start_s": 0.14
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Ice Spell Impact 5_s06.wav",
+     "take": 0,
+     "start_s": 0.005
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.808,
+    "total": 1.899,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "yuta_hit_2.ogg": {
    "event": "yuta_hit_2",
@@ -2602,17 +3450,44 @@
   },
   "yuta_hit_3.ogg": {
    "event": "yuta_hit_3",
-   "vanilla": [
-    "mob/rabbit/attack4",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip.d/tools_08.ogg",
+     "take": 0,
+     "start_s": 0.005
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Ice Spell Impact 5_s06.wav",
+     "take": 0,
+     "start_s": 0.005
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.782,
+    "total": 1.817,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "yuta_hit_down.ogg": {
    "event": "yuta_hit_down",
-   "vanilla": [
-    "mob/phantom/bite2",
-    1.782
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack07.mp3.flac",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.82,
+    "total": 1.468,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "yuta_hit_up.ogg": {
    "event": "yuta_hit_up",
@@ -2644,10 +3519,21 @@
   },
   "yuta_heavy_hit.ogg": {
    "event": "yuta_heavy_hit",
-   "vanilla": [
-    "random/explode3",
-    1.498
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_1.ogg",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.849,
+    "total": 2.016,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "yuta_slam.ogg": {
    "event": "yuta_slam",
@@ -2668,10 +3554,21 @@
   },
   "yuta_crush.ogg": {
    "event": "yuta_crush",
-   "vanilla": [
-    "random/explode3",
-    1.498
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/impactwood17.mp3.flac",
+     "take": 0,
+     "start_s": 0.19
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.883,
+    "total": 2.241,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "severing_start.ogg": {
    "event": "severing_start",
@@ -2713,31 +3610,90 @@
   },
   "severing_hit_1.ogg": {
    "event": "severing_hit_1",
-   "vanilla": [
-    "random/bowhit4",
-    1.682
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit11.mp3.flac",
+     "take": 0,
+     "start_s": 0.14
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.799,
+    "total": 1.807,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "severing_hit_2.ogg": {
    "event": "severing_hit_2",
-   "vanilla": [
-    "random/bowhit4",
-    1.498
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit12.mp3.flac",
+     "take": 0,
+     "start_s": 0.115
+    },
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit01.mp3.flac",
+     "take": 0,
+     "start_s": 0.115
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.778,
+    "total": 1.644,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "severing_hit_3.ogg": {
    "event": "severing_hit_3",
-   "vanilla": [
-    "entity/shulker_bullet/hit3",
-    0.891
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "2-wooden-squish-splatter-sequences/independent_nu_ljudbank-extreme_splatter.7z.d/extreme_splatter/crack12.mp3.flac",
+     "take": 0,
+     "start_s": 0.145
+    },
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit01.mp3.flac",
+     "take": 0,
+     "start_s": 0.115
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.779,
+    "total": 1.136,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "severing_hit_4.ogg": {
    "event": "severing_hit_4",
-   "vanilla": [
-    "item/axe/strip1",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit01.mp3.flac",
+     "take": 0,
+     "start_s": 0.115
+    },
+    {
+     "recording": "8-wet-squish-slurp-impacts/independent_nu_ljudbank-wet_squish_slurp_impacts.7z.d/impsplat/impactsplat02.mp3.flac",
+     "take": 0,
+     "start_s": 0.14
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.817,
+    "total": 1.656,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "veilstep.ogg": {
    "event": "veilstep",
@@ -2786,17 +3742,44 @@
   },
   "resolute_bf_windup.ogg": {
    "event": "resolute_bf_windup",
-   "vanilla": [
-    "block/respawn_anchor/set_spawn2",
-    1.498
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/02_combat_ranged/Laser Beam 1_s09.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.807,
+    "total": 1.831,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "resolute_bf_land.ogg": {
    "event": "resolute_bf_land",
-   "vanilla": [
-    "block/respawn_anchor/deplete1",
-    0.707
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion02.wav",
+     "take": 0,
+     "start_s": 0.0
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 11_s08.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.803,
+    "total": 1.641,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "resolute_bf_finish.ogg": {
    "event": "resolute_bf_finish",
@@ -2807,10 +3790,21 @@
   },
   "outburst_start.ogg": {
    "event": "outburst_start",
-   "vanilla": [
-    "item/crossbow/quick_charge/quick1_1",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 14_s08.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.789,
+    "total": 1.262,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "outburst_charge.ogg": {
    "event": "outburst_charge",
@@ -2831,10 +3825,26 @@
   },
   "outburst_swing.ogg": {
    "event": "outburst_swing",
-   "vanilla": [
-    "mob/enderdragon/wings4",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "fantasy-weapons-and-apparel-sfx-library/weapons-apparel.zip.d/sfx/sword-table-leg-scrape-03.wav",
+     "take": 0,
+     "start_s": 0.03
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 13_s08.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.802,
+    "total": 1.635,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "outburst_explosion.ogg": {
    "event": "outburst_explosion",
@@ -2855,10 +3865,21 @@
   },
   "outburst_hit.ogg": {
    "event": "outburst_hit",
-   "vanilla": [
-    "entity/player/attack/crit2",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "cannon-fire/cannon_fire_0.ogg",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.791,
+    "total": 1.603,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "outburst_parry.ogg": {
    "event": "outburst_parry",
@@ -2869,10 +3890,21 @@
   },
   "second_wind_dash.ogg": {
    "event": "second_wind_dash",
-   "vanilla": [
-    "mob/enderdragon/wings2",
-    1.122
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "air-woosh-move/air_move.wav",
+     "take": 0,
+     "start_s": 0.035
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.791,
+    "total": 1.391,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "second_wind_grab.ogg": {
    "event": "second_wind_grab",
@@ -2932,10 +3964,21 @@
   },
   "elbow_dash.ogg": {
    "event": "elbow_dash",
-   "vanilla": [
-    "mob/phantom/flap4",
-    1.189
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 3_s07.wav",
+     "take": 0,
+     "start_s": 0.055
+    }
+   ],
+   "processing": "single, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.803,
+    "total": 1.59,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "elbow_hit.ogg": {
    "event": "elbow_hit",
@@ -2961,10 +4004,21 @@
   },
   "elbow_teleport.ogg": {
    "event": "elbow_teleport",
-   "vanilla": [
-    "mob/enderdragon/wings3",
-    0.841
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "fire-staff-sound-effects/legit_audio_fire_staff_-_free_0.zip.d/LEGIT Audio_FIRE STAFF - FREE/Wavs/LEGIT_FIR_Fire_Staff 3-Audio.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.788,
+    "total": 1.837,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "elbow_barrage.ogg": {
    "event": "elbow_barrage",
@@ -2975,10 +4029,26 @@
   },
   "elbow_final.ogg": {
    "event": "elbow_final",
-   "vanilla": [
-    "block/respawn_anchor/deplete2",
-    1.888
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/02_combat_ranged/Laser Rifle 2_s09.wav",
+     "take": 0,
+     "start_s": 0.0
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Plant Spell Impact 3_s07.wav",
+     "take": 0,
+     "start_s": 0.055
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.802,
+    "total": 1.989,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ripple_start.ogg": {
    "event": "ripple_start",
@@ -3051,10 +4121,21 @@
   },
   "tlb_small.ogg": {
    "event": "tlb_small",
-   "vanilla": [
-    "block/beacon/power3",
-    1.888
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion07.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.782,
+    "total": 1.78,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "aml_sword_ground.ogg": {
    "event": "aml_sword_ground",
@@ -3110,10 +4191,26 @@
   },
   "aml_dismantle.ogg": {
    "event": "aml_dismantle",
-   "vanilla": [
-    "item/trident/return3",
-    1.414
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion05.wav",
+     "take": 0,
+     "start_s": 0.0
+    },
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion08.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.786,
+    "total": 1.731,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "aml_glass.ogg": {
    "event": "aml_glass",
@@ -3141,17 +4238,49 @@
   },
   "aml_mini_rika.ogg": {
    "event": "aml_mini_rika",
-   "vanilla": [
-    "mob/blaze/breathe1",
-    0.667
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Wind Spell Impact 1_s07.wav",
+     "take": 0,
+     "start_s": 0.085
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 13_s08.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.8,
+    "total": 1.69,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "aml_mini_fly.ogg": {
    "event": "aml_mini_fly",
-   "vanilla": [
-    "mob/warden/sonic_charge2",
-    0.667
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "dark-ambiences/dark_ambiences.zip.d/dark_ambiences/ambience-3.wav",
+     "take": 0,
+     "start_s": 0.06
+    },
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Healing Spell Impact 5_s08.wav",
+     "take": 0,
+     "start_s": 0.02
+    }
+   ],
+   "processing": "layered, eq, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.779,
+    "total": 1.714,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "jacobs_ladder.ogg": {
    "event": "jacobs_ladder",
@@ -3297,10 +4426,21 @@
   },
   "ryu_final_hit_2.ogg": {
    "event": "ryu_final_hit_2",
-   "vanilla": [
-    "block/respawn_anchor/deplete1",
-    1.498
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.84,
+    "total": 2.114,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ryu_helping_start.ogg": {
    "event": "ryu_helping_start",
@@ -3386,10 +4526,21 @@
   },
   "ryu_hair.ogg": {
    "event": "ryu_hair",
-   "vanilla": [
-    "block/iron_door/open1",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "150-combat-sound-effects/150gameeffectsounds.zip.d/04_magic_spells/Lightning Spell Impact 2_s06.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.784,
+    "total": 1.423,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "ryu_sweet_comb.ogg": {
    "event": "ryu_sweet_comb",
@@ -3469,10 +4620,21 @@
   },
   "ryu_after_hit.ogg": {
    "event": "ryu_after_hit",
-   "vanilla": [
-    "mob/zombie/metal3",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion02.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.812,
+    "total": 1.717,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "ryu_after_first_hit.ogg": {
    "event": "ryu_after_first_hit",
@@ -3493,10 +4655,21 @@
   },
   "ryu_after_dismember.ogg": {
    "event": "ryu_after_dismember",
-   "vanilla": [
-    "mob/zombie/woodbreak",
-    0.749
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction.7z.d/wood_impact/crack07.mp3.flac",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.86,
+    "total": 1.986,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ryu_noidea_start.ogg": {
    "event": "ryu_noidea_start",
@@ -3507,17 +4680,44 @@
   },
   "ryu_noidea_second.ogg": {
    "event": "ryu_noidea_second",
-   "vanilla": [
-    "mob/ravager/bite1",
-    1.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit27.mp3.flac",
+     "take": 0,
+     "start_s": 0.175
+    },
+    {
+     "recording": "37-hitspunches/independent_nu_ljudbank-hits_and_punches.7z.d/hits/hit19.mp3.flac",
+     "take": 0,
+     "start_s": 0.01
+    }
+   ],
+   "processing": "layered, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.787,
+    "total": 1.802,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "ryu_noidea_hit_1.ogg": {
    "event": "ryu_noidea_hit_1",
-   "vanilla": [
-    "entity/player/attack/crit1",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.798,
+    "total": 1.864,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ryu_dessert_start.ogg": {
    "event": "ryu_dessert_start",
@@ -3528,17 +4728,39 @@
   },
   "ryu_dessert_dash.ogg": {
    "event": "ryu_dessert_dash",
-   "vanilla": [
-    "item/trident/riptide1",
-    0.707
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.82,
+    "total": 1.8,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "ryu_dessert_hit.ogg": {
    "event": "ryu_dessert_hit",
-   "vanilla": [
-    "mob/irongolem/damage2",
-    0.5
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion02.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.779,
+    "total": 1.858,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ryu_dessert_slide.ogg": {
    "event": "ryu_dessert_slide",
@@ -3563,17 +4785,39 @@
   },
   "ryu_dessert_impact.ogg": {
    "event": "ryu_dessert_impact",
-   "vanilla": [
-    "block/respawn_anchor/deplete1",
-    0.891
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch -3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.799,
+    "total": 1.664,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "ryu_dessert_final.ogg": {
    "event": "ryu_dessert_final",
-   "vanilla": [
-    "random/explode4",
-    2.0
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +3 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.798,
+    "total": 1.864,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ryu_invited_windup.ogg": {
    "event": "ryu_invited_windup",
@@ -3616,10 +4860,21 @@
   },
   "ryu_invited_charge.ogg": {
    "event": "ryu_invited_charge",
-   "vanilla": [
-    "mob/illusion_illager/prepare_blind",
-    0.891
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "space-laser/space laser.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.798,
+    "total": 1.702,
+    "bar": 1.813
+   },
+   "tier": "recording (decent)"
   },
   "ryu_invited_power_dash.ogg": {
    "event": "ryu_invited_power_dash",
@@ -3664,10 +4919,21 @@
   },
   "ryu_invited_hit.ogg": {
    "event": "ryu_invited_hit",
-   "vanilla": [
-    "mob/irongolem/hit1",
-    0.707
-   ]
+   "built_by": "tools/build_sounds.py",
+   "from": [
+    {
+     "recording": "tiny-naval-battle-sounds-set/qubodup-NavalBattleSoundSet-cc0_0.7z.d/qubodup-NavalBattleSoundSet-cc0/WaterSurfaceExplosion02.wav",
+     "take": 0,
+     "start_s": 0.0
+    }
+   ],
+   "processing": "single, eq+gate, pitch +0 st, trim, fade, loudness",
+   "judge": {
+    "ref": 0.831,
+    "total": 1.848,
+    "bar": 1.813
+   },
+   "tier": "recording"
   },
   "ryu_noidea_hit.ogg": {
    "event": "ryu_noidea_hit",
