@@ -159,12 +159,15 @@ public final class Flashes {
     public static void clear() {
         ACTIVE.clear();
         BlackFlashFracture.clear();
+        MotionBlur.clear();
         LoveBeams.clear();
         RyuBeams.clear();
         RifleBeams.clear();
     }
 
     public static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
+        // Motion blur first: smears sit under every flash and impact.
+        MotionBlur.render(c, ps, cam, now, partial);
         BladeTrail.render(c, ps, cam, now, partial);
         BlackFlashFracture.render(c, ps, cam, camRot, now, partial);
         LoveBeams.render(c, ps, cam, camRot, now, partial);

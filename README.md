@@ -610,6 +610,27 @@ shot by shot, for comparing them.
 Effects fade when the camera is inside them, spawn fewer particles past 48 blocks, and small ones are sound-only past
 96 blocks. `particleQuality` (0–3) in the client config scales every particle count.
 
+### Motion blur
+
+Fast moves blur the way they do in the anime. Every move's look is one entry in `core/fx/MotionBlurStyle`, drawn by
+`client/render/MotionBlur`:
+- **Limb smears** on every M1, kick, swing, launcher and slam. The fist or foot leaves a sharp, bright band right behind
+  it that tapers away within about a tenth of a second, with thin speed lines along its outer edge. A finisher's peak
+  stretches the limb itself for a couple of frames. Light hits smear short, heavies long, and Rika's swings wide.
+- **Afterimages** on dashes, steps and lunges: the body's last poses stay behind as glowing silhouettes in the
+  character's cursed-energy colour (Gojo blue, Hakari green, Yuji red, Yuta white-violet, Ryu orange, Miwa steel blue).
+  A teleport or Limitless leaves one cracking ghost where it started and a tear to where it landed.
+- **Screen streak** on your own dash, lunge, teleport and slam: a blur of about 0.13 s that is sharp at the centre and
+  grows toward the edges. It never plays over an impact frame or slowed time.
+- **Barrages** (Rapid Punches, Lucky Volley, Cursed Strikes, Rika's barrage...) add many short fist smears in front and
+  a ring of speed lines where the blows land.
+
+Everything is sampled every drawn frame with game time, so it reads the same at any frame rate. `client.motionBlur`
+sets it: 0 is off and draws or keeps nothing, 1 is subtle (smears only, shorter and thinner), and 2 is full (the
+default). `client.screenBlur` turns off just the screen streak, for motion-sensitive players. `particleQuality` scales
+it too. `MotionBlurTests` checks that every attack animation has a style. The opt-in `MotionBlurFilmClientTest` films
+each character's M1 chain and dash, plus Gojo's barrage, Limitless and a first-person dash.
+
 ### Black Flash
 
 Every Black Flash in the game looks the same way and is decided the same way: by what the blow **actually did**, as
@@ -804,7 +825,8 @@ shortcuts work typed too: `/jjk test clear` · `/jjk test heal`.
 ## Config
 
 `config/jjk.json` holds every tunable (damage, cooldowns, costs, Awakening gain/drain/move costs, domain size/duration,
-destruction limits, particle quality, screen effects, sound volume). `/jjk config reload` applies changes.
+destruction limits, particle quality, screen effects, motion blur (`client.motionBlur` 0/1/2, `client.screenBlur`),
+sound volume). `/jjk config reload` applies changes.
 
 ## Development
 
