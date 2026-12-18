@@ -145,7 +145,7 @@ public final class RikaThrowAbility extends Ability {
             if (YutaCombat.finishable(v) && v.position().distanceTo(start) >= 16.7) {
                 Fx.play(level, "resolute_black_flash", v.getBoundingBox().getCenter(), d, 1.4f, user.getId());
                 HitResult kill = YutaCombat.execute(user, v, ID, "rika_throw_finisher");
-                dev.rick.jjk.core.fx.BlackFlash.land(level, user, v, kill, v.getBoundingBox().getCenter(), d, 1.8f);
+                dev.rick.jjk.core.fx.BlackFlash.land(level, user, v, kill, v.getBoundingBox().getCenter(), d, 1.8f, true);
                 endAt = age + 12;
                 return;
             }

@@ -158,6 +158,7 @@ public final class Flashes {
 
     public static void clear() {
         ACTIVE.clear();
+        BlackFlashFracture.clear();
         LoveBeams.clear();
         RyuBeams.clear();
         RifleBeams.clear();
@@ -165,6 +166,7 @@ public final class Flashes {
 
     public static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
         BladeTrail.render(c, ps, cam, now, partial);
+        BlackFlashFracture.render(c, ps, cam, camRot, now, partial);
         LoveBeams.render(c, ps, cam, camRot, now, partial);
         RyuBeams.render(c, ps, cam, camRot, now, partial);
         RifleBeams.render(c, ps, cam, camRot, now, partial);

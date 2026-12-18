@@ -25,7 +25,7 @@ import java.util.List;
  * Reduced Camera Motion too.
  */
 public final class ImpactFrames {
-    public enum Style { INK, BLACK_FLASH, NEGATIVE, BLACK_FLASH_LETHAL, BLACK_FLASH_STORM, BLACK_FLASH_LAUNCH }
+    public enum Style { INK, BLACK_FLASH, NEGATIVE, BLACK_FLASH_LETHAL, BLACK_FLASH_STORM, BLACK_FLASH_LAUNCH, BLACK_FLASH_RUPTURE, BLACK_FLASH_RUPTURE_LETHAL }
 
     /** An inked look: drawn with the figures-only mask, or (no bodies near enough to mask) from depth alone. */
     private record Ink(Identifier masked, Identifier depth) {}
@@ -35,6 +35,8 @@ public final class ImpactFrames {
             BLACK_FLASH = new Ink(JJK.id("ink_mask_black_flash"), JJK.id("black_flash_impact"));
     private static final Identifier NEGATIVE = JJK.id("negative_impact"), SLOWMO = JJK.id("slowmo");
     /** The Black Flash's torn frames: crimson shards, white panes, the picture crushed to black and white. */
+    /** The fractured-space Black Flash: the blinding white-out at contact, then space ruptured (split colour, streaks, red-black edges). */
+    private static final Identifier WHITEOUT = JJK.id("bf_whiteout"), RUPTURE = JJK.id("bf_rupture");
     private static final Identifier SHARDS_RED = JJK.id("bf_shards_red"), SHARDS_WHITE = JJK.id("bf_shards_white"), THRESHOLD = JJK.id("bf_threshold");
     /** Bodies within this many blocks of the camera are inked as figures. */
     public static final double FIGURE_RANGE = 24;
@@ -106,6 +108,19 @@ public final class ImpactFrames {
                 beats.add(new Beat(INK_REVERSE, 90 * k));
                 beats.add(new Beat(THRESHOLD, 170 * k));
                 beats.add(new Beat(BLACK_FLASH, 240 * k));
+            }
+            case BLACK_FLASH_RUPTURE -> {
+                // Contact: white-out; the crimson silhouettes; then the rupture held while the fractures are out.
+                beats.add(new Beat(WHITEOUT, 45 * k));
+                beats.add(new Beat(BLACK_FLASH, 95 * k));
+                beats.add(new Beat(RUPTURE, 330 * k));
+            }
+            case BLACK_FLASH_RUPTURE_LETHAL -> {
+                beats.add(new Beat(WHITEOUT, 55 * k));
+                beats.add(new Beat(BLACK_FLASH, 120 * k));
+                beats.add(new Beat(INK_REVERSE, 150 * k));
+                beats.add(new Beat(BLACK_FLASH, 210 * k));
+                beats.add(new Beat(RUPTURE, 520 * k));
             }
             case NEGATIVE -> {
                 beats.add(new Beat(NEGATIVE, 70 * k));

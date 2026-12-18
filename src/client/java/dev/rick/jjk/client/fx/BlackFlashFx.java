@@ -50,6 +50,9 @@ final class BlackFlashFx {
     }
 
     static void play(String id, Minecraft mc, ClientLevel level, Vec3 pos, Vec3 dir, float s, boolean mine, long now, @Nullable Entity attacker) {
+        // "_x": the fractured-space style (Yuta's): the giant branching black fractures at the contact lead it.
+        boolean fracture = id.endsWith("_x");
+        if (fracture) id = id.substring(0, id.length() - 2);
         boolean drawn = lod > 0;
         Vec3 d = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
         // Drawn along a nearly level blow: a punch aimed down at someone would otherwise drive every bolt and ring into the floor.
@@ -68,10 +71,18 @@ final class BlackFlashFx {
                     sparks(level, pos, d, q(8), 0.35 * s, INK, 0.09f, 6);
                 }
             }
-            case "bf_impact" -> impact(mc, level, pos, d, s, mine, now, dist, false, drawn, shoulder);
+            case "bf_impact" -> {
+                if (fracture) fractured(mc, level, pos, d, s, mine, now, dist, false, drawn, shoulder);
+                else impact(mc, level, pos, d, s, mine, now, dist, false, drawn, shoulder);
+            }
             case "bf_amp" -> amp(mc, level, pos, d, s, mine, now, dist, drawn);
-            case "bf_launch" -> launch(mc, level, pos, d, s, mine, now, dist, drawn);
-            case "bf_lethal" -> impact(mc, level, pos, d, Math.max(1.4f, s), mine, now, dist, true, drawn, shoulder);
+            case "bf_launch" -> {
+                launch(mc, level, pos, d, s, mine, now, dist, drawn, fracture);
+            }
+            case "bf_lethal" -> {
+                if (fracture) fractured(mc, level, pos, d, Math.max(1.4f, s), mine, now, dist, true, drawn, shoulder);
+                else impact(mc, level, pos, d, Math.max(1.4f, s), mine, now, dist, true, drawn, shoulder);
+            }
             default -> {}
         }
     }
@@ -218,6 +229,75 @@ final class BlackFlashFx {
     }
 
     /**
+     * The fractured-space Black Flash (Yuta's): the anime frame. The blow connects; one blinding white flash; then huge
+     * pitch-black fractures erupt from the exact contact and branch outward, crimson cursed energy burning along and
+     * between them over a swirling red-black haze, hold a beat crackling, and collapse back into the contact
+     * ({@link dev.rick.jjk.client.render.BlackFlashFracture}). Around it, kept from the classic one: the charged arm, the
+     * speed lines driven through the target, embers and scorch. No ground ring and no bolt cone: the fractures are the
+     * whole statement. Impact frames: white-out, the crimson silhouettes, then the rupture (chromatic split and streaks).
+     */
+    private static void fractured(Minecraft mc, ClientLevel level, Vec3 pos, Vec3 d, float s, boolean mine, long now, double dist, boolean lethal,
+                                  boolean drawn, Vec3 shoulder) {
+        boolean reduced = reducedFlashes();
+        sound(lethal ? "black_flash_heavy" : "black_flash", pos, lethal ? 2.2f : 1.6f, lethal ? 0.85f : 0.95f);
+        sound("black_flash_chain", pos, 1f, lethal ? 0.7f : 0.85f);
+        if (lethal) sound("kokusen", pos, 1.6f, 0.9f);
+        // The contact: on the struck body's surface, toward the striker.
+        Vec3 contact = pos.subtract(d.scale(0.25));
+        Vec3 fist = fist(shoulder, pos);
+
+        armArcs(shoulder, fist, (lethal ? 0.075f : 0.06f) * Math.min(1.5f, s), lethal ? 4 : 3, now);
+        dev.rick.jjk.client.render.BlackFlashFracture.spawn(contact, d, Math.min(2.2f, 0.75f + 0.35f * s), lethal, now);
+        // A white-hot pinpoint right at the contact as it lands.
+        Flashes.flash(contact, 0.1f * s, 0.6f * s, WHITE_HOT, dim(1f), 2, now);
+
+        if (!reduced && (mine || dist < (lethal ? 22 : 12))) {
+            ImpactFrames.play(lethal ? ImpactFrames.Style.BLACK_FLASH_RUPTURE_LETHAL : ImpactFrames.Style.BLACK_FLASH_RUPTURE,
+                    lethal ? 1.2f : Math.min(1.3f, 0.85f + 0.2f * s));
+            if (lethal) {
+                ImpactFrames.slowMotion(1500);
+                ScreenEffects.tint(0x70B00010, 34);
+            }
+        }
+        if (reduced && mine) ScreenEffects.flash(0x30400008, 8);
+
+        // Speed lines driven forward through the target (the push's lines only: its rings would read as a shockwave).
+        Vec3 side = d.cross(new Vec3(0, 1, 0));
+        if (side.lengthSqr() < 1e-4) side = new Vec3(1, 0, 0);
+        side = side.normalize();
+        Vec3 upv = side.cross(d).normalize();
+        for (int i = 0; i < (lethal ? 16 : 10); i++) {
+            double ang = RNG.nextDouble() * Math.PI * 2, rad = 0.1 + RNG.nextDouble() * 0.6 * s;
+            Vec3 off = side.scale(Math.cos(ang) * rad).add(upv.scale(Math.sin(ang) * rad));
+            Vec3 a = contact.add(d.scale(0.2 + RNG.nextDouble() * 0.4)).add(off);
+            Vec3 b = a.add(d.scale((2.4 + RNG.nextDouble() * 2.4) * s)).add(off.scale(1.5));
+            Flashes.blackBolt(a, b, 0.018f + RNG.nextFloat() * 0.014f, 0f, 0, i % 3 == 0 ? 0.9f : 0.6f, 3 + RNG.nextInt(3), now + 1 + i % 2);
+        }
+        if (drawn) {
+            // Red-black smoke curling off the contact, and embers.
+            for (int i = 0; i < q(lethal ? 18 : 10); i++) {
+                Vec3 v = randomUnit().scale(0.06 + RNG.nextDouble() * 0.08).add(0, 0.02, 0);
+                add(level, contact.add(randomUnit().scale(0.5)), v, Sprite.SMOKE, i % 3 == 0 ? RED : INK, 0.55f, 0.5f, 1.4f, 20 + RNG.nextInt(14));
+            }
+            sparks(level, contact, d, q(lethal ? 30 : 14), 0.7 * s, INK, 0.12f, 12);
+            sparks(level, contact, d, q(lethal ? 22 : 10), 0.6 * s, RED, 0.1f, 10);
+        }
+        Vec3 ground = groundBelow(level, pos).add(0, 0.06, 0);
+        for (int i = 0; i < (lethal ? 7 : 3); i++) {
+            double ang = Math.atan2(d.z, d.x) + gauss(lethal ? 1.0 : 0.4);
+            Vec3 a = ground.add(gauss(0.3), 0, gauss(0.3));
+            Vec3 b = a.add(Math.cos(ang) * (1.2 + RNG.nextDouble() * 1.6) * s, 0, Math.sin(ang) * (1.2 + RNG.nextDouble() * 1.6) * s);
+            Flashes.darkBeam(a, b, 0.045f * s, INK, 0.5f, lethal ? 60 : 30, now);
+            Flashes.darkBeam(a.add(0, 0.01, 0), b.add(0, 0.01, 0), 0.025f * s, RED, dim(0.7f), 10, now);
+        }
+        if (dist < (lethal ? 30 : 18)) {
+            float fall = (float) Math.max(0.25, 1 - dist / (lethal ? 30 : 18));
+            ScreenEffects.shake((lethal ? 0.95f : 0.6f) * fall, lethal ? 14 : 9);
+            if (mine) ScreenEffects.fovPunch(lethal ? 0.12f : 0.06f);
+        }
+    }
+
+    /**
      * The lethal Black Flash's build-up, every other tick while the body is held in the contact: "the user amps the power
      * up, creating intense sparks" (JJS). Crackling black and crimson arcs round the contact, spark showers thrown out,
      * motes of cursed energy drawn in, a crimson pulse now and then, the world kept washed red; {@code s} grows with it.
@@ -262,7 +342,7 @@ final class BlackFlashFx {
      * along the ground, the body thrown far along the blow trailing crimson streaks, debris and black and crimson shards
      * flung out, the bolts at their biggest, a held beat of slowed time, and embers and scorch fading after.
      */
-    private static void launch(Minecraft mc, ClientLevel level, Vec3 pos, Vec3 d, float s, boolean mine, long now, double dist, boolean drawn) {
+    private static void launch(Minecraft mc, ClientLevel level, Vec3 pos, Vec3 d, float s, boolean mine, long now, double dist, boolean drawn, boolean fracture) {
         boolean reduced = reducedFlashes();
         sound("black_flash_heavy", pos, 2.4f, 0.75f);
         sound("kokusen", pos, 2f, 0.85f);
@@ -277,9 +357,11 @@ final class BlackFlashFx {
         Flashes.flash(pos, 0.5f, 4.5f, WHITE_HOT, dim(1f), 5, now);
         Flashes.flash(pos, 5.5f, 0.6f, RED, dim(0.9f), 12, now);
         Flashes.flash(pos, 3.2f, 0.4f, INK, 0.95f, 14, now + 1);
-        // Shockwaves: three rolling along the ground, one across the blow, one high.
         Vec3 ground = groundBelow(level, pos).add(0, 0.06, 0);
-        for (int w = 0; w < 3; w++) Flashes.shock(ground, new Vec3(0, 1, 0), 0.6f, 4.5f + w * 2.6f, 0.09f, INK, 0.85f - w * 0.15f, 0f, 12 + w * 3, now + w * 2L);
+        if (fracture) {
+            // Fractured space at its biggest, and no ring: the fractures are the blast.
+            dev.rick.jjk.client.render.BlackFlashFracture.spawn(pos, d, 2.0f, true, now);
+        } else for (int w = 0; w < 3; w++) Flashes.shock(ground, new Vec3(0, 1, 0), 0.6f, 4.5f + w * 2.6f, 0.09f, INK, 0.85f - w * 0.15f, 0f, 12 + w * 3, now + w * 2L);
         push(pos.subtract(d.scale(1.0)), pos, d, 2.2f, 6, true, now);
         // The biggest tree of bolts, thrown along the launch.
         for (int i = 0; i < 12; i++) bolt(pos, randomAround(d, 1.2), 4.5 * Math.max(1f, s * 0.7f), 0.12f, 3, now + i % 3, 10);

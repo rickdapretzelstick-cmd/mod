@@ -43,7 +43,7 @@ public final class BlackFlash {
      * power amps up, sparking and crackling ever harder, then launched away with the flash. Presentation only: the kill
      * already happened (resolved), this only holds and throws the body.
      */
-    private record Finish(LivingEntity body, LivingEntity attacker, Vec3 at, Vec3 dir, float power, long start, int length) {}
+    private record Finish(LivingEntity body, LivingEntity attacker, Vec3 at, Vec3 dir, float power, long start, int length, String sfx) {}
 
     private static final List<Finish> FINISHES = new ArrayList<>();
     /** Per body: the game time its lethal Black Flash was shown (never twice for the same death). */
@@ -65,30 +65,41 @@ public final class BlackFlash {
      * scales it (1 a single flash, ~0.8 a chain link, 1.6+ the fourth "KOKUSEN" or a finisher).
      */
     public static Shown land(ServerLevel level, LivingEntity attacker, @Nullable LivingEntity target, @Nullable HitResult r, Vec3 at, Vec3 dir, float power) {
+        return land(level, attacker, target, r, at, dir, power, false);
+    }
+
+    /**
+     * As {@link #land(ServerLevel, LivingEntity, LivingEntity, HitResult, Vec3, Vec3, float)}; {@code fracture} draws it in
+     * the fractured-space style (Yuta's: the giant branching black fractures, client/render/BlackFlashFracture), its
+     * effect ids suffixed {@code _x}.
+     */
+    public static Shown land(ServerLevel level, LivingEntity attacker, @Nullable LivingEntity target, @Nullable HitResult r, Vec3 at, Vec3 dir, float power,
+                             boolean fracture) {
+        String x = fracture ? "_x" : "";
         Vec3 d = dir.lengthSqr() < 1e-6 ? attacker.getLookAngle() : dir.normalize();
         if (target == null || r == null || !r.connected()) {
-            Fx.play(level, "bf_fizzle", at, d, Math.max(0.6f, power * 0.7f), attacker.getId());
+            Fx.play(level, "bf_fizzle" + x, at, d, Math.max(0.6f, power * 0.7f), attacker.getId());
             return Shown.FIZZLE;
         }
         boolean dead = target.isDeadOrDying() || !target.isAlive();
         if (dead && LETHAL_SHOWN.putIfAbsent(target.getUUID(), level.getGameTime()) == null) {
-            Fx.play(level, "bf_lethal", at, d, Math.max(1.4f, power), attacker.getId());
+            Fx.play(level, "bf_lethal" + x, at, d, Math.max(1.4f, power), attacker.getId());
             Fx.shake(level, at, 40, 1.1f, 16);
-            finish(level, attacker, target, at, d, power);
+            finish(level, attacker, target, at, d, power, x);
             JJK.LOGGER.debug("[black flash] lethal on {} by {}", target.getName().getString(), attacker.getName().getString());
             return Shown.LETHAL;
         }
-        Fx.play(level, "bf_impact", at, d, power, attacker.getId());
+        Fx.play(level, "bf_impact" + x, at, d, power, attacker.getId());
         Fx.shake(level, at, 24, Math.min(1f, 0.55f * power), 10);
         if (!dead) hitStop(level, attacker, target, JJKConfig.get().general.blackFlashHitStop);
         return Shown.IMPACT;
     }
 
     /** The lethal cinematic: hold the body in the contact for its build-up, cue the striker's camera, then launch it. */
-    private static void finish(ServerLevel level, LivingEntity attacker, LivingEntity body, Vec3 at, Vec3 d, float power) {
+    private static void finish(ServerLevel level, LivingEntity attacker, LivingEntity body, Vec3 at, Vec3 d, float power, String sfx) {
         int length = Math.max(4, JJKConfig.get().general.blackFlashFinisherTicks);
         FINISHES.removeIf(f -> f.body == body);
-        FINISHES.add(new Finish(body, attacker, at, d, power, level.getGameTime(), length));
+        FINISHES.add(new Finish(body, attacker, at, d, power, level.getGameTime(), length, sfx));
         Motion.set(body, Vec3.ZERO);
         Motion.set(attacker, Vec3.ZERO);
         Statuses.apply(attacker, CombatStatus.HOVER, length + 2);
@@ -143,13 +154,13 @@ public final class BlackFlash {
                 f.body.deathTime = Math.min(f.body.deathTime, 2);
                 Motion.set(f.body, Vec3.ZERO);
                 if (f.attacker.isAlive()) Motion.set(f.attacker, Vec3.ZERO);
-                if (t % 2 == 0) Fx.play(level, "bf_amp", f.at, f.dir, f.power * (0.6f + 0.8f * t / f.length), f.attacker.getId());
+                if (t % 2 == 0) Fx.play(level, "bf_amp" + f.sfx, f.at, f.dir, f.power * (0.6f + 0.8f * t / f.length), f.attacker.getId());
                 if (t % 6 == 0) Fx.shake(level, f.at, 30, 0.25f + 0.5f * t / f.length, 6);
                 continue;
             }
             // The launch: the white flash, the shockwave, and the body thrown far along the blow.
             FINISHES.remove(f);
-            Fx.play(level, "bf_launch", f.at, f.dir, f.power, f.attacker.getId());
+            Fx.play(level, "bf_launch" + f.sfx, f.at, f.dir, f.power, f.attacker.getId());
             Fx.shake(level, f.at, 48, 1.2f, 18);
             Motion.set(f.body, f.dir.scale(3.6).add(0, 1.15, 0));
         }
