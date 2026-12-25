@@ -124,16 +124,22 @@ def head_cannon(recoil):
 
 
 def point(arm_x=-92):
-    """Every Last Drop: right arm out, finger at the target, the left hand bracing the wrist."""
+    """Every Last Drop: loose and sure of it, the left arm reaching straight at them with a finger out, the right hanging
+    easy, the head cocked (client/anim/AimPose lays the head and that arm on the beam's own line)."""
     return {
-        "head": {"rot": [2, -14, 0]},
-        "chest": {"rot": [2, -30, 0]},
-        "rightArm": {"rot": [arm_x, -20, 0]},
-        "leftArm": {"rot": [arm_x + 16, 46, -4]},
-        "rightThigh": {"rot": [26, 0, 8]},
-        "leftThigh": {"rot": [-30, 0, -8]},
-        "hips": {"rot": [6, -24, 0]},
-        "root": {"pos": [0, -2.5, 0]},
+        "head": {"rot": [6, -26, 9]},
+        "chest": {"rot": [-2, 30, 0]},
+        "leftArm": {"rot": [arm_x, -28, 0]},
+        "leftForearm": {"rot": [-8, 0, 0]},
+        "leftHand": {"rot": [6, 0, 0]},
+        "rightArm": {"rot": [12, 0, 10]},
+        "rightForearm": {"rot": [-16, 0, 0]},
+        "leftThigh": {"rot": [-22, 0, -8]},
+        "leftShin": {"rot": [14, 0, 0]},
+        "rightThigh": {"rot": [20, 0, 10]},
+        "rightShin": {"rot": [10, 0, 0]},
+        "hips": {"rot": [0, 14, 0]},
+        "root": {"pos": [0, -1.2, 0]},
     }
 
 
@@ -368,14 +374,14 @@ clip("ryu_eld_point", 400, [
 ], hold=True)
 clip("ryu_eld_charge", 2500, [
     (0, None, GUARD),
-    (400, "EASE_OUT", merge(point(-80), {"root": {"pos": [0, -3, -1]}})),
-    (1800, "EASE_IN_OUT", merge(point(-90), {"root": {"pos": [0, -4, -1]}, "chest": {"rot": [6, -34, 0]}})),
-    (2500, "EASE_IN", merge(point(-92), {"root": {"pos": [0, -4.5, -1.5]}})),
+    (400, "EASE_OUT", merge(point(-70), {"root": {"pos": [0, -1.0, -0.5]}})),
+    (1800, "EASE_IN_OUT", merge(point(-88), {"root": {"pos": [0, -1.4, -0.5]}, "chest": {"rot": [-4, 32, 0]}})),
+    (2500, "EASE_IN", merge(point(-92), {"root": {"pos": [0, -1.8, -1]}})),
 ], hold=True)
 clip("ryu_eld_fire", 600, [
-    (0, None, merge(point(-92), {"root": {"pos": [0, -4.5, -1.5]}})),
-    (80, "EASE_IN", merge(point(-100), {"root": {"pos": [0, -4, -4]}, "chest": {"rot": [-6, -30, 0]}, "head": {"rot": [-6, -14, 0]}})),
-    (600, "EASE_OUT", merge(point(-94), {"root": {"pos": [0, -4, -3]}})),
+    (0, None, merge(point(-92), {"root": {"pos": [0, -1.8, -1]}})),
+    (80, "EASE_IN", merge(point(-100), {"root": {"pos": [0, -2.4, -3.5]}, "chest": {"rot": [-10, 30, 0]}, "rightArm": {"rot": [26, 0, 22]}})),
+    (600, "EASE_OUT", merge(point(-94), {"root": {"pos": [0, -2.2, -2.5]}, "rightArm": {"rot": [18, 0, 16]}})),
 ], hold=True)
 
 # --- Decadence ---

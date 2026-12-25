@@ -277,6 +277,13 @@ public final class BladeTrail {
         return to.lengthSqr() < 1e-4 ? chest : chest.add(to.normalize().scale(Math.min(1.5, to.length() * 0.6)));
     }
 
+    /** Her drawn blade's edge as it was last drawn, guard to point, or null when it isn't out to be seen. */
+    @Nullable
+    public static Vec3[] edge(int id) {
+        ArrayDeque<Sample> q = TRAILS.get(id);
+        return q == null || q.isEmpty() || sheathedPose(id) || bladeHidden(id) ? null : q.peekLast().edge;
+    }
+
     private static Vec3 nearest(Vec3[] line, Vec3 thing) {
         Vec3 best = line[0];
         for (int i = 0; i + 1 < line.length; i++) {

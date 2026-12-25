@@ -6,6 +6,7 @@ import dev.rick.jjk.client.render.BattoCircleRenderer;
 import dev.rick.jjk.client.render.BladeTrail;
 import dev.rick.jjk.client.render.Flashes;
 import dev.rick.jjk.client.render.MiwaSpectacle;
+import dev.rick.jjk.client.render.MiwaStalk;
 import dev.rick.jjk.core.net.FxPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -155,28 +156,33 @@ public final class MiwaFx {
             case "miwa_line" -> sound("miwa_line", pos, 0.45f, 1f + RNG.nextFloat() * 0.05f);
             case "miwa_perfect_confirm" -> {
                 boolean truly = s > 0.5f;
-                if (drawn) release(level, feet(level, p, pos.subtract(d.scale(2))), 3.6f, truly, now);
+                // (From the ultimate there is no ring on the ground: the cut is all of it.)
+                if (drawn && spent(p.entityId(), now) == 0) release(level, feet(level, p, pos.subtract(d.scale(2))), 3.6f, truly, now);
                 if (truly) {
-                    int cuts = spent(p.entityId(), now);
-                    boolean gold = cuts >= breakAt();
+                    int cuts = spent(p.entityId(), now), wait = dev.rick.jjk.config.JJKConfig.get().miwa.absCutWait, gap = dev.rick.jjk.config.JJKConfig.get().miwa.absCutGap;
+                    boolean gold = cuts >= breakAt(), close = mine || near(mc, pos, 7);
                     if (drawn) {
                         // One line right across the world, dead still until the snap; then every cut she had kept, one after another.
                         Vec3 side = d.cross(UP).normalize();
                         MiwaSpectacle.worldCut(pos, side.add(0, 0.22, 0), cuts > 0 ? 13 : 9, 2, gold, now);
                         if (cuts > 0) {
-                            MiwaSpectacle.flurry(pos, cuts, 2.6f, gold, now + 3, 0.75f);
-                            for (int i = 0; i < cuts; i += 2) {
+                            // (One for each of the server's own hits: absCutWait, absCutGap.)
+                            MiwaSpectacle.flurry(pos, cuts, 2.6f, gold, now + wait, gap);
+                            for (int i = 0; i < cuts; i++) {
                                 float pitch = 1.05f + 0.04f * i;
-                                later(now + 3 + Math.round(i * 0.75f), () -> sound("miwa_swing", pos, 0.55f, pitch));
+                                later(now + wait + i * gap, () -> {
+                                    sound("miwa_swing", pos, 0.6f, pitch);
+                                    if (close) ScreenEffects.shake(0.2f, 3);
+                                });
                             }
                             Vec3 far = pos.add(d.scale(1.5));
-                            later(now + 4 + Math.round(cuts * 0.75f), () -> burstOpen(level, pos, far, 3.4f, gold, mc));
+                            later(now + wait + cuts * gap, () -> burstOpen(level, pos, far, 3.4f, gold, mc));
                         }
                         Vec3 g = groundBelow(level, pos).add(0, 0.05, 0);
                         MiwaSpectacle.gash(g.subtract(side.scale(4)), g.add(side.scale(4)), 0.13f, gold, now + 2, 26);
                     }
                     if (mine || near(mc, pos, 7)) ScreenEffects.tint(0x8C000208, 3);
-                    if (mine) MiwaCamera.perfect(pos, cuts > 0);
+                    if (mine) MiwaCamera.perfect(pos, cuts > 0, (wait + cuts * gap + 8) * 50);
                 }
             }
             case "miwa_snap", "miwa_perfect_snap" -> {
@@ -519,15 +525,74 @@ public final class MiwaFx {
                 victimFeedback(p, 0.9f);
             }
             case "miwa_abs_lock" -> {
-                sound("miwa_line", pos, 0.8f, 1.2f);
-                if (drawn && mine) {
-                    Flashes.ring(pos, 2.4f, 0.7f, GOLD, 1f, Math.max(6, Math.round(s)), now);
-                    Flashes.ring(pos, 1.6f, 0.5f, WHITE, 0.8f, Math.max(5, Math.round(s) - 2), now);
+                // The slow Perfect Draw begins (pos is the one she locked on, dir how far off): everything goes quiet.
+                spend(p.entityId(), now);
+                dev.rick.jjk.client.render.BattoCircleRenderer.letGo(p.entityId());
+                MiwaStalk.begin(p.entityId(), now);
+                Vec3 her = pos.subtract(dir);
+                sound("miwa_stance", her, 1.1f, 0.6f);
+                boolean them = near(mc, pos, 1.6);
+                if (mine || them) {
+                    later(now + 1, () -> dread(now + 1, 44));
+                    later(now + 16, () -> ScreenEffects.shake(0.18f, 6));
+                }
+                later(now + 11, () -> sound("miwa_line", her, 0.9f, 1.25f));
+                later(now + 16, () -> {
+                    sound("miwa_perfect", mine || them ? pos : her, 0.7f, 0.6f);
+                    sound("miwa_line", mine || them ? pos : her, 0.8f, 0.7f);
+                });
+                if (mine) MiwaCamera.stare(dir);
+            }
+            case "miwa_abs_drop" -> {
+                MiwaStalk.drag(p.entityId(), now + 5);
+                LANDING.put(p.entityId(), now + 14);
+                if (mine) MiwaCamera.drop();
+            }
+            case "miwa_abs_walk" -> {
+                // (Every other footfall, a heartbeat: on her screen and on theirs.)
+                Vec3 them = pos.add(dir);
+                WALKS.put(p.entityId(), new long[] {now, now + Math.round(s) + 2});
+                if (mine) MiwaCamera.walk(Math.min(s, (float) ((dir.horizontalDistance() - 2.3) / dev.rick.jjk.config.JJKConfig.get().miwa.absWalkSpeed)));
+                if (mine || near(mc, them, 1.6)) dread(now, Math.round(s) + 10);
+            }
+            case "miwa_abs_heavy" -> {
+                // (The point stays in the ground until the cut rips it out.)
+                WALKS.computeIfPresent(p.entityId(), (k, v) -> new long[] {v[0], now + Math.round(s) - 1});
+                MiwaStalk.lift(p.entityId(), now, Math.round(s));
+                sound("miwa_stance", pos, 1f, 0.85f);
+                sound("miwa_draw", pos, 0.8f, 0.7f);
+                later(now + 7, () -> {
+                    Vec3[] steel = BladeTrail.edge(p.entityId());
+                    if (!drawn || steel == null) return;
+                    Vec3 at = steel[steel.length - 1];
+                    MiwaSpectacle.shower(at, UP.add(d.scale(0.8)), 34, 0.6, 0.45, now + 7);
+                    crumbs(level, at, d.scale(0.12), 16, 0.2);
+                });
+                if (mine) MiwaCamera.wind();
+            }
+            case "miwa_abs_heavy_cut" -> {
+                stopTrail(p.entityId());
+                sound("miwa_perfect", pos, 1.2f, 0.8f);
+                sound("miwa_abs_release", pos, 1f, 0.85f);
+                boolean gold = spent(p.entityId(), now) >= breakAt();
+                if (drawn) {
+                    MiwaSpectacle.drawCut(pos.add(0, 0.25, 0).add(d.scale(0.5)), d, s * 1.15f, Math.PI - 0.95, gold, now, 10);
+                    // Up out of the ground on her right, through them and away over her left: the furrow it tore on the way.
+                    Vec3 g = groundBelow(level, pos.add(d.scale(1.2))).add(0, 0.05, 0), side = d.cross(UP).normalize();
+                    MiwaSpectacle.gash(g.add(side.scale(0.9)).subtract(d.scale(1.6)), g.add(d.scale(1.2)).add(side.scale(0.1)), 0.2f, gold, now, 34);
+                    crumbs(level, g.add(d.scale(0.4)), d.scale(0.1), q(40), 0.2);
+                    burst(level, g.add(d).add(0, 0.2, 0), q(14), 0.25, Sprite.SMOKE, GREY, 0.6f, 18);
+                }
+                if (mine || near(mc, pos, 9)) {
+                    ScreenEffects.shake(0.9f, 11);
+                    ScreenEffects.fovPunch(0.06f);
                 }
             }
             case "miwa_abs_end" -> {
                 dev.rick.jjk.client.render.BattoCircleRenderer.absoluteEnded(p.entityId());
                 stopTrail(p.entityId());
+                WALKS.remove(p.entityId());
+                MiwaStalk.end(p.entityId(), now);
             }
             case "miwa_abs_shatter" -> {
                 // (dir carries the cuts here: she has just been turned to face whoever sent it.)
@@ -663,6 +728,70 @@ public final class MiwaFx {
     /** Whoever is running someone down (entity id, until when): afterimages behind them every tick. */
     private static final java.util.Map<Integer, Long> TRAILS = new java.util.HashMap<>();
 
+    /** Whoever is walking someone down (entity id, {since, until}): the point grinding along behind her, a footfall every half stride. */
+    private static final java.util.Map<Integer, long[]> WALKS = new java.util.HashMap<>();
+
+    /** The light goes out of the world for {@code ticks}: hers and theirs. */
+    private static long dreadFrom, dreadEnd;
+
+    /** Whose point is on its way down, and until when it may still land: struck off the ground the moment it does. */
+    private static final java.util.Map<Integer, Long> LANDING = new java.util.HashMap<>();
+
+    private static void landing(Minecraft mc, long now) {
+        LANDING.entrySet().removeIf(l -> {
+            Entity her = mc.level.getEntity(l.getKey());
+            if (her == null || now > l.getValue()) return true;
+            Vec3 tip = MiwaStalk.carve(l.getKey(), now);
+            if (tip == null) return false;
+            Vec3 d = Vec3.directionFromRotation(0, her.getYRot());
+            sound("miwa_parry", tip, 0.8f, 0.7f);
+            Flashes.flash(tip, 0.7f, 0.1f, WHITE, 1f, 4, now);
+            MiwaSpectacle.shower(tip, UP.subtract(d.scale(0.4)), 26, 0.45, 0.7, now);
+            crumbs(mc.level, tip, d.scale(-0.05), q(16), 0.12);
+            if (near(mc, tip, 10)) ScreenEffects.shake(0.25f, 5);
+            return true;
+        });
+    }
+
+    private static void dread(long now, int ticks) {
+        dreadEnd = now + ticks;
+        dreadFrom = now;
+    }
+
+    private static void walking(Minecraft mc, long now) {
+        WALKS.entrySet().removeIf(w -> now > w.getValue()[1] || mc.level.getEntity(w.getKey()) == null);
+        for (var w : WALKS.entrySet()) {
+            Entity her = mc.level.getEntity(w.getKey());
+            long t = now - w.getValue()[0];
+            Vec3 tip = MiwaStalk.carve(w.getKey(), now), f = Vec3.directionFromRotation(0, her.getYRot());
+            boolean drawn = her.position().distanceTo(mc.gameRenderer.mainCamera().position()) < 48;
+            if (tip != null) {
+                if (t % 5 == 0) sound("miwa_deflect_loop", tip, 0.34f, 0.62f + RNG.nextFloat() * 0.08f);
+                if (drawn) {
+                    MiwaSpectacle.shower(tip, UP.scale(0.55).subtract(f), 9, 0.34, 0.45, now);
+                    if (t % 2 == 0) Flashes.flash(tip, 0.34f, 0.08f, WHITE, 0.9f, 3, now);
+                    if (t % 2 == 0) crumbs(mc.level, tip, f.scale(-0.06), 1, 0.05);
+                }
+            }
+            float hop = MiwaStalk.skipped(w.getKey(), now);
+            Vec3[] steel = hop > 0 ? BladeTrail.edge(w.getKey()) : null;
+            if (steel != null) {
+                // It caught and is thrown clear: earth and a spray of sparks off the lip of the cut, and the ring of it.
+                Vec3 at = steel[steel.length - 1];
+                sound("miwa_parry", at, 0.22f + 0.2f * hop, 0.55f + 0.2f * hop);
+                if (drawn) {
+                    MiwaSpectacle.shower(at, UP.subtract(f.scale(0.7)), Math.round(18 * hop), 0.42, 0.5, now);
+                    crumbs(mc.level, at, f.scale(-0.1), Math.round(9 * hop), 0.12);
+                }
+                if (near(mc, at, 8)) ScreenEffects.shake(0.1f + 0.12f * hop, 3);
+            }
+            if (t % 10 == 0 && now < w.getValue()[1]) {
+                sound("miwa_step", her.position(), 0.9f, 0.6f);
+                if (near(mc, her.position(), 9)) ScreenEffects.shake(0.12f + 0.012f * t / 2, 4);
+            }
+        }
+    }
+
     private static void trail(int id, long now, int ticks) {
         TRAILS.put(id, now + ticks);
     }
@@ -722,7 +851,7 @@ public final class MiwaFx {
 
     private static int spent(int id, long now) {
         long[] s = SPENT.get(id);
-        return s == null || now < s[1] || now - s[1] > 80 ? 0 : (int) s[0];
+        return s == null || now < s[1] || now - s[1] > 160 ? 0 : (int) s[0];
     }
 
     private static int breakAt() {
@@ -861,6 +990,9 @@ public final class MiwaFx {
             silhouette(mc.level, e.position(), 0.5f, 7);
             return false;
         });
+        if (now >= dreadFrom && now < dreadEnd) ScreenEffects.tint(0x78000208, 6);
+        landing(mc, now);
+        walking(mc, now);
         if (DUE.isEmpty()) return;
         for (Due d : java.util.List.copyOf(DUE)) {
             // (One left far in the future came from another world's clock: dropped.)

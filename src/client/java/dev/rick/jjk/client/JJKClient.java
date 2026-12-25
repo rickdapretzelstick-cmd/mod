@@ -81,7 +81,9 @@ public class JJKClient implements ClientModInitializer {
             if (mc.level == null) return;
             for (int id : ClientState.CASTS.keySet()) {
                 if (mc.level.getEntity(id) instanceof LivingEntity le && le.isAlive()) {
-                    float off = net.minecraft.util.Mth.wrapDegrees(le.getYHeadRot() - le.yBodyRot);
+                    // (Someone on a line of their own, Ryu's beam, keeps to it wherever they look.)
+                    Float line = dev.rick.jjk.client.anim.AimPose.yaw(id, mc.level.getGameTime());
+                    float off = net.minecraft.util.Mth.wrapDegrees((line != null ? line : le.getYHeadRot()) - le.yBodyRot);
                     le.yBodyRot += Math.abs(off) > 75f ? off : net.minecraft.util.Mth.clamp(off, -30f, 30f);
                 }
             }

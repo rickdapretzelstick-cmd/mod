@@ -83,8 +83,10 @@ is up, it works. 2 does nothing, 4 and R are locked, and Perfect Draw is ready a
 **How the cuts are spent.** Once, all together: a base plus 4 for each cut, never more than 60% of the target's max health.
 - **Release** (G again, or the time running out): 8 ticks dead still as a warning, then the whole ring is cut. It can be
   guarded below 6 cuts and breaks guards from 6. I-frames avoid it. Inside a domain she runs its owner down first.
-- **Perfect Draw** (1): locks on to whoever she is looking at from up to 30 blocks, goes through guard and knocks down. With
-  nobody to lock on to it is refused and nothing is spent.
+- **Perfect Draw** (1): locks on to whoever she is looking at from up to 30 blocks and walks them down. They are held
+  from the lock on (no moving, guarding or attacking; only i-frames or a wall save them) for up to about 5 seconds while
+  she comes, dragging her sword's point through the ground. Then one heavy swing up out of it, one hit for each stored cut,
+  and a knockdown. With nobody to lock on to it is refused and nothing is spent.
 - **Deflect** (automatic): an ultimate's beam or Hollow Purple is caught on the flat of the blade and sent on at twice its
   strength. The blade is a true mirror: A/D and W/S tilt it up to 45°, and the beam turns by twice that. It keeps the width and length it came with. G lets go early.
 - **Return** (automatic): any other ultimate is taken whole. The circle shatters, and a slash with 75% of its damage plus the

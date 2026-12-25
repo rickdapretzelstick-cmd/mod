@@ -138,7 +138,8 @@ MIWA_MOVES = [
     ('G Absolute Batto Circle', ['abs_enter', 'batto_idle']),
     ('Ultimate: a blow cut away', ['batto_idle', 'abs_cut', 'batto_idle']),
     ('Ultimate: Release', ['abs_release_prep', 'abs_release']),
-    ('Ultimate: Perfect Draw lock-on', ['abs_dash', 'abs_draw']),
+    ('Ultimate: Perfect Draw', ['abs_glare', 'abs_drop', 'abs_heavy', 'abs_noto']),
+    ('Ultimate: Perfect Draw, the walk', ['abs_walk']),
     ('Ultimate: Return', ['abs_return']),
     ('Ultimate: Deflect, steered', ['deflect_catch', 'deflect_c', 'deflect_r', 'deflect_u', 'deflect_l', 'deflect_throw']),
 ]

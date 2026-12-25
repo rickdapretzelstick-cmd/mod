@@ -43,7 +43,7 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
 
     /** First match wins. Clip names, as in assets/jjk/animations. */
     private static final List<Rule> RULES = List.of(
-            rule("(.*_)?heavy_charge|(.*_)?sprint|cursed_rifle_.*|miwa_m1_(legs_idle|legs_walk|sheathe_[123])|miwa_batto_(enter|idle|exit|legs_walk)|miwa_rush_prep|miwa_abs_(enter|release_prep)|miwa_deflect_[clrud]|rf_(volley|flare)", NONE),
+            rule("(.*_)?heavy_charge|(.*_)?sprint|cursed_rifle_.*|miwa_m1_(legs_idle|legs_walk|sheathe_[123])|miwa_batto_(enter|idle|exit|legs_walk)|miwa_rush_prep|miwa_abs_(enter|release_prep|glare|drop|walk|noto)|miwa_deflect_[clrud]|rf_(volley|flare)", NONE),
             // Barrages first (their names also say "rush", "flurry", "kick"...)
             rule("rapid_barrage|rapid_heavy|volley_flurry|fever_rush|cursed_strikes_flurry|rika_barrage|yuta_elbow_barrage|yuta_elbow_rush"
                     + "|yuta_second_wind_pummel|ryu_dessert_flurry|sd_flurry|yuta_severing_swings|overwhelm_(left|right)", BARRAGE),

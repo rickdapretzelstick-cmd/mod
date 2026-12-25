@@ -937,6 +937,19 @@ public final class ClientFx {
         }
     }
 
+    /** A few crumbs of the ground at {@code at} itself, thrown {@code way} and up. */
+    static void crumbs(ClientLevel level, Vec3 at, Vec3 way, int n, double speed) {
+        BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.25, at.z));
+        if (ground.isAir()) return;
+        // (Small: this is looked at from close by.)
+        for (int i = 0; i < n; i++) {
+            var bit = Minecraft.getInstance().particleEngine.createParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x + gauss(0.04), at.y + 0.04, at.z + gauss(0.04), 0, 0, 0);
+            if (bit == null) continue;
+            bit.setParticleSpeed(way.x + gauss(speed), speed * (0.8 + 1.2 * RNG.nextDouble()), way.z + gauss(speed));
+            bit.scale(0.22f + 0.28f * RNG.nextFloat());
+        }
+    }
+
     /** Chunks of the ground below {@code pos} thrown up and out. */
     static void debris(ClientLevel level, Vec3 pos, int n, double speed) {
         BlockPos below = BlockPos.containing(pos).below();

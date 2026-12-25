@@ -1644,7 +1644,13 @@ public final class JJKConfig {
         public double absDashSpeed = 2.6;
         /** Perfect Draw during it: how far it locks on, and the knockdown. */
         public double absDrawRange = 30;
-        public int absDrawStill = 3, absKnockdown = 40;
+        public int absKnockdown = 40;
+        /** Its slow approach (ticks): the glare, the point dropping, the walk at most, the heavy cut's wind-up. */
+        public int absGlareTicks = 26, absDropTicks = 8, absWalkTicks = 56, absHeavyWind = 10;
+        /** How near she is by the time she starts to walk, and how fast she walks (blocks a tick). */
+        public double absWalkFrom = 6.6, absWalkSpeed = 0.08;
+        /** The earned cuts after the heavy one: how long until the first, and between them. */
+        public int absCutWait = 4, absCutGap = 2;
         /** Another ultimate, taken whole and sent back: this share of its damage, on a slash that homes this fast and long. */
         public float absReturnShare = 0.75f;
         public double absReturnSpeed = 2.2;

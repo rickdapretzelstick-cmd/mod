@@ -166,6 +166,7 @@ public final class Flashes {
         BattoCircleRenderer.clear();
         MiwaDeflects.clear();
         MiwaSpectacle.clear();
+        MiwaStalk.clear();
     }
 
     public static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
@@ -180,6 +181,7 @@ public final class Flashes {
         RifleBeams.render(c, ps, cam, camRot, now, partial);
         MiwaDeflects.render(c, ps, cam, camRot, now, partial);
         MiwaSpectacle.render(c, ps, cam, now, partial);
+        MiwaStalk.render(c, ps, cam, camRot, now, partial);
         BeamClashVisuals.render(c, ps, cam, camRot, now, partial);
         Glow.lightOnTop(false);
         Iterator<Effect> it = ACTIVE.iterator();

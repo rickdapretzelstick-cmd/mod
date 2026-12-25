@@ -93,6 +93,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "miwa" -> miwa();
                     case "miwault" -> miwaUltimate();
                     case "swell" -> swell();
+                    case "point" -> point();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
                     case "beam" -> finale();
@@ -798,8 +799,13 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             caption("MIWA_LOCK", "PERFECT DRAW", "LOCKED ON FROM 30 BLOCKS", MIWA);
             cam(LONG);
             film(8);
+            // (The light going out of it is part of the picture: the overlays on, the gauges off.)
+            hud(true);
+            ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.showHud = false);
             tap(AbilitySlot.SKILL_1);
-            film(46);
+            film(150);
+            hud(false);
+            ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.showHud = true);
         }
         if (wanted("return")) {
             // Someone else's ultimate, sent back.
@@ -1075,6 +1081,37 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             section(names[v] + "_AFTER;;;;1");
             film(16);
         }
+    }
+
+    /** Every Last Drop from in front of him, looking elsewhere while it pours out: his head and his arm stay on its line. */
+    private void point() {
+        stage("ryu");
+        calm();
+        shot++;
+        unfreeze();
+        sweep();
+        clearDummies();
+        resetPlayer();
+        cmd("execute as @a at @s run tp @s ~90 ~ ~ -60 0");
+        ctx.waitTicks(10);
+        rival(null, 22, false, 0);
+        freeze();
+        cam(new float[] {-138, 3.0f, 0.2f, 0.4f});
+        film(2);
+        tap(AbilitySlot.ULTIMATE);
+        film(46);
+        cam(new float[] {62, 3.6f, 0.5f, 1.0f});
+        film(16);
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(mc.player.getYRot() + 70);
+            mc.player.setXRot(-35);
+        });
+        // (The camera hangs off his view: turned back by as much, it stays where it was.)
+        cam(new float[] {-8, 3.6f, 0.5f, 0});
+        film(24);
+        unfreeze();
+        cmd("execute as @a run jjk restore now");
+        resetPlayer();
     }
 
     /** Rika's and Ryu's great beams from the side, across the open grass: how they leave whoever fires them. */

@@ -109,8 +109,12 @@ public final class BattoCircleRenderer {
     }
 
     public static void absoluteEnded(int id) {
-        ABSOLUTE.remove(id);
+        Absolute a = ABSOLUTE.remove(id);
+        if (a != null && a.gone) QUIET.add(id);
     }
+
+    /** Whose circle has already gone into her sword: the stance ending with it leaves no ring behind. */
+    private static final java.util.Set<Integer> QUIET = new java.util.HashSet<>();
 
     /** Someone crossed into the circle. */
     public static void crossed(int entityId, long now) {
@@ -120,7 +124,7 @@ public final class BattoCircleRenderer {
     /** The stance ended (fades over a few ticks). */
     public static void ended(int entityId, long now) {
         State s = UP.remove(entityId);
-        if (s != null) ENDED.put(entityId, new long[] {now, Float.floatToIntBits(s.radius)});
+        if (!QUIET.remove(entityId) && s != null) ENDED.put(entityId, new long[] {now, Float.floatToIntBits(s.radius)});
     }
 
     public static void clear() {

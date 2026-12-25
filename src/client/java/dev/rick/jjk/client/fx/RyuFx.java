@@ -1,6 +1,7 @@
 package dev.rick.jjk.client.fx;
 
 import dev.rick.jjk.client.particle.EnergyParticle.Sprite;
+import dev.rick.jjk.client.anim.AimPose;
 import dev.rick.jjk.client.render.ClientBeam;
 import dev.rick.jjk.client.render.Flashes;
 import dev.rick.jjk.client.render.RyuBeams;
@@ -315,21 +316,24 @@ final class RyuFx {
             case "eld_voice" -> sound("ryu_ult_start", pos, 1.6f, 1f);
             case "eld_charge", "eld_counter" -> {
                 boolean counter = p.id().equals("eld_counter");
+                AimPose.hold(p.entityId(), d, now, now + 8);
                 int charge = counter ? 10 : Math.max(10, (int) s);
                 if (counter) sound("ryu_ult_start", pos, 1.6f, 1.25f);
                 if (drawn) {
-                    Flashes.flash(pos, 0.2f, 1.6f, RYU, 1f, charge, now);
-                    Flashes.flash(pos, 0.1f, 0.7f, WHITE, 1f, charge, now);
+                    Flashes.flash(pos, 0.15f, 0.7f, RYU, 0.9f, charge, now);
+                    Flashes.flash(pos, 0.08f, 0.26f, WHITE, 1f, charge, now);
                     Flashes.lens(pos, 6f, 0.6f, RYU, 0.5f, charge, now);
                     for (int i = 0; i < 3; i++) Flashes.swirl(pos, d, 0.5f + i * 0.4f, 3f + i * 0.5f, 4f, 3f - i * 1.5f, 0.06f, i == 1 ? WHITE : RYU_LIGHT, 0.85f, charge, now + i * 2);
                     implode(level, pos, 4.5, q(40), RYU, 0.12f, 18);
                 }
             }
             case "eld_gather" -> {
+                AimPose.hold(p.entityId(), d, now, now + 8);
+                if (drawn) brow(mc, p.entityId(), 0.16f + 0.2f * Math.max(0, Math.min(1, s)), 6, now);
                 if (drawn) {
                     float k = Math.max(0, Math.min(1, s));
                     implode(level, pos, 4 - 2 * k, q((int) (10 + 24 * k)), k > 0.7f ? WHITE : RYU, 0.1f, 8);
-                    Flashes.flash(pos, 0.3f + 0.5f * k, 0.5f, k > 0.7f ? WHITE : RYU_LIGHT, 1f, 5, now);
+                    Flashes.flash(pos, 0.16f + 0.22f * k, 0.2f, k > 0.7f ? WHITE : RYU_LIGHT, 1f, 5, now);
                 }
                 // (The charge is the JJS UltimateStart clip, already playing.)
             }
@@ -341,6 +345,8 @@ final class RyuFx {
                 double[] shape = SHAPES.remove(p.entityId());
                 double half = shape != null ? shape[0] : 1.3;
                 int grow = shape != null ? (int) shape[1] : 3, collapse = shape != null ? (int) shape[2] : 6;
+                AimPose.hold(p.entityId(), d, now, now + hold + collapse);
+                if (drawn) brow(mc, p.entityId(), 0.5f, 10, now);
                 RyuBeams.start(p.entityId(), new ClientBeam(pos, d, reach, half, grow, collapse, hold, now, false));
                 if (drawn) {
                     Flashes.flash(pos, 1f, 4.5f, RYU_LIGHT, 1f, 10, now);
@@ -356,6 +362,9 @@ final class RyuFx {
                 ClientBeam b = RyuBeams.get(p.entityId());
                 if (b == null) return;
                 b.strike = pos;
+                // (Held in a clash it lasts longer than it was told it would.)
+                AimPose.hold(p.entityId(), b.dir, now, now + 6 + b.collapse);
+                if (drawn) brow(mc, p.entityId(), 0.34f, 5, now);
                 double[] st = RyuBeams.state(p.entityId(), now, 0);
                 if (st == null || st[1] <= 0.05) return;
                 boolean capped = st[0] + 0.5 < pos.distanceTo(b.origin) || dev.rick.jjk.client.clash.BeamClashClient.stopped(p.entityId());
@@ -380,6 +389,7 @@ final class RyuFx {
             case "eld_reaim" -> {
                 ClientBeam b = RyuBeams.get(p.entityId());
                 if (b != null && d.lengthSqr() > 1e-6) b.dir = d;
+                AimPose.hold(p.entityId(), d, now, now + 10);
             }
             case "eld_release" -> {
                 ClientBeam b = RyuBeams.get(p.entityId());
@@ -391,6 +401,7 @@ final class RyuFx {
             }
             case "eld_stop" -> {
                 RyuBeams.stop(p.entityId(), now);
+                AimPose.end(p.entityId(), now);
                 if (drawn) {
                     Flashes.flash(pos, 1.6f, 0.2f, RYU, 0.8f, 8, now);
                     burst(level, pos, q(14), 0.2, Sprite.SMOKE, STEAM, 0.7f, 16);
@@ -504,5 +515,15 @@ final class RyuFx {
                 }
             }
         }
+    }
+
+    /** The energy welling up at his forehead, under the pompadour. */
+    private static void brow(net.minecraft.client.Minecraft mc, int id, float size, int life, long now) {
+        if (mc.level == null || !(mc.level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity e)) return;
+        Vec3[] b = dev.rick.jjk.client.anim.HandPos.bones(e, 1f), a = dev.rick.jjk.client.anim.HandPos.axes(e, 1f, dev.rick.jjk.client.anim.rig.Bone.HEAD, 1f);
+        if (b == null || a == null) return;
+        Vec3 at = b[dev.rick.jjk.client.anim.rig.Bone.HEAD.ordinal()].add(a[1].scale(0.42)).add(a[2].scale(0.3));
+        Flashes.flash(at, size * 1.5f, size * 1.3f, RYU, 0.7f, life, now);
+        Flashes.flash(at, size * 0.55f, size * 0.5f, WHITE, 1f, life, now);
     }
 }

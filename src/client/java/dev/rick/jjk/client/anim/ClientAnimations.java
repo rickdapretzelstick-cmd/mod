@@ -106,6 +106,7 @@ public final class ClientAnimations {
         STALE_SINCE.clear();
         CAST_MARKS.clear();
         SETTLES.clear();
+        AimPose.clear();
     }
 
     public static void forget(int entityId) {
@@ -223,6 +224,9 @@ public final class ClientAnimations {
         // Whatever is playing goes over the stance: an attack takes the arms completely, and the stance shows through
         // as it blends out.
         PoseFrame f = p.sample(stance != null ? stance : new PoseFrame());
+        float part = now - (float) Math.floor(now);
+        AimPose.apply(id, f, net.minecraft.util.Mth.rotLerp(part, e.yBodyRotO, e.yBodyRot), now);
+        DragPose.apply(id, f, now);
         return f.any() ? f : null;
     }
 

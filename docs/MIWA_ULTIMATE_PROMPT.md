@@ -53,9 +53,12 @@ than 60% of the target's max health.
    - outside a domain, everyone in the ring is cut;
    - inside one, she dashes to the domain's owner anywhere in it and cuts them.
    - Under 6 cuts a guard holds it; 6 or more breaks guard. I-frames avoid it: it is not a sure-hit.
-2. **Perfect Draw, 1.** Locks whoever she is looking at when it is pressed (30 blocks, line of sight), dashes to
-   them, tracking, and cuts through any guard. It should almost always land: only i-frames or a wall stop it. True Perfect
-   Draw damage plus the cuts, and a knockdown. No target: refused, nothing spent.
+2. **Perfect Draw, 1.** Locks whoever she is looking at when it is pressed (30 blocks, line of sight) and
+   walks them down, slowly: the blade laid level across her face, a light run along it, her eyes lighting up behind it (26
+   ticks); the point let fall to the ground (8); the walk, the point bumping through the dirt and leaving a cut exactly
+   where it goes (up to 56). From the lock on they are held: no moving, no guard, no moves. Then one heavy swing ripped up
+   out of the ground, low on her right to high on her left (10), and every cut she had stored, one hit each. Only i-frames
+   or a wall stop it. True Perfect Draw damage plus the cuts (the same total as before), and a knockdown. No target: refused, nothing spent.
 3. **Deflect**, automatic, against True Love Beam, Every Last Drop, the rifle's beam and Hollow Purple.
    - She turns to face it and catches it on the flat of the blade; the beam stops at her.
    - For up to 30 ticks A/D and W/S tilt the blade. It is a real mirror: a blade square to the beam sends it straight back
@@ -82,7 +85,9 @@ active, follow-through and recovery in every one, contact on the server's tick. 
 | `miwa_abs_cut` | the automatic draw: hip turn, cut, back in the sheath, short enough to repeat |
 | `miwa_abs_release_prep` / `miwa_abs_release` | sinking dead still, then the widest cut she has; long zanshin; noto |
 | `miwa_abs_dash` | the low chasing run, hand on the hilt, held |
-| `miwa_abs_draw` | the lock-on cut as she arrives, through and past |
+| `miwa_abs_draw` | the release's cut on a domain's owner as she arrives, through and past |
+| `miwa_abs_glare` / `miwa_abs_drop` / `miwa_abs_walk` | Perfect Draw: the blade level over her eyes; the point let fall; the dragging walk (a loop) |
+| `miwa_abs_heavy` / `miwa_abs_noto` | the swing up out of the ground, held high while the stored cuts land; the sword home |
 | `miwa_deflect_catch` | the blade whipped up two-handed into the beam, and the shock of taking it |
 | `miwa_deflect_{c,l,r,u,d}` | the held blade at 0 and 45 degrees each way; the client blends them by the real tilt |
 | `miwa_deflect_throw` | shoving the beam off the blade; noto |

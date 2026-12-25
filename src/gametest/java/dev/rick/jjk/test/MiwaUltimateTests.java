@@ -357,8 +357,8 @@ public class MiwaUltimateTests {
 
     // --- Perfect Draw ---
 
-    @GameTest(maxTicks = 80, padding = 8, structure = ARENA, environment = ENV)
-    public void theDrawRunsDownWhoeverSheLockedOnThroughTheirGuard(GameTestHelper h) {
+    @GameTest(maxTicks = 200, padding = 8, structure = ARENA, environment = ENV)
+    public void theDrawWalksDownWhoeverSheLockedOnThroughTheirGuard(GameTestHelper h) {
         floor(h, 19);
         TrainingDummy t = miwa(h, 5.5, 17.0, null, 0), m = miwa(h, 5.5, 2.5, t, full());
         ult(h, m);
@@ -374,21 +374,35 @@ public class MiwaUltimateTests {
             face(m, t.getBoundingBox().getCenter());
             h.assertTrue(press(m, AbilitySlot.SKILL_1), "locked on (" + Casters.get(m).lastRefusal + ")");
         });
-        // They try to slip aside as she comes.
+        // They try to slip aside as she comes; and nothing they press gets them out of it.
         h.runAfterDelay(16, () -> t.teleportTo(t.getX() + 3, t.getY(), t.getZ()));
-        h.runAfterDelay(36, () -> {
+        Vec3[] at = new Vec3[1];
+        h.runAfterDelay(20, () -> at[0] = t.position());
+        for (int when : new int[] {24, 48, 72, 96}) h.runAfterDelay(when, () -> {
+            h.assertTrue(Combat.has(t, CombatStatus.STOPPED), "held at " + when);
+            for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.DASH, AbilitySlot.SKILL_1, AbilitySlot.GUARD}) h.assertFalse(press(t, slot), slot + " at " + when);
+            h.assertTrue(t.position().distanceTo(at[0]) < 0.2, "where they stood at " + when);
+            h.assertValueEqual(t.getHealth(), hp, "not touched yet at " + when);
+        });
+        // On foot, not in a rush: still short of them half way through the walk, and never through them.
+        h.runAfterDelay(72, () -> {
+            double gap = m.distanceTo(t);
+            h.assertTrue(gap > 3 && gap < 6.7, "walking up to them (" + gap + ")");
+        });
+        h.runAfterDelay(132, () -> {
             float dealt = hp - t.getHealth();
             float want = Math.min(MiwaCombat.cfg().truePerfectDamage + 4 * MiwaCombat.cfg().absCutDamage, t.getMaxHealth() * MiwaCombat.cfg().absCap);
             h.assertTrue(Math.abs(dealt - want) < want * 0.15f, "the draw and its cuts (" + dealt + " of " + want + ")");
             h.assertTrue(Combat.has(t, CombatStatus.KNOCKDOWN), "knocked down");
         });
-        h.runAfterDelay(50, () -> {
+        h.runAfterDelay(150, () -> {
             h.assertFalse(MiwaState.of(m).batto, "it ended the ultimate");
+            h.assertFalse(Combat.has(t, CombatStatus.STOPPED), "and let them go");
             h.succeed();
         });
     }
 
-    @GameTest(maxTicks = 70, padding = 8, structure = ARENA, environment = ENV)
+    @GameTest(maxTicks = 170, padding = 8, structure = ARENA, environment = ENV)
     public void onlyIFramesOrAWallSaveThemFromTheDraw(GameTestHelper h) {
         floor(h, 19);
         TrainingDummy t = dummy(h, 3.5, 10.5), m = miwa(h, 3.5, 3.5, t, full());
@@ -398,10 +412,10 @@ public class MiwaUltimateTests {
         float hp = t.getHealth(), hp2 = t2.getHealth();
         h.runAfterDelay(12, () -> {
             h.assertTrue(press(m, AbilitySlot.SKILL_1) && press(m2, AbilitySlot.SKILL_1), "both locked on");
-            Statuses.apply(t, CombatStatus.EVADING, 30);
+            Statuses.apply(t, CombatStatus.EVADING, 130);
             for (int x = 11; x <= 18; x++) for (int y = 1; y <= 5; y++) h.setBlock(x, y, 8, Blocks.STONE);
         });
-        h.runAfterDelay(40, () -> {
+        h.runAfterDelay(135, () -> {
             h.assertValueEqual(t.getHealth(), hp, "i-frames");
             h.assertValueEqual(t2.getHealth(), hp2, "a wall");
             h.succeed();

@@ -268,7 +268,8 @@ CHAINED = {'miwa_' + a: 'miwa_' + b for a, b in (
     ('light_2', 'light_1'), ('light_3', 'light_2'), ('light_4', 'light_3'), ('uppercut', 'light_3'), ('air_2', 'air_1'), ('air_3', 'air_2'),
     ('downslam', 'air_3'), ('m1_sheathe_1', 'light_1'), ('m1_sheathe_2', 'light_2'), ('m1_sheathe_3', 'light_3'),
     ('beat_2', 'beat_1'), ('beat_3', 'beat_2'), ('advance_withdraw', 'advance'), ('crosscut_2', 'crosscut_1'),
-    ('crosscut_3', 'crosscut_2'), ('rush_2', 'rush_1'), ('rush_3', 'rush_2'), ('rush_finish', 'rush_3'), ('deflect_throw', 'deflect_c'), ('deflect_c', 'deflect_catch'))}
+    ('crosscut_3', 'crosscut_2'), ('rush_2', 'rush_1'), ('rush_3', 'rush_2'), ('rush_finish', 'rush_3'), ('deflect_throw', 'deflect_c'), ('deflect_c', 'deflect_catch'),
+    ('abs_drop', 'abs_glare'), ('abs_heavy', 'abs_walk'), ('abs_noto', 'abs_heavy'))}
 # (clip, the clip whose arms its own are closest to: poses the client blends between must bend the same way.)
 LIKE = {'miwa_' + a: 'miwa_' + b for a, b in (('deflect_l', 'deflect_c'), ('deflect_r', 'deflect_c'), ('deflect_u', 'deflect_c'), ('deflect_d', 'deflect_c'))}
 # How she holds the sheathed sword: the arms every stance settles to.
@@ -293,6 +294,8 @@ def both_reach(chest, grip, blade, held):
 # Draw-cuts: one hand, the other drawing the scabbard back (sayabiki).
 ONE_HAND = {'miwa_batto_perfect', 'miwa_abs_draw', 'miwa_abs_cut', 'miwa_abs_release', 'miwa_rush_1', 'miwa_crosscut_1', 'miwa_rising_moon'}
 # Clips that begin with the cut already leaving the scabbard.
+# Clips whose point is on the ground, and from when to when (ms).
+DRAGS = {'miwa_abs_drop': (235, 400), 'miwa_abs_heavy': (0, 400)}
 QUICK = {'miwa_abs_cut', 'miwa_abs_draw', 'miwa_abs_release', 'miwa_abs_return', 'miwa_parry', 'miwa_deflect_catch'}
 FOLLOW = 48   # ms a cut runs on past its contact before it slows into its end
 BOXES = [('head', (-4, -8, -4), (4, 0, 4)), ('chest', (-4, -8, -2), (4, 0, 2)), ('hips', (-4, -4, -2), (4, 0, 2)),
@@ -383,6 +386,8 @@ def hold_sword(name, times, bodies, chests, right, left, drawn, ends):
         push = eased(clear, times)
         grip = grip + (p - grip) * 0.5 * (held * (np.linalg.norm(push, axis=1) < 0.05))[:, None] + miss * 0.7 + push
         lift = eased(np.stack([0 * tip, -np.maximum(0, tip - 23.2) * drawn, 0 * tip], 1), times)
+        # (Dragged, the point is on the ground: brought down to it as much as kept out of it.)
+        lift = lift + np.stack([0 * tip, np.maximum(0, 23.4 - tip) * ends['drag'], 0 * tip], 1)
         blade = blade + lift / 17.0
         blade = blade / np.linalg.norm(blade, axis=1, keepdims=True)
         grip = grip + 0.15 * lift
@@ -475,7 +480,8 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         with open(os.path.join(OUT, before + '.json')) as f:
             ends['like' if name in LIKE else 'first'] = json.load(f)['keys'][-1]['bones']
     drawn = np.array([not any(a - 1e-6 <= t <= b + 1e-6 for a, b in spans + bare) for t in times])
-    solved = hold_sword(name, times, bodies, chests, right, left, drawn, {'first': ends.get('first'), 'like': ends.get('like'), 'loop': bool(loop), 'saya': (in_saya(keys[0]), in_saya(keys[-1]))})
+    solved = hold_sword(name, times, bodies, chests, right, left, drawn, {'first': ends.get('first'), 'like': ends.get('like'), 'loop': bool(loop), 'saya': (in_saya(keys[0]), in_saya(keys[-1])),
+                                                                               'drag': np.array([0.0 if name not in DRAGS else np.interp(t, [DRAGS[name][0] - 1, DRAGS[name][0], DRAGS[name][1], DRAGS[name][1] + 45], [0, 1, 1, 0]) for t in times])})
     out, slash_samples = [], []
     worst = [solved['rightMiss'][0].max(), solved['rightMiss'][1].max(), solved['leftMiss'][0].max()]
     for n, (t, bod) in enumerate(zip(times, bodies)):
@@ -1115,6 +1121,62 @@ def absolute_clips():
     cut('miwa_abs_return', 1200, RETURN_CUT, [K(0, stance_body(1.0, twist=20), Saya(1.0), 'saya'), K(80, shock, ((0.2, 15.0, 8.0), c[1], c[2]), 'two', 'snap'),
                                               K(RETURN_CUT - 60, over[3], over[:3], 'two', 'inout')],
         kesa, feet, noto(900, ready, 1200, feet), RETURN_CUT - 50)
+    # The slow Perfect Draw (AbsoluteDraw): the sword drawn and laid level across her face, the eyes over it, the light
+    # let run along it (26 ticks); the point let fall to the ground behind her (8); the walk, dragging it (a loop, 20
+    # ticks to two steps of 0.8 of a block, as fast as the server walks her); one heavy cut ripped up out of the ground
+    # (contact 500 ms), held there while the cuts it earned land; and the sword home.
+    tall = pose(body(twist=-10, lean=1, crouch=0.6, head_down=9, head_turn=0), leg('right', -9, 8, 5, 1), leg('left', 7, 8, 6, 2))
+    risen = pose(body(twist=-14, lean=-1, crouch=0.6, head_down=11, head_turn=0), leg('right', -9, 8, 5, 1), leg('left', 7, 8, 6, 2))
+    level_ = (-0.985, 0.1, 0.14)
+    glare = ((9.6, 26.2, 7.4), level_, _edge_to(level_, (0, 1.0, 0.35)))
+    turned = ((9.6, 25.8, 7.6), (-0.985, 0.06, 0.16), _edge_to((-0.985, 0.06, 0.16), (0, 0.75, 0.9)))
+    build('miwa_abs_glare', 1300, [K(0, deep, None, 'saya'), K(170, stance_body(0.8, twist=26), Saya(1.0), 'saya', 'inout'),
+                                   K(330, pose(body(twist=4, lean=6, crouch=1.4, head_down=4), leg('right', -16, 16, 5, 0), leg('left', 14, 14, 6, 2)), ((3.0, 19.0, 10.0), (-0.75, -0.05, 0.66), (0.3, 0.9, 0.4)), 'saya', 'inout'),
+                                   K(560, tall, glare, 'saya', 'out'), K(960, risen, turned, 'saya', 'inout'), K(1300, risen, turned, 'saya', 'linear')],
+          hold=True, blend_in=60, step=25)
+
+    def paces(ph, twist=-4.0):
+        # A slow stride, heel to toe, each foot flat while it carries her: the drop is solved so the lower sole is on the ground.
+        def side(p):
+            fwd = math.cos(p)                       # 1 out in front, -1 behind
+            lift = max(0.0, -math.sin(p))           # (coming through)
+            thigh, knee = -25.0 * fwd - 14.0 * lift, 7.0 + 40.0 * lift
+            return thigh, knee, -(thigh + knee) * 0.75 * (1 - lift) + 8 * lift
+        r_, l_ = side(ph), side(ph + math.pi)
+        p = pose(body(twist=twist + 5 * math.cos(ph), lean=3, crouch=0, head_down=9, head_turn=0),
+                 leg('right', r_[0], r_[1], 3, r_[2]), leg('left', l_[0], l_[1], 3, l_[2]))
+        p['root']['pos'][1] = -(24 - max(_sole(p, 'right'), _sole(p, 'left')))
+        return p
+
+    def dragged(bod, press=4.6):
+        # The point on the ground, out behind her right side, whatever height the stride has her at.
+        grip = (10.2, 11.4, -0.6)
+        flat_ = np.array([0.42, 0.0, -0.9]) / np.linalg.norm([0.42, 0.0, -0.9])
+        down = (grip[1] + bod['root']['pos'][1] + press) / 24.6
+        b = flat_ * math.sqrt(1 - down * down) + np.array([0, -down, 0])
+        return (grip, tuple(b), _edge_to(tuple(b), (0, -1, 0)))
+    first = paces(0)
+    side_ = pose(body(twist=-2, lean=3, crouch=0.8, head_down=9), leg('right', -12, 12, 4, 0), leg('left', 9, 10, 5, 2))
+    build('miwa_abs_drop', 400, [K(0, risen, turned, 'saya'), K(130, side_, ((11.0, 17.0, 6.0), (0.1, 0.35, 0.93), _edge_to((0.1, 0.35, 0.93), (0.6, -0.8, 0))), 'saya', 'inout'),
+                                 K(270, first, dragged(first, 9.5), 'saya', 'in'), K(400, first, dragged(first, 9.5), 'saya', 'linear')],
+          hold=True, blend_in=0, step=20)
+    build('miwa_abs_walk', 1000, [K(1000 * i / 16, paces(2 * math.pi * i / 16), dragged(paces(2 * math.pi * i / 16)), 'saya', 'linear') for i in range(17)],
+          loop=(0, 1000), blend_in=60, step=62.5)
+    # She plants the front foot and coils down over it with the point still in the ground behind her, leaning on it...
+    coil = pose(body(twist=40, lean=12, crouch=4.4, head_down=-2, head_turn=-16), leg('right', 24, 26, 6, 6), leg('left', -40, 46, 5, -4))
+    set_ = pose(body(twist=48, lean=15, crouch=5.0, head_down=-2, head_turn=-20), leg('right', 28, 28, 6, 6), leg('left', -44, 52, 5, -4))
+    # ...and rips it out of there: low on her right, up across through them, to high over her left shoulder.
+    tear = ((9.0, 11.5, 6.5), (0.62, -0.5, 0.6), _edge_to((0.62, -0.5, 0.6), (-0.6, 0.4, 0.8)), pose(body(twist=24, lean=14, crouch=4.4, head_down=0, head_turn=-10), leg('right', 26, 26, 6, 6), leg('left', -42, 48, 5, -4)))
+    rip = ((0.5, 18.0, 11.5), (-0.05, 0.42, 0.9), _edge_to((-0.05, 0.42, 0.9), (-0.7, 0.72, 0)), pose(body(twist=-8, lean=5, crouch=3.0, head_down=0, head_turn=4), leg('right', 26, 22, 6, 6), leg('left', -36, 38, 5, -4)))
+    high_ = (ext((-0.55, 1.0, 0.2), 6.8), (-0.5, 0.84, -0.2), _edge_to((-0.5, 0.84, -0.2), (-0.4, 0.3, -0.9)), pose(body(twist=-34, lean=-4, crouch=2.0, head_down=0, head_turn=16), leg('right', 26, 20, 6, 6), leg('left', -30, 30, 5, -4)))
+    # (It carries on back over her shoulder, slowing all the way, and is kept there while the cuts it earned land.)
+    over_ = (ext((-0.62, 0.92, 0.0), 6.4), (-0.42, 0.6, -0.68), _edge_to((-0.42, 0.6, -0.68), (-0.3, -0.3, -0.9)), pose(body(twist=-44, lean=-7, crouch=1.8, head_down=0, head_turn=22), leg('right', 26, 18, 6, 6), leg('left', -28, 28, 5, -4)))
+    build('miwa_abs_heavy', 900, [K(0, first, dragged(first), 'saya'), K(230, coil, dragged(coil, 9.5), 'saya', 'inout'), K(385, set_, dragged(set_, 9.5), 'saya', 'linear'),
+                                  K(450, tear[3], tear[:3], 'saya', 'in'), K(500, rip[3], rip[:3], 'saya', 'linear'), K(500 + FOLLOW, high_[3], high_[:3], 'saya', 'linear'),
+                                  K(720, over_[3], over_[:3], 'saya', 'out'), at_rest(900, over_, 'inout', left='saya', further=0.7)],
+          blend_in=0, blend_out=160, step=8, hold=True, slash=(432, 500 + FOLLOW), hide_blade=(432, 525))
+    build('miwa_abs_noto', 640, [at_rest(0, over_, 'linear', left='saya', further=0.7), K(90, cut_body(-18, lean=2, crouch=2.6), over_[:3], 'saya', 'inout'), K(230, cut_body(-22, lean=8, crouch=2.8), (ext((0.95, -0.35, 0.3), 8.0), (0.9, -0.3, 0.3), (0.2, -0.9, -0.3)), 'saya', 'inout'),
+                                 K(370, cut_body(-22, crouch=2.4), NOTO_KEY, 'saya', 'inout'), K(440, ready, None, 'saya', 'in'), K(640, ready, None, 'saya', 'linear')], blend_in=0, blend_out=160)
 
 
 def main():

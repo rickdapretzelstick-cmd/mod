@@ -434,7 +434,7 @@ class ClipData:
         seq = Seq(start + period * cycles)
         breathe(seq, {b: ({'rot': v['rot']} if 'rot' in v else {'pos': v['pos']}) for b, v in base.items()}, start, period, cycles,
                 amp=amp, tremble=tremble)
-        for bone, tr in seq.tracks.items():
+        for (bone, _), tr in seq.tracks.items():
             for t, val, ch, e in tr:
                 if t > start + 0.5:
                     self._insert(bone, ch, t, val, e)

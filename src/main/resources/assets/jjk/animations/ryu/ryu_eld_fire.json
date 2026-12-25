@@ -14,56 +14,96 @@
    "bones": {
     "head": {
      "rot": [
-      2,
-      -14,
-      0
+      6,
+      -26,
+      9
      ],
      "ease": "EASE_IN_OUT"
     },
     "chest": {
      "rot": [
-      2,
-      -30,
-      0
-     ],
-     "ease": "EASE_IN_OUT"
-    },
-    "rightArm": {
-     "rot": [
-      -92,
-      -20,
+      -2,
+      30,
       0
      ],
      "ease": "EASE_IN_OUT"
     },
     "leftArm": {
      "rot": [
-      -76,
-      46,
-      -4
+      -92,
+      -28,
+      0
      ],
      "ease": "EASE_IN_OUT"
     },
-    "rightThigh": {
+    "leftForearm": {
      "rot": [
-      26,
+      -8,
       0,
-      8
+      0
+     ],
+     "ease": "EASE_IN_OUT"
+    },
+    "leftHand": {
+     "rot": [
+      6,
+      0,
+      0
+     ],
+     "ease": "EASE_IN_OUT"
+    },
+    "rightArm": {
+     "rot": [
+      12,
+      0,
+      10
+     ],
+     "ease": "EASE_IN_OUT"
+    },
+    "rightForearm": {
+     "rot": [
+      -16,
+      0,
+      0
      ],
      "ease": "EASE_IN_OUT"
     },
     "leftThigh": {
      "rot": [
-      -30,
+      -22,
       0,
       -8
      ],
      "ease": "EASE_IN_OUT"
     },
+    "leftShin": {
+     "rot": [
+      14,
+      0,
+      0
+     ],
+     "ease": "EASE_IN_OUT"
+    },
+    "rightThigh": {
+     "rot": [
+      20,
+      0,
+      10
+     ],
+     "ease": "EASE_IN_OUT"
+    },
+    "rightShin": {
+     "rot": [
+      10,
+      0,
+      0
+     ],
+     "ease": "EASE_IN_OUT"
+    },
     "hips": {
      "rot": [
-      6,
-      -24,
+      0,
+      14,
       0
      ],
      "ease": "EASE_IN_OUT"
@@ -71,8 +111,8 @@
     "root": {
      "pos": [
       0,
-      -4.5,
-      -1.5
+      -1.8,
+      -1
      ],
      "ease": "EASE_IN_OUT"
     }
@@ -83,16 +123,16 @@
    "bones": {
     "chest": {
      "rot": [
-      5.14,
-      -24.0,
+      1.14,
+      36.0,
       0.0
      ],
      "ease": "EASE_IN_OUT"
     },
     "hips": {
      "rot": [
-      12.4,
-      -20.7,
+      6.4,
+      17.3,
       0.0
      ],
      "ease": "EASE_IN_OUT"
@@ -100,8 +140,21 @@
     "root": {
      "pos": [
       0.0,
-      -5.1,
-      -1.01
+      -2.4,
+      -0.51
+     ],
+     "ease": "EASE_IN_OUT"
+    }
+   }
+  },
+  {
+   "t": 30,
+   "bones": {
+    "rightArm": {
+     "rot": [
+      7.1,
+      0.0,
+      5.8
      ],
      "ease": "EASE_IN_OUT"
     }
@@ -112,9 +165,9 @@
    "bones": {
     "head": {
      "rot": [
-      6.94,
-      -17.0,
-      0.0
+      11.0,
+      -29.0,
+      9.0
      ],
      "ease": "EASE_IN_OUT"
     }
@@ -125,8 +178,8 @@
    "bones": {
     "hips": {
      "rot": [
-      -10.0,
-      -27.3,
+      -16.0,
+      10.7,
       0.0
      ],
      "ease": "EASE_IN"
@@ -134,8 +187,8 @@
     "root": {
      "pos": [
       0.0,
-      -5.44,
-      -4.06
+      -3.31,
+      -3.56
      ],
      "ease": "EASE_IN"
     }
@@ -146,8 +199,8 @@
    "bones": {
     "chest": {
      "rot": [
-      -10.1,
-      -36.0,
+      -14.1,
+      24.0,
       0.0
      ],
      "ease": "EASE_IN"
@@ -159,8 +212,8 @@
    "bones": {
     "hips": {
      "rot": [
-      6,
-      -24,
+      0,
+      14,
       0
      ],
      "ease": "EASE_IN"
@@ -168,8 +221,8 @@
     "root": {
      "pos": [
       0,
-      -4,
-      -4
+      -2.4,
+      -3.5
      ],
      "ease": "EASE_IN"
     }
@@ -180,9 +233,9 @@
    "bones": {
     "head": {
      "rot": [
-      -12.1,
-      -11.0,
-      0.0
+      -4.0,
+      -23.0,
+      9.0
      ],
      "ease": "EASE_IN"
     }
@@ -193,8 +246,8 @@
    "bones": {
     "chest": {
      "rot": [
-      -6,
-      -30,
+      -10,
+      30,
       0
      ],
      "ease": "EASE_IN"
@@ -204,19 +257,19 @@
   {
    "t": 92,
    "bones": {
-    "rightThigh": {
+    "leftThigh": {
      "rot": [
-      26,
+      -22,
       0,
-      8
+      -8
      ],
      "ease": "EASE_IN"
     },
-    "leftThigh": {
+    "rightThigh": {
      "rot": [
-      -30,
+      20,
       0,
-      -8
+      10
      ],
      "ease": "EASE_IN"
     }
@@ -226,19 +279,61 @@
    "t": 100,
    "marker": "contact",
    "bones": {
-    "rightArm": {
+    "leftArm": {
      "rot": [
       -100,
-      -20,
+      -28,
       0
      ],
      "ease": "EASE_IN"
     },
-    "leftArm": {
+    "rightArm": {
      "rot": [
-      -84,
-      46,
-      -4
+      26,
+      0,
+      22
+     ],
+     "ease": "EASE_IN"
+    }
+   }
+  },
+  {
+   "t": 112,
+   "bones": {
+    "leftShin": {
+     "rot": [
+      14,
+      0,
+      0
+     ],
+     "ease": "EASE_IN"
+    },
+    "rightShin": {
+     "rot": [
+      10,
+      0,
+      0
+     ],
+     "ease": "EASE_IN"
+    }
+   }
+  },
+  {
+   "t": 118,
+   "bones": {
+    "leftForearm": {
+     "rot": [
+      -8,
+      0,
+      0
+     ],
+     "ease": "EASE_IN"
+    },
+    "rightForearm": {
+     "rot": [
+      -16,
+      0,
+      0
      ],
      "ease": "EASE_IN"
     }
@@ -249,8 +344,21 @@
    "bones": {
     "head": {
      "rot": [
-      -6,
-      -14,
+      6,
+      -26,
+      9
+     ],
+     "ease": "EASE_IN"
+    }
+   }
+  },
+  {
+   "t": 125,
+   "bones": {
+    "leftHand": {
+     "rot": [
+      6,
+      0,
       0
      ],
      "ease": "EASE_IN"
@@ -263,8 +371,8 @@
     "root": {
      "pos": [
       0.0,
-      -4.0,
-      -4.0
+      -2.4,
+      -3.5
      ],
      "ease": "LINEAR"
     }
@@ -275,8 +383,8 @@
    "bones": {
     "hips": {
      "rot": [
-      6.0,
-      -24.0,
+      0.0,
+      14.0,
       0.0
      ],
      "ease": "LINEAR"
@@ -288,8 +396,8 @@
    "bones": {
     "chest": {
      "rot": [
-      -5.4,
-      -30.0,
+      -9.4,
+      30.0,
       0.0
      ],
      "ease": "LINEAR"
@@ -299,19 +407,19 @@
   {
    "t": 152,
    "bones": {
-    "rightThigh": {
+    "leftThigh": {
      "rot": [
-      26.0,
+      -22.0,
       0.0,
-      8.0
+      -8.0
      ],
      "ease": "LINEAR"
     },
-    "leftThigh": {
+    "rightThigh": {
      "rot": [
-      -30.0,
+      20.0,
       0.0,
-      -8.0
+      10.0
      ],
      "ease": "LINEAR"
     }
@@ -320,19 +428,61 @@
   {
    "t": 160,
    "bones": {
-    "rightArm": {
+    "leftArm": {
      "rot": [
       -100.0,
-      -20.0,
+      -28.0,
       0.0
      ],
      "ease": "LINEAR"
     },
-    "leftArm": {
+    "rightArm": {
      "rot": [
-      -84.0,
-      46.0,
-      -4.0
+      26.0,
+      0.0,
+      22.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 172,
+   "bones": {
+    "leftShin": {
+     "rot": [
+      14.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "rightShin": {
+     "rot": [
+      10.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 178,
+   "bones": {
+    "leftForearm": {
+     "rot": [
+      -8.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "rightForearm": {
+     "rot": [
+      -16.0,
+      0.0,
+      0.0
      ],
      "ease": "LINEAR"
     }
@@ -343,9 +493,9 @@
    "bones": {
     "head": {
      "rot": [
-      -6.0,
-      -14.0,
-      0.0
+      6.0,
+      -26.0,
+      9.0
      ],
      "ease": "LINEAR"
     }
@@ -356,11 +506,24 @@
    "bones": {
     "hips": {
      "rot": [
-      4.44,
-      -24.7,
+      -1.56,
+      13.3,
       0.0
      ],
      "ease": "EASE_OUT"
+    }
+   }
+  },
+  {
+   "t": 190,
+   "bones": {
+    "leftHand": {
+     "rot": [
+      6.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
     }
    }
   },
@@ -369,8 +532,8 @@
    "bones": {
     "chest": {
      "rot": [
-      -7.31,
-      -31.28,
+      -11.31,
+      28.72,
       0.0
      ],
      "ease": "EASE_OUT"
@@ -378,13 +541,13 @@
    }
   },
   {
-   "t": 242,
+   "t": 220,
    "bones": {
-    "head": {
+    "rightArm": {
      "rot": [
-      -8.23,
-      -13.36,
-      0.0
+      27.03,
+      0.0,
+      23.18
      ],
      "ease": "EASE_OUT"
     }
@@ -396,8 +559,8 @@
     "root": {
      "pos": [
       0.0,
-      -4.48,
-      -3.65
+      -2.7,
+      -3.15
      ],
      "ease": "EASE_IN_OUT"
     }
@@ -408,8 +571,8 @@
    "bones": {
     "hips": {
      "rot": [
-      -1.2,
-      -25.48,
+      -7.2,
+      12.52,
       0.0
      ],
      "ease": "EASE_IN_OUT"
@@ -421,8 +584,8 @@
    "bones": {
     "chest": {
      "rot": [
-      -2.21,
-      -32.7,
+      -6.21,
+      27.3,
       0.0
      ],
      "ease": "EASE_IN_OUT"
@@ -434,9 +597,9 @@
    "bones": {
     "head": {
      "rot": [
-      -2.61,
-      -12.65,
-      0.0
+      2.0,
+      -24.65,
+      9.0
      ],
      "ease": "EASE_IN_OUT"
     }
@@ -447,56 +610,96 @@
    "bones": {
     "head": {
      "rot": [
-      2,
-      -14,
-      0
+      6,
+      -26,
+      9
      ],
      "ease": "EASE_OUT"
     },
     "chest": {
      "rot": [
-      2,
-      -30,
-      0
-     ],
-     "ease": "EASE_OUT"
-    },
-    "rightArm": {
-     "rot": [
-      -94,
-      -20,
+      -2,
+      30,
       0
      ],
      "ease": "EASE_OUT"
     },
     "leftArm": {
      "rot": [
-      -78,
-      46,
-      -4
+      -94,
+      -28,
+      0
      ],
      "ease": "EASE_OUT"
     },
-    "rightThigh": {
+    "leftForearm": {
      "rot": [
-      26,
+      -8,
       0,
-      8
+      0
+     ],
+     "ease": "EASE_OUT"
+    },
+    "leftHand": {
+     "rot": [
+      6,
+      0,
+      0
+     ],
+     "ease": "EASE_OUT"
+    },
+    "rightArm": {
+     "rot": [
+      18,
+      0,
+      16
+     ],
+     "ease": "EASE_OUT"
+    },
+    "rightForearm": {
+     "rot": [
+      -16,
+      0,
+      0
      ],
      "ease": "EASE_OUT"
     },
     "leftThigh": {
      "rot": [
-      -30,
+      -22,
       0,
       -8
      ],
      "ease": "EASE_OUT"
     },
+    "leftShin": {
+     "rot": [
+      14,
+      0,
+      0
+     ],
+     "ease": "EASE_OUT"
+    },
+    "rightThigh": {
+     "rot": [
+      20,
+      0,
+      10
+     ],
+     "ease": "EASE_OUT"
+    },
+    "rightShin": {
+     "rot": [
+      10,
+      0,
+      0
+     ],
+     "ease": "EASE_OUT"
+    },
     "hips": {
      "rot": [
-      6,
-      -24,
+      0,
+      14,
       0
      ],
      "ease": "EASE_OUT"
@@ -504,8 +707,8 @@
     "root": {
      "pos": [
       0,
-      -4,
-      -3
+      -2.2,
+      -2.5
      ],
      "ease": "EASE_OUT"
     }

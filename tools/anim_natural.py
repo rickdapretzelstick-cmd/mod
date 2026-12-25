@@ -25,7 +25,7 @@ FEET_LEAD = 34.0
 BODY_SOFT, BLADE_SOFT = 24.0, 9.0   # ms (one sigma)
 BODY_T, BODY_CAP = 75.0, {'hips': 5.0, 'chest': 7.0, 'head': 5.0, 'neck': 3.0}   # ms, degrees
 BLADE_T, BLADE_CAP, GRIP_CAP = 95.0, 15.0, 1.4                                   # ms, degrees, px
-AIR = ('air', 'downslam', 'stomp', 'uppercut', 'step', 'dash', 'legs', 'sprint', 'flash')
+AIR = ('air', 'downslam', 'stomp', 'uppercut', 'step', 'dash', 'legs', 'abs_walk', 'sprint', 'flash')
 FLOOR = 24.0
 FOOT = np.array([[0, 2, z, 1.0] for z in (-2, 0, 2)])
 

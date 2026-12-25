@@ -492,6 +492,41 @@ public final class Glow {
     }
 
     /**
+     * A band lying flat on the ground along {@code pts}, solid across the inner {@code solid} share of each half-width and
+     * feathered to nothing at its edge: alpha-blended (a mark in the earth), or added as light.
+     */
+    public static void groundBand(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float solid, float r, float g, float b, float[] alphas, boolean light) {
+        if (pts.length < 2) return;
+        Vector3f[] side = new Vector3f[pts.length];
+        for (int i = 0; i < pts.length; i++) {
+            Vector3f t = new Vector3f(pts[Math.min(pts.length - 1, i + 1)]).sub(pts[Math.max(0, i - 1)]);
+            Vector3f sd = new Vector3f(-t.z, 0, t.x);
+            if (sd.lengthSquared() < 1e-10f) sd.set(0, 0, 0);
+            else sd.normalize();
+            side[i] = sd.mul(widths[i]);
+        }
+        SubmitNodeCollector.CustomGeometryRenderer geo = (pose, buf) -> {
+            for (int i = 0; i + 1 < pts.length; i++) {
+                if (widths[i] <= 0 && widths[i + 1] <= 0 || alphas[i] <= 0 && alphas[i + 1] <= 0) continue;
+                Vector3f p0 = pts[i], p1 = pts[i + 1], s0 = side[i], s1 = side[i + 1];
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    float k = sign * solid;
+                    buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, alphas[i]);
+                    buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, alphas[i + 1]);
+                    buf.addVertex(pose, p1.x + s1.x * k, p1.y, p1.z + s1.z * k).setColor(r, g, b, alphas[i + 1]);
+                    buf.addVertex(pose, p0.x + s0.x * k, p0.y, p0.z + s0.z * k).setColor(r, g, b, alphas[i]);
+                    buf.addVertex(pose, p0.x + s0.x * k, p0.y, p0.z + s0.z * k).setColor(r, g, b, alphas[i]);
+                    buf.addVertex(pose, p1.x + s1.x * k, p1.y, p1.z + s1.z * k).setColor(r, g, b, alphas[i + 1]);
+                    buf.addVertex(pose, p1.x + s1.x * sign, p1.y, p1.z + s1.z * sign).setColor(r, g, b, 0f);
+                    buf.addVertex(pose, p0.x + s0.x * sign, p0.y, p0.z + s0.z * sign).setColor(r, g, b, 0f);
+                }
+            }
+        };
+        if (light) submit(c, ps, geo);
+        else c.submitCustomGeometry(ps, INK, geo);
+    }
+
+    /**
      * Black lightning from {@code a} to {@code b} (pose-local): many short jagged segments, a solid black core with hard
      * edges and only a thin crimson rim (both alpha-blended, so it stays black on sky or snow), with {@code forks} short
      * branches. Change {@code seed} every tick and it re-jags, so it crackles. {@code jag} 0 draws a straight streak.
