@@ -56,7 +56,7 @@ public final class FilmCity {
             for (int z = -EDGE; z <= EDGE; z++) {
                 boolean plaza = Math.abs(x) <= PLAZA && Math.abs(z) <= PLAZA;
                 boolean asphalt = road(x, z) || plaza && Math.abs(x) + Math.abs(z) <= PLAZA + ROAD + 4;
-                for (int y = -3; y < 0; y++) set(x, y, z, y == -1 ? "gravel" : "stone");
+                for (int y = -3; y < 0; y++) set(x, y, z, y == -1 ? "gravel" : y == -3 ? "bedrock" : "stone");
                 String top = asphalt ? rnd.nextInt(7) == 0 ? "gray_concrete_powder" : "gray_concrete" : rnd.nextInt(9) == 0 ? "polished_andesite" : "smooth_stone";
                 // The crossings: a zebra at each road's mouth, and the two diagonals between them.
                 if (asphalt && plaza) {
