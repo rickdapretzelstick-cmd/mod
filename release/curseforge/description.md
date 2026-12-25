@@ -45,7 +45,7 @@ A walking cannon who overheats if he fires too much. **Granite Blast** can be ta
 **Full Release:** his whole reserve in one enormous beam. Fire it while he's running hot and he awakens into **Decadence**, with four heavy new moves.
 
 ### Kasumi Miwa
-A sheathed katana and no cursed technique, just timing. **Batto Circle** plants her feet and turns her moves into quick-draw cuts, but her screen goes dark and she can only see people who are **moving** or inside the circle. If you're fighting her, stand still.
+A **New Shadow Style** swordswoman. She wasn't born with a cursed technique, so she fights with a sheathed katana and her school's Simple Domain. That's **Batto Circle**: it plants her feet and turns her moves into quick-draw cuts, but her screen goes dark and she can only see people who are **moving** or inside the circle. If you're fighting her, stand still.
 
 **Absolute Batto Circle:** for eight seconds she parries everything that comes near, sends beams back to whoever fired them, and stores up cuts to release all at once.
 
