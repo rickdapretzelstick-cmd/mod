@@ -70,6 +70,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
                 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
         switch (scene) {
             case "r_combo" -> combo();
+            case "r_pickups" -> pickups();
             case "r_gojo" -> gojoBasics();
             case "r_purple" -> purple();
             case "r_yuji" -> flash();
@@ -176,21 +177,73 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         }
         light(MeleeInputPayload.FLAG_JUMP);
         mark("R_LAUNCH");
-        cam(new float[] {112, 5.2f, -0.2f, 1.2f});
-        film(16);
-        // Up after them as they come back down: a real jump, then the air chain.
-        for (int i = 0; i < 60 && heightAbove() > 3.4; i++) film(1);
+        cam(new float[] {104, 5.6f, 0.6f, 1.4f});
+        // Up after them once they start to come down: the first air hit turns the jump into the air lock.
+        film(12);
+        for (int i = 0; i < 40 && (heightAbove() > 4.6 || !falling()); i++) film(1);
         mark("R_AIR");
-        cam(new float[] {84, 4.6f, -0.2f, 1.2f});
-        ctx.runOnClient(mc -> mc.player.setXRot(-40));
-        in.holdKey(key("key.jump"));
-        film(3);
-        in.releaseKey(key("key.jump"));
+        cam(new float[] {76, 4.8f, 0.2f, 1.2f});
+        ctx.runOnClient(mc -> mc.player.setXRot(-55));
+        // (The top of a jump: a key press doesn't lift the player while the game is stepped a tick at a time.)
+        act((p, d) -> {
+            p.teleportTo(p.level(), p.getX(), p.getY() + 1.25, p.getZ(), java.util.Set.of(), p.getYRot(), -55f, false);
+            p.setOnGround(false);
+        });
         for (int i = 0; i < 4; i++) {
             light(MeleeInputPayload.FLAG_AIRBORNE);
-            film(i == 3 ? 24 : 7);
+            film(i == 3 ? 26 : 7);
         }
         ctx.runOnClient(mc -> mc.player.setXRot(0));
+        both(0);
+    }
+
+    private boolean falling() {
+        return server.computeOnServer(s -> {
+            Entity d = nearestDummy(hero(s));
+            return d == null || d.getDeltaMovement().y < 0;
+        });
+    }
+
+    /** Pick-ups the narration asked for: the whole ground chain, a plain punch, and Miwa's sword work. */
+    private void pickups() {
+        cast("yuji", "hakari", DAY);
+        field(2.4);
+        freeze();
+        mark("R_CHAIN");
+        both(0.5f);
+        cam(new float[] {292, 4.6f, 0.2f, 1.2f});
+        film(3);
+        for (int i = 0; i < 4; i++) {
+            light(0);
+            film(i == 3 ? 24 : 7);
+        }
+        unfreeze();
+        clearDummies();
+        FilmSkins.dummy = "gojo";
+        cmd("time set " + NIGHT);
+        field(3);
+        ctx.waitTicks(30);
+        freeze();
+        mark("R_PUNCH");
+        both(0.5f);
+        cam(new float[] {70, 4.4f, 0.3f, 1.3f});
+        film(3);
+        tap(AbilitySlot.SKILL_3);
+        film(38);
+        unfreeze();
+        clearDummies();
+        cast("miwa", "sukuna", DUSK);
+        field(2.4);
+        ctx.waitTicks(10);
+        freeze();
+        mark("R_BLADE");
+        both(0.5f);
+        cam(new float[] {62, 4.2f, 0.1f, 1.1f});
+        film(3);
+        for (int i = 0; i < 4; i++) {
+            light(0);
+            film(i == 3 ? 22 : 7);
+        }
         both(0);
     }
 
@@ -478,7 +531,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         ctx.waitTicks(Math.max(10, fires));
         film(8);
         tap(AbilitySlot.ULTIMATE);
-        film(62);
+        film(84);
     }
 
     // --- Clashes ---
@@ -549,7 +602,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
     }
 
     private void domainShorts() {
-        String[][] all = {{"gojo", "sukuna", "0"}, {"yuji", "gojo", "1"}, {"yuta", "hakari", "3"}};
+        String[][] all = {{"yuji", "gojo", "1"}};    // (The others are in the older showcase's "domains" scene.)
         for (String[] d : all) {
             FilmSkins.hero = d[0].equals("yuji") ? "sukuna" : d[0];
             FilmSkins.dummy = d[1];
