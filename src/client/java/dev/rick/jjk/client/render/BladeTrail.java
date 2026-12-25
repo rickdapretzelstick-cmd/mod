@@ -24,39 +24,33 @@ import java.util.Map;
 /**
  * The slash a katana cuts through the air (New Shadow Style), traced off the real cutting edge.
  *
- * <p>Every frame, seven points along the drawn blade's curved edge (client/render/YutaGear.miwaEdge, through the same
- * hand transform the sword is drawn with, client/anim/HandPos) are recorded. The surface they swept over the last couple of
- * ticks is rebuilt smoothly between frames (Catmull-Rom through the samples, so a cut is an arc, not a fan of flat
- * facets). Only a cut leaves a trail (one of her attack clips, inside its cutting window: {@link #cutWindow}). The slash is the band the outer half of the blade swept, clear toward the hilt and white at the edge, with
- * the edge's own line along it; it fades evenly to fully transparent 0.2 s behind the blade. It is lit only while the blade is moving fast and only
- * as much as the edge leads the motion: a real cut, edge first, flares; the flat of a blade being repositioned doesn't.
- * The steel itself glints along its edge while it cuts.
+ * <p>Most of her cuts are baked with their clip and drawn as one crescent (SlashArc). The parry and Piercing Advance are
+ * followed as they happen instead: every frame, points along the drawn blade's curved edge (client/render/YutaGear.miwaEdge,
+ * through the same hand transform the sword is drawn with, client/anim/HandPos) are recorded, and while the clip is inside
+ * its cutting window ({@link #cutWindow}) the same crescent, or a lance of light for a thrust, is drawn along their path.
  */
 public final class BladeTrail {
     private static final int STATIONS = 7;
 
     /**
-     * One sample of the blade: when, the edge points (habaki to point, world), the edge's facing at the point, and
-     * whether a cut was in progress (only cuts leave a trail).
+     * One sample of the blade: when, the edge points (habaki to point, world), and whether a cut was in
+     * progress (only cuts leave a trail).
      */
-    private record Sample(float time, Vec3[] edge, Vec3 facing, boolean cutting) {
+    private record Sample(float time, Vec3[] edge, boolean cutting) {
         Vec3 tip() {
             return edge[STATIONS - 1];
         }
     }
 
     private static final Map<Integer, ArrayDeque<Sample>> TRAILS = new HashMap<>();
-    /** How long the slash lingers (ticks): 0.2 s, fading evenly to clear. */
+    /** How long the blade's positions are kept, and a baked slash counts as where the blade is (ticks). */
     private static final float LIFE = 4f;
-    /** Tip speed (blocks a tick) below which the blade leaves no trail, and at which it is full. */
-    private static final float SLOW = 0.2f, FAST = 0.9f;
     /** The edge station the trail's band starts from (it spans from here out to the point). */
     private static final int BAND_FROM = 3;
     private static final float GRIP_Y = 2f, GRIP_Z = -0.2f;
-    private static final float[] HOT = {1f, 1f, 1f};
     /** What a cut is made of behind its white edge. */
     private static final float[] STEEL = {0.5f, 0.76f, 1f};
-    /** Subdivisions between two samples when the surface is rebuilt. */
+    /** Subdivisions between two samples when the path is rebuilt. */
     private static final int SUB = 4;
 
     private BladeTrail() {}
@@ -78,15 +72,18 @@ public final class BladeTrail {
                 Vector3f v = YutaGear.miwaEdge(0.08f + 0.92f * i / (STATIONS - 1)).add(0, GRIP_Y, GRIP_Z);
                 edge[i] = vec(hand.transformPosition(v));
             }
-            Vector3f f = hand.transformDirection(new Vector3f(0, 1, 0));
             ArrayDeque<Sample> q = TRAILS.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
             Sample last = q.peekLast();
             // Frames drawn at the same moment (a paused game, a second pass) add nothing.
-            if (last == null || time - last.time > 1e-3f) q.addLast(new Sample(time, edge, new Vec3(f.x, f.y, f.z).normalize(), cutting(le.getId())));
+            if (last == null || time - last.time > 1e-3f) {
+                Sample s = new Sample(time, edge, cutting(le.getId()));
+                follow(le.getId(), last, s);
+                q.addLast(s);
+            }
             while (!q.isEmpty() && time - q.peekFirst().time > LIFE) q.removeFirst();
         }
         TRAILS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
-        for (ArrayDeque<Sample> q : TRAILS.values()) draw(c, ps, cam, q, time);
+        drawLive(c, ps, cam, time);
         emitSlashes(mc, time, partial);
         drawSlashes(c, ps, cam, time);
     }
@@ -213,7 +210,7 @@ public final class BladeTrail {
     @Nullable
     static float[] cutWindow(String clip) {
         return switch (clip) {
-            // (Every cut of hers draws its baked slash instead: see emitSlashes. These have none: the parry's block
+            // (Every other cut of hers has its slash baked in: see emitSlashes. These are followed live: the parry's block
             // and Piercing Advance's thrust, its lunge only; the coil before it doesn't cut.)
             case "miwa_parry" -> new float[] {30, 150};
             case "miwa_advance" -> new float[] {280, 380};
@@ -286,68 +283,88 @@ public final class BladeTrail {
         return best;
     }
 
-    private static void draw(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ArrayDeque<Sample> q, float time) {
-        if (q.size() < 2) return;
-        List<Sample> list = new ArrayList<>(q);
-        int n = list.size();
-        // Light per recorded sample: fast, edge-first, and fading with age.
-        float[] light = new float[n];
-        boolean any = false;
-        for (int i = 1; i < n; i++) {
-            Sample s = list.get(i), p = list.get(i - 1);
-            Vec3 move = s.tip().subtract(p.tip());
-            double step = move.length();
-            float speed = step > 2.6 ? 0 : (float) (step / Math.max(0.05, s.time - p.time));
-            float k = clamp((speed - SLOW) / (FAST - SLOW));
-            float lead = step > 1e-4 ? (float) Math.max(0, s.facing.dot(move.scale(1 / step))) : 0;
-            light[i] = s.cutting ? k * (0.45f + 0.55f * lead) : 0;
-            any |= light[i] > 0.01f;
+    // ---- Cuts followed as they happen (the parry, Piercing Advance) ----------------------------------------------
+
+    /** A cut drawn along the blade as it goes: the paths of its two ends so far (world), and when the blade last moved on. */
+    private static final class Live {
+        final int id;
+        final float start;
+        final List<Vec3> base = new ArrayList<>(), tip = new ArrayList<>();
+        float last;
+        boolean open = true;
+
+        Live(int id, float start) {
+            this.id = id;
+            this.start = start;
         }
-        if (!any) return;
-        light[0] = light[1] * 0.6f;
-        // Rebuild the surface between samples, smoothly.
-        int rows = (n - 1) * SUB + 1;
-        Vector3f[][] grid = new Vector3f[STATIONS][rows];
-        float[] a = new float[rows];
-        float[] age = new float[rows];
-        for (int r = 0; r < rows; r++) {
-            int i = Math.min(n - 2, r / SUB);
-            float u = (r - i * SUB) / (float) SUB;
-            if (r == rows - 1) {
-                i = n - 2;
-                u = 1;
-            }
-            Sample p0 = list.get(Math.max(0, i - 1)), p1 = list.get(i), p2 = list.get(i + 1), p3 = list.get(Math.min(n - 1, i + 2));
-            for (int st = 0; st < STATIONS; st++) grid[st][r] = rel(catmull(p0.edge[st], p1.edge[st], p2.edge[st], p3.edge[st], u), cam);
-            a[r] = light[i] + (light[i + 1] - light[i]) * u;
-            age[r] = (time - (p1.time + (p2.time - p1.time) * u)) / LIFE;
+
+        void add(Sample s) {
+            // (A blade all but still adds no point: two in one place would kink the curve.)
+            if (!tip.isEmpty() && tip.getLast().distanceTo(s.tip()) < 0.04) return;
+            base.add(s.edge[BAND_FROM]);
+            tip.add(s.tip());
+            last = s.time;
         }
+    }
+
+    private static final List<Live> LIVE = new ArrayList<>();
+    /** Half the width of a thrust's lance of light (blocks). */
+    private static final double LANCE = 0.16;
+
+    private static void follow(int id, @Nullable Sample before, Sample s) {
+        Live live = null;
+        for (Live l : LIVE) if (l.id == id && l.open) live = l;
+        if (!s.cutting) {
+            if (live != null) live.open = false;
+            return;
+        }
+        if (live == null) {
+            LIVE.add(live = new Live(id, s.time));
+            // From where the blade was as the cut began.
+            if (before != null && s.time - before.time < 1.5f && before.tip().distanceTo(s.tip()) < 2.6) live.add(before);
+        }
+        live.add(s);
+    }
+
+    private static void drawLive(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float time) {
+        LIVE.removeIf(l -> time - l.last > SLASH_LIFE || time < l.start);
         ps.pushPose();
-        // The slash: the band the outer half of the blade swept, clear toward the hilt and brightest at the edge, fading
-        // evenly from where the blade is now to fully transparent 0.2 s behind it.
-        float[] band = new float[rows];
-        for (int r = 0; r < rows; r++) band[r] = a[r] * 0.75f * clamp(1 - age[r]);
-        Glow.sweep(c, ps, grid[BAND_FROM], grid[STATIONS - 1], band, 0.0f, HOT[0], HOT[1], HOT[2]);
-        // The edge's own line along the outside of it.
-        float[] width = new float[rows], arc = new float[rows];
-        for (int r = 0; r < rows; r++) {
-            width[r] = 0.03f * (0.4f + 0.6f * clamp(1 - age[r]));
-            arc[r] = Math.min(1f, a[r] * 1.3f) * clamp(1 - age[r]);
-        }
-        Glow.ribbon(c, ps, grid[STATIONS - 1], width, arc, HOT[0], HOT[1], HOT[2]);
-        // The steel glinting along its edge while it cuts.
-        float now = a[rows - 1];
-        if (now > 0.15f) {
-            Vector3f[] edge = new Vector3f[STATIONS];
-            float[] ew = new float[STATIONS], ea = new float[STATIONS];
-            for (int st = 0; st < STATIONS; st++) {
-                edge[st] = grid[st][rows - 1];
-                ew[st] = 0.025f + 0.02f * st / (STATIONS - 1f);
-                ea[st] = now * (0.3f + 0.7f * st / (STATIONS - 1f));
+        for (Live l : LIVE) {
+            int n = l.tip.size();
+            if (n < 2) continue;
+            Vec3 along = l.tip.getLast().subtract(l.tip.getFirst());
+            if (along.length() < 0.4) continue;
+            int rows = (n - 1) * SUB + 1;
+            Vector3f[] tip = new Vector3f[rows], base = new Vector3f[rows];
+            for (int r = 0; r < rows; r++) {
+                int i = Math.min(n - 2, r / SUB), i0 = Math.max(0, i - 1), i3 = Math.min(n - 1, i + 2);
+                float u = (r - i * SUB) / (float) SUB;
+                tip[r] = rel(catmull(l.tip.get(i0), l.tip.get(i), l.tip.get(i + 1), l.tip.get(i3), u), cam);
+                base[r] = rel(catmull(l.base.get(i0), l.base.get(i), l.base.get(i + 1), l.base.get(i3), u), cam);
             }
-            Glow.ribbon(c, ps, edge, ew, ea, HOT[0], HOT[1], HOT[2]);
+            // Whole while the blade is still going; then it runs out and tears like every other cut.
+            float age = l.open ? 1.1f : Math.max(1.1f, time - l.last);
+            long seed = l.id * 7919L + (long) (l.start * 16);
+            Vec3 blade = l.tip.getLast().subtract(l.base.getLast()).normalize();
+            if (Math.abs(blade.dot(along.normalize())) < 0.85) {
+                SlashArc.cut(c.order(1), c.order(2), ps, tip, base, age, SLASH_LIFE, STEEL, 0.62f, seed);
+                continue;
+            }
+            // A thrust: the point goes where the blade points, so there is no arc. A lance of light instead, both sides of its line.
+            Vec3 side = along.cross(cam.subtract(l.tip.getLast()));
+            side = side.lengthSqr() < 1e-6 ? new Vec3(0, LANCE, 0) : side.normalize().scale(LANCE);
+            for (int k = -1; k <= 1; k += 2) {
+                Vector3f off = vec3f(side.scale(k));
+                Vector3f[] out = new Vector3f[rows];
+                for (int r = 0; r < rows; r++) out[r] = new Vector3f(tip[r]).add(off);
+                SlashArc.cut(c.order(1), c.order(2), ps, tip, out, age, SLASH_LIFE, STEEL, 1f, seed + k);
+            }
         }
         ps.popPose();
+    }
+
+    private static Vector3f vec3f(Vec3 v) {
+        return new Vector3f((float) v.x, (float) v.y, (float) v.z);
     }
 
     private static Vec3 catmull(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float t) {

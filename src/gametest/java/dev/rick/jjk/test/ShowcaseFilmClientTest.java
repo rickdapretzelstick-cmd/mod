@@ -95,6 +95,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "swell" -> swell();
                     case "point" -> point();
                     case "cuts" -> cuts();
+                    case "live" -> live();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
                     case "beam" -> finale();
@@ -1082,6 +1083,26 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             section(names[v] + "_AFTER;;;;1");
             film(16);
         }
+    }
+
+    /** The two cuts drawn along the moving blade: Piercing Advance and the parry. */
+    private void live() {
+        stage("miwa");
+        calm();
+        miwaMove("LIVE_ADVANCE", "PIERCING ADVANCE", 5, AbilitySlot.SKILL_3, WIDE_SIDE);
+        target(2.2);
+        ctx.waitTicks(30);
+        stanceUp();
+        freeze();
+        caption("LIVE_PARRY", "PARRY", "", MIWA);
+        cam(new float[] {68, 4.6f, 0.9f, 1.3f});
+        film(3);
+        tap(AbilitySlot.SKILL_5);
+        film(2);
+        dummyStrikes();
+        film(16);
+        unfreeze();
+        resetPlayer();
     }
 
     /** What her cuts leave in the air, close to: the M1 chain, Three-Beat Form and a Batto Circle draw. */
