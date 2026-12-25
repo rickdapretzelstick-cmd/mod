@@ -964,9 +964,10 @@ def moveset_clips():
     moon_thru = ((1.0, 17.0, 11.0), (0.25, 0.6, 0.76), _edge_to((0.25, 0.6, 0.76), (0.3, 0.9, -0.2)), cut_body(4, lean=2, crouch=2.4, fwd=1.5))
     moon_end = (ext((0.4, 0.92, -0.05), 8.6), (0.38, 0.92, -0.08), _edge_to((0.38, 0.92, -0.08), (0.2, 0.3, -1)),
                 pose(body(twist=26, lean=-8, crouch=1.2, head_down=-14), leg('right', -30, 30, 4), leg('left', 20, 30, 4)))
-    cut('miwa_rising_moon', 1000, 300, [K(0, deep, None, 'saya'), K(180, low, None, 'saya', 'inout'),
-                                        K(260, cut_body(-14, crouch=4.2, lunge=1.3), ((-3.0, 13.0, 6.5), (-0.62, -0.25, 0.74), (0.0, 0.9, 0.3)), 'saya', 'in')],
-        moon_thru, moon_end, noto_then(800, deep, dur=1000, frm=moon_end), 260)
+    # (The cut a hair before the server's tick 6: the blade is out as the hit shows.)
+    cut('miwa_rising_moon', 1000, 256, [K(0, deep, None, 'saya'), K(140, low, None, 'saya', 'inout'),
+                                        K(216, cut_body(-14, crouch=4.2, lunge=1.3), ((-3.0, 13.0, 6.5), (-0.62, -0.25, 0.74), (0.0, 0.9, 0.3)), 'saya', 'in')],
+        moon_thru, moon_end, noto_then(800, deep, dur=1000, frm=moon_end), 216)
 
     # 4 · Crosscut Pursuit. Cut 1 (played on 0, cut on 7 = 350 ms): the burst, drawn on arrival into a rising diagonal.
     cut('miwa_crosscut_1', 600, 350, [K(0, ready, None, 'saya'), K(120, _run(), None, 'saya', 'out'),
