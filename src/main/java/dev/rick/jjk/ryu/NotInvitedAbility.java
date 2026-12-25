@@ -135,7 +135,7 @@ public final class NotInvitedAbility extends Ability {
 
             private void throwWall(BlockPos wall, Vec3 flat, JJKConfig.Ryu cfg, boolean full) {
                 // The wall section he punched comes away whole and flies.
-                Destruction.sphere(level, Vec3.atCenterOf(wall), 1.7, 50f, 30, user, null);
+                Destruction.sphere(level, Vec3.atCenterOf(wall), 1.7, 50f, 30, user, null, "jjk:not_invited");
                 Fx.play(level, "ryu_wall_punch", Vec3.atCenterOf(wall), flat, 1f, user.getId());
                 Fx.shake(level, Vec3.atCenterOf(wall), 40, 1.2f, 14);
                 caster.addOverlay(new Debris(ability, caster, user, Vec3.atCenterOf(wall), flat, full ? cfg.invitedWallHeldRange : cfg.invitedWallRange,
@@ -183,7 +183,7 @@ public final class NotInvitedAbility extends Ability {
             BlockPos p = BlockPos.containing(pos);
             var st = level.getBlockState(p);
             if (!st.isAir() && !st.getCollisionShape(level, p).isEmpty()) {
-                if (Destruction.sphere(level, pos, 1.6, 50f, 24, user, null) > 0 && walls < 4) {
+                if (Destruction.sphere(level, pos, 1.6, 50f, 24, user, null, "jjk:not_invited") > 0 && walls < 4) {
                     walls++;
                     damage += RyuCombat.cfg().invitedWallDamage * 0.5f;
                     Fx.play(level, "ryu_wall_punch", pos, dir, 0.7f, user.getId());

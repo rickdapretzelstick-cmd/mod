@@ -145,6 +145,7 @@ public class JJKClient implements ClientModInitializer {
             ClientAnimations.clear();
             ScreenEffects.reset();
             dev.rick.jjk.client.render.Flashes.clear();
+            dev.rick.jjk.client.render.FlungBlocks.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
             dev.rick.jjk.client.cinematic.DomainCinematic.reset();
@@ -303,6 +304,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.clash.ClashClient.tick(mc);
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
+        if (mc.level != null && !mc.isPaused() && !mc.level.tickRateManager().isFrozen()) dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
         dev.rick.jjk.client.fx.MiwaFx.tick(mc);
         dev.rick.jjk.client.clash.ClashCamera.tick(mc);
         dev.rick.jjk.client.clash.BeamClashClient.tick(mc);
@@ -354,7 +356,7 @@ public class JJKClient implements ClientModInitializer {
             // Rough Energy's wind-up (JJS GIF): green, black-edged cursed energy boiling up the right arm, growing.
             if (e instanceof LivingEntity le) {
                 ClientState.Cast cast = ClientState.CASTS.get(le.getId());
-                if (cast != null && "rough_energy".equals(cast.ability())) roughArm(mc, le);
+                if (cast != null && "rough_energy".equals(cast.ability()) && cast.phase() < dev.rick.jjk.hakari.RoughEnergyAbility.STOMP_RISE) roughArm(mc, le);
             }
         }
         for (ClientState.Domain d : ClientState.DOMAINS.values()) {

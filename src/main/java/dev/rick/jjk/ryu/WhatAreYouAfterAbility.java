@@ -89,7 +89,7 @@ public final class WhatAreYouAfterAbility extends Ability {
                 // The floor, slammed: everyone near bounces up.
                 Fx.play(level, "ryu_floor_slam", user.position(), Vec3.ZERO, 1f, user.getId());
                 Fx.shake(level, user.position(), 28, 1f, 12);
-                Destruction.sphere(level, user.position().add(0, -0.6, 0), 2.2, 30f, 20, user, null);
+                Destruction.sphere(level, user.position().add(0, -0.6, 0), 2.2, 30f, 20, user, null, "jjk:what_are_you_after");
                 for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(3.2, 1, 3.2),
                         e -> Targeting.canTarget(user, e))) {
                     HakariCombat.hit(RyuCombat.strike(user, ID, cfg.afterSlam, true).tag(AttackTag.OTG)

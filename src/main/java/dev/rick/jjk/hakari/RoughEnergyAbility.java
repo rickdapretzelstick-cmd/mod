@@ -24,13 +24,16 @@ import org.jetbrains.annotations.Nullable;
  * 3 — Rough Energy. Hakari winds his fist up, packing sharp, coarse cursed energy around it, and punches with enough
  * force to send the target flying. Unblockable, but the wind-up and the recovery are long and punishable.
  * <ul>
- *   <li>In the air: he hovers for a split second to gather the energy, then stomps the ground; the shockwave launches
+ *   <li>In the air: he hovers for a split second, knees drawn up, gathering the energy round his feet, then drives
+ *       both legs into the ground, legs only; the shockwave launches
  *       everyone around upward (blockable from any side).</li>
  *   <li>From higher than a jump (off the Shutter Doors, say): the stomp is unblockable and does double damage.</li>
  * </ul>
  */
 public final class RoughEnergyAbility extends Ability {
     public static final String ID = "rough_energy";
+    /** The stomp's cast phases start here (the rise, the fall, the landing), so the client gathers its energy at his feet. */
+    public static final int STOMP_RISE = 3;
 
     public RoughEnergyAbility() {
         super(ID);
@@ -114,18 +117,19 @@ public final class RoughEnergyAbility extends Ability {
             private static final int HOVER = 6;
             private boolean high, slammed;
             private int slamAge;
-            private double startY;
+            private double startY, height;
 
             @Override
             public void start() {
-                high = heightAboveGround(user) > JJKConfig.get().hakari.roughHighAirHeight;
+                height = heightAboveGround(user);
+                high = height > JJKConfig.get().hakari.roughHighAirHeight;
                 startY = user.getY();
-                Anim.play(user, "rough_charge");
-                setPhase(0, HOVER);
+                Anim.play(user, "rough_stomp_rise");
+                setPhase(STOMP_RISE, HOVER);
                 // Up for a split second to gather the energy.
                 Motion.set(user, new Vec3(0, 0.28, 0));
                 Statuses.apply(user, CombatStatus.HOVER, HOVER);
-                Fx.play(level, "rough_charge", user.position().add(0, 1.1, 0), new Vec3(0, -1, 0), high ? 1.4f : 1f, user.getId());
+                Fx.play(level, "rough_charge", user.position().add(0, 0.5, 0), new Vec3(0, -1, 0), high ? 1.4f : 1f, user.getId());
             }
 
             @Override
@@ -137,14 +141,15 @@ public final class RoughEnergyAbility extends Ability {
                 }
                 if (!slammed) {
                     if (age == HOVER) {
-                        setPhase(1, 30);
-                        Anim.play(user, "rough_strike");
+                        setPhase(STOMP_RISE + 1, 30);
+                        Anim.play(user, "rough_stomp_drop");
                     }
                     Motion.set(user, new Vec3(0, -1.6, 0));
                     if (user.onGround() || age > HOVER + 30) {
                         slammed = true;
                         slamAge = age;
-                        setPhase(2, 10);
+                        setPhase(STOMP_RISE + 2, 10);
+                        Anim.play(user, "rough_stomp_land");
                         user.resetFallDistance();
                         // Measured from where he started: a stomp from high up is the stronger variant.
                         boolean strong = high || startY - user.getY() > cfg.roughHighAirHeight + 0.5;
@@ -158,7 +163,10 @@ public final class RoughEnergyAbility extends Ability {
                         HakariCombat.hitAll(b.build(), HitboxQuery.targets(user, HitShape.sphere(at.add(0, 0.6, 0), cfg.roughStompRadius), 0.3, false));
                         Fx.play(level, "rough_stomp", at.add(0, 0.1, 0), Vec3.ZERO, strong ? 1.5f : 1f, user.getId());
                         Fx.shake(level, at, 24, strong ? 1f : 0.7f, 12);
-                        if (Destruction.allowed(level)) Destruction.sphere(level, at.add(0, -0.6, 0), strong ? 2.2 : 1.6, 5f, 24, user, null, "jjk:rough_energy");
+                        // The ground under him isn't broken but thrown: a shallow dish of it, wider and harder the farther he fell.
+                        double fell = Math.min(24, Math.max(height, startY - at.y)), wide = Math.min(1, fell / 12);
+                        Destruction.flinging(new Destruction.Fling(at, 0.5 + 0.7 * wide, 1f), () ->
+                                Destruction.sphere(level, at.add(0, 1.5 + 1.1 * wide, 0), 2.6 + 1.4 * wide, 5f, 28, user, null, "jjk:rough_energy"));
                     }
                     return;
                 }

@@ -54,6 +54,9 @@ void main() {
     if (mark && c.g >= 0.265) {
         float l = clamp((c.g - 0.283) / 0.22, 0.0, 1.0);
         dark += vec3(0.72, 0.85, 1.0) * l;
+    } else if (!mark && min(c.r, c.b) - c.g > 0.2 && abs(c.r - c.b) < 0.15) {
+        // The circle's own light with something thin drawn over it: no longer the exact mark, still not to be seen as magenta.
+        dark += vec3(0.72, 0.85, 1.0) * min(c.r, c.b) * 0.35;
     } else if (!mark) {
         float v = max(c.r, max(c.g, c.b)), s = (v - min(c.r, min(c.g, c.b))) / max(v, 0.001);
         dark += c * 0.6 * smoothstep(0.9, 1.0, v) * smoothstep(0.6, 0.8, s);

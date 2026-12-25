@@ -246,6 +246,32 @@ public class WorldRestorationTests {
                 .thenSucceed();
     }
 
+    @GameTest(maxTicks = 160, environment = "jjk-test:restore_b")
+    public void thrownBlocksLeaveNothingBehindAndComeBack(GameTestHelper h) {
+        floor(h);
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 4)));
+        h.startSequence()
+                .thenExecute(() -> {
+                    before.putAll(snapshot(h));
+                    int[] n = {0};
+                    Destruction.flinging(new Destruction.Fling(at, 0.8, 1f), () ->
+                            n[0] = Destruction.sphere(level, at.add(0, 1.5, 0), 2.6, 5f, 28, null, null, "jjk:rough_energy"));
+                    h.assertTrue(n[0] >= 5, "the ground went up (" + n[0] + ")");
+                    h.assertTrue(h.getBlockState(new BlockPos(4, 0, 4)).isAir(), "and is gone from where it was");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.FallingBlockEntity.class,
+                            new AABB(h.absolutePos(BlockPos.ZERO)).inflate(10)).isEmpty(), "no real falling blocks to keep or place");
+                    h.assertTrue(items(h).isEmpty(), "no drops");
+                })
+                .thenIdle(DELAY)
+                .thenExecute(() -> assertSame(h, before, "ground restored"))
+                .thenSucceed();
+    }
+
     // --- Repeated damage and conflicts ---
 
     @GameTest(maxTicks = 160, environment = "jjk-test:restore_a")
@@ -326,7 +352,8 @@ public class WorldRestorationTests {
                 .thenSucceed();
     }
 
-    @GameTest(maxTicks = 120, padding = 6, environment = "jjk-test:restore_a")
+    // Alone in its batch: it uses up the level's destruction budget for some ticks, and the small tests' blocks were refused.
+    @GameTest(maxTicks = 120, padding = 6, environment = "jjk-test:restore_c")
     public void aHugeDestructionStaysALightLoadAndStillPopsWhatHungOnIt(GameTestHelper h) {
         applyConfig();
         // A solid 15x9x15 block of stone (about 2000 blocks), a torch standing on top of it just outside the sphere.

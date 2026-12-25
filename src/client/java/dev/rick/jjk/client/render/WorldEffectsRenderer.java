@@ -37,6 +37,7 @@ public final class WorldEffectsRenderer {
         PoseStack ps = ctx.poseStack();
         long now = mc.level.getGameTime();
 
+        FlungBlocks.render(c, ps, cam, partial);
         for (Map.Entry<Integer, ClientState.Cast> e : ClientState.CASTS.entrySet()) {
             Entity ent = mc.level.getEntity(e.getKey());
             if (!(ent instanceof LivingEntity user) || ent.isRemoved()) continue;
@@ -128,6 +129,19 @@ public final class WorldEffectsRenderer {
             }
             case HollowPurpleAbility.ID -> renderPurpleCast(c, ps, cam, camRot, user, cast, phaseAge, totalAge, partial);
             case "rough_energy" -> {
+                if (cast.phase() == dev.rick.jjk.hakari.RoughEnergyAbility.STOMP_RISE || cast.phase() == dev.rick.jjk.hakari.RoughEnergyAbility.STOMP_RISE + 1) {
+                    // The stomp: packed round both feet instead.
+                    float f = Math.min(1f, totalAge / 6f), up = cast.phase() == dev.rick.jjk.hakari.RoughEnergyAbility.STOMP_RISE ? 0.45f : 0.05f;
+                    Vec3 fwd = Vec3.directionFromRotation(0, user.yBodyRot), side = new Vec3(-fwd.z, 0, fwd.x);
+                    for (int k = -1; k <= 1; k += 2) {
+                        Vec3 foot = user.getPosition(partial).add(0, up, 0).add(side.scale(0.16 * k)).add(fwd.scale(up * 0.6));
+                        orbAt(c, ps, cam, camRot, foot, 0.12f + 0.24f * f, new float[]{0.36f, 1f, 0.66f}, 0.8f + f);
+                        push(ps, cam, foot);
+                        ps.rotate(camRot);
+                        Glow.spikes(c, ps, 7, 0.1f, 0.3f + 0.4f * f, 0.05f, 0.8f, 1f, 0.9f, 0.8f, (long) (totalAge * 0.7f) + k);
+                        ps.popPose();
+                    }
+                }
                 if (cast.phase() == 0) {
                     // Coarse cursed energy packing around the cocked fist.
                     float f = Math.min(1f, totalAge / Math.max(1, JJKConfig.get().hakari.roughWindup));

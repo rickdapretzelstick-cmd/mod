@@ -483,7 +483,19 @@ final class HakariFx {
                     Flashes.ground(groundBelow(level, pos), 0.3f, 3.8f * s, JADE, 0.8f, 12, now);
                     Flashes.ripple(pos.add(0, 0.2, 0), up, 0.3f, 3.6f * s, ROUGH, 0.9f, 10, now);
                     sparks(level, pos, up, q(24), 0.9, ROUGH, 0.14f, 9);
-                    debris(level, groundBelow(level, pos), q(12), 0.7);
+                    debris(level, groundBelow(level, pos), q(Math.round(26 * s)), 0.8);
+                    // The ground cracked open round his feet, dust rolling out from under them.
+                    Vec3 g = groundBelow(level, pos).add(0, 0.06, 0);
+                    for (int i = 0; i < 8; i++) {
+                        double a = Math.PI / 4 * i + gauss(0.18);
+                        Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+                        Flashes.darkBeam(g.add(out.scale(0.35)), g.add(out.scale((1.6 + RNG.nextDouble()) * s)), 0.05f, new float[] {0.04f, 0.09f, 0.06f}, 0.7f, 26, now);
+                    }
+                    for (int i = 0; i < q(18); i++) {
+                        double a = Math.PI * 2 * i / Math.max(1, q(18));
+                        Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+                        add(level, g.add(out.scale(0.7)).add(0, 0.15, 0), out.scale(0.16 * s).add(0, 0.02, 0), Sprite.SMOKE, new float[] {0.6f, 0.66f, 0.6f}, 0.45f, 0.4f, 1.1f, 18 + RNG.nextInt(8));
+                    }
                 }
                 distanceShake(pos, 22, 0.7f);
             }

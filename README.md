@@ -134,7 +134,8 @@ cooldowns and durations, its studs as blocks (about 3.6 studs to a block), all i
   linger for 7 seconds: jump on them to bounce high (they shatter), and a ragdolled enemy falling on them bounces three
   times, taking damage each time.
 - **Rough Energy** (14s): a long wind-up, then an unblockable punch that sends them flying. *In the air*: a short
-  hover, then a stomp whose shockwave launches everyone around upward. *From higher than a jump*: the stomp is
+  hover with the knees drawn up, then a two-footed stomp that throws the ground up in whole blocks (farther from
+  higher up; they are restored like all battle damage) and whose shockwave launches everyone around upward. *From higher than a jump*: the stomp is
   unblockable and does double damage.
 - **Fever Breaker** (23s): a reaching kick suspends the target in front of two shutter doors, then a dropkick launches
   them wherever Hakari is facing. *Fever Crush* (Shutter Doors during the wind-up): the doors clamp them while he

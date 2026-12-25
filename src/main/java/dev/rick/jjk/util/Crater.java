@@ -29,6 +29,7 @@ public final class Crater {
     private final ArrayDeque<BlockPos> pending = new ArrayDeque<>();
     private int ring;
     private int carved;
+    @Nullable private final Destruction.Fling fling;
 
     private Crater(ServerLevel level, @Nullable Entity breaker, Vec3 center, double radius, float maxHardness, int limit, String source) {
         this.level = level;
@@ -38,6 +39,7 @@ public final class Crater {
         this.maxHardness = maxHardness;
         this.limit = limit;
         this.source = source;
+        this.fling = Destruction.flingFor(source, center);
     }
 
     /** Starts blowing out a crater (nothing happens where block destruction is off). */
@@ -69,6 +71,12 @@ public final class Crater {
 
     /** As far as this tick's budget goes; true when finished (or capped). */
     private boolean carve() {
+        boolean[] done = {false};
+        Destruction.flinging(fling, () -> done[0] = carveSome());
+        return done[0];
+    }
+
+    private boolean carveSome() {
         int scans = 0;
         while (carved < limit) {
             if (pending.isEmpty()) {

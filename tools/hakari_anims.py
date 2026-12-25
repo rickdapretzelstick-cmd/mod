@@ -55,6 +55,14 @@ ROUGH_OVER = pose(body(twist=-55, lean=24, crouch=3.1, fwd=8.6, head_down=-3), a
 ROUGH_SETTLE = pose(body(twist=-34, lean=18, crouch=2.6, fwd=6.4), arm('right', -92, 0, 2, -14, -6), arm('left', 20, 16, 14, -48, 0),
                     leg('right', 42, 10, 4, -14), leg('left', -38, 44, 4, 14))
 
+# Rough Energy in the air: a ground pound with the legs alone. The arms ride out low and wide for balance and stay there.
+STOMP_ARMS = {**arm('right', 18, 8, 46, -34, 0), **arm('left', 18, -8, 46, -34, 0)}
+STOMP_TUCK = pose(body(twist=0, lean=22, crouch=-1.0, head_down=14), STOMP_ARMS, leg('right', -104, 128, 8, 0), leg('left', -96, 122, 8, 0))
+STOMP_HIGH = pose(body(twist=0, lean=26, crouch=-2.0, head_down=16), STOMP_ARMS, leg('right', -112, 134, 8, 0), leg('left', -106, 130, 8, 0))
+STOMP_DROP = pose(body(twist=0, lean=-6, crouch=0.0, head_down=18), STOMP_ARMS, leg('right', -10, 4, 6, 0), leg('left', -4, 6, 6, 0))
+STOMP_LAND = pose(body(twist=0, lean=30, crouch=5.6, head_down=4), STOMP_ARMS, leg('right', -62, 96, 16, 14), leg('left', -58, 94, 16, 14))
+STOMP_REST = pose(body(twist=4, lean=20, crouch=3.6, head_down=4), STOMP_ARMS, leg('right', -42, 70, 12, 10), leg('left', -40, 68, 12, 10))
+
 # Reserve Balls: a sidearm flick of the pachinko balls.
 THROW_WIND = pose(body(twist=40, lean=-4, crouch=1.6, fwd=-1, head_down=2), arm('right', 30, 40, 50, -60, 20), arm('left', -70, -10, 20, -60, 0),
                   leg('right', 20, 18, 6, -6), leg('left', -26, 24, 6, 10))
@@ -179,6 +187,19 @@ def main():
     s = Seq(700)  # Rough Energy's strike: its clip starts 2 ticks before the hit (Anim.LEAD), so a last cock and the contact at 100 ms.
     strike(s, None, ROUGH_HIT, ROUGH_OVER, ROUGH_SETTLE, STANCE, None, CUED, start=ROUGH_CHARGE)
     write('rough_strike', s, windup='rough_charge')
+
+    s = Seq(500)  # The stomp (air): both knees drawn up to the chest as he hangs (300 ms) ...
+    s.add(0, STANCE, overlap=False).add(150, STOMP_TUCK, 'EASE_OUT').add(300, STOMP_HIGH, 'EASE_IN_OUT', overlap=False).add(500, STOMP_HIGH, 'LINEAR', overlap=False)
+    write('rough_stomp_rise', s, loop=(300, 500))
+
+    s = Seq(400)  # ... both legs driven straight down under him, held for as long as he falls ...
+    s.add(0, STOMP_HIGH, overlap=False).add(70, STOMP_DROP, 'EASE_IN', overlap=False).add(400, STOMP_DROP, 'LINEAR', overlap=False)
+    write('rough_stomp_drop', s, loop=(70, 400))
+
+    s = Seq(650)  # ... and the landing taken deep in the knees, as the shockwave goes out.
+    s.add(0, STOMP_DROP, overlap=False).add(50, STOMP_LAND, 'EASE_OUT', marker='contact', overlap=False).add(220, STOMP_LAND, 'LINEAR', overlap=False)
+    s.add(380, STOMP_REST, 'EASE_IN_OUT').add(650, STANCE, 'EASE_IN_OUT')
+    write('rough_stomp_land', s)
 
     s = Seq(900)  # Fever Breaker's kick: contact at 250 ms (+5 ticks); re-chambered into the spin by 850 (the finish starts).
     s.add(0, STANCE, overlap=False).add(170, KICK_CHAMBER, 'EASE_OUT').add(250, KICK_HIT, 'EASE_IN', marker='contact')

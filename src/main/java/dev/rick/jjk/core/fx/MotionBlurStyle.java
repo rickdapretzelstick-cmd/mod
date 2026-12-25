@@ -61,7 +61,7 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
             rule("miwa_abs_dash|surge_dash|rushdown_run|rush_run|rush_chase"
                     + "|ryu_dessert_run|yuta_blade_run|cursed_strikes_slide|cursed_strikes_hop", DASH),
             // The air combo's launcher and slam (every kit's)
-            rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_wheel"
+            rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_wheel|rough_stomp_(drop|land)"
                     + "|yuta_second_wind_slam|manji_slam|cb_ult_plunge|cl_exec_crash", LAUNCHER),
             // Rika's own swings
             rule("rika_(haymaker|smash|smash_air|slam|slam_reach|launch|launch_air|throw|downslam)", GIANT),

@@ -50,7 +50,71 @@ public final class Destruction {
     private static final java.util.Map<ServerLevel, Batch> BATCHES = new java.util.WeakHashMap<>();
     private static final net.minecraft.util.RandomSource RNG = net.minecraft.util.RandomSource.create();
 
+    /**
+     * Blocks thrown out of the ground whole instead of breaking where they stood: this {@code share} of what a move
+     * destroys flies away from {@code from} at about {@code speed} blocks a tick. Clients only draw them (they land, lie a
+     * moment and are gone); the block itself is recorded and restored like any other destroyed one.
+     */
+    public record Fling(@Nullable Vec3 from, double speed, float share) {}
+
+    /** Moves that throw a few blocks among the ones they break. Erasing moves (Hollow Purple) and clean cuts throw none. */
+    private static final java.util.Map<String, Fling> SPRINKLED = java.util.Map.ofEntries(
+            java.util.Map.entry("jjk:open", new Fling(null, 0.95, 0.06f)),
+            java.util.Map.entry("jjk:red", new Fling(null, 0.7, 0.2f)),
+            java.util.Map.entry("jjk:max_red", new Fling(null, 0.95, 0.14f)),
+            java.util.Map.entry("beam_clash", new Fling(null, 0.8, 0.14f)),
+            java.util.Map.entry("every_last_drop", new Fling(null, 0.7, 0.04f)),
+            java.util.Map.entry("true_love_beam", new Fling(null, 0.7, 0.04f)),
+            java.util.Map.entry("jjk:rough_energy", new Fling(null, 0.6, 0.4f)),
+            java.util.Map.entry("jjk:crushing_blow", new Fling(null, 0.55, 0.35f)),
+            java.util.Map.entry("jjk:what_are_you_after", new Fling(null, 0.6, 0.45f)),
+            java.util.Map.entry("jjk:not_invited", new Fling(null, 0.75, 0.45f)));
+
+    /** The throw in force while a sphere or crater is being carved. */
+    @Nullable private static Fling fling;
+    private static long flungTick = -1;
+    private static int flung;
+
     private Destruction() {}
+
+    @Nullable
+    static Fling flingFor(String source, Vec3 center) {
+        if (fling != null) return fling;
+        Fling f = SPRINKLED.get(source);
+        return f == null ? null : new Fling(center, f.speed, f.share);
+    }
+
+    /** Runs {@code r} with everything it destroys thrown as {@code f} says (null: as the source's own entry says). */
+    public static void flinging(@Nullable Fling f, Runnable r) {
+        Fling before = fling;
+        fling = f;
+        try {
+            r.run();
+        } finally {
+            fling = before;
+        }
+    }
+
+    /** Whether this destroyed block flies off whole (sent to the clients); it then shows no break effect. */
+    private static boolean flung(ServerLevel level, BlockPos pos, BlockState state, String source, @Nullable Entity breaker) {
+        Fling f = fling != null ? fling : SPRINKLED.get(source);
+        if (f == null || RNG.nextFloat() >= f.share || !state.isCollisionShapeFullBlock(level, pos)) return false;
+        if (flungTick != level.getGameTime()) {
+            flungTick = level.getGameTime();
+            flung = 0;
+        }
+        if (flung >= JJKConfig.get().general.flungBlocksPerTick) return false;
+        flung++;
+        Vec3 at = Vec3.atCenterOf(pos);
+        Vec3 from = f.from != null ? f.from : breaker != null ? breaker.position() : at;
+        Vec3 out = new Vec3(at.x - from.x, 0, at.z - from.z);
+        double a = RNG.nextDouble() * Math.PI * 2;
+        out = (out.lengthSqr() < 0.05 ? Vec3.ZERO : out.normalize()).add(Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35);
+        double power = f.speed * (0.7 + 0.6 * RNG.nextDouble());
+        dev.rick.jjk.core.fx.Fx.play(level, "block_flung", at, new Vec3(out.x * power * 0.45, power * (0.55 + 0.3 * RNG.nextDouble()), out.z * power * 0.45),
+                1f, net.minecraft.world.level.block.Block.getId(state));
+        return true;
+    }
 
     public static boolean allowed(ServerLevel level) {
         return JJKConfig.get().general.allowBlockDestruction && level.getGameRules().get(GameRules.MOB_GRIEFING);
@@ -99,13 +163,14 @@ public final class Destruction {
         BlockState after = state.getFluidState().createLegacyBlock();
         int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
         if (!level.setBlock(pos, after, flags, 512)) return false;
-        note(level, pos, state, source);
+        note(level, pos, state, source, !flung(level, pos, state, source, breaker));
         return true;
     }
 
-    private static void note(ServerLevel level, BlockPos pos, BlockState state, String source) {
+    private static void note(ServerLevel level, BlockPos pos, BlockState state, String source, boolean effect) {
         Batch b = BATCHES.computeIfAbsent(level, k -> new Batch());
         b.removed.put(pos.asLong(), source);
+        if (!effect) return;
         int cap = Math.min(b.effectPos.length, Math.max(0, JJKConfig.get().general.destructionEffectsPerTick));
         // Reservoir sampling: every destroyed block equally likely to show its break effect.
         int i = b.seen++;
@@ -169,6 +234,13 @@ public final class Destruction {
     public static int sphere(ServerLevel level, Vec3 center, double radius, float maxHardness, int limit, @Nullable Entity breaker,
                              @Nullable Predicate<BlockState> filter, String source) {
         if (!allowed(level) || limit <= 0) return 0;
+        int[] n = {0};
+        flinging(flingFor(source, center), () -> n[0] = carveSphere(level, center, radius, maxHardness, limit, breaker, filter, source));
+        return n[0];
+    }
+
+    private static int carveSphere(ServerLevel level, Vec3 center, double radius, float maxHardness, int limit, @Nullable Entity breaker,
+                                   @Nullable Predicate<BlockState> filter, String source) {
         int count = 0;
         int r = (int) Math.ceil(radius);
         BlockPos c = BlockPos.containing(center);

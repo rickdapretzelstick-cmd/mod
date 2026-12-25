@@ -315,6 +315,7 @@ public final class ClientFx {
                 Flashes.flash(core, 1.4f * s, 0.3f, BLUE_LIGHT, 0.8f, 5, now + 8);
                 if (drawn) implode(level, core, 3.5 * s, q(24), BLUE, 0.16f, 12);
             }
+            case "block_flung" -> dev.rick.jjk.client.render.FlungBlocks.add(level, Block.stateById(p.entityId()), pos, dir);
             case "blue_debris" -> {
                 BlockState st = Block.stateById(p.entityId());
                 if (drawn && !st.isAir()) {
@@ -971,24 +972,24 @@ public final class ClientFx {
             }
             return;
         }
-        for (int i = 0; i < q((int) (38 * power)); i++) {
+        for (int i = 0; i < q((int) (64 * power)); i++) {
             var bit = Minecraft.getInstance().particleEngine.createParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground),
                     at.x + gauss(0.09), at.y + 0.06, at.z + gauss(0.09), 0, 0, 0);
             if (bit == null) continue;
             // A fan: most of it low and hard straight back, some lobbed higher; a few big clods, the rest crumbs.
-            double hard = RNG.nextDouble(), back = aimed ? 0.1 + 0.3 * hard : 0;
-            Vec3 v = d.scale(-back).add(side.scale(gauss(0.07 + 0.05 * (1 - hard)))).add(aimed ? 0 : gauss(0.1), 0.12 + 0.24 * RNG.nextDouble() * (1.2 - 0.6 * hard), aimed ? 0 : gauss(0.1));
+            double hard = RNG.nextDouble(), back = aimed ? 0.04 + 0.3 * hard : 0;
+            Vec3 v = d.scale(-back).add(side.scale(gauss(0.08 + 0.09 * (1 - hard)))).add(aimed ? 0 : gauss(0.1), 0.14 + 0.4 * RNG.nextDouble() * (1.2 - 0.6 * hard), aimed ? 0 : gauss(0.1));
             bit.setParticleSpeed(v.x * power, v.y, v.z * power);
-            bit.scale(i % 6 == 0 ? 1.1f + 0.4f * RNG.nextFloat() : 0.45f + 0.4f * RNG.nextFloat());
+            bit.scale(i % 6 == 0 ? 1.3f + 0.6f * RNG.nextFloat() : 0.55f + 0.4f * RNG.nextFloat());
         }
         // Its dust, in the ground's own colour, rolling out low behind the clods and hanging a moment.
         int map = ground.getMapColor(level, hit.getBlockPos()).col;
         float[] dust = new float[3];
         for (int k = 0; k < 3; k++) dust[k] = 0.3f + 0.6f * ((map >> (16 - 8 * k)) & 255) / 255f;
-        for (int i = 0; i < q((int) (9 * power)); i++) {
-            double far = i / (9.0 * power);
+        for (int i = 0; i < q((int) (16 * power)); i++) {
+            double far = i / (16.0 * power);
             Vec3 v = d.scale(-0.05 - 0.13 * far).add(gauss(0.018), 0.012 + 0.02 * RNG.nextDouble(), gauss(0.018));
-            add(level, at.subtract(d.scale(0.5 * far)).add(gauss(0.08), 0.1, gauss(0.08)), v, Sprite.SMOKE, dust, 0.5f, 0.22f, 0.7f + 0.4f * (float) far, 12 + RNG.nextInt(6));
+            add(level, at.subtract(d.scale(0.5 * far)).add(gauss(0.08), 0.1, gauss(0.08)), v, Sprite.SMOKE, dust, 0.6f, 0.3f, 1f + 0.5f * (float) far, 12 + RNG.nextInt(6));
         }
     }
 

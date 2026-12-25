@@ -99,6 +99,8 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "dodges" -> dodges();
                     case "dark" -> dark();
                     case "helping" -> helping();
+                    case "stomp" -> stomp();
+                    case "openblast" -> openBlast();
                     case "live" -> live();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
@@ -1211,6 +1213,43 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         film(110);
         unfreeze();
         ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(null));
+        resetPlayer();
+    }
+
+    /** Rough Energy from the air: from a jump, then from high up. */
+    private void stomp() {
+        for (double up : new double[] {1.6, 11}) {
+            stage("hakari");
+            calm();
+            field(2);
+            ctx.waitTicks(20);
+            freeze();
+            caption(up > 2 ? "STOMP_HIGH" : "STOMP", "", "", "92,255,168");
+            cam(up > 2 ? new float[] {70, 9f, 3.4f, 0.8f} : new float[] {70, 6f, 2.4f, 0.8f});
+            act((p, d) -> {
+                p.teleportTo(p.getX(), p.getY() + up, p.getZ());
+                p.setDeltaMovement(0, 0.1, 0);
+                p.setOnGround(false);
+            });
+            tap(AbilitySlot.SKILL_3);
+            film(up > 2 ? 60 : 40);
+            unfreeze();
+            resetPlayer();
+        }
+    }
+
+    /** The King's Open, for the blocks its blast throws. */
+    private void openBlast() {
+        stage("yuji");
+        field(14);
+        awaken();
+        ctx.waitTicks(30);
+        freeze();
+        caption("OPEN", "", "", "255,120,40");
+        cam(new float[] {24, 9f, 4.5f, 1.6f});
+        tap(AbilitySlot.SKILL_2);
+        film(90);
+        unfreeze();
         resetPlayer();
     }
 
