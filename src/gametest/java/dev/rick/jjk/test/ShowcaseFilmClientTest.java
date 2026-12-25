@@ -1077,20 +1077,34 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         }
     }
 
+    /** Rika's and Ryu's great beams from the side, across the open grass: how they leave whoever fires them. */
     private void swell() {
-        // Rika's and Ryu's great beams from the side: how they leave whoever fires them.
         for (String who : new String[] {"yuta", "ryu"}) {
             stage(who);
             calm();
-            target(12);
+            shot++;
             unfreeze();
+            sweep();
             clearDummies();
-            ctx.waitTicks(24);
+            resetPlayer();
+            cmd("execute as @a at @s run tp @s ~90 ~ ~ -60 0");
+            ctx.waitTicks(10);
+            rival(null, 22, false, 0);
+            boolean rika = who.equals("yuta");
+            if (rika) {
+                awaken();
+                ctx.waitTicks(40);
+                tap(AbilitySlot.SKILL_5);
+                ctx.waitTicks(30);
+            }
             freeze();
-            cam(new float[] {70, 15f, 4f, 2.5f});
+            cam(new float[] {62, 13f, 4f, 7f});
             film(2);
-            tap(AbilitySlot.ULTIMATE);
-            filmCast(who.equals("yuta") ? 90 : 110, 4);
+            tap(rika ? AbilitySlot.SKILL_3 : AbilitySlot.ULTIMATE);
+            film(rika ? 130 : 100);
+            unfreeze();
+            cmd("execute as @a run jjk restore now");
+            resetPlayer();
         }
     }
 
