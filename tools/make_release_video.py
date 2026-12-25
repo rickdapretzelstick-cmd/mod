@@ -291,6 +291,7 @@ def main():
     ap.add_argument('--crf', type=int, default=18)
     ap.add_argument('--audio-only', action='store_true')
     ap.add_argument('--jobs', type=int, default=3)
+    ap.add_argument('--frames', help='LO:HI, only these frames of the picture, without sound (to be joined later)')
     a = ap.parse_args()
     film = Film(json.load(open(a.cut)), a.dirs, a.work)
     print('%.2f s, %d shots' % (film.total, len(film.shots)))
@@ -303,6 +304,9 @@ def main():
     if a.stills:
         for t in a.stills.split(','):
             Image.fromarray(film.frame(int(float(t) * FPS))).save('%s_%06.2f.png' % (os.path.splitext(a.out)[0], float(t)))
+        return
+    if a.frames:
+        render(film, a.out, *map(int, a.frames.split(':')), a)
         return
     wav = os.path.splitext(a.out)[0] + '.wav'
     sf.write(wav + '.raw.wav', mds.master(film.sound(), film.total), SR)
