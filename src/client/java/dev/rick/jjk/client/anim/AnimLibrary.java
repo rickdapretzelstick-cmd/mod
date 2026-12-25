@@ -326,6 +326,23 @@ public final class AnimLibrary {
                 clip.sheathedSpans[2 * i + 1] = sp.get(i).getAsJsonArray().get(1).getAsFloat();
             }
         }
+        if (o.has("slide")) {
+            JsonArray sl = o.getAsJsonArray("slide");
+            clip.slideT = new float[sl.size()];
+            clip.slideF = new float[sl.size()];
+            for (int i = 0; i < sl.size(); i++) {
+                clip.slideT[i] = sl.get(i).getAsJsonArray().get(0).getAsFloat();
+                clip.slideF[i] = sl.get(i).getAsJsonArray().get(1).getAsFloat();
+            }
+        }
+        if (o.has("bare")) {
+            JsonArray sp = o.getAsJsonArray("bare");
+            clip.bareSpans = new float[sp.size() * 2];
+            for (int i = 0; i < sp.size(); i++) {
+                clip.bareSpans[2 * i] = sp.get(i).getAsJsonArray().get(0).getAsFloat();
+                clip.bareSpans[2 * i + 1] = sp.get(i).getAsJsonArray().get(1).getAsFloat();
+            }
+        }
         if (o.has("hideBlade")) {
             JsonArray h = o.getAsJsonArray("hideBlade");
             clip.hideFrom = h.get(0).getAsFloat();

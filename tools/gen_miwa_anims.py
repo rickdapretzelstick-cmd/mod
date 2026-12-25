@@ -26,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sword_ik as ik  # noqa: E402
+from anim_natural import Natural  # noqa: E402
 from anim_author import arm, body, leg, pose  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'jjk', 'animations', 'miwa')
@@ -132,8 +133,8 @@ def concrete(k, bod):
     """The key's right-hand target (model space point, blade dir, edge dir or None) and left-hand target."""
     world = ik.fk(bod)
     hilt, sdir, saya = sheath(world)
-    if k.sword is None:
-        right = (hilt, sdir, None)
+    if in_saya(k):
+        right = (hilt - sdir * SLIDE * slid(k), sdir, None)
     else:
         g, b, e = k.sword
         if callable(g):
@@ -169,39 +170,80 @@ ONLY = set(a for a in sys.argv[1:] if not a.startswith('-'))
 _NOTO_GRIP = (7.5, 11.0, 7.0)
 
 
-def sheathed_spans(keys, duration):
-    """The clip times (ms) when the sword is in its scabbard as far as anyone can see: the hand resting on the sheathed
-    hilt, and the last slide home from the scabbard's mouth (noto). The client draws the sheathed sword then, never the
-    held one, so no blade shows through the scabbard (client/render/YutaGearLayer)."""
+SLIDE = 4.5   # px her right hand draws the sword along the scabbard at Saya(1) (client/render/YutaGear.MIWA_SLIDE)
+BARE = 40.0   # ms the blade isn't drawn as it goes into the scabbard's mouth, or just after it comes out
+
+
+class Saya:
+    """The sword in its scabbard, slid ``out`` (0 home .. 1 as far as her arms take it) along it."""
+
+    def __init__(self, out):
+        self.out = out
+
+
+def in_saya(k):
+    return k.sword is None or isinstance(k.sword, Saya)
+
+
+def slid(k):
+    return k.sword.out if isinstance(k.sword, Saya) else 0.0
+
+
+def with_slides(keys):
+    """Every draw starts with the steel sliding out of the scabbard, and every noto ends with it sliding home: the keys
+    authored as "point at the mouth" (NOTO) or straight from the hilt become slides along the scabbard."""
+    keys = [K(k.t, k.body, k.sword, k.left, k.ease) for k in keys]
     out = []
+    for i, k in enumerate(keys):
+        nxt = keys[i + 1] if i + 1 < len(keys) else None
+        prev = out[-1] if out else None
+        at_mouth = k.sword is not None and not in_saya(k) and not callable(k.sword[0]) \
+            and np.linalg.norm(np.array(k.sword[0], float) - np.array(_NOTO_GRIP)) < 1.6
+        if at_mouth and nxt is not None and nxt.sword is None and prev is not None:
+            # A long held cut lets go of its pose earlier, so the noto has time to be seen.
+            before = out[-2].t if len(out) > 1 else prev.t
+            if prev.ease == 'linear' and len(out) > 1:
+                prev.t = min(prev.t, max(before + 10, nxt.t - 360))
+            # Brought level across her waist, point to the left, then back over the scabbard's mouth: never down through the
+            # floor or her own hips.
+            span = nxt.t - prev.t
+            out.append(K(prev.t + 0.3 * span, lerp_pose(prev.body, k.body, 0.7), ((3.6, 15.5, 10.0), (-0.9, 0.12, 0.42), (0.1, 1.0, 0.0)), 'saya', 'inout'))
+            out.append(K(prev.t + 0.52 * span, k.body, Saya(1.0), 'saya', 'inout'))
+            nxt.ease = 'inout'
+            continue
+        if prev is not None and prev.sword is None and not in_saya(k) and k.t - prev.t >= 50:
+            u = 0.5
+            out.append(K(prev.t + u * (k.t - prev.t), lerp_pose(prev.body, k.body, u * 0.8), Saya(1.0), 'saya', 'in'))
+        out.append(k)
+    return out
+
+
+def sheathed_spans(keys, duration):
+    """The clip times (ms) when the sword is in its scabbard (at rest, or sliding along it): the client draws it there,
+    riding the scabbard, never in the hand. And the moments beside them when only its handle shows (BARE)."""
+    spans, bare = [], []
     for i, a in enumerate(keys):
         b = keys[i + 1] if i + 1 < len(keys) else None
-        if b is None:
-            if a.sword is None:
-                out.append([a.t, duration])
-            continue
-        if b.sword is None:
-            near_mouth = a.sword is not None and np.linalg.norm(np.array(a.sword[0], float) - np.array(_NOTO_GRIP)) < 1.6
-            if a.sword is None or near_mouth:
-                out.append([a.t, b.t])
+        if in_saya(a):
+            end = duration if b is None else b.t if in_saya(b) else a.t
+            if spans and a.t <= spans[-1][1] + 1e-6:
+                spans[-1][1] = max(spans[-1][1], end)
             else:
-                # Any other way back into the scabbard: sheathed for its last half (the blade gone in by then).
-                out.append([(a.t + b.t) / 2, b.t])
-    merged = []
-    for sp in out:
-        if merged and sp[0] <= merged[-1][1] + 1e-6:
-            merged[-1][1] = max(merged[-1][1], sp[1])
-        else:
-            merged.append(list(sp))
-    return [[int(round(x)), int(round(y))] for x, y in merged]
+                spans.append([a.t, end])
+            if b is not None and not in_saya(b):
+                bare.append([a.t, min(b.t, a.t + BARE)])
+        elif b is not None and in_saya(b):
+            bare.append([max(a.t, b.t - BARE), b.t])
+    ints = lambda v: [[int(round(x)), int(round(y))] for x, y in v]
+    return ints([x for x in spans if x[1] > x[0]]), ints(bare)
 
 
 def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend_in=40, blend_out=150, tremble=None, step=STEP,
           slash=None, hide_blade=None, layer=None):
     if ONLY and name not in ONLY:
         return None
-    keys = sorted(keys, key=lambda k: k.t)
-    spans = sheathed_spans(keys, duration)
+    keys = with_slides(sorted(keys, key=lambda k: k.t))
+    spans, bare = sheathed_spans(keys, duration)
     if os.environ.get('SPANS_ONLY'):
         # Only refresh the sheathed spans in the clip already written (no re-solve).
         path = os.path.join(OUT, name + '.json')
@@ -224,6 +266,23 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
     times.append(keys[-1].t)
     center = ik.from_author((0, 17, 0))
     prior = {}
+
+    def segment(t):
+        i = max([j for j in range(len(keys)) if keys[j].t <= t + 1e-6] or [0])
+        a, b = keys[i], keys[min(i + 1, len(keys) - 1)]
+        return a, b, ease(0.0 if b.t == a.t else max(0.0, (t - a.t) / (b.t - a.t)), b.ease)
+
+    def body_at(t):
+        a, b, u = segment(t)
+        return lerp_pose(a.body, b.body, u)
+
+    def blade_at(t, bod):
+        a, b, u = segment(t)
+        (pa, da, ea), _ = concrete(a, bod)
+        (pb, db, eb), _ = concrete(b, bod)
+        edge = slerp(ea, eb, u) if ea is not None and eb is not None else eb if ea is None else ea
+        return arc_point(pa, pb, u, center), slerp(da, db, u), edge
+    natural = Natural(name, duration, keys, loop, body_at, blade_at, in_saya)
     out = []
     worst = [0.0, 0.0, 0.0]
     slash_samples = []
@@ -232,23 +291,10 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         extra = [slash[0] + (slash[1] - slash[0]) * i / 12 for i in range(13)]
         times = sorted(set([round(x, 3) for x in times + extra]))
     for t in times:
-        i = max(j for j in range(len(keys)) if keys[j].t <= t + 1e-6)
-        a = keys[i]
-        b = keys[min(i + 1, len(keys) - 1)]
-        u = 0.0 if b.t == a.t else (t - a.t) / (b.t - a.t)
-        u = ease(u, b.ease)
-        bod = lerp_pose(a.body, b.body, u)
-        (pa, da, ea), la = concrete(a, bod)
-        (pb, db, eb), lb = concrete(b, bod)
-        grip = arc_point(pa, pb, u, center)
-        blade = slerp(da, db, u)
-        edge = None
-        if ea is not None and eb is not None:
-            edge = slerp(ea, eb, u)
-        elif eb is not None:
-            edge = eb
-        elif ea is not None:
-            edge = ea
+        a, b, u = segment(t)
+        bod = natural.body(t)
+        la, lb = concrete(a, bod)[1], concrete(b, bod)[1]
+        grip, blade, edge = natural.blade(t, *blade_at(t, bod))
         xr, er = ik.solve_arm(bod, 'right', grip, blade, edge, prior.get('right'))
         worst[0] = max(worst[0], er[0])
         if os.environ.get('IKDBG') and (er[0] > 3 or er[1] > 8):
@@ -314,6 +360,17 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         data['hideBlade'] = list(hide_blade)
     if spans:
         data['sheathed'] = spans
+    if bare:
+        data['bare'] = bare
+    if any(slid(k) for k in keys):
+        curve = []
+        for t in sorted(set(times)):
+            a, b, u = segment(t)
+            if in_saya(a) and (in_saya(b) or u < 1e-6):
+                curve.append([round(t, 1), round(slid(a) + (slid(b) - slid(a)) * u, 3) if in_saya(b) else slid(a)])
+            elif in_saya(b) and (not curve or curve[-1][0] != b.t):
+                curve.append([round(b.t - 0.1, 1), slid(b)])
+        data['slide'] = curve
     data['authored'] = 'tools/gen_miwa_anims.py (sword paths solved by tools/sword_ik.py)'
     data['keys'] = out
     with open(os.path.join(OUT, name + '.json'), 'w') as f:
@@ -385,11 +442,11 @@ def parry_clips():
     build('miwa_parry_ready', 400, [
         K(0, stance_body(), None, 'saya'),
         # The thumb eases the guard off the mouth (koiguchi no kirikata): the hilt a finger forward.
-        K(90, stance_body(1.05, twist=14), ((-3.4, 13.4, 4.6), (-0.1, -0.55, -0.83), None), 'saya', 'out'),
-        K(400, stance_body(1.05, twist=14), ((-3.4, 13.4, 4.6), (-0.1, -0.55, -0.83), None), 'saya', 'linear'),
+        K(90, stance_body(1.05, twist=14), Saya(0.35), 'saya', 'out'),
+        K(400, stance_body(1.05, twist=14), Saya(0.35), 'saya', 'linear'),
     ], hold=True, blend_in=0, step=50)
     build('miwa_parry', 560, [
-        K(0, stance_body(1.05, twist=14), ((-3.4, 13.4, 4.6), (-0.1, -0.55, -0.83), None), 'saya'),
+        K(0, stance_body(1.05, twist=14), Saya(0.35), 'saya'),
         # Drawn straight up into an upright block in front of her (uke-nagashi), the blade's flat taking the blow.
         K(55, cut_body(-6, crouch=2.6), ((0.5, 20.0, 8.0), (-0.25, 0.94, 0.2), (0.0, 0.0, 1.0)), 'saya', 'snap'),
         K(120, cut_body(-10, crouch=2.8, fwd=-0.5), ((1.5, 21.0, 7.0), (-0.45, 0.85, 0.2), (0.3, 0.0, 1.0)), 'two', 'out'),
@@ -711,9 +768,8 @@ def moveset_clips():
     lunge = cut_body(-20, lean=14, crouch=4.4, fwd=3.0, lunge=1.35)
     end_draw = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-46, crouch=4.0, fwd=3.0, lunge=1.35))
     pd_thru = (ext((-0.1, -0.38, 0.92), 7.8), (0.1, 0.02, 0.99), (0.99, 0.0, -0.1), lunge)
-    # The hilt first slides out along the scabbard's own line (the blade still in it), then turns: turning it in place
-    # at the hip asked the wrist for a sideways blade it can't hold (the grip was 7 px off; now 4.5).
-    pd_slide = ((0.6, 13.8, 3.7), (0.92, -0.22, 0.25), None)
+    # The hilt first slides out along the scabbard's own line (the blade still in it), then turns.
+    pd_slide = Saya(1.0)
     cut('miwa_batto_perfect', 1650, 450, [K(0, deep, None, 'saya'), K(330, still, None, 'saya', 'inout'),
                                           K(368, stance_body(1.1, twist=22), pd_slide, 'saya', 'out'),
                                           K(400, cut_body(8, crouch=4.0, lunge=1.2), HILT_OUT, 'saya', 'snap')],
@@ -815,7 +871,7 @@ def deflect_pose(right=0, up=0):
 def absolute_clips():
     """Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md, part 3). Every contact is on the server's own tick."""
     deep, ready = stance_body(), stance_body(0.6, twist=22)
-    slide = ((0.6, 13.8, 3.7), (0.92, -0.22, 0.25), None)
+    slide = Saya(0.6)   # (a hand's width of steel, along the scabbard)
     low_draw = ((-3.0, 14.0, 6.5), (-0.55, -0.35, 0.76), (0.0, 1.0, 0.2))
 
     def cut(name, dur, contact, before, through, end, after, slash0, hold=False):

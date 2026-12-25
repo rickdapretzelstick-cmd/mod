@@ -14,7 +14,6 @@ x < 0 swings the leg forward; hips/chest y < 0 turn the right shoulder forward; 
 import math
 
 import numpy as np
-from scipy.optimize import least_squares
 
 # Rest pivots (model space, px) from the vanilla player model as Rig.Parts reads them.
 REST = {
@@ -43,10 +42,10 @@ TWO_HAND_GAP = 3.6
 def rot(deg):
     x, y, z = (math.radians(a) for a in deg)
     cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
-    rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
-    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
-    rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
-    return rz @ ry @ rx
+    # rz @ ry @ rx, multiplied out
+    return np.array([[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx],
+                     [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx],
+                     [-sy, cy * sx, cy * cx]])
 
 
 def fk(pose):
@@ -133,6 +132,44 @@ def _bounds():
     return np.array(lo, float), np.array(hi, float)
 
 
+class _Fit:
+    __slots__ = ('x', 'cost')
+
+
+def _least(res, x, lo, hi, tries=60):
+    """Least squares inside bounds for a handful of angles (Levenberg-Marquardt, steps clipped to the bounds)."""
+    n, h, lam = len(x), 1e-3, 1e-2
+    r = res(x)
+    cost = 0.5 * float(r @ r)
+    for _ in range(tries):
+        jac = np.empty((len(r), n))
+        for i in range(n):
+            y = x.copy()
+            y[i] += h if y[i] + h <= hi[i] else -h
+            jac[:, i] = (res(y) - r) / (y[i] - x[i])
+        grad = jac.T @ r
+        # An angle resting on its bound and pushed further into it stays there.
+        free = ~(((x <= lo + 1e-9) & (grad > 0)) | ((x >= hi - 1e-9) & (grad < 0)))
+        if not free.any():
+            break
+        jtj, better = jac[:, free].T @ jac[:, free], False
+        for _ in range(8):
+            step = np.linalg.solve(jtj + lam * np.diag(np.diag(jtj) + 1e-6), -grad[free])
+            y = x.copy()
+            y[free] = np.clip(x[free] + step, lo[free], hi[free])
+            ry = res(y)
+            cy = 0.5 * float(ry @ ry)
+            if cy < cost:
+                gain, x, r, cost, lam, better = cost - cy, y, ry, cy, max(1e-7, lam * 0.25), True
+                break
+            lam *= 5
+        if not better or gain < 1e-7 * max(cost, 1e-3):
+            break
+    out = _Fit()
+    out.x, out.cost = x, cost
+    return out
+
+
 def solve_arm(body, side, target, blade=None, edge=None, prior=None, w_dir=14.0, w_edge=5.0, w_prior=0.025):
     """Arm angles that put ``side``'s grip at ``target`` (model space) with the blade along ``blade`` and the edge
     toward ``edge`` (either may be None to leave free). ``prior`` (7 numbers) keeps it close to the last solution."""
@@ -140,11 +177,21 @@ def solve_arm(body, side, target, blade=None, edge=None, prior=None, w_dir=14.0,
     x0 = np.array(prior if prior is not None else [-60, 0, 10 if side == 'right' else -10, -40, 0, 0, 0], float)
     x0 = np.clip(x0, lo + 1e-3, hi - 1e-3)
 
+    # Only the arm moves while it is solved: the chest is worked out once and the three joints are chained by hand (the same
+    # numbers as fk + hand_frame, many times faster).
+    chest = fk(body)['chest']
+    c_rot, c_pos = chest[:3, :3], chest[:3, 3] + chest[:3, :3] @ SHIFT[side]
+    links = [np.array(REST[side + 'Arm'], float) - np.array(REST['chest'])]
+    links += [np.array(REST[side + 'Forearm'], float) - np.array(REST[side + 'Arm']), np.array(REST[side + 'Hand'], float) - np.array(REST[side + 'Forearm'])]
+
+    def hand(x):
+        a = c_rot @ rot(x[0:3])
+        f = a @ rot((x[3], 0, 0))
+        h = f @ rot(x[4:7])
+        return c_pos + c_rot @ links[0] + a @ links[1] + f @ links[2] + h @ GRIP[side], h @ BLADE_LOCAL, h @ EDGE_LOCAL
+
     def res(x):
-        pose = dict(body)
-        pose.update(_unpack(side, x))
-        w = fk(pose)
-        p, d, e = hand_frame(w, side)
+        p, d, e = hand(x)
         r = list(p - target)
         if blade is not None:
             r += list(w_dir * (d - blade))
@@ -163,25 +210,25 @@ def solve_arm(body, side, target, blade=None, edge=None, prior=None, w_dir=14.0,
     alts = [np.array([-60, 30, 0, -40, 40, 0, 0]), np.array([30, -40, 20, -20, -40, 20, 0]), np.array([-100, 0, -20, 0, 60, 0, 30]),
             np.array([0, 60, 0, -60, 0, 0, 0])]
     starts = [x0] + [np.clip(x0 + d, lo + 1e-3, hi - 1e-3) for d in alts]
-    for s in starts:
-        r = least_squares(res, s, bounds=(lo, hi), x_scale=30.0, max_nfev=400)
+    for n, s in enumerate(starts):
+        if n and prior is not None and best.cost < 0.35:
+            break  # (it holds the sword well from where it was: no other way of holding it is worth a jump)
+        r = _least(res, s, lo, hi)
         if best is None or r.cost < best.cost:
             best = r
     def errors(x):
-        pose = dict(body)
-        pose.update(_unpack(side, x))
-        p, d, _ = hand_frame(fk(pose), side)
+        p, d, _ = hand(x)
         return (np.linalg.norm(p - target), math.degrees(math.acos(max(-1, min(1, np.dot(d, blade))))) if blade is not None else 0)
 
     e0 = errors(best.x)
-    if e0[0] > 1.5 or e0[1] > 4:
+    if (e0[0] > 1.5 or e0[1] > 4) and (prior is None or e0[0] > 3 or e0[1] > 12):
         # Still off: search the other ways an arm can hold it (out to the side, wrist cocked, overhead...).
         for ax in (-90, -30, 30):
             for ay in (-60, 0, 60):
                 for az in (0, 70):
                     for hx in (0, 85):
                         s = np.clip(np.array([ax, ay, az * (1 if side == 'right' else -1), -10, hx, 0, 0], float), lo + 1e-3, hi - 1e-3)
-                        r = least_squares(res, s, bounds=(lo, hi), x_scale=30.0, max_nfev=300)
+                        r = _least(res, s, lo, hi, 40)
                         if r.cost < best.cost:
                             best = r
     pose = dict(body)

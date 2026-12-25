@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 17;
+    public static final int CURRENT_VERSION = 18;
     public int version;
 
     public General general = new General();
@@ -1563,7 +1563,8 @@ public final class JJKConfig {
         public int wardBurn = 3;
 
         // 1 · Three-Beat Form: three timed cuts, a step into each (hit ticks from the press).
-        public int beatCooldown = 120;
+        /** Cooldowns are set so that each of her two movesets, used on cooldown, deals what another character's whole kit does. */
+        public int beatCooldown = 180;
         public int[] beatTicks = {6, 12, 20};
         public float[] beatDamage = {4f, 4f, 7f};
         public double beatReach = 3.4, beatStep = 0.5;
@@ -1571,7 +1572,7 @@ public final class JJKConfig {
         public int beatEndTicks = 30;
 
         // 1 (stance) · Perfect Draw: stillness, one explosive step, one draw; the cut shows a beat after the blade passes.
-        public int perfectCooldown = 180;
+        public int perfectCooldown = 200;
         public int perfectStill = 7;
         public double perfectLunge = 3.2, perfectReach = 4.4;
         public float perfectDamage = 11f, truePerfectDamage = 17f;
@@ -1579,7 +1580,7 @@ public final class JJKConfig {
         public int perfectEndTicks = 26;
 
         // 3 · Piercing Advance: the coil, a driving lunge, the thrust carried through, the turn and the withdrawal.
-        public int advanceCooldown = 140;
+        public int advanceCooldown = 180;
         public int advanceWindup = 6, advanceLungeTicks = 4;
         public double advanceSpeed = 1.3;
         public float advanceDamage = 7f;
@@ -1587,14 +1588,14 @@ public final class JJKConfig {
         public int advanceEndTicks = 22;
 
         // 3 (stance) · Rising Moon: low, a step, a rising crescent draw that launches.
-        public int risingCooldown = 160;
+        public int risingCooldown = 200;
         public int risingWindup = 6;
         public double risingReach = 3.6, risingLaunch = 1.15;
         public float risingDamage = 7f;
         public int risingEndTicks = 20;
 
         // 4 · Crosscut Pursuit: a burst and a draw-cut, a pivot round them and the reverse cut, a planted finisher.
-        public int crosscutCooldown = 200;
+        public int crosscutCooldown = 260;
         public double crosscutRange = 7;
         public int[] crosscutTicks = {7, 13, 20};
         public float[] crosscutDamage = {3.5f, 3.5f, 7f};
@@ -1602,7 +1603,7 @@ public final class JJKConfig {
 
         // 4 (stance) · Batto Rush: a held beat, a burst through them, three draw-cuts round them, the planted finisher, and
         // the reaction a beat after it. Ends the stance.
-        public int rushCooldown = 320;
+        public int rushCooldown = 360;
         public double rushRange = 8;
         public int rushPrep = 8;
         public int[] rushCutTicks = {10, 13, 16};

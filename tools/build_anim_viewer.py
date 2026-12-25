@@ -149,7 +149,7 @@ def whole_moves(clips):
     by = {c['name']: c for c in clips if c['group'] == 'miwa'}
     out = []
     for name, parts in MIWA_MOVES:
-        at, tracks, sheathed, marks = 0, {}, [], []
+        at, tracks, sheathed, bare, slide, marks = 0, {}, [], [], [], []
         for k, part in enumerate(parts):
             c = by['miwa_' + part]
             at += MIWA_BLEND if k else 0
@@ -158,6 +158,9 @@ def whole_moves(clips):
                 for ch, keys in chs.items():
                     tracks.setdefault(b, {}).setdefault(ch, []).extend([round(t + at, 1), v, e] for t, v, e in keys)
             sheathed += [[a + at, z + at] for a, z in c['sheathed']]
+            bare += [[a + at, z + at] for a, z in c['bare']]
+            if c['sheathed']:
+                slide += [[t + at, f] for t, f in (c['slide'] or [[0, 0], [c['duration'], 0]])]
             at += c['duration']
         # A sword sheathed on both sides of a join stays sheathed through it.
         spans = []
@@ -167,7 +170,7 @@ def whole_moves(clips):
             else:
                 spans.append([a, z])
         out.append({'name': name, 'group': 'miwa: whole moves', 'duration': at, 'hold': False, 'priority': ' + '.join(parts),
-                    'authored': False, 'tracks': tracks, 'sheathed': spans, 'marks': marks})
+                    'authored': False, 'tracks': tracks, 'sheathed': spans, 'bare': bare, 'slide': slide, 'marks': marks})
     return out
 
 
@@ -175,7 +178,7 @@ def one(d, group, name, poses):
     c = {'name': d.get('name', name), 'group': group, 'duration': d.get('duration', 500), 'hold': bool(d.get('hold')),
          'priority': d.get('priority', ''), 'authored': bool(d.get('authored')) and group != 'miwa', 'tracks': compile_clip(d, poses)}
     if group == 'miwa':  # (all of hers are authored; the tag would only crowd the list)
-        c['sheathed'] = d.get('sheathed', [])
+        c['sheathed'], c['bare'], c['slide'] = d.get('sheathed', []), d.get('bare', []), d.get('slide', [])
     return c
 
 

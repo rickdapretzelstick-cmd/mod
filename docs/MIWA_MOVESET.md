@@ -96,6 +96,13 @@ A return always ends it. Grabs get through and end it, but a grab that opens wit
 Code: `AbsoluteBattoAbility` (the ring), `AbsoluteDefense` (what it turns aside), `AbsoluteRelease`, `AbsoluteDraw`,
 `AbsoluteDeflect`, `AbsoluteReturn`. Shared: `core/clash/BeamStops` cuts a beam off at her blade.
 
+## Balance
+Damage a second if every hit lands and every move is used the moment it is ready (damage x 20 / cooldown): the others'
+base kits come to roughly 2.7 to 3.7. Hers, off the stance: Three-Beat 1.7, Piercing Advance 0.8, Crosscut 1.1, together 3.5;
+in it: Perfect Draw 1.1 (1.7 on a fresh target), Rising Moon 0.7, Batto Rush 1.0, together 2.8 to 3.4. She can only be in one
+of the two at a time. In return she has 90% health, no projectile and no awakened form. (Before this pass her cooldowns were
+about half everyone else's: 4.9 off the stance alone.) An estimate from the config, not from matches between players.
+
 ## Client presentation
 - **Animation:** clips come from `tools/gen_miwa_anims.py` (`moveset_clips()`, with sword IK).
   - Every move has anticipation, active, follow-through and recovery keys.

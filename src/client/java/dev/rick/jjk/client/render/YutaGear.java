@@ -151,4 +151,25 @@ public final class YutaGear {
         box(pose, buf, -0.58f, -0.93f, -0.7f, 0.58f, 1.28f, 0f, GOLD, light);
         bent(pose, buf, 0f, len - 0.8f, len, -0.9f, 1.25f, 0.56f, SHEATH_TRIM, light);
     }
+
+    /** At full slide: how far the sword is out along the scabbard's line, and how far back the scabbard is drawn (px). */
+    public static final float MIWA_SLIDE = 4.5f, MIWA_SAYA_BACK = 3f;
+
+    /**
+     * Miwa's scabbard at her hip and, if {@code sword}, the sword in it slid {@code out} (0..1) of the way: the blade keeps to
+     * the scabbard's curve, so its point never leaves the inside (tools/gen_miwa_anims.py solves her hands to the same path).
+     */
+    public static void miwaSheathed(PoseStack.Pose pose, VertexConsumer buf, int light, float out, boolean sword) {
+        float back = MIWA_SAYA_BACK * out, gap = (MIWA_SLIDE + MIWA_SAYA_BACK) * out;
+        PoseStack.Pose saya = pose.copy();
+        saya.translate(0, 0, -back / 16f);
+        miwaSheath(saya, buf, light);
+        if (!sword) return;
+        // The part of the blade at the mouth lies along the scabbard there.
+        float s = Math.max(0, gap - 1.6f);
+        PoseStack.Pose p = saya.copy();
+        p.rotate(com.mojang.math.Axis.XP.rotation((float) Math.atan(2 * MIWA_SORI * s / (MIWA_BLADE * MIWA_BLADE))));
+        p.translate(0, miwaSag(s) / 16f, gap / 16f);
+        miwaKatana(p, buf, light, gap > 0.05f);
+    }
 }

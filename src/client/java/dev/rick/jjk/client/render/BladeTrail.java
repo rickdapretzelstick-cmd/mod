@@ -98,15 +98,40 @@ public final class BladeTrail {
     private static final java.util.Set<dev.rick.jjk.client.anim.AnimPlayer.Instance> EMITTED =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
-    /** Whether her clip has the sword back in its scabbard right now (hand on the hilt, or the last slide home). */
+    /** Whether her clip has the sword back in its scabbard right now (hand on the hilt, or sliding along it). */
     public static boolean sheathedPose(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
+        return top != null && within(top.clip.sheathedSpans, top.time);
+    }
+
+    /** Whether only the handle shows in her hand (the blade is passing the scabbard's mouth). */
+    public static boolean bladeBare(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
+        return top != null && within(top.clip.bareSpans, top.time);
+    }
+
+    /** How far her sheathed sword is slid out of the scabbard, 0..1 (only means something in {@link #sheathedPose}). */
+    public static float slide(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
+        if (top == null || top.clip.slideT == null) return 0;
+        float[] t = top.clip.slideT, f = top.clip.slideF;
+        if (top.time <= t[0]) return f[0];
+        for (int k = 1; k < t.length; k++) {
+            if (top.time <= t[k]) return f[k - 1] + (f[k] - f[k - 1]) * (top.time - t[k - 1]) / Math.max(1e-3f, t[k] - t[k - 1]);
+        }
+        return f[f.length - 1];
+    }
+
+    @Nullable
+    private static dev.rick.jjk.client.anim.AnimPlayer.Instance topOf(int id) {
         dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
-        if (p == null) return false;
-        dev.rick.jjk.client.anim.AnimPlayer.Instance top = p.top();
-        if (top == null || top.stopping) return false;
-        float[] sp = top.clip.sheathedSpans;
-        if (sp == null) return false;
-        for (int k = 0; k + 1 < sp.length; k += 2) if (top.time >= sp[k] && top.time <= sp[k + 1]) return true;
+        dev.rick.jjk.client.anim.AnimPlayer.Instance top = p == null ? null : p.top();
+        return top == null || top.stopping ? null : top;
+    }
+
+    private static boolean within(float @Nullable [] spans, float time) {
+        if (spans == null) return false;
+        for (int k = 0; k + 1 < spans.length; k += 2) if (time >= spans[k] && time <= spans[k + 1]) return true;
         return false;
     }
 

@@ -34,6 +34,7 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
         boolean yuta = (flags & PoseKeys.CURSED_PARTNERS) != 0;
         boolean sheathed = (flags & PoseKeys.SCABBARD_OUT) == 0;
         boolean steel = (flags & PoseKeys.STEEL_ARM) != 0;
+        float slide = (flags >> PoseKeys.SLIDE_SHIFT & 255) / 255f;
         M model = getParentModel();
 
         // The sheath at the left hip, slanting back and down; the katana sits in it unless drawn.
@@ -63,9 +64,9 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             ps.rotate(Axis.XP.rotationDegrees(177f));
             ps.rotate(Axis.YP.rotationDegrees(-28f));
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
-                miwaSheath(pose, buf, light);
-                // The handle and guard stand out of the mouth, forward toward her right hand.
-                if (!drawn) miwaKatana(pose, buf, light, false);
+                // Drawing and sheathing, the sword slides along the scabbard's curve and her left hand draws the scabbard
+                // back to meet it (sayabiki); at rest only the handle and guard stand out of the mouth.
+                miwaSheathed(pose, buf, light, slide, !drawn);
             });
             ps.popPose();
         }
@@ -92,7 +93,7 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             ps.translate(-1f / 16f, 10f / 16f, -0.2f / 16f);
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
                 if (yuta) katana(pose, buf, light, true);
-                else miwaKatana(pose, buf, light, true);
+                else miwaKatana(pose, buf, light, (flags & PoseKeys.BLADE_BARE) == 0);
             });
             ps.popPose();
         }
