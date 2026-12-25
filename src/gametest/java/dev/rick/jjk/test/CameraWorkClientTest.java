@@ -118,6 +118,10 @@ public class CameraWorkClientTest implements FabricClientGameTest {
                 "execute as @a run tp @s " + home + " 0 0")) server.runCommand(c);
         ticks(ctx, 12);
         server.runCommand("execute as @a at @s rotated 0 0 run summon jjk:training_dummy ^ ^ ^3");
+        if (!awakened) server.runOnServer(srv -> {
+            AbilityCaster c = Casters.get(srv.getPlayerList().getPlayers().getFirst());
+            if (c.isAwakened()) c.endAwakening("test");
+        });
         if (awakened) {
             server.runOnServer(srv -> {
                 AbilityCaster c = Casters.get(srv.getPlayerList().getPlayers().getFirst());

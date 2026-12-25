@@ -30,9 +30,9 @@ import java.util.List;
  * game refused, so a run is checked, not assumed). Opt-in: not in the default client test list.
  */
 public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
-    private final StringBuilder refused = new StringBuilder();
+    protected final StringBuilder refused = new StringBuilder();
     /** The shot being filmed: a new one at every staging. Section names carry it so captions change within a shot. */
-    private int shot;
+    protected int shot;
 
     @Override
     protected void section(String name) {
@@ -41,11 +41,11 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     // Camera recipes (ShowcaseCamera: angle round the hero from behind, distance, height, look-ahead).
-    private static final float[] SIDE = {62, 5.6f, 1.3f, 2.2f};
-    private static final float[] OTS = {18, 6.6f, 1.7f, 4f};
-    private static final float[] FRONT_LOW = {148, 5.2f, 0.5f, 2.4f};
-    private static final float[] QUARTER = {124, 5.4f, 1.0f, 1.4f};
-    private static final float[] WIDE = {80, 9f, 3f, 3.5f};
+    protected static final float[] SIDE = {62, 5.6f, 1.3f, 2.2f};
+    protected static final float[] OTS = {18, 6.6f, 1.7f, 4f};
+    protected static final float[] FRONT_LOW = {148, 5.2f, 0.5f, 2.4f};
+    protected static final float[] QUARTER = {124, 5.4f, 1.0f, 1.4f};
+    protected static final float[] WIDE = {80, 9f, 3f, 3.5f};
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -59,7 +59,10 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             // field of view, since Minecraft's FOV is vertical and a portrait frame is narrow.
             boolean upright = scenes.contains("short");
             if (upright) in.resizeWindow(720, 1280);
-            else in.resizeWindow(1280, 720);
+            else {
+                String[] size = System.getenv().getOrDefault("JJK_SIZE", "1280x720").split("x");
+                in.resizeWindow(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
+            }
             ctx.runOnClient(mc -> {
                 mc.options.fov().set(upright ? 96 : 78);
                 // No speed-driven FOV: a cast's speed boost would otherwise swing the lens wide mid-shot.
@@ -108,7 +111,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "feel" -> feel();
                     case "short" -> vertical();
                     case "bf" -> blackFlash();
-                    default -> System.out.println("[showcase] unknown scene " + s);
+                    default -> more(s);
                 }
                 save();
             }
@@ -127,14 +130,19 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         }
     }
 
+    /** Scenes a longer script adds. */
+    protected void more(String scene) {
+        System.out.println("[showcase] unknown scene " + scene);
+    }
+
     // --- Tools ---
 
-    private void cam(float[] c) {
+    protected void cam(float[] c) {
         ShowcaseCamera.set(c[0], c[1], c[2], c[3]);
     }
 
     /** Eases the camera from {@code a} to {@code b} over {@code ticks} filmed ticks. */
-    private void move(float[] a, float[] b, int ticks) {
+    protected void move(float[] a, float[] b, int ticks) {
         for (int i = 0; i < ticks; i++) {
             float k = (i + 1) / (float) ticks;
             float e = k * k * (3 - 2 * k);
@@ -144,19 +152,19 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Clears whatever the last shot left in the air (projectiles, orbs, debris), Rika aside. */
-    private void sweep() {
+    protected void sweep() {
         cmd("execute as @a at @s run kill @e[type=!minecraft:player,type=!jjk:rika,distance=..120]");
         // Long enough for the last dummy's death animation to finish off camera.
         ctx.waitTicks(24);
     }
 
-    private void unfreeze() {
+    protected void unfreeze() {
         cmd("tick unfreeze");
         ctx.waitTicks(2);
     }
 
     /** Clears the stage and puts one dummy {@code ahead} blocks in front of the hero (no AI, facing them). */
-    private void target(double ahead) {
+    protected void target(double ahead) {
         shot++;
         unfreeze();
         sweep();
@@ -168,7 +176,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Like {@link #target}, but out on the open grass past the arena wall (no pillars for the camera to hit). */
-    private void field(double ahead) {
+    protected void field(double ahead) {
         shot++;
         unfreeze();
         sweep();
@@ -198,11 +206,11 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         });
     }
 
-    private ServerPlayer hero(net.minecraft.server.MinecraftServer s) {
+    protected ServerPlayer hero(net.minecraft.server.MinecraftServer s) {
         return s.getPlayerList().getPlayers().getFirst();
     }
 
-    private static Entity nearestDummy(ServerPlayer p) {
+    protected static Entity nearestDummy(ServerPlayer p) {
         Entity best = null;
         for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(40), e -> e instanceof dev.rick.jjk.entity.TrainingDummy || e instanceof net.minecraft.world.entity.monster.zombie.Zombie)) {
             if (best == null || e.distanceTo(p) < best.distanceTo(p)) best = e;
@@ -211,7 +219,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Presses (or releases) a move on the server, aimed at the nearest dummy; a refusal is logged. */
-    private void key(AbilitySlot slot, boolean down) {
+    protected void key(AbilitySlot slot, boolean down) {
         String sec = section;
         server.runOnServer(s -> {
             ServerPlayer p = hero(s);
@@ -221,12 +229,12 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         });
     }
 
-    private void tap(AbilitySlot slot) {
+    protected void tap(AbilitySlot slot) {
         key(slot, true);
         key(slot, false);
     }
 
-    private void m1() {
+    protected void m1() {
         server.runOnServer(s -> {
             ServerPlayer p = hero(s);
             Entity d = nearestDummy(p);
@@ -235,7 +243,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Into the Awakening (if not in it already), with a full meter. */
-    private void awaken() {
+    protected void awaken() {
         server.runOnServer(s -> {
             var c = Casters.get(hero(s));
             c.setAwakening(c.maxAwakening());
@@ -244,7 +252,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Out of the Awakening, meter refilled: the base kit. */
-    private void calm() {
+    protected void calm() {
         server.runOnServer(s -> {
             var c = Casters.get(hero(s));
             if (c.isAwakened()) c.endAwakening("showcase");
@@ -253,7 +261,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Films until the hero's cast is over (at most {@code max} ticks), then {@code after} more. */
-    private void filmCast(int max, int after) {
+    protected void filmCast(int max, int after) {
         int t = 0;
         while (t < max && server.computeOnServer(s -> Casters.get(hero(s)).isCasting())) {
             film(1);
@@ -263,20 +271,20 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** A caption: {@code NAME;TOP;sub;r,g,b;speed}. */
-    private void caption(String name, String top, String subLine, String rgb) {
+    protected void caption(String name, String top, String subLine, String rgb) {
         section(name + ";" + top + ";" + subLine + ";" + rgb + ";1");
     }
 
-    private void slow(String name, float speed) {
+    protected void slow(String name, float speed) {
         section(name + ";;;;" + speed);
     }
 
     // --- Acts ---
 
-    private static final String GOJO = "140,200,255", HAKARI = "120,255,200", YUJI = "255,90,80", YUTA = "247,107,255", RYU = "120,170,255",
+    protected static final String GOJO = "140,200,255", HAKARI = "120,255,200", YUJI = "255,90,80", YUTA = "247,107,255", RYU = "120,170,255",
             MIWA = "157,184,240";
 
-    private void gojo() {
+    protected void gojo() {
         stage("gojo");
         calm();
         // M1s into Twofold Kick.
@@ -377,7 +385,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         resetPlayer();
     }
 
-    private void hakari() {
+    protected void hakari() {
         stage("hakari");
         calm();
         target(2.6);
@@ -409,7 +417,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         filmCast(100, 14);
     }
 
-    private void yuji() {
+    protected void yuji() {
         stage("yuji");
         calm();
         target(4);
@@ -475,7 +483,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         filmCast(80, 14);
     }
 
-    private void yuta() {
+    protected void yuta() {
         stage("yuta");
         calm();
         target(2.6);
@@ -542,7 +550,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         filmCast(80, 14);
     }
 
-    private void ryu() {
+    protected void ryu() {
         stage("ryu");
         calm();
         target(9);
@@ -590,7 +598,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Moves the nearest dummy to {@code ahead} blocks straight in front of the hero (someone rushing into her circle). */
-    private void bringDummy(double ahead) {
+    protected void bringDummy(double ahead) {
         server.runOnServer(s -> {
             ServerPlayer p = hero(s);
             Entity d = nearestDummy(p);
@@ -601,7 +609,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** The nearest dummy strikes the hero (a blow for her parry to catch). */
-    private void dummyStrikes() {
+    protected void dummyStrikes() {
         server.runOnServer(s -> {
             ServerPlayer p = hero(s);
             if (!(nearestDummy(p) instanceof net.minecraft.world.entity.LivingEntity d)) return;
@@ -611,7 +619,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         });
     }
 
-    private void miwa() {
+    protected void miwa() {
         stage("miwa");
         calm();
         target(2.4);
@@ -672,17 +680,17 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         resetPlayer();
     }
 
-    private void stanceUp() {
+    protected void stanceUp() {
         if (!server.computeOnServer(s -> dev.rick.jjk.miwa.MiwaState.of(hero(s)).batto)) tap(AbilitySlot.SKILL_2);
         ctx.waitTicks(10);
     }
 
-    private void stanceDown() {
+    protected void stanceDown() {
         if (server.computeOnServer(s -> dev.rick.jjk.miwa.MiwaState.of(hero(s)).batto)) tap(AbilitySlot.SKILL_2);
         ctx.waitTicks(20);
     }
 
-    private void miwaMove(String name, String title, double ahead, AbilitySlot slot, float[] camera) {
+    protected void miwaMove(String name, String title, double ahead, AbilitySlot slot, float[] camera) {
         target(ahead);
         ctx.waitTicks(30);
         freeze();
@@ -693,7 +701,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         filmCast(90, 8);
     }
 
-    private void miwaStance(String name, String title, double ahead, AbilitySlot slot, float[] camera) {
+    protected void miwaStance(String name, String title, double ahead, AbilitySlot slot, float[] camera) {
         target(ahead);
         ctx.waitTicks(30);
         stanceUp();
@@ -707,16 +715,16 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
 
     // --- Miwa's ultimate ---
 
-    private interface Act {
+    protected interface Act {
         void run(ServerPlayer hero, dev.rick.jjk.entity.TrainingDummy other);
     }
 
-    private void act(Act a) {
+    protected void act(Act a) {
         server.runOnServer(s -> a.run(hero(s), (dev.rick.jjk.entity.TrainingDummy) nearestDummy(hero(s))));
     }
 
     /** What the server says about her ultimate right now (checked after each scene: a recording is not assumed). */
-    private void expect(String what, java.util.function.Predicate<dev.rick.jjk.miwa.MiwaState> ok) {
+    protected void expect(String what, java.util.function.Predicate<dev.rick.jjk.miwa.MiwaState> ok) {
         String sec = section;
         server.runOnServer(s -> {
             var m = dev.rick.jjk.miwa.MiwaState.of(hero(s));
@@ -725,23 +733,23 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         });
     }
 
-    private void fullMeter() {
+    protected void fullMeter() {
         act((p, d) -> Casters.get(p).setAwakening(Casters.get(p).maxAwakening()));
     }
 
-    private void strike(LivingEntity from, LivingEntity to, String id, float damage, dev.rick.jjk.core.combat.AttackTag... tags) {
+    protected void strike(LivingEntity from, LivingEntity to, String id, float damage, dev.rick.jjk.core.combat.AttackTag... tags) {
         HitResolver.resolve(Hit.builder(from, id).damage(damage).tag(tags).origin(from.getEyePosition()).build(), to);
     }
 
-    private static final float[] NEAR = {66, 4.3f, 1.2f, 1.3f}, WIDE_SIDE = {78, 6.4f, 1.5f, 3f}, LONG = {64, 9.5f, 2.6f, 6.5f}, HIGH = {118, 6.6f, 3.1f, 1.6f};
+    protected static final float[] NEAR = {66, 4.3f, 1.2f, 1.3f}, WIDE_SIDE = {78, 6.4f, 1.5f, 3f}, LONG = {64, 9.5f, 2.6f, 6.5f}, HIGH = {118, 6.6f, 3.1f, 1.6f};
 
     /** JJK_ACTS names the parts of her ultimate to film (all of them if it isn't set): a quick look at one change. */
-    private static boolean wanted(String act) {
+    protected static boolean wanted(String act) {
         String only = System.getenv("JJK_ACTS");
         return only == null || only.isBlank() || java.util.List.of(only.split(",")).contains(act);
     }
 
-    private void miwaUltimate() {
+    protected void miwaUltimate() {
         stage("miwa");
         // Impact frames and her cinematics on the film's own clock, and in the picture.
         ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
@@ -918,7 +926,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         resetPlayer();
     }
 
-    private static dev.rick.jjk.entity.TrainingDummy farthest(ServerPlayer p) {
+    protected static dev.rick.jjk.entity.TrainingDummy farthest(ServerPlayer p) {
         dev.rick.jjk.entity.TrainingDummy best = null;
         for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(40), e -> e instanceof dev.rick.jjk.entity.TrainingDummy)) {
             if (best == null || e.distanceTo(p) > best.distanceTo(p)) best = (dev.rick.jjk.entity.TrainingDummy) e;
@@ -927,7 +935,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Turns someone to look at someone else. */
-    private static final class ClashAim {
+    static final class ClashAim {
         static void at(LivingEntity a, LivingEntity b) {
             Vec3 d = b.getBoundingBox().getCenter().subtract(a.getEyePosition());
             float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
@@ -938,7 +946,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         }
     }
 
-    private void domains() {
+    protected void domains() {
         showcase("gojo", "INFINITE VOID", GOJO, 0);
         showcase("hakari", "IDLE DEATH GAMBLE", HAKARI, 2);
         showcase("yuji", "MALEVOLENT SHRINE", YUJI, 1);
@@ -953,7 +961,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
      * The Short, filmed upright: every shot built for a tall frame. The action runs along the lens's axis (fired away
      * from it or pulled toward it) or stands tall in it (a light column, Rika, the shrine), never across a narrow frame.
      */
-    private void vertical() {
+    protected void vertical() {
         // Six Eyes: the column of light, from low in front, pushing in.
         stage("gojo");
         calm();
@@ -1067,7 +1075,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
      * The Black Flash alone, slowed right down on the flash (docs/RIKA_BRIGHT_AND_BLACK_FLASH_PROMPT.md): from the side,
      * to see the arm, the fist and the push along the blow, then over the shoulder.
      */
-    private void blackFlash() {
+    protected void blackFlash() {
         float[][] views = {{88, 4.0f, 0.9f, 1.3f}, {24, 3.6f, 1.5f, 2.6f}};
         String[] names = {"BF_SIDE", "BF_OTS"};
         for (int v = 0; v < views.length; v++) {
@@ -1092,7 +1100,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** The two cuts drawn along the moving blade: Piercing Advance and the parry. */
-    private void live() {
+    protected void live() {
         stage("miwa");
         calm();
         miwaMove("LIVE_ADVANCE", "PIERCING ADVANCE", 5, AbilitySlot.SKILL_3, WIDE_SIDE);
@@ -1112,7 +1120,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** What her cuts leave in the air, close to: the M1 chain, Three-Beat Form and a Batto Circle draw. */
-    private void cuts() {
+    protected void cuts() {
         stage("miwa");
         calm();
         target(2.4);
@@ -1131,7 +1139,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Yuta's katana close up: the chain, Severing Path, Resolute Slash, Outburst. */
-    private void swords() {
+    protected void swords() {
         float[] close = {68, 4.6f, 0.9f, 1.3f};
         stage("yuta");
         calm();
@@ -1158,7 +1166,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** A dash and Miwa's sidestep, off grass and close to the feet. */
-    private void dodges() {
+    protected void dodges() {
         stage("miwa");
         calm();
         for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.DASH, AbilitySlot.SKILL_5}) {
@@ -1176,7 +1184,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** What she sees with a circle up: someone walking, then still; the ultimate the same, her eyes closing; then its one blow. */
-    private void dark() {
+    protected void dark() {
         stage("miwa");
         ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
                 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
@@ -1218,7 +1226,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Rough Energy from the air: from a jump, then from high up. */
-    private void stomp() {
+    protected void stomp() {
         for (double up : new double[] {1.6, 11}) {
             stage("hakari");
             calm();
@@ -1240,7 +1248,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** The King's Open, for the blocks its blast throws. */
-    private void openBlast() {
+    protected void openBlast() {
         stage("yuji");
         field(14);
         awaken();
@@ -1255,7 +1263,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Second Helping: someone standing, then someone up in the air. */
-    private void helping() {
+    protected void helping() {
         stage("ryu");
         calm();
         for (boolean up : new boolean[] {false, true}) {
@@ -1281,7 +1289,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** The dummy walking across for {@code ticks}. */
-    private void walk(int ticks) {
+    protected void walk(int ticks) {
         for (int i = 0; i < ticks; i++) {
             act((p, d) -> {
                 Vec3 to = d.position().add(p.getLookAngle().cross(new Vec3(0, 1, 0)).multiply(1, 0, 1).normalize().scale(0.2));
@@ -1292,7 +1300,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Every Last Drop from in front of him, looking elsewhere while it pours out: his head and his arm stay on its line. */
-    private void point() {
+    protected void point() {
         stage("ryu");
         calm();
         shot++;
@@ -1323,7 +1331,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** Rika's and Ryu's great beams from the side, across the open grass: how they leave whoever fires them. */
-    private void swell() {
+    protected void swell() {
         for (String who : new String[] {"yuta", "ryu"}) {
             stage(who);
             calm();
@@ -1353,7 +1361,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         }
     }
 
-    private void feel() {
+    protected void feel() {
         stage("yuji");
         calm();
         target(3);
@@ -1419,7 +1427,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     /** A blow on the nearest dummy from {@code side} degrees round it, {@code stun} ticks of hitstun. */
-    private void strike(float side, int stun) {
+    protected void strike(float side, int stun) {
         server.runOnServer(s -> {
             ServerPlayer p = hero(s);
             LivingEntity d = (LivingEntity) nearestDummy(p);

@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.camera;
 
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -17,6 +18,10 @@ public final class ShotSequence {
     private record Beat(DoubleFunction<Frame> shot, double ms, Join join, double joinMs) {}
 
     private final List<Beat> beats = new ArrayList<>();
+    /** The last frame given out (its beat, its time): a view on a thrown body trails it instead of whipping round after it. */
+    @Nullable private Frame last;
+    private int lastBeat = -1;
+    private double lastAt;
 
     /** Holds {@code shot} for {@code ms}, reached by {@code join} over {@code joinMs} (a cut ignores it). */
     public ShotSequence then(DoubleFunction<Frame> shot, double ms, Join join, double joinMs) {
@@ -53,6 +58,34 @@ public final class ShotSequence {
     /** The frame at {@code t} ms into the sequence, or null if it has no shots. */
     @Nullable
     public Frame at(double t) {
+        Frame f = cutAt(t);
+        if (f == null) return null;
+        int beat = beatAt(t);
+        double dt = t - lastAt;
+        boolean on = last != null && !cut && dt >= 0 && dt < 250 && (beat == lastBeat || beats.get(beat).join == Join.MOVE);
+        if (on) f = trail(last, f, CameraLimits.TURN * dt / 1000);
+        last = f;
+        lastBeat = beat;
+        lastAt = t;
+        return f;
+    }
+
+    /** {@code to}, turned at most {@code degrees} from the way {@code from} looks. */
+    private static Frame trail(Frame from, Frame to, double degrees) {
+        double turn = turn(from, to);
+        if (turn <= degrees || turn < 1e-4 || turn > 179) return to;
+        double w = Math.toRadians(turn), k = degrees / turn;
+        Vec3 a = from.look().subtract(from.pos()).normalize(), d = to.look().subtract(to.pos());
+        Vec3 dir = a.scale(Math.sin((1 - k) * w) / Math.sin(w)).add(d.normalize().scale(Math.sin(k * w) / Math.sin(w)));
+        return new Frame(to.pos(), to.pos().add(dir.scale(d.length())));
+    }
+
+    /** Whether the frame just worked out had no time for its join and cut instead. */
+    private boolean cut;
+
+    @Nullable
+    private Frame cutAt(double t) {
+        cut = false;
         if (beats.isEmpty()) return null;
         boolean still = CameraDirector.reducedMotion();
         double start = 0;
@@ -69,6 +102,7 @@ public final class ShotSequence {
                     double turn = turn(from, here), join = Math.max(b.joinMs, turn * 1.5 / CameraLimits.TURN * 1000);
                     if (turn < 30) join = Math.min(join, b.ms);
                     if (local < join && join <= b.ms) return from.lerp(here, Shots.ease(local / Math.max(1, join)));
+                    cut = join > b.ms && lastBeat != i;
                 }
                 return here;
             }

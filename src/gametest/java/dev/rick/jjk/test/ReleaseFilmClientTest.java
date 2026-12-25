@@ -1,0 +1,494 @@
+package dev.rick.jjk.test;
+
+import dev.rick.jjk.client.clash.BeamClashClient;
+import dev.rick.jjk.client.clash.ClashClient;
+import dev.rick.jjk.client.fx.FxClock;
+import dev.rick.jjk.core.ability.AbilitySlot;
+import dev.rick.jjk.core.ability.Casters;
+import dev.rick.jjk.core.character.CharacterService;
+import dev.rick.jjk.core.character.Characters;
+import dev.rick.jjk.core.clash.BeamClashManager;
+import dev.rick.jjk.core.combat.melee.MeleeSystem;
+import dev.rick.jjk.miwa.MiwaState;
+import dev.rick.jjk.core.net.MeleeInputPayload;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The release video's own shots (docs/RELEASE_VIDEO_PROMPT.md), cut by tools/make_release_video.py. Every fighter wears
+ * their look ({@link FilmSkins}) and fights another one. Scenes: r_combo, r_gojo, r_purple, r_yuji, r_open, r_hakari,
+ * r_yuta, r_beam, r_ryu, r_drop, r_miwa, r_deflect, r_beams, r_clash, r_domains, r_poster. Opt-in, like the class it extends.
+ */
+public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
+    private static final int DAY = 6000, DUSK = 12700, NIGHT = 15500;
+
+    @Override
+    protected void more(String scene) {
+        ctx.runOnClient(mc -> FxClock.pin(() -> mc.level == null ? 0
+                : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
+        switch (scene) {
+            case "r_combo" -> combo();
+            case "r_gojo" -> gojoBasics();
+            case "r_purple" -> purple();
+            case "r_yuji" -> flash();
+            case "r_open" -> open();
+            case "r_hakari" -> gamble();
+            case "r_yuta" -> rika();
+            case "r_beam" -> trueLove();
+            case "r_ryu" -> wheel();
+            case "r_drop" -> lastDrop();
+            case "r_miwa" -> dark();
+            case "r_deflect" -> deflect();
+            case "r_beams" -> beams();
+            case "r_clash" -> clashShort();
+            case "r_domains" -> domainShorts();
+            case "r_poster" -> poster();
+            default -> super.more(scene);
+        }
+        FilmSkins.hero = FilmSkins.dummy = null;
+        FilmSkins.BY_ID.clear();
+        cmd("time set " + DAY);
+        ctx.runOnClient(mc -> FxClock.pin(null));
+    }
+
+    // --- Tools ---
+
+    /** {@code hero} against {@code other}, at {@code time} of day. */
+    private void cast(String hero, String other, int time) {
+        FilmSkins.hero = hero;
+        FilmSkins.dummy = other;
+        cmd("time set " + time);
+        stage(hero);
+        calm();
+    }
+
+    private void mark(String name) {
+        section(name + ";;;;1");
+    }
+
+    /** Films {@code ticks} a tick at a time at {@code slower} times the frames: slow motion with no blended frames. */
+    private void slowly(String name, int ticks, int slower) {
+        int was = sub;
+        sub = was * slower;
+        slow(name, 1f / slower);
+        film(ticks);
+        sub = was;
+        mark(name + "_AFTER");
+    }
+
+    private void light(int flags) {
+        server.runOnServer(s -> {
+            var p = hero(s);
+            Entity d = nearestDummy(p);
+            MeleeSystem.light(p, Casters.get(p), flags, d == null ? -1 : d.getId());
+        });
+    }
+
+    private void heal() {
+        act((p, d) -> {
+            p.setHealth(p.getMaxHealth());
+            if (d != null) d.setHealth(d.getMaxHealth());
+        });
+    }
+
+    // --- The controls ---
+
+    private void combo() {
+        cast("yuji", "hakari", DAY);
+        field(2.4);
+        freeze();
+        mark("R_COMBO");
+        cam(new float[] {62, 4.6f, 0.8f, 1.3f});
+        film(4);
+        for (int i = 0; i < 3; i++) {
+            light(0);
+            film(7);
+        }
+        light(MeleeInputPayload.FLAG_JUMP);
+        mark("R_LAUNCH");
+        cam(new float[] {70, 6.2f, 1.6f, 1.2f});
+        film(9);
+        // Up after them.
+        act((p, d) -> {
+            Vec3 to = d.position().subtract(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.7));
+            p.teleportTo(to.x, d.getY(), to.z);
+            p.setDeltaMovement(0, 0.1, 0);
+            p.setOnGround(false);
+        });
+        for (int i = 0; i < 4; i++) {
+            light(MeleeInputPayload.FLAG_AIRBORNE);
+            film(i == 3 ? 24 : 7);
+        }
+    }
+
+    // --- Gojo ---
+
+    private void gojoBasics() {
+        cast("gojo", "sukuna", DAY);
+        field(9);
+        freeze();
+        mark("R_BLUE");
+        cam(new float[] {42, 6.8f, 1.3f, 3.6f});
+        film(3);
+        tap(AbilitySlot.SKILL_1);
+        filmCast(60, 6);
+        field(6);
+        freeze();
+        mark("R_RED");
+        cam(new float[] {118, 5.4f, 0.7f, 2.6f});
+        film(3);
+        tap(AbilitySlot.SKILL_2);
+        filmCast(50, 14);
+        cmd("time set " + DUSK);
+        field(6);
+        unfreeze();
+        clearDummies();
+        ctx.waitTicks(24);
+        freeze();
+        mark("R_SIXEYES");
+        float[] low = {166, 4.0f, 0.2f, 0.3f};
+        cam(low);
+        film(3);
+        tap(AbilitySlot.ULTIMATE);
+        move(low, new float[] {178, 2.1f, 0.55f, 0.15f}, 44);
+    }
+
+    private void purple() {
+        cast("gojo", "sukuna", DUSK);
+        // From in front of him first (the opening of the video), then from behind him.
+        for (boolean front : new boolean[] {true, false}) {
+            field(15);
+            awaken();
+            ctx.waitTicks(30);
+            freeze();
+            mark(front ? "R_PURPLE_FRONT" : "R_PURPLE");
+            float[] a = front ? new float[] {150, 5.6f, 0.4f, 1.2f} : new float[] {26, 6.4f, 1.0f, 3.2f};
+            float[] b = front ? new float[] {138, 3.7f, 0.2f, 0.7f} : new float[] {48, 8.2f, 1.7f, 5f};
+            cam(a);
+            film(2);
+            tap(AbilitySlot.SKILL_3);
+            move(a, b, front ? 34 : 40);
+            filmCast(60, front ? 22 : 44);
+        }
+        mark("R_RESTORE");
+        cam(new float[] {40, 11f, 4.2f, 9f});
+        film(10);
+        cmd("execute as @a run jjk restore now");
+        film(28);
+    }
+
+    // --- Yuji, and who lives in him ---
+
+    private void flash() {
+        cast("yuji", "gojo", NIGHT);
+        target(2.6);
+        freeze();
+        mark("R_DIVERGENT");
+        cam(new float[] {112, 3.9f, 0.5f, 1.4f});
+        film(6);
+        tap(AbilitySlot.SKILL_3);
+        film(6);
+        tap(AbilitySlot.SKILL_3);
+        film(2);
+        slowly("R_FLASH", 9, 5);
+        film(24);
+        cmd("time set " + DUSK);
+        target(6);
+        unfreeze();
+        clearDummies();
+        ctx.waitTicks(24);
+        freeze();
+        mark("R_SUKUNA");
+        float[] low = {164, 3.8f, 0.2f, 0.3f};
+        cam(low);
+        film(3);
+        tap(AbilitySlot.ULTIMATE);
+        move(low, new float[] {178, 2.0f, 0.6f, 0.15f}, 56);
+        FilmSkins.hero = "sukuna";
+        for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.SKILL_1, AbilitySlot.SKILL_5}) {
+            target(slot == AbilitySlot.SKILL_1 ? 6 : 3);
+            awaken();
+            ctx.waitTicks(40);
+            freeze();
+            mark(slot == AbilitySlot.SKILL_1 ? "R_DISMANTLE" : "R_CLEAVE");
+            cam(slot == AbilitySlot.SKILL_1 ? new float[] {58, 5.6f, 0.9f, 2.6f} : new float[] {120, 4.6f, 0.8f, 1.4f});
+            film(3);
+            tap(slot);
+            filmCast(50, 10);
+        }
+    }
+
+    private void open() {
+        cast("yuji", "gojo", DUSK);
+        FilmSkins.hero = "sukuna";
+        field(14);
+        awaken();
+        ctx.waitTicks(40);
+        freeze();
+        mark("R_OPEN");
+        float[] a = {152, 4.2f, 0.3f, 0.6f}, b = {30, 8.5f, 2.4f, 4f};
+        cam(a);
+        film(2);
+        tap(AbilitySlot.SKILL_2);
+        film(24);
+        mark("R_OPEN_FIRE");
+        cam(b);
+        film(60);
+    }
+
+    // --- Hakari ---
+
+    private void gamble() {
+        FilmSkins.hero = "hakari";
+        FilmSkins.dummy = "ryu";
+        showcase("hakari", "IDLE DEATH GAMBLE", HAKARI, 2);
+        unfreeze();
+        cmd("execute as @a run jjk domain cancel all");
+        ctx.waitTicks(40);
+        cast("hakari", "ryu", DUSK);
+        target(3.2);
+        act((p, d) -> dev.rick.jjk.core.anim.Anim.play(p, "jackpot"));
+        freeze();
+        mark("R_FEVER");
+        cam(new float[] {118, 4.8f, 0.8f, 1.4f});
+        film(3);
+        tap(AbilitySlot.SKILL_4);
+        filmCast(80, 12);
+    }
+
+    // --- Yuta and Rika ---
+
+    private void rika() {
+        cast("yuta", "hakari", DUSK);
+        field(5.5);
+        freeze();
+        mark("R_RIKA");
+        cam(new float[] {150, 6.4f, 0.5f, 0.6f});
+        film(3);
+        tap(AbilitySlot.SKILL_5);
+        film(34);
+        tap(AbilitySlot.SKILL_5);
+        film(6);
+        mark("R_SMASH");
+        cam(new float[] {72, 8.4f, 1.8f, 3f});
+        tap(AbilitySlot.SKILL_1);
+        film(40);
+        act((p, d) -> d.teleportTo(p.getX() + p.getLookAngle().x * 4, p.getY(), p.getZ() + p.getLookAngle().z * 4));
+        mark("R_HAYMAKER");
+        cam(new float[] {118, 7.4f, 1.2f, 2f});
+        tap(AbilitySlot.SKILL_3);
+        film(44);
+    }
+
+    private void trueLove() {
+        cast("yuta", "sukuna", DUSK);
+        field(20);
+        awaken();
+        ctx.waitTicks(40);
+        tap(AbilitySlot.SKILL_5);
+        ctx.waitTicks(30);
+        freeze();
+        mark("R_LOVE");
+        cam(new float[] {146, 8.5f, 0.6f, 1.2f});
+        film(2);
+        tap(AbilitySlot.SKILL_3);
+        film(48);
+        mark("R_LOVE_FIRE");
+        cam(new float[] {60, 12.5f, 3.2f, 7f});
+        film(46);
+    }
+
+    // --- Ryu ---
+
+    private void wheel() {
+        cast("ryu", "yuji", DAY);
+        field(8);
+        freeze();
+        mark("R_WHEEL");
+        cam(new float[] {84, 5.6f, 1.2f, 1.6f});
+        film(3);
+        tap(AbilitySlot.SKILL_3);
+        film(36);
+    }
+
+    private void lastDrop() {
+        cast("ryu", "gojo", DUSK);
+        field(20);
+        freeze();
+        mark("R_DROP");
+        float[] a = {-144, 4.2f, 0.1f, 0.5f}, b = {-150, 3.0f, 0.2f, 0.4f};
+        cam(a);
+        film(2);
+        tap(AbilitySlot.ULTIMATE);
+        move(a, b, 34);
+        mark("R_DROP_FIRE");
+        cam(new float[] {34, 9.5f, 2.6f, 6f});
+        film(56);
+    }
+
+    // --- Miwa ---
+
+    @Override
+    protected void dark() {
+        cast("miwa", "sukuna", NIGHT);
+        field(7);
+        ctx.waitTicks(30);
+        freeze();
+        mark("R_DARK");
+        cam(new float[] {158, 5.0f, 1.4f, 3.2f});
+        gauges(false);
+        film(2);
+        tap(AbilitySlot.SKILL_2);
+        film(16);
+        walk(22);
+        film(16);
+        gauges(true);
+        // The ultimate: the walk, and the one cut.
+        field(9);
+        ctx.waitTicks(30);
+        fullMeter();
+        tap(AbilitySlot.ULTIMATE);
+        ctx.waitTicks(24);
+        act((p, d) -> MiwaState.of(p).cuts = 6);
+        ShowcaseCamera.cinematics = true;
+        freeze();
+        mark("R_WALK");
+        cam(new float[] {60, 7f, 1.6f, 4f});
+        gauges(false);
+        film(2);
+        tap(AbilitySlot.SKILL_1);
+        film(150);
+        gauges(true);
+        ShowcaseCamera.cinematics = false;
+    }
+
+    /** Her darkness is part of the picture, so the overlays are drawn; the bars and icons aren't. */
+    private void gauges(boolean off) {
+        hud(!off);
+        ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.showHud = off);
+    }
+
+    private void deflect() {
+        cast("miwa", "ryu", DUSK);
+        field(15);
+        ctx.waitTicks(30);
+        fullMeter();
+        act((p, d) -> {
+            CharacterService.assign(d, Characters.get("ryu"));
+            d.setNoAi(true);
+            Casters.get(d).setNoCost(true);
+            ClashAim.at(d, p);
+        });
+        ctx.waitTicks(4);
+        freeze();
+        mark("R_DEFLECT");
+        cam(new float[] {40, 8.5f, 2.2f, 4.6f});
+        act((p, d) -> Casters.get(d).input(AbilitySlot.ULTIMATE, true, 0, 0, p));
+        ctx.waitTicks(1);
+        int fires = dev.rick.jjk.config.JJKConfig.get().ryu.eldCharge;
+        cmd("tick step " + Math.max(1, fires - 26));
+        ctx.waitTicks(Math.max(10, fires));
+        film(8);
+        tap(AbilitySlot.ULTIMATE);
+        film(62);
+    }
+
+    // --- Clashes ---
+
+    private void beams() {
+        cast("yuta", "ryu", DUSK);
+        field(16);
+        awaken();
+        ctx.waitTicks(40);
+        act((p, d) -> {
+            CharacterService.assign(d, Characters.get("ryu"));
+            Casters.get(d).setNoCost(true);
+            Casters.get(d).setAwakening(Casters.get(d).maxAwakening());
+        });
+        ctx.waitTicks(10);
+        freeze();
+        mark("R_BEAMS_START");
+        cam(new float[] {30, 8f, 2.2f, 6f});
+        act((p, d) -> {
+            if (!Casters.get(d).input(AbilitySlot.ULTIMATE, true, 0, 0, null)) refused.append("R_BEAMS ryu ").append(Casters.get(d).lastRefusal).append('\n');
+            if (!BeamClashManager.tryCounter(Casters.get(p))) refused.append("R_BEAMS counter ").append(BeamClashManager.lastMiss).append('\n');
+        });
+        int held = 0;
+        for (int t = 0; t < 130 && held < 1; t++) {
+            film(1);
+            if (ctx.computeOnClient(mc -> BeamClashClient.mine() != null && BeamClashClient.mine().phase == BeamClashClient.INTRO)) held++;
+        }
+        mark("R_BEAMS");
+        for (int t = 0; t < 110; t++) {
+            // (Round them slowly: the struggle seen from both sides of the line.)
+            ShowcaseCamera.set(64 + t * 0.35f, 15f - t * 0.02f, 3.2f, 8f);
+            film(1);
+        }
+    }
+
+    private void clashShort() {
+        FilmSkins.hero = "gojo";
+        FilmSkins.dummy = "sukuna";
+        cmd("time set " + DUSK);
+        stage("gojo");
+        rival("yuji", 12, true, 0.8f);
+        characterOf = "yuji";
+        ctx.waitTicks(8);
+        freeze();
+        mark("R_CLASH_FACE");
+        cam(new float[] {80, 8f, 0.6f, 6f});
+        film(14);
+        mark("R_CLASH_OPEN");
+        openDomain(false);
+        cam(new float[] {12, 8f, 1.6f, 8f});
+        film(12);
+        in.pressKey(key("key.jjk.ultimate"));
+        film(3);
+        server.runOnServer(s -> {
+            var p = hero(s);
+            if (dev.rick.jjk.core.domain.DomainManager.ownedBy(p) == null) dev.rick.jjk.core.domain.DomainCounter.tryCounter(Casters.get(p));
+        });
+        cam(new float[] {200, 4.5f, 1f, 0f});
+        film(21);
+        cam(new float[] {90, 12f, 3.5f, 6f});
+        film(50);
+        mark("R_CLASH_FIGHT");
+        for (int i = 0; i < 170 && ctx.computeOnClient(mc -> ClashClient.view() != null); i++) film(1);
+        unfreeze();
+        cmd("execute as @a run jjk domain cancel all");
+        ctx.waitTicks(60);
+    }
+
+    private void domainShorts() {
+        String[][] all = {{"gojo", "sukuna", "0"}, {"yuji", "gojo", "1"}, {"yuta", "hakari", "3"}};
+        for (String[] d : all) {
+            FilmSkins.hero = d[0].equals("yuji") ? "sukuna" : d[0];
+            FilmSkins.dummy = d[1];
+            cmd("time set " + DUSK);
+            showcase(d[0], "", GOJO, Integer.parseInt(d[2]));
+        }
+        unfreeze();
+        cmd("execute as @a run jjk domain cancel all");
+        ctx.waitTicks(40);
+    }
+
+    /** The thumbnail's plates: each of them alone, close, lit by their own technique. */
+    private void poster() {
+        for (String who : new String[] {"gojo", "yuji"}) {
+            cast(who, "none", DUSK);
+            if (who.equals("yuji")) FilmSkins.hero = "sukuna";
+            field(14);
+            unfreeze();
+            clearDummies();
+            awaken();
+            ctx.waitTicks(40);
+            freeze();
+            mark("R_POSTER_" + who.toUpperCase(java.util.Locale.ROOT));
+            cam(new float[] {who.equals("gojo") ? 142 : -142, 2.7f, -0.1f, 0.35f});
+            film(2);
+            tap(who.equals("gojo") ? AbilitySlot.SKILL_3 : AbilitySlot.SKILL_2);
+            film(44);
+        }
+    }
+}
