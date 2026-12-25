@@ -655,8 +655,8 @@ Black Flash ("the user amps the power up, creating intense sparks before the tar
 - **Impact frame**: the crimson inked frame (bodies as black silhouettes on crimson, focus lines rushing in, an
   inverted beat), only for the striker and anyone close, plus a **local hit-stop**: both fighters hang in the contact
   for 3 ticks (the target's launch is held, then given back).
-- **Lightning**: a branching tree of black bolts with crimson edges thrown along the blow, re-crackling on the contact.
-- **Shockwaves**: a ripple across the blow and rings rolling out along the ground, one a beat after the other.
+- **Fracture**: a jagged crimson tree breaking open out of the contact, white-hot at its heart. Yuta's is the full size;
+  everyone else's is the same thing turned down (about three fifths of it, with less of the light round it).
 - **Streaks**: black, crimson and white-hot speed lines driven through along the blow.
 - **Follow-through**: smaller arcs snapping on for a few ticks after, then black and crimson embers falling and scorch
   lines on the ground that fade. Drawn only: **no block is ever changed**.
@@ -664,7 +664,7 @@ Black Flash ("the user amps the power up, creating intense sparks before the tar
 
 **Lethal**: when the blow kills (the target is dead after the resolved hit), every layer escalates: a longer inked
 sequence (crimson, inverted, crimson, the hard negative, crimson), a brief slowed-time look, the world washed crimson,
-a bigger tree of bolts, three shockwaves, a 6-tick hit-stop. It is shown **once per body**; an execute that is refused
+a bigger tree, a 6-tick hit-stop. It is shown **once per body**; an execute that is refused
 (the target can't be hit, or the blow is negated) never shows a kill; a blow that's blocked or negated only **fizzles** (a spark,
 no frame). Damage, kills and rewards stay with the move and the combat pipeline, so the presentation can't execute
 anyone or hand anything out twice.
