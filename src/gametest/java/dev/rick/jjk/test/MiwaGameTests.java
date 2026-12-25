@@ -226,7 +226,8 @@ public class MiwaGameTests {
         h.runAfterDelay(23 + MiwaCombat.cfg().perfectStill + 4, () -> {
             float dealt = hp - t.getHealth();
             h.assertTrue(dealt >= MiwaCombat.cfg().truePerfectDamage * 0.9f, "the true draw's damage (" + dealt + ")");
-            h.assertTrue(MiwaState.of(m).batto, "the stance stays up");
+            h.assertFalse(MiwaState.of(m).batto, "the draw ended the stance");
+            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2, MiwaCharacter.BASE) > 0, "and its cooldown started");
         });
         h.runAfterDelay(23 + MiwaCombat.cfg().perfectStill + 12, () -> {
             h.assertTrue(Combat.has(t, CombatStatus.KNOCKDOWN), "the true draw knocks them down");
@@ -278,7 +279,8 @@ public class MiwaGameTests {
         h.runAfterDelay(10, () -> h.assertTrue(press(m, AbilitySlot.SKILL_3), "Rising Moon (" + Casters.get(m).lastRefusal + ")"));
         h.runAfterDelay(10 + MiwaCombat.cfg().risingWindup + 5, () -> {
             h.assertTrue(t.getY() > y0 + 1.2, "launched (" + (t.getY() - y0) + ")");
-            h.assertTrue(MiwaState.of(m).batto, "the stance stays up");
+            h.assertFalse(MiwaState.of(m).batto, "the draw ended the stance");
+            h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2, MiwaCharacter.BASE) > 0, "and its cooldown started");
             h.succeed();
         });
     }

@@ -44,6 +44,12 @@ public final class Clip {
      */
     @org.jetbrains.annotations.Nullable public float[] slashT;
     @org.jetbrains.annotations.Nullable public float[][] slashBase, slashTip;
+
+    /** One baked cut, as {@link #slashT} and its two paths. */
+    public record Cut(float[] t, float[][] base, float[][] tip) {}
+
+    /** Every baked cut of the clip, in order (the first is also {@link #slashT}). */
+    public java.util.List<Cut> cuts = java.util.List.of();
     /**
      * Clip times (ms, [from, to] pairs) when the sword is in its scabbard as far as the eye goes: the hand on the sheathed
      * hilt, the last slide home. The sheathed sword is drawn then, never the held one (tools/gen_miwa_anims.py).

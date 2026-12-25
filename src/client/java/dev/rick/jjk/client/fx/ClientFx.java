@@ -239,17 +239,11 @@ public final class ClientFx {
             }
             case "evade" -> {
                 sound("side_dash", pos, 0.8f, 1f);
-                if (drawn) burst(level, pos, q(6), 0.08, Sprite.SMOKE, GREY, 0.45f, 10);
+                if (drawn) kickOff(level, pos, dir, 0.5f, now);
             }
             case "dash" -> {
                 sound("dash", pos, 0.7f, 1f + RNG.nextFloat() * 0.2f);
-                if (drawn) {
-                    for (int i = 0; i < q(8); i++) {
-                        Vec3 at = pos.add(gauss(0.3), gauss(0.5), gauss(0.3)).subtract(dir.scale(RNG.nextDouble()));
-                        add(level, at, dir.scale(-0.08), Sprite.SMOKE, GREY, 0.5f, 0.35f, 0.6f, 10);
-                    }
-                    Flashes.ground(groundBelow(level, pos), 0.2f, 1.4f, GREY, 0.35f, 7, now);
-                }
+                if (drawn) kickOff(level, pos, dir, 1f, now);
             }
             case "ground_impact" -> {
                 sound("ground_impact", pos, 1f, 1f);
@@ -951,6 +945,53 @@ public final class ClientFx {
     }
 
     /** Chunks of the ground below {@code pos} thrown up and out. */
+    /**
+     * The push of a dodge: the back foot digs in and throws up what it stood on (that block's own bits and dust), away from
+     * where the body goes ({@code dir}; none: a scuff all round). {@code pos} is about the body's middle. In the air there
+     * is only a ring of pushed air.
+     */
+    static void kickOff(ClientLevel level, Vec3 pos, Vec3 dir, float power, long now) {
+        Vec3 d = new Vec3(dir.x, 0, dir.z);
+        boolean aimed = d.lengthSqr() > 1e-4;
+        d = aimed ? d.normalize() : Vec3.ZERO;
+        Vec3 side = new Vec3(-d.z, 0, d.x);
+        Vec3 foot = pos.subtract(d.scale(0.4));
+        // The ground under that foot: down from the body's middle, no more than a small step below its soles.
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(foot, foot.add(0, -1.7, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            if (aimed) Flashes.airRing(foot, d, 0.15f, 0.9f, 0.07f, WHITE, 0.5f, 0.02f, 6, now);
+            return;
+        }
+        Vec3 at = hit.getLocation();
+        BlockState ground = level.getBlockState(hit.getBlockPos());
+        if (!ground.getFluidState().isEmpty()) {
+            for (int i = 0; i < q((int) (34 * power)); i++) {
+                level.addParticle(ParticleTypes.SPLASH, at.x + gauss(0.15), at.y + 0.1, at.z + gauss(0.15), -d.x * 0.4 + gauss(0.1), 0.3, -d.z * 0.4 + gauss(0.1));
+            }
+            return;
+        }
+        for (int i = 0; i < q((int) (38 * power)); i++) {
+            var bit = Minecraft.getInstance().particleEngine.createParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground),
+                    at.x + gauss(0.09), at.y + 0.06, at.z + gauss(0.09), 0, 0, 0);
+            if (bit == null) continue;
+            // A fan: most of it low and hard straight back, some lobbed higher; a few big clods, the rest crumbs.
+            double hard = RNG.nextDouble(), back = aimed ? 0.1 + 0.3 * hard : 0;
+            Vec3 v = d.scale(-back).add(side.scale(gauss(0.07 + 0.05 * (1 - hard)))).add(aimed ? 0 : gauss(0.1), 0.12 + 0.24 * RNG.nextDouble() * (1.2 - 0.6 * hard), aimed ? 0 : gauss(0.1));
+            bit.setParticleSpeed(v.x * power, v.y, v.z * power);
+            bit.scale(i % 6 == 0 ? 1.1f + 0.4f * RNG.nextFloat() : 0.45f + 0.4f * RNG.nextFloat());
+        }
+        // Its dust, in the ground's own colour, rolling out low behind the clods and hanging a moment.
+        int map = ground.getMapColor(level, hit.getBlockPos()).col;
+        float[] dust = new float[3];
+        for (int k = 0; k < 3; k++) dust[k] = 0.3f + 0.6f * ((map >> (16 - 8 * k)) & 255) / 255f;
+        for (int i = 0; i < q((int) (9 * power)); i++) {
+            double far = i / (9.0 * power);
+            Vec3 v = d.scale(-0.05 - 0.13 * far).add(gauss(0.018), 0.012 + 0.02 * RNG.nextDouble(), gauss(0.018));
+            add(level, at.subtract(d.scale(0.5 * far)).add(gauss(0.08), 0.1, gauss(0.08)), v, Sprite.SMOKE, dust, 0.5f, 0.22f, 0.7f + 0.4f * (float) far, 12 + RNG.nextInt(6));
+        }
+    }
+
     static void debris(ClientLevel level, Vec3 pos, int n, double speed) {
         BlockPos below = BlockPos.containing(pos).below();
         BlockState ground = level.getBlockState(below);

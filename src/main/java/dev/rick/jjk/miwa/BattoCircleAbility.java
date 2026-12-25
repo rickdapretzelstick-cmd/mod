@@ -33,7 +33,7 @@ import java.util.Set;
  *   <li>as a Simple Domain nothing an enemy domain does reaches her ({@link dev.rick.jjk.core.domain.DomainWards}, {@link
  *       MiwaDefenses.SimpleDomain}). Holding that off is paid for by a part-filled Awakening meter, and the circle's own time
  *       stands still while it is; with none (or a full one, saved for G) its time burns {@code wardBurn} times as fast;</li>
- *   <li>it ends when she presses 2 again, after {@code battoMaxTicks}, when she is stunned, or when Batto Rush spends it. Its cooldown starts when it ends, however it ends.</li>
+ *   <li>it ends when she presses 2 again, after {@code battoMaxTicks}, when she is stunned, or when she draws out of it (1, 3 or 4). Its cooldown starts when it ends, however it ends.</li>
  * </ul>
  * The state lives in {@link MiwaState} (server) and the synced {@link CombatStatus#BATTO} status (clients: the circle,
  * her stance idle and walk, the HUD's moveset).

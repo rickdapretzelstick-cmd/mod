@@ -81,6 +81,8 @@ final class PerfectDrawAbility {
             MiwaState st = MiwaState.of(user);
             long now = level.getGameTime();
             if (st.batto) for (int id : st.inside) if (st.fresh(id, now, cfg.perfectWindow)) fresh.add(id);
+            // Drawing leaves the stance: the circle doesn't come back after the cut.
+            BattoCircleAbility.end(caster, "draw");
             drawAt = cfg.perfectStill + 2;
             Anim.play(user, "miwa_batto_perfect");
             setPhase(0, drawAt + cfg.perfectEndTicks);

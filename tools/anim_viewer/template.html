@@ -162,6 +162,9 @@ const PIECES = [
 ];
 const MIWA_COLORS = new Map([[SHIRT, 0x222a44], [PANTS, 0x1b2036], [HAIR, 0x5b8fc7], [SKIN, 0xf0c9ac], [SHOE, 0x2a1c16]]);
 const isMiwa = c => !!c && c.group.startsWith('miwa');
+// Yuta's clips with his katana out (tools/yuta_sword_pass.py): the same sword stands in for it, with no scabbard.
+const isYutaSword = c => !!c && c.group === 'yuta' && /_(light_|air_|sprint|uppercut|downslam|stomp|heavy|severing|resolute_slash|outburst_[sp]|second_wind_swords|fakeout|blade_|guard_katana)/.test(c.name) && !/steel/.test(c.name);
+const armed = c => isMiwa(c) || isYutaSword(c);
 // Her katana and scabbard (client/render/YutaGear.miwaKatana / miwaSheath), along -z from the grip or the mouth, px.
 const BLADE = 22.5, SORI = 3;
 function box(g, a, b, color) {
@@ -280,8 +283,8 @@ function pose(r, clip, t) {
   for (const { bone, mesh } of r.pieces) { mesh.matrix.copy(world[bone]); mesh.matrixWorldNeedsUpdate = true; }
   const s = r.sword;
   if (!s) return;
-  s.held.visible = s.saya.visible = isMiwa(clip);
-  if (!isMiwa(clip)) return;
+  s.held.visible = armed(clip); s.saya.visible = isMiwa(clip);
+  if (!armed(clip)) return;
   const sheathed = isSheathed(clip, t), out = sheathed ? slideOf(clip, t) : 0;
   s.held.visible = true; s.blade.visible = sheathed ? out > 0.01 : !(clip.bare || []).some(([a, b]) => t >= a && t <= b);
   // In the right fist (the arm moved 1 px out along the chest first), and through the sash at the front left.
@@ -323,7 +326,7 @@ function sampleClip(c) {
   if (c.samples) return c.samples;
   const n = Math.max(2, Math.ceil(c.duration / STEP) + 1), out = [];
   for (let i = 0; i < n; i++) {
-    const t = Math.min(c.duration, i * STEP), w = solve(c, t), sword = isMiwa(c), sheathed = sword && isSheathed(c, t);
+    const t = Math.min(c.duration, i * STEP), w = solve(c, t), sword = armed(c), sheathed = sword && isSheathed(c, t);
     const right = fist(w, 'right'), left = fist(w, 'left'), blade = dirOf(w.rightHand, 0, 0, -1), up = dirOf(w.rightHand, 0, -1, 0);
     const tip = right.clone().addScaledVector(blade, 24.1).addScaledVector(up, SORI);
     const foot = side => {
@@ -337,7 +340,7 @@ function sampleClip(c) {
     const a = out[Math.max(0, i - 1)], b = out[i], dt = Math.max(1, b.t - a.t) / 1000;
     // Blocks a second for the hands and the point, degrees a second for the trunk and the fastest joint.
     b.hand = Math.max(b.right.distanceTo(a.right), b.left.distanceTo(a.left)) / 16 / dt;
-    b.tipSpeed = isMiwa(c) && !b.sheathed && !a.sheathed ? b.tip.distanceTo(a.tip) / 16 / dt : b.hand;
+    b.tipSpeed = armed(c) && !b.sheathed && !a.sheathed ? b.tip.distanceTo(a.tip) / 16 / dt : b.hand;
     b.trunk = Math.max(...['hips', 'chest', 'head'].map(k => q(a.w[k]).angleTo(q(b.w[k])))) * 180 / Math.PI / dt;
     b.joint = Math.max(...ORDER.map(k => q(a.w[k]).angleTo(q(b.w[k])))) * 180 / Math.PI / dt;
   }
@@ -416,7 +419,7 @@ function check(c) {
   if (!air) add('sunk', runs(ss, s => { const g = Math.max(s.feet.right.low, s.feet.left.low) - 24; return g > 1.2 ? g : null; }, 60), x => `Foot ${px(x.worst)} under the floor`);
   // Rigid strikes. Each cut (a peak of the point's speed) should be led by the hips, then the chest, then the arm, and
   // should run on past its peak; a body whose parts all peak on one frame moves like a statue being turned.
-  if (isMiwa(c)) {
+  if (armed(c)) {
     const local = (s, a, b) => { const q = (w, m) => new THREE.Quaternion().setFromRotationMatrix(new M().copy(w[PARENT[m]]).invert().multiply(w[m])); return q(s.w, b).angleTo(q(a.w, b)); };
     const top = Math.max(...ss.map(s => s.tipSpeed)), peaks = [];
     ss.forEach((s, i) => {
@@ -446,7 +449,7 @@ function check(c) {
   add('stiff', runs(ss.slice(1), s => s.joint < 5 ? 5 - s.joint : null, 180), x => `Frozen for ${Math.round(x.to - x.from)} ms`);
   add('snap', runs(ss.slice(1), s => s.trunk > 2800 ? s.trunk * STEP / 1000 : null, 0), x => `Body snaps ${Math.round(x.worst)}° in one frame`);
   // An arm that jumps to another way of bending (an elbow flipping over) between two frames.
-  if (isMiwa(c)) for (const side of ['right', 'left']) {
+  if (armed(c)) for (const side of ['right', 'left']) {
     const turn = (a, b, k) => new THREE.Quaternion().setFromRotationMatrix(a.w[k]).angleTo(new THREE.Quaternion().setFromRotationMatrix(b.w[k])) * 180 / Math.PI;
     add('armsnap', runs(ss.slice(1), s => { const p = ss[ss.indexOf(s) - 1], v = Math.max(turn(p, s, side + 'Arm'), turn(p, s, side + 'Forearm')); return v > 80 ? v : null; }, 0), x => `${side} arm snaps ${Math.round(x.worst)}° in one frame`);
   }
@@ -467,7 +470,7 @@ function drawPath(c) {
   if (pathObj) { rig.model.remove(pathObj); pathObj.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }); pathObj = null; }
   if (!state.path || !c) return;
   pathObj = new THREE.Group();
-  const ss = sampleClip(c), sword = isMiwa(c), line = [];
+  const ss = sampleClip(c), sword = armed(c), line = [];
   const flush = () => { if (line.length > 1) pathObj.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line.splice(0)), new THREE.LineBasicMaterial({ color: 0xe0475a, transparent: true, opacity: 0.6 }))); line.length = 0; };
   const dots = [];
   for (const s of ss) { if (sword && s.sheathed) { flush(); continue; } const p = sword ? s.tip : s.right; line.push(p.clone()); dots.push(p.clone()); }
@@ -626,7 +629,7 @@ function keyTimes(c) {
   return [...s].sort((a, b) => a - b);
 }
 function select(c) {
-  if (isMiwa(c) !== isMiwa(state.clip)) cam.dist = isMiwa(c) ? 6 : 4.2;  // (room for the sword)
+  if (isMiwa(c) !== isMiwa(state.clip)) cam.dist = armed(c) ? 6 : 4.2;  // (room for the sword)
   state.clip = c; state.t = 0;
   for (const { mesh } of rig.pieces) {
     const base = mesh.userData.base ?? (mesh.userData.base = mesh.material.color.getHex());

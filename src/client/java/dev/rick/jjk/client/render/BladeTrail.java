@@ -88,19 +88,28 @@ public final class BladeTrail {
         drawSlashes(c, ps, cam, time);
     }
 
-    // ---- Baked slashes (her M1s) --------------------------------------------------------------------------------
+    // ---- Baked slashes (Miwa's and Yuta's cuts) --------------------------------------------------------------------------------
 
     /** A slash drawn whole: the inner-edge and point paths of the cut (world), and when it appeared (ticks). */
-    private record Slash(int id, Vec3[] base, Vec3[] tip, float start) {}
+    private record Slash(int id, Vec3[] base, Vec3[] tip, float start, float[] col) {}
 
     /** How long a cut hangs in the air, running out and tearing apart (ticks). */
     private static final float SLASH_LIFE = 6.5f;
     private static float slashTime;
 
     private static final List<Slash> SLASHES = new ArrayList<>();
-    /** The clip instances whose slash has already been drawn. */
-    private static final java.util.Set<dev.rick.jjk.client.anim.AnimPlayer.Instance> EMITTED =
-            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    /** The clip instances whose slashes have been drawn, and which of them (a bit each). */
+    private static final java.util.Map<dev.rick.jjk.client.anim.AnimPlayer.Instance, Integer> EMITTED = new java.util.WeakHashMap<>();
+    /** Yuta's cuts: pink. */
+    public static final float[] ROSE = {1f, 0.45f, 0.82f};
+
+    /** Whether the move this entity is playing draws its own slashes (then no effect should lay another over them). */
+    public static boolean baked(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
+        if (p == null) return false;
+        for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) if (!i.stopping && !i.clip.cuts.isEmpty()) return true;
+        return false;
+    }
 
     /** Whether her clip has the sword back in its scabbard right now (hand on the hilt, or sliding along it). */
     public static boolean sheathedPose(int id) {
@@ -155,21 +164,27 @@ public final class BladeTrail {
      */
     private static void emitSlashes(Minecraft mc, float time, float partial) {
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (!(e instanceof LivingEntity le) || !Combat.has(le, CombatStatus.NEW_SHADOW)) continue;
+            if (!(e instanceof LivingEntity le) || !Combat.has(le, CombatStatus.NEW_SHADOW) && !Combat.has(le, CombatStatus.CURSED_PARTNERS)) continue;
             dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(le.getId());
             if (p == null) continue;
             for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) {
-                float[] t = i.clip.slashT;
-                if (t == null || i.stopping || i.time < t[0] || i.time > t[t.length - 1] + 120 || !EMITTED.add(i)) continue;
-                Matrix4f m = HandPos.modelToWorld(le, partial);
-                int n = t.length;
-                Vec3[] base = new Vec3[n], tip = new Vec3[n];
-                for (int k = 0; k < n; k++) {
-                    float[] b = i.clip.slashBase[k], q = i.clip.slashTip[k];
-                    base[k] = vec(m.transformPosition(new Vector3f(b[0], b[1], b[2])));
-                    tip[k] = vec(m.transformPosition(new Vector3f(q[0], q[1], q[2])));
+                for (int c = 0; c < i.clip.cuts.size(); c++) {
+                    dev.rick.jjk.client.anim.Clip.Cut cut = i.clip.cuts.get(c);
+                    float[] t = cut.t();
+                    if (i.stopping || i.time < t[0] || i.time > t[t.length - 1] + 120) continue;
+                    int done = EMITTED.getOrDefault(i, 0);
+                    if ((done & 1 << c) != 0) continue;
+                    EMITTED.put(i, done | 1 << c);
+                    Matrix4f m = HandPos.modelToWorld(le, partial);
+                    int n = t.length;
+                    Vec3[] base = new Vec3[n], tip = new Vec3[n];
+                    for (int k = 0; k < n; k++) {
+                        float[] b = cut.base()[k], q = cut.tip()[k];
+                        base[k] = vec(m.transformPosition(new Vector3f(b[0], b[1], b[2])));
+                        tip[k] = vec(m.transformPosition(new Vector3f(q[0], q[1], q[2])));
+                    }
+                    SLASHES.add(new Slash(le.getId(), base, tip, time, i.clip.name.startsWith("yuta_") ? ROSE : STEEL));
                 }
-                SLASHES.add(new Slash(le.getId(), base, tip, time));
             }
         }
         slashTime = time;
@@ -186,7 +201,7 @@ public final class BladeTrail {
                 base[k] = rel(sl.base[k], cam);
                 tip[k] = rel(sl.tip[k], cam);
             }
-            SlashArc.cut(c.order(1), c.order(2), ps, tip, base, time - sl.start, SLASH_LIFE, STEEL, 0.62f, sl.id * 7919L + (long) (sl.start * 16));
+            SlashArc.cut(c.order(1), c.order(2), ps, tip, base, time - sl.start, SLASH_LIFE, sl.col, 0.62f, sl.id * 7919L + (long) (sl.start * 16));
         }
         ps.popPose();
     }

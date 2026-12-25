@@ -8,7 +8,7 @@ import org.joml.Vector3f;
 /**
  * What a sword cut leaves in the air: a crescent along the path of the point. It races from one end of the cut to the other
  * with its tail coming after it, thickest just behind its head and drawn to a needle at both ends. Outward it ends in one
- * hard white line; inward it breaks up into the streaks the steel dragged, deepening from white to blue, and these tear
+ * hard white line; inward it breaks up into the streaks the steel dragged, deepening from white through its colour, and these tear
  * apart as it dies. It is painted, not only added as light, so it holds against a bright sky.
  */
 public final class SlashArc {
@@ -59,7 +59,8 @@ public final class SlashArc {
             ia[i] = alpha;
             shade[i] = 0.4f * alpha * (1 - wear);
         }
-        float[] deep = {col[0] * 0.32f, col[1] * 0.42f, col[2] * 0.62f};
+        // (Steel deepens to blue, pink to magenta, gold to bronze.)
+        float[] deep = col[0] > col[1] ? new float[] {col[0] * 0.62f, col[1] * 0.28f, col[2] * 0.52f} : new float[] {col[0] * 0.32f, col[1] * 0.42f, col[2] * 0.62f};
         // A dark edge round it, so the white stands out whatever is behind it.
         Glow.inkBand(dark, ps, edge, scaled(line, 3.2f), 0.35f, 0.03f, 0.05f, 0.12f, shade);
         Glow.painted(dark, ps, buf -> {

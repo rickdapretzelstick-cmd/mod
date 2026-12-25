@@ -90,16 +90,20 @@ public final class MiwaSpectacle {
      * a tick and left thinning behind the blade. {@code tilt} leans it (radians).
      */
     public static void drawCut(Vec3 at, Vec3 facing, float reach, double tilt, boolean gold, long now, float life) {
+        arcCut(at, facing, reach, tilt, 1.95, gold ? GOLD : PALE, now, life);
+    }
+
+    /** The same in any colour, {@code half} radians to each side of where it faces. */
+    public static void arcCut(Vec3 at, Vec3 facing, float reach, double tilt, double half, float[] col, long now, float life) {
         Vec3 fwd = flat(facing), side = fwd.cross(UP).normalize();
         Vec3 lean = side.scale(Math.cos(tilt)).add(UP.scale(Math.sin(tilt)));
-        float[] col = gold ? GOLD : PALE;
         long seed = Double.doubleToLongBits(at.x * 31 + at.z) + now;
         add(now, life, (f, t, age) -> {
             int n = 40;
             Vec3[] edge = new Vec3[n], in = new Vec3[n];
             double r = reach * (1 + 0.1 * t);
             for (int i = 0; i < n; i++) {
-                double a = Mth.lerp(i / (n - 1.0), -1.95, 1.95);
+                double a = Mth.lerp(i / (n - 1.0), -half, half);
                 Vec3 ray = fwd.scale(Math.cos(a)).add(lean.scale(Math.sin(a)));
                 edge[i] = at.add(ray.scale(r));
                 in[i] = at.add(ray.scale(r * 0.55));

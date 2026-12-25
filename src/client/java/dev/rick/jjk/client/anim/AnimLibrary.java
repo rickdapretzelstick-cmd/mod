@@ -303,20 +303,14 @@ public final class AnimLibrary {
                 bool(o, "interruptible", true), iFrom, iTo, num(o, "speed", 1), num(o, "look", 0), num(o, "tremble", 0),
                 kt, List.copyOf(markers), tracks);
         clip.stopAfter = num(o, "stopAfter", 0);
-        if (o.has("slash")) {
-            JsonObject sl = o.getAsJsonObject("slash");
-            JsonArray t = sl.getAsJsonArray("t"), b = sl.getAsJsonArray("base"), p = sl.getAsJsonArray("tip");
-            int n = Math.min(t.size(), Math.min(b.size(), p.size()));
-            clip.slashT = new float[n];
-            clip.slashBase = new float[n][3];
-            clip.slashTip = new float[n][3];
-            for (int i = 0; i < n; i++) {
-                clip.slashT[i] = t.get(i).getAsFloat();
-                for (int k = 0; k < 3; k++) {
-                    clip.slashBase[i][k] = b.get(i).getAsJsonArray().get(k).getAsFloat();
-                    clip.slashTip[i][k] = p.get(i).getAsJsonArray().get(k).getAsFloat();
-                }
-            }
+        if (o.has("slash") || o.has("slashes")) {
+            List<Clip.Cut> cuts = new ArrayList<>();
+            if (o.has("slash")) cuts.add(cut(o.getAsJsonObject("slash")));
+            else for (var sl : o.getAsJsonArray("slashes")) cuts.add(cut(sl.getAsJsonObject()));
+            clip.cuts = List.copyOf(cuts);
+            clip.slashT = cuts.getFirst().t();
+            clip.slashBase = cuts.getFirst().base();
+            clip.slashTip = cuts.getFirst().tip();
         }
         if (o.has("sheathed")) {
             JsonArray sp = o.getAsJsonArray("sheathed");
@@ -497,5 +491,19 @@ public final class AnimLibrary {
         if ("STEP".equalsIgnoreCase(str(o, "blendEase", ""))) return b;
         if ("RAGDOLL".equalsIgnoreCase(str(o, "priority", ""))) return Math.max(MIN_REACTION_BLEND_IN, b);
         return Math.max(MIN_BLEND_IN, b);
+    }
+
+    private static Clip.Cut cut(JsonObject sl) {
+        JsonArray t = sl.getAsJsonArray("t"), b = sl.getAsJsonArray("base"), p = sl.getAsJsonArray("tip");
+        int n = Math.min(t.size(), Math.min(b.size(), p.size()));
+        Clip.Cut out = new Clip.Cut(new float[n], new float[n][3], new float[n][3]);
+        for (int i = 0; i < n; i++) {
+            out.t()[i] = t.get(i).getAsFloat();
+            for (int k = 0; k < 3; k++) {
+                out.base()[i][k] = b.get(i).getAsJsonArray().get(k).getAsFloat();
+                out.tip()[i][k] = p.get(i).getAsJsonArray().get(k).getAsFloat();
+            }
+        }
+        return out;
     }
 }

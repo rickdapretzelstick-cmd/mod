@@ -37,6 +37,8 @@ final class RisingMoonAbility {
         public void start() {
             JJKConfig.Miwa cfg = MiwaCombat.cfg();
             if (target != null) face(target);
+            // Drawing leaves the stance: the circle doesn't come back after the cut.
+            BattoCircleAbility.end(caster, "draw");
             Anim.play(user, "miwa_rising_moon");
             setPhase(0, cfg.risingWindup + cfg.risingEndTicks);
         }

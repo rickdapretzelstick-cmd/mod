@@ -23,7 +23,9 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
     public static final MotionBlurStyle HEAVY = new MotionBlurStyle("heavy", SMEAR, 2.6f, 1.35f, 0.32f, true);
     /** Air-combo uppercut and downslam: a heavy smear plus the screen streak. */
     public static final MotionBlurStyle LAUNCHER = new MotionBlurStyle("launcher", SMEAR | STREAK, 2.6f, 1.4f, 0.32f, true);
-    /** Dashes, steps and lunges: afterimages and the screen streak. */
+    /** Dodges: the screen streak alone (what they leave behind is the ground kicked up: client ClientFx#kickOff). */
+    public static final MotionBlurStyle DODGE = new MotionBlurStyle("dodge", STREAK, 0f, 1.0f, 0.45f, false);
+    /** Runs and quicksteps that are attacks: afterimages and the screen streak. */
     public static final MotionBlurStyle DASH = new MotionBlurStyle("dash", AFTERIMAGE | STREAK, 0f, 1.0f, 0.45f, false);
     /** A lunge that ends in a strike: afterimages, a heavy smear and the streak. */
     public static final MotionBlurStyle LUNGE = new MotionBlurStyle("lunge", SMEAR | AFTERIMAGE | STREAK, 2.6f, 1.35f, 0.32f, true);
@@ -47,14 +49,16 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
             // Barrages first (their names also say "rush", "flurry", "kick"...)
             rule("rapid_barrage|rapid_heavy|volley_flurry|fever_rush|cursed_strikes_flurry|rika_barrage|yuta_elbow_barrage|yuta_elbow_rush"
                     + "|yuta_second_wind_pummel|ryu_dessert_flurry|sd_flurry|yuta_severing_swings|overwhelm_(left|right)", BARRAGE),
+            // Dodges
+            rule("dash_(forward|back|left|right)|miwa_step_(forward|back|left|right)|sd_quickstep|yuta_veilstep|manji_dodge", DODGE),
             // Teleports and Limitless
-            rule("teleport|teleport_strike|limitless_raise|yuta_veilstep|sd_flicker|instincts_feint|yuta_fakeout|manji_dodge", BLINK),
+            rule("teleport|teleport_strike|limitless_raise|sd_flicker|instincts_feint|yuta_fakeout", BLINK),
             // Lunges that end in a hit
             rule("miwa_(advance|rush_[123]|crosscut_1|abs_draw)|ryu_invited_lunge|ryu_after_lunge|ryu_granite_dash|crushing_blow_dash|cb_lunge|rush_leap|rush_knee"
                     + "|manji_swoop|surge_kick|rough_charge|energy_leap|limitless_air_kick|cursed_strikes_dropkick|black_flash_dropkick"
                     + "|cl_exec_leap|ryu_after_leap|sd_drawcut|miwa_batto_perfect", LUNGE),
-            // Dashes, steps, runs
-            rule("dash_(forward|back|left|right)|miwa_step_(forward|back|left|right)|miwa_abs_dash|sd_quickstep|surge_dash|rushdown_run|rush_run|rush_chase"
+            // Runs
+            rule("miwa_abs_dash|surge_dash|rushdown_run|rush_run|rush_chase"
                     + "|ryu_dessert_run|yuta_blade_run|cursed_strikes_slide|cursed_strikes_hop", DASH),
             // The air combo's launcher and slam (every kit's)
             rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_slam"

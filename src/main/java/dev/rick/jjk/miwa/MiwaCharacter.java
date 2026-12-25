@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  *   1  | Three-Beat Form             | Perfect Draw
  *   2  | Batto Circle (enter)        | Batto Circle (leave)
  *   3  | Piercing Advance            | Rising Moon
- *   4  | Crosscut Pursuit            | Batto Rush (spends the stance)
+ *   4  | Crosscut Pursuit            | Batto Rush (1, 3 and 4 end the stance)
  *   R  | Iai Step                    | the parry
  *   G  | Absolute Batto Circle       | Absolute Batto Circle; again: let it go
  * </pre>

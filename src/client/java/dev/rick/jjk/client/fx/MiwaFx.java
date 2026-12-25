@@ -388,11 +388,8 @@ public final class MiwaFx {
             case "miwa_step" -> {
                 sound("miwa_step", pos, 0.9f, 1f + RNG.nextFloat() * 0.1f);
                 if (drawn) {
-                    // She is gone before the eye follows: herself left standing, a string of her after it, the air closing behind.
-                    silhouette(level, pos.add(0, -0.9, 0), 0.9f, 14);
-                    silhouette(level, pos.add(0, -0.9, 0), 0.7f, 10);
-                    trail(p.entityId(), now, 6);
-                    burst(level, groundBelow(level, pos).add(0, 0.1, 0), q(12), 0.16, Sprite.SMOKE, GREY, 0.4f, 14);
+                    // The push off the back foot, and the air closing behind her.
+                    ClientFx.kickOff(level, pos, d, 1.2f, now);
                     Vec3 side = d.cross(UP).normalize();
                     for (int i = 0; i < 4; i++) {
                         Vec3 a = pos.add(side.scale((i % 2 == 0 ? 1 : -1) * 0.22)).add(0, -0.65 + i * 0.42, 0);

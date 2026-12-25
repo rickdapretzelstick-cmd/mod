@@ -70,7 +70,7 @@ public class MotionBlurTests {
         h.assertTrue(missing.isEmpty(), "attack clips without a motion-blur style: " + missing);
         // The named moves of the prompt each get the layer they need.
         h.assertTrue(MotionBlurStyle.of("light_1").has(MotionBlurStyle.SMEAR), "M1 smears");
-        h.assertTrue(MotionBlurStyle.of("dash_forward").has(MotionBlurStyle.AFTERIMAGE), "dash leaves afterimages");
+        for (String dodge : List.of("dash_forward", "miwa_step_back", "yuta_veilstep", "manji_dodge")) h.assertFalse(MotionBlurStyle.of(dodge).has(MotionBlurStyle.AFTERIMAGE), dodge + " leaves no afterimages");
         h.assertTrue(MotionBlurStyle.of("teleport").has(MotionBlurStyle.STREAK), "teleport streaks");
         h.assertTrue(MotionBlurStyle.of("miwa_rush_1").has(MotionBlurStyle.AFTERIMAGE), "Batto Rush's passes leave afterimages");
         h.assertTrue(MotionBlurStyle.of("rapid_barrage").has(MotionBlurStyle.RUSH), "Rapid Punches is a barrage");

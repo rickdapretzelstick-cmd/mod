@@ -89,13 +89,15 @@ final class YutaFx {
         boolean drawn = lod > 0;
         Vec3 up = new Vec3(0, 1, 0);
         Vec3 d = dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(0, 0, 1);
+        // (His own sword clips carry their slash, drawn along the blade: client/render/BladeTrail. Others get one laid in the air.)
+        boolean swung = dev.rick.jjk.client.render.BladeTrail.baked(p.entityId());
         switch (p.id()) {
             // --- Swordsmanship M1s and the steel arm ---
             case "yuta_swing" -> {
                 // Swordsmanship's four swings, in order (JJS Yuta M1 Swing1-4).
                 sound("yuta_swing_" + (swingIndex(p.entityId(), now, s >= 1.5f) + 1), pos, 1f, 0.95f + RNG.nextFloat() * 0.1f);
                 // The katana's arc: a broad pink band with a white edge (Swordsmanship GIF).
-                if (drawn) slash(pos.add(d.scale(0.5)), d, 1.7f * s, RNG.nextFloat() * 1.4f - 0.7f, 5, now);
+                if (drawn && !swung) slash(pos.add(d.scale(0.5)), d, 1.7f * s, RNG.nextFloat() * 1.4f - 0.7f, 5, now);
             }
             case "yuta_steel_swing" -> {
                 // The steel-cased fist: the plain punch swing.
@@ -153,7 +155,7 @@ final class YutaFx {
             case "severing_sweep" -> {
                 sound("severing_hit_1", pos, 1.1f, 1f);
                 if (drawn) {
-                    slash(pos.add(0, -0.5, 0), d, 2.0f, 0.05f, 6, now);
+                    if (!swung) slash(pos.add(0, -0.5, 0), d, 2.0f, 0.05f, 6, now);
                     splat(level, pos, q(10), 0.25);
                     Flashes.flash(pos, 1.4f, 0.3f, WHITE, 1f, 4, now);
                 }
@@ -162,7 +164,7 @@ final class YutaFx {
             case "severing_swing_1", "severing_swing_2", "severing_swing_3", "fakeout_swing" -> {
                 sound(p.id().equals("fakeout_swing") ? "fakeout_swing" : p.id(), pos, 1.1f, 1f);
                 if (drawn) {
-                    slash(pos, d, 1.6f * s, RNG.nextFloat() * 1.8f - 0.9f, 6, now);
+                    if (!swung) slash(pos, d, 1.6f * s, RNG.nextFloat() * 1.8f - 0.9f, 6, now);
                     splat(level, pos, q(8), 0.3);
                     impactStar(pos, d, 6, 1.2f * s, 0.04f, WHITE, now);
                 }
@@ -204,8 +206,7 @@ final class YutaFx {
             case "veilstep" -> {
                 sound("veilstep", pos, 1.1f, 1f);
                 if (drawn) {
-                    afterimage(level, pos);
-                    burst(level, pos, q(10), 0.15, Sprite.SMOKE, GREY, 0.5f, 14);
+                    ClientFx.kickOff(level, pos.add(0, 0.4, 0), d, 1.2f, now);
                 }
             }
             // --- Resolute Slash ---
@@ -221,7 +222,7 @@ final class YutaFx {
                 sound("resolute_swing", pos, 1.1f, 1f);
                 if (drawn) {
                     // The long slash aimed at the neck: a tall diagonal arc.
-                    slash(pos.add(d.scale(1.0)), d, 2.5f, 0.85f, 7, now);
+                    if (!swung) slash(pos.add(d.scale(1.0)), d, 2.5f, 0.85f, 7, now);
                     burst(level, pos.subtract(d.scale(0.5)), q(8), 0.1, Sprite.SMOKE, SMOKE, 0.7f, 12);
                 }
             }
@@ -285,7 +286,7 @@ final class YutaFx {
             }
             case "outburst_swing" -> {
                 sound("outburst_swing", pos, 1.2f, 1f);
-                if (drawn) crescent(pos.add(d.scale(0.8)), d, 2f * s, 0.12f, PINK, 1f, 5, now, -0.3f);
+                if (drawn && !swung) slash(pos.add(d.scale(0.8)), d, 2f * s, -0.3f, 6, now);
             }
             case "outburst_burst" -> {
                 // A giant pink-white burst, whiting out everything nearby (GIF frame 52).
@@ -309,7 +310,7 @@ final class YutaFx {
                 sound("outburst_parry", pos, 1.4f, 1f);
                 if (drawn) {
                     Flashes.flash(pos, 2f, 0.3f, WHITE, 1f, 5, now);
-                    crescent(pos, d, 1.4f, 0.1f, PINK, 1f, 5, now, -0.2f);
+                    if (!swung) slash(pos, d, 1.4f, -0.2f, 6, now);
                     impactStar(pos, d, 10, 1.8f, 0.06f, PINK_LIGHT, now);
                 }
                 if (mine) ScreenEffects.fovPunch(-0.06f);
@@ -826,8 +827,9 @@ final class YutaFx {
                 sound("aml_run_slash", pos, 1.4f, 1f);
                 if (drawn) {
                     float[] c = techColor((int) s);
-                    crescent(pos.add(d.scale(0.9)), d, 2f, 0.1f, c, 1f, 6, now, -0.2f);
-                    crescent(pos.add(d.scale(0.9)), d, 1.9f, 0.03f, WHITE, 1f, 5, now, -0.2f);
+                    if (!swung) slash(pos.add(d.scale(0.9)), d, 2f, -0.2f, 6, now);
+                    // The blade's own technique, shed off the pink of the cut.
+                    sparks(level, pos.add(d.scale(1.2)), d, q(12), 0.35, c, 0.08f, 9);
                 }
             }
             case "aml_cleave" -> {
@@ -1027,40 +1029,7 @@ final class YutaFx {
     static void slash(Vec3 center, Vec3 dir, float radius, float tilt, int life, long now) {
         // Swept round a pivot behind the cut, so the arc passes through {@code center}.
         Vec3 d = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
-        Vec3 pivot = center.subtract(d.scale(radius * 0.75));
-        // A faint dark backing first, so the additive colour still shows against bright daylight.
-        arc(pivot, d, radius * 0.95f, tilt, 0.5f, INK, 0.12f, life);
-        arc(pivot, d, radius, tilt, 0.42f, MAGENTA, 0.75f, life);
-        arc(pivot, d, radius * 0.98f, tilt, 0.22f, PINK, 1f, life);
-        arc(pivot, d, radius * 1.01f, tilt, 0.08f, WHITE, 1f, life - 1);
-        arc(pivot, d, radius * 0.84f, tilt, 0.28f, PINK, 0.5f, life - 1);
-        arc(pivot, d, radius * 0.68f, tilt, 0.18f, MAGENTA, 0.32f, life - 2);
-    }
-
-    /**
-     * An arc of {@code radius} round {@code pivot}, sweeping ±70° either side of {@code dir} in the plane through dir
-     * rolled by {@code tilt} about it (0 = flat, ±π/2 = vertical); tapered at both ends.
-     */
-    private static void arc(Vec3 pivot, Vec3 d, float radius, float tilt, float width, float[] c, float alpha, int life) {
-        long now = net.minecraft.client.Minecraft.getInstance().level.getGameTime();
-        Vec3 side = d.cross(new Vec3(0, 1, 0));
-        if (side.lengthSqr() < 1e-4) side = new Vec3(1, 0, 0);
-        side = side.normalize();
-        Vec3 up = side.cross(d).normalize();
-        Vec3 axis = side.scale(Math.cos(tilt)).add(up.scale(Math.sin(tilt)));
-        Vec3 prev = null;
-        int n = 16;
-        for (int i = 0; i <= n; i++) {
-            double a = (i / (double) n - 0.5) * Math.toRadians(140);
-            Vec3 at = pivot.add(d.scale(Math.cos(a) * radius)).add(axis.scale(Math.sin(a) * radius));
-            if (prev != null) {
-                float taper = (float) Math.max(0.15, Math.cos(a * 1.1));
-                // Each piece overlaps the next a little so the band has no gaps.
-                Vec3 ext = at.subtract(prev).scale(0.15);
-                line(prev.subtract(ext), at.add(ext), width * taper, c, alpha, Math.max(1, life), now);
-            }
-            prev = at;
-        }
+        dev.rick.jjk.client.render.MiwaSpectacle.arcCut(center.subtract(d.scale(radius * 0.75)), d, radius, tilt, 1.35, dev.rick.jjk.client.render.BladeTrail.ROSE, now, life + 1);
     }
 
     /** Cursed energy splashing off: pink blobs, each with a darker rim behind it (GIF). */
