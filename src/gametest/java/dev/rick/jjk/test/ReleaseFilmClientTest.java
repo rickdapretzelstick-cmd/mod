@@ -82,6 +82,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
             case "r_beam" -> trueLove();
             case "r_ryu" -> wheel();
             case "r_drop" -> lastDrop();
+            case "r_dark" -> unseen();
             case "r_miwa" -> dark();
             case "r_deflect" -> deflect();
             case "r_beams" -> beams();
@@ -182,17 +183,23 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         cam(new float[] {104, 5.6f, 0.6f, 1.4f});
         // Up after them once they start to come down: the first air hit turns the jump into the air lock.
         film(12);
-        for (int i = 0; i < 40 && (heightAbove() > 4.6 || !falling()); i++) film(1);
+        for (int i = 0; i < 40 && (heightAbove() > 3.6 || !falling()); i++) film(1);
         mark("R_AIR");
         cam(new float[] {76, 4.8f, 0.2f, 1.2f});
         ctx.runOnClient(mc -> mc.player.setXRot(-55));
         // (The top of a jump: a key press doesn't lift the player while the game is stepped a tick at a time.)
         act((p, d) -> {
-            p.teleportTo(p.level(), p.getX(), p.getY() + 1.25, p.getZ(), java.util.Set.of(), p.getYRot(), -55f, false);
+            if (d == null) return;
+            // (Right under them and aimed at them: out of the air lock's reach the swing only meets air.)
+            Vec3 way = d.position().subtract(p.position()).multiply(1, 0, 1).normalize();
+            Vec3 at = d.position().subtract(way.scale(1.7));
+            Vec3 to = d.getBoundingBox().getCenter().subtract(at.x, p.getY() + 1.25 + p.getEyeHeight(), at.z);
+            float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+            p.teleportTo(p.level(), at.x, p.getY() + 1.25, at.z, java.util.Set.of(), p.getYRot(), pitch, false);
             p.setOnGround(false);
             // (In the same step, or the client's own idea of where it stands can put them back on the ground first.)
-            MeleeSystem.light(p, Casters.get(p), MeleeInputPayload.FLAG_AIRBORNE, d == null ? -1 : d.getId());
-            if (!dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(p))) refused.append("R_AIR: no air lock\n");
+            MeleeSystem.light(p, Casters.get(p), MeleeInputPayload.FLAG_AIRBORNE, d.getId());
+            if (!dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(p))) refused.append("R_AIR: no air lock, " + d.getBoundingBox().getCenter().distanceTo(p.getEyePosition()) + " away, ground " + d.onGround() + "\n");
         });
         for (int i = 0; i < 4; i++) {
             if (i > 0) light(MeleeInputPayload.FLAG_AIRBORNE);
@@ -503,21 +510,30 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
 
     @Override
     protected void dark() {
+        unseen();
+        lastWalk();
+    }
+
+    private void unseen() {
         cast("miwa", "sukuna", DUSK);
-        field(6.5);
+        field(7);
         ctx.waitTicks(30);
-        freeze();
+        line(7);
         mark("R_DARK");
         cam(new float[] {24, 5.2f, 1.7f, 3.4f});
         gauges(false);
         film(2);
         tap(AbilitySlot.SKILL_2);
-        film(14);
-        walk(16);
-        film(12);
-        walk(16);
-        film(8);
+        film(26);
+        for (int i = 0; i < 3; i++) {
+            walk(14);
+            film(12);
+        }
         gauges(true);
+    }
+
+    private void lastWalk() {
+        cast("miwa", "sukuna", DUSK);
         // The ultimate: the walk, and the one cut.
         field(9);
         ctx.waitTicks(30);
