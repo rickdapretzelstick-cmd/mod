@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * r_yuta, r_beam, r_ryu, r_drop, r_miwa, r_deflect, r_beams, r_clash, r_domains, r_poster. Opt-in, like the class it extends.
  */
 public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
-    private static final int DAY = 6000, DUSK = 12700, NIGHT = 15500;
+    private static final int DAY = 6000, DUSK = 12150, NIGHT = 15500;
 
     private boolean built;
 
@@ -131,6 +131,15 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         });
     }
 
+    /** How far above the hero the nearest dummy is. */
+    private double heightAbove() {
+        return server.computeOnServer(s -> {
+            var p = hero(s);
+            Entity d = nearestDummy(p);
+            return d == null ? 0.0 : d.getY() - p.getY();
+        });
+    }
+
     private void heal() {
         act((p, d) -> {
             p.setHealth(p.getMaxHealth());
@@ -155,14 +164,18 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         light(MeleeInputPayload.FLAG_JUMP);
         mark("R_LAUNCH");
         cam(new float[] {112, 5.2f, -0.2f, 1.2f});
-        film(7);
-        // Up after them: a real jump, then the air chain.
-        in.pressKey(key("key.jump"));
+        film(6);
+        // Up after them as they come back down: a real jump, then the air chain.
+        for (int i = 0; i < 40 && heightAbove() > 3.6; i++) film(1);
+        ctx.runOnClient(mc -> mc.player.setXRot(-40));
+        in.holdKey(key("key.jump"));
         film(3);
+        in.releaseKey(key("key.jump"));
         for (int i = 0; i < 4; i++) {
             light(MeleeInputPayload.FLAG_AIRBORNE);
             film(i == 3 ? 24 : 7);
         }
+        ctx.runOnClient(mc -> mc.player.setXRot(0));
         both(0);
     }
 
