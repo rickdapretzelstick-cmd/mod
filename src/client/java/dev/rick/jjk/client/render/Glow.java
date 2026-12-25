@@ -51,7 +51,7 @@ public final class Glow {
         ink = strength;
     }
 
-    private static void submit(SubmitNodeCollector c, PoseStack ps, SubmitNodeCollector.CustomGeometryRenderer geo) {
+    private static void submit(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, SubmitNodeCollector.CustomGeometryRenderer geo) {
         c.submitCustomGeometry(ps, ADDITIVE, geo);
         if (ink <= 0) return;
         org.joml.Vector3f t = ps.last().pose().getTranslation(new org.joml.Vector3f());
@@ -359,7 +359,7 @@ public final class Glow {
      * brightness; the base edge is dimmed by {@code baseShare}, so the light gathers toward the tip where the steel moves
      * fastest. Additive.
      */
-    public static void sweep(SubmitNodeCollector c, PoseStack ps, Vector3f[] base, Vector3f[] tip, float[] alphas, float baseShare,
+    public static void sweep(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] base, Vector3f[] tip, float[] alphas, float baseShare,
                              float r, float g, float b) {
         if (base.length < 2) return;
         submit(c, ps, (pose, buf) -> {
@@ -380,6 +380,33 @@ public final class Glow {
         });
     }
 
+    /**
+     * Many thin streaks at once (sparks), tail to head, camera-facing: each bright at its head and gone at its tail.
+     * {@code solid}: alpha-blended in their own colour instead of added, so they show against a bright sky.
+     */
+    static void streaks(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] tail, Vector3f[] head, float[] width, float[][] col,
+                        boolean solid) {
+        Vector3f cam = cameraLocal(ps);
+        SubmitNodeCollector.CustomGeometryRenderer geo = (pose, buf) -> {
+            for (int i = 0; i < head.length; i++) {
+                if (width[i] <= 0) continue;
+                Vector3f a = tail[i], b = head[i], s = new Vector3f(b).sub(a).cross(new Vector3f(cam).sub(b));
+                if (s.lengthSquared() < 1e-10f) continue;
+                s.normalize().mul(width[i]);
+                float[] k = col[i];
+                for (int g = -1; g <= 1; g += 2) {
+                    float x = s.x * g, y = s.y * g, z = s.z * g;
+                    buf.addVertex(pose, a.x, a.y, a.z).setColor(k[0], k[1], k[2], 0f);
+                    buf.addVertex(pose, b.x, b.y, b.z).setColor(k[0], k[1], k[2], k[3]);
+                    buf.addVertex(pose, b.x + x, b.y + y, b.z + z).setColor(k[0], k[1], k[2], solid ? k[3] : 0f);
+                    buf.addVertex(pose, a.x, a.y, a.z).setColor(k[0], k[1], k[2], 0f);
+                }
+            }
+        };
+        if (solid) c.submitCustomGeometry(ps, INK, geo);
+        else submit(c, ps, geo);
+    }
+
     static Vector3f cameraLocal(PoseStack ps) {
         return new org.joml.Matrix4f(ps.last().pose()).invert().transformPosition(new Vector3f());
     }
@@ -388,7 +415,7 @@ public final class Glow {
      * A soft ribbon through {@code pts} (pose-local), turned to face the camera all along its length: bright down its
      * middle, feathered to its edges. Each point has its own half-width and brightness, so a ribbon can taper and fade.
      */
-    public static void ribbon(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float[] alphas, float r, float g, float b) {
+    public static void ribbon(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float[] alphas, float r, float g, float b) {
         if (pts.length < 2) return;
         Vector3f cam = cameraLocal(ps);
         Vector3f[] side = new Vector3f[pts.length];
@@ -419,7 +446,7 @@ public final class Glow {
      * A hard-edged, camera-facing band along {@code pts}, alpha-blended (so it can be black): fully opaque across the inner
      * {@code solid} share of each half-width, feathered to nothing at its edge. Black lightning's core and its crimson rim.
      */
-    public static void inkBand(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float solid, float r, float g, float b, float[] alphas) {
+    public static void inkBand(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float solid, float r, float g, float b, float[] alphas) {
         if (pts.length < 2) return;
         Vector3f cam = cameraLocal(ps);
         Vector3f[] side = new Vector3f[pts.length];
@@ -601,7 +628,7 @@ public final class Glow {
      * Lightning from {@code a} to {@code b} (pose-local): a jagged coloured channel with a white-hot core and a couple of
      * forks. Pass a {@code seed} that changes every tick or two and it crackles.
      */
-    public static void bolt(SubmitNodeCollector c, PoseStack ps, Vector3f a, Vector3f b, float width, float r, float g, float bl, float alpha, long seed) {
+    public static void bolt(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f a, Vector3f b, float width, float r, float g, float bl, float alpha, long seed) {
         java.util.Random rnd = new java.util.Random(seed);
         float len = new Vector3f(b).sub(a).length();
         int segs = Mth.clamp(Math.round(len * 2.2f), 4, 18);
@@ -616,7 +643,7 @@ public final class Glow {
         }
     }
 
-    private static void channel(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float r, float g, float b, float alpha) {
+    private static void channel(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float r, float g, float b, float alpha) {
         float[] w = new float[pts.length], a = new float[pts.length], wc = new float[pts.length];
         for (int i = 0; i < pts.length; i++) {
             float t = (float) i / (pts.length - 1);

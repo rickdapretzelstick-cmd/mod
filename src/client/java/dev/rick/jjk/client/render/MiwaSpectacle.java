@@ -2,6 +2,7 @@ package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -19,18 +20,24 @@ import java.util.Random;
 /**
  * Miwa's big moments, drawn every frame (not stepped by the tick): the force of a blocked hit streaking into the ring as
  * a stored cut, the Perfect Draw's line across the world and the flurry behind it, and the slash that carries another
- * ultimate back to its sender. Everything is a black shape with a hard white edge first and a glow second, so it reads
- * against a bright sky as well as in the dark; gold only once her cuts would break a guard. Client-side only.
+ * ultimate back to its sender; and the sparks thrown off her steel in burst after burst. Everything is a solid shape in
+ * its own colour with a white-hot edge, then a glow, so it reads against a bright sky as well as in the dark (no black
+ * shapes, no lightning); gold only once her cuts would break a guard. Client-side only.
  */
 public final class MiwaSpectacle {
     private static final float[] WHITE = {1f, 1f, 1f}, PALE = {0.5f, 0.74f, 1f}, GOLD = {1f, 0.78f, 0.28f};
     private static final Vec3 UP = new Vec3(0, 1, 0);
-    private static final int MAX = 160;
+    private static final int MAX = 220;
     /** Ticks a blocked hit's force takes to reach its place in the ring. */
     public static final int FLIGHT = 5;
 
     /** Where this frame is being drawn from. */
-    private record Frame(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float partial) {
+    private record Frame(OrderedSubmitNodeCollector dark, OrderedSubmitNodeCollector c, PoseStack ps, Vec3 cam, float partial) {
+        /** The solid colour goes down first and the light over it (within one order the game draws a whole kind at a time). */
+        Frame(SubmitNodeCollector all, PoseStack ps, Vec3 cam, float partial) {
+            this(all.order(1), all.order(2), ps, cam, partial);
+        }
+
         Vector3f local(Vec3 p) {
             return new Vector3f((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z));
         }
@@ -99,18 +106,9 @@ public final class MiwaSpectacle {
             }
             if (head - tail > 0.02f) stroke(f, pts, 0.17f, col, 1f, true, 0);
         });
-        // It strikes home: a needle of light up out of the ring, and lightning along it to the cut beside it.
-        add(now + FLIGHT - 0.5f, 7, (f, t, age) -> {
-            Vec3 at = BattoCircleRenderer.slot(id, slot, now + age, f.partial);
-            if (at == null) return;
-            float k = 1 - (1 - t) * (1 - t);
-            stroke(f, new Vec3[] {at, at.add(0, 1.6 + 2.2 * k, 0), at.add(0, 3.4 + 4.5 * k, 0)}, 0.2f * (1 - t), col, 1 - t, true, 1);
-            Vec3 beside = slot > 0 ? BattoCircleRenderer.slot(id, slot - 1, now + age, f.partial) : null;
-            if (beside != null) bolt(f, beside.add(0, 0.9, 0), at.add(0, 0.9, 0), 0.09f, col, 1 - t, slot * 7L + (long) age);
-        });
     }
 
-    /** One stored cut standing in the ring at {@code at} (feet of it): a sword of light, black behind a white edge. */
+    /** One stored cut standing in the ring at {@code at} (feet of it): a sword of light, white-hot along its middle. */
     static void sword(SubmitNodeCollector c, PoseStack ps, Vec3 at, Vec3 cam, float grown, float fresh, boolean gold, float phase) {
         if (grown <= 0.01f) return;
         Frame f = new Frame(c, ps, cam, 0);
@@ -126,20 +124,15 @@ public final class MiwaSpectacle {
         Vector3f[] v = locals(f, pts);
         float[] w = {0.03f, 0.075f, 0.075f, 0.065f, 0.05f, 0f}, dark = new float[n], glow = new float[n], a = new float[n], ga = new float[n], ink = new float[n];
         for (int i = 0; i < n; i++) {
-            dark[i] = w[i] * 1.9f;
+            dark[i] = w[i] * 1.6f;
             glow[i] = w[i] * (4.5f + 4 * fresh);
             a[i] = 1f;
             ink[i] = 0.85f;
             ga[i] = 0.4f + 0.5f * fresh;
         }
-        Glow.inkBand(c, ps, v, dark, 0.7f, 0.01f, 0.015f, 0.04f, ink);
-        Glow.ribbon(c, ps, v, glow, ga, col[0], col[1], col[2]);
-        Glow.ribbon(c, ps, v, w, a, 1f, 1f, 1f);
-    }
-
-    /** Lightning jumping between two of them. */
-    static void arc(SubmitNodeCollector c, PoseStack ps, Vec3 a, Vec3 b, Vec3 cam, boolean gold, float alpha, long seed) {
-        bolt(new Frame(c, ps, cam, 0), a, b, 0.05f, gold ? GOLD : PALE, alpha, seed);
+        Glow.inkBand(f.dark, ps, v, dark, 0.6f, col[0], col[1], col[2], ink);
+        Glow.ribbon(f.c, ps, v, glow, ga, col[0], col[1], col[2]);
+        Glow.ribbon(f.c, ps, v, w, a, 1f, 1f, 1f);
     }
 
     /** The stored cuts leaving the ring for her sword: each lifts, tips over and pours in along its own curve. */
@@ -168,7 +161,7 @@ public final class MiwaSpectacle {
     // ---- Slashes ------------------------------------------------------------------------------------------------
 
     /**
-     * A draw-cut through the air round {@code at}: a black crescent with a white edge, {@code reach} out, wiped across in
+     * A draw-cut through the air round {@code at}: a crescent with a white-hot edge, {@code reach} out, wiped across in
      * a tick and left thinning behind the blade. {@code tilt} leans it (radians).
      */
     public static void drawCut(Vec3 at, Vec3 facing, float reach, double tilt, boolean gold, long now, float life) {
@@ -195,7 +188,7 @@ public final class MiwaSpectacle {
     }
 
     /**
-     * The Perfect Draw through someone: one line right across the scene, black in a white edge, held dead still; at
+     * The Perfect Draw through someone: one white line right across the scene, held dead still; at
      * {@code splits} ticks the world slips along it, the two halves parting, and it closes.
      */
     public static void worldCut(Vec3 at, Vec3 along, float half, float splits, boolean gold, long now) {
@@ -211,15 +204,15 @@ public final class MiwaSpectacle {
                 stroke(f, line(at, d, hw, 0), 0.15f, col, 1, true, 2);
                 return;
             }
-            // The gap itself: black, widest where it went through them.
-            float gap = 0.34f * open;
+            // The gap itself: white, widest where it went through them.
+            float gap = 0.26f * open;
             Vector3f[] mid = locals(f, line(at, d, hw, 0));
             float[] w = new float[mid.length], a = new float[mid.length];
             for (int i = 0; i < w.length; i++) {
                 w[i] = gap * 1.25f * Mth.sin(Mth.PI * i / (w.length - 1f)) * fade;
                 a[i] = fade;
             }
-            Glow.inkBand(f.c, f.ps, mid, w, 0.8f, 0f, 0f, 0.01f, a);
+            Glow.inkBand(f.dark, f.ps, mid, w, 0.7f, 1f, 1f, 1f, a);
             for (int s = -1; s <= 1; s += 2) {
                 Vec3[] p = line(at.add(up.scale(0)), d, hw, 0);
                 for (int i = 0; i < p.length; i++) p[i] = p[i].add(up.scale(s * gap * Math.sin(Math.PI * i / (p.length - 1.0)))).add(d.scale(s * 0.5 * open));
@@ -252,58 +245,89 @@ public final class MiwaSpectacle {
         }
     }
 
-    /** A star of black and white rays thrown from {@code at} (contact with something enormous), and lightning off it. */
-    public static void star(Vec3 at, int rays, float size, float[] tint, long now, float life) {
-        long seed = now * 7919 + rays;
-        add(now, life, (f, t, age) -> {
-            Random r = new Random(seed);
-            float out = 1 - (1 - t) * (1 - t) * (1 - t);
+    /**
+     * Steel stopping something at {@code at}: a white flare, and {@code bursts} showers of sparks off it one after another,
+     * every other tick, each a little thinner than the last. {@code dir} is where they are thrown (null: everywhere).
+     */
+    public static void grind(Vec3 at, @Nullable Vec3 dir, int sparks, double speed, int bursts, long now) {
+        add(now, 5, (f, t, age) -> {
+            Random r = new Random(now * 7919 + sparks);
             Vector3f c = f.local(at);
-            for (int i = 0; i < rays; i++) {
-                Vector3f d = new Vector3f((float) r.nextGaussian(), (float) r.nextGaussian(), (float) r.nextGaussian()).normalize();
-                float len = size * (0.45f + r.nextFloat() * 0.75f), w = (0.05f + r.nextFloat() * 0.13f) * size * 0.3f * (1 - t);
-                Vector3f a = new Vector3f(d).mul(len * Math.max(0, out - 0.55f)).add(c), m = new Vector3f(d).mul(len * out * 0.6f).add(c),
-                        b = new Vector3f(d).mul(len * out).add(c);
-                Vector3f[] p = {a, m, b};
-                float al = 1 - t * t;
-                if (i % 3 == 0) Glow.inkBand(f.c, f.ps, p, new float[] {w * 1.6f, w, 0}, 0.8f, 0f, 0f, 0.01f, new float[] {al, al, al});
-                else Glow.ribbon(f.c, f.ps, p, new float[] {w * 1.4f, w, 0}, new float[] {al, al, al}, i % 3 == 1 ? 1 : tint[0], i % 3 == 1 ? 1 : tint[1],
-                        i % 3 == 1 ? 1 : tint[2]);
+            float out = 1 - (1 - t) * (1 - t), size = (float) speed * 2.2f;
+            for (int i = 0; i < 6; i++) {
+                Vector3f d = new Vector3f((float) r.nextGaussian(), (float) r.nextGaussian(), (float) r.nextGaussian()).normalize().mul(size * (0.5f + r.nextFloat() * 0.6f));
+                Vector3f[] p = {new Vector3f(d).mul(out * 0.35f).add(c), new Vector3f(d).mul(out * 0.7f).add(c), new Vector3f(d).mul(out).add(c)};
+                float w = 0.06f * size * (1 - t);
+                Glow.ribbon(f.c, f.ps, p, new float[] {w, w * 0.7f, 0}, new float[] {1 - t, 1 - t, 1 - t}, 1f, 0.95f, 0.85f);
             }
-            for (int i = 0; i < 4; i++) {
-                Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.6, r.nextGaussian()).normalize();
-                bolt(f, at, at.add(d.scale(size * (0.6 + 0.5 * out))), 0.09f * size / 3, tint, 1 - t, seed + i * 13L + (long) age);
+        });
+        for (int b = 0; b < bursts; b++) shower(at, dir, Math.max(4, Math.round(sparks * (1 - 0.6f * b / Math.max(1, bursts)))), speed * (1 - 0.08 * b), 0.55, now + b * 2L);
+    }
+
+    /**
+     * One burst of {@code n} sparks: they fly at up to {@code speed} blocks a tick round {@code dir} ({@code spread} 0 a
+     * jet, 1 and up a fan), drag, fall, skip once off the ground under them, and cool from white through gold to a dull
+     * orange.
+     */
+    public static void shower(Vec3 at, @Nullable Vec3 dir, int n, double speed, double spread, long now) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        int count = dev.rick.jjk.client.fx.ClientFx.q(n);
+        if (count <= 0) return;
+        var below = mc.level.clip(new net.minecraft.world.level.ClipContext(at, at.add(0, -6, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        double floor = below.getLocation().y + 0.03;
+        Random r = new Random();
+        Vec3 d = dir == null || dir.lengthSqr() < 1e-6 ? null : dir.normalize();
+        double[][] v = new double[count][];
+        float[] life = new float[count], wide = new float[count], late = new float[count];
+        float longest = 0;
+        for (int i = 0; i < count; i++) {
+            Vec3 g = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
+            Vec3 k = (d == null ? g.add(0, 0.35, 0) : d.add(g.scale(spread))).normalize().scale(speed * (0.35 + 0.65 * r.nextDouble()));
+            v[i] = new double[] {k.x, k.y, k.z};
+            life[i] = 6 + r.nextFloat() * 9;
+            wide[i] = 0.018f + r.nextFloat() * 0.022f;
+            late[i] = r.nextFloat() * 1.6f;
+            longest = Math.max(longest, life[i] + late[i]);
+        }
+        add(now, longest, (f, t, age) -> {
+            Vector3f[] a = new Vector3f[count], b = new Vector3f[count];
+            float[] w = new float[count];
+            float[][] col = new float[count][];
+            for (int i = 0; i < count; i++) {
+                float mine = age - late[i], u = mine / life[i];
+                b[i] = f.local(spark(at, v[i], Math.max(0, mine), floor));
+                a[i] = f.local(spark(at, v[i], Math.max(0, mine - 0.9f), floor));
+                w[i] = u <= 0 || u >= 1 ? 0 : wide[i] * (1 - 0.6f * u);
+                // White hot, then gold, then orange going out.
+                float x = Mth.clamp(u * 1.6f, 0, 1);
+                col[i] = new float[] {1f, Mth.lerp(x, 0.97f, 0.5f), Mth.lerp(x, 0.82f, 0.12f), u > 0.7f ? (1 - u) / 0.3f : 1f};
             }
+            Glow.streaks(f.dark, f.ps, a, b, w, col, true);
+            Glow.streaks(f.c, f.ps, a, b, scaled(w, 3.2f), col, false);
         });
     }
 
-    /** Something small batted straight back from {@code a} to {@code b}: a black streak with a white core, lightning down it. */
+    /** Where a spark thrown from {@code at} is after {@code t} ticks: drag, gravity, and one skip off the floor. */
+    private static Vec3 spark(Vec3 at, double[] v, float t, double floor) {
+        double drag = (1 - Math.pow(0.86, t)) / 0.151;
+        double y = at.y + v[1] * drag - 0.022 * t * t;
+        if (y < floor) y = floor + Math.min(0.35, (floor - y) * 0.3) * Math.max(0, 1 - (floor - y) * 0.8);
+        return new Vec3(at.x + v[0] * drag, y, at.z + v[2] * drag);
+    }
+
+    /** Something small batted straight back from {@code a} to {@code b}: a streak with a white core. */
     public static void streak(Vec3 a, Vec3 b, float width, long now, float life) {
-        long seed = now * 131;
         add(now, life, (f, t, age) -> {
             float head = Mth.clamp((age + 0.6f) / 1.6f, 0, 1), fade = 1 - t * t;
             Vec3[] p = new Vec3[9];
             for (int i = 0; i < p.length; i++) p[i] = a.lerp(b, head * i / 8.0);
             stroke(f, p, width * fade, PALE, fade, true, 2);
-            bolt(f, a, a.lerp(b, head), width * 0.6f, PALE, fade, seed + (long) age);
         });
     }
 
-    /** One tick of a beam held on her sword: lightning off the blade in every direction and down into the ground. */
-    public static void strain(Vec3 blade, Vec3 floor, float[] col, long now) {
-        long seed = now * 6151;
-        add(now, 1.6f, (f, t, age) -> {
-            Random r = new Random(seed);
-            for (int i = 0; i < 6; i++) {
-                double a = r.nextDouble() * Math.PI * 2, reach = 1.2 + r.nextDouble() * 2.6;
-                Vec3 to = i < 3 ? floor.add(Math.cos(a) * reach, 0, Math.sin(a) * reach)
-                        : blade.add(Math.cos(a) * reach, (r.nextDouble() - 0.2) * 2.2, Math.sin(a) * reach);
-                bolt(f, blade, to, 0.13f, i % 2 == 0 ? col : WHITE, 1 - t * 0.7f, seed + i + (long) age * 97);
-            }
-        });
-    }
-
-    /** The ground split open along {@code a} to {@code b}: a black crack with light in it, cooling. */
+    /** The ground scored along {@code a} to {@code b}: a thin red-hot line, cooling. */
     public static void gash(Vec3 a, Vec3 b, float width, boolean gold, long now, float life) {
         long seed = Double.doubleToLongBits(a.x * 31 + a.z);
         float[] col = gold ? GOLD : PALE;
@@ -311,19 +335,18 @@ public final class MiwaSpectacle {
             Random r = new Random(seed);
             Vec3 side = b.subtract(a).cross(UP).normalize();
             Vector3f[] p = new Vector3f[7];
-            float[] w = new float[7], al = new float[7], wl = new float[7], la = new float[7];
-            float hot = Math.max(0, 1 - t * 1.7f), fade = 1 - t * t;
+            float[] w = new float[7], wl = new float[7], la = new float[7];
+            float hot = (1 - t) * (1 - t);
             for (int i = 0; i < 7; i++) {
                 double off = i == 0 || i == 6 ? 0 : (r.nextDouble() - 0.5) * width * 1.6;
                 p[i] = f.local(a.lerp(b, i / 6.0).add(side.scale(off)));
-                w[i] = width * (0.7f + r.nextFloat() * 0.6f);
-                al[i] = 0.9f * fade;
-                wl[i] = width * 0.55f;
+                float point = Mth.sin(Mth.PI * (0.06f + 0.88f * i / 6f));
+                w[i] = width * 0.75f * (0.6f + r.nextFloat() * 0.7f) * point;
+                wl[i] = w[i] * 0.6f;
                 la[i] = hot;
             }
-            Glow.inkBand(f.c, f.ps, p, w, 0.7f, 0.01f, 0.01f, 0.02f, al);
             if (hot > 0.01f) {
-                Glow.ribbon(f.c, f.ps, p, w, la, col[0], col[1], col[2]);
+                Glow.ribbon(f.c, f.ps, p, scaled(w, 2.6f), la, col[0], col[1], col[2]);
                 Glow.ribbon(f.c, f.ps, p, wl, la, 1f, 1f, 1f);
             }
         });
@@ -375,15 +398,6 @@ public final class MiwaSpectacle {
             float a = gone * (g == 0 ? 1f : 0.42f - 0.1f * g);
             crescent(f, at.subtract(d.scale(g * 1.15)), d, span, size * (1 - g * 0.1f), g == 0, a);
         }
-        // Lightning crawling over it and dragging behind.
-        long seed = (long) (time * 1.5f) * 17;
-        Random r = new Random(seed);
-        for (int i = 0; i < 5; i++) {
-            Vec3 a = at.add(span.scale((r.nextDouble() - 0.5) * size * 0.85));
-            Vec3 b = i < 2 ? at.add(span.scale((r.nextDouble() - 0.5) * size * 0.85)) : a.subtract(d.scale(2.5 + r.nextDouble() * 3)).add(r.nextGaussian() * 0.7,
-                    r.nextGaussian() * 0.7, r.nextGaussian() * 0.7);
-            bolt(f, a, b, 0.13f, i % 2 == 0 ? GOLD : PALE, gone, seed + i);
-        }
         // The cuts it carries, wound round it like a drill.
         int n = Math.min(12, s.cuts);
         for (int i = 0; i < n; i++) {
@@ -419,7 +433,7 @@ public final class MiwaSpectacle {
     // ---- Shapes -------------------------------------------------------------------------------------------------
 
     /**
-     * A blade of light between its cutting edge and its back: black body, light swept into it from the edge, a coloured
+     * A blade of light between its cutting edge and its back: a body in its colour, light swept into it from the edge, a coloured
      * glow and a hard white line along the edge itself. {@code th} is its thickness along its length, 0..1.
      */
     private static void slab(Frame f, Vec3[] edge, Vec3[] in, float[] th, float line, float glow, float[] col, float alpha) {
@@ -429,11 +443,11 @@ public final class MiwaSpectacle {
         for (int i = 0; i < n; i++) {
             mid[i] = new Vector3f(e[i]).lerp(b[i], 0.5f);
             w[i] = Math.max(line * 1.5f * th[i], e[i].distance(b[i]) * 0.55f);
-            ink[i] = 0.88f * alpha;
+            ink[i] = 0.55f * alpha;
             a[i] = alpha * Math.min(1, th[i] * 3);
             ga[i] = a[i] * 0.55f;
         }
-        Glow.inkBand(f.c, f.ps, mid, w, 0.75f, 0.005f, 0.01f, 0.03f, ink);
+        Glow.inkBand(f.dark, f.ps, mid, w, 0.6f, col[0], col[1], col[2], ink);
         Glow.sweep(f.c, f.ps, b, e, a, 0f, col[0], col[1], col[2]);
         Glow.ribbon(f.c, f.ps, e, scaled(th, glow), ga, col[0], col[1], col[2]);
         Glow.ribbon(f.c, f.ps, e, scaled(th, line), a, 1f, 1f, 1f);
@@ -451,16 +465,12 @@ public final class MiwaSpectacle {
             th[i] = taper == 0 ? (float) Math.pow(u, 0.8) : taper == 1 ? 1 - u : (float) Math.sqrt(Math.max(0, Mth.sin(Mth.PI * u)));
             a[i] = alpha;
             ga[i] = alpha * 0.5f;
-            ia[i] = alpha * 0.9f;
+            ia[i] = alpha * 0.7f;
         }
-        if (dark) Glow.inkBand(f.c, f.ps, v, scaled(th, width * 1.7f), 0.75f, 0.005f, 0.01f, 0.03f, ia);
+        if (dark) Glow.inkBand(f.dark, f.ps, v, scaled(th, width * 1.7f), 0.6f, col[0], col[1], col[2], ia);
         Glow.ribbon(f.c, f.ps, v, scaled(th, width * 4f), ga, col[0], col[1], col[2]);
         Glow.ribbon(f.c, f.ps, v, scaled(th, width), a, 1f, 1f, 1f);
         Glow.ribbon(f.c, f.ps, v, scaled(th, width * 0.5f), a, 1f, 1f, 1f);
-    }
-
-    private static void bolt(Frame f, Vec3 a, Vec3 b, float width, float[] col, float alpha, long seed) {
-        if (alpha > 0.02f && a.distanceToSqr(b) > 0.01) Glow.bolt(f.c, f.ps, f.local(a), f.local(b), width, col[0], col[1], col[2], alpha, seed);
     }
 
     private static Vec3[] line(Vec3 at, Vec3 d, float half, float lift) {

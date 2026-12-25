@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>Another ultimate sent back: low on her as she stops it, then chasing the slash to its sender.</li>
  * </ul>
  * Short (under two seconds), eased within, never through a wall (Shots clips every frame), and it gives the view back at
- * once if she is hit, dies, or the target is gone. With Reduced Camera Motion there is no cinematic.
+ * once if she is hit (but not by the ultimate she is sending back), dies, or the target is gone. With Reduced Camera Motion there is no cinematic.
  */
 public final class MiwaCamera {
     private static long since;
@@ -76,14 +76,14 @@ public final class MiwaCamera {
             lengthMs = 900;
             seq = new ShotSequence()
                     .then(k -> Shots.place(target(), anchor.subtract(along.scale(3.6 + 0.3 * k)).add(side.scale(1.8)).add(0, -0.7, 0)), 260)
-                    .then(k -> Shots.place(target(), anchor.add(side.scale(4.4 + 1.2 * k)).subtract(along.scale(1.8 - 2.2 * k)).add(0, 0.1 + 0.9 * k, 0)), 640,
+                    .then(k -> Shots.place(target(), anchor.subtract(along.scale(5.0 + 1.4 * k)).add(side.scale(2.6 - 1.2 * k)).add(0, 0.2 + 0.9 * k, 0)), 640,
                             ShotSequence.Join.MOVE, 160);
             restart();
             return;
         }
         lengthMs = 650;
-        seq = new ShotSequence().then(k -> Shots.place(target(), anchor.add(side.scale(3.0 + 0.5 * k)).add(0, -0.5 + 0.2 * k, 0)
-                .subtract(along.scale(0.4 + 0.3 * k))), 650);
+        seq = new ShotSequence().then(k -> Shots.place(target(), anchor.add(side.scale(2.0 - 0.3 * k)).add(0, -0.5 + 0.2 * k, 0)
+                .subtract(along.scale(3.4 + 0.6 * k))), 650);
         restart();
     }
 
@@ -171,7 +171,7 @@ public final class MiwaCamera {
         double ms = (FxClock.nanos() - since) / 1e6;
         Entity t = mc.level == null ? null : mc.level.getEntity(targetId);
         boolean targetGone = targetId >= 0 && (t == null || t.isRemoved()) && kind != 2 && kind != 4;
-        boolean hurt = mc.player != null && mc.player.hurtTime > 0 && ms > 60;
+        boolean hurt = mc.player != null && mc.player.hurtTime > 0 && ms > 60 && kind != 4;
         if (ms > lengthMs || mc.player == null || !mc.player.isAlive() || hurt || targetGone) stop();
     }
 

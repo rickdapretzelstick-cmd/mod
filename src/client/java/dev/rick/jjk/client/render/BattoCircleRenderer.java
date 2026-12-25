@@ -238,27 +238,33 @@ public final class BattoCircleRenderer {
         }
     }
 
-    /** Every stored cut a sword of light standing in the ring; from three up, lightning jumps between them. */
+    /** Every stored cut a sword of light standing in the ring. */
     private static void swords(SubmitNodeCollector c, PoseStack ps, Vec3 cam, int id, Absolute s, long now, float partial) {
         float time = now + partial;
         boolean gold = s.cuts >= breakAt();
-        Vec3 last = null, first = null;
-        // Which gap the lightning is in, moving on every other tick.
-        long beat = now / 2;
-        int gap = s.cuts < 3 ? -1 : (int) Math.floorMod(beat * 7919L, s.cuts), other = s.cuts < 8 ? -1 : (int) Math.floorMod(beat * 104729L + 3, s.cuts);
         for (int i = 0; i < Math.min(s.cuts, s.lands.length); i++) {
             float age = time - s.lands[i];
             Vec3 at = slot(id, i, time, partial);
             if (at == null) return;
             float up = Mth.clamp(age / 2f, 0, 1), fresh = age < 0 ? 0 : Mth.clamp(1 - age / 8f, 0, 1);
             MiwaSpectacle.sword(c, ps, at, cam, up, fresh, gold, time * 0.5f + i * 1.3f);
-            if (first == null) first = at;
-            if (last != null && age > 0 && (i == gap || i == other)) {
-                MiwaSpectacle.arc(c, ps, last.add(0, 0.9, 0), at.add(0, 0.7, 0), cam, gold, 1 - (now % 2 + partial) / 2f, beat * 31 + i);
-            }
-            last = at;
         }
-        if (gap == 0 && s.cuts >= s.max && last != null) MiwaSpectacle.arc(c, ps, last.add(0, 0.9, 0), first.add(0, 0.7, 0), cam, gold, 1 - (now % 2 + partial) / 2f, beat);
+    }
+
+    /** A stored cut somewhere in each ring spits a few sparks, more often the more of them there are. */
+    private static long ticked;
+
+    public static void tick(net.minecraft.client.multiplayer.ClientLevel level, long now) {
+        // (Once a game tick, even while the game is frozen.)
+        if (now == ticked) return;
+        ticked = now;
+        for (var e : ABSOLUTE.entrySet()) {
+            Absolute a = e.getValue();
+            if (a.cuts <= 0 || a.gone || a.taken || now % Math.max(2, 7 - a.cuts / 2) != 0) continue;
+            int i = level.getRandom().nextInt(a.cuts);
+            Vec3 at = slot(e.getKey(), i, now, 1);
+            if (at != null && now >= a.lands[Math.min(i, a.lands.length - 1)]) MiwaSpectacle.shower(at.add(0, 0.5 + level.getRandom().nextDouble() * 0.8, 0), new Vec3(0, 1, 0), 6, 0.22, 0.9, now);
+        }
     }
 
     private static void arc(SubmitNodeCollector c, PoseStack ps, float radius, float width, float part, float r, float g, float b, float a) {
