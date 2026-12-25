@@ -494,6 +494,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
             Casters.get(d).setAwakening(Casters.get(d).maxAwakening());
         });
         ctx.waitTicks(10);
+        square(16);
         freeze();
         mark("R_BEAMS_START");
         cam(new float[] {30, 8f, 2.2f, 6f});

@@ -24,6 +24,7 @@ public abstract class FilmDummyMixin extends HumanoidMobRenderer<TrainingDummy, 
     public void extractRenderState(TrainingDummy dummy, HumanoidRenderState state, float partial) {
         super.extractRenderState(dummy, state, partial);
         String look = FilmSkins.of(dummy.getId());
+        if (FilmSkins.hideBars) state.nameTag = null;
         if (look == null) FilmSkins.STATES.remove(state);
         else FilmSkins.STATES.put(state, look);
     }
