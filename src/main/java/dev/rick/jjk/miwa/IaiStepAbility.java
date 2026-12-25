@@ -29,11 +29,6 @@ public final class IaiStepAbility extends Ability {
     }
 
     @Override
-    public float cost(AbilityCaster caster) {
-        return MiwaCombat.cfg().stepCost;
-    }
-
-    @Override
     public int cooldown(AbilityCaster caster) {
         return MiwaCombat.cfg().stepCooldown;
     }

@@ -46,7 +46,9 @@ final class BattoParryAbility extends Ability {
 
     @Override
     public @Nullable String checkActivation(AbilityContext ctx) {
-        return MiwaState.of(ctx.user()).batto ? null : "no_stance";
+        MiwaState s = MiwaState.of(ctx.user());
+        // In the ultimate everything is parried already.
+        return !s.batto ? "no_stance" : s.absolute ? "locked" : null;
     }
 
     @Override

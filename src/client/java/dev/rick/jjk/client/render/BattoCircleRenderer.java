@@ -23,6 +23,21 @@ import java.util.Map;
 public final class BattoCircleRenderer {
     private record State(long since, float radius) {}
 
+    /** Absolute Batto Circle: the cuts stored, the ring's real radius (last and now: it shrinks inside a domain), its time. */
+    private static final class Absolute {
+        int cuts, max = 12;
+        float was, radius, left = 1;
+        long since, last, stored = -100;
+        /** Its cuts are on their way: nothing is drawn while she spends them. */
+        boolean gone;
+    }
+
+    private static final Map<Integer, Absolute> ABSOLUTE = new HashMap<>();
+    /** From this many cuts the release breaks a guard: the marks turn gold. */
+    private static int breakAt() {
+        return dev.rick.jjk.config.JJKConfig.get().miwa.absGuardBreakCuts;
+    }
+
     private static final Map<Integer, State> UP = new HashMap<>();
     private static final Map<Integer, Long> CROSSED = new HashMap<>();
     private static final Map<Integer, long[]> ENDED = new HashMap<>();
@@ -34,6 +49,50 @@ public final class BattoCircleRenderer {
     public static void started(int entityId, float radius, long now) {
         UP.put(entityId, new State(now, radius > 0.5f ? radius : 3.6f));
         ENDED.remove(entityId);
+    }
+
+    /** Absolute Batto Circle set. */
+    public static void absolute(int id, float radius, long now) {
+        Absolute a = new Absolute();
+        a.was = a.radius = radius;
+        a.since = a.last = now;
+        ABSOLUTE.put(id, a);
+        ENDED.remove(id);
+        UP.put(id, new State(now - 20, (float) dev.rick.jjk.config.JJKConfig.get().miwa.battoRadius));
+    }
+
+    /** A cut stored. */
+    public static void stored(int id, int cuts, int max, long now) {
+        Absolute a = ABSOLUTE.get(id);
+        if (a == null) return;
+        a.cuts = cuts;
+        a.max = Math.max(1, max);
+        a.stored = now;
+    }
+
+    /** The server's word on it, every few ticks. */
+    public static void state(int id, int cuts, float radius, float left, long now) {
+        Absolute a = ABSOLUTE.get(id);
+        if (a == null) {
+            absolute(id, radius, now - 20);
+            a = ABSOLUTE.get(id);
+        }
+        a.gone = false;
+        a.was = a.radius;
+        a.radius = radius;
+        a.cuts = cuts;
+        a.left = left;
+        a.last = now;
+    }
+
+    /** The cuts have been let go: the ring goes with them. */
+    public static void letGo(int id) {
+        Absolute a = ABSOLUTE.get(id);
+        if (a != null) a.gone = true;
+    }
+
+    public static void absoluteEnded(int id) {
+        ABSOLUTE.remove(id);
     }
 
     /** Someone crossed into the circle. */
@@ -50,6 +109,7 @@ public final class BattoCircleRenderer {
     public static void clear() {
         UP.clear();
         CROSSED.clear();
+        ABSOLUTE.clear();
         ENDED.clear();
     }
 
@@ -96,6 +156,12 @@ public final class BattoCircleRenderer {
             float r = Mth.lerp(ease, radius * 0.55f, radius);
             ps.pushPose();
             ps.translate(at.x - cam.x, at.y - cam.y + 0.03, at.z - cam.z);
+            Absolute abs = up ? ABSOLUTE.get(e.getId()) : null;
+            if (abs != null) {
+                if (!abs.gone) absolute(c, ps, abs, lit, now, partial);
+                ps.popPose();
+                continue;
+            }
             float a = alpha * ease;
             // The soft glow under the line, the line itself (brighter, a little wider, when someone crosses), the inner line.
             Glow.ring(c, ps, r, 0.55f, 0.55f, 0.75f, 1f, 0.14f * a + 0.25f * lit * a);
@@ -103,5 +169,38 @@ public final class BattoCircleRenderer {
             Glow.ring(c, ps, r * 0.93f, 0.03f, 0.6f, 0.78f, 1f, 0.4f * a);
             ps.popPose();
         }
+    }
+
+    /**
+     * The ultimate's ring: two hard white lines (the outer one is exactly where it hits), a mark standing on them for every
+     * cut stored, all of it gold once the release would break a guard, and the inner line running out with its time.
+     */
+    private static void absolute(SubmitNodeCollector c, PoseStack ps, Absolute s, float lit, long now, float partial) {
+        float r = Mth.lerp(Mth.clamp((now - s.last + partial) / 4f, 0, 1), s.was, s.radius);
+        float open = Mth.clamp((now - s.since + partial) / 5f, 0, 1);
+        open = 1 - (1 - open) * (1 - open);
+        r *= 0.3f + 0.7f * open;
+        boolean gold = s.cuts >= breakAt();
+        float cr = 1f, cg = gold ? 0.84f : 0.97f, cb = gold ? 0.45f : 1f;
+        float fresh = Mth.clamp(1 - (now - s.stored + partial) / 8f, 0, 1);
+        Glow.ring(c, ps, r, 0.9f, gold ? 1f : 0.55f, gold ? 0.7f : 0.75f, gold ? 0.25f : 1f, 0.2f + 0.25f * Math.max(lit, fresh));
+        Glow.ring(c, ps, r, 0.1f + 0.06f * lit, cr, cg, cb, 1f);
+        Glow.ring(c, ps, r - 0.32f, 0.04f, cr, cg, cb, 0.75f);
+        // Its time, running down round the inside.
+        arc(c, ps, r - 0.55f, 0.09f, s.left, cr, cg, cb, 0.55f);
+        for (int i = 0; i < s.max; i++) {
+            float a = Mth.TWO_PI * i / s.max - Mth.HALF_PI, x = Mth.cos(a), z = Mth.sin(a);
+            boolean on = i < s.cuts;
+            boolean newest = on && i == s.cuts - 1;
+            float h = on ? 0.9f + (newest ? 1.4f * fresh : 0) : 0.05f, al = on ? 1f : 0.3f;
+            // A stroke across both lines, and a sliver of light standing on it for a stored cut.
+            float in = r - 0.5f, out = r + 0.2f, w = on ? 0.09f : 0.03f;
+            Glow.quad(c, ps, x * in, z * in, x * out, z * out, w, cr, cg, cb, al);
+            if (on) Glow.blade(c, ps, x * (r - 0.16f), z * (r - 0.16f), h, 0.09f, cr, cg, cb, 1f);
+        }
+    }
+
+    private static void arc(SubmitNodeCollector c, PoseStack ps, float radius, float width, float part, float r, float g, float b, float a) {
+        Glow.arc(c, ps, radius, width, Mth.clamp(part, 0, 1), r, g, b, a);
     }
 }

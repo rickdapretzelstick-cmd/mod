@@ -51,7 +51,7 @@ final class ZeroTwoDomain {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(cfg.zeroTwoRadius),
                 e -> e != user && e.isAlive() && Targeting.canTarget(user, e) && e.distanceTo(user) <= cfg.zeroTwoRadius)) {
             targets.add(e);
-            Statuses.apply(e, CombatStatus.OVERLOAD, cfg.zeroTwoStun);
+            if (!dev.rick.jjk.core.domain.DomainWards.warded(e, null)) Statuses.apply(e, CombatStatus.OVERLOAD, cfg.zeroTwoStun);
             Fx.play(level, "domain_surehit", e.position().add(0, 1, 0), Vec3.ZERO, 1f, e.getId());
         }
         targets.sort((a, b) -> Double.compare(a.distanceToSqr(user), b.distanceToSqr(user)));

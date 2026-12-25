@@ -82,6 +82,16 @@ public final class UnlimitedVoid implements DomainDefinition {
         }
         // Drifting in the void: bleed off momentum so victims hang where they are.
         if (ticksInside % 4 == 0) Motion.set(target, target.getDeltaMovement().scale(0.4));
+        hit(domain, target, ticksInside, cfg);
+    }
+
+    /** Behind a Simple Domain the overload never takes: only its damage arrives, for that defense to turn aside. */
+    @Override
+    public void applyWarded(DomainInstance domain, LivingEntity target, int ticksInside) {
+        hit(domain, target, ticksInside, JJKConfig.get().domain);
+    }
+
+    private static void hit(DomainInstance domain, LivingEntity target, int ticksInside, JJKConfig.Domain cfg) {
         if (cfg.sureHitDamage > 0 && ticksInside % Math.max(1, cfg.sureHitDamageInterval) == 0) {
             HitResolver.resolve(Hit.builder(domain.owner, "unlimited_void").type(ModDamageTypes.SURE_HIT).damage(cfg.sureHitDamage)
                     .tag(AttackTag.SURE_HIT, AttackTag.TECHNIQUE, AttackTag.UNBLOCKABLE, AttackTag.BYPASS_INFINITY, AttackTag.ULTIMATE)

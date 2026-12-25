@@ -75,9 +75,14 @@ public abstract class MiwaMove extends AbilityInstance {
      * every resolved hit, connected or not (blocked, parried, dodged).
      */
     protected List<HitResult> cut(HitShape shape, Function<LivingEntity, Hit.Builder> blow) {
+        return cut(shape, blow, t -> true);
+    }
+
+    /** As {@link #cut(HitShape, Function)}, only of those {@code among} lets through. */
+    protected List<HitResult> cut(HitShape shape, Function<LivingEntity, Hit.Builder> blow, java.util.function.Predicate<LivingEntity> among) {
         List<HitResult> out = new ArrayList<>();
         for (LivingEntity t : HitboxQuery.targets(user, shape, 0.15, true)) {
-            if (t == user || !MiwaCombat.canTarget(user, t) || !struck.add(t.getId())) continue;
+            if (t == user || !among.test(t) || !MiwaCombat.canTarget(user, t) || !struck.add(t.getId())) continue;
             HitResult r = HakariCombat.hit(blow.apply(t).build(), t);
             out.add(r);
             if (r.connected()) {

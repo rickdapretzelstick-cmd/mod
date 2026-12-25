@@ -161,13 +161,24 @@ public final class MiwaCombat {
         return inside.isEmpty() ? null : inside.get(0);
     }
 
+    private static final List<java.util.Map.Entry<Entity, Vec3>> RETURNING = new ArrayList<>();
+
+    private static void tickReturning(net.minecraft.server.MinecraftServer server) {
+        for (var r : RETURNING) if (!r.getKey().isRemoved()) Motion.set(r.getKey(), r.getValue());
+        RETURNING.clear();
+    }
+
     /** A thrown thing cut out of the air and sent back at whoever threw it. */
     public static void reflect(LivingEntity user, Entity e, @Nullable Entity shooter) {
         Vec3 v = e.getDeltaMovement();
         Vec3 back = shooter != null ? shooter.getBoundingBox().getCenter().subtract(e.position()) : v.scale(-1);
         double speed = Math.max(0.9, v.length() * 1.2);
         Motion.set(e, back.lengthSqr() < 1e-4 ? v.scale(-1) : back.normalize().scale(speed));
-        if (e instanceof Projectile p) p.setOwner(user);
+        if (e instanceof Projectile p) {
+            p.setOwner(user);
+            // An arrow that did no damage kills its own speed right after this: sent on its way once its tick is over.
+            RETURNING.add(java.util.Map.entry(e, e.getDeltaMovement()));
+        }
         if (e instanceof TechniqueEntity te) te.setOwner(user);
     }
 
@@ -208,7 +219,10 @@ public final class MiwaCombat {
     static synchronized void hook() {
         if (hooked) return;
         hooked = true;
+        // Her circle, either of them, is a Simple Domain: what a domain does to those inside it doesn't reach her.
+        dev.rick.jjk.core.domain.DomainWards.register((e, d) -> MiwaState.of(e).batto);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(MiwaCombat::tickSheathes);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(MiwaCombat::tickReturning);
         CombatEvents.HIT_RESOLVED.add(r -> {
             if (!r.connected() || r.target() == r.hit().attacker) return;
             AbilityCaster c = Casters.getOrNull(r.hit().attacker);
@@ -233,6 +247,8 @@ public final class MiwaCombat {
         if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
         JJKConfig.Miwa cfg = cfg();
         int ticks = switch (fx) {
+            case "miwa_abs_cut_hit" -> 0;
+            case "miwa_abs_hit" -> r.hit().tags.contains(AttackTag.PROJECTILE) ? 0 : cfg.perfectHitStop;
             case "miwa_hit_light", "miwa_cross_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
             case "miwa_rush_finish_hit" -> cfg.rushHitStop;

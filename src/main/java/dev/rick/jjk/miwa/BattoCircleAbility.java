@@ -30,10 +30,10 @@ import java.util.Set;
  *       the parry; M1 is still her katana chain;</li>
  *   <li>she walks slowly in it (a low suriashi), the circle going with her, and it reads who crosses into it: whoever came
  *       in within {@code perfectWindow} ticks makes a Perfect Draw on them a true one;</li>
- *   <li>as a Simple Domain it neutralises a domain's sure-hit for {@code sureHitCost} cursed energy each (without it the
- *       circle breaks and the hit lands);</li>
- *   <li>it drains cursed energy, and ends when she presses 2 again, after {@code battoMaxTicks}, when the energy runs
- *       out, when she is stunned, or when Batto Rush spends it. Its cooldown starts when it ends, however it ends.</li>
+ *   <li>as a Simple Domain nothing an enemy domain does reaches her ({@link dev.rick.jjk.core.domain.DomainWards}, {@link
+ *       MiwaDefenses.SimpleDomain}). Holding that off is paid for by a part-filled Awakening meter, and the circle's own time
+ *       stands still while it is; with none (or a full one, saved for G) its time burns {@code wardBurn} times as fast;</li>
+ *   <li>it ends when she presses 2 again, after {@code battoMaxTicks}, when she is stunned, or when Batto Rush spends it. Its cooldown starts when it ends, however it ends.</li>
  * </ul>
  * The state lives in {@link MiwaState} (server) and the synced {@link CombatStatus#BATTO} status (clients: the circle,
  * her stance idle and walk, the HUD's moveset).
@@ -48,11 +48,6 @@ public final class BattoCircleAbility extends Ability {
     @Override
     public Kind kind() {
         return Kind.INSTANT;
-    }
-
-    @Override
-    public float cost(AbilityCaster caster) {
-        return MiwaCombat.cfg().battoCost;
     }
 
     /** Its cooldown is started when the stance ends ({@link #end}), not on the press. */
@@ -120,8 +115,15 @@ public final class BattoCircleAbility extends Ability {
         return out;
     }
 
+    /** The enemy domain pressing on her circle right now (an active one), if any. */
+    @Nullable
+    private static dev.rick.jjk.core.domain.DomainInstance pressing(LivingEntity user) {
+        var d = AbsoluteBattoAbility.domain(user);
+        return d != null && d.phase() == dev.rick.jjk.core.domain.DomainInstance.Phase.ACTIVE ? d : null;
+    }
+
     /**
-     * Each tick while the stance is up (MiwaCharacter#tick): the drain, the end conditions, the status the clients read,
+     * Each tick while the stance is up (MiwaCharacter#tick): what holding a domain off costs, the end conditions, the status the clients read,
      * and who crossed in.
      */
     static void tick(AbilityCaster caster) {
@@ -138,14 +140,28 @@ public final class BattoCircleAbility extends Ability {
             end(caster, "stunned");
             return;
         }
-        boolean entering = caster.cast() instanceof Enter;
-        boolean drained = !entering && !caster.drain(cfg.battoDrainPerSecond / 20f);
-        boolean expired = now >= s.battoUntil;
-        if (drained || expired) {
+        if (s.absolute) {
+            AbsoluteBattoAbility.tick(caster, level);
+            return;
+        }
+        boolean pressed = pressing(user) != null;
+        if (pressed) {
+            float meter = caster.awakening(), full = caster.maxAwakening();
+            if (meter > 0 && meter < full) {
+                caster.setAwakening(meter - full / Math.max(1, cfg.wardMeterTicks));
+                s.meterPaidAt = now;
+                s.battoUntil++;
+            } else {
+                s.battoUntil -= cfg.wardBurn - 1;
+            }
+            if (now % 10 == 0) Fx.play(level, "miwa_simple_domain", user.position().add(0, 0.2, 0), Vec3.ZERO, 0.6f, user.getId());
+        }
+        if (now >= s.battoUntil) {
             // A draw-cut already under way finishes first (never cut off mid-swing); then the stance lapses.
             boolean mid = caster.cast() instanceof MiwaMove && now < s.battoUntil + 40;
             if (!mid) {
-                end(caster, drained ? "energy" : "expired");
+                if (pressed) Fx.play(level, "miwa_circle_break", user.position().add(0, 0.2, 0), Vec3.ZERO, 1f, user.getId());
+                end(caster, pressed ? "broken" : "expired");
                 return;
             }
         }
@@ -170,6 +186,7 @@ public final class BattoCircleAbility extends Ability {
         LivingEntity user = caster.owner;
         MiwaState s = MiwaState.of(user);
         if (!s.batto) return;
+        if (s.absolute) AbsoluteBattoAbility.clear(user);
         s.batto = false;
         s.parryUntil = -1;
         s.inside.clear();

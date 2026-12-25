@@ -387,6 +387,12 @@ g('Miwa — New Shadow Style (already original; optional upgrades)',
   ('miwa_through', 0.55, 'sfx', 'The blade driving through.', 'A blade tearing free through a body: a wet rip into a bright swish.'),
   ('miwa_yank', 0.9, 'sfx', 'The blade ripped out by the kick.', 'A sword ripped back out of a body: a wet tearing drag, steel scraping free, a bright ring.'),
   ('miwa_m1_draw', 0.35, 'sfx', 'The first M1 drawing the sword.', 'A quick katana draw: a short sharp rasp of steel.'),
+  ('miwa_abs_start', 1.2, 'sfx', 'Absolute Batto Circle set.', 'A sword guard slammed onto its scabbard: one hard bright click with a clean glassy ring opening outward.'),
+  ('miwa_abs_store', 0.25, 'sfx', 'A cut stored in the circle.', 'A tiny crisp glass or metal tick.'),
+  ('miwa_abs_release', 1.2, 'sfx', 'Every stored cut let go at once.', 'A huge katana slash: a sharp steel sweep tearing through the air with a heavy cut.'),
+  ('miwa_deflect', 1.0, 'sfx', 'A beam meeting the blade.', 'A heavy blow caught on a steel blade: a loud metallic clang.'),
+  ('miwa_deflect_loop', 0.6, 'sfx', 'The beam grinding on the blade (repeated).', 'A burst of energy pounding against steel.'),
+  ('miwa_abs_shatter', 1.2, 'sfx', 'The circle breaking.', 'Thick glass shattering at once into many bright pieces.'),
   ('miwa_m1_sheath', 0.6, 'sfx', 'Sheathing when a chain ends.', 'A fast katana sheathe: a quick slide and a click.'),
 )
 

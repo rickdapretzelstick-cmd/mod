@@ -8,23 +8,19 @@ import dev.rick.jjk.core.ability.AbilityInstance;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 /**
- * One of Miwa's sword moves: an instant press that plays out a {@link MiwaMove}, its cost and cooldown read live from the
+ * One of Miwa's sword moves: an instant press that plays out a {@link MiwaMove}, its cooldown read live from the
  * config (so /jjk config changes apply at once). Swordsmanship, not a cursed technique: Simple Domain-style negation and
  * technique locks don't stop it.
  */
-final class MiwaSkill extends Ability {
-    private final Function<JJKConfig.Miwa, Float> cost;
+class MiwaSkill extends Ability {
     private final ToIntFunction<JJKConfig.Miwa> cooldown;
     private final BiFunction<Ability, AbilityContext, AbilityInstance> factory;
 
-    MiwaSkill(String id, Function<JJKConfig.Miwa, Float> cost, ToIntFunction<JJKConfig.Miwa> cooldown,
-              BiFunction<Ability, AbilityContext, AbilityInstance> factory) {
+    MiwaSkill(String id, ToIntFunction<JJKConfig.Miwa> cooldown, BiFunction<Ability, AbilityContext, AbilityInstance> factory) {
         super(id);
-        this.cost = cost;
         this.cooldown = cooldown;
         this.factory = factory;
     }
@@ -32,11 +28,6 @@ final class MiwaSkill extends Ability {
     @Override
     public Kind kind() {
         return Kind.INSTANT;
-    }
-
-    @Override
-    public float cost(AbilityCaster caster) {
-        return cost.apply(MiwaCombat.cfg());
     }
 
     @Override

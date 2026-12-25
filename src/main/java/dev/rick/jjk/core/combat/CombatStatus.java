@@ -84,6 +84,8 @@ public final class CombatStatus {
     public static final CombatStatus STOPPED = register(builder("stopped").lockMovement().lockActions().lockTechniques().gravity(0f).interrupts());
     /** Miwa's Batto Circle is up (informational: the circle on the ground, her stance idle and walk, the HUD's moveset). */
     public static final CombatStatus BATTO = register(builder("batto"));
+    /** Miwa's ultimate, Absolute Batto Circle, is up (informational: the ring and the HUD). */
+    public static final CombatStatus ABSOLUTE_BATTO = register(builder("absolute_batto"));
 
     public final String id;
     public final int index;

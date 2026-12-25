@@ -302,7 +302,7 @@ public final class AbilityCaster {
 
     /** Builds the meter through combat (not while awakened or shortly after it ended). */
     public void gainAwakening(float amount) {
-        if (!armed() || awakened || refillDelay > 0 || amount <= 0) return;
+        if (!armed() || awakened || refillDelay > 0 || amount <= 0 || character != null && !character.gainsAwakening(this)) return;
         float before = awakening;
         awakening = Math.min(maxAwakening(), awakening + amount);
         if ((int) before != (int) awakening || awakening >= maxAwakening()) dirty = true;

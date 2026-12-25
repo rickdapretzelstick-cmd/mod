@@ -30,7 +30,7 @@ final class CrosscutPursuitAbility {
     private CrosscutPursuitAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.crosscutCost, c -> c.crosscutCooldown, Instance::new);
+        return new MiwaSkill(ID, c -> c.crosscutCooldown, Instance::new);
     }
 
     static final class Instance extends MiwaMove {

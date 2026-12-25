@@ -12,6 +12,8 @@ import java.util.UUID;
  */
 public final class CombatState {
     private int[] ticks = new int[CombatStatus.count()];
+    /** What clients were last told, counted down as they count it: a status refreshed every tick must reach them before theirs runs out. */
+    private int[] told = new int[CombatStatus.count()];
     private int activeCount;
     private boolean dirty;
 
@@ -53,8 +55,12 @@ public final class CombatState {
             if (old == 0) activeCount++;
             ticks[status.index] = duration;
             // Clients count statuses down themselves; only new statuses and real extensions need a sync.
-            if (old == 0 || duration > old + 2) dirty = true;
+            if (old == 0 || duration > old + 2 || told(status.index) <= 2) dirty = true;
         }
+    }
+
+    private int told(int index) {
+        return index < told.length ? told[index] : 0;
     }
 
     /** Sets a status to an exact duration (0 removes it). */
@@ -86,6 +92,7 @@ public final class CombatState {
      * since both sides expire on their own.
      */
     public void tick() {
+        for (int i = 0; i < told.length; i++) if (told[i] > 0) told[i]--;
         if (activeCount == 0) return;
         for (int i = 0; i < ticks.length; i++) {
             if (ticks[i] > 0 && --ticks[i] == 0) activeCount--;
@@ -275,6 +282,7 @@ public final class CombatState {
     public boolean consumeDirty() {
         boolean d = dirty;
         dirty = false;
+        if (d) told = ticks.clone();
         return d;
     }
 

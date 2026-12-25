@@ -25,7 +25,7 @@ final class PiercingAdvanceAbility {
     private PiercingAdvanceAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.advanceCost, c -> c.advanceCooldown, Instance::new);
+        return new MiwaSkill(ID, c -> c.advanceCooldown, Instance::new);
     }
 
     static final class Instance extends MiwaMove {

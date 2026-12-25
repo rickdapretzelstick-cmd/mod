@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 16;
+    public static final int CURRENT_VERSION = 17;
     public int version;
 
     public General general = new General();
@@ -1531,8 +1531,6 @@ public final class JJKConfig {
      * are counted from its press and match its clips (tools/gen_miwa_anims.py).
      */
     public static final class Miwa {
-        public float maxCursedEnergy = 800f;
-        public float regenPerSecond = 20f;
         public float maxHealthShare = 0.9f;
         public float finisherThreshold = 0.2f;
         /** The katana stays drawn this long after her last cut, then goes back in its sheath. */
@@ -1544,9 +1542,8 @@ public final class JJKConfig {
         public int biteTicks = 2, heavyBiteTicks = 3;
 
         // 2 · New Shadow Style: Batto Circle (her Simple Domain). Press to enter, press again to leave.
-        public float battoCost = 20f;
-        public float battoDrainPerSecond = 12f;
-        public int battoMaxTicks = 240;
+        // (No cursed energy anywhere in her kit: cooldowns only.)
+        public int battoMaxTicks = 160;
         public int battoCooldown = 200;
         /** The plant before the stance is up (moves wait for it). */
         public int battoEnterTicks = 6;
@@ -1557,11 +1554,15 @@ public final class JJKConfig {
         public float battoMoveSpeed = 0.55f;
         /** Someone who crossed into the circle this recently is "fresh": the Perfect Draw on them is a true one. */
         public int perfectWindow = 10;
-        /** A domain's sure-hit the circle neutralises costs this much cursed energy; without it, the stance breaks. */
-        public float sureHitCost = 25f;
+        /**
+         * Holding the circle up inside an enemy domain: a part-filled Awakening meter pays for it (a full bar would last this
+         * many ticks) and the circle's timer stands still; with none, or a full one (saved for G), the timer burns this many
+         * times as fast.
+         */
+        public int wardMeterTicks = 120;
+        public int wardBurn = 3;
 
         // 1 · Three-Beat Form: three timed cuts, a step into each (hit ticks from the press).
-        public float beatCost = 10f;
         public int beatCooldown = 120;
         public int[] beatTicks = {6, 12, 20};
         public float[] beatDamage = {4f, 4f, 7f};
@@ -1570,7 +1571,6 @@ public final class JJKConfig {
         public int beatEndTicks = 30;
 
         // 1 (stance) · Perfect Draw: stillness, one explosive step, one draw; the cut shows a beat after the blade passes.
-        public float perfectCost = 20f;
         public int perfectCooldown = 180;
         public int perfectStill = 7;
         public double perfectLunge = 3.2, perfectReach = 4.4;
@@ -1579,7 +1579,6 @@ public final class JJKConfig {
         public int perfectEndTicks = 26;
 
         // 3 · Piercing Advance: the coil, a driving lunge, the thrust carried through, the turn and the withdrawal.
-        public float advanceCost = 15f;
         public int advanceCooldown = 140;
         public int advanceWindup = 6, advanceLungeTicks = 4;
         public double advanceSpeed = 1.3;
@@ -1588,7 +1587,6 @@ public final class JJKConfig {
         public int advanceEndTicks = 22;
 
         // 3 (stance) · Rising Moon: low, a step, a rising crescent draw that launches.
-        public float risingCost = 15f;
         public int risingCooldown = 160;
         public int risingWindup = 6;
         public double risingReach = 3.6, risingLaunch = 1.15;
@@ -1596,7 +1594,6 @@ public final class JJKConfig {
         public int risingEndTicks = 20;
 
         // 4 · Crosscut Pursuit: a burst and a draw-cut, a pivot round them and the reverse cut, a planted finisher.
-        public float crosscutCost = 20f;
         public int crosscutCooldown = 200;
         public double crosscutRange = 7;
         public int[] crosscutTicks = {7, 13, 20};
@@ -1605,7 +1602,6 @@ public final class JJKConfig {
 
         // 4 (stance) · Batto Rush: a held beat, a burst through them, three draw-cuts round them, the planted finisher, and
         // the reaction a beat after it. Ends the stance.
-        public float rushCost = 30f;
         public int rushCooldown = 320;
         public double rushRange = 8;
         public int rushPrep = 8;
@@ -1620,15 +1616,45 @@ public final class JJKConfig {
         public int parryCooldown = 240;
         public int parryWhiffCooldown = 120;
         public int parryStagger = 24;
-        /** After a parry, 1, 3 or 4 is free (no CE, no cooldown) for this long. */
+        /** After a parry, 1, 3 or 4 is free (no cooldown) for this long. */
         public int freeWindow = 24;
         // R · Iai Step (off-stance): a sidestep that melee and projectiles pass through.
         public int stepCooldown = 100;
-        public float stepCost = 10f;
         public double stepDistance = 4;
         public int stepTicks = 6;
         // Hits off the stance take time off 2's cooldown.
         public int refundM1 = 10, refundBeat = 30, refundAdvance = 40, refundCrosscut = 50, refundStep = 60;
+
+        // G · Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md): spends the whole Awakening meter.
+        public int absTicks = 160, absEnterTicks = 8;
+        /** Its radius; inside an enemy domain it closes to absRadiusMin as the domain runs out. */
+        public double absRadius = 5, absRadiusMin = 2;
+        /** Stored cuts: the most it holds, and how many break a guard on the release. */
+        public int absMaxCuts = 12, absGuardBreakCuts = 6;
+        /** Inside an active enemy domain the pressure alone stores a cut this often (ticks). */
+        public int absPressureTicks = 10;
+        /** The automatic draw on whoever crosses the ring, at most this often for each of them; a parried attacker's stagger. */
+        public int absAutoTicks = 30, absStagger = 8;
+        public float absAutoDamage = 4f;
+        /** Every way of spending the cuts: a base, this much for each cut, never more than this share of their max health. */
+        public float absReleaseDamage = 10f, absCutDamage = 4f, absCap = 0.6f;
+        /** The release: the dead-still warning before it, and (inside a domain) how fast and long she runs its owner down. */
+        public int absReleasePrep = 8, absDashTicks = 16;
+        public double absDashSpeed = 2.6;
+        /** Perfect Draw during it: how far it locks on, and the knockdown. */
+        public double absDrawRange = 30;
+        public int absDrawStill = 3, absKnockdown = 40;
+        /** Another ultimate, taken whole and sent back: this share of its damage, on a slash that homes this fast and long. */
+        public float absReturnShare = 0.75f;
+        public double absReturnSpeed = 2.2;
+        public int absReturnTicks = 60;
+        // The deflect: a beam caught on the blade's flat, steered, and sent on at this many times its strength.
+        public int deflectTicks = 30, deflectHitEvery = 10;
+        public float deflectStrength = 2f, deflectTickShare = 0.2f;
+        /** How far the blade can tilt off square, and how fast (degrees, a tick): the beam turns twice as far. */
+        public float deflectTilt = 45f, deflectRate = 3f;
+        /** Only for a beam nobody can measure: a turned beam keeps the length and half-width it came with. */
+        public double deflectRange = 46, deflectRadius = 2.5;
     }
 
     /** Beam clashes (True Love Beam against Every Last Drop): the duel's tuning lives in the session; these are reach. */

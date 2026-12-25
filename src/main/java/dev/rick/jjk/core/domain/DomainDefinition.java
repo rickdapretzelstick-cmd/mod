@@ -49,6 +49,12 @@ public interface DomainDefinition {
     /** Called every tick for each non-owner entity inside while the domain is active. */
     void applySureHit(DomainInstance domain, LivingEntity target, int ticksInside);
 
+    /**
+     * Called instead of {@link #applySureHit} for someone a Simple Domain protects ({@link DomainWards}): only what is an
+     * attack in its own right, which their defense then turns aside. Nothing by default.
+     */
+    default void applyWarded(DomainInstance domain, LivingEntity target, int ticksInside) {}
+
     /** Called for each victim when they leave or the domain ends. */
     default void onRelease(DomainInstance domain, LivingEntity target) {}
 

@@ -54,6 +54,7 @@ public final class Bootstrap {
         Defenses.register(new dev.rick.jjk.yuji.ManjiKickDefense());
         Defenses.register(new dev.rick.jjk.yuta.OutburstDefense());
         Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.Parry());
+        Defenses.register(new dev.rick.jjk.miwa.AbsoluteDefense());
         Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.Step());
         Defenses.register(new dev.rick.jjk.miwa.MiwaDefenses.SimpleDomain());
         Defenses.register(new dev.rick.jjk.yuta.ClairvoyanceDefense());

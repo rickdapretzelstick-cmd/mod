@@ -284,6 +284,8 @@ public final class ClientAnimations {
      * move's clip plays over it.
      */
     private static PoseFrame battoStance(LivingEntity e, float now) {
+        float[] tilt = dev.rick.jjk.client.render.MiwaDeflects.tilt(e.getId(), now);
+        if (tilt != null) return strain(deflectStance(tilt[0] / 45f, tilt[1] / 45f), tilt[2], now);
         Clip idle = AnimLibrary.get("miwa_batto_idle");
         if (idle == null) return null;
         float ms = now * 50f;
@@ -292,6 +294,45 @@ public final class ClientAnimations {
         Clip walk = AnimLibrary.get("miwa_batto_legs_walk");
         float moving = Math.min(1f, e.walkAnimation.speed(1f) * 3f);
         if (walk != null) sampleInto(walk, ms, f, moving);
+        return f;
+    }
+
+    /**
+     * A beam held on her blade: the square pose blended toward the ones tilted 45 degrees, by the tilt the server mirrors
+     * the beam with, so the flat of the drawn blade is the mirror.
+     */
+    private static PoseFrame deflectStance(float right, float up) {
+        PoseFrame f = new PoseFrame();
+        float r = Math.min(1, Math.abs(right)), u = Math.min(1, Math.abs(up)), sum = Math.max(1, r + u);
+        r /= sum;
+        u /= sum;
+        // (Each is layered over the ones before it, so its weight is its share of what is there so far.)
+        String[] names = {"miwa_deflect_c", right > 0 ? "miwa_deflect_r" : "miwa_deflect_l", up > 0 ? "miwa_deflect_u" : "miwa_deflect_d"};
+        float[] w = {1, r / Math.max(1e-3f, 1 - u), u};
+        for (int i = 0; i < 3; i++) {
+            Clip c = AnimLibrary.get(names[i]);
+            if (c != null) sampleInto(c, 0, f, w[i]);
+        }
+        return f;
+    }
+
+    /**
+     * Holding back an ultimate is work: she is driven back and down the longer it lasts, shaking harder, and throws her
+     * weight into it in surges. Only from the hips and the chest, which carry both arms: her hands stay on the sword.
+     */
+    private static PoseFrame strain(PoseFrame f, float held, float now) {
+        float k = net.minecraft.util.Mth.clamp(held / 26f, 0, 1), shake = 0.45f + 0.55f * k;
+        float surge = net.minecraft.util.Mth.sin(held * 0.42f);
+        float quick = net.minecraft.util.Mth.sin(now * 5.3f), slow = net.minecraft.util.Mth.sin(now * 3.1f + 1.7f);
+        float[] root = f.value[Clip.POS][Bone.ROOT.ordinal()], hips = f.value[Clip.ROT][Bone.HIPS.ordinal()], chest = f.value[Clip.ROT][Bone.CHEST.ordinal()];
+        float deg = net.minecraft.util.Mth.DEG_TO_RAD;
+        root[0] += quick * 0.22f * shake;
+        root[1] -= 1.3f * k + slow * 0.12f * shake;
+        root[2] += surge * 0.5f - 2.6f * k;
+        hips[0] += (surge * 3f + 6f * k + slow * 0.9f * shake) * deg;
+        chest[0] += (surge * 2f + quick * 1.1f * shake) * deg;
+        chest[1] += slow * 1.4f * shake * deg;
+        chest[2] += quick * 1.2f * shake * deg;
         return f;
     }
 

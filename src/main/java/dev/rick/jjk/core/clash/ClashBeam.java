@@ -22,6 +22,9 @@ public interface ClashBeam {
 
     double beamRange();
 
+    /** Half its width: it is a square prism twice this across (yuta/TrueLoveBeamProfile). */
+    double beamHalf();
+
     /** Firing at full strength right now (not charging, not collapsing, not already clashing). */
     boolean beamLive();
 

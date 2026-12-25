@@ -32,7 +32,26 @@ final class PerfectDrawAbility {
     private PerfectDrawAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.perfectCost, c -> c.perfectCooldown, Instance::new);
+        return new MiwaSkill(ID, c -> c.perfectCooldown, Instance::new) {
+            /** In the ultimate it is the lock-on draw instead: it needs someone to lock on to, and spends no cooldown. */
+            @Override
+            public String checkActivation(AbilityContext ctx) {
+                MiwaState s = MiwaState.of(ctx.user());
+                if (!s.absolute) return super.checkActivation(ctx);
+                if (s.spending) return "busy";
+                return AbsoluteDraw.pick(ctx) == null ? "no_target" : null;
+            }
+
+            @Override
+            public int cooldown(dev.rick.jjk.core.ability.AbilityCaster caster) {
+                return MiwaState.of(caster.owner).absolute ? 0 : super.cooldown(caster);
+            }
+
+            @Override
+            public dev.rick.jjk.core.ability.AbilityInstance activate(AbilityContext ctx) {
+                return MiwaState.of(ctx.user()).absolute ? new AbsoluteDraw(this, ctx, AbsoluteDraw.pick(ctx)) : super.activate(ctx);
+            }
+        };
     }
 
     static final class Instance extends MiwaMove {

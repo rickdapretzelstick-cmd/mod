@@ -2838,6 +2838,77 @@
     ],
     "subtitle": "subtitles.jjk.miwa_m1_draw"
   },
+  "miwa_abs_start": {
+    "sounds": [
+      {
+        "name": "jjk:outburst_swing",
+        "pitch": 0.85,
+        "volume": 0.46
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_start"
+  },
+  "miwa_abs_store": {
+    "sounds": [
+      {
+        "name": "jjk:outburst_start",
+        "pitch": 1.2,
+        "volume": 0.34
+      },
+      {
+        "name": "jjk:yuta_swing_3",
+        "pitch": 1.2,
+        "volume": 0.32
+      },
+      {
+        "name": "jjk:yuta_hit_3",
+        "pitch": 1.2,
+        "volume": 0.36
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_store"
+  },
+  "miwa_abs_release": {
+    "sounds": [
+      {
+        "name": "jjk:yuta_swing_3",
+        "pitch": 1.2,
+        "volume": 0.48
+      },
+      {
+        "name": "jjk:aml_cleave",
+        "volume": 0.56
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_release"
+  },
+  "miwa_deflect": {
+    "sounds": [
+      {
+        "name": "jjk:yuta_swing_2",
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_deflect"
+  },
+  "miwa_deflect_loop": {
+    "sounds": [
+      {
+        "name": "jjk:ryu_ult_hit",
+        "volume": 0.42
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_deflect_loop"
+  },
+  "miwa_abs_shatter": {
+    "sounds": [
+      {
+        "name": "jjk:ripple_start",
+        "volume": 0.46
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_shatter"
+  },
   "miwa_m1_sheath": {
     "sounds": [
       {

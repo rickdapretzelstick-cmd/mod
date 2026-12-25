@@ -128,6 +128,13 @@ public final class BeamClashManager {
         // And whoever was offered the answer still has a moment after it actually fires.
     }
 
+    /** The ultimate beam {@code owner} is firing right now, not in a clash, if any. */
+    @org.jetbrains.annotations.Nullable
+    public static ClashBeam liveOf(LivingEntity owner) {
+        for (ClashBeam b : LIVE) if (b.beamOwner() == owner && b.beamLive()) return b;
+        return null;
+    }
+
     /** A beam ended some other way (its caster stopped, died, left): its clash, if any, can't go on. */
     public static void beamGone(ClashBeam beam) {
         LIVE.remove(beam);

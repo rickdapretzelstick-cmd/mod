@@ -35,6 +35,10 @@ public class HollowPurpleEntity extends TechniqueEntity {
     private int blocksDestroyed;
     private final Set<UUID> hit = new HashSet<>();
     private boolean ended;
+    /** Ticks it is still held still (caught on a blade; renewed by whoever holds it). */
+    private int held;
+    /** Sent back by someone: their damage, and the most of a target's max health it may take (0: the ordinary Purple). */
+    private float sentDamage, sentCap;
 
     public HollowPurpleEntity(EntityType<? extends HollowPurpleEntity> type, Level level) {
         super(type, level);
@@ -52,6 +56,25 @@ public class HollowPurpleEntity extends TechniqueEntity {
         return e;
     }
 
+    /** Caught: it hangs at {@code at} for the next few ticks and touches nothing. */
+    public void hold(Vec3 at, int ticks) {
+        held = ticks;
+        setPos(at.x, at.y, at.z);
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** Thrown on by {@code by}, down {@code dir}: theirs now, everyone can be struck again. */
+    public void sendBack(LivingEntity by, Vec3 dir, float damage, float cap) {
+        held = 0;
+        setOwner(by);
+        direction = dir.normalize();
+        hit.clear();
+        travelled = 0;
+        blocksDestroyed = 0;
+        sentDamage = damage;
+        sentCap = cap;
+    }
+
     public double radius() {
         return radius;
     }
@@ -66,6 +89,10 @@ public class HollowPurpleEntity extends TechniqueEntity {
                 discard();
                 return;
             }
+        }
+        if (held > 0) {
+            held--;
+            return;
         }
         JJKConfig.Purple cfg = JJKConfig.get().purple;
         // Accelerates out of the caster's hands.
@@ -85,7 +112,11 @@ public class HollowPurpleEntity extends TechniqueEntity {
             Vec3 away = t.getBoundingBox().getCenter().subtract(from);
             Vec3 side = away.subtract(direction.scale(away.dot(direction)));
             Vec3 kb = direction.scale(cfg.knockback).add(side.lengthSqr() > 1e-4 ? side.normalize().scale(cfg.knockback * 0.35) : Vec3.ZERO).add(0, 0.5, 0);
-            HitResolver.resolve(base.toBuilder().knockback(Knockback.set(kb)).build(), t);
+            Hit.Builder b = base.toBuilder().knockback(Knockback.set(kb));
+            if (sentDamage > 0) b.damage(Math.min(sentDamage, t.getMaxHealth() * sentCap));
+            HitResolver.resolve(b.build(), t);
+            // Someone caught it on their blade: it goes no further.
+            if (held > 0) return;
             Fx.shake(level, t.position(), 20, 1.0f, 10);
         }
 

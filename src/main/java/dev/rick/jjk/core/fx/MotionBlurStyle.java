@@ -43,18 +43,18 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
 
     /** First match wins. Clip names, as in assets/jjk/animations. */
     private static final List<Rule> RULES = List.of(
-            rule("(.*_)?heavy_charge|(.*_)?sprint|cursed_rifle_.*|miwa_m1_(legs_idle|legs_walk|sheathe_[123])|miwa_batto_(enter|idle|exit|legs_walk)|miwa_rush_prep|rf_(volley|flare)", NONE),
+            rule("(.*_)?heavy_charge|(.*_)?sprint|cursed_rifle_.*|miwa_m1_(legs_idle|legs_walk|sheathe_[123])|miwa_batto_(enter|idle|exit|legs_walk)|miwa_rush_prep|miwa_abs_(enter|release_prep)|miwa_deflect_[clrud]|rf_(volley|flare)", NONE),
             // Barrages first (their names also say "rush", "flurry", "kick"...)
             rule("rapid_barrage|rapid_heavy|volley_flurry|fever_rush|cursed_strikes_flurry|rika_barrage|yuta_elbow_barrage|yuta_elbow_rush"
                     + "|yuta_second_wind_pummel|ryu_dessert_flurry|sd_flurry|yuta_severing_swings|overwhelm_(left|right)", BARRAGE),
             // Teleports and Limitless
             rule("teleport|teleport_strike|limitless_raise|yuta_veilstep|sd_flicker|instincts_feint|yuta_fakeout|manji_dodge", BLINK),
             // Lunges that end in a hit
-            rule("miwa_(advance|rush_[123]|crosscut_1)|ryu_invited_lunge|ryu_after_lunge|ryu_granite_dash|crushing_blow_dash|cb_lunge|rush_leap|rush_knee"
+            rule("miwa_(advance|rush_[123]|crosscut_1|abs_draw)|ryu_invited_lunge|ryu_after_lunge|ryu_granite_dash|crushing_blow_dash|cb_lunge|rush_leap|rush_knee"
                     + "|manji_swoop|surge_kick|rough_charge|energy_leap|limitless_air_kick|cursed_strikes_dropkick|black_flash_dropkick"
                     + "|cl_exec_leap|ryu_after_leap|sd_drawcut|miwa_batto_perfect", LUNGE),
             // Dashes, steps, runs
-            rule("dash_(forward|back|left|right)|miwa_step_(forward|back|left|right)|sd_quickstep|surge_dash|rushdown_run|rush_run|rush_chase"
+            rule("dash_(forward|back|left|right)|miwa_step_(forward|back|left|right)|miwa_abs_dash|sd_quickstep|surge_dash|rushdown_run|rush_run|rush_chase"
                     + "|ryu_dessert_run|yuta_blade_run|cursed_strikes_slide|cursed_strikes_hop", DASH),
             // The air combo's launcher and slam (every kit's)
             rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_slam"
@@ -62,11 +62,11 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
             // Rika's own swings
             rule("rika_(haymaker|smash|smash_air|slam|slam_reach|launch|launch_air|throw|downslam)", GIANT),
             // Blades and weapons
-            rule("miwa_(parry|beat_[12]|crosscut_2|rising_moon|advance_withdraw|crosscut_recover)|yuta_(blade_swing|resolute_slash|resolute_flash|outburst_swing"
+            rule("miwa_(parry|abs_cut|deflect_catch|beat_[12]|crosscut_2|rising_moon|advance_withdraw|crosscut_recover)|yuta_(blade_swing|resolute_slash|resolute_flash|outburst_swing"
                     + "|severing_path|second_wind_swords|steel_.*)|dismantle_(swing|air_swing)|cleave_release|wcs_swing|cb_.*|cl_.*|sd_.*"
                     + "|fever_axe|ryu_dessert_swing|ryu_restyle_comb", SWING),
             // Finishers and heavies: the last hit of a chain, kicks, big punches
-            rule("miwa_(beat_3|crosscut_3)|(.*_)?light_4|(.*_)?air_3|(.*_)?heavy|(.*_)?stomp|.*_final|.*_finish|.*_kick|spin_kick|blue_kick|black_flash(_punch|_uppercut)?"
+            rule("miwa_(beat_3|crosscut_3|abs_release|abs_return|deflect_throw)|(.*_)?light_4|(.*_)?air_3|(.*_)?heavy|(.*_)?stomp|.*_final|.*_finish|.*_kick|spin_kick|blue_kick|black_flash(_punch|_uppercut)?"
                     + "|divergent_punch|ryu_no_idea_punch|ryu_invited_punch|ryu_second_helping(_punch|_air)?|ryu_appetizer|ryu_unsatisfied"
                     + "|rough_strike|fever_crush|manji_face_kick|manji_kick|crushing_blow_release|crushing_blow_air|cursed_strikes_(spin|kick|floor)"
                     + "|yuta_second_wind|jackpot|rushdown_throw|crushing_blow_suplex(_throw)?|rika_true_love|yuta_rika_throw_hit|rf_bash", HEAVY),

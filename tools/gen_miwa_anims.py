@@ -599,7 +599,9 @@ def m1_clips():
     # Finishing touches on the written clips: arms still through the cut, the head tucked (tools/miwa_m1_post.py).
     if not os.environ.get('SPANS_ONLY'):
         import miwa_m1_post
-        miwa_m1_post.process_all([n for n in miwa_m1_post.CLIPS if not ONLY or n in ONLY])
+        mine = [n for n in miwa_m1_post.CLIPS if not ONLY or n in ONLY]
+        if mine:  # (No names means all of them, there.)
+            miwa_m1_post.process_all(mine)
 
 
 # ---- The overhaul's moveset (docs/MIWA_MOVESET.md): one clip per cut, each with its own baked slash ------------------
@@ -781,6 +783,99 @@ def moveset_clips():
         fin_thru, fin_end2, [K(380, _settled(fin_end2[3], 0.1), fin_end2[:3], 'two', 'linear')] + noto_then(500, ready, dur=1100), 110)
 
 
+# ---- G: Absolute Batto Circle ------------------------------------------------------------------------------------------
+
+# (AbsoluteDeflect.RECOVER and AbsoluteReturn.CUT_AT, in ms.)
+THROW_NOTO, RETURN_CUT = 700, 250
+
+
+def _tilted(v, right, up):
+    """``v`` turned with a mirror whose face is leaned ``right`` / ``up`` degrees off square (author space)."""
+    t = math.radians(math.hypot(right, up))
+    v = np.array(v, float)
+    if t < 1e-6:
+        return tuple(v)
+    lean = np.array([right, up, 0.0]) / math.hypot(right, up)
+    f = np.array([0.0, 0.0, 1.0])
+    axis = np.cross(f, lean)
+    return tuple(v * math.cos(t) + np.cross(axis, v) * math.sin(t) + axis * np.dot(axis, v) * (1 - math.cos(t)))
+
+
+def deflect_pose(right=0, up=0):
+    """The blade held across a beam. Its flat is the mirror: blade x edge lies along the mirror's normal, so what is seen
+    agrees with where the server sends the beam (AbsoluteDeflect#mirror)."""
+    blade = _tilted((0.5, 0.866, 0.0), right, up)
+    edge = _tilted((0.866, -0.5, 0.0), right, up)
+    b = pose(body(twist=-8 - right * 0.35, lean=12 - up * 0.2, crouch=3.4, fwd=1.5, head_down=2 - up * 0.2, head_turn=6 - right * 0.1),
+             leg('right', -46, 52, 6, -6), leg('left', 34, 26, 6, 10))
+    grip = (0.2 + right * 0.03, 15.0 + up * 0.02, 8.0)
+    return grip, blade, edge, b
+
+
+def absolute_clips():
+    """Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md, part 3). Every contact is on the server's own tick."""
+    deep, ready = stance_body(), stance_body(0.6, twist=22)
+    slide = ((0.6, 13.8, 3.7), (0.92, -0.22, 0.25), None)
+    low_draw = ((-3.0, 14.0, 6.5), (-0.55, -0.35, 0.76), (0.0, 1.0, 0.2))
+
+    def cut(name, dur, contact, before, through, end, after, slash0, hold=False):
+        keys = list(before) + [K(contact, through[3], through[:3], 'two', 'linear'), K(contact + 25, end[3], end[:3], 'two', 'out'),
+                               K(contact + 130, _settled(end[3], 0.15), end[:3], 'two', 'out')] + list(after)
+        build(name, dur, keys, blend_in=0, blend_out=160, step=8, hold=hold, slash=(slash0, contact + 25), hide_blade=(slash0, contact + 25))
+
+    def noto(t, rest, dur, frm):
+        return [K(t - 150, _settled(frm[3], 0.15), frm[:3], 'two', 'linear'), K(t - 60, cut_body(-22, crouch=2.4), NOTO_KEY, 'saya', 'inout'),
+                K(t, rest, None, 'saya', 'in'), K(dur, rest, None, 'saya', 'linear')]
+
+    # Set (8 ticks): a hand's width of steel eased out along the scabbard, held, slammed home (300 ms): the click.
+    build('miwa_abs_enter', 480, [K(0, deep, None, 'saya'), K(120, stance_body(1.15, twist=30), slide, 'saya', 'out'),
+                                  K(230, stance_body(1.2, twist=32), slide, 'saya', 'linear'), K(290, stance_body(1.3, twist=20), None, 'saya', 'in'),
+                                  K(480, deep, None, 'saya', 'out')], blend_in=60, blend_out=160, step=25)
+    # The automatic draw (contact 50 ms: the server's cut is already landing), home again by 320 ms.
+    yoko = ((1.0, 15.0, 11.5), (0.2, 0.0, 0.98), _edge_to((0.2, 0.0, 0.98), (1, 0, 0)), cut_body(-6, crouch=3.6, lunge=1.25))
+    yoko_end = (ext((0.92, -0.25, 0.3)), (0.96, 0.05, 0.28), _edge_to((0.96, 0.05, 0.28), (0.2, 0, -1)), cut_body(-34, crouch=3.6, lunge=1.25))
+    cut('miwa_abs_cut', 460, 50, [K(0, stance_body(1.0, twist=16), low_draw, 'saya')], yoko, yoko_end,
+        [K(260, cut_body(-22, crouch=3.0), NOTO_KEY, 'saya', 'inout'), K(320, deep, None, 'saya', 'in'), K(460, deep, None, 'saya', 'linear')], 8)
+    # The release: eight ticks sinking, dead still (held); then the widest cut she has, a long zanshin, noto at 700 ms.
+    prep = stance_body(1.42, twist=38)
+    build('miwa_abs_release_prep', 500, [K(0, deep, None, 'saya'), K(260, prep, None, 'saya', 'inout'), K(500, prep, None, 'saya', 'linear')],
+          hold=True, blend_in=40, step=40)
+    wide = ((1.0, 15.0, 12.0), (0.2, 0.0, 0.98), (0.98, 0.0, -0.2), _wide(0, 1.15))
+    wide_end = (ext((0.97, -0.3, 0.05)), (0.99, 0.0, -0.05), (-0.05, 0.0, -0.99), _wide(-54, 1.2))
+    cut('miwa_abs_release', 960, 60, [K(0, stance_body(1.3, twist=24), low_draw, 'saya')], wide, wide_end, noto(700, ready, 960, wide_end), 8)
+    # The chase: low, long strides, the hand on the hilt and the eyes on them (held until she arrives).
+    run_a, run_b = _run(20, 30), _run(26, 34)
+    build('miwa_abs_dash', 500, [K(0, stance_body(1.2, twist=30), None, 'saya'), K(90, run_a, None, 'saya', 'out'), K(500, run_b, None, 'saya', 'linear')],
+          hold=True, blend_in=40, step=30)
+    # On arrival (contact 50 ms): straight from the run into the draw, through and past them; noto at 700 ms.
+    lunge = cut_body(-20, lean=16, crouch=4.4, fwd=3.0, lunge=1.4)
+    thru = (ext((-0.1, -0.38, 0.92), 7.8), (0.1, 0.02, 0.99), (0.99, 0.0, -0.1), lunge)
+    end = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-50, crouch=4.2, fwd=3.0, lunge=1.4))
+    cut('miwa_abs_draw', 960, 50, [K(0, cut_body(10, lean=18, crouch=4.0, lunge=1.3), low_draw, 'saya')], thru, end, noto(700, ready, 960, end), 8)
+
+    # The deflect. The catch: whipped up into the beam (100 ms), driven back by it, set against it.
+    c = deflect_pose()
+    shock = pose(body(twist=-2, lean=-6, crouch=4.0, fwd=-2.0, head_down=6), leg('right', -30, 40, 6, -6), leg('left', 44, 30, 6, 10))
+    build('miwa_deflect_catch', 260, [K(0, stance_body(1.0, twist=16), low_draw, 'saya'), K(80, c[3], c[:3], 'two', 'snap'),
+                                      K(130, shock, ((0.2, 15.0, 6.6), c[1], c[2]), 'two', 'out'), K(260, c[3], c[:3], 'two', 'inout')],
+          blend_in=0, blend_out=60, step=12)
+    # The held poses, blended by the blade's real tilt (ClientAnimations): square, and 45 degrees each way.
+    for n, (r, u) in (('c', (0, 0)), ('l', (-45, 0)), ('r', (45, 0)), ('u', (0, 45)), ('d', (0, -45))):
+        g, b, e, bod = deflect_pose(r, u)
+        build('miwa_deflect_' + n, 400, [K(0, bod, (g, b, e), 'two'), K(400, bod, (g, b, e), 'two', 'linear')], loop=(0, 400), blend_in=60, step=200)
+    # Shoved off the blade (50 ms), the sword swept out, chiburi, noto.
+    shove = ((1.0, 15.5, 11.8), (-0.35, 0.6, 0.72), _edge_to((-0.35, 0.6, 0.72), (0.4, 0, 1)), cut_body(-10, lean=14, crouch=3.6, fwd=3.5, lunge=1.4))
+    cut('miwa_deflect_throw', THROW_NOTO + 260, 60, [K(0, c[3], c[:3], 'two')], shove, end, noto(THROW_NOTO, ready, THROW_NOTO + 260, end), 10)
+    # The circle shatters round her (0-200 ms, taking the blow on the blade), wound over the shoulder, and the cut that
+    # sends it back; noto at 900 ms.
+    over = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), _wind(34))
+    kesa = ((0.0, 17.0, 11.5), (-0.55, -0.35, 0.76), (-0.5, -0.8, -0.3), _sink(-14, 0.6))
+    feet = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), _sink(-34, 1.2))
+    cut('miwa_abs_return', 1200, RETURN_CUT, [K(0, stance_body(1.0, twist=16), low_draw, 'saya'), K(80, shock, ((0.2, 15.0, 6.6), c[1], c[2]), 'two', 'snap'),
+                                              K(RETURN_CUT - 60, over[3], over[:3], 'two', 'inout')],
+        kesa, feet, noto(900, ready, 1200, feet), RETURN_CUT - 50)
+
+
 def main():
     for old in os.listdir(OUT):
         if old.startswith('miwa_iktest'):
@@ -790,6 +885,7 @@ def main():
     step_clips()
     m1_clips()
     moveset_clips()
+    absolute_clips()
     print('wrote', len(os.listdir(OUT)), 'clips to', os.path.normpath(OUT))
 
 

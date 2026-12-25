@@ -83,6 +83,11 @@ public abstract class JJKCharacter {
     /** Called when the caster enters or leaves its awakened state. */
     public void onAwakeningChanged(AbilityCaster caster, boolean awakened) {}
 
+    /** Whether combat builds the Awakening meter right now (false while something of theirs is spending it). */
+    public boolean gainsAwakening(AbilityCaster caster) {
+        return true;
+    }
+
     public abstract float maxEnergy();
 
     public abstract float regenPerSecond();

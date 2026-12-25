@@ -33,7 +33,7 @@ final class ThreeBeatAbility {
     private ThreeBeatAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.beatCost, c -> c.beatCooldown, Instance::new);
+        return new MiwaSkill(ID, c -> c.beatCooldown, Instance::new);
     }
 
     static final class Instance extends MiwaMove {

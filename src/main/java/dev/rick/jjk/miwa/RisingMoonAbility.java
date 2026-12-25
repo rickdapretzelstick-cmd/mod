@@ -22,7 +22,7 @@ final class RisingMoonAbility {
     private RisingMoonAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.risingCost, c -> c.risingCooldown, Instance::new);
+        return new MiwaSkill(ID, c -> c.risingCooldown, Instance::new);
     }
 
     static final class Instance extends MiwaMove {

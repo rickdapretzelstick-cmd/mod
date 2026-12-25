@@ -136,6 +136,8 @@ KIND_RULES = [
     # Miwa's events by what they are, not all as blades (docs/MIWA_AUDIO_PROMPT.md): the sheath click and the stance are
     # ticks, the sidestep is movement, the perfect draw a heavy hit, the scabbard and her foot plain hits
     (r"^miwa_(m1_)?sheath$|^miwa_stance$", "tick"),
+    (r"^miwa_abs_store$", "tick"),
+    (r"^miwa_(abs_release|abs_shatter|abs_start|deflect|deflect_loop)$", "hit_heavy"),
     (r"^miwa_step$", "step"),
     (r"^miwa_perfect$", "hit_heavy"),
     (r"^miwa_(kick|scabbard_hit|hit)$", "hit_light"),
@@ -309,7 +311,8 @@ def fingerprint(x, sr=SR):
     win = np.hanning(2048)
     spec = np.zeros(len(freqs))
     for s in np.arange(a0 * 256, max(a0 * 256 + 1, min(len(y) - 2048, (a1 + 1) * 256)), 512)[:300]:
-        spec += np.abs(np.fft.rfft(y[s:s + 2048] * win)) ** 2
+        w = y[s:s + 2048]  # (a clip that starts late and ends early runs out inside the window: silence after it)
+        spec += np.abs(np.fft.rfft((w if len(w) == 2048 else np.pad(w, (0, 2048 - len(w)))) * win)) ** 2
     spec += 1e-12
     bands = np.array([spec[band_of == b].mean() if (band_of == b).any() else 0 for b in range(BANDS)])
     for b in range(BANDS):

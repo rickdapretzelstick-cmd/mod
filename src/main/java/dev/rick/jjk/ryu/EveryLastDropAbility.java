@@ -8,6 +8,7 @@ import dev.rick.jjk.core.ability.AbilityInstance;
 import dev.rick.jjk.core.anim.Anim;
 import dev.rick.jjk.core.clash.BeamClashManager;
 import dev.rick.jjk.core.clash.BeamClashSession;
+import dev.rick.jjk.core.clash.BeamStops;
 import dev.rick.jjk.core.clash.ClashBeam;
 import dev.rick.jjk.core.clash.ClashCommon;
 import dev.rick.jjk.core.combat.AttackTag;
@@ -194,10 +195,15 @@ public final class EveryLastDropAbility extends Ability {
             carved = 0;
         }
 
+        @Override
+        public double beamHalf() {
+            return radius;
+        }
+
         private double reach(int t) {
             double front = TrueLoveBeamProfile.front(range, grow, t);
             if (clash != null) front = Math.min(front, clash.reach(this));
-            return front;
+            return BeamStops.cap(user, front);
         }
 
         private void beam(int t) {
@@ -222,8 +228,8 @@ public final class EveryLastDropAbility extends Ability {
             JJKConfig.Ryu cfg = RyuCombat.cfg();
             AABB box = new AABB(origin, origin.add(dir.scale(front))).inflate(radius + 1.5);
             float scale = TrueLoveBeamProfile.scale(t, hold, collapse);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> Targeting.canTarget(user, e))) {
-                if (hit.contains(e) || !inside(e, front, scale)) continue;
+            for (LivingEntity e : BeamStops.nearestFirst(level.getEntitiesOfClass(LivingEntity.class, box, e -> Targeting.canTarget(user, e)), origin, dir)) {
+                if (hit.contains(e) || !inside(e, BeamStops.cap(user, front), scale)) continue;
                 // Held in a clash, the collision stands between it and the other contestant.
                 if (clash != null && clash.sideOf(e) != null) continue;
                 hit.add(e);

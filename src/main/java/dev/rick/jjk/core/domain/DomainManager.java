@@ -190,9 +190,12 @@ public final class DomainManager {
             boolean inside = depth >= 0;
             boolean victim = d.victims.containsKey(e.getUUID());
             if (inside && Targeting.canTarget(d.owner, e) && !protectedByOwnDomain(d, e)) {
-                int t = d.victims.merge(e.getUUID(), 1, Integer::sum);
+                boolean warded = DomainWards.warded(e, d);
+                // Behind a Simple Domain it hasn't reached them: their time in it doesn't count.
+                int t = d.victims.merge(e.getUUID(), warded ? 0 : 1, Integer::sum);
                 Statuses.apply(e, CombatStatus.IN_DOMAIN, 5);
-                d.definition.applySureHit(d, e, t);
+                if (warded) d.definition.applyWarded(d, e, d.activeAge);
+                else d.definition.applySureHit(d, e, t);
                 if (d.definition.closedBarrier() && JJKConfig.get().domain.closedBarrier && depth < 1.5) push(e, d.anchor(at), true);
             } else if (victim && !inside) {
                 if (d.definition.closedBarrier() && JJKConfig.get().domain.closedBarrier && depth > -4) {
@@ -208,7 +211,7 @@ public final class DomainManager {
         while (it.hasNext()) {
             Entity e = d.level.getEntity(it.next().getKey());
             if (!(e instanceof LivingEntity le) || !le.isAlive() || d.depth(le.getBoundingBox().getCenter()) < -6) {
-                if (e instanceof LivingEntity le2 && le2.isAlive()) d.definition.onRelease(d, le2);
+                if (e instanceof LivingEntity le2 && le2.isAlive() && !DomainWards.warded(le2, d)) d.definition.onRelease(d, le2);
                 it.remove();
             }
         }
@@ -232,7 +235,7 @@ public final class DomainManager {
 
     private static void release(DomainInstance d, LivingEntity e) {
         d.victims.remove(e.getUUID());
-        d.definition.onRelease(d, e);
+        if (!DomainWards.warded(e, d)) d.definition.onRelease(d, e);
     }
 
     // --- Clash ---
@@ -372,7 +375,7 @@ public final class DomainManager {
             if (partner.phase == DomainInstance.Phase.CLASHING) resume(partner);
         }
         for (UUID id : List.copyOf(d.victims.keySet())) {
-            if (d.level.getEntity(id) instanceof LivingEntity le) d.definition.onRelease(d, le);
+            if (d.level.getEntity(id) instanceof LivingEntity le && !DomainWards.warded(le, d)) d.definition.onRelease(d, le);
         }
         d.victims.clear();
         d.definition.onCollapse(d, reason);

@@ -1103,6 +1103,22 @@ for dx, dy in ((-3, -2), (3, -2), (-3, 2), (3, 2), (0, -3)):
 i.outline()
 i.save('batto_parry')
 
+# Absolute Batto Circle: the double ring, a mark on it for every cut stored (gold), the sheathed blade upright in it.
+i = Icon()
+for k in range(48):
+    a = k * math.pi / 24
+    i.set(round(C + math.cos(a) * 7.2), round(C + math.sin(a) * 7.2), MIWA_W)
+    i.set(round(C + math.cos(a) * 5.4), round(C + math.sin(a) * 5.4), MIWA_L)
+for k in range(8):
+    a = k * math.pi / 4
+    i.set(round(C + math.cos(a) * 6.4), round(C + math.sin(a) * 6.4), 0xFFD98A)
+for y in range(3, 13):
+    i.set(7, y, MIWA_N if y > 5 else MIWA_W)
+    i.set(8, y, MIWA_L if y > 5 else MIWA_P)
+i.line(6, 6, 9, 6, 0xC8A050)
+i.outline()
+i.save('absolute_batto')
+
 # Iai Step: a figure stepping aside, two fading afterimages where she was.
 i = Icon()
 FIG = ["..#..", ".###.", "..#..", ".###.", "#.#.#", "..#..", "..#..", ".#.#.", ".#.#.", "#...#"]

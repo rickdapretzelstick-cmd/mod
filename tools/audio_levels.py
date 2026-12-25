@@ -56,7 +56,8 @@ ROLE_DB = {
     "loop": -27,       # hums, ambiences, held auras
 }
 # Feedback that has to cut through a fight a little more (or less) than its kind.
-EVENT_DB = {"parry": -15, "guard_break": -14, "clash_hit": -16, "block": -19}
+EVENT_DB = {"parry": -15, "guard_break": -14, "clash_hit": -16, "block": -19,
+            "miwa_deflect_loop": -20}
 
 
 def role(event):

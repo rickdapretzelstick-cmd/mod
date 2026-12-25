@@ -24,6 +24,28 @@ public final class MiwaState {
     /** Who stood inside the circle at the last check, and the game time each one crossed in. */
     public Set<Integer> inside = new HashSet<>();
     public final Map<Integer, Long> enteredAt = new HashMap<>();
+    /** The game time a part-filled Awakening meter last paid for the circle (no meter is gained while it does). */
+    public long meterPaidAt = -1;
+
+    // --- G: Absolute Batto Circle ({@link AbsoluteBattoAbility}) ---
+    /** It is up (always with {@link #batto}). */
+    public boolean absolute;
+    /** Its cuts are being spent (the release, the draw, the deflect or the return is under way). */
+    public boolean spending;
+    public int cuts;
+    /** Outside a domain: when it runs out. Inside one: which, and how much of it was left when she (or it) opened. */
+    public long absUntil = -1;
+    public int absDomain = -1, absDomainTotal;
+    public double absRadius;
+    /** Ticks under a domain's pressure since the last cut it stored, and when each one was last drawn on. */
+    public int pressure;
+    public final Map<Integer, Long> drawnOn = new HashMap<>();
+    /** The ultimate she just turned round: whatever of it is still coming is turned aside too, until then. */
+    @Nullable public String sentBack;
+    public long sentBackUntil = -1;
+    /** Tests: the deflect's keys (right, up; -1..1) for someone with no keyboard. */
+    @Nullable public float[] steer;
+
     /** Game time until which R's parry window is open. */
     public long parryUntil = -1;
     /** Game time until which 1, 3 or 4 is free (after a parry). */

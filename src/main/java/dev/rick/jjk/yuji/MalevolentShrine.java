@@ -66,6 +66,12 @@ public final class MalevolentShrine implements DomainDefinition {
         return true;
     }
 
+    /** Its sure-hit is nothing but slashes: each one still comes, for a Simple Domain to turn aside. */
+    @Override
+    public void applyWarded(DomainInstance domain, LivingEntity target, int ticksInside) {
+        applySureHit(domain, target, ticksInside);
+    }
+
     @Override
     public void applySureHit(DomainInstance domain, LivingEntity target, int ticksInside) {
         JJKConfig.Yuji cfg = JJKConfig.get().yuji;

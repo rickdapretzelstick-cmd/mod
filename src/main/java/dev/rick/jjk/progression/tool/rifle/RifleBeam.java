@@ -3,6 +3,7 @@ package dev.rick.jjk.progression.tool.rifle;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.clash.BeamClashManager;
 import dev.rick.jjk.core.clash.BeamClashSession;
+import dev.rick.jjk.core.clash.BeamStops;
 import dev.rick.jjk.core.clash.ClashBeam;
 import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.CombatStatus;
@@ -149,8 +150,8 @@ public final class RifleBeam implements ClashBeam {
         if (t % 4 == 0) Fx.play(level, "rifle_beam_pulse", strike(front), dir, t, owner.getId());
         if (!live || scale <= 0) return true;
         AABB box = new AABB(origin, origin.add(dir.scale(front))).inflate(half + 1.5);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != owner && e.isAlive() && Targeting.canTarget(owner, e))) {
-            if (!inside(e, front, scale)) continue;
+        for (LivingEntity e : BeamStops.nearestFirst(level.getEntitiesOfClass(LivingEntity.class, box, e -> e != owner && e.isAlive() && Targeting.canTarget(owner, e)), origin, dir)) {
+            if (!inside(e, BeamStops.cap(owner, front), scale)) continue;
             if (clash != null && clash.sideOf(e) != null) continue;
             Motion.add(e, dir.scale(0.12));
             Integer due = nextHit.get(e);
@@ -170,7 +171,7 @@ public final class RifleBeam implements ClashBeam {
     private double reach() {
         double front = TrueLoveBeamProfile.front(range, GROW, t);
         if (clash != null) front = Math.min(front, clash.reach(this));
-        return front;
+        return BeamStops.cap(owner, front);
     }
 
     private Vec3 strike(double reach) {
@@ -220,6 +221,11 @@ public final class RifleBeam implements ClashBeam {
     @Override
     public Vec3 beamDir() {
         return dir;
+    }
+
+    @Override
+    public double beamHalf() {
+        return half;
     }
 
     @Override

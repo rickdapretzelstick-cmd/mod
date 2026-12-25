@@ -64,9 +64,8 @@ public final class MiwaDefenses {
     }
 
     /**
-     * Batto Circle is a Simple Domain: a domain's sure-hit that reaches her inside it is neutralised, for
-     * {@code sureHitCost} cursed energy each. When she can't pay, the circle breaks (its cooldown starts) and the hit
-     * lands. Only the sure-hit's guarantee is answered: anything else that would hit her still does.
+     * Batto Circle is a Simple Domain: a domain's sure-hit that reaches her inside it is neutralised (what
+     * holding a domain off costs her is the circle's time: {@link BattoCircleAbility#tick}). Only the sure-hit's guarantee is answered: anything else that would hit her still does.
      */
     public static final class SimpleDomain implements DefenseLayer {
         @Override
@@ -87,15 +86,6 @@ public final class MiwaDefenses {
         @Override
         public DefenseResult intercept(LivingEntity defender, IncomingAttack attack) {
             if (!attack.has(AttackTag.SURE_HIT)) return DefenseResult.PASS;
-            AbilityCaster c = Casters.getOrNull(defender);
-            if (c == null) return DefenseResult.PASS;
-            if (!c.spend(MiwaCombat.cfg().sureHitCost)) {
-                BattoCircleAbility.end(c, "broken");
-                if (defender.level() instanceof ServerLevel sl) {
-                    Fx.play(sl, "miwa_circle_break", defender.position().add(0, 0.2, 0), Vec3.ZERO, 1f, defender.getId());
-                }
-                return DefenseResult.PASS;
-            }
             return DefenseResult.negate("miwa_simple_domain");
         }
 

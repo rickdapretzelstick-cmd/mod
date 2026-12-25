@@ -203,6 +203,50 @@ public final class Glow {
         ps.popPose();
     }
 
+    /** Part of a flat ring in the XZ plane, from straight ahead of -Z round, soft on both edges. */
+    public static void arc(SubmitNodeCollector c, PoseStack ps, float radius, float width, float part, float r, float g, float b, float a) {
+        final int seg = Math.max(1, Math.round(48 * part));
+        if (part <= 0.001f) return;
+        submit(c, ps, (pose, buf) -> {
+            for (int i = 0; i < seg; i++) {
+                float a0 = Mth.TWO_PI * part * i / seg - Mth.HALF_PI, a1 = Mth.TWO_PI * part * (i + 1) / seg - Mth.HALF_PI;
+                float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+                for (int k = -1; k <= 1; k += 2) {
+                    float e = radius + k * width / 2;
+                    buf.addVertex(pose, c0 * e, 0, s0 * e).setColor(r, g, b, 0f);
+                    buf.addVertex(pose, c1 * e, 0, s1 * e).setColor(r, g, b, 0f);
+                    buf.addVertex(pose, c1 * radius, 0, s1 * radius).setColor(r, g, b, a);
+                    buf.addVertex(pose, c0 * radius, 0, s0 * radius).setColor(r, g, b, a);
+                }
+            }
+        });
+    }
+
+    /** A hard stroke on the ground from (x0, z0) to (x1, z1). */
+    public static void quad(SubmitNodeCollector c, PoseStack ps, float x0, float z0, float x1, float z1, float half, float r, float g, float b, float a) {
+        float dx = x1 - x0, dz = z1 - z0, l = Math.max(1e-4f, Mth.sqrt(dx * dx + dz * dz));
+        float px = -dz / l * half, pz = dx / l * half;
+        submit(c, ps, (pose, buf) -> {
+            buf.addVertex(pose, x0 - px, 0.01f, z0 - pz).setColor(r, g, b, a);
+            buf.addVertex(pose, x1 - px, 0.01f, z1 - pz).setColor(r, g, b, a);
+            buf.addVertex(pose, x1 + px, 0.01f, z1 + pz).setColor(r, g, b, a);
+            buf.addVertex(pose, x0 + px, 0.01f, z0 + pz).setColor(r, g, b, a);
+        });
+    }
+
+    /** A sliver of light standing on the ground at (x, z), drawn to a point. */
+    public static void blade(SubmitNodeCollector c, PoseStack ps, float x, float z, float height, float half, float r, float g, float b, float a) {
+        submit(c, ps, (pose, buf) -> {
+            for (int k = 0; k < 2; k++) {
+                float wx = k == 0 ? half : 0, wz = k == 0 ? 0 : half;
+                buf.addVertex(pose, x - wx, 0, z - wz).setColor(r, g, b, a);
+                buf.addVertex(pose, x + wx, 0, z + wz).setColor(r, g, b, a);
+                buf.addVertex(pose, x, height, z).setColor(r, g, b, 0f);
+                buf.addVertex(pose, x, height, z).setColor(r, g, b, 0f);
+            }
+        });
+    }
+
     /** Flat ring band in the XZ plane of the current pose, soft on both edges. */
     public static void ring(SubmitNodeCollector c, PoseStack ps, float radius, float width, float r, float g, float b, float a) {
         final int seg = 40;

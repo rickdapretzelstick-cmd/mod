@@ -121,6 +121,7 @@ public final class CombatHud {
             java.util.Map.entry("rising_moon", meta("Rising Moon", 0xFFE6F0FF, false, "rising_moon")),
             java.util.Map.entry("batto_rush", meta("Batto Rush", 0xFFFFFFFF, false, "batto_rush")),
             java.util.Map.entry("batto_parry", meta("Parry", 0xFF9DB8F0, false, "batto_parry")),
+            java.util.Map.entry("absolute_batto", meta("Absolute Batto Circle", 0xFFFFD98A, true, "absolute_batto")),
             java.util.Map.entry("iai_step", meta("Iai Step", 0xFF9DB8F0, false, "iai_step")));
     /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,
@@ -160,6 +161,8 @@ public final class CombatHud {
     private static long lastFrameNanos, regenUntilNanos;
 
     private static void ceBar(GuiGraphicsExtractor g, Font font, Minecraft mc, int w, int h) {
+        // (Miwa has no cursed energy to show.)
+        if (ClientState.maxEnergy <= 0) return;
         float max = Math.max(1, ClientState.maxEnergy);
         float target = Mth.clamp(ClientState.energy / max, 0, 1);
         long nanos = System.nanoTime();
@@ -282,7 +285,10 @@ public final class CombatHud {
         if (lastCooldown[slot.ordinal()] > 0 && cd == 0) readyFlash[slot.ordinal()] = now;
         lastCooldown[slot.ordinal()] = cd;
         boolean lackCe = !noCost && ClientState.energy < ceCost(id, cfg);
-        boolean lackMeter = meterCost(id) > 0 && ClientState.awakening < meterCost(id) - 0.01f;
+        // (Pressed again while it is up, the ultimate only lets go.)
+        boolean up = id.equals("absolute_batto") && mc.player != null
+                && dev.rick.jjk.core.combat.Combat.has(mc.player, dev.rick.jjk.core.combat.CombatStatus.ABSOLUTE_BATTO);
+        boolean lackMeter = !up && meterCost(id) > 0 && ClientState.awakening < meterCost(id) - 0.01f;
         boolean technique = !id.equals("dash") && !id.equals("guard") && !id.equals("awaken") && !id.equals("door_guard")
                 && !id.equals("king_of_curses") && !id.equals("combat_instincts") && !id.equals("true_love") && !id.equals("copy_wheel")
                 && !id.equals("rika_launch") && !id.equals("rika_throw");
@@ -434,7 +440,7 @@ public final class CombatHud {
     private static float meterCost(String id) {
         var a = JJKConfig.get().awakening;
         return switch (id) {
-            case "idle_death_gamble", "rf_array" -> a.max;
+            case "idle_death_gamble", "rf_array", "absolute_batto" -> a.max;
             default -> 0;
         };
     }

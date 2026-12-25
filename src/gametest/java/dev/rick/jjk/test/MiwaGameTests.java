@@ -106,7 +106,8 @@ public class MiwaGameTests {
         String[] base = {"three_beat", "batto_circle", "piercing_advance", "crosscut_pursuit", "iai_step"};
         String[] batto = {"perfect_draw", "batto_circle", "rising_moon", "batto_rush", "batto_parry"};
         for (int i = 0; i < slots.length; i++) h.assertValueEqual(c.ability(slots[i]).id, base[i], "slot " + slots[i]);
-        h.assertTrue(c.ability(AbilitySlot.ULTIMATE) == null, "G is empty");
+        h.assertValueEqual(c.ability(AbilitySlot.ULTIMATE).id, "absolute_batto", "G");
+        h.assertValueEqual(c.maxEnergy(), 0f, "no cursed energy");
         double hp = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getBaseValue();
         h.assertTrue(Math.abs(m.getMaxHealth() - hp * 0.9) < 0.01, "90% health");
         enter(h, m);
@@ -136,14 +137,15 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
-    public void theStanceLapsesWhenHerEnergyRunsOut(GameTestHelper h) {
+    @GameTest(maxTicks = 220, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void theStanceLapsesWhenItsTimeRunsOut(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy m = miwa(h, 2, 2, null);
         enter(h, m);
-        h.runAfterDelay(10, () -> Casters.get(m).setEnergy(8f));
-        h.runAfterDelay(60, () -> {
-            h.assertFalse(MiwaState.of(m).batto, "drained out");
+        int end = MiwaCombat.cfg().battoEnterTicks + MiwaCombat.cfg().battoMaxTicks;
+        h.runAfterDelay(end - 4, () -> h.assertTrue(MiwaState.of(m).batto, "up until its time is over, with nothing to pay"));
+        h.runAfterDelay(end + 4, () -> {
+            h.assertFalse(MiwaState.of(m).batto, "lapsed");
             h.assertTrue(Casters.get(m).cooldown(AbilitySlot.SKILL_2) > 0, "cooldown started");
             h.succeed();
         });
@@ -163,23 +165,23 @@ public class MiwaGameTests {
     }
 
     @GameTest(maxTicks = 40, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
-    public void asASimpleDomainItTurnsASureHitAsideForEnergy(GameTestHelper h) {
+    public void asASimpleDomainItTurnsEverySureHitAside(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy a = dummy(h, 6.5, 6.5);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
         enter(h, m);
         h.runAfterDelay(10, () -> {
-            float hp = m.getHealth(), ce = Casters.get(m).energy();
+            float hp = m.getHealth();
+            for (int i = 0; i < 4; i++) {
+                HitResolver.resolve(Hit.builder(a, "test_sure_hit").type(ModDamageTypes.SURE_HIT).damage(6f).tag(AttackTag.SURE_HIT, AttackTag.UNBLOCKABLE)
+                        .origin(a.getEyePosition()).build(), m);
+            }
+            h.assertValueEqual(m.getHealth(), hp, "every sure-hit was neutralised");
+            h.assertTrue(MiwaState.of(m).batto, "and the circle holds (its time is what a domain wears down)");
+            press(m, AbilitySlot.SKILL_2);
             HitResolver.resolve(Hit.builder(a, "test_sure_hit").type(ModDamageTypes.SURE_HIT).damage(6f).tag(AttackTag.SURE_HIT, AttackTag.UNBLOCKABLE)
                     .origin(a.getEyePosition()).build(), m);
-            h.assertValueEqual(m.getHealth(), hp, "the sure-hit was neutralised");
-            h.assertTrue(Casters.get(m).energy() <= ce - MiwaCombat.cfg().sureHitCost + 0.5f, "for its energy");
-            // Without the energy to pay, the circle breaks and the hit lands.
-            Casters.get(m).setEnergy(2f);
-            HitResolver.resolve(Hit.builder(a, "test_sure_hit").type(ModDamageTypes.SURE_HIT).damage(6f).tag(AttackTag.SURE_HIT, AttackTag.UNBLOCKABLE)
-                    .origin(a.getEyePosition()).build(), m);
-            h.assertTrue(m.getHealth() < hp, "unpaid: it lands");
-            h.assertFalse(MiwaState.of(m).batto, "and the circle broke");
+            h.assertTrue(m.getHealth() < hp, "without the circle it lands");
             h.succeed();
         });
     }

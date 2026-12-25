@@ -9,6 +9,7 @@ import dev.rick.jjk.core.ability.AbilitySlot;
 import dev.rick.jjk.core.anim.Anim;
 import dev.rick.jjk.core.clash.BeamClashManager;
 import dev.rick.jjk.core.clash.BeamClashSession;
+import dev.rick.jjk.core.clash.BeamStops;
 import dev.rick.jjk.core.clash.ClashBeam;
 import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.CombatStatus;
@@ -404,7 +405,7 @@ public final class TrueLoveBeamAbility extends Ability {
         private double reach(int t) {
             double front = TrueLoveBeamProfile.front(range, grow, t);
             if (clash != null) front = Math.min(front, clash.reach(this));
-            return front;
+            return BeamStops.cap(user, front);
         }
 
         /** One tick of the beam. */
@@ -432,8 +433,8 @@ public final class TrueLoveBeamAbility extends Ability {
             }
             if (!live) return;
             AABB box = new AABB(origin, origin.add(dir.scale(front))).inflate(half + 1.5);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> Targeting.canTarget(user, e) && (Object) e != rika)) {
-                if (!inside(e, front, scale)) continue;
+            for (LivingEntity e : BeamStops.nearestFirst(level.getEntitiesOfClass(LivingEntity.class, box, e -> Targeting.canTarget(user, e) && (Object) e != rika), origin, dir)) {
+                if (!inside(e, BeamStops.cap(user, front), scale)) continue;
                 // Held in a clash, the collision stands between it and the other contestant.
                 if (clash != null && clash.sideOf(e) != null) continue;
                 // Carried along it, not flung clear: it bores them along with it.
@@ -493,6 +494,11 @@ public final class TrueLoveBeamAbility extends Ability {
         @Override
         public Vec3 beamDir() {
             return dir;
+        }
+
+        @Override
+        public double beamHalf() {
+            return half;
         }
 
         @Override

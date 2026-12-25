@@ -44,7 +44,13 @@ final class BattoRushAbility {
     private BattoRushAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.rushCost, c -> c.rushCooldown, Instance::new);
+        return new MiwaSkill(ID, c -> c.rushCooldown, Instance::new) {
+            /** It spends the stance: not while the ultimate is holding it. */
+            @Override
+            public String checkActivation(dev.rick.jjk.core.ability.AbilityContext ctx) {
+                return MiwaState.of(ctx.user()).absolute ? "locked" : super.checkActivation(ctx);
+            }
+        };
     }
 
     static final class Instance extends MiwaMove {

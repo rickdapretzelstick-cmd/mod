@@ -152,8 +152,27 @@ public final class BeamClashClient {
         return null;
     }
 
-    /** How far the beam cast by {@code ownerId} reaches: to where it meets the other in a clash, else unlimited. */
+    /** Beams stopped on something (Miwa's blade): how far down them, and until when (the server says so every few ticks). */
+    private record Stop(double at, long until) {}
+
+    private static final Map<Integer, Stop> STOPS = new HashMap<>();
+
+    public static void stop(int ownerId, double at, long until) {
+        STOPS.put(ownerId, new Stop(at, until));
+    }
+
+    /** How far the beam cast by {@code ownerId} reaches: to where it is stopped, or meets the other in a clash, else unlimited. */
     public static double reach(int ownerId) {
+        Stop s = STOPS.get(ownerId);
+        if (s != null) {
+            var level = Minecraft.getInstance().level;
+            if (level != null && level.getGameTime() <= s.until) return Math.min(s.at, clashReach(ownerId));
+            STOPS.remove(ownerId);
+        }
+        return clashReach(ownerId);
+    }
+
+    private static double clashReach(int ownerId) {
         View v = of(ownerId);
         if (v == null || v.broken() || v.outcome == CANCELLED) return Double.POSITIVE_INFINITY;
         Vec3 from = ownerId == v.aId ? v.aOrigin : v.bOrigin;
@@ -286,6 +305,7 @@ public final class BeamClashClient {
     }
 
     public static void reset() {
+        STOPS.clear();
         SESSIONS.clear();
         check = null;
         prompt = null;

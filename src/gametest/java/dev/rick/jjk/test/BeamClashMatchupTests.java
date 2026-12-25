@@ -231,6 +231,11 @@ public class BeamClashMatchupTests {
         @Override public ServerLevel beamLevel() { return (ServerLevel) owner.level(); }
         @Override public Vec3 beamOrigin() { return origin; }
         @Override public Vec3 beamDir() { return dir; }
+        @Override
+        public double beamHalf() {
+            return 2.5;
+        }
+
         @Override public double beamRange() { return 30; }
         @Override public boolean beamLive() { return live; }
         @Override public String beamKind() { return "eld"; }

@@ -531,6 +531,12 @@ PROXY_REF = {
     "miwa_parry": ["parry"],
     "miwa_thrust": ["resolute_slash", "severing_hit_1", "severing_hit_2", "severing_hit_3", "severing_hit_4"],
     "miwa_bite": ["severing_hit_1", "severing_hit_2", "severing_hit_3", "resolute_slash"],
+    "miwa_abs_start": ["clash_perfect"],
+    "miwa_abs_store": ["yuta_metal_hit_1"],
+    "miwa_abs_release": ["dismantle_slash", "resolute_swing"],
+    "miwa_deflect": ["parry"],
+    "miwa_deflect_loop": ["ryu_ult_hit"],
+    "miwa_abs_shatter": ["clash_perfect"],
     "miwa_kick": ["twofold_hit1", "twofold_hit2"],
     "miwa_scabbard_throw": ["ball_throw"],
     "miwa_scabbard_hit": ["hit_light"],
@@ -823,6 +829,128 @@ def miwa_reuse():
     return rows
 
 
+def miwa_closest_vanilla(only, apply=False, top=6):
+    """The closest vanilla sounds for Miwa events no judged recording fits (docs/MIWA_ULTIMATE_PROMPT.md, part 5): ranked
+    by the proxy set's own score (reference, written description, fingerprint), loud enough for the event's level, tags
+    checked, each variant a clearly different sound. What the event plays now is scored beside them."""
+    import audio_levels as al
+    import vanilla_repick as vr
+    pcfg = json.load(open(os.path.join(HERE, "audio_judge_proxy.json")))
+    w, same = pcfg.get("weights") or json.load(open(aj.CONFIG))["weights"], pcfg.get("same_take_line") or 0.0
+    desc, judge = aj.descriptions(), aj.Judge()
+    sj, ledger = json.load(open(SOUNDS_JSON)), json.load(open(LEDGER))
+    vlib = vr.vanilla_library(judge)
+    names = list(vlib)
+    L, E = np.array([vlib[n][0] for n in names]), np.stack([vlib[n][1:] for n in names])
+    for event in only:
+        kind, tgt = aj.kind_of(event), al.target_db(event)
+        clips = [aj.load(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds/{f}.ogg"), limit=30) for f in PROXY_REF[event]]
+        text = judge.text_emb([desc[event]])[0]
+        ps = ProxySet(clips, list(judge.audio_emb(clips)), text)
+        # (No creatures, nor the XP ding: by numbers alone a llama's spit is the closest thing to a sword's release.)
+        made = np.array([not re.search(r"^mob/|wolf|sulfur_cube|random/orb", n) for n in names])
+        ok = np.nonzero((L >= (tgt - 1.0 if tgt is not None else -99)) & made)[0]
+        pool = set(ok[np.argsort(-(E[ok] @ ps.centroid))[:25]]) | set(ok[np.argsort(-(E[ok] @ text))[:25]])
+        found, longest = [], max(1.6 * max(len(c) for c in clips) / aj.SR, 0.5)
+        for j in pool:
+            base = vanilla_clip(names[j], 1.0)
+            if base is None or len(base) / aj.SR > longest:
+                continue
+            ys = [(p, aj.resample(base, int(aj.SR * p), aj.SR) if p != 1.0 else base) for p in vr.PITCHES]
+            ys = [(p, y) for p, y in ys if tgt is None or al.level(y) >= tgt - 1.0]
+            if not ys:
+                continue
+            es = judge.audio_emb([y for _, y in ys])
+            found.append(max(((ps.score(y, e, w)[0], names[j], p, y) for (p, y), e in zip(ys, es)), key=lambda r: r[0]))
+        found.sort(key=lambda r: -r[0])
+        picks, prints = [], []
+        for t, n, p, y in found:
+            fp = aj.fingerprint(y)
+            if any(aj.fp_distance(fp, k) <= same for k in prints) or judge.bad_tags(judge.tags(y), kind):
+                continue
+            picks.append((round(t, 3), n, p))
+            prints.append(fp)
+            if len(picks) >= top:
+                break
+        now = []
+        for s in sj.get(event, {}).get("sounds", []):
+            n = s if isinstance(s, str) else s["name"]
+            if n.startswith("jjk:"):
+                y = aj.load(os.path.join(SND, n[4:] + ".ogg"))
+                pitch = 1.0 if isinstance(s, str) else s.get("pitch", 1.0)
+                y = aj.resample(y, int(aj.SR * pitch), aj.SR) if pitch != 1.0 else y
+                now.append((n, round(ps.score(y, judge.audio_emb([y])[0], w)[0], 3)))
+        print(event, kind, "now", now, "vanilla", picks, flush=True)
+        if apply and picks:
+            n = max(1, len(sj[event]["sounds"]))
+            entry = []
+            for i in range(n):
+                _, path, p = picks[i % len(picks)]
+                item = {"name": "minecraft:" + path}
+                if p != 1.0:
+                    item["pitch"] = p
+                entry.append(item)
+                own = event if i == 0 else f"{event}_{i + 1}"
+                ledger["files"][own + ".ogg"] = {"event": event, "vanilla": [path, p], "judge": {"proxy_ref": PROXY_REF[event][0], "total": picks[i % len(picks)][0]}}
+            sj[event]["sounds"] = entry
+    if apply:
+        json.dump(ledger, open(LEDGER, "w"), indent=1)
+        with open(SOUNDS_JSON, "w") as fh:
+            json.dump(sj, fh, indent=2)
+            fh.write("\n")
+
+
+# Her ultimate's sounds: library recordings only (no Minecraft sounds, the owner's decision), each among the best scored
+# for its event by miwa_library, kept different from one another.
+MIWA_LIBRARY = {
+    "miwa_abs_start": [("outburst_swing", 0.85)],
+    "miwa_abs_store": [("outburst_start", 1.2), ("yuta_swing_3", 1.2), ("yuta_hit_3", 1.2)],
+    "miwa_abs_release": [("yuta_swing_3", 1.2), ("aml_cleave", 1.0)],
+    "miwa_deflect": [("yuta_swing_2", 1.0)],
+    "miwa_deflect_loop": [("ryu_ult_hit", 1.0)],
+    "miwa_abs_shatter": [("ripple_start", 1.0)],
+}
+
+
+def miwa_library(only, picks=None, top=8):
+    """The library recordings the judge already accepted for the other characters, ranked for Miwa events by the proxy set's
+    own score. (The proxy round itself never passed, so it may order accepted recordings but not admit new ones.)
+    picks {event: [(file, pitch), ...]} writes those to sounds.json."""
+    import audio_levels as al
+    pcfg = json.load(open(os.path.join(HERE, "audio_judge_proxy.json")))
+    w = pcfg.get("weights") or json.load(open(aj.CONFIG))["weights"]
+    ledger, sj = json.load(open(LEDGER)), json.load(open(SOUNDS_JSON))
+    names = [f[:-4] for f, e in ledger["files"].items() if e.get("built_by") == "tools/build_sounds.py" and e.get("from")
+             and e.get("judge") and os.path.exists(os.path.join(SND, f))]
+    if picks:
+        for event, chosen in picks.items():
+            assert all(f in names for f, _ in chosen), "only accepted recordings"
+            for i in range(12):
+                ledger["files"].pop((event if i == 0 else f"{event}_{i + 1}") + ".ogg", None)
+            sj[event]["sounds"] = [f"jjk:{f}" if p == 1.0 else {"name": f"jjk:{f}", "pitch": p} for f, p in chosen]
+        json.dump(ledger, open(LEDGER, "w"), indent=1)
+        with open(SOUNDS_JSON, "w") as fh:
+            json.dump(sj, fh, indent=2)
+            fh.write("\n")
+        return
+    desc, judge = aj.descriptions(), aj.Judge()
+    takes = []
+    for n in names:
+        x = aj.load(os.path.join(SND, n + ".ogg"))
+        takes += [(n, p, aj.resample(x, int(aj.SR * p), aj.SR) if p != 1.0 else x) for p in (0.85, 1.0, 1.2)]
+    embs = judge.audio_emb([y for _, _, y in takes])
+    for event in only:
+        clips = [aj.load(git_bytes(f"{REF_COMMIT}:src/main/resources/assets/jjk/sounds/{f}.ogg"), limit=30) for f in PROXY_REF[event]]
+        ps = ProxySet(clips, list(judge.audio_emb(clips)), judge.text_emb([desc[event]])[0])
+        tgt, best = al.target_db(event), {}
+        for (n, p, y), e in zip(takes, embs):
+            t = ps.score(y, e, w)[0]
+            if (n not in best or t > best[n][0]) and (tgt is None or al.level(y) >= tgt - 1.0):
+                best[n] = (round(float(t), 3), p, round(len(y) / aj.SR, 2))
+        for n, b in sorted(best.items(), key=lambda kv: -kv[1][0])[:top]:
+            print(event, n, *b, str(ledger["files"][n + ".ogg"]["from"])[:150], flush=True)
+
+
 def write_reuse_report(rows):
     pcfg = json.load(open(os.path.join(HERE, "audio_judge_proxy.json")))
     rec = [r for r in rows if r["result"] == "recording"]
@@ -899,7 +1027,11 @@ DECENT_SLACK = 1.6
 if __name__ == "__main__":
     t0 = time.time()
     args = set(a for a in sys.argv[1:] if not a.startswith("--"))
-    if "--miwa-reuse" in sys.argv:
+    if "--miwa-vanilla" in sys.argv:
+        miwa_closest_vanilla([a for a in sys.argv[1:] if not a.startswith("-")], "--apply" in sys.argv)
+    elif "--miwa-library" in sys.argv:
+        miwa_library([a for a in sys.argv[1:] if not a.startswith("-")], MIWA_LIBRARY if "--apply" in sys.argv else None)
+    elif "--miwa-reuse" in sys.argv:
         for r in miwa_reuse():
             print(r["event"], r["result"], [(u["file"], u["pitch"]) for u in r.get("plays", [])] or r.get("why"))
     elif "--miwa" in sys.argv:

@@ -34,9 +34,11 @@ import org.jetbrains.annotations.Nullable;
  *   3  | Piercing Advance            | Rising Moon
  *   4  | Crosscut Pursuit            | Batto Rush (spends the stance)
  *   R  | Iai Step                    | the parry
+ *   G  | Absolute Batto Circle       | Absolute Batto Circle; again: let it go
  * </pre>
+ * No cursed energy: her moves run on their cooldowns, and G on a full Awakening meter ({@link AbsoluteBattoAbility}).
  * A parried blow makes 1, 3 or 4 free against the attacker for a moment. Off-stance hits take time off Batto Circle's
- * cooldown. G: nothing yet (no Awakening); the shared domain counter still answers on it.
+ * cooldown. She never awakens.
  */
 public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
@@ -48,7 +50,7 @@ public final class MiwaCharacter extends JJKCharacter {
 
     public MiwaCharacter() {
         super(ID);
-        Ability dash = new DashAbility(), guard = new GuardAbility(), batto = new BattoCircleAbility();
+        Ability dash = new DashAbility(), guard = new GuardAbility(), batto = new BattoCircleAbility(), absolute = new AbsoluteBattoAbility();
         bind(AbilitySlot.DASH, dash);
         bind(AbilitySlot.GUARD, guard);
         bind(AbilitySlot.SKILL_1, ThreeBeatAbility.create());
@@ -56,6 +58,7 @@ public final class MiwaCharacter extends JJKCharacter {
         bind(AbilitySlot.SKILL_3, PiercingAdvanceAbility.create());
         bind(AbilitySlot.SKILL_4, CrosscutPursuitAbility.create());
         bind(AbilitySlot.SKILL_5, new IaiStepAbility());
+        bind(AbilitySlot.ULTIMATE, absolute);
 
         bindMode(BATTO, AbilitySlot.DASH, dash);
         bindMode(BATTO, AbilitySlot.GUARD, guard);
@@ -64,6 +67,7 @@ public final class MiwaCharacter extends JJKCharacter {
         bindMode(BATTO, AbilitySlot.SKILL_3, RisingMoonAbility.create());
         bindMode(BATTO, AbilitySlot.SKILL_4, BattoRushAbility.create());
         bindMode(BATTO, AbilitySlot.SKILL_5, new BattoParryAbility());
+        bindMode(BATTO, AbilitySlot.ULTIMATE, absolute);
         MiwaCombat.hook();
     }
 
@@ -84,17 +88,17 @@ public final class MiwaCharacter extends JJKCharacter {
 
     @Override
     public String description() {
-        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press 2 to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry.";
+        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press 2 to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G sets Absolute Batto Circle: nothing touches her, and everything she turns aside is a cut she gives back.";
     }
 
     @Override
     public float maxEnergy() {
-        return MiwaCombat.cfg().maxCursedEnergy;
+        return 0;
     }
 
     @Override
     public float regenPerSecond() {
-        return MiwaCombat.cfg().regenPerSecond;
+        return 0;
     }
 
     @Override
@@ -102,11 +106,30 @@ public final class MiwaCharacter extends JJKCharacter {
         return katana;
     }
 
+    /** Not while the meter is paying to hold a domain off, nor while the ultimate it bought is up. */
+    @Override
+    public boolean gainsAwakening(AbilityCaster caster) {
+        MiwaState s = MiwaState.of(caster.owner);
+        return !s.absolute && caster.owner.level().getGameTime() - s.meterPaidAt > 1;
+    }
+
     @Override
     public boolean interceptInput(AbilityCaster caster, AbilitySlot slot, Ability ability, @Nullable Entity targetHint) {
         LivingEntity user = caster.owner;
         if (!(user.level() instanceof ServerLevel level)) return false;
         MiwaState s = MiwaState.of(user);
+        if (s.absolute) {
+            // G again lets the cuts go (or lets go of what the blade is holding); 2 does nothing until it is over.
+            if (slot == AbilitySlot.ULTIMATE) {
+                AbilityInstance cur = caster.cast();
+                if (cur instanceof AbsoluteDeflect d) {
+                    d.letGo();
+                    return true;
+                }
+                return (cur == null || cur.isFinished()) && AbsoluteBattoAbility.release(caster);
+            }
+            return slot == AbilitySlot.SKILL_2;
+        }
         // 2 in the stance: she rises out of it (its cooldown starts). Not mid-move: the move finishes first.
         if (slot == AbilitySlot.SKILL_2 && s.batto) {
             AbilityInstance cur = caster.cast();
@@ -173,6 +196,7 @@ public final class MiwaCharacter extends JJKCharacter {
         st.remove(CombatStatus.KATANA);
         st.remove(CombatStatus.SCABBARD_OUT);
         st.remove(CombatStatus.BATTO);
+        st.remove(CombatStatus.ABSOLUTE_BATTO);
         MiwaState.clear(caster.owner);
     }
 

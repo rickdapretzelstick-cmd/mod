@@ -10,18 +10,25 @@ it is up, 1/3/4/R become draw-cuts.
 | 3 | Piercing Advance | Rising Moon |
 | 4 | Crosscut Pursuit | Batto Rush (spends the circle) |
 | R | Iai Step | Batto Parry |
+| G | Absolute Batto Circle (needs a full Awakening meter) | the same |
+
+She uses no cursed energy anywhere: moves cost cooldowns, and the Awakening meter is her only resource.
 
 All numbers live in `JJKConfig.Miwa`. Timings are in ticks (20 per second).
 
 ## Batto Circle / Simple Domain (`BattoCircleAbility`)
-- **Entering:** costs `battoCost` 20, then drains `battoDrainPerSecond` 12 per second for up to `battoMaxTicks` 240.
-  She is planted for 6 ticks while she sheathes (`miwa_batto_enter`). After that she walks at `battoMoveSpeed` 0.55.
+- **Entering:** free; it lasts `battoMaxTicks` 160. She is planted for 6 ticks while she sheathes (`miwa_batto_enter`).
+  After that she walks at `battoMoveSpeed` 0.55.
 - **Freshness:** anyone who crosses the 3.6-block ring is "fresh" for `perfectWindow` 10 ticks. The ring flashes when
   they cross. People already inside when she plants it are not fresh.
-- **Simple Domain:** a sure-hit is turned aside for `sureHitCost` 25 energy. If she can't pay, the circle breaks
-  (`MiwaDefenses.SimpleDomain`).
-- **How it ends:** pressing 2 again, a stun, death, running out of energy, the timer, or Batto Rush. Every exit
-  starts the 200-tick cooldown on slot 2.
+- **Simple Domain:** while it is up, a domain's sure-hits and lasting effects do not reach her (`MiwaDefenses.SimpleDomain`,
+  `DomainWards`). Inside an active enemy domain it has to be paid for:
+  - a part-filled Awakening meter drains (a full bar would last `wardMeterTicks` 120) and the circle's timer stands still.
+    The meter gains nothing while it drains;
+  - with an empty meter the timer burns `wardBurn` 3 times as fast;
+  - a full meter is never touched (it is saved for G), so the timer burns fast then too.
+- **How it ends:** pressing 2 again, a stun, a grab, death, the timer, or Batto Rush. Every exit starts the 200-tick cooldown
+  on slot 2.
 - **Visibility:** the `BATTO` combat status is synced, so every client draws the ring (`BattoCircleRenderer`).
 
 ## Moves
@@ -61,6 +68,34 @@ follow-up is gated on `connected()` on the server.
 
 Finishers used outside the circle refund cooldown on slot 2 (`refund*`). M1 and the air M1 are unchanged.
 
+## G · Absolute Batto Circle
+She has no awakened form. G spends the whole meter on a 5-block ring for `absTicks` 160. There is no timing to it: while it
+is up, it works. 2 does nothing, 4 and R are locked, and Perfect Draw is ready at once.
+
+**What it does by itself.** Each of these stores one cut, up to 12:
+- blows are parried and the attacker is staggered;
+- thrown things and small beams go back where they came from;
+- a domain's sure-hits are turned aside;
+- anyone who crosses the ring is drawn on (4 damage, at most every 30 ticks each);
+- inside an active enemy domain, the pressure alone stores one every 10 ticks. The ring closes from 5 blocks to 2 as that
+  domain runs out, and lets go just before it ends.
+
+**How the cuts are spent.** Once, all together: a base plus 4 for each cut, never more than 60% of the target's max health.
+- **Release** (G again, or the time running out): 8 ticks dead still as a warning, then the whole ring is cut. It can be
+  guarded below 6 cuts and breaks guards from 6. I-frames avoid it. Inside a domain she runs its owner down first.
+- **Perfect Draw** (1): locks on to whoever she is looking at from up to 30 blocks, goes through guard and knocks down. With
+  nobody to lock on to it is refused and nothing is spent.
+- **Deflect** (automatic): an ultimate's beam or Hollow Purple is caught on the flat of the blade and sent on at twice its
+  strength. The blade is a true mirror: A/D and W/S tilt it up to 45°, and the beam turns by twice that. It keeps the width and length it came with. G lets go early.
+- **Return** (automatic): any other ultimate is taken whole. The circle shatters, and a slash with 75% of its damage plus the
+  cuts homes in on whoever used it.
+
+After a release, a draw or a deflect inside a domain the normal circle stays up at its full time; outside one the stance ends.
+A return always ends it. Grabs get through and end it, but a grab that opens with a blow has that blow parried.
+
+Code: `AbsoluteBattoAbility` (the ring), `AbsoluteDefense` (what it turns aside), `AbsoluteRelease`, `AbsoluteDraw`,
+`AbsoluteDeflect`, `AbsoluteReturn`. Shared: `core/clash/BeamStops` cuts a beam off at her blade.
+
 ## Client presentation
 - **Animation:** clips come from `tools/gen_miwa_anims.py` (`moveset_clips()`, with sword IK).
   - Every move has anticipation, active, follow-through and recovery keys.
@@ -73,23 +108,19 @@ Finishers used outside the circle refund cooldown on slot 2 (`refund*`). M1 and 
   - It is off when reduced motion is on.
   - It cancels if the player is hurt, the target dies or disappears, or it times out.
   - It is purely local, so multiplayer is unaffected.
-- **Sound:** a profile per move, built from the existing `miwa_*` sound events at different pitches and layers.
+- **The ultimate's ring** (`BattoCircleRenderer`): a doubled line with a mark for each stored cut and an arc for the time left.
+  It turns gold at 6 cuts, when the release will break guards. The turned beam is `MiwaDeflects`; her blade tilts with it.
+- **Sound:** a profile per move, built from the `miwa_*` sound events at different pitches and layers.
 
 ## Tests
-- **Server gametests:** `MiwaGameTests` has 21 tests. They cover:
-  - the bindings;
-  - entering and leaving the circle, energy lapse, stun break and Simple Domain;
-  - each move's damage, travel, launch and knockback;
-  - true versus plain Perfect Draw;
-  - break-offs on a miss;
-  - parry catch and whiff;
-  - the cooldown refunds;
-  - the M1 behaviour.
-- **Client film:** `MiwaFilmClientTest` is opt-in. It presses the real keys against a dummy and screenshots every
+- **Server gametests:** `MiwaGameTests` (21 tests: bindings, stance, moves, parry, refunds, M1) and `MiwaUltimateTests`
+  (18 tests: storing, each way of spending, the mirror, domains).
+- **Client film:** `ShowcaseFilmClientTest` films the whole kit (`JJK_SCENES=miwa,miwault`). `MiwaFilmClientTest` is opt-in. It presses the real keys against a dummy and screenshots every
   2 ticks.
 
 ## Known limits
-- No new recordings. The sounds reuse the existing Miwa sound events.
+- No new recordings. The ultimate reuses library recordings the judge had already accepted for other characters
+  (`MIWA_LIBRARY` in `tools/build_sounds.py`), at other pitches.
 - The IK in the generated clips is off by up to about 7 px at the grip (in `miwa_batto_perfect`).
 - The client clip can trail the server hit by about one network tick under latency.
 - After a parry the clip ends in chudan (mid guard) before the stance pose resumes.
