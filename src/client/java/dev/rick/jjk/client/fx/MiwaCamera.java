@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  *       when the finisher connects, a low wide shot holds on the two of them through the hit-stop and the beat before
  *       the cuts open. If the finisher never connects, the shot ends where the rush broke off.</li>
  *   <li>A true Perfect Draw: a brief low side shot on the cut as it snaps (longer from the ultimate).</li>
- *   <li>The ultimate's slow Perfect Draw: her own face as the light runs along the blade and her eyes come up, the point
+ *   <li>The ultimate's slow Perfect Draw: her own face as the light runs along the blade and it catches in her eye, the point
  *       striking the ground, then the walk (low beside the dragging blade, over their shoulder, her face again), and wide
  *       for the wind-up.</li>
  *   <li>Another ultimate sent back: low on her as she stops it, then chasing the slash to its sender.</li>

@@ -94,6 +94,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "miwault" -> miwaUltimate();
                     case "swell" -> swell();
                     case "point" -> point();
+                    case "cuts" -> cuts();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
                     case "beam" -> finale();
@@ -1081,6 +1082,25 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             section(names[v] + "_AFTER;;;;1");
             film(16);
         }
+    }
+
+    /** What her cuts leave in the air, close to: the M1 chain, Three-Beat Form and a Batto Circle draw. */
+    private void cuts() {
+        stage("miwa");
+        calm();
+        target(2.4);
+        ctx.waitTicks(30);
+        freeze();
+        cam(new float[] {68, 4.6f, 0.9f, 1.3f});
+        film(2);
+        for (int i = 0; i < 4; i++) {
+            m1();
+            film(i == 3 ? 16 : 8);
+        }
+        miwaMove("CUTS_BEAT", "THREE-BEAT FORM", 2.6, AbilitySlot.SKILL_1, new float[] {68, 4.6f, 0.9f, 1.3f});
+        miwaStance("CUTS_RISING", "RISING MOON", 2.4, AbilitySlot.SKILL_3, new float[] {68, 4.6f, 0.9f, 1.3f});
+        unfreeze();
+        resetPlayer();
     }
 
     /** Every Last Drop from in front of him, looking elsewhere while it pours out: his head and his arm stay on its line. */

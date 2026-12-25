@@ -54,7 +54,7 @@ than 60% of the target's max health.
    - inside one, she dashes to the domain's owner anywhere in it and cuts them.
    - Under 6 cuts a guard holds it; 6 or more breaks guard. I-frames avoid it: it is not a sure-hit.
 2. **Perfect Draw, 1.** Locks whoever she is looking at when it is pressed (30 blocks, line of sight) and
-   walks them down, slowly: the blade laid level across her face, a light run along it, her eyes lighting up behind it (26
+   walks them down, slowly: the blade laid level across her face, a light run along it with a sparkle at her eye as it passes (26
    ticks); the point let fall to the ground (8); the walk, the point bumping through the dirt and leaving a cut exactly
    where it goes (up to 56). From the lock on they are held: no moving, no guard, no moves. Then one heavy swing ripped up
    out of the ground, low on her right to high on her left (10), and every cut she had stored, one hit each. Only i-frames

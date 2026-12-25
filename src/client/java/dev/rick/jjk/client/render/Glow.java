@@ -491,6 +491,16 @@ public final class Glow {
         });
     }
 
+    /** Takes the corners of quads, four at a time. */
+    public interface Painter {
+        void vertex(Vector3f p, float r, float g, float b, float a);
+    }
+
+    /** Free-form quads painted over what is behind them (alpha-blended, both sides). */
+    public static void painted(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, java.util.function.Consumer<Painter> quads) {
+        c.submitCustomGeometry(ps, INK, (pose, buf) -> quads.accept((p, r, g, b, a) -> buf.addVertex(pose, p.x, p.y, p.z).setColor(r, g, b, a)));
+    }
+
     /**
      * A band lying flat on the ground along {@code pts}, solid across the inner {@code solid} share of each half-width and
      * feathered to nothing at its edge: alpha-blended (a mark in the earth), or added as light.

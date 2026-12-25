@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,25 +22,22 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Miwa walking someone down (AbsoluteDraw): the light that runs along her raised blade, her eyes coming up behind it and
- * burning until the cut lands (trailing a little light as she walks), and the line her sword's point carves in the ground.
+ * Miwa walking someone down (AbsoluteDraw): the light that runs along her raised blade, the sparkle at her eye as it
+ * goes by, and the line her sword's point carves in the ground.
  */
 public final class MiwaStalk {
     private static final float[] PALE = {0.42f, 0.72f, 1f};
-    /** When the light runs along the blade and when the eyes come up (ticks into the glare). */
-    private static final float RUN = 11, RUN_LASTS = 9, EYES = 16;
+    /** When the light runs along the blade and when it catches in her eye, and for how long (ticks into the glare). */
+    private static final float RUN = 11, RUN_LASTS = 9, EYES = 14, SPARKLE = 8;
     /** How long the line in the ground stays, and how long it glows. */
     private static final float SCAR = 110, HOT = 26;
 
     /** A point of the cut: {@code width} 0 where it breaks off or starts again, {@code chip} a crack off one side (blocks). */
     private record Mark(Vec3 at, float time, float width, float chip) {}
 
-    private record Look(Vec3 left, Vec3 right, float time) {}
-
     private static final class Stalk {
-        long since, eyesEnd = Long.MAX_VALUE / 2;
+        long since;
         long dragFrom = Long.MAX_VALUE, dragEnd = Long.MAX_VALUE, windFrom = Long.MAX_VALUE / 2;
-        final ArrayDeque<Look> looks = new ArrayDeque<>();
         final List<Mark> marks = new ArrayList<>();
     }
 
@@ -62,13 +58,12 @@ public final class MiwaStalk {
         if (s != null) s.dragFrom = from;
     }
 
-    /** She sets herself for the heavy cut, the point still in the ground until it is ripped up out of it; the eyes go out a little after it has landed. */
+    /** She sets herself for the heavy cut, the point still in the ground until it is ripped up out of it. */
     public static void lift(int id, long now, int wind) {
         Stalk s = STALKS.get(id);
         if (s == null) return;
         s.windFrom = now;
         s.dragEnd = now + wind;
-        s.eyesEnd = now + wind + 10;
     }
 
     /** It is over (however it ended): what she left in the ground fades by itself. */
@@ -76,7 +71,6 @@ public final class MiwaStalk {
         Stalk s = STALKS.get(id);
         if (s == null) return;
         s.dragEnd = Math.min(s.dragEnd, now);
-        s.eyesEnd = Math.min(s.eyesEnd, now + 4);
     }
 
     public static void clear() {
@@ -207,8 +201,8 @@ public final class MiwaStalk {
             scar(c, ps, cam, s, time);
             float age = time - s.since;
             if (age >= RUN && age < RUN + RUN_LASTS + 3) glare(c, ps, cam, camRot, e.getKey(), (age - RUN) / RUN_LASTS);
-            if (age >= EYES && time < s.eyesEnd + 5 && mc.level.getEntity(e.getKey()) instanceof LivingEntity her && her.isAlive())
-                eyes(c, ps, cam, camRot, s, her, time, partial, age - EYES);
+            if (age >= EYES && age < EYES + SPARKLE && mc.level.getEntity(e.getKey()) instanceof LivingEntity her && her.isAlive())
+                sparkle(c, ps, cam, camRot, her, partial, age - EYES);
         }
     }
 
@@ -251,65 +245,15 @@ public final class MiwaStalk {
         halo(c, ps, camRot, at, size * 0.12f, new float[] {1, 1, 1}, a);
     }
 
-    private static void eyes(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, Stalk s, LivingEntity her, float time, float partial, float age) {
+    /** One sparkle at the corner of her eye as the light on the blade goes by it: it opens, turns a little and is gone. */
+    private static void sparkle(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, LivingEntity her, float partial, float age) {
         Vec3[] bones = HandPos.bones(her, partial), ax = HandPos.axes(her, partial, Bone.HEAD, 1 / 16f);
         if (bones == null || ax == null) return;
-        Vec3 head = bones[Bone.HEAD.ordinal()].add(ax[1].scale(3.6)).add(ax[2].scale(4.6));
-        Vec3[] eye = {head.subtract(ax[0].scale(2)), head.add(ax[0].scale(2))};
-        float in = Mth.clamp(age / 2.5f, 0, 1), out = (float) Mth.clamp((s.eyesEnd + 5 - (double) time) / 5, 0, 1), on = in * out;
-        // They come up in a blaze, then burn low and unsteady.
-        float blaze = (float) Math.exp(-Math.max(0, age - 1.5f) / 5f) * in;
-        float live = on * (0.86f + 0.1f * Mth.sin(time * 0.9f) + 0.06f * Mth.sin(time * 2.3f + 1));
-        Look was = s.looks.peekLast();
-        if (was == null || time - was.time > 0.24f) s.looks.addLast(new Look(eye[0], eye[1], time));
-        while (!s.looks.isEmpty() && time - s.looks.peekFirst().time > 9) s.looks.removeFirst();
-        // Only from where her face can be seen.
-        double facing = ax[2].normalize().dot(cam.subtract(head).normalize());
-        float seen = (float) Mth.clamp((facing + 0.05) * 5, 0, 1);
-        for (int i = 0; i < 2; i++) {
-            trail(c, ps, cam, s, i, eye[i], time, live * 0.8f);
-            if (seen <= 0) continue;
-            Vector3f at = local(eye[i], cam);
-            halo(c, ps, camRot, at, 0.17f + 0.2f * blaze, PALE, 0.5f * live * seen);
-            // The eye itself: a slit of light lying on the face, wider than it is tall.
-            Vector3f across = local(ax[0].scale(1.0), Vec3.ZERO);
-            Vector3f slant = local(ax[1].scale(i == 0 ? -0.22 : 0.22), Vec3.ZERO);
-            Vector3f reach = new Vector3f(across).add(slant);
-            float h = 0.03f + 0.012f * blaze, a = live * seen;
-            Vector3f[] slit = {new Vector3f(at).sub(reach), new Vector3f(reach).mul(-0.5f).add(at), new Vector3f(at), new Vector3f(reach).mul(0.5f).add(at), new Vector3f(at).add(reach)};
-            float[] w = {h * 0.35f, h * 0.9f, h, h * 0.9f, h * 0.35f}, al = {a, a, a, a, a};
-            Glow.ribbon(c.order(2), ps, slit, scaled(w, 2.4f), scaled(al, 0.8f), PALE[0], PALE[1], PALE[2]);
-            Glow.ribbon(c.order(2), ps, slit, w, al, 1f, 1f, 1f);
-            Glow.ribbon(c.order(2), ps, slit, scaled(w, 0.6f), al, 1f, 1f, 1f);
-            if (blaze > 0.03f) star(c, ps, cam, camRot, eye[i], 0.62f * blaze + 0.08f, 0.016f * (0.4f + blaze), blaze * seen);
-        }
-    }
-
-    /** The light an eye leaves behind it as she moves. */
-    private static void trail(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stalk s, int side, Vec3 now, float time, float alpha) {
-        int n = s.looks.size() + 1;
-        if (n < 4 || alpha <= 0.02f) return;
-        Vector3f[] p = new Vector3f[n];
-        float[] w = new float[n], a = new float[n];
-        int i = 0;
-        Vec3 prev = null;
-        for (Look l : s.looks) {
-            Vec3 at = side == 0 ? l.left : l.right;
-            // (Brought nearer in one instant, she leaves nothing across the gap.)
-            if (prev != null && prev.distanceTo(at) > 0.7) for (int k = 0; k < i; k++) a[k] = 0;
-            float u = 1 - (time - l.time) / 9f;
-            p[i] = local(at, cam);
-            w[i] = 0.03f * u;
-            a[i] = alpha * u * u;
-            prev = at;
-            i++;
-        }
-        if (prev != null && prev.distanceTo(now) > 0.7) return;
-        p[i] = local(now, cam);
-        w[i] = 0.03f;
-        a[i] = alpha;
-        Glow.ribbon(c.order(2), ps, p, scaled(w, 2.6f), scaled(a, 0.5f), PALE[0], PALE[1], PALE[2]);
-        Glow.ribbon(c.order(2), ps, p, w, a, 0.8f, 0.92f, 1f);
+        Vec3 at = bones[Bone.HEAD.ordinal()].add(ax[1].scale(3.4)).add(ax[2].scale(4.8)).subtract(ax[0].scale(2.4));
+        if (ax[2].dot(cam.subtract(at)) <= 0) return;
+        float k = age / SPARKLE, a = Mth.sin(Mth.PI * (float) Math.pow(k, 0.6));
+        Quaternionf turned = new Quaternionf(camRot).rotateZ(0.5f * k - 0.1f);
+        star(c, ps, cam, turned, at, 0.34f * a, 0.013f * (0.4f + a), a);
     }
 
     /** The line in the ground: a dark cut, white-hot where the point is and cooling behind it. */

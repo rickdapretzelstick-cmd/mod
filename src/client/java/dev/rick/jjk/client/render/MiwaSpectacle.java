@@ -93,22 +93,18 @@ public final class MiwaSpectacle {
         Vec3 fwd = flat(facing), side = fwd.cross(UP).normalize();
         Vec3 lean = side.scale(Math.cos(tilt)).add(UP.scale(Math.sin(tilt)));
         float[] col = gold ? GOLD : PALE;
+        long seed = Double.doubleToLongBits(at.x * 31 + at.z) + now;
         add(now, life, (f, t, age) -> {
-            float head = Mth.clamp(age / 1.2f, 0, 1), fade = 1 - Mth.clamp((age - 1.5f) / (life - 1.5f), 0, 1);
-            float tail = Mth.clamp((age - 1.5f) / life, 0, 1);
-            int n = 22;
+            int n = 40;
             Vec3[] edge = new Vec3[n], in = new Vec3[n];
-            float[] th = new float[n];
+            double r = reach * (1 + 0.1 * t);
             for (int i = 0; i < n; i++) {
-                float u = i / (n - 1f), s = Mth.lerp(u, tail, head);
-                double a = Mth.lerp(s, -1.95, 1.95);
-                th[i] = Mth.sin(Mth.PI * Mth.clamp(u, 0, 1)) * fade;
+                double a = Mth.lerp(i / (n - 1.0), -1.95, 1.95);
                 Vec3 ray = fwd.scale(Math.cos(a)).add(lean.scale(Math.sin(a)));
-                double r = reach * (1 + 0.1 * t);
                 edge[i] = at.add(ray.scale(r));
-                in[i] = at.add(ray.scale(r * (1 - 0.3 * th[i])));
+                in[i] = at.add(ray.scale(r * 0.55));
             }
-            slab(f, edge, in, th, 0.07f, reach * 0.09f, col, fade);
+            SlashArc.cut(f.dark, f.c, f.ps, locals(f, edge), locals(f, in), age, life, col, 0.8f, seed);
         });
     }
 
@@ -388,15 +384,15 @@ public final class MiwaSpectacle {
         float[] th = new float[n], a = new float[n], ga = new float[n], ia = new float[n];
         for (int i = 0; i < n; i++) {
             float u = i / (n - 1f);
-            th[i] = taper == 0 ? (float) Math.pow(u, 0.8) : taper == 1 ? 1 - u : (float) Math.sqrt(Math.max(0, Mth.sin(Mth.PI * u)));
+            th[i] = taper == 0 ? (float) Math.pow(u, 0.8) : taper == 1 ? 1 - u : (float) Math.pow(Math.max(0, Mth.sin(Mth.PI * u)), 1.25);
             a[i] = alpha;
-            ga[i] = alpha * 0.5f;
-            ia[i] = alpha * 0.7f;
+            ga[i] = alpha * 0.38f;
+            ia[i] = alpha * 0.45f;
         }
-        if (dark) Glow.inkBand(f.dark, f.ps, v, scaled(th, width * 1.7f), 0.6f, col[0], col[1], col[2], ia);
-        Glow.ribbon(f.c, f.ps, v, scaled(th, width * 4f), ga, col[0], col[1], col[2]);
-        Glow.ribbon(f.c, f.ps, v, scaled(th, width), a, 1f, 1f, 1f);
-        Glow.ribbon(f.c, f.ps, v, scaled(th, width * 0.5f), a, 1f, 1f, 1f);
+        // A needle of white, painted, in a thin dark edge; its colour only a breath of light round it.
+        if (dark) Glow.inkBand(f.dark, f.ps, v, scaled(th, width * 1.5f), 0.45f, col[0] * 0.2f, col[1] * 0.2f, col[2] * 0.3f, ia);
+        Glow.ribbon(f.c, f.ps, v, scaled(th, width * 3f), ga, col[0], col[1], col[2]);
+        Glow.inkBand(f.c, f.ps, v, scaled(th, width * 0.75f), 0.6f, 1f, 1f, 1f, a);
     }
 
     private static Vec3[] line(Vec3 at, Vec3 d, float half, float lift) {

@@ -54,6 +54,8 @@ public final class BladeTrail {
     private static final int BAND_FROM = 3;
     private static final float GRIP_Y = 2f, GRIP_Z = -0.2f;
     private static final float[] HOT = {1f, 1f, 1f};
+    /** What a cut is made of behind its white edge. */
+    private static final float[] STEEL = {0.5f, 0.76f, 1f};
     /** Subdivisions between two samples when the surface is rebuilt. */
     private static final int SUB = 4;
 
@@ -93,6 +95,10 @@ public final class BladeTrail {
 
     /** A slash drawn whole: the inner-edge and point paths of the cut (world), and when it appeared (ticks). */
     private record Slash(int id, Vec3[] base, Vec3[] tip, float start) {}
+
+    /** How long a cut hangs in the air, running out and tearing apart (ticks). */
+    private static final float SLASH_LIFE = 6.5f;
+    private static float slashTime;
 
     private static final List<Slash> SLASHES = new ArrayList<>();
     /** The clip instances whose slash has already been drawn. */
@@ -169,35 +175,21 @@ public final class BladeTrail {
                 SLASHES.add(new Slash(le.getId(), base, tip, time));
             }
         }
-        SLASHES.removeIf(sl -> time - sl.start > LIFE);
+        slashTime = time;
+        SLASHES.removeIf(sl -> time - sl.start > SLASH_LIFE);
     }
 
     private static void drawSlashes(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float time) {
         if (SLASHES.isEmpty()) return;
         ps.pushPose();
         for (Slash sl : SLASHES) {
-            float fade = clamp(1 - (time - sl.start) / LIFE);
-            if (fade <= 0) continue;
             int n = sl.base.length;
-            int rows = (n - 1) * SUB + 1;
-            Vector3f[] base = new Vector3f[rows], tip = new Vector3f[rows];
-            float[] a = new float[rows], w = new float[rows], ea = new float[rows];
-            for (int r = 0; r < rows; r++) {
-                int i = Math.min(n - 2, r / SUB);
-                float u = r == rows - 1 ? 1 : (r - i * SUB) / (float) SUB;
-                if (r == rows - 1) i = n - 2;
-                int i0 = Math.max(0, i - 1), i3 = Math.min(n - 1, i + 2);
-                base[r] = rel(catmull(sl.base[i0], sl.base[i], sl.base[i + 1], sl.base[i3], u), cam);
-                tip[r] = rel(catmull(sl.tip[i0], sl.tip[i], sl.tip[i + 1], sl.tip[i3], u), cam);
-                // Along the arc: thin at its start, full through the middle, tapering off at the far end.
-                float v = r / (float) (rows - 1);
-                float shape = (float) Math.pow(Math.sin(Math.PI * Math.min(1, v * 1.15)), 0.5) * (0.55f + 0.45f * v);
-                a[r] = 0.85f * fade * shape;
-                w[r] = 0.035f * (0.4f + 0.6f * shape);
-                ea[r] = Math.min(1f, 1.2f * fade * shape);
+            Vector3f[] base = new Vector3f[n], tip = new Vector3f[n];
+            for (int k = 0; k < n; k++) {
+                base[k] = rel(sl.base[k], cam);
+                tip[k] = rel(sl.tip[k], cam);
             }
-            Glow.sweep(c, ps, base, tip, a, 0.0f, HOT[0], HOT[1], HOT[2]);
-            Glow.ribbon(c, ps, tip, w, ea, HOT[0], HOT[1], HOT[2]);
+            SlashArc.cut(c.order(1), c.order(2), ps, tip, base, time - sl.start, SLASH_LIFE, STEEL, 0.62f, sl.id * 7919L + (long) (sl.start * 16));
         }
         ps.popPose();
     }
@@ -268,7 +260,7 @@ public final class BladeTrail {
         if (her == null) return null;
         for (int k = SLASHES.size() - 1; k >= 0; k--) {
             Slash sl = SLASHES.get(k);
-            if (sl.id == id) return nearest(sl.tip, thing);
+            if (sl.id == id && slashTime - sl.start <= LIFE) return nearest(sl.tip, thing);
         }
         ArrayDeque<Sample> q = TRAILS.get(id);
         Sample s = q == null || sheathedPose(id) || bladeHidden(id) ? null : q.peekLast();
