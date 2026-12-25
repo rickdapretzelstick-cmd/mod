@@ -417,7 +417,7 @@ public final class MiwaFx {
                     if (!drawn) return;
                     Vec3 g = groundBelow(level, pos).add(0, 0.06, 0);
                     Flashes.ground(g, 0.4f, s * 1.9f, WHITE, 0.9f, 9, now + 5);
-                    Flashes.shock(g.add(0, 0.05, 0), UP, 0.4f, s * 1.5f, 0.5f, STEEL, 0.8f, 0.1f, 10, now + 5);
+                    Flashes.shock(g.add(0, 0.05, 0), UP, 0.4f, s * 1.5f, 0.5f, STEEL, PALE, 0.8f, 0.1f, 10, now + 5);
                     // Dust thrown out along the ring as it stops, all the way round.
                     // (Not for her: in her dark it would only be holes in the ring.)
                     for (int i = 0; i < (mine ? 0 : q(40)); i++) {
@@ -632,9 +632,13 @@ public final class MiwaFx {
                     if (felt) ScreenEffects.shake(1.2f * s, 22);
                     if (!drawn) return;
                     Vec3 g = groundBelow(level, pos).add(0, 0.06, 0), side = d.cross(UP).normalize();
-                    Flashes.shock(pos, d, 0.3f, 6.5f * s, 0.6f, WHITE, 0.9f, 0.1f, 9, t);
-                    Flashes.shock(g.add(0, 0.05, 0), UP, 0.5f, 9f * s, 0.7f, STEEL, 0.8f, 0.1f, 12, t);
-                    Flashes.ground(g, 0.6f, 8f * s, WHITE, 0.7f, 10, t);
+                    // (No rings: the cut, the earth and the flash carry it.) The blow driven out through their back, low and hard.
+                    Flashes.flash(pos.add(d.scale(0.6)), 3.2f * s, 0.3f, WHITE, 0.9f, 4, t);
+                    MiwaSpectacle.shower(pos, d.add(0, 0.25, 0), Math.round(70 * s), 1.5, 0.45, t);
+                    for (int i = 0; i < q(26); i++) {
+                        Vec3 v = d.scale(0.35 + 0.5 * RNG.nextDouble()).add(side.scale((RNG.nextDouble() - 0.5) * 0.35)).add(0, 0.05 + 0.12 * RNG.nextDouble(), 0);
+                        ClientFx.add(level, g.add(d.scale(0.4)).add(0, 0.3 + 0.6 * RNG.nextDouble(), 0), v.scale(s), Sprite.SMOKE, GREY, 0.5f, 0.35f, 1.3f, 18 + RNG.nextInt(10));
+                    }
                     // The cut goes on through the ground behind them, and splits to either side.
                     MiwaSpectacle.gash(g.subtract(d.scale(0.5)), g.add(d.scale(8 * s)), 0.42f, true, t, 60);
                     for (int i = 0; i < 6; i++) {
@@ -645,7 +649,7 @@ public final class MiwaFx {
                         Vec3 at = g.add(d.scale(i * 1.1 * s)).add(0, 0.1, 0);
                         long when = t + i / 2;
                         later(when, () -> {
-                            crumbs(level, at, d.scale(0.1), q(16), 0.34);
+                            crumbs(level, at, d.scale(0.12), q(26), 0.42);
                             burst(level, at.add(0, 0.3, 0), q(6), 0.16, Sprite.SMOKE, GREY, 1.1f, 26);
                         });
                     }

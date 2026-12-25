@@ -59,7 +59,7 @@ public final class SecondHelpingAbility extends Ability {
             private Vec3 dir = HakariCombat.flat(user);
             private boolean air;
             /** When he reached them, when their fall ends, when he is done. */
-            private int wheelAt = -1, fallAt = -1, endAt = -1;
+            private int wheelAt = -1, fallAt = -1, endAt = -1, bounceAt = -1;
 
             @Override
             public void start() {
@@ -76,15 +76,21 @@ public final class SecondHelpingAbility extends Ability {
                 setPhase(0, HOMING);
             }
 
-            /** Where he wheels from: a leg's length off them, his hips above their shoulders. */
-            private Vec3 stand() {
-                return target.position().add(0, target.getBbHeight() * 0.45, 0).subtract(dir.scale(1.0 + target.getBbWidth() / 4));
+            /**
+             * Where he wheels from ({@code in} 0: far and high enough that his head clears theirs as he goes over) and where
+             * he kicks from ({@code in} 1: a leg's length off, his hips level with the top of their head, so the heel comes
+             * down on it).
+             */
+            private Vec3 stand(double in) {
+                return target.position().add(0, target.getBbHeight() * (0.72 - 0.12 * in), 0)
+                        .subtract(dir.scale(1.3 - 0.75 * in + target.getBbWidth() / 4));
             }
 
             @Override
             public void tick() {
                 JJKConfig.Ryu cfg = RyuCombat.cfg();
                 if (endAt >= 0) {
+                    if (age == bounceAt && target.isAlive() && !Combat.state(target).isEvading()) Motion.set(target, new Vec3(0, 1.15, 0));
                     if (age >= endAt) finish();
                     return;
                 }
@@ -95,7 +101,7 @@ public final class SecondHelpingAbility extends Ability {
                 if (wheelAt < 0) {
                     Vec3 flat = target.position().subtract(user.position()).multiply(1, 0, 1);
                     if (flat.lengthSqr() > 1) dir = flat.normalize();
-                    Vec3 to = stand().subtract(user.position());
+                    Vec3 to = stand(0).subtract(user.position());
                     double dist = to.length();
                     if (dist > 1.1 && age < HOMING) {
                         Motion.set(user, to.normalize().scale(Math.min(dist, 2.2)));
@@ -113,7 +119,8 @@ public final class SecondHelpingAbility extends Ability {
                     // The wheel: he stays on them, and someone caught in the air hangs there for it.
                     boolean near = target.position().distanceTo(user.position()) <= cfg.secondHelpingReach;
                     if (air && near) Motion.set(target, Vec3.ZERO);
-                    Vec3 to = stand().subtract(user.position());
+                    // Head over heels first, then in under his own legs as they come round, and there before the heel falls.
+                    Vec3 to = stand(k >= cfg.secondHelpingKickTick - 4 ? 1 : 0).subtract(user.position());
                     Motion.set(user, near ? to.normalize().scale(Math.min(to.length(), 0.6)) : new Vec3(0, -0.1, 0));
                     HakariCombat.faceTowards(user, user.getEyePosition().add(dir));
                     return;
@@ -137,7 +144,7 @@ public final class SecondHelpingAbility extends Ability {
                         fallAt = age + 1;
                     } else {
                         r = HakariCombat.hit(RyuCombat.strike(user, ID, cfg.secondHelpingDamage, true).tag(AttackTag.OTG)
-                                .knockback(Knockback.set(new Vec3(0, 1.15, 0))).hitstun(30).status(CombatStatus.LAUNCHED, 30)
+                                .knockback(Knockback.HOLD).hitstun(30).status(CombatStatus.LAUNCHED, 30)
                                 .fx(RyuCombat.hitFx("ryu_helping_hit", true), 1.4f).build(), target);
                         endAt = age + 12;
                         Motion.set(user, new Vec3(0, -0.6, 0));
@@ -147,6 +154,8 @@ public final class SecondHelpingAbility extends Ability {
                         endAt = age + 12;
                         return;
                     }
+                    // The heel drives them into the floor first; they come up off it a moment later.
+                    if (!air && target.isAlive()) bounceAt = age + 3;
                     if (!air) Fx.play(level, "ryu_slam_ground", target.position(), Vec3.ZERO, 1f, user.getId());
                     refundRestyle(cfg.secondHelpingRestyleRefund);
                     return;

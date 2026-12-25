@@ -1225,14 +1225,14 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             ctx.waitTicks(20);
             freeze();
             caption(up > 2 ? "STOMP_HIGH" : "STOMP", "", "", "92,255,168");
-            cam(up > 2 ? new float[] {70, 9f, 3.4f, 0.8f} : new float[] {70, 6f, 2.4f, 0.8f});
+            cam(up > 2 ? new float[] {70, 6.5f, 3f, 0.8f} : new float[] {70, 4.8f, 2.2f, 0.8f});
             act((p, d) -> {
                 p.teleportTo(p.getX(), p.getY() + up, p.getZ());
                 p.setDeltaMovement(0, 0.1, 0);
                 p.setOnGround(false);
             });
             tap(AbilitySlot.SKILL_3);
-            film(up > 2 ? 60 : 40);
+            film(up > 2 ? 34 : 24);
             unfreeze();
             resetPlayer();
         }
@@ -1248,7 +1248,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         caption("OPEN", "", "", "255,120,40");
         cam(new float[] {24, 9f, 4.5f, 1.6f});
         tap(AbilitySlot.SKILL_2);
-        film(90);
+        film(78);
         unfreeze();
         resetPlayer();
     }
@@ -1262,7 +1262,8 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             ctx.waitTicks(20);
             freeze();
             caption(up ? "HELPING_AIR" : "HELPING", "", "", "138,200,255");
-            cam(new float[] {80, up ? 9f : 7f, up ? 2.5f : 1.4f, 4.5f});
+            // (Square to the kick and close: whether the heel is on them has to be seen.)
+            cam(new float[] {90, 4.2f, 1.6f, 0.6f});
             if (up) act((p, d) -> {
                 d.teleportTo(d.getX(), d.getY() + 5, d.getZ());
                 d.setNoGravity(true);

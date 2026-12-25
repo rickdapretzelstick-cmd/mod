@@ -315,7 +315,8 @@ clip("ryu_second_helping_whiff", 600, [
 ])
 
 # Second Helping's kick: a whole forward wheel over his own hips, heels over head, tucked tight round the leg that will
-# land; it opens out of the tuck above them and comes down heel first (contact 350 ms, tick 7), and he drops to a crouch.
+# land; it opens out of the tuck above them and comes down heel first on the top of their head (contact 350 ms, tick 7:
+# the leg just past level, held there a moment as it drives them down), and he drops to a crouch.
 def wheel(tip, kick, kick_knee, tuck, knee, chest, arms, y=0.0):
     return {
         "head": {"rot": [min(30, chest), 0, 0]},
@@ -337,10 +338,11 @@ clip("ryu_second_helping_wheel", 900, [
     (110, "LINEAR", wheel(104, -86, 84, -104, 124, 38, -48)),
     (170, "LINEAR", wheel(188, -84, 70, -104, 124, 38, -46)),
     (230, "LINEAR", wheel(270, -112, 24, -90, 118, 26, -60)),
-    (280, "LINEAR", wheel(326, -128, 4, -62, 104, 6, -96)),
-    (350, "EASE_IN", wheel(376, -52, 0, -6, 84, 24, 34)),
-    (430, "EASE_OUT", wheel(384, -34, 4, 8, 66, 30, 44, -1.5)),
-    (431, "LINEAR", wheel(24, -34, 4, 8, 66, 30, 44, -1.5)),
+    (290, "LINEAR", wheel(326, -140, 2, -62, 104, 6, -96)),
+    (350, "EASE_IN", wheel(366, -90, 0, -10, 88, 22, 20)),
+    (400, "LINEAR", wheel(370, -84, 0, -4, 82, 26, 30)),
+    (480, "EASE_OUT", wheel(384, -34, 4, 8, 66, 30, 44, -1.5)),
+    (481, "LINEAR", wheel(24, -34, 4, 8, 66, 30, 44, -1.5)),
     (560, "EASE_OUT", wheel(12, -62, 74, 22, 52, 20, 10, -5)),
     (680, "EASE_IN_OUT", wheel(10, -58, 70, 20, 50, 16, -10, -4.5)),
     (900, "EASE_IN_OUT", merge(GUARD, {"rightShin": {"rot": [0, 0, 0]}, "leftShin": {"rot": [0, 0, 0]}})),
