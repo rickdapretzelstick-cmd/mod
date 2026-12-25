@@ -183,6 +183,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         cam(new float[] {104, 5.6f, 0.6f, 1.4f});
         // Up after them once they start to come down: the first air hit turns the jump into the air lock.
         film(12);
+        // (The player's own client keeps falling in real time between two filmed ticks, which would drop them out of the air lock.)
+        act((p, d) -> p.setNoGravity(true));
         for (int i = 0; i < 40 && (heightAbove() > 3.6 || !falling()); i++) film(1);
         mark("R_AIR");
         cam(new float[] {76, 4.8f, 0.2f, 1.2f});
@@ -202,7 +204,11 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
             if (!dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(p))) refused.append("R_AIR: no air lock, " + d.getBoundingBox().getCenter().distanceTo(p.getEyePosition()) + " away, ground " + d.onGround() + "\n");
         });
         for (int i = 0; i < 4; i++) {
+            if (i == 3) act((p, d) -> {
+                if (!dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(p))) refused.append("R_AIR: let go before the slam\n");
+            });
             if (i > 0) light(MeleeInputPayload.FLAG_AIRBORNE);
+            if (i == 3) act((p, d) -> p.setNoGravity(false));
             film(i == 3 ? 26 : 7);
         }
         ctx.runOnClient(mc -> mc.player.setXRot(0));
