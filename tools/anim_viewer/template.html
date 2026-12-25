@@ -289,7 +289,7 @@ function pose(r, clip, t) {
   s.held.matrix.makeTranslation(side.x, side.y, side.z).multiply(world.rightHand).multiply(new M().makeTranslation(0, 2, -0.2));
   // Drawing or sheathing, it rides the scabbard's curve and the scabbard is pulled back to it (YutaGear#miwaSheathed).
   s.saya.matrix.copy(world.chest).multiply(new M().makeTranslation(2.2, 1, -3.4))
-    .multiply(new M().makeRotationX(177 * Math.PI / 180)).multiply(new M().makeRotationY(-28 * Math.PI / 180)).multiply(new M().makeTranslation(0, 0, -3 * out));
+    .multiply(new M().makeRotationX(177 * Math.PI / 180)).multiply(new M().makeRotationY(-28 * Math.PI / 180)).multiply(new M().makeTranslation(0, 0, -4.5 * out));
   if (sheathed) {
     const gap = 7.5 * out, at = Math.max(0, gap - 1.6);
     s.held.matrix.copy(s.saya.matrix).multiply(new M().makeRotationX(Math.atan(2 * SORI * at / (BLADE * BLADE))))
@@ -317,7 +317,7 @@ function fist(w, side) {
 }
 function sheathedHilt(w, out) {
   const m = w.chest.clone().multiply(new M().makeTranslation(2.2, 1, -3.4)).multiply(new M().makeRotationX(177 * Math.PI / 180)).multiply(new M().makeRotationY(-28 * Math.PI / 180));
-  return { grip: at(m, 0, 0, 2.6 + 4.5 * out), dir: dirOf(m, 0, 0, -1) };
+  return { grip: at(m, 0, 0, 2.6 + 3 * out), dir: dirOf(m, 0, 0, -1) };
 }
 function sampleClip(c) {
   if (c.samples) return c.samples;
@@ -432,8 +432,9 @@ function check(c) {
       }
       const s = ss[i];
       if (lead.hips === null || lead.hips < 2 * STEP) together.push({ from: Math.max(0, s.t - 60), to: s.t, when: s.t, worst: 1, lead });
-      const later = ss[Math.min(ss.length - 1, i + 4)];
-      if (i + 4 < ss.length && later.tipSpeed < s.tipSpeed * 0.06) dead.push({ from: s.t, to: later.t, when: later.t, worst: s.tipSpeed });
+      // Dead: from 3 frames after the peak to a fifth of a second later, the point doesn't even settle (2 px).
+      const rest = ss.slice(i + 3, i + 13), far = Math.max(0, ...rest.map(o => o.tip.distanceTo(rest[0].tip)));
+      if (rest.length === 10 && far < 2) dead.push({ from: s.t, to: rest[9].t, when: rest[3].t, worst: s.tipSpeed });
       return { t: s.t, lead };
     });
     add('stiffhips', together, x => x.lead.hips === null ? 'Cut with no drive from the hips' : 'Hips and blade move together, hips should lead');

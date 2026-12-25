@@ -170,7 +170,7 @@ ONLY = set(a for a in sys.argv[1:] if not a.startswith('-'))
 _NOTO_GRIP = (7.5, 11.0, 7.0)
 
 
-SLIDE = 4.5   # px her right hand draws the sword along the scabbard at Saya(1) (client/render/YutaGear.MIWA_SLIDE)
+SLIDE = 3.0   # px her right hand draws the sword along the scabbard at Saya(1) (client/render/YutaGear.MIWA_SLIDE)
 BARE = 40.0   # ms the blade isn't drawn as it goes into the scabbard's mouth, or just after it comes out
 
 
@@ -697,7 +697,7 @@ def _run(tw=10, lean=22):
 
 def _wide(tw, deep=1.0):
     """Planted wide for a finisher: feet far apart, hips low, the cut driven from the legs."""
-    return pose(body(twist=tw, lean=10, crouch=4.2 * deep, fwd=2.5, head_down=2, head_turn=-tw * 0.3),
+    return pose(body(twist=tw, lean=15, crouch=5.8 * deep, fwd=2.5, head_down=2, head_turn=-tw * 0.3),
                 leg('right', -48 * deep, 46 * deep, 10, -8), leg('left', 40 * deep, 26 * deep, 10, 10))
 
 
@@ -713,7 +713,7 @@ def moveset_clips():
     feet_l = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), _sink(-32, 1.0))
     yoko_l = (ext((-0.9, -0.2, 0.35), 8.4), (-0.92, 0.0, 0.38), _edge_to((-0.92, 0.0, 0.38), (0.3, 0, 1)), cut_body(30, crouch=2.6))
     rev_thru = ((1.0, 16.0, 11.5), (0.3, 0.0, 0.95), _edge_to((0.3, 0.0, 0.95), (1, 0, 0)), cut_body(0, crouch=2.8, fwd=1.5))
-    yoko_r = (ext((0.92, -0.2, 0.3)), (0.96, 0.02, 0.28), _edge_to((0.96, 0.02, 0.28), (0.2, 0, -1)), cut_body(-34, crouch=2.8, fwd=1.5))
+    yoko_r = (ext((0.92, -0.2, 0.3)), (0.96, 0.02, 0.28), _edge_to((0.96, 0.02, 0.28), (0.2, 0, -1)), cut_body(-34, lean=13, crouch=5.0, fwd=2.0, lunge=1.5))
     over_l = (ext((-0.3, 1.0, -0.15), 8.4), (-0.3, 0.85, -0.43), _edge_to((-0.3, 0.85, -0.43), (-0.3, 0.4, -0.9)), _wind(-24))
     gk_down = ((0.0, 16.5, 12.0), (0.55, -0.35, 0.76), _edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), _sink(12, 0.8, fwd=4.5))
     feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), _edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), _sink(30, 1.2, fwd=5.0))
@@ -765,8 +765,8 @@ def moveset_clips():
 
     # 1 in the stance · Perfect Draw: dead still for 7 ticks, the step (7-8), the cut on 9 (450 ms); noto on 27.
     still = stance_body(1.18, twist=30)
-    lunge = cut_body(-20, lean=14, crouch=4.4, fwd=3.0, lunge=1.35)
-    end_draw = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-46, crouch=4.0, fwd=3.0, lunge=1.35))
+    lunge = cut_body(-20, lean=17, crouch=5.6, fwd=3.0, lunge=1.6)
+    end_draw = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-46, lean=17, crouch=6.2, fwd=3.0, lunge=1.7))
     pd_thru = (ext((-0.1, -0.38, 0.92), 7.8), (0.1, 0.02, 0.99), (0.99, 0.0, -0.1), lunge)
     # The hilt first slides out along the scabbard's own line (the blade still in it), then turns.
     pd_slide = Saya(1.0)
@@ -889,7 +889,7 @@ def absolute_clips():
                                   K(480, deep, None, 'saya', 'out')], blend_in=60, blend_out=160, step=25)
     # The automatic draw (contact 50 ms: the server's cut is already landing), home again by 320 ms.
     yoko = ((1.0, 15.0, 11.5), (0.2, 0.0, 0.98), _edge_to((0.2, 0.0, 0.98), (1, 0, 0)), cut_body(-6, crouch=3.6, lunge=1.25))
-    yoko_end = (ext((0.92, -0.25, 0.3)), (0.96, 0.05, 0.28), _edge_to((0.96, 0.05, 0.28), (0.2, 0, -1)), cut_body(-34, crouch=3.6, lunge=1.25))
+    yoko_end = (ext((0.92, -0.25, 0.3)), (0.96, 0.05, 0.28), _edge_to((0.96, 0.05, 0.28), (0.2, 0, -1)), cut_body(-34, lean=13, crouch=5.0, lunge=1.5))
     cut('miwa_abs_cut', 460, 50, [K(0, stance_body(1.0, twist=16), low_draw, 'saya')], yoko, yoko_end,
         [K(260, cut_body(-22, crouch=3.0), NOTO_KEY, 'saya', 'inout'), K(320, deep, None, 'saya', 'in'), K(460, deep, None, 'saya', 'linear')], 8)
     # The release: eight ticks sinking, dead still (held); then the widest cut she has, a long zanshin, noto at 700 ms.
@@ -900,13 +900,19 @@ def absolute_clips():
     wide_end = (ext((0.97, -0.3, 0.05)), (0.99, 0.0, -0.05), (-0.05, 0.0, -0.99), _wide(-54, 1.2))
     cut('miwa_abs_release', 960, 60, [K(0, stance_body(1.3, twist=24), low_draw, 'saya')], wide, wide_end, noto(700, ready, 960, wide_end), 8)
     # The chase: low, long strides, the hand on the hilt and the eyes on them (held until she arrives).
-    run_a, run_b = _run(20, 30), _run(26, 34)
-    build('miwa_abs_dash', 500, [K(0, stance_body(1.2, twist=30), None, 'saya'), K(90, run_a, None, 'saya', 'out'), K(500, run_b, None, 'saya', 'linear')],
+    def stride(front, lift):
+        # Full strides, the hand never leaving the hilt: the leading leg reaching, the other driving off behind her.
+        back = 'left' if front == 'right' else 'right'
+        return pose(body(twist=20 + (4 if front == 'right' else -4), lean=30, crouch=2.6 - lift, fwd=2.0, head_down=-12),
+                    leg(front, -62 + 14 * lift, 42 + 34 * lift, 4), leg(back, 44 - 20 * lift, 34 + 46 * lift, 4))
+    build('miwa_abs_dash', 500, [K(0, stance_body(1.2, twist=30), None, 'saya'), K(70, stride('right', 0), None, 'saya', 'out')]
+          + [K(70 + 70 * i, stride('right' if i // 2 % 2 == 0 else 'left', i % 2) if i % 2 == 0 else stride('left' if i // 2 % 2 == 0 else 'right', 1), None, 'saya', 'inout') for i in range(1, 6)]
+          + [K(500, stride('left', 0), None, 'saya', 'inout')],
           hold=True, blend_in=40, step=30)
     # On arrival (contact 50 ms): straight from the run into the draw, through and past them; noto at 700 ms.
-    lunge = cut_body(-20, lean=16, crouch=4.4, fwd=3.0, lunge=1.4)
+    lunge = cut_body(-20, lean=18, crouch=5.8, fwd=3.0, lunge=1.65)
     thru = (ext((-0.1, -0.38, 0.92), 7.8), (0.1, 0.02, 0.99), (0.99, 0.0, -0.1), lunge)
-    end = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-50, crouch=4.2, fwd=3.0, lunge=1.4))
+    end = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-50, lean=18, crouch=6.4, fwd=3.0, lunge=1.75))
     cut('miwa_abs_draw', 960, 50, [K(0, cut_body(10, lean=18, crouch=4.0, lunge=1.3), low_draw, 'saya')], thru, end, noto(700, ready, 960, end), 8)
 
     # The deflect. The catch: whipped up into the beam (100 ms), driven back by it, set against it.

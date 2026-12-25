@@ -63,6 +63,7 @@ class Natural:
         self.on = AMOUNT > 0
         self.in_saya = in_saya
         self.moves = self.on and not loop and any(not in_saya(k) for k in keys)
+        self.airborne = '_air' in name or name.endswith(('downslam', 'stomp'))
         self.feet = self.on and not any(a in name for a in AIR)
         self.drops, self.blade_drops = [], []
         if self.moves:
@@ -121,12 +122,19 @@ class Natural:
                 out['hips']['rot'][0] += 0.8 * sink
         if self.feet:
             self._feet(t, w, out)
+        elif not self.airborne:
+            # Moving feet are left to the clip, but never through the floor: she rides up on the lower one.
+            world = ik.fk(out)
+            sunk = max(self._sole(world, s)[1] for s in ('right', 'left')) - FLOOR
+            if sunk > 0:
+                p = list(out.get('root', {}).get('pos', [0, 0, 0]))
+                out['root'] = dict(out.get('root', {}), pos=[p[0], p[1] + sunk, p[2]])
         return out
 
     def blade(self, t, grip, blade, edge):
         if not self.moves:
             return grip, blade, edge
-        w = self.window(t)
+        w = self.window(t)   # (the floor counts on every frame, so chained clips still meet)
         i = max([j for j in range(len(self.keys)) if self.keys[j].t <= t + 1e-6] or [0])
         a, b = self.keys[i], self.keys[min(i + 1, len(self.keys) - 1)]
         if self.in_saya(a) and self.in_saya(b) or self.in_saya(a) and t <= a.t:
@@ -143,7 +151,7 @@ class Natural:
             blade = blade + np.array([0, 0.045 * sink, 0])
             blade = blade / np.linalg.norm(blade)
         low = (FLOOR - 0.9 - grip[1]) / ik.BLADE_LEN
-        if blade[1] > low and low > -0.95 and w > 0.3 * AMOUNT and not (self.in_saya(a) or self.in_saya(b)):  # (model y runs down)
+        if blade[1] > low and low > -0.95 and not (self.in_saya(a) or self.in_saya(b)):  # (model y runs down)
             flat = np.array([blade[0], 0, blade[2]])
             n = np.linalg.norm(flat)
             if n > 1e-6:
@@ -160,7 +168,9 @@ class Natural:
     def _stance(self, bod):
         """Where each sole is in a key pose (its middle, and its lowest point, never under the floor)."""
         w = ik.fk(bod)
-        return {s: (self._sole(w, s)[0], min(FLOOR, self._sole(w, s)[1])) for s in ('right', 'left')}
+        # (A foot authored just off the floor was meant to stand on it.)
+        plant = lambda low: FLOOR if low > FLOOR - 4 else low
+        return {s: (self._sole(w, s)[0], plant(self._sole(w, s)[1])) for s in ('right', 'left')}
 
     def _feet(self, t, w, out):
         tt = max(0.0, min(self.duration, t + (FEET_LEAD * w if self.moves else 0)))
@@ -174,6 +184,7 @@ class Natural:
             lift = min(2.2, 0.5 * far) * math.sin(math.pi * u) if far > 1.5 else 0.0
             want = pa + (pb - pa) * u
             low = la + (lb - la) * u - lift
+            flat = 0.7 if want[2] < 0 and lift < 0.3 and low > FLOOR - 0.5 else 0.08
             thigh, shin, foot = side + 'Thigh', side + 'Shin', side + 'Foot'
             base = {k: list(out.get(k, {}).get('rot', [0, 0, 0])) for k in (thigh, shin, foot)}
             world = ik.fk({k: v for k, v in out.items() if k in ('root', 'hips')})['hips']
@@ -191,7 +202,9 @@ class Natural:
                     step[:3, 3] = np.array(ik.REST[bone]) - np.array(ik.REST[prev])
                     m, prev = m @ step, bone
                 p = (m @ FOOT.T).T[:, :3]
-                return np.concatenate([[p[1][0] - want[0], p[1][2] - want[2], 2 * (p[:, 1].max() - low)], 0.012 * x, [0.02 * (x[3] - self.fix[side][3])]])
+                return np.concatenate([[p[1][0] - want[0], p[1][2] - want[2], 2 * (p[:, 1].max() - low),
+                                        # (the front sole lies flat; the back foot may stand on its ball)
+                                        flat * (p[0][1] - p[2][1])], 0.012 * x, [0.02 * (x[3] - self.fix[side][3])]])
             x = ik._least(res, self.fix[side].copy(), np.full(4, -90.0), np.full(4, 90.0), 25).x
             self.fix[side] = x
             for bone, r in solved(x).items():

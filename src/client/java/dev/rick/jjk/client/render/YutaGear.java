@@ -153,7 +153,7 @@ public final class YutaGear {
     }
 
     /** At full slide: how far the sword is out along the scabbard's line, and how far back the scabbard is drawn (px). */
-    public static final float MIWA_SLIDE = 4.5f, MIWA_SAYA_BACK = 3f;
+    public static final float MIWA_SLIDE = 3f, MIWA_SAYA_BACK = 4.5f;
 
     /**
      * Miwa's scabbard at her hip and, if {@code sword}, the sword in it slid {@code out} (0..1) of the way: the blade keeps to
