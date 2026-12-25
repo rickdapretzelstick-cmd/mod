@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.camera;
 
+import dev.rick.jjk.client.fx.CameraWork;
 import dev.rick.jjk.client.fx.ScreenEffects;
 import dev.rick.jjk.config.JJKConfig;
 import net.minecraft.client.CameraType;
@@ -72,6 +73,64 @@ public final class CameraDirector {
         return JJKConfig.get().client.reducedCameraMotion;
     }
 
+    private static double shotAt = Double.NEGATIVE_INFINITY;
+
+    /** Whether placed shots of one's own moves are on at all: Camera Work on Full, and no Reduced Camera Motion. */
+    public static boolean shots() {
+        return JJKConfig.get().client.cameraWork >= 2 && !reducedMotion();
+    }
+
+    /**
+     * Whether a shot may start now: never within {@link CameraLimits#SHOT_EVERY_MS} of the last one's start (the move then
+     * keeps its small camera work). Asking takes the turn.
+     */
+    public static boolean takeShot() {
+        double now = dev.rick.jjk.client.fx.FxClock.nanos() / 1e6;
+        if (!shots() || now >= shotAt && now - shotAt < CameraLimits.SHOT_EVERY_MS) return false;
+        shotAt = now;
+        return true;
+    }
+
+    /** An ultimate's shot: always its own, and it counts for whatever comes after it. */
+    public static boolean takeUltimateShot() {
+        if (!shots()) return false;
+        shotAt = dev.rick.jjk.client.fx.FxClock.nanos() / 1e6;
+        return true;
+    }
+
+    /**
+     * Whether someone besides this player and {@code targetId} is in the fight (another player, or a mob on the attack,
+     * within 16 blocks): then a finisher skips its shot, so nobody is hit while watching their own kill.
+     */
+    public static boolean crowded(int targetId) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return false;
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (e == mc.player || e.getId() == targetId || !e.isAlive() || e.isSpectator() || e.distanceToSqr(mc.player) > 256) continue;
+            if (e instanceof net.minecraft.world.entity.player.Player || e instanceof net.minecraft.world.entity.Mob m && m.isAggressive()) return true;
+        }
+        return false;
+    }
+
+    /** Tests: told of every frame's view, after everything has had its say. */
+    public interface Probe {
+        void frame(@Nullable String owner, float vanillaYaw, float vanillaPitch, float yaw, float pitch, float tilt);
+    }
+
+    @Nullable public static volatile Probe probe;
+    /** Tests: the zoom of the last frame (1: none). */
+    public static float lastZoom = 1;
+
+    /** Lets the next shot start at once (tests, leaving a world). */
+    public static void reset() {
+        shotAt = Double.NEGATIVE_INFINITY;
+    }
+
+    /** Degrees the view is tipped to the right this frame: a move's lean, and none while a shot has the view. */
+    public static float tilt(float partialTicks, boolean steady) {
+        return steady || lastOwner != null ? 0 : CameraLimits.tilt(CameraWork.tilt(partialTicks));
+    }
+
     /** The stage that last moved the view (tests, debugging), or null. */
     @Nullable
     public static String owner() {
@@ -99,6 +158,14 @@ public final class CameraDirector {
             lastOwner = e.id;
             if (e.stage.last()) return new double[] {pos.x, pos.y, pos.z, yaw, pitch, moved ? 1 : 0};
         }
+        if (!steady && lastOwner == null) {
+            // Further back along the view: what the crosshair is on doesn't change.
+            Vec3 back = CameraWork.pullBack(pos, yaw, pitch, partialTicks);
+            if (back != null) {
+                pos = back;
+                moved = touched = true;
+            }
+        }
         if (!steady) {
             float dy = ScreenEffects.yawOffset(partialTicks), dx = ScreenEffects.pitchOffset(partialTicks);
             if (dy != 0 || dx != 0) {
@@ -116,7 +183,8 @@ public final class CameraDirector {
             float f = e.stage.fov();
             if (!Float.isNaN(f)) return f;
         }
-        float m = ScreenEffects.fovMultiplier(partialTicks) * zoom;
+        lastZoom = ScreenEffects.fovMultiplier(partialTicks);
+        float m = lastZoom * zoom;
         return m != 1f ? vanilla * m : vanilla;
     }
 

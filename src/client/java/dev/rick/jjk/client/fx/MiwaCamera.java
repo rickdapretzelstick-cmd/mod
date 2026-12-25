@@ -42,7 +42,7 @@ public final class MiwaCamera {
     /** The rush's first connected cut (finisher = false), or its connected finisher (true), at {@code at}. */
     static void rush(Vec3 at, boolean finisher) {
         Minecraft mc = Minecraft.getInstance();
-        if (CameraDirector.reducedMotion() || mc.player == null || mc.level == null) return;
+        if (!CameraDirector.shots() || mc.player == null || mc.level == null) return;
         if (finisher) {
             // Only as the end of a rush this screen is already framing (no cold start on the last beat).
             if (kind != 1) return;
@@ -57,12 +57,12 @@ public final class MiwaCamera {
             restart();
             return;
         }
-        if (kind != 0) return;
+        if (kind != 0 || !mayFinish(mc, at)) return;
         begin(at, mc);
         kind = 1;
         lengthMs = 750;
         seq = new ShotSequence().then(k -> {
-            double a = Math.atan2(side.x, side.z) + Math.toRadians(-25 + 70 * Shots.ease(k));
+            double a = Math.atan2(side.x, side.z) + Math.toRadians(-25 + 58 * Shots.ease(k));
             return Shots.orbit(target(), 3.6 - 0.5 * k, 0.6, a);
         }, 750);
         restart();
@@ -71,7 +71,10 @@ public final class MiwaCamera {
     /** A true Perfect Draw's cut snapping at {@code at}; from the ultimate it holds through the cuts that follow. */
     static void perfect(Vec3 at, boolean ultimate, double ms) {
         Minecraft mc = Minecraft.getInstance();
-        if (CameraDirector.reducedMotion() || mc.player == null || mc.level == null || kind != 0 && kind != 5) return;
+        if (!CameraDirector.shots() || mc.player == null || mc.level == null || kind != 0 && kind != 5) return;
+        // (From the ultimate it is one shot with the walk before it.)
+        if (ultimate || kind == 5) CameraDirector.takeUltimateShot();
+        else if (!mayFinish(mc, at)) return;
         begin(at, mc);
         kind = 3;
         if (ultimate) {
@@ -96,7 +99,7 @@ public final class MiwaCamera {
      */
     static void returned(Vec3 feet, Vec3 dir) {
         Minecraft mc = Minecraft.getInstance();
-        if (CameraDirector.reducedMotion() || mc.player == null || mc.level == null) return;
+        if (!CameraDirector.shots() || mc.player == null || mc.level == null) return;
         LivingEntity sender = null;
         double best = 0.9;
         for (Entity e : mc.level.entitiesForRendering()) {
@@ -108,6 +111,7 @@ public final class MiwaCamera {
             }
         }
         if (sender == null) return;
+        CameraDirector.takeUltimateShot();
         anchor = feet.add(0, 1.1, 0);
         lastTarget = null;
         targetId = sender.getId();
@@ -132,7 +136,8 @@ public final class MiwaCamera {
     /** Locked on: in on her own face, over the raised blade, until her eyes fill the view. */
     static void stare(Vec3 reach) {
         Minecraft mc = Minecraft.getInstance();
-        if (CameraDirector.reducedMotion() || mc.player == null || mc.level == null) return;
+        if (!CameraDirector.shots() || mc.player == null || mc.level == null) return;
+        CameraDirector.takeUltimateShot();
         begin(mc.player.position().add(reach).add(0, 1, 0), mc);
         stalk(new ShotSequence()
                 .then(k -> face(3.0 - 0.7 * Shots.ease(k), 0.9 - 0.25 * k, -0.35), 420)
@@ -197,6 +202,12 @@ public final class MiwaCamera {
         return Shots.place(eyes, eyes.add(along.scale(away)).add(side.scale(aside)).add(0, up * 0.5, 0));
     }
 
+    /** Nobody else in the fight, and long enough since the last shot. */
+    private static boolean mayFinish(Minecraft mc, Vec3 at) {
+        LivingEntity t = nearestLiving(mc, at);
+        return !CameraDirector.crowded(t == null ? -1 : t.getId()) && CameraDirector.takeShot();
+    }
+
     private static void begin(Vec3 at, Minecraft mc) {
         anchor = at;
         lastTarget = null;
@@ -235,7 +246,7 @@ public final class MiwaCamera {
     }
 
     public static boolean active() {
-        return since != 0 && !CameraDirector.reducedMotion();
+        return since != 0 && CameraDirector.shots();
     }
 
     /** Ends it (its time is up, or it was interrupted: she was hit, died, or the target is gone). */

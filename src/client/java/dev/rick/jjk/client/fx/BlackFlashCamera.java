@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 public final class BlackFlashCamera {
     private static long since;
     private static double lengthMs;
+    private static int hurtBefore;
     private static int bodyId = -1, strikerId = -1;
     private static Vec3 contact = Vec3.ZERO, side = new Vec3(1, 0, 0);
     @Nullable private static Vec3 lastBody;
@@ -27,8 +28,12 @@ public final class BlackFlashCamera {
 
     /** A lethal Black Flash at {@code at}: the body {@code body}, its build-up {@code buildMs} long, struck by {@code striker}. */
     static void start(Vec3 at, int body, int striker, double buildMs) {
-        if (CameraDirector.reducedMotion()) return;
         Minecraft mc = Minecraft.getInstance();
+        // In a fight of three or more there is no shot: nobody is hit while watching it.
+        int other = mc.player != null && mc.player.getId() == body ? striker : body;
+        if (CameraDirector.crowded(other) || !CameraDirector.takeShot()) return;
+        MoveCamera.stop();
+        hurtBefore = mc.player == null ? 0 : mc.player.hurtTime;
         bodyId = body;
         strikerId = striker;
         contact = at;
@@ -38,15 +43,17 @@ public final class BlackFlashCamera {
         Vec3 along = Shots.flatDir(from, at);
         side = Shots.perpendicular(along, 1);
         double build = Math.max(400, buildMs);
-        double follow = 1300;
+        double follow = Math.max(500, Math.min(1300, dev.rick.jjk.client.camera.CameraLimits.SHOT_MS - build));
+        // Round them no faster than a view may turn.
+        double sweep = Math.min(110, build * 0.72 / 1000 * dev.rick.jjk.client.camera.CameraLimits.TURN / 1.5);
         lengthMs = build + follow;
-        since = System.nanoTime();
+        since = FxClock.nanos();
         seq = new ShotSequence()
                 // The contact: low and close, side-on, the two of them locked in it.
                 .then(k -> Shots.place(contact, contact.add(side.scale(2.6 - 0.4 * k)).add(0, -0.6, 0).subtract(along.scale(0.6))), build * 0.28)
                 // The power amping up: a slow orbit round the held body, pushing in.
                 .then(k -> {
-                    double a = Math.atan2(side.x, side.z) + Math.toRadians(-20 + 110 * Shots.ease(k));
+                    double a = Math.atan2(side.x, side.z) + Math.toRadians(-20 + sweep * Shots.ease(k));
                     return Shots.orbit(body(), 3.4 - 1.1 * k, 0.5 + 0.4 * k, a);
                 }, build * 0.72, ShotSequence.Join.MOVE, 160)
                 // The launch: pulled back and up, following the body away.
@@ -67,20 +74,24 @@ public final class BlackFlashCamera {
     }
 
     public static boolean active() {
-        return since != 0 && !CameraDirector.reducedMotion();
+        return since != 0 && CameraDirector.shots();
     }
 
     public static void tick(Minecraft mc) {
-        if (since != 0 && ((System.nanoTime() - since) / 1e6 > lengthMs || mc.player == null || !mc.player.isAlive() && mc.player.getId() != bodyId)) {
+        if (since != 0 && ((FxClock.nanos() - since) / 1e6 > lengthMs || mc.player == null || !mc.player.isAlive() && mc.player.getId() != bodyId)) {
             since = 0;
         }
+        if (since == 0 || mc.player == null) return;
+        // The striker, hit by someone: the view is theirs again.
+        if (mc.player.getId() == strikerId && mc.player.hurtTime > hurtBefore) since = 0;
+        hurtBefore = mc.player.hurtTime;
     }
 
     /** {x, y, z, yaw, pitch}, or null when not in use. */
     @Nullable
     public static double[] apply(Vec3 vanillaPos, float vanillaYaw, float vanillaPitch) {
         if (!active() || seq == null) return null;
-        Frame f = seq.at((System.nanoTime() - since) / 1e6);
+        Frame f = seq.at((FxClock.nanos() - since) / 1e6);
         return f == null ? null : f.array();
     }
 

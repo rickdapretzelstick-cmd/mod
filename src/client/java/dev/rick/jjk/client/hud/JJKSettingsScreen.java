@@ -23,7 +23,7 @@ public class JJKSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        int bw = 220, x = width / 2 - bw / 2, y = height / 4 + 10;
+        int bw = 220, x = width / 2 - bw / 2, y = height / 4 + 10, half = (bw - 4) / 2;
         addRenderableWidget(Button.builder(modeText(), b -> {
             CombatMode.toggle();
             b.setMessage(modeText());
@@ -40,17 +40,21 @@ public class JJKSettingsScreen extends Screen {
             JJKConfig.save();
             b.setMessage(toggleText("Combo counter", JJKConfig.get().client.showComboCounter));
         }).bounds(x, y + 76, bw, 20).build());
-        addRenderableWidget(Button.builder(toggleText("Reduced camera motion", JJKConfig.get().client.reducedCameraMotion), b -> {
+        addRenderableWidget(Button.builder(toggleText("Reduced motion", JJKConfig.get().client.reducedCameraMotion), b -> {
             JJKConfig.get().client.reducedCameraMotion = !JJKConfig.get().client.reducedCameraMotion;
             JJKConfig.save();
-            b.setMessage(toggleText("Reduced camera motion", JJKConfig.get().client.reducedCameraMotion));
-        }).bounds(x, y + 100, bw, 20).build());
+            b.setMessage(toggleText("Reduced motion", JJKConfig.get().client.reducedCameraMotion));
+        }).bounds(x + bw - half, y + 100, half, 20).build());
+        addRenderableWidget(Button.builder(cameraText(), b -> {
+            JJKConfig.get().client.cameraWork = (JJKConfig.get().client.cameraWork + 2) % 3;
+            JJKConfig.save();
+            b.setMessage(cameraText());
+        }).bounds(x, y + 100, half, 20).build());
         addRenderableWidget(Button.builder(toggleText("Impact frames", JJKConfig.get().client.impactFrames), b -> {
             JJKConfig.get().client.impactFrames = !JJKConfig.get().client.impactFrames;
             JJKConfig.save();
             b.setMessage(toggleText("Impact frames", JJKConfig.get().client.impactFrames));
         }).bounds(x, y + 124, bw, 20).build());
-        int half = (bw - 4) / 2;
         addRenderableWidget(Button.builder(toggleText("Reduced flashes", JJKConfig.get().client.reducedFlashes), b -> {
             JJKConfig.get().client.reducedFlashes = !JJKConfig.get().client.reducedFlashes;
             JJKConfig.save();
@@ -78,6 +82,14 @@ public class JJKSettingsScreen extends Screen {
         return CombatMode.enabled()
                 ? Component.literal("Combat Mode: ").append(Component.literal("ON").withStyle(ChatFormatting.AQUA))
                 : Component.literal("Combat Mode: ").append(Component.literal("VANILLA").withStyle(ChatFormatting.GRAY));
+    }
+
+    private static Component cameraText() {
+        return Component.literal("Camera work: " + switch (JJKConfig.get().client.cameraWork) {
+            case 0 -> "OFF";
+            case 1 -> "SUBTLE";
+            default -> "FULL";
+        });
     }
 
     private static Component motionText() {

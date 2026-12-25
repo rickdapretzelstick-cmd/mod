@@ -44,6 +44,12 @@ public final class ShotSequence {
         return beats.size() - 1;
     }
 
+    /** Degrees between where two frames look. */
+    private static double turn(Frame a, Frame b) {
+        double dot = a.look().subtract(a.pos()).normalize().dot(b.look().subtract(b.pos()).normalize());
+        return Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, dot))));
+    }
+
     /** The frame at {@code t} ms into the sequence, or null if it has no shots. */
     @Nullable
     public Frame at(double t) {
@@ -56,10 +62,13 @@ public final class ShotSequence {
                 double local = Math.max(0, t - start);
                 double k = still ? 0.5 : Math.min(1, local / b.ms);
                 Frame here = b.shot.apply(k);
-                if (!still && i > 0 && b.join == Join.MOVE && local < b.joinMs) {
-                    Beat prev = beats.get(i - 1);
-                    Frame from = prev.shot.apply(1);
-                    return from.lerp(here, Shots.ease(local / Math.max(1, b.joinMs)));
+                if (!still && i > 0 && b.join == Join.MOVE) {
+                    Frame from = beats.get(i - 1).shot.apply(1);
+                    // Slower if it has far to turn, and a cut if there is no time to turn gently.
+                    // (Small turns never cut: a cut has to change the picture, or it reads as a jolt.)
+                    double turn = turn(from, here), join = Math.max(b.joinMs, turn * 1.5 / CameraLimits.TURN * 1000);
+                    if (turn < 30) join = Math.min(join, b.ms);
+                    if (local < join && join <= b.ms) return from.lerp(here, Shots.ease(local / Math.max(1, join)));
                 }
                 return here;
             }

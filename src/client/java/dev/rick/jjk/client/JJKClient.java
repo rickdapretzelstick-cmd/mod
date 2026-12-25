@@ -22,7 +22,6 @@ import dev.rick.jjk.core.net.FxPayload;
 import dev.rick.jjk.core.net.StatusPayload;
 import dev.rick.jjk.core.combat.HitResult;
 import dev.rick.jjk.entity.BlueEntity;
-import dev.rick.jjk.gojo.HollowPurpleAbility;
 import dev.rick.jjk.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -137,13 +136,24 @@ public class JJKClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(JJKClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(InputHandler::beforeVanillaKeys);
         // The server holsters a drawn cursed tool while Combat Mode is off: tell it where this client stands.
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CombatMode.sync());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            CombatMode.sync();
+            // Once ever: where to turn the camera down, for anyone it makes feel sick.
+            if (dev.rick.jjk.config.JJKConfig.get().client.cameraWorkTold || client.player == null) return;
+            dev.rick.jjk.config.JJKConfig.get().client.cameraWorkTold = true;
+            dev.rick.jjk.config.JJKConfig.save();
+            client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "Jujutsu: Camera Work is on Full. If the camera moves too much for you: Esc, JJK Settings, Camera work.").withStyle(net.minecraft.ChatFormatting.GRAY));
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             InputHandler.releaseAll(null);
             ClientState.reset();
             dev.rick.jjk.client.hud.YutaHud.reset();
             ClientAnimations.clear();
             ScreenEffects.reset();
+            dev.rick.jjk.client.fx.CameraWork.reset();
+            dev.rick.jjk.client.fx.MoveCamera.stop();
+            dev.rick.jjk.client.camera.CameraDirector.reset();
             dev.rick.jjk.client.render.Flashes.clear();
             dev.rick.jjk.client.render.FlungBlocks.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
@@ -184,6 +194,10 @@ public class JJKClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(AnimPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null) ClientAnimations.play(p.entityId(), p.anim(), p.speed(), mc.level.getGameTime());
+            if (mc.player != null && p.entityId() == mc.player.getId()) {
+                dev.rick.jjk.client.fx.CameraWork.clip(p.anim());
+                dev.rick.jjk.client.fx.MoveCamera.clip(p.anim());
+            }
         });
         ClientPlayNetworking.registerGlobalReceiver(StatusPayload.TYPE, (p, ctx) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -203,21 +217,17 @@ public class JJKClient implements ClientModInitializer {
             if (p.ability().isEmpty()) {
                 dev.rick.jjk.client.anim.ClientAnimations.castEnded(p.entityId(), now);
                 ClientState.CASTS.remove(p.entityId());
-                if (mc.player != null && p.entityId() == mc.player.getId()) ScreenEffects.fovHold(0);
+                if (mc.player != null && p.entityId() == mc.player.getId()) {
+                    ScreenEffects.fovHold(0);
+                    dev.rick.jjk.client.fx.CameraWork.castEnded();
+                }
                 return;
             }
             ClientState.Cast old = ClientState.CASTS.get(p.entityId());
             long start = old != null && old.ability().equals(p.ability()) ? old.startTick() : now;
             ClientState.CASTS.put(p.entityId(), new ClientState.Cast(p.ability(), p.phase(), p.duration(), start, now));
             if (mc.player != null && p.entityId() == mc.player.getId()) {
-                // Charging narrows the view; Purple and the domain sign pull it in hardest.
-                float hold = switch (p.ability()) {
-                    case "red" -> -0.05f;
-                    case HollowPurpleAbility.ID -> p.phase() >= HollowPurpleAbility.PHASE_FUSION ? -0.12f : -0.06f;
-                    case "unlimited_void" -> -0.1f;
-                    default -> 0f;
-                };
-                ScreenEffects.fovHold(p.phase() == HollowPurpleAbility.PHASE_FIRED && p.ability().equals(HollowPurpleAbility.ID) ? 0 : hold);
+                dev.rick.jjk.client.fx.MoveCamera.phase(p.ability(), p.phase(), p.duration());
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(ComboPayload.TYPE, (p, ctx) -> {
@@ -229,8 +239,7 @@ public class JJKClient implements ClientModInitializer {
             ClientState.lastHitOutcome = p.outcome();
             // Hit confirm: a small kick so connecting feels different from whiffing.
             if (p.outcome() == HitResult.Outcome.HIT.ordinal() || p.outcome() == HitResult.Outcome.GUARD_BROKEN.ordinal()) {
-                ScreenEffects.shake(0.12f, 3);
-                ScreenEffects.fovPunch(0.012f);
+                dev.rick.jjk.client.fx.CameraWork.landed();
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.ClashStartPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.clash.ClashClient.start(p));
@@ -298,6 +307,8 @@ public class JJKClient implements ClientModInitializer {
 
     private static void tick(Minecraft mc) {
         ScreenEffects.tick();
+        dev.rick.jjk.client.fx.CameraWork.tick(mc);
+        dev.rick.jjk.client.fx.MoveCamera.tick(mc);
         if (mc.level == null || mc.player == null) return;
         ClientState.tick();
         dev.rick.jjk.client.rifle.RifleClient.tick(mc);
@@ -388,6 +399,9 @@ public class JJKClient implements ClientModInitializer {
             return eye == null ? null : new double[] {eye.x, eye.y, eye.z, yaw, pitch};
         });
         dev.rick.jjk.client.camera.CameraDirector.register("beam_clash", 300, dev.rick.jjk.client.clash.BeamClashCamera::apply);
+        // The big moves' own shots (Hollow Purple, Open, the beams, Ryu's exchanges, Jackpot).
+        dev.rick.jjk.client.camera.CameraDirector.register("move", 450, last(dev.rick.jjk.client.fx.MoveCamera::apply));
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.MoveCamera::active);
         dev.rick.jjk.client.camera.CameraDirector.register("black_flash", 452, last(dev.rick.jjk.client.fx.BlackFlashCamera::apply));
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.BlackFlashCamera::active);
         // Miwa's hit-confirmed shots (Batto Rush, a true Perfect Draw); below Black Flash, which owns the view when both run.

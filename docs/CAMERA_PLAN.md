@@ -1,8 +1,11 @@
-# Camera plan: every ability (a proposal, nothing here is built yet)
+# Camera plan: every ability (built)
+
+Limits: `client/camera/CameraLimits`. Tiers 1 and 2: `client/fx/CameraWork`. Tier 3: `client/fx/MoveCamera`,
+`BlackFlashCamera`, `MiwaCamera`. Measured by `CameraWorkClientTest` (every move, every frame).
 
 Goal: each move looks better through the player's own screen, without costing them a combo or making anyone feel sick.
 
-## What exists today
+## What existed before
 - `CameraDirector` decides who owns the view. Full camera shots exist for: domain clash, beam clash, a lethal Black Flash,
   and Miwa's Batto Rush, Perfect Draw and ultimate.
 - `ScreenEffects` gives shake and zoom kicks. They are uneven: Miwa has 48 of them in code, Ryu 1, Yuta 4.
@@ -108,7 +111,6 @@ Blocks and parries: a perfect parry gets a draw-in of 3% for its freeze.
 - A combo test: every combo that connects now still connects with the camera work on.
 - Photo bursts for how it looks. How it *feels* needs people: two or three friends, ten minutes each, asked about nausea.
 
-## To decide
-1. Should finishers in a fight of three or more people skip the shot? (Suggested: yes, a tier 2 version, so nobody is
-   attacked while watching their own kill.)
-2. Should Camera Work start on Full or Subtle? (Suggested: Full, with the setting offered on the first launch.)
+## Decided
+1. Finishers in a fight of three or more skip the shot and keep the small camera work.
+2. Camera Work starts on Full; a line in chat says once, on the first join, where to turn it down.

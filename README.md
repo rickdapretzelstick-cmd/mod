@@ -643,6 +643,25 @@ each character's M1 chain and dash, plus Gojo's barrage, Limitless and a first-p
 
 ![Screen streak on your own dash](docs/screenshots/motion_streak.png)
 
+### Camera work
+
+Every move has camera work on its user's own screen, inside limits nothing may pass (`client/camera/CameraLimits`; the
+plan and the table of moves are in [docs/CAMERA_PLAN.md](docs/CAMERA_PLAN.md)). The aim is never moved for a move you can
+follow up:
+
+- **Hits**: a zoom of 1%, 2% on the blow that ends a chain, with a shake under half a degree. A barrage gets one slow
+  draw-in instead of a kick for every punch.
+- **Skills**: a draw-in while charging, a lean of up to 1.5 degrees into a cut, the third-person camera sitting back so
+  Rika or a beam fits, or lagging a little behind a rush (`client/fx/CameraWork`: one table, by animation clip).
+- **Ultimates and finishers**: a placed shot of up to 2 seconds while there is nothing to aim (`client/fx/MoveCamera`,
+  `BlackFlashCamera`, `MiwaCamera`): Hollow Purple, Open, True Love Beam, Every Last Drop, Ryu's locked exchanges,
+  Jackpot. The view is back before the move is aimed, and at once if you are hit. At most one every 8 seconds, and
+  finishers skip theirs with a third fighter within 16 blocks.
+- A new effect replaces a weaker one; shakes and zooms never add up. In Miwa's darkness the view holds still.
+
+Pause menu, JJK Settings: **Camera work** Full, Subtle (no placed shots) or Off (`client.cameraWork`), and **Reduced
+motion** (no tilt, zoom or shots at all). Domain and beam clashes keep their own camera.
+
 ### Black Flash
 
 Every Black Flash in the game looks the same way and is decided the same way: by what the blow **actually did**, as
