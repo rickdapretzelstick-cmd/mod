@@ -391,7 +391,7 @@ public class MiwaUltimateTests {
         });
         h.runAfterDelay(132, () -> {
             float dealt = hp - t.getHealth();
-            float want = Math.min(MiwaCombat.cfg().truePerfectDamage + 4 * MiwaCombat.cfg().absCutDamage, t.getMaxHealth() * MiwaCombat.cfg().absCap);
+            float want = Math.min(MiwaCombat.cfg().absDrawDamage + 4 * MiwaCombat.cfg().absCutDamage, t.getMaxHealth() * MiwaCombat.cfg().absDrawCap);
             h.assertTrue(Math.abs(dealt - want) < want * 0.15f, "the draw and its cuts (" + dealt + " of " + want + ")");
             h.assertTrue(Combat.has(t, CombatStatus.KNOCKDOWN), "knocked down");
         });
@@ -562,5 +562,47 @@ public class MiwaUltimateTests {
         }
         h.assertTrue(sent < 20, "without a packet every tick (" + sent + ")");
         h.succeed();
+    }
+
+    /** A cow at full health, with no cuts stored: the locked-on Perfect Draw kills it outright. */
+    @GameTest(maxTicks = 170, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void theUltimatesPerfectDrawKillsACow(GameTestHelper h) {
+        floor(h, 19);
+        var cow = cow(h, 5.5, 11.0);
+        TrainingDummy m = miwa(h, 5.5, 2.5, null, full());
+        ult(h, m);
+        h.runAfterDelay(12, () -> {
+            MiwaState.of(m).cuts = 0;
+            face(m, cow.getBoundingBox().getCenter());
+            h.assertTrue(press(m, AbilitySlot.SKILL_1), "locked on (" + Casters.get(m).lastRefusal + ")");
+        });
+        h.runAfterDelay(140, () -> {
+            h.assertFalse(cow.isAlive(), "the cow is dead (" + cow.getHealth() + " left)");
+            h.succeed();
+        });
+    }
+
+    /** And so does the ordinary circle's, even on one she has been hitting (the combo wears damage down). */
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void theCirclesPerfectDrawKillsACow(GameTestHelper h) {
+        floor(h, 14);
+        var cow = cow(h, 4.5, 7.0);
+        TrainingDummy m = miwa(h, 4.5, 4.5, null, 0);
+        h.assertTrue(press(m, AbilitySlot.SKILL_2), "Batto Circle (" + Casters.get(m).lastRefusal + ")");
+        h.runAfterDelay(20, () -> {
+            for (int i = 0; i < 6; i++) Combat.state(cow).registerComboHit(m.getUUID(), h.getLevel().getGameTime(), 200, 1);
+            face(m, cow.getBoundingBox().getCenter());
+            h.assertTrue(press(m, AbilitySlot.SKILL_1), "Perfect Draw (" + Casters.get(m).lastRefusal + ")");
+        });
+        h.runAfterDelay(20 + MiwaCombat.cfg().perfectStill + 8, () -> {
+            h.assertFalse(cow.isAlive(), "the cow is dead (" + cow.getHealth() + " left)");
+            h.succeed();
+        });
+    }
+
+    private static net.minecraft.world.entity.LivingEntity cow(GameTestHelper h, double x, double z) {
+        var cow = h.spawn(net.minecraft.world.entity.EntityTypes.COW, new Vec3(x, 2, z));
+        cow.setNoAi(true);
+        return cow;
     }
 }

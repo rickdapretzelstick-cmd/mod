@@ -80,7 +80,7 @@ is up, it works. 2 does nothing, 4 and R are locked, and Perfect Draw is ready a
 - inside an active enemy domain, the pressure alone stores one every 10 ticks. The ring closes from 5 blocks to 2 as that
   domain runs out, and lets go just before it ends.
 
-**How the cuts are spent.** Once, all together: a base plus 4 for each cut, never more than 60% of the target's max health.
+**How the cuts are spent.** Once, all together: a base plus 4 for each cut, never more than 60% of the target's max health. The locked-on Perfect Draw is the exception: 45 plus 4 for each cut, up to 85% of a fighter's max health and all of it on anything else.
 - **Release** (G again, or the time running out): 8 ticks dead still as a warning, then the whole ring is cut. It can be
   guarded below 6 cuts and breaks guards from 6. I-frames avoid it. Inside a domain she runs its owner down first.
 - **Perfect Draw** (1): locks on to whoever she is looking at from up to 30 blocks and walks them down. They are held

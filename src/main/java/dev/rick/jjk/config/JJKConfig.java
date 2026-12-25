@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 19;
+    public static final int CURRENT_VERSION = 20;
     public int version;
 
     public General general = new General();
@@ -1588,7 +1588,7 @@ public final class JJKConfig {
         public int perfectCooldown = 200;
         public int perfectStill = 7;
         public double perfectLunge = 3.2, perfectReach = 4.4;
-        public float perfectDamage = 11f, truePerfectDamage = 17f;
+        public float perfectDamage = 20f, truePerfectDamage = 30f;
         public int perfectSnapDelay = 2, perfectKnockdown = 40, perfectHitStop = 4;
         public int perfectEndTicks = 26;
 
@@ -1657,7 +1657,12 @@ public final class JJKConfig {
         /** The release: the dead-still warning before it, and (inside a domain) how fast and long she runs its owner down. */
         public int absReleasePrep = 8, absDashTicks = 16;
         public double absDashSpeed = 2.6;
-        /** Perfect Draw during it: how far it locks on, and the knockdown. */
+        /**
+         * Perfect Draw during it: the heavy cut (each stored cut adds absCutDamage), and the most of their max health it may
+         * take from a fighter. Anything that isn't one takes all of it.
+         */
+        public float absDrawDamage = 45f, absDrawCap = 0.85f;
+        /** How far it locks on, and the knockdown. */
         public double absDrawRange = 30;
         public int absKnockdown = 40;
         /** Its slow approach (ticks): the glare, the point dropping, the walk at most, the heavy cut's wind-up. */

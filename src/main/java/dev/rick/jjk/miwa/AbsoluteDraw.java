@@ -128,12 +128,20 @@ final class AbsoluteDraw extends AbsoluteSpend {
         if (age >= snapAt + SETTLE + 4) finish();
     }
 
+    /** What the whole of it is worth: a fighter is left a sliver of a full bar, anything else takes it all. */
+    static float damage(LivingEntity target, int cuts) {
+        JJKConfig.Miwa cfg = MiwaCombat.cfg();
+        float all = cfg.absDrawDamage + cuts * cfg.absCutDamage;
+        boolean fighter = target instanceof net.minecraft.world.entity.player.Player || dev.rick.jjk.core.ability.Casters.active(target) != null;
+        return fighter ? Math.min(all, target.getMaxHealth() * cfg.absDrawCap) : all;
+    }
+
     private void strike(JJKConfig.Miwa cfg, boolean there) {
         if (there && target.distanceTo(user) <= 3.6 && clear(target)) {
-            // The whole of it is worth what the draw always was: the heavy cut its own share, each earned cut its part of the rest.
-            float all = AbsoluteBattoAbility.damage(target, cfg.truePerfectDamage, cuts), heavy = Math.min(all, cfg.truePerfectDamage);
+            // The heavy cut its own share, each earned cut its part of the rest.
+            float all = damage(target, cuts), heavy = Math.min(all, cfg.absDrawDamage);
             each = cuts == 0 ? 0 : (all - heavy) / cuts;
-            cutOne(target, 4.0, t -> AbsoluteBattoAbility.blow(user, t, ID, cfg.truePerfectDamage, 0).tag(AttackTag.UNBLOCKABLE)
+            cutOne(target, 4.0, t -> MiwaCombat.strike(user, ID, heavy, true).tag(AttackTag.HEAVY, AttackTag.OTG).noComboScaling()
                     .knockback(Knockback.HOLD).hitstun(20).fx("miwa_abs_heavy_hit", 1.6f));
         }
         fx("miwa_abs_heavy_cut", user.position().add(0, 1.0, 0), facing(), (float) cfg.perfectReach);

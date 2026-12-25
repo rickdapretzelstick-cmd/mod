@@ -177,9 +177,11 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         light(MeleeInputPayload.FLAG_JUMP);
         mark("R_LAUNCH");
         cam(new float[] {112, 5.2f, -0.2f, 1.2f});
-        film(6);
+        film(16);
         // Up after them as they come back down: a real jump, then the air chain.
-        for (int i = 0; i < 40 && heightAbove() > 3.6; i++) film(1);
+        for (int i = 0; i < 60 && heightAbove() > 3.4; i++) film(1);
+        mark("R_AIR");
+        cam(new float[] {84, 4.6f, -0.2f, 1.2f});
         ctx.runOnClient(mc -> mc.player.setXRot(-40));
         in.holdKey(key("key.jump"));
         film(3);
