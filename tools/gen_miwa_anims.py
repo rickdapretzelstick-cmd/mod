@@ -251,6 +251,8 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
             edge = ea
         xr, er = ik.solve_arm(bod, 'right', grip, blade, edge, prior.get('right'))
         worst[0] = max(worst[0], er[0])
+        if os.environ.get('IKDBG') and (er[0] > 3 or er[1] > 8):
+            print('   miss t=%d grip %.1f px blade %.0f deg  target %s dir %s' % (t, er[0], er[1], np.round(ik.to_author(grip - root_offset(bod)), 1), np.round(blade, 2)))
         worst[1] = max(worst[1], er[1])
         prior['right'] = xr
         arms = ik._unpack('right', xr)
@@ -373,6 +375,10 @@ def chudan(t, ease='inout', twist=-6.0):
     return K(t, guard_body(twist), CHUDAN, 'two', ease)
 
 
+# The blade's tip at the scabbard's mouth, about to slide home (as the M1 noto).
+PARRY_NOTO = ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7))
+
+
 # ---- R in Batto Circle: the parry --------------------------------------------------------------------------------------
 
 def parry_clips():
@@ -388,8 +394,31 @@ def parry_clips():
         K(55, cut_body(-6, crouch=2.6), ((0.5, 20.0, 8.0), (-0.25, 0.94, 0.2), (0.0, 0.0, 1.0)), 'saya', 'snap'),
         K(120, cut_body(-10, crouch=2.8, fwd=-0.5), ((1.5, 21.0, 7.0), (-0.45, 0.85, 0.2), (0.3, 0.0, 1.0)), 'two', 'out'),
         K(260, cut_body(-10, crouch=2.8, fwd=-0.5), ((1.5, 21.0, 7.0), (-0.45, 0.85, 0.2), (0.3, 0.0, 1.0)), 'two', 'linear'),
-        chudan(560),
+        # The stance survives the parry, so the blade goes straight home (noto) and she sinks back into it: the move
+        # ends (400 ms) as the blade slides in, and the clip lands on the very pose the stance holds.
+        K(400, cut_body(-4, crouch=2.6), PARRY_NOTO, 'saya', 'inout'),
+        K(560, stance_body(), None, 'saya', 'inout'),
     ], blend_in=0)
+
+
+def batto_walk_clip():
+    """Walking in Batto Circle: the deep iai-goshi kept, the feet sliding in short suriashi steps (the front foot
+    leads, the back one follows), no bob, the body above them dead still and the hand on the hilt."""
+    def slid(front, back):
+        p = stance_body()
+        p = {k: {kk: list(vv) for kk, vv in v.items()} for k, v in p.items()}
+        p['rightThigh']['rot'][0] += front
+        p['rightShin']['rot'][0] -= front * 0.5
+        p['leftThigh']['rot'][0] += back
+        p['leftShin']['rot'][0] += abs(back) * 0.4
+        return p
+    build('miwa_batto_legs_walk', 1100, [
+        K(0, slid(0, 0), None, 'saya'),
+        K(275, slid(-9, 4), None, 'saya', 'inout'),
+        K(550, slid(-4, -7), None, 'saya', 'inout'),
+        K(825, slid(2, -3), None, 'saya', 'inout'),
+        K(1100, slid(0, 0), None, 'saya', 'inout'),
+    ], loop=(0, 1100), priority='ATTACK', blend_in=0, step=100, layer='LOWER_BODY')
 
 
 # ---- R · Iai Step ----------------------------------------------------------------------------------------------------
@@ -680,7 +709,11 @@ def moveset_clips():
     lunge = cut_body(-20, lean=14, crouch=4.4, fwd=3.0, lunge=1.35)
     end_draw = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-46, crouch=4.0, fwd=3.0, lunge=1.35))
     pd_thru = (ext((-0.1, -0.38, 0.92), 7.8), (0.1, 0.02, 0.99), (0.99, 0.0, -0.1), lunge)
+    # The hilt first slides out along the scabbard's own line (the blade still in it), then turns: turning it in place
+    # at the hip asked the wrist for a sideways blade it can't hold (the grip was 7 px off; now 4.5).
+    pd_slide = ((0.6, 13.8, 3.7), (0.92, -0.22, 0.25), None)
     cut('miwa_batto_perfect', 1650, 450, [K(0, deep, None, 'saya'), K(330, still, None, 'saya', 'inout'),
+                                          K(368, stance_body(1.1, twist=22), pd_slide, 'saya', 'out'),
                                           K(400, cut_body(8, crouch=4.0, lunge=1.2), HILT_OUT, 'saya', 'snap')],
         pd_thru, end_draw, [K(1100, _settled(end_draw[3], 0.1), end_draw[:3], 'two', 'linear')] + noto_then(1350, deep, dur=1650), 400)
 
@@ -753,6 +786,7 @@ def main():
         if old.startswith('miwa_iktest'):
             os.remove(os.path.join(OUT, old))
     parry_clips()
+    batto_walk_clip()
     step_clips()
     m1_clips()
     moveset_clips()

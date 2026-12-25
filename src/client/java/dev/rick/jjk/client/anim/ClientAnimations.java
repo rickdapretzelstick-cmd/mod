@@ -280,7 +280,8 @@ public final class ClientAnimations {
 
     /**
      * Miwa in Batto Circle: the stance under everything (miwa_batto_idle: sunk, hand on the hilt, dead still); walking, a
-     * low suriashi on her legs (miwa_m1_legs_walk, blended by how fast she moves). A move's clip plays over it.
+     * slow, short suriashi slide that keeps the stance's depth (miwa_batto_legs_walk, blended by how fast she moves). A
+     * move's clip plays over it.
      */
     private static PoseFrame battoStance(LivingEntity e, float now) {
         Clip idle = AnimLibrary.get("miwa_batto_idle");
@@ -288,7 +289,7 @@ public final class ClientAnimations {
         float ms = now * 50f;
         PoseFrame f = new PoseFrame();
         sampleInto(idle, ms, f, 1f);
-        Clip walk = AnimLibrary.get("miwa_m1_legs_walk");
+        Clip walk = AnimLibrary.get("miwa_batto_legs_walk");
         float moving = Math.min(1f, e.walkAnimation.speed(1f) * 3f);
         if (walk != null) sampleInto(walk, ms, f, moving);
         return f;

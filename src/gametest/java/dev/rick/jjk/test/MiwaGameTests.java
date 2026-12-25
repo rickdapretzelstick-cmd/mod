@@ -96,7 +96,7 @@ public class MiwaGameTests {
         h.assertTrue(press(m, AbilitySlot.SKILL_2), "Batto Circle (" + Casters.get(m).lastRefusal + ")");
     }
 
-    @GameTest(maxTicks = 30, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 30, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void bothMovesetsAreBoundOnTheSameKeys(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy m = miwa(h, 2, 2, null);
@@ -118,7 +118,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 40, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void pressingTwoAgainLeavesTheStanceAndStartsItsCooldown(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy m = miwa(h, 2, 2, null);
@@ -136,7 +136,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 120, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 120, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void theStanceLapsesWhenHerEnergyRunsOut(GameTestHelper h) {
         floor(h, 6);
         TrainingDummy m = miwa(h, 2, 2, null);
@@ -149,7 +149,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 40, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void aStunBreaksTheStance(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
@@ -162,7 +162,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 40, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void asASimpleDomainItTurnsASureHitAsideForEnergy(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy a = dummy(h, 6.5, 6.5);
@@ -184,7 +184,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void threeBeatFormLandsThreeCutsAndOnlyTheLastKnocksBack(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy t = dummy(h, 4.5, 6.8);
@@ -209,7 +209,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void aPerfectDrawPressedAsTheyCrossInIsTheTrueOne(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 12.5);
@@ -232,7 +232,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void aPerfectDrawOnSomeoneAlreadyInsideIsThePlainOne(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy t = dummy(h, 4.5, 7.0);
@@ -249,7 +249,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 60, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void piercingAdvanceReallyTravelsAndStrikesOnce(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 2.5, 7.5);
@@ -266,7 +266,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 60, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void risingMoonLaunchesThemStraightUp(GameTestHelper h) {
         floor(h, 12);
         TrainingDummy t = dummy(h, 4.5, 6.8);
@@ -281,7 +281,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void crosscutPursuitClosesInPivotsAndFinishesHardest(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 9.0);
@@ -307,7 +307,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void aDodgedOpeningCutEndsThePursuit(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 7.5);
@@ -323,7 +323,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 100, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 100, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void battoRushSpendsTheStanceAndTheCutsOpenAfterTheNoto(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 8.5);
@@ -353,7 +353,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void battoRushBreaksOffWhenTheFirstCutFindsNothing(GameTestHelper h) {
         floor(h, 16);
         TrainingDummy t = dummy(h, 4.5, 8.0);
@@ -372,7 +372,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 60, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void theParryNegatesABlowAndMakesTheFollowUpFree(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy a = dummy(h, 4.5, 6.5);
@@ -393,7 +393,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 60, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void aWhiffedParryKeepsTheStanceAndCostsOnlyR(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
@@ -407,7 +407,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void offStanceFinishersTakeTimeOffTheStancesCooldown(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy t = dummy(h, 4.5, 6.8);
@@ -424,7 +424,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 40, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void anM1BitesThenDrivesThrough(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy t = dummy(h, 3.5, 4.5);
@@ -446,7 +446,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 60, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void anM1DrawsTheSwordWhichRestsUntilTheChainLapses(GameTestHelper h) {
         floor(h, 8);
         TrainingDummy m = miwa(h, 3.5, 3.5, null);
@@ -462,7 +462,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 60, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void anAirM1NearAFoeLocksThemBothInTheAir(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy t = h.spawn(ModEntities.TRAINING_DUMMY, new Vec3(3.5, 5, 6.0));
@@ -489,7 +489,7 @@ public class MiwaGameTests {
         });
     }
 
-    @GameTest(maxTicks = 30, padding = 8, environment = "jjk-test:miwa")
+    @GameTest(maxTicks = 30, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void anAirM1AtAGroundedFoeDoesNotLock(GameTestHelper h) {
         floor(h, 10);
         TrainingDummy t = dummy(h, 3.5, 6.0);
