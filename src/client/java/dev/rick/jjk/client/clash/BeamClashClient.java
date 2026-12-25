@@ -172,6 +172,13 @@ public final class BeamClashClient {
         return clashReach(ownerId);
     }
 
+    /** Whether it is stopped on something (a blade), not meeting another beam. */
+    public static boolean stopped(int ownerId) {
+        Stop s = STOPS.get(ownerId);
+        var level = Minecraft.getInstance().level;
+        return s != null && level != null && level.getGameTime() <= s.until && s.at <= clashReach(ownerId);
+    }
+
     private static double clashReach(int ownerId) {
         View v = of(ownerId);
         if (v == null || v.broken() || v.outcome == CANCELLED) return Double.POSITIVE_INFINITY;

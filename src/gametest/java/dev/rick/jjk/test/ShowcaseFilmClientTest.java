@@ -725,157 +725,175 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
 
     private static final float[] NEAR = {66, 4.3f, 1.2f, 1.3f}, WIDE_SIDE = {78, 6.4f, 1.5f, 3f}, LONG = {64, 9.5f, 2.6f, 6.5f}, HIGH = {118, 6.6f, 3.1f, 1.6f};
 
+    /** JJK_ACTS names the parts of her ultimate to film (all of them if it isn't set): a quick look at one change. */
+    private static boolean wanted(String act) {
+        String only = System.getenv("JJK_ACTS");
+        return only == null || only.isBlank() || java.util.List.of(only.split(",")).contains(act);
+    }
+
     private void miwaUltimate() {
         stage("miwa");
         // Impact frames and her cinematics on the film's own clock, and in the picture.
         ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
                 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
         ShowcaseCamera.cinematics = true;
-        // Set, and everything that comes at her turned aside and stored; then let go.
-        target(3);
-        ctx.waitTicks(30);
-        fullMeter();
-        freeze();
-        caption("MIWA_ABSOLUTE", "ULTIMATE", "ABSOLUTE BATTO CIRCLE", MIWA);
-        cam(HIGH);
-        film(4);
-        tap(AbilitySlot.ULTIMATE);
-        film(22);
-        caption("MIWA_STORES", "EVERY HIT IS TURNED ASIDE", "AND STORED AS A CUT", MIWA);
-        for (int i = 0; i < 4; i++) {
-            bringDummy(2.6);
-            film(1);
+        if (wanted("stores")) {
+            // Set, and everything that comes at her turned aside and stored; then let go.
+            target(3);
+            ctx.waitTicks(30);
+            fullMeter();
+            freeze();
+            caption("MIWA_ABSOLUTE", "ULTIMATE", "ABSOLUTE BATTO CIRCLE", MIWA);
+            cam(HIGH);
+            film(4);
+            tap(AbilitySlot.ULTIMATE);
+            film(22);
+            caption("MIWA_STORES", "EVERY HIT IS TURNED ASIDE", "AND STORED AS A CUT", MIWA);
+            for (int i = 0; i < 4; i++) {
+                bringDummy(2.6);
+                film(1);
+                act((p, d) -> {
+                    dev.rick.jjk.core.anim.Anim.play(d, "light_1");
+                    strike(d, p, "showcase_blow", 6, dev.rick.jjk.core.combat.AttackTag.MELEE);
+                });
+                film(9);
+            }
             act((p, d) -> {
-                dev.rick.jjk.core.anim.Anim.play(d, "light_1");
-                strike(d, p, "showcase_blow", 6, dev.rick.jjk.core.combat.AttackTag.MELEE);
+                Vec3 back = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(9));
+                d.teleportTo(back.x, p.getY(), back.z);
             });
-            film(9);
-        }
-        act((p, d) -> {
-            Vec3 back = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(9));
-            d.teleportTo(back.x, p.getY(), back.z);
-        });
-        film(8);
-        for (int i = 0; i < 2; i++) {
-            act((p, d) -> {
-                var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityTypes.ARROW, p.level());
-                arrow.setOwner(d);
-                arrow.setPos(d.getEyePosition());
-                Vec3 at = p.getEyePosition().subtract(arrow.position());
-                arrow.shoot(at.x, at.y + 0.3, at.z, 1.8f, 0);
-                p.level().addFreshEntity(arrow);
-            });
+            film(8);
+            for (int i = 0; i < 2; i++) {
+                act((p, d) -> {
+                    var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityTypes.ARROW, p.level());
+                    arrow.setOwner(d);
+                    arrow.setPos(d.getEyePosition());
+                    Vec3 at = p.getEyePosition().subtract(arrow.position());
+                    arrow.shoot(at.x, at.y + 0.3, at.z, 1.8f, 0);
+                    p.level().addFreshEntity(arrow);
+                });
+                film(16);
+            }
+            caption("MIWA_CROSS", "CROSS THE RING", "AND SHE DRAWS ON YOU", MIWA);
+            film(4);
+            bringDummy(4);
             film(16);
+            expect("cuts stored", m -> m.absolute && m.cuts >= 6);
+            caption("MIWA_RELEASE", "G AGAIN", "THE RELEASE", MIWA);
+            bringDummy(3);
+            film(3);
+            tap(AbilitySlot.ULTIMATE);
+            film(40);
         }
-        caption("MIWA_CROSS", "CROSS THE RING", "AND SHE DRAWS ON YOU", MIWA);
-        film(4);
-        bringDummy(4);
-        film(16);
-        expect("cuts stored", m -> m.absolute && m.cuts >= 6);
-        caption("MIWA_RELEASE", "G AGAIN", "THE RELEASE", MIWA);
-        bringDummy(3);
-        film(3);
-        tap(AbilitySlot.ULTIMATE);
-        film(40);
-        // Perfect Draw: locked on from across the field.
-        field(20);
-        ctx.waitTicks(30);
-        fullMeter();
-        tap(AbilitySlot.ULTIMATE);
-        ctx.waitTicks(14);
-        act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).cuts = 6);
-        freeze();
-        caption("MIWA_LOCK", "PERFECT DRAW", "LOCKED ON FROM 30 BLOCKS", MIWA);
-        cam(LONG);
-        film(8);
-        tap(AbilitySlot.SKILL_1);
-        film(46);
-        // Someone else's ultimate, sent back.
-        field(13);
-        ctx.waitTicks(30);
-        fullMeter();
-        tap(AbilitySlot.ULTIMATE);
-        ctx.waitTicks(14);
-        freeze();
-        caption("MIWA_RETURN", "ANY OTHER ULTIMATE", "SENT BACK AFTER ITS OWNER", MIWA);
-        cam(LONG);
-        film(8);
-        act((p, d) -> strike(d, p, "showcase_ultimate", 24, dev.rick.jjk.core.combat.AttackTag.ULTIMATE, dev.rick.jjk.core.combat.AttackTag.TECHNIQUE,
-                dev.rick.jjk.core.combat.AttackTag.UNBLOCKABLE));
-        film(40);
-        // Every Last Drop, turned on the blade: straight back, then swept to her right onto a bystander.
-        field(15);
-        ctx.waitTicks(30);
-        cmd("execute as @a at @s rotated ~ 0 run summon jjk:training_dummy ^-9 ^ ^1");
-        ctx.waitTicks(5);
-        fullMeter();
-        act((p, d) -> {
-            dev.rick.jjk.entity.TrainingDummy r = farthest(p);
-            dev.rick.jjk.core.character.CharacterService.assign(r, dev.rick.jjk.core.character.Characters.get("ryu"));
-            r.setNoAi(true);
-            Casters.get(r).setNoCost(true);
-            ClashAim.at(r, p);
-        });
-        ctx.waitTicks(4);
-        freeze();
-        caption("MIWA_DEFLECT", "A BEAM ON THE BLADE", "TWICE AS STRONG", MIWA);
-        cam(new float[] {34, 11f, 5.5f, 5f});
-        int fires = dev.rick.jjk.config.JJKConfig.get().ryu.eldCharge;
-        act((p, d) -> {
-            LivingEntity r = farthest(p);
-            boolean ok = Casters.get(r).input(AbilitySlot.ULTIMATE, true, 0, 0, p);
-            if (!ok) refused.append("MIWA_DEFLECT beam ").append(Casters.get(r).lastRefusal).append('\n');
-        });
-        ctx.waitTicks(1);
-        cmd("tick step " + Math.max(1, fires - 26));
-        ctx.waitTicks(Math.max(10, fires));
-        film(8);
-        tap(AbilitySlot.ULTIMATE);
-        film(24);
-        expect("the beam on her blade", m -> m.spending);
-        caption("MIWA_STEER", "A / D  ·  W / S", "TILT THE BLADE, AIM THE BEAM", MIWA);
-        act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).steer = new float[] {1, 0});
-        film(24);
-        act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).steer = null);
-        film(24);
-        // Hollow Purple: held, aimed, thrown.
-        field(16);
-        ctx.waitTicks(30);
-        fullMeter();
-        tap(AbilitySlot.ULTIMATE);
-        ctx.waitTicks(14);
-        freeze();
-        caption("MIWA_PURPLE", "HOLLOW PURPLE", "HELD, THEN THROWN BACK", MIWA);
-        cam(new float[] {60, 9f, 2.6f, 5f});
-        film(3);
-        act((p, d) -> dev.rick.jjk.entity.HollowPurpleEntity.fire((net.minecraft.server.level.ServerLevel) p.level(), d,
-                d.getEyePosition().add(p.getEyePosition().subtract(d.getEyePosition()).normalize().scale(3)),
-                p.getBoundingBox().getCenter().subtract(d.getEyePosition()), 1.0));
-        film(32);
-        expect("Purple held", m -> m.spending);
-        tap(AbilitySlot.ULTIMATE);
-        film(36);
-        // In a domain.
-        field(5);
-        ctx.waitTicks(30);
-        fullMeter();
-        tap(AbilitySlot.ULTIMATE);
-        ctx.waitTicks(12);
-        act((p, d) -> {
-            dev.rick.jjk.core.character.CharacterService.assign(d, dev.rick.jjk.core.character.Characters.get("gojo"));
-            d.setNoAi(true);
-            if (dev.rick.jjk.core.domain.DomainManager.expand(d, dev.rick.jjk.gojo.UnlimitedVoid.INSTANCE) == null) refused.append("MIWA_DOMAIN no domain\n");
-        });
-        ctx.waitTicks(70);
-        freeze();
-        caption("MIWA_DOMAIN", "INSIDE A DOMAIN", "ITS OWN PRESSURE CHARGES HER", MIWA);
-        cam(HIGH);
-        film(50);
-        expect("charged by the domain", m -> m.absolute && m.cuts >= 4);
-        caption("MIWA_DOMAIN2", "THE RELEASE", "STRAIGHT AT ITS OWNER", MIWA);
-        cam(QUARTER);
-        tap(AbilitySlot.ULTIMATE);
-        film(44);
+        if (wanted("draw")) {
+            // Perfect Draw: locked on from across the field.
+            field(20);
+            ctx.waitTicks(30);
+            fullMeter();
+            tap(AbilitySlot.ULTIMATE);
+            ctx.waitTicks(14);
+            act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).cuts = 6);
+            freeze();
+            caption("MIWA_LOCK", "PERFECT DRAW", "LOCKED ON FROM 30 BLOCKS", MIWA);
+            cam(LONG);
+            film(8);
+            tap(AbilitySlot.SKILL_1);
+            film(46);
+        }
+        if (wanted("return")) {
+            // Someone else's ultimate, sent back.
+            field(13);
+            ctx.waitTicks(30);
+            fullMeter();
+            tap(AbilitySlot.ULTIMATE);
+            ctx.waitTicks(14);
+            freeze();
+            caption("MIWA_RETURN", "ANY OTHER ULTIMATE", "SENT BACK AFTER ITS OWNER", MIWA);
+            cam(LONG);
+            film(8);
+            act((p, d) -> strike(d, p, "showcase_ultimate", 24, dev.rick.jjk.core.combat.AttackTag.ULTIMATE, dev.rick.jjk.core.combat.AttackTag.TECHNIQUE,
+                    dev.rick.jjk.core.combat.AttackTag.UNBLOCKABLE));
+            film(40);
+        }
+        if (wanted("beam")) {
+            // Every Last Drop, turned on the blade: straight back, then swept to her right onto a bystander.
+            field(15);
+            ctx.waitTicks(30);
+            cmd("execute as @a at @s rotated ~ 0 run summon jjk:training_dummy ^-9 ^ ^1");
+            ctx.waitTicks(5);
+            fullMeter();
+            act((p, d) -> {
+                dev.rick.jjk.entity.TrainingDummy r = farthest(p);
+                dev.rick.jjk.core.character.CharacterService.assign(r, dev.rick.jjk.core.character.Characters.get("ryu"));
+                r.setNoAi(true);
+                Casters.get(r).setNoCost(true);
+                ClashAim.at(r, p);
+            });
+            ctx.waitTicks(4);
+            freeze();
+            caption("MIWA_DEFLECT", "A BEAM ON THE BLADE", "TWICE AS STRONG", MIWA);
+            cam(new float[] {34, 11f, 5.5f, 5f});
+            int fires = dev.rick.jjk.config.JJKConfig.get().ryu.eldCharge;
+            act((p, d) -> {
+                LivingEntity r = farthest(p);
+                boolean ok = Casters.get(r).input(AbilitySlot.ULTIMATE, true, 0, 0, p);
+                if (!ok) refused.append("MIWA_DEFLECT beam ").append(Casters.get(r).lastRefusal).append('\n');
+            });
+            ctx.waitTicks(1);
+            cmd("tick step " + Math.max(1, fires - 26));
+            ctx.waitTicks(Math.max(10, fires));
+            film(8);
+            tap(AbilitySlot.ULTIMATE);
+            film(24);
+            expect("the beam on her blade", m -> m.spending);
+            caption("MIWA_STEER", "A / D  ·  W / S", "TILT THE BLADE, AIM THE BEAM", MIWA);
+            act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).steer = new float[] {1, 0});
+            film(24);
+            act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).steer = null);
+            film(24);
+        }
+        if (wanted("purple")) {
+            // Hollow Purple: held, aimed, thrown.
+            field(16);
+            ctx.waitTicks(30);
+            fullMeter();
+            tap(AbilitySlot.ULTIMATE);
+            ctx.waitTicks(14);
+            freeze();
+            caption("MIWA_PURPLE", "HOLLOW PURPLE", "HELD, THEN THROWN BACK", MIWA);
+            cam(new float[] {60, 9f, 2.6f, 5f});
+            film(3);
+            act((p, d) -> dev.rick.jjk.entity.HollowPurpleEntity.fire((net.minecraft.server.level.ServerLevel) p.level(), d,
+                    d.getEyePosition().add(p.getEyePosition().subtract(d.getEyePosition()).normalize().scale(3)),
+                    p.getBoundingBox().getCenter().subtract(d.getEyePosition()), 1.0));
+            film(32);
+            expect("Purple held", m -> m.spending);
+            tap(AbilitySlot.ULTIMATE);
+            film(36);
+        }
+        if (wanted("domain")) {
+            // In a domain.
+            field(5);
+            ctx.waitTicks(30);
+            fullMeter();
+            tap(AbilitySlot.ULTIMATE);
+            ctx.waitTicks(12);
+            act((p, d) -> {
+                dev.rick.jjk.core.character.CharacterService.assign(d, dev.rick.jjk.core.character.Characters.get("gojo"));
+                d.setNoAi(true);
+                if (dev.rick.jjk.core.domain.DomainManager.expand(d, dev.rick.jjk.gojo.UnlimitedVoid.INSTANCE) == null) refused.append("MIWA_DOMAIN no domain\n");
+            });
+            ctx.waitTicks(70);
+            freeze();
+            caption("MIWA_DOMAIN", "INSIDE A DOMAIN", "ITS OWN PRESSURE CHARGES HER", MIWA);
+            cam(HIGH);
+            film(50);
+            expect("charged by the domain", m -> m.absolute && m.cuts >= 4);
+            caption("MIWA_DOMAIN2", "THE RELEASE", "STRAIGHT AT ITS OWNER", MIWA);
+            cam(QUARTER);
+            tap(AbilitySlot.ULTIMATE);
+            film(44);
+        }
         unfreeze();
         cmd("execute as @a run jjk domain cancel all");
         ctx.waitTicks(30);

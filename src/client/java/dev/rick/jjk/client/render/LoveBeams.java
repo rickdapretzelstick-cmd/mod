@@ -101,7 +101,35 @@ public final class LoveBeams {
         }
     }
 
+    /**
+     * Where a beam is turned on a blade: the point on the steel, which way it comes in and which way it leaves, and whether
+     * this is the part {@code leaving}. Within a few of its own widths of that point the beam narrows onto it and follows
+     * one smooth curve through it, so the two halves are one torrent and not two blocks butted together.
+     */
+    record Neck(Vec3 point, Vec3 in, Vec3 out, boolean leaving) {}
+
+    private static float smooth(double k) {
+        float x = (float) Mth.clamp(k, 0, 1);
+        return x * x * x * (x * (x * 6 - 15) + 10);
+    }
+
+    /** From {@code a} (going {@code da}) to {@code b} (going {@code db}), {@code k} 0..1 along. */
+    private static Vec3 hermite(Vec3 a, Vec3 da, Vec3 b, Vec3 db, double k) {
+        double k2 = k * k, k3 = k2 * k;
+        return a.scale(2 * k3 - 3 * k2 + 1).add(da.scale(k3 - 2 * k2 + k)).add(b.scale(3 * k2 - 2 * k3)).add(db.scale(k3 - k2));
+    }
+
     static void draw(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, int key, ClientBeam b, float t, float time, float scale, Palette P) {
+        Neck neck = key >= 0 && BeamClashClient.stopped(key) ? MiwaDeflects.meet(b.origin.add(b.dir.scale(BeamClashClient.reach(key))), b.dir) : null;
+        try {
+            draw(c, ps, cam, camRot, key, b, t, time, scale, P, neck);
+        } finally {
+            Glow.bend(null);
+        }
+    }
+
+    static void draw(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, int key, ClientBeam b, float t, float time, float scale, Palette P,
+                     @org.jetbrains.annotations.Nullable Neck neck) {
         double cap = BeamClashClient.reach(key);
         boolean capped = cap < b.front(t);
         final double front = Math.min(b.front(t), cap);
@@ -126,8 +154,27 @@ public final class LoveBeams {
         float fade = Math.min(1f, scale * 1.3f);
         double H = b.half * scale * throb;
         // The swell from her mouth and the blunt nose, from the shared profile (so the drawn square is the hitbox).
-        Glow.Radius at = s -> TrueLoveBeamProfile.half(s, front, 1.0) * H;
-        int rings = b.quick ? 10 : Math.max(8, Math.min(48, (int) (len / 1.6f)));
+        final double span = neck == null ? 1 : Math.max(0.8, Math.min(front * 0.6, b.half * 3.4));
+        // At the steel it is no wider than the edge can turn.
+        final double thin = Math.min(1, 0.16 / Math.max(0.05, H));
+        Glow.Radius at = neck == null ? s -> TrueLoveBeamProfile.half(s, front, 1.0) * H
+                : neck.leaving ? s -> (s > span ? TrueLoveBeamProfile.half(s, front, 1.0) : 1) * H * (thin + (1 - thin) * smooth(s / span))
+                : s -> (s < front - span ? TrueLoveBeamProfile.half(s, front, 1.0) : 1) * H * (thin + (1 - thin) * smooth((front - s) / span));
+        final Glow.Bend curve;
+        if (neck == null) curve = null;
+        else {
+            Vec3 bow = neck.in.add(neck.out).scale(0.5 * span);
+            if (neck.leaving) {
+                Vec3 far = b.origin.add(b.dir.scale(span));
+                curve = s -> s >= span ? null : v(hermite(neck.point, bow, far, b.dir.scale(span), s / span).subtract(b.origin.add(b.dir.scale(s))));
+            } else {
+                double from = front - span;
+                Vec3 far = b.origin.add(b.dir.scale(from));
+                curve = s -> s <= from ? null : v(hermite(far, b.dir.scale(span), neck.point, bow, Math.min(1, (s - from) / span)).subtract(b.origin.add(b.dir.scale(s))));
+            }
+        }
+        Glow.bend(curve);
+        int rings = b.quick && neck == null ? 10 : Math.max(8, Math.min(neck == null ? 48 : 90, (int) (len / (neck == null ? 1.6f : 0.45f))));
 
         ps.pushPose();
         ps.translate(b.origin.x - cam.x, b.origin.y - cam.y, b.origin.z - cam.z);
@@ -147,6 +194,7 @@ public final class LoveBeams {
         // 3. Square sheets across it, moving with the flow: head-on they stack into a solid square of energy.
         float gap = b.quick ? 3f : 2.2f;
         for (float sAt = 0.8f + (t * 1.8f) % gap; sAt < len - 0.3f; sAt += gap) {
+            if (curve != null && curve.at(sAt) != null) continue;
             float h = (float) at.at(sAt);
             Glow.slice(c, ps, n, u, w, sAt, h * 0.98f, P.r(0.08f), P.g(0.08f), P.b(0.08f), 0.06f * fade * bright, 3.2f);
         }
@@ -176,7 +224,7 @@ public final class LoveBeams {
                     for (int i = 0; i < 5; i++) {
                         float sAt = Mth.clamp(s0 + i * 1.4f, 0, len);
                         float h = (float) at.at(sAt) * 1.04f;
-                        pts[i] = new Vector3f(n).mul(sAt).add(new Vector3f(u).mul(cu * h)).add(new Vector3f(w).mul(cv * h));
+                        pts[i] = on(curve, n, sAt).add(new Vector3f(u).mul(cu * h)).add(new Vector3f(w).mul(cv * h));
                     }
                     Glow.strip(c, ps, pts, 0.13f, P.r(k % 3 == 0 ? 1f : 0.7f), P.g(k % 3 == 0 ? 1f : 0.7f), P.b(k % 3 == 0 ? 1f : 0.7f), 0.75f * fade * bright, camRel);
                 }
@@ -190,13 +238,13 @@ public final class LoveBeams {
                         float cs = Mth.cos(ang), sn = Mth.sin(ang);
                         float h = (float) at.at(sAt) * 1.22f;
                         float qx = Math.signum(cs) * (float) Math.sqrt(Math.abs(cs)), qy = Math.signum(sn) * (float) Math.sqrt(Math.abs(sn));
-                        pts[i] = new Vector3f(n).mul(sAt).add(new Vector3f(u).mul(qx * h)).add(new Vector3f(w).mul(qy * h));
+                        pts[i] = on(curve, n, sAt).add(new Vector3f(u).mul(qx * h)).add(new Vector3f(w).mul(qy * h));
                     }
                     Glow.strip(c, ps, pts, 0.17f, P.r(0.77f), P.g(0.77f), P.b(0.77f), 0.6f * fade, camRel);
                 }
                 // Lightning cracking off its faces, re-forked every tick.
                 RNG.setSeed(key * 7919L + (long) t * 31L);
-                for (int k = 0; k < 6; k++) {
+                for (int k = 0; k < (neck == null ? 6 : 0); k++) {
                     float sAt = RNG.nextFloat() * len;
                     float h = (float) at.at(sAt);
                     float cu = RNG.nextBoolean() ? 1 : -1, cv = (RNG.nextFloat() * 2 - 1);
@@ -219,6 +267,8 @@ public final class LoveBeams {
                 Glow.squareRing(c, ps, n, u, w, wave, (float) at.at(wave) * 1.45f, 0.6f, 0, P.r(0.58f), P.g(0.58f), P.b(0.58f), a * fade);
             }
             // 6. The source: Rika pouring everything into it, a flare as wide as the beam and a turning square frame.
+            // (Turned off a blade it has no source of its own: it is the same beam.)
+            if (neck == null || !neck.leaving) {
             ps.pushPose();
             ps.translate(n.x * 0.4f, n.y * 0.4f, n.z * 0.4f);
             Glow.halo(c, ps, camRot, (float) (4.6 * scale) * bright, P.r(0.03f), P.g(0.03f), P.b(0.03f), 0.42f * fade);
@@ -226,6 +276,7 @@ public final class LoveBeams {
             ps.popPose();
             Glow.squareRing(c, ps, n, u, w, 0.3f, (float) (b.half * 1.5 * scale), 0.5f, t * 0.08f, P.r(0.33f), P.g(0.33f), P.b(0.33f), 0.6f * fade);
             Glow.squareRing(c, ps, n, u, w, 0.6f, (float) (b.half * 1.15 * scale), 0.35f, -t * 0.13f, P.r(0.92f), P.g(0.92f), P.b(0.92f), 0.7f * fade);
+            }
         }
         // 7. The impact: where it strikes now (unless a clash has it, which draws its own collision).
         if (!capped) {
@@ -261,6 +312,11 @@ public final class LoveBeams {
             Vector3f to = new Vector3f(from).add(new Vector3f(side).mul((2.5f + RNG.nextFloat() * 3.5f) * k)).add(new Vector3f(n).mul(-RNG.nextFloat() * 2.5f));
             Glow.bolt(c, ps, from, to, 0.08f, P.r(0.70f), P.g(0.70f), P.b(0.70f), 0.9f * a, RNG.nextLong());
         }
+    }
+
+    private static Vector3f on(@org.jetbrains.annotations.Nullable Glow.Bend curve, Vector3f n, float s) {
+        Vector3f p = new Vector3f(n).mul(s), o = curve == null ? null : curve.at(s);
+        return o == null ? p : p.add(o);
     }
 
     /** A soft bump of brightness {@code width} wide round {@code at}. */

@@ -32,8 +32,6 @@ public final class BattoCircleRenderer {
         boolean gone;
         /** Its stored cuts have been drawn into her sword (the ring itself still shows where it hits). */
         boolean taken;
-        /** When each stored cut reaches its place. */
-        final long[] lands = new long[32];
     }
 
     private static final Map<Integer, Absolute> ABSOLUTE = new HashMap<>();
@@ -71,9 +69,8 @@ public final class BattoCircleRenderer {
         if (a == null) return;
         a.cuts = cuts;
         a.max = Math.max(1, max);
-        a.stored = now + MiwaSpectacle.FLIGHT;
+        a.stored = now;
         a.taken = false;
-        if (cuts > 0 && cuts <= a.lands.length) a.lands[cuts - 1] = now + MiwaSpectacle.FLIGHT;
     }
 
     /** The server's word on it, every few ticks. */
@@ -98,33 +95,11 @@ public final class BattoCircleRenderer {
         if (a != null) a.gone = true;
     }
 
-    private static float radius(Absolute a, float time) {
-        float open = Mth.clamp((time - a.since) / 5f, 0, 1);
-        return Mth.lerp(Mth.clamp((time - a.last) / 4f, 0, 1), a.was, a.radius) * (0.3f + 0.7f * (1 - (1 - open) * (1 - open)));
-    }
-
-    /** Where stored cut {@code i} stands (the ground under it), or null once the ring is gone. */
-    @org.jetbrains.annotations.Nullable
-    static Vec3 slot(int id, int i, float time, float partial) {
-        Absolute a = ABSOLUTE.get(id);
-        Minecraft mc = Minecraft.getInstance();
-        Entity e = mc.level == null ? null : mc.level.getEntity(id);
-        if (a == null || a.gone || e == null) return null;
-        float r = radius(a, time) - 0.16f, ang = Mth.TWO_PI * i / a.max - Mth.HALF_PI;
-        return e.getPosition(partial).add(Mth.cos(ang) * r, 0.03, Mth.sin(ang) * r);
-    }
-
-    /** Her stored cuts pour out of the ring into her sword over {@code ticks}; how many there were (0 if already taken). */
-    public static int takeCuts(int id, long now, float ticks) {
+    /** Her stored cuts have gone into her sword; how many there were (0 if already taken). */
+    public static int takeCuts(int id) {
         Absolute a = ABSOLUTE.get(id);
         if (a == null || a.taken || a.gone || a.cuts <= 0) return 0;
-        java.util.List<Vec3> from = new java.util.ArrayList<>();
-        for (int i = 0; i < a.cuts; i++) {
-            Vec3 at = slot(id, i, now, 1);
-            if (at != null) from.add(at);
-        }
         a.taken = true;
-        MiwaSpectacle.gather(id, from, a.cuts >= breakAt(), now, ticks);
         return a.cuts;
     }
 
@@ -202,7 +177,6 @@ public final class BattoCircleRenderer {
             if (abs != null) {
                 if (!abs.gone) absolute(c, ps, abs, lit, now, partial);
                 ps.popPose();
-                if (!abs.gone && !abs.taken) swords(c, ps, cam, e.getId(), abs, now, partial);
                 continue;
             }
             float a = alpha * ease;
@@ -215,11 +189,14 @@ public final class BattoCircleRenderer {
     }
 
     /**
-     * The ultimate's ring: two hard white lines (the outer one is exactly where it hits), a mark standing on them for every
+     * The ultimate's ring: two hard white lines (the outer one is exactly where it hits), a mark across them for every
      * cut stored, all of it gold once the release would break a guard, and the inner line running out with its time.
      */
     private static void absolute(SubmitNodeCollector c, PoseStack ps, Absolute s, float lit, long now, float partial) {
-        float r = radius(s, now + partial);
+        float r = Mth.lerp(Mth.clamp((now - s.last + partial) / 4f, 0, 1), s.was, s.radius);
+        float open = Mth.clamp((now - s.since + partial) / 5f, 0, 1);
+        open = 1 - (1 - open) * (1 - open);
+        r *= 0.3f + 0.7f * open;
         boolean gold = s.cuts >= breakAt();
         float cr = 1f, cg = gold ? 0.84f : 0.97f, cb = gold ? 0.45f : 1f;
         float since = now - s.stored + partial, fresh = since < 0 ? 0 : Mth.clamp(1 - since / 8f, 0, 1);
@@ -230,40 +207,11 @@ public final class BattoCircleRenderer {
         arc(c, ps, r - 0.55f, 0.09f, s.left, cr, cg, cb, 0.55f);
         for (int i = 0; i < s.max; i++) {
             float a = Mth.TWO_PI * i / s.max - Mth.HALF_PI, x = Mth.cos(a), z = Mth.sin(a);
-            boolean on = i < s.cuts && !s.taken && now + partial >= s.lands[i];
+            boolean on = i < s.cuts && !s.taken;
             float al = on ? 1f : 0.3f;
-            // A stroke across both lines (the cut itself stands on it: swords()).
+            // A stroke across both lines for each: how many she holds, and nothing more.
             float in = r - 0.5f, out = r + 0.2f, w = on ? 0.09f : 0.03f;
             Glow.quad(c, ps, x * in, z * in, x * out, z * out, w, cr, cg, cb, al);
-        }
-    }
-
-    /** Every stored cut a sword of light standing in the ring. */
-    private static void swords(SubmitNodeCollector c, PoseStack ps, Vec3 cam, int id, Absolute s, long now, float partial) {
-        float time = now + partial;
-        boolean gold = s.cuts >= breakAt();
-        for (int i = 0; i < Math.min(s.cuts, s.lands.length); i++) {
-            float age = time - s.lands[i];
-            Vec3 at = slot(id, i, time, partial);
-            if (at == null) return;
-            float up = Mth.clamp(age / 2f, 0, 1), fresh = age < 0 ? 0 : Mth.clamp(1 - age / 8f, 0, 1);
-            MiwaSpectacle.sword(c, ps, at, cam, up, fresh, gold, time * 0.5f + i * 1.3f);
-        }
-    }
-
-    /** A stored cut somewhere in each ring spits a few sparks, more often the more of them there are. */
-    private static long ticked;
-
-    public static void tick(net.minecraft.client.multiplayer.ClientLevel level, long now) {
-        // (Once a game tick, even while the game is frozen.)
-        if (now == ticked) return;
-        ticked = now;
-        for (var e : ABSOLUTE.entrySet()) {
-            Absolute a = e.getValue();
-            if (a.cuts <= 0 || a.gone || a.taken || now % Math.max(2, 7 - a.cuts / 2) != 0) continue;
-            int i = level.getRandom().nextInt(a.cuts);
-            Vec3 at = slot(e.getKey(), i, now, 1);
-            if (at != null && now >= a.lands[Math.min(i, a.lands.length - 1)]) MiwaSpectacle.shower(at.add(0, 0.5 + level.getRandom().nextDouble() * 0.8, 0), new Vec3(0, 1, 0), 6, 0.22, 0.9, now);
         }
     }
 

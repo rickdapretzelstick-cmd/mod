@@ -58,6 +58,8 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
     private final Vec3 cameFrom;
     /** The blade's tilt off square, degrees: to her right, and up. */
     private float right, up;
+    /** How fast the tilt is changing: it swings into a turn and settles out of it. */
+    private float turnRight, turnUp;
     private Vec3 out = Vec3.ZERO;
     private double front;
     /** As wide and as long as the beam that hit her. */
@@ -177,8 +179,10 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
             y = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
         }
         float rate = cfg.deflectRate * (kind.equals("every_last_drop") || ball != null ? 0.7f : kind.equals("true_love_beam") ? 0.8f : 1f);
-        right += x * rate;
-        up += y * rate;
+        turnRight += (x * rate - turnRight) * 0.35f;
+        turnUp += (y * rate - turnUp) * 0.35f;
+        right += turnRight;
+        up += turnUp;
         float tilt = (float) Math.sqrt(right * right + up * up);
         if (tilt > cfg.deflectTilt) {
             right *= cfg.deflectTilt / tilt;

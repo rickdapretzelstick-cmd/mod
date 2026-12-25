@@ -18,8 +18,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Miwa's big moments, drawn every frame (not stepped by the tick): the force of a blocked hit streaking into the ring as
- * a stored cut, the Perfect Draw's line across the world and the flurry behind it, and the slash that carries another
+ * Miwa's big moments, drawn every frame (not stepped by the tick): the Perfect Draw's line across the world and the flurry behind it, and the slash that carries another
  * ultimate back to its sender; and the sparks thrown off her steel in burst after burst. Everything is a solid shape in
  * its own colour with a white-hot edge, then a glow, so it reads against a bright sky as well as in the dark (no black
  * shapes, no lightning); gold only once her cuts would break a guard. Client-side only.
@@ -28,8 +27,6 @@ public final class MiwaSpectacle {
     private static final float[] WHITE = {1f, 1f, 1f}, PALE = {0.5f, 0.74f, 1f}, GOLD = {1f, 0.78f, 0.28f};
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final int MAX = 220;
-    /** Ticks a blocked hit's force takes to reach its place in the ring. */
-    public static final int FLIGHT = 5;
 
     /** Where this frame is being drawn from. */
     private record Frame(OrderedSubmitNodeCollector dark, OrderedSubmitNodeCollector c, PoseStack ps, Vec3 cam, float partial) {
@@ -84,78 +81,6 @@ public final class MiwaSpectacle {
         }
         FLIGHTS.values().removeIf(s -> now - s.last > 3 || now < s.first);
         for (Flight s : FLIGHTS.values()) flight(f, s, now, partial);
-    }
-
-    // ---- Stored cuts --------------------------------------------------------------------------------------------
-
-    /** The force of a hit she turned aside, off her blade at {@code from} and round into place {@code slot} in the ring. */
-    public static void store(int id, Vec3 from, int slot, boolean gold, long now) {
-        float[] col = gold ? GOLD : PALE;
-        add(now, FLIGHT + 3, (f, t, age) -> {
-            Vec3 to = BattoCircleRenderer.slot(id, slot, now + age, f.partial);
-            if (to == null) return;
-            to = to.add(0, 0.7, 0);
-            Vec3 mid = from.lerp(to, 0.45).add(0, 2.1, 0).add(to.subtract(from).cross(UP).scale(0.35));
-            float head = Mth.clamp(age / FLIGHT, 0, 1), tail = Mth.clamp((age - 2.6f) / FLIGHT, 0, 1);
-            head = head * head * (3 - 2 * head);
-            int n = 12;
-            Vec3[] pts = new Vec3[n];
-            for (int i = 0; i < n; i++) {
-                double u = Mth.lerp(i / (n - 1f), tail, head);
-                pts[i] = from.scale((1 - u) * (1 - u)).add(mid.scale(2 * u * (1 - u))).add(to.scale(u * u));
-            }
-            if (head - tail > 0.02f) stroke(f, pts, 0.17f, col, 1f, true, 0);
-        });
-    }
-
-    /** One stored cut standing in the ring at {@code at} (feet of it): a sword of light, white-hot along its middle. */
-    static void sword(SubmitNodeCollector c, PoseStack ps, Vec3 at, Vec3 cam, float grown, float fresh, boolean gold, float phase) {
-        if (grown <= 0.01f) return;
-        Frame f = new Frame(c, ps, cam, 0);
-        float[] col = gold ? GOLD : PALE;
-        double hover = 0.12 + 0.07 * Math.sin(phase * 0.16), h = (1.35 + 0.9 * fresh) * grown;
-        Vec3 out = new Vec3(Math.cos(phase), 0, Math.sin(phase)).scale(0.05);
-        int n = 6;
-        Vec3[] pts = new Vec3[n];
-        for (int i = 0; i < n; i++) {
-            double u = i / (n - 1.0);
-            pts[i] = at.add(out.scale(u * u * 3)).add(0, hover + h * u, 0);
-        }
-        Vector3f[] v = locals(f, pts);
-        float[] w = {0.03f, 0.075f, 0.075f, 0.065f, 0.05f, 0f}, dark = new float[n], glow = new float[n], a = new float[n], ga = new float[n], ink = new float[n];
-        for (int i = 0; i < n; i++) {
-            dark[i] = w[i] * 1.6f;
-            glow[i] = w[i] * (4.5f + 4 * fresh);
-            a[i] = 1f;
-            ink[i] = 0.85f;
-            ga[i] = 0.4f + 0.5f * fresh;
-        }
-        Glow.inkBand(f.dark, ps, v, dark, 0.6f, col[0], col[1], col[2], ink);
-        Glow.ribbon(f.c, ps, v, glow, ga, col[0], col[1], col[2]);
-        Glow.ribbon(f.c, ps, v, w, a, 1f, 1f, 1f);
-    }
-
-    /** The stored cuts leaving the ring for her sword: each lifts, tips over and pours in along its own curve. */
-    static void gather(int id, List<Vec3> from, boolean gold, long now, float ticks) {
-        float[] col = gold ? GOLD : PALE;
-        for (int i = 0; i < from.size(); i++) {
-            Vec3 a = from.get(i).add(0, 0.8, 0);
-            float wait = ticks * 0.35f * i / Math.max(1, from.size());
-            add(now + wait, ticks - wait + 1.5f, (f, t, age) -> {
-                Minecraft mc = Minecraft.getInstance();
-                Entity e = mc.level == null ? null : mc.level.getEntity(id);
-                if (e == null) return;
-                Vec3 to = e.getPosition(f.partial).add(0, 0.95, 0);
-                Vec3 mid = a.lerp(to, 0.4).add(0, 1.5, 0).add(a.subtract(to).cross(UP).scale(0.5));
-                float head = t * t, tail = Math.max(0, t * t * 1.3f - 0.34f);
-                Vec3[] pts = new Vec3[9];
-                for (int k = 0; k < pts.length; k++) {
-                    double u = Mth.lerp(k / 8f, Math.min(tail, head), head);
-                    pts[k] = a.scale((1 - u) * (1 - u)).add(mid.scale(2 * u * (1 - u))).add(to.scale(u * u));
-                }
-                stroke(f, pts, 0.12f, col, 1, true, 0);
-            });
-        }
     }
 
     // ---- Slashes ------------------------------------------------------------------------------------------------

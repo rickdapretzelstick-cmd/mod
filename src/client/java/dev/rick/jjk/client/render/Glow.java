@@ -939,6 +939,7 @@ public final class Glow {
      */
     public static void prism(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f u, Vector3f v, float from, float to, Radius half, Shade shade,
                              int rings, float r, float g, float b, float a, Vector3f cam, float edge, boolean solid) {
+        final Bend way = bend;
         if (to - from <= 0.01f || a <= 0.003f) return;
         // The four faces: their outward normals, and the two corners each spans (as multiples of u and v).
         float[][] faces = {{1, 0, 1, -1, 1, 1}, {0, 1, 1, 1, -1, 1}, {-1, 0, -1, 1, -1, -1}, {0, -1, -1, -1, 1, -1}};
@@ -951,8 +952,8 @@ public final class Glow {
                     if (h0 < 0.01f && h1 < 0.01f) continue;
                     float k0 = shade.at(s0), k1 = shade.at(s1);
                     float[][] q = {
-                            corner(n, u, v, s0, h0, f[2], f[3]), corner(n, u, v, s1, h1, f[2], f[3]),
-                            corner(n, u, v, s1, h1, f[4], f[5]), corner(n, u, v, s0, h0, f[4], f[5])};
+                            corner(way, n, u, v, s0, h0, f[2], f[3]), corner(way, n, u, v, s1, h1, f[2], f[3]),
+                            corner(way, n, u, v, s1, h1, f[4], f[5]), corner(way, n, u, v, s0, h0, f[4], f[5])};
                     float[] al = new float[4];
                     for (int k = 0; k < 4; k++) {
                         float tx = cam.x - q[k][0], ty = cam.y - q[k][1], tz = cam.z - q[k][2];
@@ -970,8 +971,22 @@ public final class Glow {
         else submit(c, ps, geo);
     }
 
-    private static float[] corner(Vector3f n, Vector3f u, Vector3f v, float s, float h, float cu, float cv) {
-        return new float[] {n.x * s + (u.x * cu + v.x * cv) * h, n.y * s + (u.y * cu + v.y * cv) * h, n.z * s + (u.z * cu + v.z * cv) * h};
+    /** How far off its straight line a beam's middle runs at a distance along it: a beam curving onto something. */
+    interface Bend {
+        Vector3f at(double s);
+    }
+
+    @org.jetbrains.annotations.Nullable private static Bend bend;
+
+    /** The curve every beam shape submitted from now on follows (null: straight again). */
+    static void bend(@org.jetbrains.annotations.Nullable Bend b) {
+        bend = b;
+    }
+
+    private static float[] corner(@org.jetbrains.annotations.Nullable Bend b, Vector3f n, Vector3f u, Vector3f v, float s, float h, float cu, float cv) {
+        Vector3f o = b == null ? null : b.at(s);
+        float ox = o == null ? 0 : o.x, oy = o == null ? 0 : o.y, oz = o == null ? 0 : o.z;
+        return new float[] {n.x * s + (u.x * cu + v.x * cv) * h + ox, n.y * s + (u.y * cu + v.y * cv) * h + oy, n.z * s + (u.z * cu + v.z * cv) * h + oz};
     }
 
     /**

@@ -6,6 +6,7 @@ import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -251,6 +252,26 @@ public final class BladeTrail {
             if (d < bd) {
                 bd = d;
                 best = b.tip().subtract(a.tip()).normalize();
+            }
+        }
+        return best;
+    }
+
+    /** The point of her drawn blade nearest to {@code thing}, as last drawn: where it would touch it. Null if she can't be seen. */
+    @Nullable
+    public static Vec3 steel(int id, Vec3 thing) {
+        ArrayDeque<Sample> q = TRAILS.get(id);
+        Sample s = q == null ? null : q.peekLast();
+        if (s == null) return null;
+        Vec3 best = null;
+        double bd = Double.MAX_VALUE;
+        for (int i = 0; i + 1 < s.edge.length; i++) {
+            Vec3 a = s.edge[i], ab = s.edge[i + 1].subtract(a);
+            Vec3 p = a.add(ab.scale(Mth.clamp(thing.subtract(a).dot(ab) / Math.max(1e-9, ab.lengthSqr()), 0, 1)));
+            double d = p.distanceToSqr(thing);
+            if (d < bd) {
+                bd = d;
+                best = p;
             }
         }
         return best;
