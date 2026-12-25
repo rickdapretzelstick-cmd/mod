@@ -51,6 +51,68 @@ public final class Glow {
         ink = strength;
     }
 
+    /** Whether what is drawn right now is drawn for {@link BattoDark}: in the colour it knows as light to keep in the dark. */
+    private static boolean key;
+
+    /** (See {@link BattoDark}.) Callers switch it off again. */
+    static void key(boolean on) {
+        key = on;
+    }
+
+    /** Colour and brightness as BattoDark's mark (red and blue full, green the brightness). */
+    private static VertexConsumer keyed(VertexConsumer buf) {
+        return new Key(buf);
+    }
+
+    private record Key(VertexConsumer out) implements VertexConsumer {
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            out.addVertex(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int r, int g, int b, int a) {
+            out.setColor(255, 72 + Math.round(56 * Mth.sqrt(Math.max(r, Math.max(g, b)) / 255f * a / 255f)), 255, 255);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int argb) {
+            return setColor(argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24);
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+    }
+
     private static int lightOrder;
 
     /**
@@ -64,6 +126,10 @@ public final class Glow {
 
     private static void submit(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, SubmitNodeCollector.CustomGeometryRenderer geo) {
         if (lightOrder > 0 && c instanceof SubmitNodeCollector all) c = all.order(lightOrder);
+        if (key) {
+            c.submitCustomGeometry(ps, INK, (pose, buf) -> geo.render(pose, keyed(buf)));
+            return;
+        }
         c.submitCustomGeometry(ps, ADDITIVE, geo);
         if (ink <= 0) return;
         org.joml.Vector3f t = ps.last().pose().getTranslation(new org.joml.Vector3f());

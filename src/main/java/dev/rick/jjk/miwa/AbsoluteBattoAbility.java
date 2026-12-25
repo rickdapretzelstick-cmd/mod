@@ -96,6 +96,8 @@ public final class AbsoluteBattoAbility extends Ability {
             s.freeUntil = -1;
             s.sentBack = null;
             s.absUntil = now + cfg.absEnterTicks + cfg.absTicks;
+            s.absSince = now + cfg.absEnterTicks;
+            s.eyesShutUntil = -1;
             s.absDomain = -1;
             s.absRadius = cfg.absRadius;
             DomainInstance d = domain(user);
@@ -161,6 +163,12 @@ public final class AbsoluteBattoAbility extends Ability {
         Statuses.apply(user, CombatStatus.BATTO, 10);
         Statuses.apply(user, CombatStatus.ABSOLUTE_BATTO, 10);
         if (s.spending) return;
+        // Every so often she closes her eyes and only listens: for that long she has lost sight of them.
+        long up = now - s.absSince, open = cfg.absEyesEvery - cfg.absEyesShut;
+        if (up >= open && (up - open) % cfg.absEyesEvery == 0 && cfg.absEyesShut > 0) {
+            s.eyesShutUntil = now + cfg.absEyesShut;
+            Fx.play(level, "miwa_abs_eyes", user.getEyePosition(), HakariCombat.flat(user), cfg.absEyesShut, user.getId());
+        }
         DomainInstance d = domain(user);
         float left;
         boolean out;

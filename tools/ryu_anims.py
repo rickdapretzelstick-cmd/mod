@@ -36,7 +36,7 @@ def main():
 
     # Held poses first (the blows after them start from their last pose).
     for name in ('ryu_after_leap', 'ryu_after_lunge', 'ryu_dessert_run', 'ryu_eld_charge', 'ryu_eld_point', 'ryu_granite_aim',
-                 'ryu_invited_lunge', 'ryu_invited_windup', 'ryu_no_idea_windup', 'ryu_second_helping_air'):
+                 'ryu_invited_lunge', 'ryu_invited_windup', 'ryu_no_idea_windup'):
         r(name, alive=BREATHE)
     r('ryu_second_helping', alive=BREATHE, edit=both_arms)
 
@@ -58,12 +58,7 @@ def main():
     r('ryu_no_idea_exchange', hit=200, old=200, extend=300)
     # Not Invited: the punch as it starts, out of the lunge.
     r('ryu_invited_punch', hit=0, old=70, prev='ryu_invited_lunge', travel=80)  # (on reaching them: not cued ahead)
-    # Second Helping: the slam and the air punch land 100 ms in; they began far from the leap's pose (a 148-degree arm
-    # snap at the hand-over), so they travel in from it first: the slam from where the leap is when it takes over
-    # (230 ms in), landing 80 ms after the hit like the other blows that start on it. The whiff.
-    r('ryu_second_helping_slam', hit=180, old=120, lead=(100, 'ryu_second_helping', 230))
-    r('ryu_second_helping_punch', hit=100, old=90, lead=(60, 'ryu_second_helping_air'), wind=(60, 0.5),
-      windup='ryu_second_helping_air')
+    # Second Helping: the wheel is drawn on its hit (gen_ryu_anims.py) and left as it is; the whiff.
     r('ryu_second_helping_whiff', hit=150, old=150)
     # What Are You After: the slam at 300 ms (a held clip), the traded punch as it starts, the miss.
     r('ryu_after_slam', hit=300, old=300)

@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 18;
+    public static final int CURRENT_VERSION = 19;
     public int version;
 
     public General general = new General();
@@ -1163,11 +1163,15 @@ public final class JJKConfig {
         public int unsatisfiedCooldown = 400;
         public float unsatisfiedHit = 3f, unsatisfiedClash = 3f, unsatisfiedToss = 6f;
         public int unsatisfiedRestyleRefund = 10;
-        // Second Helping: 15s; a target within 70 studs, a dash over them and a slam (12); airborne: punch 6, impact 6.
+        // Second Helping: 15s; a target within 70 studs, he homes in on them, on the ground or in the air, and wheels into an axe
+        // kick (12); airborne: the kick 6, the floor 6.
         public int secondHelpingCooldown = 300;
         public double secondHelpingRange = 19.5;
-        public float secondHelpingDamage = 12f, secondHelpingAirPunch = 6f, secondHelpingAirImpact = 6f;
+        public float secondHelpingDamage = 12f, secondHelpingAirKick = 6f, secondHelpingAirImpact = 6f;
         public int secondHelpingRestyleRefund = 60;
+        /** The wheel: ticks from reaching them to the heel landing; how far they can get from him in that time and still be hit. */
+        public int secondHelpingKickTick = 7;
+        public double secondHelpingReach = 3.2;
         // Appetizer: 18s; two blasts (4, 80 studs, stun) and the vertical ray (8, 60 studs, ragdolls them up and in).
         public int appetizerCooldown = 360;
         public double appetizerRange = 22.2, appetizerRayRange = 16.7;
@@ -1550,8 +1554,8 @@ public final class JJKConfig {
         public double battoRadius = 3.6;
         /** How far below and above her feet the circle reads someone as inside. */
         public double circleBelow = 1.6, circleAbove = 4.0;
-        /** Her walk in the stance (a slow suriashi). */
-        public float battoMoveSpeed = 0.55f;
+        /** How fast she can walk while either circle is up: not at all, and she can't jump. */
+        public float battoMoveSpeed = 0f;
         /** Someone who crossed into the circle this recently is "fresh": the Perfect Draw on them is a true one. */
         public int perfectWindow = 10;
         /**
@@ -1628,6 +1632,8 @@ public final class JJKConfig {
 
         // G · Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md): spends the whole Awakening meter.
         public int absTicks = 160, absEnterTicks = 8;
+        /** Her eyes close this often (ticks from one closing to the next), for this long: no Perfect Draw while they are shut. */
+        public int absEyesEvery = 70, absEyesShut = 20;
         /** Its radius; inside an enemy domain it closes to absRadiusMin as the domain runs out. */
         public double absRadius = 5, absRadiusMin = 2;
         /** Stored cuts: the most it holds, and how many break a guard on the release. */
@@ -1650,7 +1656,9 @@ public final class JJKConfig {
         /** How near she is by the time she starts to walk, and how fast she walks (blocks a tick). */
         public double absWalkFrom = 6.6, absWalkSpeed = 0.08;
         /** The earned cuts after the heavy one: how long until the first, and between them. */
-        public int absCutWait = 4, absCutGap = 2;
+        public int absCutWait = 7, absCutGap = 2;
+        /** How long the ultimate's one big blow holds them both as it lands. */
+        public int absHitStop = 7;
         /** Another ultimate, taken whole and sent back: this share of its damage, on a slash that homes this fast and long. */
         public float absReturnShare = 0.75f;
         public double absReturnSpeed = 2.2;

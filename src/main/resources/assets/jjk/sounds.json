@@ -2012,18 +2012,16 @@
   "tlb_charge": {
     "sounds": [
       {
-        "name": "minecraft:block/respawn_anchor/charge2",
-        "pitch": 1.122,
-        "volume": 0.51
+        "name": "jjk:severing_start",
+        "volume": 0.26
       }
     ]
   },
   "tlb_power": {
     "sounds": [
       {
-        "name": "minecraft:mob/enderdragon/end",
-        "pitch": 2.0,
-        "volume": 0.27
+        "name": "jjk:resolute_bf_windup",
+        "pitch": 0.85
       }
     ]
   },
@@ -2604,7 +2602,7 @@
     "sounds": [
       {
         "name": "jjk:ryu_hair",
-        "volume": 0.29
+        "volume": 0.26
       }
     ],
     "subtitle": "subtitles.jjk.miwa_stance"
@@ -2633,22 +2631,22 @@
       {
         "name": "jjk:severing_hit_1",
         "pitch": 1.06,
-        "volume": 0.59
+        "volume": 0.47
       },
       {
         "name": "jjk:severing_hit_2",
         "pitch": 1.06,
-        "volume": 0.63
+        "volume": 0.5
       },
       {
         "name": "jjk:severing_hit_3",
         "pitch": 1.06,
-        "volume": 0.66
+        "volume": 0.53
       },
       {
         "name": "jjk:severing_hit_4",
         "pitch": 1.06,
-        "volume": 0.47
+        "volume": 0.38
       }
     ],
     "subtitle": "subtitles.jjk.miwa_thrust"
@@ -2747,7 +2745,7 @@
     "sounds": [
       {
         "name": "jjk:miwa_line",
-        "volume": 0.8
+        "volume": 0.4
       }
     ],
     "subtitle": "subtitles.jjk.miwa_line"
@@ -2908,6 +2906,45 @@
       }
     ],
     "subtitle": "subtitles.jjk.miwa_abs_shatter"
+  },
+  "miwa_abs_open": {
+    "sounds": [
+      {
+        "name": "jjk:crushing_impact",
+        "pitch": 0.85,
+        "volume": 0.84
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_open"
+  },
+  "miwa_abs_land": {
+    "sounds": [
+      {
+        "name": "jjk:yuta_slam",
+        "pitch": 0.85
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_land"
+  },
+  "miwa_abs_boom": {
+    "sounds": [
+      {
+        "name": "jjk:open_explode",
+        "pitch": 0.85,
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_boom"
+  },
+  "miwa_abs_pulse": {
+    "sounds": [
+      {
+        "name": "jjk:infinity_on",
+        "pitch": 0.85,
+        "volume": 0.38
+      }
+    ],
+    "subtitle": "subtitles.jjk.miwa_abs_pulse"
   },
   "miwa_m1_sheath": {
     "sounds": [

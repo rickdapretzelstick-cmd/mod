@@ -257,14 +257,9 @@ final class YujiFx {
                 if (mine) BlackFlashCamera.start(pos, (int) Math.round(dir.x), (int) Math.round(dir.z), dir.y);
             }
             case "black_flash_kokusen" -> {
-                // The fourth's own layer on top of the shared Black Flash: "KOKUSEN", rainbow rays and a blue shock.
+                // The fourth: its word, and the contact burning crimson a moment longer (the flash itself is the shared one).
                 sound("kokusen", pos, 2f, 1f);
-                if (drawn) {
-                    float[][] rainbow = {{1f, 0.2f, 0.2f}, {1f, 0.7f, 0.2f}, {1f, 1f, 0.3f}, {0.3f, 1f, 0.4f}, {0.3f, 0.7f, 1f}, {0.7f, 0.3f, 1f}};
-                    for (float[] c : rainbow) line(pos, pos.add(randomUnit().scale(5 * s)), 0.12f * s, c, BlackFlashFx.reducedFlashes() ? 0.35f : 0.9f, 10, now);
-                    Vec3 side = dir.lengthSqr() > 1e-4 ? new Vec3(-dir.z, 0, dir.x).normalize() : new Vec3(1, 0, 0);
-                    line(pos.subtract(side.scale(8)), pos.add(side.scale(8)), 0.25f, CE_LIGHT, 1f, 8, now);
-                }
+                if (drawn) Flashes.flash(pos, 1.6f, 0.3f, BF_RED, BlackFlashFx.reducedFlashes() ? 0.25f : 0.7f, 10, now);
             }
             case "black_flash" -> {
                 boolean fourth = false;

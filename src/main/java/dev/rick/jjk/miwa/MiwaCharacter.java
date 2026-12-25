@@ -45,6 +45,7 @@ public final class MiwaCharacter extends JJKCharacter {
     /** The Batto Circle moveset. */
     public static final int BATTO = 2;
     private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
+    private static final Identifier ROOT_ID = JJK.id("miwa_root");
 
     private final MeleeMoveset katana = new MeleeMoveset("miwa_", "miwa_", 0.95f, 1.0f, 1.05f, 1.0f, true, false, MiwaCombat::katanaSwing);
 
@@ -128,8 +129,10 @@ public final class MiwaCharacter extends JJKCharacter {
                 }
                 return (cur == null || cur.isFinished()) && AbsoluteBattoAbility.release(caster);
             }
-            return slot == AbilitySlot.SKILL_2;
+            return slot == AbilitySlot.SKILL_2 || slot == AbilitySlot.DASH;
         }
+        // She is rooted while a circle is up: a dash leaves the ordinary one; the ultimate she stands in until it is over.
+        if (slot == AbilitySlot.DASH && s.batto && !(caster.cast() instanceof MiwaMove) && caster.cooldown(AbilitySlot.DASH) <= 0) BattoCircleAbility.end(caster, "dash");
         // 2 in the stance: she rises out of it (its cooldown starts). Not mid-move: the move finishes first.
         if (slot == AbilitySlot.SKILL_2 && s.batto) {
             AbilityInstance cur = caster.cast();
@@ -161,7 +164,18 @@ public final class MiwaCharacter extends JJKCharacter {
         CombatState state = Combat.state(caster.owner);
         if (state.get(CombatStatus.NEW_SHADOW) < 20) state.set(CombatStatus.NEW_SHADOW, 200);
         BattoCircleAbility.tick(caster);
+        applyRoot(caster);
         applyHealth(caster);
+    }
+
+    /** No jumping while a circle is up (nor walking: {@link #movementMultiplier}). */
+    private static void applyRoot(AbilityCaster caster) {
+        AttributeInstance attr = caster.owner.getAttribute(Attributes.JUMP_STRENGTH);
+        if (attr == null) return;
+        boolean rooted = MiwaState.of(caster.owner).batto && MiwaCombat.cfg().battoMoveSpeed <= 0;
+        if (rooted == attr.hasModifier(ROOT_ID)) return;
+        attr.removeModifier(ROOT_ID);
+        if (rooted) attr.addTransientModifier(new AttributeModifier(ROOT_ID, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
     /** New Shadow Style's 90 max HP. */
@@ -191,6 +205,8 @@ public final class MiwaCharacter extends JJKCharacter {
     public void onRemoved(AbilityCaster caster) {
         AttributeInstance attr = caster.owner.getAttribute(Attributes.MAX_HEALTH);
         if (attr != null) attr.removeModifier(HEALTH_ID);
+        AttributeInstance jump = caster.owner.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) jump.removeModifier(ROOT_ID);
         CombatState st = Combat.state(caster.owner);
         st.remove(CombatStatus.NEW_SHADOW);
         st.remove(CombatStatus.KATANA);
@@ -200,7 +216,7 @@ public final class MiwaCharacter extends JJKCharacter {
         MiwaState.clear(caster.owner);
     }
 
-    /** In Batto Circle she walks low and slow in the stance; mid-chain she keeps her footing (never running). */
+    /** While a circle is up she stands where she planted her feet; mid-chain she keeps her footing (never running). */
     @Override
     public float movementMultiplier(dev.rick.jjk.core.ability.AbilityCaster caster) {
         if (MiwaState.of(caster.owner).batto) return MiwaCombat.cfg().battoMoveSpeed;

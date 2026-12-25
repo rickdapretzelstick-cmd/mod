@@ -138,6 +138,8 @@ KIND_RULES = [
     (r"^miwa_(m1_)?sheath$|^miwa_stance$", "tick"),
     (r"^miwa_abs_store$", "tick"),
     (r"^miwa_(abs_release|abs_shatter|abs_start|deflect|deflect_loop)$", "hit_heavy"),
+    (r"^miwa_abs_(open|land|boom)$", "boom"),
+    (r"^miwa_abs_pulse$", "hit_light"),
     (r"^miwa_step$", "step"),
     (r"^miwa_perfect$", "hit_heavy"),
     (r"^miwa_(kick|scabbard_hit|hit)$", "hit_light"),

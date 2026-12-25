@@ -339,8 +339,9 @@ Discharges heat him up. Numbers follow the JJS wiki's *True Cannon* page, conver
   distance). Right after a front dash, it loops a blast round him and dashes him on (4, 6s).
 - **Unsatisfied** (2, 20s): three blows of 3, a back clash of 3 and a toss of 6. Each landed hit takes 0.5 s off
   Restyle's cooldown.
-- **Second Helping** (3, 15s): rushes in up to 19.5 blocks and slams them into the floor (12), bouncing them
-  skywards. In the air: a punch of 6, then a delayed impact of 6. Takes 3 s off Restyle.
+- **Second Helping** (3, 15s): homes in on someone up to 19.5 blocks away, in the air too, and as he reaches them turns a
+  whole wheel, heels over head, into an axe kick: 12 into the floor, bouncing them skywards. Caught in the air they hang there
+  for the wheel and are kicked straight down (6), then hit the floor (6). Getting away during the wheel makes it miss. Takes 3 s off Restyle.
 - **Appetizer** (4, 18s): two blasts of 4, then a ray of 8 rising from the ground ahead, pulling targets up and in.
   Overheated, the blasts are cut and the ray pushes away instead.
 - **Restyle** (R, 17s): cools him by 60% over a second. From 100% it is the comb instead: 2.75 s, all the way to 0%.
@@ -385,12 +386,12 @@ audio judge accepted for the matching moves of other characters plus `tools/gen_
 | Key | Normal | In Batto Circle |
 |---|---|---|
 | M1 | Katana combo: every cut a draw from the sheath · hold M1 to run the chain | the same |
-| 1 | **Three-Beat Form**: a diagonal cut, a reverse cut level at the waist, a heavier diagonal down (4, 4, 7); only the third knocks back | **Perfect Draw**: a still beat, one explosive step, the fastest horizontal draw (11); pressed within 0.5 s of someone crossing the circle it is the true one on them (17, unblockable, knockdown, hit-stop) |
-| 2 | **Batto Circle**: plant the feet and sink; a fine etched circle (3.6 blocks) on the ground. Up to 8 s | leave the stance (its 10 s cooldown starts) |
-| 3 | **Piercing Advance**: coil, then a real lunge (about 5 blocks) with a narrow thrust that staggers (7) and carries them; turn and withdraw | **Rising Moon**: sink, step, a low-to-high crescent that launches (7) with a burst under the target |
+| 1 | **Three-Beat Form**: a diagonal cut, a reverse cut level at the waist, a heavier diagonal down (4, 4, 7); only the third knocks back | **Perfect Draw** (ends the circle): a still beat, one explosive step, the fastest horizontal draw (11); pressed within 0.5 s of someone crossing the circle it is the true one on them (17, unblockable, knockdown, hit-stop) |
+| 2 | **Batto Circle**: plant the feet and sink; a fine etched circle (3.6 blocks) on the ground. She can't walk or jump in it (a dash leaves it), and her own screen goes dark: she only makes out whoever moves, or is inside the circle. Up to 8 s | leave the stance (its 10 s cooldown starts) |
+| 3 | **Piercing Advance**: coil, then a real lunge (about 5 blocks) with a narrow thrust that staggers (7) and carries them; turn and withdraw | **Rising Moon** (ends the circle): sink, step, a low-to-high crescent that launches (7) with a burst under the target |
 | 4 | **Crosscut Pursuit**: burst in and draw (3.5), pivot round them and cut back (3.5), plant and finish flat (7, knockback). A dodged or blocked cut ends it | **Batto Rush** (spends the stance): a held preparation, a burst with afterimages, three cuts from three sides (2.5 each), a planted finisher with hit-stop (6), then the cuts open as her sword clicks home (4, unblockable, knockdown). Breaks off if the first cut finds nothing |
 | R | **Iai Step**: a 4-block sidestep; melee and projectiles pass through her | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. A whiff only costs R (6 s) |
-| G | **Absolute Batto Circle** (spends a full Awakening meter): 8 s in a 5-block ring that parries, returns and draws on everything by itself, storing up to 12 cuts. Spend them all at once: **G** releases the ring, **1** locks on from 30 blocks: they are held where they stand while she walks them down, then one heavy swing and a hit for every cut. An ultimate's beam or Hollow Purple is caught on the blade and sent on at twice its strength (A/D, W/S steer it); any other ultimate goes back after its owner | the same |
+| G | **Absolute Batto Circle** (spends a full Awakening meter): 8 s in a 5-block ring that parries, returns and draws on everything by itself, storing up to 12 cuts. She is rooted and in the dark as in Batto Circle, and every 3.5 s her eyes close for a second (no Perfect Draw while they are). Spend them all at once: **G** releases the ring, **1** locks on from 30 blocks: they are held where they stand while she walks them down, then one heavy swing and a hit for every cut. An ultimate's beam or Hollow Purple is caught on the blade and sent on at twice its strength (A/D, W/S steer it); any other ultimate goes back after its owner | the same |
 
 As a Simple Domain, the circle keeps a domain's sure-hits and effects off her. A part-filled Awakening meter pays for that
 time; with an empty or a full one the circle runs out three times as fast. Off-stance finishers take time off Batto Circle's cooldown (M1 0.5 s, Three-Beat 1.5 s, Piercing Advance 2 s,

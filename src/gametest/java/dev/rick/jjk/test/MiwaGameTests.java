@@ -137,6 +137,23 @@ public class MiwaGameTests {
         });
     }
 
+    @GameTest(maxTicks = 40, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void inTheStanceSheIsRootedAndADashLeavesIt(GameTestHelper h) {
+        floor(h, 12);
+        TrainingDummy m = miwa(h, 4.5, 4.5, null);
+        enter(h, m);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < 1e-4, "can't walk");
+            h.assertTrue(m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) < 1e-4, "can't jump");
+            h.assertTrue(press(m, AbilitySlot.DASH), "a dash (" + Casters.get(m).lastRefusal + ")");
+            h.assertFalse(MiwaState.of(m).batto, "left the stance");
+        });
+        h.runAfterDelay(13, () -> {
+            h.assertTrue(m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) > 0.1, "free again");
+            h.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 220, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
     public void theStanceLapsesWhenItsTimeRunsOut(GameTestHelper h) {
         floor(h, 6);

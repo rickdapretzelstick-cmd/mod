@@ -19,6 +19,11 @@ public abstract class EntityRendererMixin {
     private void jjk$pose(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
         // Inside Idle Death Gamble nothing casts a shadow: nothing shows where the floor is.
         if (!state.shadowPieces.isEmpty() && dev.rick.jjk.client.ClientState.inWhiteRoom(entity.position())) state.shadowPieces.clear();
+        // In the dark of Batto Circle: how much of it she makes out, and no names.
+        if (dev.rick.jjk.client.render.BattoDark.on() && !dev.rick.jjk.client.fx.ImpactFrames.inking()) {
+            state.outlineColor = dev.rick.jjk.client.render.BattoDark.color(entity);
+            state.nameTag = null;
+        }
         if (entity instanceof LivingEntity le) {
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);

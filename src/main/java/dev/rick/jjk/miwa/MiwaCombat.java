@@ -248,7 +248,8 @@ public final class MiwaCombat {
         JJKConfig.Miwa cfg = cfg();
         int ticks = switch (fx) {
             case "miwa_abs_cut_hit" -> 0;
-            case "miwa_abs_hit" -> r.hit().tags.contains(AttackTag.PROJECTILE) ? 0 : cfg.perfectHitStop;
+            case "miwa_abs_heavy_hit" -> cfg.absHitStop;
+            case "miwa_abs_hit" -> r.hit().tags.contains(AttackTag.PROJECTILE) ? 0 : cfg.absHitStop;
             case "miwa_hit_light", "miwa_cross_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
             case "miwa_rush_finish_hit" -> cfg.rushHitStop;

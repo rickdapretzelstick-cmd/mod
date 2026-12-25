@@ -184,6 +184,8 @@ public final class ImpactFrames {
     /** The post effects to draw this frame on top of the level (slowed time, a plain impact frame, an unmasked ink look). */
     public static List<Identifier> current() {
         List<Identifier> out = new ArrayList<>(2);
+        Identifier dark = ink() != null ? null : dev.rick.jjk.client.render.BattoDark.effect();
+        if (dark != null) out.add(dark);
         if (held != null) {
             out.add(held);
             return out;

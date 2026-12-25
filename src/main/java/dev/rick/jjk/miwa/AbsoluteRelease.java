@@ -95,6 +95,9 @@ final class AbsoluteRelease extends AbsoluteSpend {
     }
 
     private void confirm() {
-        if (landed) fx("miwa_perfect_confirm", connectedWith.get(0).getBoundingBox().getCenter(), facing(), 1f);
+        if (!landed) return;
+        Vec3 at = connectedWith.get(0).getBoundingBox().getCenter();
+        fx("miwa_perfect_confirm", at, facing(), 1f);
+        fx("miwa_abs_land", at, facing(), Math.min(1f, 0.55f + 0.08f * cuts));
     }
 }

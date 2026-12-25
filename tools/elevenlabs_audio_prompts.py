@@ -393,6 +393,10 @@ g('Miwa — New Shadow Style (already original; optional upgrades)',
   ('miwa_deflect', 1.0, 'sfx', 'A beam meeting the blade.', 'A heavy blow caught on a steel blade: a loud metallic clang.'),
   ('miwa_deflect_loop', 0.6, 'sfx', 'The beam grinding on the blade (repeated).', 'A burst of energy pounding against steel.'),
   ('miwa_abs_shatter', 1.2, 'sfx', 'The circle breaking.', 'Thick glass shattering at once into many bright pieces.'),
+  ('miwa_abs_open', 1.8, 'sfx', 'The ground taking the weight of the ultimate circle.', 'One huge deep impact rolling out over the ground.'),
+  ('miwa_abs_land', 1.8, 'sfx', 'The ultimate\'s one big blow landing.', 'A devastating heavy cut landing: a cannon-like slam with a deep body.'),
+  ('miwa_abs_boom', 2.5, 'sfx', 'The blast under that blow.', 'A deep explosion breaking the ground, with a long low tail.'),
+  ('miwa_abs_pulse', 0.4, 'sfx', 'Her eyes shut: a heartbeat.', 'A single deep heartbeat.'),
   ('miwa_m1_sheath', 0.6, 'sfx', 'Sheathing when a chain ends.', 'A fast katana sheathe: a quick slide and a click.'),
 )
 

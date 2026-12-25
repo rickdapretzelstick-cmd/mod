@@ -18,7 +18,7 @@ All numbers live in `JJKConfig.Miwa`. Timings are in ticks (20 per second).
 
 ## Batto Circle / Simple Domain (`BattoCircleAbility`)
 - **Entering:** free; it lasts `battoMaxTicks` 160. She is planted for 6 ticks while she sheathes (`miwa_batto_enter`).
-  After that she walks at `battoMoveSpeed` 0.55.
+  She is rooted in it (`battoMoveSpeed` 0, no jump; a dash leaves it), and so she is in the ultimate (no dash either).
 - **Freshness:** anyone who crosses the 3.6-block ring is "fresh" for `perfectWindow` 10 ticks. The ring flashes when
   they cross. People already inside when she plants it are not fresh.
 - **Simple Domain:** while it is up, a domain's sure-hits and lasting effects do not reach her (`MiwaDefenses.SimpleDomain`,
@@ -109,7 +109,6 @@ about half everyone else's: 4.9 off the stance alone.) An estimate from the conf
 - **Animation:** clips come from `tools/gen_miwa_anims.py` (`moveset_clips()`, with sword IK).
   - Every move has anticipation, active, follow-through and recovery keys.
   - Each clip is timed so its contact frame lands on the server's cut tick.
-  - Batto walking blends `miwa_batto_idle` with the suriashi legs.
 - **VFX** (`MiwaFx`): a distinct look per move. Blade-path arcs come from each clip's baked slash (`BladeTrail`).
   Hit effects play only on confirmed hits, because the server sends those fx ids only after `connected()`.
 - **Camera** (`MiwaCamera`): only on a confirmed Batto Rush (a 750 ms orbit, then a 900 ms finisher shot) and a true
@@ -117,7 +116,14 @@ about half everyone else's: 4.9 off the stance alone.) An estimate from the conf
   - It is off when reduced motion is on.
   - It cancels if the player is hurt, the target dies or disappears, or it times out.
   - It is purely local, so multiplayer is unaffected.
-- **The ultimate's ring** (`BattoCircleRenderer`): a doubled line with a mark for each stored cut and an arc for the time left.
+- **The dark** (`BattoDark`, only on her own screen, with either circle up): everything black but her own circle, and whoever
+  moves or attacks: a dark shape with a faint cold rim, brighter the faster, gone half a second after they stop, never through a
+  wall. Inside her circle they show even standing still. Names are hidden. It lifts as she draws, and while she holds a beam on her blade.
+- **Her eyes** (ultimate): every `absEyesEvery` 70 ticks they close for `absEyesShut` 20 (`miwa_abs_eyes`): lids over the screen, a
+  heartbeat, the ring sinking to an ember for everyone to see. Perfect Draw is refused meanwhile (`eyes_shut`); the release isn't.
+- **The landing** (`miwa_abs_land`, from the draw's big blow and the release's hits): 7 ticks of hit-stop, an ink frame, slowed
+  time, then the ground breaking behind them.
+- **The ultimate's ring** (`BattoCircleRenderer`): a doubled line with a turning scale, a breath running out under it, with a mark for each stored cut and an arc for the time left.
   It turns gold at 6 cuts, when the release will break guards. The turned beam is `MiwaDeflects`; her blade tilts with it.
 - **Sound:** a profile per move, built from the `miwa_*` sound events at different pitches and layers.
 

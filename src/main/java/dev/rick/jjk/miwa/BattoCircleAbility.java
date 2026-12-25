@@ -28,7 +28,8 @@ import java.util.Set;
  * <ul>
  *   <li>1, 3 and 4 are their draw-cut forms (Perfect Draw, Rising Moon, Batto Rush: {@link MiwaCharacter#BATTO}), R is
  *       the parry; M1 is still her katana chain;</li>
- *   <li>she walks slowly in it (a low suriashi), the circle going with her, and it reads who crosses into it: whoever came
+ *   <li>she can't walk, jump or dash in it (a dash leaves it), and everything goes dark for her but what moves (client
+ *       render/BattoDark); it reads who crosses into it: whoever came
  *       in within {@code perfectWindow} ticks makes a Perfect Draw on them a true one;</li>
  *   <li>as a Simple Domain nothing an enemy domain does reaches her ({@link dev.rick.jjk.core.domain.DomainWards}, {@link
  *       MiwaDefenses.SimpleDomain}). Holding that off is paid for by a part-filled Awakening meter, and the circle's own time

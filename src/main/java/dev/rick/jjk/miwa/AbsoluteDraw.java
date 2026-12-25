@@ -134,10 +134,13 @@ final class AbsoluteDraw extends AbsoluteSpend {
             float all = AbsoluteBattoAbility.damage(target, cfg.truePerfectDamage, cuts), heavy = Math.min(all, cfg.truePerfectDamage);
             each = cuts == 0 ? 0 : (all - heavy) / cuts;
             cutOne(target, 4.0, t -> AbsoluteBattoAbility.blow(user, t, ID, cfg.truePerfectDamage, 0).tag(AttackTag.UNBLOCKABLE)
-                    .knockback(Knockback.HOLD).hitstun(20).fx("miwa_perfect_hit", 1.6f));
+                    .knockback(Knockback.HOLD).hitstun(20).fx("miwa_abs_heavy_hit", 1.6f));
         }
         fx("miwa_abs_heavy_cut", user.position().add(0, 1.0, 0), facing(), (float) cfg.perfectReach);
-        if (landed) fx("miwa_perfect_confirm", center(), facing(), 1f);
+        if (landed) {
+            fx("miwa_perfect_confirm", center(), facing(), 1f);
+            fx("miwa_abs_land", center(), facing(), 1f);
+        }
     }
 
     /** One of the cuts the circle earned. */

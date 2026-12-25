@@ -52,12 +52,17 @@ public final class BlackFlashFracture {
      * ones; {@code lethal} makes it bigger, denser and longer held.
      */
     public static void spawn(Vec3 at, Vec3 blow, float scale, boolean lethal, long now) {
+        spawn(at, blow, scale, lethal, 1f, now);
+    }
+
+    /** {@code dial} below 1: the same fractures, smaller and fewer (everyone's Black Flash but Yuta's). */
+    public static void spawn(Vec3 at, Vec3 blow, float scale, boolean lethal, float dial, long now) {
         if (ACTIVE.size() >= MAX) ACTIVE.removeFirst();
         long seed = new Random().nextLong();
         Random rnd = new Random(seed);
         List<Branch> out = new ArrayList<>();
-        float s = Mth.clamp(scale, 0.7f, 2.2f) * (lethal ? 1.35f : 1f);
-        int trunks = lethal ? 11 : 8;
+        float s = Mth.clamp(scale, 0.7f, 2.2f) * (lethal ? 1.35f : 1f) * dial;
+        int trunks = Math.round((lethal ? 11 : 8) * (0.4f + 0.6f * dial));
         double base = rnd.nextDouble() * Math.PI * 2;
         for (int i = 0; i < trunks; i++) {
             // Spread round the full circle but uneven: never a tidy star.
@@ -67,7 +72,7 @@ public final class BlackFlashFracture {
             grow(out, rnd, 0, 0, ang, len, w0, 0f, 0, lethal);
         }
         // Hairline cracks joining neighbouring fractures near the centre: the shattered-glass web.
-        int webs = lethal ? 10 : 6;
+        int webs = Math.round((lethal ? 10 : 6) * dial);
         for (int k = 0; k < webs && out.size() > 1; k++) {
             Branch a = out.get(rnd.nextInt(out.size())), b = out.get(rnd.nextInt(out.size()));
             if (a == b || a.depth > 0 || b.depth > 0) continue;

@@ -61,7 +61,7 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
             rule("miwa_abs_dash|surge_dash|rushdown_run|rush_run|rush_chase"
                     + "|ryu_dessert_run|yuta_blade_run|cursed_strikes_slide|cursed_strikes_hop", DASH),
             // The air combo's launcher and slam (every kit's)
-            rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_slam"
+            rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_wheel"
                     + "|yuta_second_wind_slam|manji_slam|cb_ult_plunge|cl_exec_crash", LAUNCHER),
             // Rika's own swings
             rule("rika_(haymaker|smash|smash_air|slam|slam_reach|launch|launch_air|throw|downslam)", GIANT),
@@ -71,7 +71,7 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
                     + "|fever_axe|ryu_dessert_swing|ryu_restyle_comb", SWING),
             // Finishers and heavies: the last hit of a chain, kicks, big punches
             rule("miwa_(beat_3|crosscut_3|abs_release|abs_return|deflect_throw)|(.*_)?light_4|(.*_)?air_3|(.*_)?heavy|(.*_)?stomp|.*_final|.*_finish|.*_kick|spin_kick|blue_kick|black_flash(_punch|_uppercut)?"
-                    + "|divergent_punch|ryu_no_idea_punch|ryu_invited_punch|ryu_second_helping(_punch|_air)?|ryu_appetizer|ryu_unsatisfied"
+                    + "|divergent_punch|ryu_no_idea_punch|ryu_invited_punch|ryu_second_helping|ryu_appetizer|ryu_unsatisfied"
                     + "|rough_strike|fever_crush|manji_face_kick|manji_kick|crushing_blow_release|crushing_blow_air|cursed_strikes_(spin|kick|floor)"
                     + "|yuta_second_wind|jackpot|rushdown_throw|crushing_blow_suplex(_throw)?|rika_true_love|yuta_rika_throw_hit|rf_bash", HEAVY),
             // Every other chain hit

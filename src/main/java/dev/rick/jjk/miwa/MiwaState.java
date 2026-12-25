@@ -35,6 +35,8 @@ public final class MiwaState {
     public int cuts;
     /** Outside a domain: when it runs out. Inside one: which, and how much of it was left when she (or it) opened. */
     public long absUntil = -1;
+    /** Since when it has been up, and until when her eyes are shut. */
+    public long absSince = -1, eyesShutUntil = -1;
     public int absDomain = -1, absDomainTotal;
     public double absRadius;
     /** Ticks under a domain's pressure since the last cut it stored, and when each one was last drawn on. */
@@ -62,6 +64,11 @@ public final class MiwaState {
 
     public static void clear(LivingEntity e) {
         STATES.remove(e);
+    }
+
+    /** Whether her eyes are shut (Absolute Batto Circle: she can't draw on what she can't see). */
+    public boolean eyesShut(long now) {
+        return absolute && now < eyesShutUntil;
     }
 
     public boolean free(long now) {

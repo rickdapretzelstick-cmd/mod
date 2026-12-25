@@ -95,6 +95,10 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "swell" -> swell();
                     case "point" -> point();
                     case "cuts" -> cuts();
+                    case "swords" -> swords();
+                    case "dodges" -> dodges();
+                    case "dark" -> dark();
+                    case "helping" -> helping();
                     case "live" -> live();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
@@ -1122,6 +1126,128 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         miwaStance("CUTS_RISING", "RISING MOON", 2.4, AbilitySlot.SKILL_3, new float[] {68, 4.6f, 0.9f, 1.3f});
         unfreeze();
         resetPlayer();
+    }
+
+    /** Yuta's katana close up: the chain, Severing Path, Resolute Slash, Outburst. */
+    private void swords() {
+        float[] close = {68, 4.6f, 0.9f, 1.3f};
+        stage("yuta");
+        calm();
+        target(2.4);
+        freeze();
+        cam(close);
+        film(2);
+        for (int i = 0; i < 4; i++) {
+            m1();
+            film(i == 3 ? 16 : 8);
+        }
+        for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3}) {
+            target(3);
+            ctx.waitTicks(20);
+            freeze();
+            caption("SWORDS_" + slot, "", "", YUTA);
+            cam(close);
+            film(2);
+            tap(slot);
+            filmCast(50, 8);
+        }
+        unfreeze();
+        resetPlayer();
+    }
+
+    /** A dash and Miwa's sidestep, off grass and close to the feet. */
+    private void dodges() {
+        stage("miwa");
+        calm();
+        for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.DASH, AbilitySlot.SKILL_5}) {
+            field(9);
+            ctx.waitTicks(20);
+            freeze();
+            caption("DODGE_" + slot, "", "", MIWA);
+            cam(new float[] {60, 6f, 0.9f, 1.2f});
+            film(2);
+            tap(slot);
+            film(14);
+        }
+        unfreeze();
+        resetPlayer();
+    }
+
+    /** What she sees with a circle up: someone walking, then still; the ultimate the same, her eyes closing; then its one blow. */
+    private void dark() {
+        stage("miwa");
+        ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
+                : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
+        for (boolean ultimate : wanted("land") && !wanted("sight") ? new boolean[0] : new boolean[] {false, true}) {
+            field(9);
+            ctx.waitTicks(30);
+            if (ultimate) fullMeter();
+            freeze();
+            caption(ultimate ? "DARK_ULTIMATE" : "DARK_CIRCLE", "", "", MIWA);
+            cam(new float[] {158, 5.5f, 2.2f, 5f});
+            hud(true);
+            film(2);
+            tap(ultimate ? AbilitySlot.ULTIMATE : AbilitySlot.SKILL_2);
+            film(14);
+            walk(12);
+            film(ultimate ? 60 : 14);
+            if (!ultimate) {
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                walk(8);
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            }
+            hud(false);
+        }
+        field(9);
+        ctx.waitTicks(30);
+        fullMeter();
+        tap(AbilitySlot.ULTIMATE);
+        ctx.waitTicks(24);
+        act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).cuts = 6);
+        freeze();
+        caption("DARK_LANDING", "", "", MIWA);
+        cam(new float[] {60, 7f, 1.6f, 4f});
+        tap(AbilitySlot.SKILL_1);
+        film(110);
+        unfreeze();
+        ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(null));
+        resetPlayer();
+    }
+
+    /** Second Helping: someone standing, then someone up in the air. */
+    private void helping() {
+        stage("ryu");
+        calm();
+        for (boolean up : new boolean[] {false, true}) {
+            field(8);
+            ctx.waitTicks(20);
+            freeze();
+            caption(up ? "HELPING_AIR" : "HELPING", "", "", "138,200,255");
+            cam(new float[] {80, up ? 9f : 7f, up ? 2.5f : 1.4f, 4.5f});
+            if (up) act((p, d) -> {
+                d.teleportTo(d.getX(), d.getY() + 5, d.getZ());
+                d.setNoGravity(true);
+                d.setDeltaMovement(0, 0, 0);
+            });
+            film(up ? 6 : 1);
+            tap(AbilitySlot.SKILL_3);
+            film(13);
+            act((p, d) -> d.setNoGravity(false));
+            film(25);
+        }
+        unfreeze();
+        resetPlayer();
+    }
+
+    /** The dummy walking across for {@code ticks}. */
+    private void walk(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            act((p, d) -> {
+                Vec3 to = d.position().add(p.getLookAngle().cross(new Vec3(0, 1, 0)).multiply(1, 0, 1).normalize().scale(0.2));
+                d.teleportTo(to.x, to.y, to.z);
+            });
+            film(1);
+        }
     }
 
     /** Every Last Drop from in front of him, looking elsewhere while it pours out: his head and his arm stay on its line. */

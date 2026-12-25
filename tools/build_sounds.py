@@ -909,6 +909,14 @@ MIWA_LIBRARY = {
     "miwa_deflect": [("yuta_swing_2", 1.0)],
     "miwa_deflect_loop": [("ryu_ult_hit", 1.0)],
     "miwa_abs_shatter": [("ripple_start", 1.0)],
+    # The ultimate: the ground taking the ring's weight, its one big blow (the hit, and the blast under it), a heartbeat.
+    "miwa_abs_open": [("crushing_impact", 0.85)],
+    "miwa_abs_land": [("yuta_slam", 0.85)],
+    "miwa_abs_boom": [("open_explode", 0.85)],
+    "miwa_abs_pulse": [("infinity_on", 0.85)],
+    # Rika's beam gathering (was Minecraft's ender dragon and respawn anchor).
+    "tlb_power": [("resolute_bf_windup", 0.85)],
+    "tlb_charge": [("severing_start", 1.0)],
 }
 
 

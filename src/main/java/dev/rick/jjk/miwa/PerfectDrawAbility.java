@@ -24,7 +24,7 @@ import java.util.Set;
  * where the blade went; a beat later it snaps and the cut lands on whoever it crossed (they are held where they were cut
  * until then). Then she recovers, and the sword goes home.
  * <p>Pressed within {@code perfectWindow} ticks of someone crossing into the circle, it is the true Perfect Draw on them: more
- * damage, unblockable, a knockdown and a longer hit-stop; and a finisher on a target low enough. The stance stays up.
+ * damage, unblockable, a knockdown and a longer hit-stop; and a finisher on a target low enough. The draw ends the stance.
  */
 final class PerfectDrawAbility {
     static final String ID = "perfect_draw";
@@ -39,6 +39,7 @@ final class PerfectDrawAbility {
                 MiwaState s = MiwaState.of(ctx.user());
                 if (!s.absolute) return super.checkActivation(ctx);
                 if (s.spending) return "busy";
+                if (s.eyesShut(ctx.user().level().getGameTime())) return "eyes_shut";
                 return AbsoluteDraw.pick(ctx) == null ? "no_target" : null;
             }
 

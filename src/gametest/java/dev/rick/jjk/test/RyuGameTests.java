@@ -111,6 +111,45 @@ public class RyuGameTests {
         h.succeed();
     }
 
+    // --- Second Helping: homes in, wheels, the axe kick ---
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingWheelsIntoAnAxeKick(GameTestHelper h) {
+        floor(h, 14);
+        TrainingDummy target = dummy(h, 2.5, 9.5);
+        TrainingDummy r = character(h, RyuCharacter.ID, 2.5, 2.5, target);
+        float hp = target.getHealth();
+        h.assertTrue(press(r, AbilitySlot.SKILL_3), "Second Helping (" + Casters.get(r).lastRefusal + ")");
+        h.runAfterDelay(4, () -> h.assertValueEqual(target.getHealth(), hp, "nothing before he has gone round"));
+        h.succeedWhen(() -> {
+            float dealt = hp - target.getHealth();
+            h.assertTrue(Math.abs(dealt - RyuCombat.cfg().secondHelpingDamage) < 0.6f, "one kick (" + dealt + ")");
+            h.assertTrue(target.getY() > r.getY() - 1 && !target.onGround(), "bounced up off the floor");
+        });
+    }
+
+    @GameTest(maxTicks = 80, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingFollowsThemIntoTheAirAndKicksThemDown(GameTestHelper h) {
+        floor(h, 14);
+        TrainingDummy target = dummy(h, 2.5, 8.5);
+        TrainingDummy r = character(h, RyuCharacter.ID, 2.5, 2.5, target);
+        float hp = target.getHealth();
+        double ground = target.getY();
+        target.setPos(target.getX(), ground + 5, target.getZ());
+        target.setDeltaMovement(0, 0.5, 0);
+        target.setOnGround(false);
+        face(r, target.getBoundingBox().getCenter());
+        h.assertTrue(press(r, AbilitySlot.SKILL_3), "Second Helping (" + Casters.get(r).lastRefusal + ")");
+        double[] highest = {r.getY()};
+        h.onEachTick(() -> highest[0] = Math.max(highest[0], r.getY()));
+        h.succeedWhen(() -> {
+            float dealt = hp - target.getHealth(), all = RyuCombat.cfg().secondHelpingAirKick + RyuCombat.cfg().secondHelpingAirImpact;
+            h.assertTrue(Math.abs(dealt - all) < 0.9f, "the kick and the floor (" + dealt + " of " + all + ")");
+            h.assertTrue(highest[0] > ground + 2.5, "he went up after them (" + (highest[0] - ground) + ")");
+            h.assertTrue(target.getY() < ground + 0.5, "down on the floor (" + (target.getY() - ground) + ")");
+        });
+    }
+
     // --- Overheat ---
 
     @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")

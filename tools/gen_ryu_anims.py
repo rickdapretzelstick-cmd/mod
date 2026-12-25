@@ -301,33 +301,49 @@ clip("ryu_unsatisfied_whiff", 600, [
     (600, "EASE_OUT", GUARD),
 ])
 
-# Second Helping: rush in and slam them into the floor (ground), or an air punch.
+# Second Helping: he homes in on them (the leap), then the wheel and the axe kick.
 clip("ryu_second_helping", 600, [
     (0, None, run()),
     (200, "LINEAR", run_b()),
     (400, "LINEAR", run()),
     (600, "LINEAR", merge(run_b(), {"rightArm": {"rot": [-150, 0, 14]}})),
 ], hold=True)
-clip("ryu_second_helping_slam", 700, [
-    (0, None, overhead()),
-    (120, "EASE_IN", slam_down()),
-    (400, "EASE_OUT", slam_down()),
-    (700, "EASE_OUT", GUARD),
-])
-clip("ryu_second_helping_air", 500, [
-    (0, None, merge(wind_right(), {"rightThigh": {"rot": [-60, 0, 6]}, "leftThigh": {"rot": [-20, 0, -6]}})),
-    (500, "EASE_OUT", merge(wind_right(), {"rightThigh": {"rot": [-70, 0, 6]}, "leftThigh": {"rot": [-30, 0, -6]}})),
-], hold=True)
-clip("ryu_second_helping_punch", 600, [
-    (0, None, wind_right()),
-    (90, "EASE_IN", right_punch(1.2)),
-    (350, "EASE_OUT", right_punch(1.0)),
-    (600, "EASE_OUT", GUARD),
-])
 clip("ryu_second_helping_whiff", 600, [
     (0, None, overhead()),
     (150, "EASE_IN", slam_down()),
     (600, "EASE_OUT", GUARD),
+])
+
+# Second Helping's kick: a whole forward wheel over his own hips, heels over head, tucked tight round the leg that will
+# land; it opens out of the tuck above them and comes down heel first (contact 350 ms, tick 7), and he drops to a crouch.
+def wheel(tip, kick, kick_knee, tuck, knee, chest, arms, y=0.0):
+    return {
+        "head": {"rot": [min(30, chest), 0, 0]},
+        "chest": {"rot": [chest, 0, 0]},
+        "rightArm": {"rot": [arms, 0, 26]},
+        "leftArm": {"rot": [arms, 0, -26]},
+        "rightThigh": {"rot": [kick, 0, 3]},
+        "rightShin": {"rot": [kick_knee, 0, 0]},
+        "leftThigh": {"rot": [tuck, 0, -5]},
+        "leftShin": {"rot": [knee, 0, 0]},
+        "hips": {"rot": [tip, 0, 0]},
+        "root": {"pos": [0, y, 0]},
+    }
+
+
+clip("ryu_second_helping_wheel", 900, [
+    (0, None, wheel(-14, -30, 40, -20, 60, -8, -140)),
+    (50, "EASE_OUT", wheel(24, -70, 70, -80, 110, 26, -70)),
+    (110, "LINEAR", wheel(104, -86, 84, -104, 124, 38, -48)),
+    (170, "LINEAR", wheel(188, -84, 70, -104, 124, 38, -46)),
+    (230, "LINEAR", wheel(270, -112, 24, -90, 118, 26, -60)),
+    (280, "LINEAR", wheel(326, -128, 4, -62, 104, 6, -96)),
+    (350, "EASE_IN", wheel(376, -52, 0, -6, 84, 24, 34)),
+    (430, "EASE_OUT", wheel(384, -34, 4, 8, 66, 30, 44, -1.5)),
+    (431, "LINEAR", wheel(24, -34, 4, 8, 66, 30, 44, -1.5)),
+    (560, "EASE_OUT", wheel(12, -62, 74, 22, 52, 20, 10, -5)),
+    (680, "EASE_IN_OUT", wheel(10, -58, 70, 20, 50, 16, -10, -4.5)),
+    (900, "EASE_IN_OUT", merge(GUARD, {"rightShin": {"rot": [0, 0, 0]}, "leftShin": {"rot": [0, 0, 0]}})),
 ])
 
 # Appetizer: two blasts from the pompadour (ticks 8, 17), then the ray out of the ground (32), done at 44.

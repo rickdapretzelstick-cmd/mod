@@ -741,6 +741,15 @@ public final class CombatHud {
                 g.text(mc.font, randomGlyphs(), RNG.nextInt(w), RNG.nextInt(h), 0x80FFFFFF, false);
             }
         }
+        // Her eyes closing (Absolute Batto Circle).
+        float lids = dev.rick.jjk.client.render.BattoDark.lids(0);
+        if (lids > 0) {
+            int down = Math.round(h * 0.52f * lids), soft = Math.max(4, h / 9);
+            g.fill(0, 0, w, down, 0xFF000000);
+            g.fill(0, h - down, w, h, 0xFF000000);
+            g.fillGradient(0, down, w, down + soft, 0xFF000000, 0);
+            g.fillGradient(0, h - down - soft, w, h - down, 0, 0xFF000000);
+        }
         int impact = ScreenEffects.impactColor();
         float fa = ScreenEffects.flashAlpha();
         int tint = ScreenEffects.tintColor();

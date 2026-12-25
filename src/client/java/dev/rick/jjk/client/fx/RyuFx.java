@@ -166,6 +166,12 @@ final class RyuFx {
                 sound("ryu_helping_start", pos, 1.1f, 1f);
                 if (drawn) Flashes.flash(pos, 0.6f, 1.6f, RYU, 1f, 6, now);
             }
+            case "ryu_wheel" -> {
+                // He goes over: the air pulled round after his heel, a whole circle closing on them (s: ticks to the kick).
+                sound("swing_heavy", pos, 1f, 0.8f);
+                Vec3 side = d.cross(up).normalize();
+                for (int i = 0; i < 3 && drawn; i++) Flashes.swirl(pos, side, 1.5f - i * 0.3f, 1.3f - i * 0.3f, 2.2f, -6.2f / Math.max(4, s) * 2, 0.07f, i == 1 ? WHITE : RYU_LIGHT, 0.7f, Math.round(s) + 2, now);
+            }
             case "ryu_slam_ground", "ryu_floor_slam" -> {
                 sound(p.id().equals("ryu_floor_slam") ? "ryu_after_slam" : "ryu_helping_slam", pos, 1.3f, 1f);
                 Vec3 g = groundBelow(level, pos.add(0, 0.5, 0));

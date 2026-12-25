@@ -3931,20 +3931,6 @@
     0.595
    ]
   },
-  "tlb_charge.ogg": {
-   "event": "tlb_charge",
-   "vanilla": [
-    "block/respawn_anchor/charge2",
-    1.122
-   ]
-  },
-  "tlb_power.ogg": {
-   "event": "tlb_power",
-   "vanilla": [
-    "mob/enderdragon/end",
-    2.0
-   ]
-  },
   "tlb_small.ogg": {
    "event": "tlb_small",
    "built_by": "tools/build_sounds.py",

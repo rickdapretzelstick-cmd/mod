@@ -23,6 +23,10 @@ public final class ImpactMaskMixin {
     public abstract static class Figures {
         @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
         private void jjk$inkFigures(Entity entity, CallbackInfoReturnable<Boolean> cir) {
+            if (dev.rick.jjk.client.render.BattoDark.on() && !dev.rick.jjk.client.fx.ImpactFrames.inking()) {
+                cir.setReturnValue(dev.rick.jjk.client.render.BattoDark.color(entity) != 0);
+                return;
+            }
             if (!(entity instanceof LivingEntity) || entity.isInvisible() || !dev.rick.jjk.client.fx.ImpactFrames.inking()) return;
             var cam = ((Minecraft) (Object) this).gameRenderer.mainCamera().position();
             double r = dev.rick.jjk.client.fx.ImpactFrames.FIGURE_RANGE;
@@ -37,6 +41,7 @@ public final class ImpactMaskMixin {
                 index = 0)
         private Identifier jjk$inkChain(Identifier id) {
             Identifier ink = dev.rick.jjk.client.fx.ImpactFrames.maskChain();
+            if (ink == null) ink = dev.rick.jjk.client.render.BattoDark.mark();
             return ink != null ? ink : id;
         }
     }
