@@ -152,7 +152,8 @@ def whole_moves(clips):
         at, tracks, sheathed, bare, slide, marks = 0, {}, [], [], [], []
         for k, part in enumerate(parts):
             c = by['miwa_' + part]
-            at += MIWA_BLEND if k else 0
+            # (Steering a beam, the game turns the blade no faster than this.)
+            at += (240 if part.startswith('deflect_') and part != 'deflect_throw' and k > 1 else MIWA_BLEND) if k else 0
             marks.append(at)
             for b, chs in c['tracks'].items():
                 for ch, keys in chs.items():
@@ -170,7 +171,7 @@ def whole_moves(clips):
             else:
                 spans.append([a, z])
         out.append({'name': name, 'group': 'miwa: whole moves', 'duration': at, 'hold': False, 'priority': ' + '.join(parts),
-                    'authored': False, 'tracks': tracks, 'sheathed': spans, 'bare': bare, 'slide': slide, 'marks': marks})
+                    'authored': False, 'tracks': tracks, 'sheathed': spans, 'bare': bare, 'slide': slide, 'marks': marks, 'parts': parts})
     return out
 
 

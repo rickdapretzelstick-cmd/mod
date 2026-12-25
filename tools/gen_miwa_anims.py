@@ -26,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sword_ik as ik  # noqa: E402
+import sword_path as path  # noqa: E402
 from anim_natural import Natural  # noqa: E402
 from anim_author import arm, body, leg, pose  # noqa: E402
 
@@ -165,6 +166,23 @@ def arc_point(a, b, u, center):
     return center + np.array([math.cos(ang) * r, h, math.sin(ang) * r])
 
 
+def rest(end, further=1.6):
+    """Where a finished cut comes to rest: still committed, sunk a little deeper, the blade run on a few degrees the way it
+    was going. A cut never freezes on its last frame: she is still arriving here when the next one starts."""
+    grip, blade, edge, bod = end
+    b = {k: {c: list(v) for c, v in d.items()} for k, d in bod.items()}
+    b['chest']['rot'] = [b['chest']['rot'][0] + 3.0 * further, b['chest']['rot'][1] * (1 + 0.1 * further), b['chest']['rot'][2]]
+    b['root']['pos'][1] -= 0.8 * further
+    v, e = np.array(blade, float) / np.linalg.norm(blade), np.array(edge, float) / np.linalg.norm(edge)
+    a = math.radians(9.0 * further)
+    return K(0, b, (grip, tuple(v * math.cos(a) + e * math.sin(a)), tuple(e * math.cos(a) - v * math.sin(a))))
+
+
+def at_rest(t, end, ease='out', left='two', further=1.6):
+    k = rest(end, further)
+    return K(t, k.body, k.sword, left, ease)
+
+
 ONLY = set(a for a in sys.argv[1:] if not a.startswith('-'))
 
 _NOTO_GRIP = (7.5, 11.0, 7.0)
@@ -203,12 +221,19 @@ def with_slides(keys):
             # A long held cut lets go of its pose earlier, so the noto has time to be seen.
             before = out[-2].t if len(out) > 1 else prev.t
             if prev.ease == 'linear' and len(out) > 1:
-                prev.t = min(prev.t, max(before + 10, nxt.t - 360))
+                prev.t = min(prev.t, max(before + 10, nxt.t - 480))
             # Brought level across her waist, point to the left, then back over the scabbard's mouth: never down through the
             # floor or her own hips.
             span = nxt.t - prev.t
-            out.append(K(prev.t + 0.3 * span, lerp_pose(prev.body, k.body, 0.7), ((3.6, 15.5, 10.0), (-0.9, 0.12, 0.42), (0.1, 1.0, 0.0)), 'saya', 'inout'))
-            out.append(K(prev.t + 0.52 * span, k.body, Saya(1.0), 'saya', 'inout'))
+            twist = lambda b: b.get('chest', {}).get('rot', [0, 0, 0])[1]
+            # (If the cut left her facing the way she sheathes, her hips still turn in to bring the scabbard to the sword.)
+            in_or_out = cut_body(-8 if twist(prev.body) >= 0 else 26, crouch=3.0)
+            across = dict(lerp_pose(prev.body, nxt.body, 0.6), chest=in_or_out['chest'], hips=in_or_out['hips']) if abs(twist(prev.body) - twist(nxt.body)) < 24 else lerp_pose(prev.body, nxt.body, 0.62)
+            if not callable(prev.sword[1]) and prev.sword[1][1] / np.linalg.norm(prev.sword[1]) > 0.6:
+                # From overhead it comes down in front of her, not through her.
+                out.append(K(prev.t + (0.42 if span < 260 else 0.24) * span, lerp_pose(prev.body, across, 0.65), ((2.0, 19.0, 10.5), (0.1, 0.45, 0.89), (0.0, -0.89, 0.45)), prev.left, 'inout'))
+            out.append(K(prev.t + (0.64 if span < 260 else 0.46) * span, across, ((3.6, 15.5, 10.0), (-0.9, 0.12, 0.42), (0.1, 1.0, 0.0)), 'saya', 'in' if span < 260 else 'inout'))
+            out.append(K(prev.t + (0.8 if span < 260 else 0.72) * span, lerp_pose(across, nxt.body, 0.45), Saya(1.0), 'saya', 'out'))
             nxt.ease = 'inout'
             continue
         if prev is not None and prev.sword is None and not in_saya(k) and k.t - prev.t >= 50:
@@ -238,6 +263,140 @@ def sheathed_spans(keys, duration):
     return ints([x for x in spans if x[1] > x[0]]), ints(bare)
 
 
+# (clip, the clip it carries on from): it starts on that clip's last arms exactly. tools/anim_viewer and regen run them in order.
+CHAINED = {'miwa_' + a: 'miwa_' + b for a, b in (
+    ('light_2', 'light_1'), ('light_3', 'light_2'), ('light_4', 'light_3'), ('uppercut', 'light_3'), ('air_2', 'air_1'), ('air_3', 'air_2'),
+    ('downslam', 'air_3'), ('m1_sheathe_1', 'light_1'), ('m1_sheathe_2', 'light_2'), ('m1_sheathe_3', 'light_3'),
+    ('beat_2', 'beat_1'), ('beat_3', 'beat_2'), ('advance_withdraw', 'advance'), ('crosscut_2', 'crosscut_1'),
+    ('crosscut_3', 'crosscut_2'), ('rush_2', 'rush_1'), ('rush_3', 'rush_2'), ('rush_finish', 'rush_3'), ('deflect_throw', 'deflect_c'), ('deflect_c', 'deflect_catch'))}
+# (clip, the clip whose arms its own are closest to: poses the client blends between must bend the same way.)
+LIKE = {'miwa_' + a: 'miwa_' + b for a, b in (('deflect_l', 'deflect_c'), ('deflect_r', 'deflect_c'), ('deflect_u', 'deflect_c'), ('deflect_d', 'deflect_c'))}
+# How she holds the sheathed sword: the arms every stance settles to.
+REST_ARMS = {'right': np.array([-60.0, -45, 20, -30, 0, -40, 0]), 'left': np.array([-20.0, -20, 0, -80, 0, -30, 0])}
+REACH = {'right': 9.7, 'left': 9.5}   # px from a shoulder to that fist, the arm nearly straight
+
+
+def both_reach(chest, grip, blade, held):
+    """The grip drawn in just far enough that both hands can be on the handle (``held`` 0..1: how much the left one is)."""
+    sh = {s: chest[:3, 3] + chest[:3, :3] @ (ik.SHIFT[s] + np.array(ik.REST[s + 'Arm'], float) - np.array(ik.REST['chest'], float)) for s in ('right', 'left')}
+    g = np.array(grip, float)
+    for _ in range(12):
+        for side, w in (('left', held), ('right', 1.0)):
+            at = g - blade * ik.TWO_HAND_GAP if side == 'left' else g
+            v = at - sh[side]
+            n = np.linalg.norm(v)
+            if n > REACH[side]:
+                g = g - v / n * (n - REACH[side]) * w
+    return g
+
+
+# Draw-cuts: one hand, the other drawing the scabbard back (sayabiki).
+ONE_HAND = {'miwa_batto_perfect', 'miwa_abs_draw', 'miwa_abs_cut', 'miwa_abs_release', 'miwa_rush_1', 'miwa_crosscut_1', 'miwa_rising_moon'}
+# Clips that begin with the cut already leaving the scabbard.
+QUICK = {'miwa_abs_cut', 'miwa_abs_draw', 'miwa_abs_release', 'miwa_abs_return', 'miwa_parry', 'miwa_deflect_catch'}
+FOLLOW = 48   # ms a cut runs on past its contact before it slows into its end
+BOXES = [('head', (-4, -8, -4), (4, 0, 4)), ('chest', (-4, -8, -2), (4, 0, 2)), ('hips', (-4, -4, -2), (4, 0, 2)),
+         ('rightThigh', (-2, 0, -2), (2, 6, 2)), ('leftThigh', (-2, 0, -2), (2, 6, 2))]
+ALONG = np.linspace(0.06, 1.0, 26)
+
+
+def in_the_way(worlds, grip, blade, up):
+    """How far to move the sword (T, 3) so its blade is clear of her own body, for the sword as her hand really holds it."""
+    pts = grip[:, None] + blade[:, None] * (1.6 + 22.5 * ALONG)[None, :, None] + up[:, None] * (3.0 * ALONG ** 2)[None, :, None]
+    push = np.zeros_like(grip)
+    for bone, lo, hi in BOXES:
+        m = np.array([w[bone] for w in worlds])
+        q = np.einsum('tji,tkj->tki', m[:, :3, :3], pts - m[:, None, :3, 3])
+        faces = np.concatenate([q - np.array(lo, float), np.array(hi, float) - q], 2)   # depth behind each of the six faces
+        deep = faces.min(2)
+        k = deep.argmax(1)
+        for t in np.nonzero(deep.max(1) > -0.8)[0]:
+            f = int(faces[t, k[t]].argmin())
+            n = np.zeros(3)
+            n[f % 3] = -1.0 if f < 3 else 1.0
+            push[t] += m[t][:3, :3] @ n * (deep[t, k[t]] + 1.0)
+    return push
+
+
+def eased(v, times, ms=14.0):
+    """``v`` (T, 3) spread over the moments beside it, never less than it asks for at its peak."""
+    t = np.array(times, float)
+    w = np.exp(-((t[:, None] - t[None, :]) / ms) ** 2 / 2)
+    out = (w[:, :, None] * v[None]).sum(1) / np.maximum(1e-9, (w * (np.linalg.norm(v, axis=1) > 1e-6)[None]).sum(1))[:, None]
+    return out * (w * (np.linalg.norm(v, axis=1) > 1e-6)[None]).max(1)[:, None]
+
+
+def hold_sword(name, times, bodies, chests, right, left, drawn, ends):
+    """Both arms over the clip, worked out together: the right hand holds the sword on its path, the left is on the handle
+    where the sword really is, and the path gives way wherever a hand can't follow or the blade would meet her or the floor."""
+    T = len(times)
+    worlds = [ik.fk(b) for b in bodies]
+    grip, blade, edge, sharp = (list(x) for x in zip(*right))
+    grip, blade = np.array(grip, float), np.array(blade, float)
+    held = np.array([x[4] for x in left])
+    arms = {}
+
+    def limb(side, p, d, e, w_dir, w):
+        return path.Arm(side, chests, p, d, e, w_dir, w)
+
+    def pins(side, arm):
+        out = {}
+        first = ends['first'] or ends['like']
+        if first:
+            out['first'] = np.array(first[side + 'Arm']['rot'] + first[side + 'Forearm']['rot'][:1] + first[side + 'Hand']['rot'])
+            if ends['like']:
+                out['first'] = arm.fit(np.array([0]), out['first'][None].copy())[0][0]
+            if ends['loop']:
+                out['last'] = out['first']
+        for end, sheathed, at in (('first', ends['saya'][0], 0), ('last', ends['saya'][1], T - 1)):
+            if sheathed and end not in out:
+                out[end] = arm.fit(np.array([at]), REST_ARMS[side][None].copy())[0][0]
+        return out
+    every = np.arange(T)
+    # (On the scabbard, and just leaving it, the hand keeps to the hilt; swinging, the arm's own motion comes first.)
+    stiff = np.where(drawn, 0.14, 0.03)[:, None]
+
+    def whole(side, arm):
+        pin = pins(side, arm)
+        if ends['loop'] and 'first' in pin:
+            # (One pose, breathing: the arms it begins on, all the way round.)
+            return path.relax(arm, times, arm.fit(every, np.tile(pin['first'], (T, 1)))[0], pin, 12)
+        return path.solve(arm, times, **pin, seeds=[REST_ARMS[side]] + [v for v in pin.values()])
+    for turn in range(9):
+        arm = limb('right', grip, blade, edge, 14.0, sharp)
+        arms['right'] = whole('right', arm) if turn == 0 else path.relax(arm, times, arms['right'], pins('right', arm), stiff=stiff)
+        _, p, d, e, _ = arm.hand(every, arms['right'])
+        points, dirs = [], []
+        for t, (at, free, dfree, off, h) in enumerate(left):
+            on = p[t] - d[t] * ik.TWO_HAND_GAP
+            points.append(free * (1 - h) + on * h - d[t] * off)
+            dirs.append(slerp(dfree, d[t], h))
+        la = limb('left', points, dirs, [None] * T, 4.0, np.zeros(T))
+        arms['left'] = whole('left', la) if turn == 0 else path.relax(la, times, arms['left'], pins('left', la), stiff=stiff)
+        if turn == 8:
+            break
+        _, lp, _, _, _ = la.hand(every, arms['left'])
+        # Where the left hand couldn't follow, the sword comes to it; where the right couldn't, the path is where it got to.
+        miss = (lp - np.array(points)) * held[:, None] ** 2
+        clear = in_the_way(worlds, p, d, -e) * drawn[:, None]
+        tip = p[:, 1] + d[:, 1] * 24.1 - e[:, 1] * 3.0
+        push = eased(clear, times)
+        grip = grip + (p - grip) * 0.5 * (held * (np.linalg.norm(push, axis=1) < 0.05))[:, None] + miss * 0.7 + push
+        lift = eased(np.stack([0 * tip, -np.maximum(0, tip - 23.2) * drawn, 0 * tip], 1), times)
+        blade = blade + lift / 17.0
+        blade = blade / np.linalg.norm(blade, axis=1, keepdims=True)
+        grip = grip + 0.15 * lift
+    if os.environ.get('SHOW'):
+        g0, b0 = np.array([x[0] for x in right]), np.array([x[1] for x in right])
+        for t in range(0, T, max(1, int(os.environ['SHOW']))):
+            ang = lambda u, v: math.degrees(math.acos(max(-1, min(1, float(u @ v)))))
+            print('%5d asked grip %s blade %s | moved %.1f px %.0f deg | hand off that %.1f px %.0f deg | arm %s' % (times[t], np.round(ik.to_author(g0[t]), 1), np.round(-b0[t], 2),
+                  np.linalg.norm(grip[t] - g0[t]), ang(blade[t], b0[t]), np.linalg.norm(p[t] - grip[t]), ang(d[t], blade[t]), np.round(arms['right'][t])))
+    out = dict(arms)
+    out['rightMiss'], out['leftMiss'] = arm.errors(arms['right']), la.errors(arms['left'])
+    return out
+
+
 def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend_in=40, blend_out=150, tremble=None, step=STEP,
           slash=None, hide_blade=None, layer=None):
     if ONLY and name not in ONLY:
@@ -246,14 +405,14 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
     spans, bare = sheathed_spans(keys, duration)
     if os.environ.get('SPANS_ONLY'):
         # Only refresh the sheathed spans in the clip already written (no re-solve).
-        path = os.path.join(OUT, name + '.json')
-        with open(path) as f:
+        written = os.path.join(OUT, name + '.json')
+        with open(written) as f:
             data = json.load(f)
         if spans:
             data['sheathed'] = spans
         else:
             data.pop('sheathed', None)
-        with open(path, 'w') as f:
+        with open(written, 'w') as f:
             json.dump(data, f, separators=(',', ':'))
         print('%-22s sheathed %s' % (name, spans))
         return None
@@ -265,7 +424,6 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         times += [a.t + span * i / n for i in range(n)]
     times.append(keys[-1].t)
     center = ik.from_author((0, 17, 0))
-    prior = {}
 
     def segment(t):
         i = max([j for j in range(len(keys)) if keys[j].t <= t + 1e-6] or [0])
@@ -274,6 +432,8 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
 
     def body_at(t):
         a, b, u = segment(t)
+        if a is keys[0] and (name in QUICK or '_sheathe_' in name):
+            u = ease(min(1.0, max(0.0, t / b.t)), 'out')   # (no time to wind up: the hips go first, at once)
         return lerp_pose(a.body, b.body, u)
 
     def blade_at(t, bod):
@@ -283,54 +443,45 @@ def build(name, duration, keys, loop=None, hold=False, priority='SPECIAL', blend
         edge = slerp(ea, eb, u) if ea is not None and eb is not None else eb if ea is None else ea
         return arc_point(pa, pb, u, center), slerp(da, db, u), edge
     natural = Natural(name, duration, keys, loop, body_at, blade_at, in_saya)
-    out = []
-    worst = [0.0, 0.0, 0.0]
-    slash_samples = []
     if slash:
         # Sample the strike densely (every 4 ms) so the baked slash follows the arc, not the keys.
         extra = [slash[0] + (slash[1] - slash[0]) * i / 12 for i in range(13)]
         times = sorted(set([round(x, 3) for x in times + extra]))
-    for t in times:
+    bodies = [natural.body(t) for t in times]
+    chests, right, left, spec = [], [], [], []
+    for t, bod in zip(times, bodies):
         a, b, u = segment(t)
-        bod = natural.body(t)
         la, lb = concrete(a, bod)[1], concrete(b, bod)[1]
         grip, blade, edge = natural.blade(t, *blade_at(t, bod))
-        xr, er = ik.solve_arm(bod, 'right', grip, blade, edge, prior.get('right'))
-        worst[0] = max(worst[0], er[0])
-        if os.environ.get('IKDBG') and (er[0] > 3 or er[1] > 8):
-            print('   miss t=%d grip %.1f px blade %.0f deg  target %s dir %s' % (t, er[0], er[1], np.round(ik.to_author(grip - root_offset(bod)), 1), np.round(blade, 2)))
-        worst[1] = max(worst[1], er[1])
-        prior['right'] = xr
-        arms = ik._unpack('right', xr)
-        lk = la if u < 0.5 else lb
-        lpose = None
-        if la[0] == 'pt' and lb[0] == 'pt':
-            target = la[1] + (lb[1] - la[1]) * u
-            ldir = slerp(la[2], lb[2], u)
-        elif lk[0] == 'two' or (la[0] == 'two' and lb[0] == 'two'):
-            target, ldir = grip - blade * ik.TWO_HAND_GAP, blade
-        elif lk[0] == 'pt':
-            target, ldir = lk[1], lk[2]
-        else:
-            target = None
-            lpose = lerp_pose(la[1] if la[0] == 'free' else lb[1], lb[1] if lb[0] == 'free' else la[1], u)
-        # A hand moving between the scabbard and the handle travels: blend its target across the change.
-        if target is not None and la[0] != lb[0] and 'free' not in (la[0], lb[0]):
-            def tgt(spec):
-                return (spec[1], spec[2]) if spec[0] == 'pt' else (grip - blade * ik.TWO_HAND_GAP, blade)
-            (t0, d0), (t1, d1) = tgt(la), tgt(lb)
-            target, ldir = t0 + (t1 - t0) * u, slerp(d0, d1, u)
-        b2 = dict(bod)
-        b2.update(arms)
-        if target is not None:
-            xl, el = ik.solve_arm(b2, 'left', target, ldir, None, prior.get('left'), w_dir=6.0)
-            worst[2] = max(worst[2], el[0])
-            prior['left'] = xl
-            arms.update(ik._unpack('left', xl))
-        elif lpose:
-            arms.update(lpose)
+        chest = ik.fk(bod)['chest']
+        # How much the left hand is on the handle, and where it is otherwise.
+        held = (la[0] == 'two') * (1 - u) + (lb[0] == 'two') * u
+        grip = both_reach(chest, grip, blade, held)
+        # (The edge matters while she cuts; sheathing, the wrist takes the way that suits it.)
+        sharp = 2.5 * ((a.sword is not None and not in_saya(a) and a.sword[2] is not None) * (1 - u) + (b.sword is not None and not in_saya(b) and b.sword[2] is not None) * u)
+        chests.append(chest)
+        right.append((grip, blade, edge, sharp if edge is not None else 0.0))
+
+        if 'free' in (la[0], lb[0]):
+            raise ValueError('a free left arm is not used by any clip')
+        # It comes to the handle from the pommel's end, and leaves it that way.
+        # (where on the scabbard it is, and which way; how far down past its place on the handle; how much it is on the handle)
+        at = la if la[0] == 'pt' else lb if lb[0] == 'pt' else None
+        free, dfree = (np.zeros(3), blade) if at is None else (la[1] + (lb[1] - la[1]) * u, slerp(la[2], lb[2], u)) if la[0] == lb[0] else (at[1], at[2])
+        left.append((None, free, dfree, 6.0 * math.sin(math.pi * u) if la[0] != lb[0] else 0.0, held))
+    ends = {}
+    before = CHAINED.get(name) or LIKE.get(name)
+    if before:
+        with open(os.path.join(OUT, before + '.json')) as f:
+            ends['like' if name in LIKE else 'first'] = json.load(f)['keys'][-1]['bones']
+    drawn = np.array([not any(a - 1e-6 <= t <= b + 1e-6 for a, b in spans + bare) for t in times])
+    solved = hold_sword(name, times, bodies, chests, right, left, drawn, {'first': ends.get('first'), 'like': ends.get('like'), 'loop': bool(loop), 'saya': (in_saya(keys[0]), in_saya(keys[-1]))})
+    out, slash_samples = [], []
+    worst = [solved['rightMiss'][0].max(), solved['rightMiss'][1].max(), solved['leftMiss'][0].max()]
+    for n, (t, bod) in enumerate(zip(times, bodies)):
         frame = dict(bod)
-        frame.update(arms)
+        for side in ('right', 'left'):
+            frame.update(ik._unpack(side, solved[side][n]))
         out.append({'t': int(round(t)), 'bones': ik.rounded(frame)})
         if slash and slash[0] - 1e-6 <= t <= slash[1] + 1e-6:
             wv = ik.fk(frame)
@@ -406,7 +557,20 @@ def stance_body(depth=1.0, breath=0.0, twist=24.0):
         c = brentq(lambda c: _sole(make(c, 30), 'right') - 24, -3, 16)
         lt = brentq(lambda lt: _sole(make(c, lt), 'left') - 24, -10, 89)
         _PLANTED[key] = make(c, lt)
-    return {k: dict(v) for k, v in _PLANTED[key].items()}
+    return {k: {c: list(x) for c, x in v.items()} for k, v in _PLANTED[key].items()}
+
+
+def breathing(name, body_at, sword, left, ms=2000, sink=0.6, **kw):
+    """A stance held: alive, never frozen. The weight sinks and rises, the chest a quarter breath behind it."""
+    keys = []
+    for i in range(17):
+        a = 2 * math.pi * i / 16
+        b = body_at()
+        b['root']['pos'][1] -= sink * (1 - math.cos(a))
+        b['chest']['rot'][0] += 2.4 * math.sin(a)
+        b['head']['rot'][0] -= 1.8 * math.sin(a)
+        keys.append(K(ms * i / 16, b, sword, left, 'linear'))
+    build(name, ms, keys, loop=(0, ms), **kw)
 
 
 def guard_body(twist=-6.0, crouch=1.6):
@@ -513,8 +677,7 @@ def m1_clips():
     # Her legs through a ground chain (the client lays these under the upper-body swings, ClientAnimations#stance):
     # planted in the stance, or, walking, a slow suriashi: the front foot slides forward, the back foot draws up after it,
     # low and level the whole time.
-    build('miwa_m1_legs_idle', 1000, [K(0, M1_READY, None, 'saya'), K(1000, M1_READY, None, 'saya', 'linear')],
-          loop=(0, 1000), priority='ATTACK', blend_in=0, step=100, layer='LOWER_BODY')
+    breathing('miwa_m1_legs_idle', lambda: stance_body(0.6, twist=22), None, 'saya', sink=0.95, priority='ATTACK', blend_in=0, step=75, layer='LOWER_BODY')
 
     def shuffled(front, back, bob):
         p = stance_body(0.6, twist=22)
@@ -532,11 +695,11 @@ def m1_clips():
         K(675, shuffled(4, -4, 0.3), None, 'saya', 'inout'),
         K(900, shuffled(0, 0, 0), None, 'saya', 'inout'),
     ], loop=(0, 900), priority='ATTACK', blend_in=0, step=75, layer='LOWER_BODY')
-    FAST_IN, FAST_OUT = 16, 20
+    FAST_IN, FAST_OUT = 24, 44
     NOTO = ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7))
 
     def wind_body(tw):
-        return pose(body(twist=tw, lean=-6, crouch=1.2, head_down=-6, head_turn=-tw * 0.3), leg('right', -20, 20, 4, -4), leg('left', 18, 18, 4, 6))
+        return pose(body(twist=tw, lean=-2, crouch=3.0, head_down=-6, head_turn=-tw * 0.3), leg('right', -36, 42, 5, -6), leg('left', 28, 30, 5, 8))
 
     def sink_body(tw, deep=1.0, fwd=3.5):
         return pose(body(twist=tw, lean=14 + 12 * deep, crouch=3.2 + 2.2 * deep, fwd=fwd, head_down=6, head_turn=-tw * 0.3),
@@ -566,37 +729,37 @@ def m1_clips():
         swing slides it home itself. The cut itself crosses in ~50 ms: the blur the baked slash records."""
         if prev is None:
             setup = air_body(4) if air else stance_body(0.35, twist=12)
-            ready = air_body(10) if air else M1_READY
-            keys = [K(0, setup, None, 'saya'), K(75, ready, None, 'saya', 'out'), K(contact - 34, ready, None, 'saya', 'linear'),
-                    K(contact - FAST_IN, start[3], start[:3], left, 'linear')]
+            ready = air_body(16) if air else M1_READY
+            # (The steel is already sliding while she settles; it leaves the mouth slowly and is overhead a blink later.)
+            keys = [K(0, setup, None, 'saya'), K(contact - 86, ready, None, 'saya', 'out'), K(contact - 57, ready, Saya(1.0), 'saya', 'inout'),
+                    K(contact - FAST_IN, start[3], start[:3], left, 'snap')]
             hide0, slash0 = contact - 34, contact - FAST_IN
         else:
-            pb = settled(prev[3])
-            keys = [K(0, pb, prev[:3], 'two'), K(contact - 30, pb, prev[:3], 'two', 'linear')]
+            keys = [at_rest(0, prev), at_rest(contact - (62 if start is not None else 30), prev, 'inout', further=2.0)]
             if start is not None:
                 keys.append(K(contact - FAST_IN, start[3], start[:3], 'two', 'linear'))
             hide0, slash0 = contact - 30, contact - 30
-        keys += [K(contact, through[3], through[:3], left, 'linear'), K(contact + FAST_OUT, end[3], end[:3], left, 'out'),
-                 K(contact + 140, settled(end[3]), end[:3], left, 'out')]
+        keys += [K(contact, through[3], through[:3], left, 'linear'), K(contact + FAST_OUT, lerp_pose(through[3], end[3], 0.6), end[:3], left, 'out'),
+                 at_rest(contact + (80 if sheath_ms else 150), end, 'out', left, 0.7)]
         if sheath_ms:
-            keys += [K(sheath_ms - 90, settled(end[3]), end[:3], left, 'linear'),
+            keys += [at_rest(sheath_ms - 90, end, 'linear', left, 0.8),
                      K(sheath_ms - 40, cut_body(-22, crouch=2.4) if not air else air_body(-10), NOTO, 'saya', 'inout'),
                      K(sheath_ms, M1_READY if not air else air_body(0), None, 'saya', 'in'),
                      K(dur, M1_READY if not air else air_body(0), None, 'saya', 'linear')]
         else:
-            keys.append(K(dur, settled(end[3]), end[:3], left, 'linear'))
+            keys.append(at_rest(dur, end, 'out', 'two'))   # (both hands on it for whatever comes next)
         build(name, dur, keys, priority='ATTACK', blend_in=0 if prev is not None else 40, blend_out=160, step=8,
-              hold=not sheath_ms, slash=(slash0, contact + FAST_OUT), hide_blade=(hide0, contact + FAST_OUT), layer=layer)
+              hold=not sheath_ms, slash=(slash0, contact + FAST_OUT), hide_blade=(hide0, contact + 20), layer=layer)
 
     def sheathe(name, frm):
         """The chain lapsed: from where the sword rests, out to the scabbard's mouth and slid home (sheathed at 175 ms)."""
-        build(name, 400, [K(0, settled(frm[3]), frm[:3], 'two'), K(120, cut_body(-22, crouch=2.4), NOTO, 'saya', 'inout'),
+        build(name, 400, [at_rest(0, frm), K(120, cut_body(-22, crouch=2.4), NOTO, 'saya', 'inout'),
                           K(175, M1_READY, None, 'saya', 'in'), K(400, M1_READY, None, 'saya', 'linear')],
-              priority='ATTACK', blend_in=0, blend_out=160, step=10, layer='UPPER_BODY')
+              priority='ATTACK', blend_in=60 if '_air' in name else 0, blend_out=160, step=10, layer='UPPER_BODY')
 
     # The chain's path: each swing cuts on from where the last came to rest, the body following each cut through.
     # Kesa-giri: drawn up over the right side of her head, diagonally through them, down past her left foot.
-    over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), wind_body(30))
+    over_r = (ext((0.5, 1.0, 0.12), 6.6), (0.4, 0.86, -0.32), (0.1, 0.3, 0.95), wind_body(30))
     kesa_thru = ((0.0, 17.0, 11.5), (-0.55, -0.35, 0.76), (-0.5, -0.8, -0.3), sink_body(-14, 0.4))
     feet_l = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), sink_body(-32, 1.0))
     # From down by her left foot, a shallow rising cut out to her right at the waist, the body turning with it.
@@ -604,33 +767,33 @@ def m1_clips():
     mid_r = (ext((0.9, -0.1, 0.35), 8.6), (0.92, 0.05, 0.38), edge_to((0.92, 0.05, 0.38), (0.3, 0.2, -1)), cut_body(30, crouch=2.6, fwd=1.5))
     # From out on her right, rising up across to over her left shoulder, rising tall with it.
     up_thru = ((-0.5, 19.5, 11.0), (-0.3, 0.6, 0.74), edge_to((-0.3, 0.6, 0.74), (-0.7, 0.6, 0)), cut_body(4, lean=2, crouch=1.6))
-    over_l = (ext((-0.3, 1.0, -0.15), 8.4), (-0.3, 0.85, -0.43), edge_to((-0.3, 0.85, -0.43), (-0.3, 0.4, -0.9)), wind_body(-20))
+    over_l = (ext((-0.55, 1.0, 0.2), 6.6), (-0.42, 0.88, -0.22), edge_to((-0.42, 0.88, -0.22), (-0.3, 0.4, -0.9)), wind_body(-20))
     # The finisher: from over her left shoulder straight down through them to the ground, sinking deep into it.
     shomen_thru = ((0.0, 15.5, 13.0), (0.0, -0.35, 0.94), (0.0, -0.94, -0.35), sink_body(-4, 0.5, fwd=4.5))
     ground = (ext((0.0, -0.8, 0.6), 8.6), (0.0, -0.88, 0.47), (0.0, -0.47, -0.88), sink_body(-4, 1.2, fwd=5.0))
     U = 'UPPER_BODY'
-    swing('miwa_light_1', 440, 110, None, over_r, kesa_thru, feet_l, layer=U)
+    swing('miwa_light_1', 440, 110, None, over_r, kesa_thru, feet_l, layer=U, left='saya')
     swing('miwa_light_2', 440, 110, feet_l, None, rise_thru, mid_r, layer=U)
     swing('miwa_light_3', 450, 110, mid_r, None, up_thru, over_l, layer=U)
     swing('miwa_light_4', 690, 150, over_l, None, shomen_thru, ground, sheath_ms=420, layer=U)
     # The uppercut (jump held on the 4th): whipped down low from over her left shoulder, then a vertical rising cut.
-    low = ((1.5, 10.0, 7.0), (0.0, -0.7, 0.7), (0.0, 0.7, 0.7), cut_body(-6, crouch=3.6))
+    low = ((1.5, 10.0, 7.0), (0.0, -0.7, 0.7), (0.0, 0.7, 0.7), cut_body(18, crouch=3.6))
     rise = ((1.0, 20.0, 10.0), (0.0, 0.72, 0.7), (0.0, 0.7, -0.72), cut_body(-4, lean=0, crouch=1.4, fwd=1.5))
     high = ((1.5, 28.0, 4.0), (0.0, 0.97, -0.25), (0.0, 0.25, 0.97), cut_body(-4, lean=-8, crouch=0.6, fwd=1.5))
     swing('miwa_uppercut', 620, 150, over_l, low, rise, high, sheath_ms=420, layer=U)
     # In the air: reverse kesa from over her left shoulder down past her right foot; rising up across to over her left
     # shoulder; down from there to level and out to her right; the downslam (up over her head, down to the ground).
-    over_l2 = (ext((-0.32, 1.0, -0.12), 8.4), (-0.25, 0.72, -0.64), edge_to((-0.25, 0.72, -0.64), (0.4, 0.3, 0.9)), air_body(-14))
+    over_l2 = (ext((-0.3, 0.9, 0.3), 6.6), (-0.25, 0.72, -0.64), edge_to((-0.25, 0.72, -0.64), (0.4, 0.3, 0.9)), air_body(-20))
     gk_thru = ((0.0, 17.0, 11.5), (0.55, -0.35, 0.76), edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), air_body(6))
     feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), air_body(24))
     kiri_thru = ((-1.0, 18.0, 11.5), (-0.45, 0.55, 0.7), edge_to((-0.45, 0.55, 0.7), (-0.6, 0.75, -0.2)), air_body(4))
     over_l_air = (over_l[0], over_l[1], over_l[2], air_body(-18))
-    yoko_thru = ((1.0, 16.0, 11.5), (0.2, 0.02, 0.98), (0.98, 0.0, -0.2), air_body(-4))
-    yoko_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), air_body(-30))
-    over = (ext((0.05, 1.0, -0.22), 8.6), (0.0, 0.42, -0.91), (0.0, 0.91, 0.42), air_body(4))
+    yoko_thru = ((1.0, 16.0, 11.5), (0.2, 0.02, 0.98), (0.98, 0.0, -0.2), air_body(4))
+    yoko_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), air_body(28))
+    over = (ext((0.1, 1.0, 0.1), 6.6), (0.05, 0.92, -0.38), (0.0, 0.38, 0.92), air_body(14))
     shomen_air = (shomen_thru[0], shomen_thru[1], shomen_thru[2], air_body(-4))
-    ground_air = (ground[0], ground[1], ground[2], air_body(-6))
-    swing('miwa_air_1', 410, 110, None, over_l2, gk_thru, feet_r, air=True)
+    ground_air = (ground[0], ground[1], ground[2], air_body(-14))
+    swing('miwa_air_1', 410, 110, None, over_l2, gk_thru, feet_r, air=True, left='saya')
     swing('miwa_air_2', 410, 110, feet_r, None, kiri_thru, over_l_air, air=True)
     swing('miwa_air_3', 410, 110, over_l_air, None, yoko_thru, yoko_r, air=True)
     swing('miwa_downslam', 610, 150, yoko_r, over, shomen_air, ground_air, sheath_ms=420, air=True)
@@ -641,10 +804,10 @@ def m1_clips():
     s_r = (ext((0.92, -0.3, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-44, lean=18, crouch=3.0, fwd=4.0, lunge=1.2))
     swing('miwa_sprint', 580, 150, None, s_l, s_thru, s_r, sheath_ms=420, left='saya')
     # The stomp: drawn straight up and stabbed down into someone on the ground; slid home after.
-    up = ((1.0, 24.0, 7.0), (0.0, -0.97, 0.25), (0.0, 0.25, 0.97), guard_body(0, crouch=1.0))
-    stab = ((0.5, 12.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=22, crouch=4.4, fwd=3.0))
-    deep = ((0.5, 10.0, 9.0), (0.0, -0.99, 0.1), (0.0, 0.1, 0.99), cut_body(0, lean=26, crouch=5.0, fwd=3.0))
-    swing('miwa_stomp', 570, 150, None, up, stab, deep, sheath_ms=420)
+    up = ((1.5, 20.0, 7.0), (0.0, -0.5, 0.87), (0.0, 0.87, 0.5), guard_body(0, crouch=1.0))
+    stab = ((0.5, 14.5, 10.5), (0.0, -0.9, 0.44), (0.0, 0.44, 0.9), cut_body(0, lean=22, crouch=4.4, fwd=3.0))
+    deep = ((0.5, 12.5, 11.0), (0.0, -0.9, 0.44), (0.0, 0.44, 0.9), cut_body(0, lean=26, crouch=5.0, fwd=3.0))
+    swing('miwa_stomp', 570, 150, None, up, stab, deep, sheath_ms=420, left='saya')
     # The chain lapsed: slid home from wherever the last swing left the sword.
     sheathe('miwa_m1_sheathe_1', feet_l)
     sheathe('miwa_m1_sheathe_2', mid_r)
@@ -683,7 +846,7 @@ def _settled(bod, amount=0.3):
 
 
 def _wind(tw):
-    return pose(body(twist=tw, lean=-6, crouch=1.2, head_down=-6, head_turn=-tw * 0.3), leg('right', -20, 20, 4, -4), leg('left', 18, 18, 4, 6))
+    return pose(body(twist=tw, lean=-2, crouch=3.0, head_down=-6, head_turn=-tw * 0.3), leg('right', -36, 42, 5, -6), leg('left', 28, 30, 5, 8))
 
 
 def _sink(tw, deep=1.0, fwd=3.5):
@@ -708,32 +871,38 @@ HILT_OUT = ((-3.0, 14.0, 6.5), (-0.55, -0.35, 0.76), (0.0, 1.0, 0.2))
 def moveset_clips():
     ready = stance_body(0.6, twist=22)
     # Where cuts start, pass through and end: (grip, blade, edge, body).
-    over_r = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), _wind(30))
+    over_r = (ext((0.5, 1.0, 0.12), 6.6), (0.4, 0.86, -0.32), (0.1, 0.3, 0.95), _wind(30))
     kesa_thru = ((0.0, 17.0, 11.5), (-0.55, -0.35, 0.76), (-0.5, -0.8, -0.3), _sink(-14, 0.4))
     feet_l = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), _sink(-32, 1.0))
-    yoko_l = (ext((-0.9, -0.2, 0.35), 8.4), (-0.92, 0.0, 0.38), _edge_to((-0.92, 0.0, 0.38), (0.3, 0, 1)), cut_body(30, crouch=2.6))
-    rev_thru = ((1.0, 16.0, 11.5), (0.3, 0.0, 0.95), _edge_to((0.3, 0.0, 0.95), (1, 0, 0)), cut_body(0, crouch=2.8, fwd=1.5))
-    yoko_r = (ext((0.92, -0.2, 0.3)), (0.96, 0.02, 0.28), _edge_to((0.96, 0.02, 0.28), (0.2, 0, -1)), cut_body(-34, lean=13, crouch=5.0, fwd=2.0, lunge=1.5))
-    over_l = (ext((-0.3, 1.0, -0.15), 8.4), (-0.3, 0.85, -0.43), _edge_to((-0.3, 0.85, -0.43), (-0.3, 0.4, -0.9)), _wind(-24))
+    yoko_l = (ext((-0.9, -0.2, 0.35), 8.4), (-0.92, 0.0, 0.38), _edge_to((-0.92, 0.0, 0.38), (0.3, 0, 1)), cut_body(-30, crouch=3.4, lunge=1.2))
+    rev_thru = ((1.0, 16.0, 11.5), (0.3, 0.0, 0.95), _edge_to((0.3, 0.0, 0.95), (1, 0, 0)), cut_body(0, crouch=3.8, fwd=1.5, lunge=1.3))
+    yoko_r = (ext((0.92, -0.2, 0.3)), (0.96, 0.02, 0.28), _edge_to((0.96, 0.02, 0.28), (0.2, 0, -1)), cut_body(30, lean=13, crouch=5.0, fwd=2.0, lunge=1.5))
+    draw_r = (yoko_r[0], yoko_r[1], yoko_r[2], cut_body(-34, lean=13, crouch=5.0, fwd=2.0, lunge=1.5))
+    over_l = (ext((-0.55, 1.0, 0.2), 6.6), (-0.42, 0.88, -0.22), _edge_to((-0.42, 0.88, -0.22), (-0.3, 0.4, -0.9)), _wind(-24))
     gk_down = ((0.0, 16.5, 12.0), (0.55, -0.35, 0.76), _edge_to((0.55, -0.35, 0.76), (0.5, -0.8, -0.3)), _sink(12, 0.8, fwd=4.5))
     feet_r = (ext((0.42, -0.86, 0.3), 8.6), (0.42, -0.86, 0.3), _edge_to((0.42, -0.86, 0.3), (0.6, -0.1, -0.8)), _sink(30, 1.2, fwd=5.0))
-    rise_thru = ((1.0, 18.0, 11.0), (0.45, 0.5, 0.74), _edge_to((0.45, 0.5, 0.74), (0.6, 0.75, -0.2)), cut_body(-12, crouch=2.0, fwd=1.5))
-    high_r = (ext((0.55, 0.85, -0.05), 8.4), (0.5, 0.86, -0.1), _edge_to((0.5, 0.86, -0.1), (0.3, 0.4, -0.9)), cut_body(-34, lean=-2, crouch=1.4))
+    rise_thru = ((1.0, 18.0, 11.0), (0.45, 0.5, 0.74), _edge_to((0.45, 0.5, 0.74), (0.6, 0.75, -0.2)), cut_body(4, crouch=2.8, fwd=1.5))
+    high_r = (ext((0.4, 0.88, 0.35), 6.6), (0.5, 0.86, -0.1), _edge_to((0.5, 0.86, -0.1), (0.3, 0.4, -0.9)), cut_body(28, lean=-2, crouch=2.2))
 
     def cut(name, dur, contact, keys_before, through, end, after, slash0, hold=False, priority='SPECIAL'):
         """keys_before: the anticipation (ends at slash0); through at contact; end 25 ms later (the follow-through);
         after: the recovery keys."""
         keys = list(keys_before) + [K(contact, through[3], through[:3], 'two' if through[1][0] > -0.6 else 'saya', 'linear'),
-                                    K(contact + 25, end[3], end[:3], 'two', 'out'),
-                                    K(contact + 160, _settled(end[3]), end[:3], 'two', 'out')] + list(after)
+                                    K(contact + FOLLOW, lerp_pose(through[3], end[3], 0.6), end[:3], 'two', 'out'),
+                                    at_rest(contact + 160, end, 'out', further=0.7)] + list(after)
+        if name in QUICK:
+            keys[len(before if 'before' in locals() else keys_before)].ease = 'in'   # (it gathers speed right through them)
+        if name in ONE_HAND:
+            for k in keys[1 if name in CHAINED else 0:]:
+                k.left = 'saya'
         build(name, dur, keys, priority=priority, blend_in=0, blend_out=160, step=8, hold=hold,
-              slash=(slash0, contact + 25), hide_blade=(slash0, contact + 25))
+              slash=(slash0, contact + FOLLOW), hide_blade=(slash0, contact + 25))
 
     def noto_then(t_noto, rest, rest_left='saya', dur=None, frm=None):
         """Chiburi and noto: the sword slid home at t_noto, then settled into ``rest``."""
         out = []
         if frm is not None:
-            out.append(K(t_noto - 150, _settled(frm[3]), frm[:3], 'two', 'linear'))
+            out.append(at_rest(t_noto - 150, frm, 'linear'))
         out += [K(t_noto - 60, cut_body(-22, crouch=2.4), NOTO_KEY, 'saya', 'inout'),
                 K(t_noto, rest, None, rest_left, 'in')]
         if dur:
@@ -746,21 +915,21 @@ def moveset_clips():
     build('miwa_batto_enter', 450, [K(0, ready, None, 'saya'), K(120, stance_body(1.12), None, 'saya', 'in'),
                                     K(300, deep, None, 'saya', 'out'), K(450, deep, None, 'saya', 'linear')],
           blend_in=60, blend_out=200, step=50)
-    build('miwa_batto_idle', 1000, [K(0, deep, None, 'saya'), K(1000, deep, None, 'saya', 'linear')], loop=(0, 1000), blend_in=80, step=100)
+    breathing('miwa_batto_idle', stance_body, None, 'saya', blend_in=80, step=75)
     build('miwa_batto_exit', 360, [K(0, deep, None, 'saya'), K(220, ready, None, 'saya', 'inout'), K(360, ready, None, 'saya', 'linear')],
           blend_in=0, step=50)
 
     # 1 · Three-Beat Form. Beat 1 played on tick 0, cut on 6 (300 ms): drawn from the sheath up over the right
     # shoulder and down through them (kesa-giri) to low left.
-    cut('miwa_beat_1', 560, 300, [K(0, ready, None, 'saya'), K(150, stance_body(0.8, twist=10), HILT_OUT, 'saya', 'snap'),
-                                  K(250, over_r[3], over_r[:3], 'two', 'out')],
-        kesa_thru, feet_l, [K(560, _settled(feet_l[3]), feet_l[:3], 'two', 'linear')], 250, hold=True)
+    cut('miwa_beat_1', 560, 300, [K(0, ready, None, 'saya'), K(45, stance_body(0.85, twist=38), None, 'saya', 'out'), K(110, stance_body(0.8, twist=6), HILT_OUT, 'saya', 'in'),
+                                  K(250, over_r[3], over_r[:3], 'two', 'inout')],
+        kesa_thru, feet_l, [at_rest(560, feet_l)], 250, hold=True)
     # Beat 2 played 4 ticks before its cut (contact 200 ms): back the other way, a reverse cut level at the waist.
-    cut('miwa_beat_2', 420, 200, [K(0, _settled(feet_l[3]), feet_l[:3], 'two'), K(120, yoko_l[3], yoko_l[:3], 'two', 'inout')],
-        rev_thru, yoko_r, [K(420, _settled(yoko_r[3]), yoko_r[:3], 'two', 'linear')], 120, hold=True)
+    cut('miwa_beat_2', 420, 200, [at_rest(0, feet_l), K(120, yoko_l[3], yoko_l[:3], 'two', 'inout')],
+        rev_thru, yoko_r, [at_rest(420, yoko_r)], 120, hold=True)
     # Beat 3 (contact 200 ms): she sets her feet, winds over the left shoulder and brings it down hard to low right;
     # noto 12 ticks after the cut (800 ms).
-    cut('miwa_beat_3', 1100, 200, [K(0, _settled(yoko_r[3]), yoko_r[:3], 'two'), K(140, over_l[3], over_l[:3], 'two', 'out')],
+    cut('miwa_beat_3', 1100, 200, [at_rest(0, yoko_r), K(76, lerp_pose(yoko_r[3], over_l[3], 0.55), ((1.0, 19.0, 11.0), (0.3, 0.6, 0.74), _edge_to((0.3, 0.6, 0.74), (-0.5, 0.8, 0))), 'two', 'in'), K(142, over_l[3], over_l[:3], 'two', 'inout')],
         gk_down, feet_r, noto_then(800, ready, dur=1100, frm=feet_r), 140)
 
     # 1 in the stance · Perfect Draw: dead still for 7 ticks, the step (7-8), the cut on 9 (450 ms); noto on 27.
@@ -773,14 +942,14 @@ def moveset_clips():
     cut('miwa_batto_perfect', 1650, 450, [K(0, deep, None, 'saya'), K(330, still, None, 'saya', 'inout'),
                                           K(368, stance_body(1.1, twist=22), pd_slide, 'saya', 'out'),
                                           K(400, cut_body(8, crouch=4.0, lunge=1.2), HILT_OUT, 'saya', 'snap')],
-        pd_thru, end_draw, [K(1100, _settled(end_draw[3], 0.1), end_draw[:3], 'two', 'linear')] + noto_then(1350, deep, dur=1650), 400)
+        pd_thru, end_draw, [at_rest(1000, end_draw, 'linear')] + noto_then(1350, deep, dur=1650), 400)
 
     # 3 · Piercing Advance: the coil (6 ticks), the lunge (ticks 6-10), held out through the carry.
     coil_b = pose(body(twist=32, lean=4, crouch=3.8, head_down=-10, head_turn=-12), leg('right', -42, 54, 5, -6), leg('left', 30, 42, 5, 8))
     lodge_b = cut_body(-18, lean=18, crouch=3.4, fwd=3.8, lunge=1.4)
     coil = ((4.8, 14.8, -1.8), (-0.08, 0.04, 1.0), (0.0, -1.0, 0.0))
     thrust_out = ((0.5, 15.0, 16.0), (0.0, -0.06, 1.0), (0.0, -1.0, 0.0))
-    build('miwa_advance', 800, [K(0, ready, None, 'saya'), K(120, stance_body(0.8, twist=16), HILT_OUT, 'saya', 'snap'),
+    build('miwa_advance', 800, [K(0, ready, None, 'saya'), K(130, stance_body(0.9, twist=-4), HILT_OUT, 'saya', 'in'),
                                 K(280, coil_b, coil, 'two', 'out'), K(340, lodge_b, thrust_out, 'two', 'snap'),
                                 K(800, lodge_b, thrust_out, 'two', 'linear')], hold=True, blend_in=0, step=20)
     # Turn and withdraw: the blade drawn back out along its line with a step back, chiburi, noto (500 ms).
@@ -792,29 +961,30 @@ def moveset_clips():
     # 3 in the stance · Rising Moon: lower than the stance (ticks 0-4), the step (4-5), the crescent on 6 (300 ms) from
     # low at the left hip up to high over the right shoulder; noto on 16 (800 ms), back into the stance.
     low = stance_body(1.35, twist=18)
-    moon_thru = ((1.0, 17.0, 11.0), (0.25, 0.6, 0.76), _edge_to((0.25, 0.6, 0.76), (0.3, 0.9, -0.2)), cut_body(-10, lean=2, crouch=1.6, fwd=1.5))
+    moon_thru = ((1.0, 17.0, 11.0), (0.25, 0.6, 0.76), _edge_to((0.25, 0.6, 0.76), (0.3, 0.9, -0.2)), cut_body(4, lean=2, crouch=2.4, fwd=1.5))
     moon_end = (ext((0.4, 0.92, -0.05), 8.6), (0.38, 0.92, -0.08), _edge_to((0.38, 0.92, -0.08), (0.2, 0.3, -1)),
-                pose(body(twist=-28, lean=-8, crouch=0.2, head_down=-14), leg('right', -30, 30, 4), leg('left', 20, 30, 4)))
+                pose(body(twist=26, lean=-8, crouch=1.2, head_down=-14), leg('right', -30, 30, 4), leg('left', 20, 30, 4)))
     cut('miwa_rising_moon', 1000, 300, [K(0, deep, None, 'saya'), K(180, low, None, 'saya', 'inout'),
-                                        K(260, cut_body(10, crouch=3.6), ((-3.0, 12.0, 6.0), (-0.5, -0.6, 0.62), (0.0, 0.6, 0.8)), 'saya', 'snap')],
+                                        K(260, cut_body(-14, crouch=4.2, lunge=1.3), ((-3.0, 13.0, 6.5), (-0.62, -0.25, 0.74), (0.0, 0.9, 0.3)), 'saya', 'in')],
         moon_thru, moon_end, noto_then(800, deep, dur=1000, frm=moon_end), 260)
 
     # 4 · Crosscut Pursuit. Cut 1 (played on 0, cut on 7 = 350 ms): the burst, drawn on arrival into a rising diagonal.
     cut('miwa_crosscut_1', 600, 350, [K(0, ready, None, 'saya'), K(120, _run(), None, 'saya', 'out'),
-                                      K(300, _run(16, 18), ((-3.0, 12.5, 6.0), (-0.5, -0.6, 0.62), (0.0, 0.6, 0.8)), 'saya', 'snap')],
-        rise_thru, high_r, [K(600, _settled(high_r[3]), high_r[:3], 'two', 'linear')], 300, hold=True)
+                                      K(210, _run(26, 20), None, 'saya', 'inout'),
+                                      K(300, _run(-14, 18), ((-3.0, 13.5, 6.5), (-0.62, -0.25, 0.74), (0.0, 0.9, 0.3)), 'saya', 'in')],
+        rise_thru, high_r, [at_rest(600, high_r)], 300, hold=True)
     # Cut 2 (played 4 ticks ahead, contact 200 ms): pivoting round them, the reverse cut from high right down to low left.
     pivot = pose(body(twist=40, lean=8, crouch=3.0, fwd=1.0, head_turn=-30), leg('right', -30, 40, 8, -8), leg('left', 20, 40, 8, 8))
-    cut('miwa_crosscut_2', 420, 200, [K(0, _settled(high_r[3]), high_r[:3], 'two'), K(150, pivot, over_r[:3], 'two', 'inout')],
-        kesa_thru, feet_l, [K(420, _settled(feet_l[3]), feet_l[:3], 'two', 'linear')], 150, hold=True)
+    cut('miwa_crosscut_2', 420, 200, [at_rest(0, high_r, left='saya'), K(150, pivot, over_r[:3], 'two', 'inout')],
+        kesa_thru, feet_l, [at_rest(420, feet_l)], 150, hold=True)
     # Cut 3 (contact 200 ms): planted wide, the flat finisher from far left to far right; noto 12 ticks on (800 ms).
-    yoko_lw = (yoko_l[0], yoko_l[1], yoko_l[2], _wide(36))
+    yoko_lw = (yoko_l[0], yoko_l[1], yoko_l[2], _wide(-26))
     fin_thru = ((1.0, 15.5, 12.0), (0.2, 0.0, 0.98), (0.98, 0.0, -0.2), _wide(0))
-    fin_end = (ext((0.95, -0.25, 0.2)), (0.99, 0.02, 0.12), (0.12, 0.0, -0.99), _wide(-46))
-    cut('miwa_crosscut_3', 1100, 200, [K(0, _settled(feet_l[3]), feet_l[:3], 'two'), K(150, yoko_lw[3], yoko_lw[:3], 'two', 'out')],
+    fin_end = (ext((0.95, -0.25, 0.2)), (0.99, 0.02, 0.12), (0.12, 0.0, -0.99), _wide(34))
+    cut('miwa_crosscut_3', 1100, 200, [at_rest(0, feet_l), K(150, yoko_lw[3], yoko_lw[:3], 'two', 'inout')],
         fin_thru, fin_end, noto_then(800, ready, dur=1100, frm=fin_end), 150)
     # A pursuit (or a rush) that broke off: chiburi and noto from wherever the cut left the sword (noto 600 ms).
-    build('miwa_crosscut_recover', 800, [K(0, _settled(yoko_r[3]), yoko_r[:3], 'two')] + noto_then(600, ready, dur=800, frm=yoko_r),
+    build('miwa_crosscut_recover', 800, [at_rest(0, yoko_r)] + noto_then(600, ready, dur=800, frm=yoko_r),
           blend_in=60, step=20)
 
     # 4 in the stance · Batto Rush. Preparation: sunk to the deepest of her stance, the hilt turned out (held, 8 ticks).
@@ -825,18 +995,18 @@ def moveset_clips():
     # right to left from the other side; a rising cut from behind.
     run = _run(12, 26)
     cut('miwa_rush_1', 260, 100, [K(0, prep, None, 'saya'), K(60, run, HILT_OUT, 'saya', 'snap')],
-        rev_thru, yoko_r, [K(260, _settled(yoko_r[3]), yoko_r[:3], 'two', 'linear')], 60, hold=True)
-    yoko_l_run = (yoko_l[0], yoko_l[1], yoko_l[2], cut_body(34, lean=16, crouch=3.0, fwd=2.0))
+        rev_thru, draw_r, [at_rest(260, draw_r)], 60, hold=True)
+    yoko_l_run = (yoko_l[0], yoko_l[1], yoko_l[2], cut_body(-30, lean=16, crouch=3.6, fwd=2.0, lunge=1.2))
     back_thru = ((-1.0, 16.0, 11.5), (-0.3, 0.0, 0.95), _edge_to((-0.3, 0.0, 0.95), (-1, 0, 0)), cut_body(0, lean=16, crouch=3.0, fwd=2.0))
-    cut('miwa_rush_2', 260, 150, [K(0, _settled(yoko_r[3]), yoko_r[:3], 'two'), K(110, run, yoko_r[:3], 'two', 'linear')],
-        back_thru, yoko_l_run, [K(260, _settled(yoko_l_run[3]), yoko_l_run[:3], 'two', 'linear')], 110, hold=True)
-    cut('miwa_rush_3', 260, 150, [K(0, _settled(yoko_l_run[3]), yoko_l_run[:3], 'two'), K(110, run, feet_l[:3], 'two', 'inout')],
-        rise_thru, high_r, [K(260, _settled(high_r[3]), high_r[:3], 'two', 'linear')], 110, hold=True)
+    cut('miwa_rush_2', 260, 150, [at_rest(0, draw_r, left='saya'), K(110, _run(24, 24), yoko_r[:3], 'two', 'linear')],
+        back_thru, yoko_l_run, [at_rest(260, yoko_l_run)], 110, hold=True)
+    cut('miwa_rush_3', 260, 150, [at_rest(0, yoko_l_run), K(110, run, feet_l[:3], 'two', 'inout')],
+        rise_thru, high_r, [at_rest(260, high_r)], 110, hold=True)
     # The finisher (played 3 ticks ahead, contact 150 ms): planted wide on their far side, the widest flat cut of her
     # kit; zanshin through the hit-stop and the held beat, the blade lowered; noto as the cuts open (500 ms).
-    fin_end2 = (ext((0.97, -0.3, 0.05)), (0.99, 0.0, -0.05), (-0.05, 0.0, -0.99), _wide(-52, 1.15))
-    cut('miwa_rush_finish', 1100, 150, [K(0, _settled(high_r[3]), high_r[:3], 'two'), K(110, _wide(40, 1.15), yoko_l[:3], 'two', 'out')],
-        fin_thru, fin_end2, [K(380, _settled(fin_end2[3], 0.1), fin_end2[:3], 'two', 'linear')] + noto_then(500, ready, dur=1100), 110)
+    fin_end2 = (ext((0.97, -0.3, 0.05)), (0.99, 0.0, -0.05), (-0.05, 0.0, -0.99), _wide(36, 1.15))
+    cut('miwa_rush_finish', 1100, 150, [at_rest(0, high_r), K(110, _wide(-12, 1.05), yoko_l[:3], 'two', 'inout')],
+        fin_thru, fin_end2, [at_rest(380, fin_end2, 'linear')] + noto_then(500, ready, dur=1100), 110)
 
 
 # ---- G: Absolute Batto Circle ------------------------------------------------------------------------------------------
@@ -875,12 +1045,17 @@ def absolute_clips():
     low_draw = ((-3.0, 14.0, 6.5), (-0.55, -0.35, 0.76), (0.0, 1.0, 0.2))
 
     def cut(name, dur, contact, before, through, end, after, slash0, hold=False):
-        keys = list(before) + [K(contact, through[3], through[:3], 'two', 'linear'), K(contact + 25, end[3], end[:3], 'two', 'out'),
-                               K(contact + 130, _settled(end[3], 0.15), end[:3], 'two', 'out')] + list(after)
-        build(name, dur, keys, blend_in=0, blend_out=160, step=8, hold=hold, slash=(slash0, contact + 25), hide_blade=(slash0, contact + 25))
+        keys = list(before) + [K(contact, through[3], through[:3], 'two', 'linear'), K(contact + FOLLOW, lerp_pose(through[3], end[3], 0.6), end[:3], 'two', 'out'),
+                               at_rest(contact + (55 if name == 'miwa_abs_cut' else 130), end, 'out', further=0.7)] + list(after)
+        if name in QUICK:
+            keys[len(before if 'before' in locals() else keys_before)].ease = 'in'   # (it gathers speed right through them)
+        if name in ONE_HAND:
+            for k in keys[1 if name in CHAINED else 0:]:
+                k.left = 'saya'
+        build(name, dur, keys, blend_in=0, blend_out=160, step=8, hold=hold, slash=(slash0, contact + FOLLOW), hide_blade=(slash0, contact + 25))
 
     def noto(t, rest, dur, frm):
-        return [K(t - 150, _settled(frm[3], 0.15), frm[:3], 'two', 'linear'), K(t - 60, cut_body(-22, crouch=2.4), NOTO_KEY, 'saya', 'inout'),
+        return [at_rest(t - 150, frm, 'linear'), K(t - 60, cut_body(-22, crouch=2.4), NOTO_KEY, 'saya', 'inout'),
                 K(t, rest, None, 'saya', 'in'), K(dur, rest, None, 'saya', 'linear')]
 
     # Set (8 ticks): a hand's width of steel eased out along the scabbard, held, slammed home (300 ms): the click.
@@ -890,15 +1065,15 @@ def absolute_clips():
     # The automatic draw (contact 50 ms: the server's cut is already landing), home again by 320 ms.
     yoko = ((1.0, 15.0, 11.5), (0.2, 0.0, 0.98), _edge_to((0.2, 0.0, 0.98), (1, 0, 0)), cut_body(-6, crouch=3.6, lunge=1.25))
     yoko_end = (ext((0.92, -0.25, 0.3)), (0.96, 0.05, 0.28), _edge_to((0.96, 0.05, 0.28), (0.2, 0, -1)), cut_body(-34, lean=13, crouch=5.0, lunge=1.5))
-    cut('miwa_abs_cut', 460, 50, [K(0, stance_body(1.0, twist=16), low_draw, 'saya')], yoko, yoko_end,
+    cut('miwa_abs_cut', 460, 50, [K(0, stance_body(1.0, twist=20), Saya(1.0), 'saya')], yoko, yoko_end,
         [K(260, cut_body(-22, crouch=3.0), NOTO_KEY, 'saya', 'inout'), K(320, deep, None, 'saya', 'in'), K(460, deep, None, 'saya', 'linear')], 8)
     # The release: eight ticks sinking, dead still (held); then the widest cut she has, a long zanshin, noto at 700 ms.
     prep = stance_body(1.42, twist=38)
     build('miwa_abs_release_prep', 500, [K(0, deep, None, 'saya'), K(260, prep, None, 'saya', 'inout'), K(500, prep, None, 'saya', 'linear')],
           hold=True, blend_in=40, step=40)
     wide = ((1.0, 15.0, 12.0), (0.2, 0.0, 0.98), (0.98, 0.0, -0.2), _wide(0, 1.15))
-    wide_end = (ext((0.97, -0.3, 0.05)), (0.99, 0.0, -0.05), (-0.05, 0.0, -0.99), _wide(-54, 1.2))
-    cut('miwa_abs_release', 960, 60, [K(0, stance_body(1.3, twist=24), low_draw, 'saya')], wide, wide_end, noto(700, ready, 960, wide_end), 8)
+    wide_end = (ext((0.97, -0.3, 0.05)), (0.99, 0.0, -0.05), (-0.05, 0.0, -0.99), _wide(-40, 1.2))
+    cut('miwa_abs_release', 960, 60, [K(0, prep, None, 'saya'), K(16, prep, Saya(1.0), 'saya', 'inout')], wide, wide_end, noto(700, ready, 960, wide_end), 8)
     # The chase: low, long strides, the hand on the hilt and the eyes on them (held until she arrives).
     def stride(front, lift):
         # Full strides, the hand never leaving the hilt: the leading leg reaching, the other driving off behind her.
@@ -913,27 +1088,30 @@ def absolute_clips():
     lunge = cut_body(-20, lean=18, crouch=5.8, fwd=3.0, lunge=1.65)
     thru = (ext((-0.1, -0.38, 0.92), 7.8), (0.1, 0.02, 0.99), (0.99, 0.0, -0.1), lunge)
     end = (ext((0.92, -0.32, 0.25)), (0.99, 0.05, 0.1), (0.1, 0.0, -0.99), cut_body(-50, lean=18, crouch=6.4, fwd=3.0, lunge=1.75))
-    cut('miwa_abs_draw', 960, 50, [K(0, cut_body(10, lean=18, crouch=4.0, lunge=1.3), low_draw, 'saya')], thru, end, noto(700, ready, 960, end), 8)
+    cut('miwa_abs_draw', 960, 50, [K(0, cut_body(14, lean=18, crouch=4.0, lunge=1.3), Saya(1.0), 'saya')], thru, end, noto(700, ready, 960, end), 8)
 
     # The deflect. The catch: whipped up into the beam (100 ms), driven back by it, set against it.
     c = deflect_pose()
     shock = pose(body(twist=-2, lean=-6, crouch=4.0, fwd=-2.0, head_down=6), leg('right', -30, 40, 6, -6), leg('left', 44, 30, 6, 10))
-    build('miwa_deflect_catch', 260, [K(0, stance_body(1.0, twist=16), low_draw, 'saya'), K(80, c[3], c[:3], 'two', 'snap'),
-                                      K(130, shock, ((0.2, 15.0, 6.6), c[1], c[2]), 'two', 'out'), K(260, c[3], c[:3], 'two', 'inout')],
+    build('miwa_deflect_catch', 260, [K(0, stance_body(1.0, twist=20), Saya(1.0), 'saya'), K(48, cut_body(0, crouch=3.2, lunge=1.2), ((-1.5, 14.5, 10.5), (-0.3, 0.35, 0.89), (0.5, 0.7, -0.1)), 'saya', 'in'), K(84, c[3], c[:3], 'two', 'out'),
+                                      K(130, shock, ((0.2, 15.0, 8.0), c[1], c[2]), 'two', 'out'), K(260, c[3], c[:3], 'two', 'inout')],
           blend_in=0, blend_out=60, step=12)
     # The held poses, blended by the blade's real tilt (ClientAnimations): square, and 45 degrees each way.
     for n, (r, u) in (('c', (0, 0)), ('l', (-45, 0)), ('r', (45, 0)), ('u', (0, 45)), ('d', (0, -45))):
         g, b, e, bod = deflect_pose(r, u)
-        build('miwa_deflect_' + n, 400, [K(0, bod, (g, b, e), 'two'), K(400, bod, (g, b, e), 'two', 'linear')], loop=(0, 400), blend_in=60, step=200)
+        def pressed(bod=bod):
+            return {k: {c: list(v) for c, v in d.items()} for k, d in bod.items()}
+        breathing('miwa_deflect_' + n, pressed, (g, b, e), 'two', ms=800, blend_in=60, step=50)
     # Shoved off the blade (50 ms), the sword swept out, chiburi, noto.
-    shove = ((1.0, 15.5, 11.8), (-0.35, 0.6, 0.72), _edge_to((-0.35, 0.6, 0.72), (0.4, 0, 1)), cut_body(-10, lean=14, crouch=3.6, fwd=3.5, lunge=1.4))
-    cut('miwa_deflect_throw', THROW_NOTO + 260, 60, [K(0, c[3], c[:3], 'two')], shove, end, noto(THROW_NOTO, ready, THROW_NOTO + 260, end), 10)
+    shove = ((1.0, 15.5, 11.8), (-0.35, 0.6, 0.72), _edge_to((-0.35, 0.6, 0.72), (0.4, 0, 1)), cut_body(-4, lean=14, crouch=3.6, fwd=3.5, lunge=1.4))
+    swept = (ext((0.85, -0.2, 0.45), 8.0), (0.93, 0.02, 0.36), _edge_to((0.93, 0.02, 0.36), (0.2, 0, -1)), cut_body(32, lean=15, crouch=5.4, fwd=3.0, lunge=1.6))
+    cut('miwa_deflect_throw', THROW_NOTO + 260, 60, [K(0, c[3], c[:3], 'two')], shove, swept, noto(THROW_NOTO, ready, THROW_NOTO + 260, swept), 10)
     # The circle shatters round her (0-200 ms, taking the blow on the blade), wound over the shoulder, and the cut that
     # sends it back; noto at 900 ms.
-    over = (ext((0.32, 1.0, -0.12), 8.4), (0.25, 0.72, -0.64), (0.2, 0.55, 0.8), _wind(34))
+    over = (ext((0.5, 1.0, 0.12), 6.6), (0.4, 0.86, -0.32), (0.1, 0.3, 0.95), _wind(34))
     kesa = ((0.0, 17.0, 11.5), (-0.55, -0.35, 0.76), (-0.5, -0.8, -0.3), _sink(-14, 0.6))
     feet = (ext((-0.42, -0.86, 0.3), 8.6), (-0.42, -0.86, 0.3), (-0.6, -0.1, -0.8), _sink(-34, 1.2))
-    cut('miwa_abs_return', 1200, RETURN_CUT, [K(0, stance_body(1.0, twist=16), low_draw, 'saya'), K(80, shock, ((0.2, 15.0, 6.6), c[1], c[2]), 'two', 'snap'),
+    cut('miwa_abs_return', 1200, RETURN_CUT, [K(0, stance_body(1.0, twist=20), Saya(1.0), 'saya'), K(80, shock, ((0.2, 15.0, 8.0), c[1], c[2]), 'two', 'snap'),
                                               K(RETURN_CUT - 60, over[3], over[:3], 'two', 'inout')],
         kesa, feet, noto(900, ready, 1200, feet), RETURN_CUT - 50)
 

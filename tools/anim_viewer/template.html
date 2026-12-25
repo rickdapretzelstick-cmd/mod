@@ -393,6 +393,8 @@ function check(c) {
       x => `Right hand ${px(x.worst)} off the sheathed hilt`);
     add('floor', runs(ss, s => !s.sheathed && s.tip.y > 25 ? s.tip.y - 24 : null, 0), x => `Blade ${px(x.worst)} under the floor`);
   }
+  // (In a whole move, a part that runs or steps across the ground is a treadmill here: its feet do slide back.)
+  const treadmill = t => (c.marks || []).some((m, k) => /dash|step|sprint/.test(c.parts[k]) && t >= m && t <= (c.marks[k + 1] ?? c.duration));
   if (!travels && !air) {
     for (const side of ['right', 'left']) {
       let start = null;
@@ -400,7 +402,7 @@ function check(c) {
       const end = () => { if (start && start.far > 3) slides.push({ from: start.t, to: start.last, when: start.when, worst: start.far }); start = null; };
       for (const s of ss) {
         const f = s.feet[side];
-        if (Math.abs(f.low - 24) > 0.6) { end(); continue; }
+        if (Math.abs(f.low - 24) > 0.6 || treadmill(s.t)) { end(); continue; }
         if (!start) start = { t: s.t, p: f.mid, far: 0, when: s.t };
         start.last = s.t;
         const d = Math.hypot(f.mid.x - start.p.x, f.mid.z - start.p.z);
@@ -434,7 +436,8 @@ function check(c) {
       if (lead.hips === null || lead.hips < 2 * STEP) together.push({ from: Math.max(0, s.t - 60), to: s.t, when: s.t, worst: 1, lead });
       // Dead: from 3 frames after the peak to a fifth of a second later, the point doesn't even settle (2 px).
       const rest = ss.slice(i + 3, i + 13), far = Math.max(0, ...rest.map(o => o.tip.distanceTo(rest[0].tip)));
-      if (rest.length === 10 && far < 2) dead.push({ from: s.t, to: rest[9].t, when: rest[3].t, worst: s.tipSpeed });
+      // (Sliding home into the scabbard is where a sheathed sword should stop.)
+      if (rest.length === 10 && far < 2 && !rest[3].sheathed) dead.push({ from: s.t, to: rest[9].t, when: rest[3].t, worst: s.tipSpeed });
       return { t: s.t, lead };
     });
     add('stiffhips', together, x => x.lead.hips === null ? 'Cut with no drive from the hips' : 'Hips and blade move together, hips should lead');
@@ -442,6 +445,11 @@ function check(c) {
   }
   add('stiff', runs(ss.slice(1), s => s.joint < 5 ? 5 - s.joint : null, 180), x => `Frozen for ${Math.round(x.to - x.from)} ms`);
   add('snap', runs(ss.slice(1), s => s.trunk > 2800 ? s.trunk * STEP / 1000 : null, 0), x => `Body snaps ${Math.round(x.worst)}° in one frame`);
+  // An arm that jumps to another way of bending (an elbow flipping over) between two frames.
+  if (isMiwa(c)) for (const side of ['right', 'left']) {
+    const turn = (a, b, k) => new THREE.Quaternion().setFromRotationMatrix(a.w[k]).angleTo(new THREE.Quaternion().setFromRotationMatrix(b.w[k])) * 180 / Math.PI;
+    add('armsnap', runs(ss.slice(1), s => { const p = ss[ss.indexOf(s) - 1], v = Math.max(turn(p, s, side + 'Arm'), turn(p, s, side + 'Forearm')); return v > 80 ? v : null; }, 0), x => `${side} arm snaps ${Math.round(x.worst)}° in one frame`);
+  }
   for (const side of ['right', 'left']) {
     const rot = (s, b) => { const tr = c.tracks[side + b]; return (tr && sample(tr.rot, s.t)) || [0, 0, 0]; };
     add('elbow', runs(ss, s => rot(s, 'Forearm')[0] > 6 ? rot(s, 'Forearm')[0] : null, 0), x => `${side} elbow bends ${Math.round(x.worst)}° backwards`);
