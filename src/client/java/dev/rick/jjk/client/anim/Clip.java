@@ -58,6 +58,11 @@ public final class Clip {
     @org.jetbrains.annotations.Nullable public float[] bareSpans;
     /** Clip time (ms) during which the drawn sword isn't shown (too fast to see), or {@code hideFrom < 0} for never. */
     public float hideFrom = -1, hideTo = -1;
+
+    /** Clip time (ms) at which its cut has landed and the blade shows again, or -1 when it has no cut of its own. */
+    public float cutAt() {
+        return slashT == null ? -1 : hideTo > 0 ? hideTo : (slashT[0] + slashT[slashT.length - 1]) / 2;
+    }
     /** 0..1: how much the head keeps looking where the player looks when the clip doesn't pose it. */
     public final float look;
     /** Degrees of shake added to every animated bone (overload, struggling). */

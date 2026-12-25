@@ -105,6 +105,7 @@ public final class ClientAnimations {
         OWNERS.clear();
         STALE_SINCE.clear();
         CAST_MARKS.clear();
+        SETTLES.clear();
     }
 
     public static void forget(int entityId) {
@@ -116,6 +117,7 @@ public final class ClientAnimations {
         OWNERS.remove(entityId);
         STALE_SINCE.remove(entityId);
         CAST_MARKS.remove(entityId);
+        SETTLES.remove(entityId);
     }
 
     /**
@@ -197,7 +199,7 @@ public final class ClientAnimations {
         if (struckNow) FLINCH.put(id, flinch(e, struck));
         String reaction = reaction(e);
         AnimPlayer p = PLAYERS.get(id);
-        PoseFrame stance = stance(e, now);
+        PoseFrame stance = settle(e, stance(e, now), now);
         if (p == null) {
             if (reaction == null) return stance;
             p = new AnimPlayer();
@@ -248,6 +250,49 @@ public final class ClientAnimations {
         Clip move = AnimLibrary.get(base + (e.isSprinting() ? "_run" : "_walk"));
         if (move != null) sampleInto(move, ms, f, moving);
         return f;
+    }
+
+    /** Miwa sinking into a stance or rising out of it: which one she is in, what she showed when it changed, and when. */
+    private static final class Settle {
+        int kind;
+        float since = Float.NEGATIVE_INFINITY;
+        @Nullable PoseFrame from, shown;
+    }
+
+    private static final Map<Integer, Settle> SETTLES = new HashMap<>();
+    /** How long she takes to sink into a stance, and to rise out of one (ticks). */
+    static final float SINK_TICKS = 2.2f, RISE_TICKS = 5.5f;
+
+    /** Miwa's stances are a layer under her moves: this eases her between them and standing, so none snaps on or off. */
+    @Nullable
+    private static PoseFrame settle(LivingEntity e, @Nullable PoseFrame target, float now) {
+        int id = e.getId();
+        if (!Combat.has(e, CombatStatus.NEW_SHADOW)) {
+            SETTLES.remove(id);
+            return target;
+        }
+        int kind = target == null ? 0 : !Combat.has(e, CombatStatus.BATTO) ? 1
+                : dev.rick.jjk.client.render.MiwaDeflects.tilt(id, now) != null ? 3 : 2;
+        Settle s = SETTLES.get(id);
+        if (s == null) {
+            if (kind == 0) return null;
+            SETTLES.put(id, s = new Settle());
+        }
+        if (kind != s.kind) {
+            s.kind = kind;
+            s.since = now;
+            s.from = s.shown;
+        }
+        float u = net.minecraft.util.Mth.clamp((now - s.since) / (kind == 0 ? RISE_TICKS : SINK_TICKS), 0, 1);
+        if (u >= 1) {
+            s.from = null;
+            if (kind == 0) SETTLES.remove(id);
+            s.shown = target;
+            return target == null ? null : new PoseFrame().copyFrom(target);
+        }
+        s.shown = PoseFrame.between(s.from, target, u * u * (3 - 2 * u));
+        // (A copy: the moves are layered onto what is handed back.)
+        return new PoseFrame().copyFrom(s.shown);
     }
 
     /** Her ground M1 chain's clips (upper body only: the legs keep her stance, walking or not, under them). */

@@ -30,6 +30,8 @@ public final class AnimPlayer {
          * real ms left in the drive through (the clip surges to win back what it lost) and how hard it surges.
          */
         float biteLeft, burstLeft, burstMs, burstGain;
+        /** Clip time the bite waits for (the blade out and in the body), or 0: a hit can reach the client before the cut does. */
+        float biteFrom;
 
         Instance(Clip clip, float speed, long seq) {
             this.clip = clip;
@@ -171,6 +173,8 @@ public final class AnimPlayer {
 
     /** How fast a clip crawls while the blade is held in the body (a fraction of its speed). */
     public static final float BITE_SLOW = 0.12f;
+    /** The longest a bite waits for a cut that is still on its way (clip ms). */
+    public static final float BITE_WAIT = 150;
     /** How much the arms strain (degrees of tremble) while the blade is held. */
     public static final float BITE_STRAIN = 1.8f;
 
@@ -184,6 +188,8 @@ public final class AnimPlayer {
             // (Held clips too: the flurry's thrusting loop catches on each thrust.)
             if (i.stopping) continue;
             i.biteLeft = biteMs;
+            float cut = i.clip.cutAt();
+            i.biteFrom = i.time < cut && cut - i.time <= BITE_WAIT ? cut : 0;
             i.burstMs = i.burstLeft = Math.max(1, burstMs);
             i.burstGain = (1 - BITE_SLOW) * biteMs / i.burstMs;
         }
@@ -191,13 +197,19 @@ public final class AnimPlayer {
 
     /** True while some clip is held in a bite (the strain shows, the driving-through hasn't begun). */
     public boolean biting() {
-        for (Instance i : instances) if (!i.stopping && i.biteLeft > 0) return true;
+        for (Instance i : instances) if (!i.stopping && i.biteLeft > 0 && i.biteFrom <= 0) return true;
         return false;
     }
 
     /** Clip time covered by {@code dt} real ms, through any bite and drive-through. */
     private static float warped(Instance i, float dt) {
         float out = 0;
+        if (i.biteFrom > 0 && dt > 0) {
+            float d = Math.min(dt, Math.max(0, i.biteFrom - i.time) / Math.max(0.01f, i.speed));
+            out += d;
+            dt -= d;
+            if (dt > 0) i.biteFrom = 0;
+        }
         if (i.biteLeft > 0 && dt > 0) {
             float d = Math.min(dt, i.biteLeft);
             i.biteLeft -= d;
@@ -262,7 +274,7 @@ public final class AnimPlayer {
                     Track tr = c.tracks[b.ordinal()][ch];
                     if (tr == null) continue;
                     tr.sample(t, tmp);
-                    float tremble = c.tremble + (inst.biteLeft > 0 && Layer.UPPER_BODY.has(b) ? BITE_STRAIN : 0);
+                    float tremble = c.tremble + (inst.biteLeft > 0 && inst.biteFrom <= 0 && Layer.UPPER_BODY.has(b) ? BITE_STRAIN : 0);
                     if (ch == Clip.ROT && tremble > 0) {
                         float amp = tremble * (float) (Math.PI / 180);
                         // (Real time while straining: the clip's own clock has nearly stopped.)

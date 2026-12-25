@@ -82,6 +82,21 @@ public final class PoseFrame {
         return this;
     }
 
+    /** Part way ({@code u}) from one frame to another; null is the bone's own (vanilla) pose. */
+    public static PoseFrame between(@org.jetbrains.annotations.Nullable PoseFrame a, @org.jetbrains.annotations.Nullable PoseFrame b, float u) {
+        PoseFrame f = new PoseFrame();
+        for (int ch = 0; ch < 3; ch++) {
+            for (int i = 0; i < Bone.COUNT; i++) {
+                float wa = a == null ? 0 : a.weight[ch][i] * (1 - u), wb = b == null ? 0 : b.weight[ch][i] * u, w = wa + wb;
+                if (w <= 0) continue;
+                f.weight[ch][i] = w;
+                for (int k = 0; k < 3; k++) f.value[ch][i][k] = ((wa > 0 ? a.value[ch][i][k] * wa : 0) + (wb > 0 ? b.value[ch][i][k] * wb : 0)) / w;
+            }
+        }
+        f.look = (a == null ? 0 : a.look * (1 - u)) + (b == null ? 0 : b.look * u);
+        return f;
+    }
+
     /** Layers a whole frame over this one, bone by bone with that frame's own weights. */
     public PoseFrame over(PoseFrame o) {
         for (int ch = 0; ch < 3; ch++) for (Bone b : Bone.ALL) add(ch, b, o.value[ch][b.ordinal()], o.weight[ch][b.ordinal()]);

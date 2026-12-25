@@ -314,6 +314,8 @@ public class DomainCinematicClientTest extends PresentationClientTest {
         int[] keys = {InputConstants.KEY_LEFT, InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_RIGHT};
         for (int t = 0; t < n; t++) {
             long before = ctx.computeOnClient(mc -> mc.level.getGameTime());
+            // (Frames drawn while waiting for the step must not run the poses ahead: they only ever move forward.)
+            ctx.runOnClient(mc -> ShowcaseCamera.pinnedPartial = 0);
             cmd("tick step 1");
             for (int w = 0; w < 40 && ctx.computeOnClient(mc -> mc.level.getGameTime()) == before; w++) ctx.waitTick();
             for (int s = 0; s < sub; s++) {
