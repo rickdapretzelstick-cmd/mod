@@ -128,23 +128,23 @@ public final class ImpactFrames {
             }
         }
         sequence = beats;
-        started = System.nanoTime();
+        started = FxClock.nanos();
     }
 
     /** The slowed-time look for {@code ms} (extended if it is already on). */
     public static void slowMotion(int ms) {
         if (!enabled() || dev.rick.jjk.client.camera.CameraDirector.reducedMotion()) return;
-        slowUntil = Math.max(slowUntil, System.nanoTime() + ms * 1_000_000L);
+        slowUntil = Math.max(slowUntil, FxClock.nanos() + ms * 1_000_000L);
     }
 
     public static boolean slow() {
-        return System.nanoTime() < slowUntil;
+        return FxClock.nanos() < slowUntil;
     }
 
     @Nullable
     private static Beat beat() {
         if (sequence.isEmpty()) return null;
-        double t = (System.nanoTime() - started) / 1e6;
+        double t = (FxClock.nanos() - started) / 1e6;
         for (Beat b : sequence) if (t < b.untilMs) return b;
         sequence = List.of();
         return null;

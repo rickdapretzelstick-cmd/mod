@@ -30,6 +30,10 @@ public final class BattoCircleRenderer {
         long since, last, stored = -100;
         /** Its cuts are on their way: nothing is drawn while she spends them. */
         boolean gone;
+        /** Its stored cuts have been drawn into her sword (the ring itself still shows where it hits). */
+        boolean taken;
+        /** When each stored cut reaches its place. */
+        final long[] lands = new long[32];
     }
 
     private static final Map<Integer, Absolute> ABSOLUTE = new HashMap<>();
@@ -67,7 +71,9 @@ public final class BattoCircleRenderer {
         if (a == null) return;
         a.cuts = cuts;
         a.max = Math.max(1, max);
-        a.stored = now;
+        a.stored = now + MiwaSpectacle.FLIGHT;
+        a.taken = false;
+        if (cuts > 0 && cuts <= a.lands.length) a.lands[cuts - 1] = now + MiwaSpectacle.FLIGHT;
     }
 
     /** The server's word on it, every few ticks. */
@@ -78,6 +84,7 @@ public final class BattoCircleRenderer {
             a = ABSOLUTE.get(id);
         }
         a.gone = false;
+        a.taken = false;
         a.was = a.radius;
         a.radius = radius;
         a.cuts = cuts;
@@ -89,6 +96,41 @@ public final class BattoCircleRenderer {
     public static void letGo(int id) {
         Absolute a = ABSOLUTE.get(id);
         if (a != null) a.gone = true;
+    }
+
+    private static float radius(Absolute a, float time) {
+        float open = Mth.clamp((time - a.since) / 5f, 0, 1);
+        return Mth.lerp(Mth.clamp((time - a.last) / 4f, 0, 1), a.was, a.radius) * (0.3f + 0.7f * (1 - (1 - open) * (1 - open)));
+    }
+
+    /** Where stored cut {@code i} stands (the ground under it), or null once the ring is gone. */
+    @org.jetbrains.annotations.Nullable
+    static Vec3 slot(int id, int i, float time, float partial) {
+        Absolute a = ABSOLUTE.get(id);
+        Minecraft mc = Minecraft.getInstance();
+        Entity e = mc.level == null ? null : mc.level.getEntity(id);
+        if (a == null || a.gone || e == null) return null;
+        float r = radius(a, time) - 0.16f, ang = Mth.TWO_PI * i / a.max - Mth.HALF_PI;
+        return e.getPosition(partial).add(Mth.cos(ang) * r, 0.03, Mth.sin(ang) * r);
+    }
+
+    /** Her stored cuts pour out of the ring into her sword over {@code ticks}; how many there were (0 if already taken). */
+    public static int takeCuts(int id, long now, float ticks) {
+        Absolute a = ABSOLUTE.get(id);
+        if (a == null || a.taken || a.gone || a.cuts <= 0) return 0;
+        java.util.List<Vec3> from = new java.util.ArrayList<>();
+        for (int i = 0; i < a.cuts; i++) {
+            Vec3 at = slot(id, i, now, 1);
+            if (at != null) from.add(at);
+        }
+        a.taken = true;
+        MiwaSpectacle.gather(id, from, a.cuts >= breakAt(), now, ticks);
+        return a.cuts;
+    }
+
+    /** Whether her ultimate's ring is up. */
+    public static boolean absolute(int id) {
+        return ABSOLUTE.containsKey(id);
     }
 
     public static void absoluteEnded(int id) {
@@ -160,6 +202,7 @@ public final class BattoCircleRenderer {
             if (abs != null) {
                 if (!abs.gone) absolute(c, ps, abs, lit, now, partial);
                 ps.popPose();
+                if (!abs.gone && !abs.taken) swords(c, ps, cam, e.getId(), abs, now, partial);
                 continue;
             }
             float a = alpha * ease;
@@ -176,13 +219,10 @@ public final class BattoCircleRenderer {
      * cut stored, all of it gold once the release would break a guard, and the inner line running out with its time.
      */
     private static void absolute(SubmitNodeCollector c, PoseStack ps, Absolute s, float lit, long now, float partial) {
-        float r = Mth.lerp(Mth.clamp((now - s.last + partial) / 4f, 0, 1), s.was, s.radius);
-        float open = Mth.clamp((now - s.since + partial) / 5f, 0, 1);
-        open = 1 - (1 - open) * (1 - open);
-        r *= 0.3f + 0.7f * open;
+        float r = radius(s, now + partial);
         boolean gold = s.cuts >= breakAt();
         float cr = 1f, cg = gold ? 0.84f : 0.97f, cb = gold ? 0.45f : 1f;
-        float fresh = Mth.clamp(1 - (now - s.stored + partial) / 8f, 0, 1);
+        float since = now - s.stored + partial, fresh = since < 0 ? 0 : Mth.clamp(1 - since / 8f, 0, 1);
         Glow.ring(c, ps, r, 0.9f, gold ? 1f : 0.55f, gold ? 0.7f : 0.75f, gold ? 0.25f : 1f, 0.2f + 0.25f * Math.max(lit, fresh));
         Glow.ring(c, ps, r, 0.1f + 0.06f * lit, cr, cg, cb, 1f);
         Glow.ring(c, ps, r - 0.32f, 0.04f, cr, cg, cb, 0.75f);
@@ -190,14 +230,35 @@ public final class BattoCircleRenderer {
         arc(c, ps, r - 0.55f, 0.09f, s.left, cr, cg, cb, 0.55f);
         for (int i = 0; i < s.max; i++) {
             float a = Mth.TWO_PI * i / s.max - Mth.HALF_PI, x = Mth.cos(a), z = Mth.sin(a);
-            boolean on = i < s.cuts;
-            boolean newest = on && i == s.cuts - 1;
-            float h = on ? 0.9f + (newest ? 1.4f * fresh : 0) : 0.05f, al = on ? 1f : 0.3f;
-            // A stroke across both lines, and a sliver of light standing on it for a stored cut.
+            boolean on = i < s.cuts && !s.taken && now + partial >= s.lands[i];
+            float al = on ? 1f : 0.3f;
+            // A stroke across both lines (the cut itself stands on it: swords()).
             float in = r - 0.5f, out = r + 0.2f, w = on ? 0.09f : 0.03f;
             Glow.quad(c, ps, x * in, z * in, x * out, z * out, w, cr, cg, cb, al);
-            if (on) Glow.blade(c, ps, x * (r - 0.16f), z * (r - 0.16f), h, 0.09f, cr, cg, cb, 1f);
         }
+    }
+
+    /** Every stored cut a sword of light standing in the ring; from three up, lightning jumps between them. */
+    private static void swords(SubmitNodeCollector c, PoseStack ps, Vec3 cam, int id, Absolute s, long now, float partial) {
+        float time = now + partial;
+        boolean gold = s.cuts >= breakAt();
+        Vec3 last = null, first = null;
+        // Which gap the lightning is in, moving on every other tick.
+        long beat = now / 2;
+        int gap = s.cuts < 3 ? -1 : (int) Math.floorMod(beat * 7919L, s.cuts), other = s.cuts < 8 ? -1 : (int) Math.floorMod(beat * 104729L + 3, s.cuts);
+        for (int i = 0; i < Math.min(s.cuts, s.lands.length); i++) {
+            float age = time - s.lands[i];
+            Vec3 at = slot(id, i, time, partial);
+            if (at == null) return;
+            float up = Mth.clamp(age / 2f, 0, 1), fresh = age < 0 ? 0 : Mth.clamp(1 - age / 8f, 0, 1);
+            MiwaSpectacle.sword(c, ps, at, cam, up, fresh, gold, time * 0.5f + i * 1.3f);
+            if (first == null) first = at;
+            if (last != null && age > 0 && (i == gap || i == other)) {
+                MiwaSpectacle.arc(c, ps, last.add(0, 0.9, 0), at.add(0, 0.7, 0), cam, gold, 1 - (now % 2 + partial) / 2f, beat * 31 + i);
+            }
+            last = at;
+        }
+        if (gap == 0 && s.cuts >= s.max && last != null) MiwaSpectacle.arc(c, ps, last.add(0, 0.9, 0), first.add(0, 0.7, 0), cam, gold, 1 - (now % 2 + partial) / 2f, beat);
     }
 
     private static void arc(SubmitNodeCollector c, PoseStack ps, float radius, float width, float part, float r, float g, float b, float a) {

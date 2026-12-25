@@ -25,6 +25,9 @@ public final class ShowcaseCamera {
     /** 0..1 while a frame-stepped recording pins the sub-tick moment being drawn; -1 otherwise. */
     public static volatile float pinnedPartial = -1;
 
+    /** Lets her own short cinematics take the picture while they run (as a player sees them). */
+    public static volatile boolean cinematics;
+
     @Nullable private static Vec3 smoothPos;
     @Nullable private static double[] last;
 
@@ -53,6 +56,10 @@ public final class ShowcaseCamera {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (p == null || dev.rick.jjk.client.clash.ClashClient.playing() || dev.rick.jjk.client.cinematic.DomainCinematic.fullscreen()) return null;
+        if (cinematics) {
+            double[] own = dev.rick.jjk.client.fx.MiwaCamera.apply(p.getEyePosition(partial), p.getYRot(partial), p.getXRot(partial));
+            if (own != null) return own;
+        }
         if (frozen && last != null) return last;
         Vec3 base = p.getPosition(partial);
         float yaw = (float) Math.toRadians(p.getYRot(partial));

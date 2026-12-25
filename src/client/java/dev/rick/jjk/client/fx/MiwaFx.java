@@ -2,7 +2,9 @@ package dev.rick.jjk.client.fx;
 
 import dev.rick.jjk.client.anim.HandPos;
 import dev.rick.jjk.client.particle.EnergyParticle.Sprite;
+import dev.rick.jjk.client.render.BattoCircleRenderer;
 import dev.rick.jjk.client.render.Flashes;
+import dev.rick.jjk.client.render.MiwaSpectacle;
 import dev.rick.jjk.core.net.FxPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -122,7 +124,15 @@ public final class MiwaFx {
             case "miwa_perfect_still" -> {
                 // The still beat: a held breath, the faint ring of the guard eased off the mouth.
                 sound("miwa_sheath", pos, 0.35f, 1.5f);
-                if (drawn) Flashes.ring(pos.add(d.scale(0.3)).add(0, -0.1, 0), 0.6f, 0.15f, WHITE, 0.6f, Math.max(3, Math.round(s)), now);
+                if (drawn) {
+                    int hold = Math.max(3, Math.round(s));
+                    Vec3 mouth = pos.add(d.scale(0.3)).add(0, -0.1, 0);
+                    Flashes.ring(mouth, 0.6f, 0.15f, WHITE, 0.6f, hold, now);
+                    // The air drawn in to the scabbard's mouth, and a glint on the guard as it reaches it.
+                    implode(level, mouth, 2.6, q(16), STEEL, 0.09f, hold);
+                    glint(mouth, 1.2f, now + hold - 2);
+                }
+                if (mine || near(mc, pos, 7)) ScreenEffects.tint(0x70000208, Math.max(3, Math.round(s)));
             }
             case "miwa_perfect_step" -> {
                 sound("miwa_step", pos, 1f, 0.8f);
@@ -134,19 +144,49 @@ public final class MiwaFx {
             case "miwa_perfect" -> {
                 stopTrail(p.entityId());
                 sound("miwa_perfect", pos, 1.1f, 1f);
-                if (drawn) release(level, feet(level, p, pos), s, false, now);
+                if (drawn) {
+                    release(level, feet(level, p, pos), s, false, now);
+                    MiwaSpectacle.drawCut(pos.add(0, 0.1, 0), d, s, 0.16, spent(p.entityId(), now) >= breakAt(), now, 8);
+                    sparks(level, pos.add(d.scale(s * 0.6)), d, q(14), 0.8, STEEL, 0.09f, 7);
+                }
             }
             // The line the draw lays through someone: it hangs until the snap.
             case "miwa_line" -> sound("miwa_line", pos, 0.45f, 1f + RNG.nextFloat() * 0.05f);
             case "miwa_perfect_confirm" -> {
                 boolean truly = s > 0.5f;
                 if (drawn) release(level, feet(level, p, pos.subtract(d.scale(2))), 3.6f, truly, now);
-                if (truly && mine) MiwaCamera.perfect(pos);
+                if (truly) {
+                    int cuts = spent(p.entityId(), now);
+                    boolean gold = cuts >= breakAt();
+                    if (drawn) {
+                        // One line right across the world, dead still until the snap; then every cut she had kept, one after another.
+                        Vec3 side = d.cross(UP).normalize();
+                        MiwaSpectacle.worldCut(pos, side.add(0, 0.22, 0), cuts > 0 ? 13 : 9, 2, gold, now);
+                        if (cuts > 0) {
+                            MiwaSpectacle.flurry(pos, cuts, 2.6f, gold, now + 3, 0.75f);
+                            for (int i = 0; i < cuts; i += 2) {
+                                float pitch = 1.05f + 0.04f * i;
+                                later(now + 3 + Math.round(i * 0.75f), () -> sound("miwa_swing", pos, 0.55f, pitch));
+                            }
+                            Vec3 far = pos.add(d.scale(1.5));
+                            later(now + 4 + Math.round(cuts * 0.75f), () -> burstOpen(level, pos, far, 3.4f, gold, mc));
+                        }
+                        Vec3 g = groundBelow(level, pos).add(0, 0.05, 0);
+                        MiwaSpectacle.gash(g.subtract(side.scale(4)), g.add(side.scale(4)), 0.13f, gold, now + 2, 26);
+                    }
+                    if (mine || near(mc, pos, 7)) ScreenEffects.tint(0x8C000208, 3);
+                    if (mine) MiwaCamera.perfect(pos, cuts > 0);
+                }
             }
             case "miwa_snap", "miwa_perfect_snap" -> {
                 boolean perfect = p.id().equals("miwa_perfect_snap");
                 sound("miwa_cut", pos, perfect ? 1.2f : 1f, perfect ? 0.85f : 1.05f + RNG.nextFloat() * 0.08f);
                 if (drawn) snap(level, pos, d.add(0, 0.12, 0), perfect ? 1.4f : 1f, now);
+                if (drawn && perfect) {
+                    MiwaSpectacle.star(pos, 18, 3f, PALE, now, 7);
+                    for (int i = -2; i <= 2; i++) sparks(level, pos.add(d.scale(i * 0.9)), UP.scale(i % 2 == 0 ? 1 : -0.6).add(d.scale(i * 0.3)), q(7), 0.8, STEEL, 0.1f, 9);
+                    Flashes.shock(pos, d, 0.3f, 3.2f, 0.12f, WHITE, PALE, 1f, 0.02f, 7, now);
+                }
                 if (perfect && (mine || isAttackerClose(mc, pos) || mc.player != null && mc.player.position().distanceTo(pos) < 7)) {
                     ImpactFrames.play(ImpactFrames.Style.INK, 0.9f);
                     ScreenEffects.shake(0.55f, 8);
@@ -311,14 +351,28 @@ public final class MiwaFx {
                     Flashes.flash(at, 1.3f, 0.4f, GOLD, 0.7f, 6, now);
                     Flashes.spike(at, at.add(d.scale(1.4)).add(0, 0.5, 0), 0.06f, WHITE, 0.9f, 4, now);
                     Flashes.spike(at, at.add(d.scale(1.2)).add(0, -0.4, 0), 0.05f, WHITE, 0.8f, 4, now);
-                    sparks(level, at, d, q(16), 0.7, GOLD, 0.1f, 7);
-                    Flashes.ground(groundBelow(level, pos), 0.3f, 1.6f, GREY, 0.5f, 7, now);
+                    clash(level, at, d, 1f, GOLD, now);
                 }
-                if (mine) ScreenEffects.shake(0.3f, 5);
+                sound("miwa_through", pos, 0.8f, 0.7f);
+                // (In the ultimate these come thick and fast: the weight is in the shake there, never a strobe of frames.)
+                boolean ring = BattoCircleRenderer.absolute(p.entityId());
+                if (mine || isAttackerClose(mc, pos)) {
+                    if (!ring) ImpactFrames.play(ImpactFrames.Style.INK, 0.6f);
+                    ScreenEffects.shake(ring ? 0.4f : 0.6f, 8);
+                    ScreenEffects.fovPunch(ring ? 0.02f : 0.045f);
+                }
             }
             case "miwa_reflect" -> {
                 sound("miwa_parry", pos, 1f, 1.25f);
-                if (drawn) snap(level, pos, d.add(0, 0.6, 0), 0.9f, now);
+                sound("miwa_through", pos, 0.7f, 0.85f);
+                if (drawn) {
+                    snap(level, pos, d.add(0, 0.6, 0), 0.9f, now);
+                    clash(level, pos, d, 0.85f, PALE, now);
+                }
+                if (mine) {
+                    ScreenEffects.shake(0.4f, 7);
+                    ScreenEffects.fovPunch(0.025f);
+                }
             }
             case "miwa_free_follow" -> {
                 if (drawn) Flashes.ring(pos, 0.3f, 1.6f, GOLD, 0.5f, 6, now);
@@ -368,11 +422,40 @@ public final class MiwaFx {
             case "miwa_abs_store" -> {
                 int cuts = (int) Math.round(dir.x), max = (int) Math.round(dir.y);
                 dev.rick.jjk.client.render.BattoCircleRenderer.stored(p.entityId(), cuts, max, now);
+                if (drawn) {
+                    // What she turned aside, off her sword and round into its place in the ring.
+                    Vec3 hand = blade(level, p, pos);
+                    boolean gold = cuts >= breakAt();
+                    MiwaSpectacle.store(p.entityId(), hand, cuts - 1, gold, now);
+                    MiwaSpectacle.star(hand, 9, 1.5f, gold ? GOLD : PALE, now, 5);
+                    sparks(level, hand, UP, q(12), 0.75, gold ? GOLD : STEEL, 0.1f, 8);
+                    later(now + MiwaSpectacle.FLIGHT, () -> {
+                        Vec3 at = pos.add(Math.cos(Mth.TWO_PI * (cuts - 1) / max - Mth.HALF_PI) * (s - 0.16), 0, Math.sin(Mth.TWO_PI * (cuts - 1) / max - Mth.HALF_PI) * (s - 0.16));
+                        Vec3 g = groundBelow(level, at.add(0, 0.3, 0)).add(0, 0.05, 0);
+                        long t = now + MiwaSpectacle.FLIGHT;
+                        Flashes.shock(g, UP, 0.1f, 1.1f, 0.08f, WHITE, gold ? GOLD : PALE, 1f, 0.02f, 6, t);
+                        Flashes.flash(g.add(0, 0.5, 0), 0.9f, 0.2f, gold ? GOLD : PALE, 0.9f, 4, t);
+                        sparks(level, g, UP, q(9), 0.55, gold ? GOLD : STEEL, 0.09f, 8);
+                    });
+                }
+                if (mine) ScreenEffects.shake(0.18f + 0.02f * cuts, 5);
                 // A tick for each, climbing as they mount up.
                 sound("miwa_abs_store", pos, 0.6f, 0.8f + 0.06f * cuts);
                 if (cuts == dev.rick.jjk.config.JJKConfig.get().miwa.absGuardBreakCuts) {
                     sound("miwa_line", pos, 0.8f, 1.1f);
-                    if (drawn) Flashes.shock(groundBelow(level, pos.add(0, 0.4, 0)).add(0, 0.05, 0), UP, s * 0.7f, s * 1.15f, 0.12f, GOLD, GOLD, 0.9f, 0.02f, 8, now);
+                    if (drawn) {
+                        // The whole ring takes: every sword in it turns gold at once.
+                        Vec3 g = groundBelow(level, pos.add(0, 0.4, 0)).add(0, 0.05, 0);
+                        Flashes.shock(g, UP, s * 0.3f, s * 1.3f, 0.2f, GOLD, GOLD, 1f, 0.02f, 9, now);
+                        Flashes.shock(g, UP, s * 0.9f, s * 1.8f, 0.1f, WHITE, GOLD, 0.8f, 0.05f, 11, now + 2);
+                        for (int i = 0; i < cuts; i++) {
+                            double a = Mth.TWO_PI * i / max - Mth.HALF_PI;
+                            Vec3 at = g.add(Math.cos(a) * (s - 0.16), 0, Math.sin(a) * (s - 0.16));
+                            Flashes.beam(at, at.add(0, 4.5, 0), 0.14f, GOLD, 1f, 7, now + i % 3);
+                            sparks(level, at, UP, q(5), 0.7, GOLD, 0.1f, 10);
+                        }
+                    }
+                    if (mine || near(mc, pos, 7)) ScreenEffects.shake(0.35f, 7);
                 }
             }
             case "miwa_abs_state" -> dev.rick.jjk.client.render.BattoCircleRenderer.state(p.entityId(), (int) Math.round(dir.x), (float) dir.y, (float) dir.z, now);
@@ -391,15 +474,25 @@ public final class MiwaFx {
                 sound("miwa_parry", pos, 1f, 1.2f);
                 if (drawn) {
                     Vec3 to = pos.add(dir);
+                    // Black round a white core all the way back, and lightning down it.
+                    MiwaSpectacle.streak(pos, to, 0.2f, now, 9);
+                    clash(level, pos, d, 1.1f, PALE, now);
+                    MiwaSpectacle.star(to, 14, 2.4f, PALE, now + 1, 6);
                     Flashes.beam(pos, to, 0.09f, WHITE, 1f, 4, now);
                     Flashes.beam(pos, to, 0.32f, PALE, 0.4f, 6, now);
                     Flashes.flash(pos, 1.4f, 0.2f, WHITE, 1f, 4, now);
                     sparks(level, pos, d, q(10), 0.6, STEEL, 0.08f, 6);
                 }
+                if (mine) {
+                    ScreenEffects.shake(0.5f, 8);
+                    ScreenEffects.fovPunch(0.035f);
+                }
             }
             case "miwa_abs_warn" -> {
                 // Everything goes still: the ring draws one breath in toward her.
                 sound("miwa_stance", pos, 1f, 0.7f);
+                spend(p.entityId(), now, 8);
+                if (mine || near(mc, pos, 7)) ScreenEffects.tint(0x60000208, 7);
                 sound("miwa_sheath", pos, 0.4f, 1.5f);
                 if (drawn) {
                     float[] col = dir.x >= dev.rick.jjk.config.JJKConfig.get().miwa.absGuardBreakCuts ? GOLD : WHITE;
@@ -409,6 +502,7 @@ public final class MiwaFx {
                 }
             }
             case "miwa_abs_dash" -> {
+                spend(p.entityId(), now, 5);
                 dev.rick.jjk.client.render.BattoCircleRenderer.letGo(p.entityId());
                 sound("miwa_step", pos, 1.1f, 0.75f);
                 if (drawn) {
@@ -429,12 +523,20 @@ public final class MiwaFx {
                 sound("miwa_perfect", pos, 0.8f, 0.85f);
                 if (drawn) {
                     release(level, feet(level, p, pos), r, heavy, now);
-                    // Every stored cut goes out at once, each its own stroke of the ring.
+                    // Every stored cut goes out at once, each its own stroke of the ring, and a crack in the ground under it.
+                    for (int i = 0; i < 3; i++) {
+                        double a = Mth.TWO_PI * i / 3;
+                        MiwaSpectacle.drawCut(pos.add(0, -0.1 + 0.15 * i, 0), new Vec3(Math.cos(a), 0, Math.sin(a)), r, 0.12 * (i - 1), heavy, now, 9);
+                    }
+                    Vec3 floor = groundBelow(level, pos).add(0, 0.05, 0);
                     for (int i = 0; i < Math.min(cuts, q(12)); i++) {
                         double a = Mth.TWO_PI * (i + RNG.nextDouble() * 0.5) / Math.max(1, cuts);
-                        Vec3 at = pos.add(Math.cos(a) * r * 0.6, RNG.nextDouble() * 0.8 - 0.3, Math.sin(a) * r * 0.6);
-                        slashArc(at, UP.scale(0.6).add(Math.cos(a), 0, Math.sin(a)), a, r * 0.8f, now + i / 4);
+                        Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+                        MiwaSpectacle.flurry(pos.add(out.scale(r * 0.6)).add(0, RNG.nextDouble() * 0.8 - 0.3, 0), 1, r * 0.45f, heavy, now + i / 4, 1);
+                        MiwaSpectacle.gash(floor.add(out.scale(r * 0.25)), floor.add(out.scale(r)), 0.1f, heavy, now + 1, 24);
+                        sparks(level, floor.add(out.scale(r * 0.8)), out.add(0, 0.6, 0), q(4), 0.8, heavy ? GOLD : STEEL, 0.1f, 9);
                     }
+                    MiwaSpectacle.star(pos, 16, r * 0.7f, heavy ? GOLD : PALE, now, 7);
                     Vec3 g = groundBelow(level, pos).add(0, 0.05, 0);
                     Flashes.shock(g, UP, r * 0.3f, r * 1.15f, 0.2f, heavy ? GOLD : WHITE, PALE, 1f, 0.02f, 7, now);
                     burst(level, g.add(0, 0.1, 0), q(18), 0.3, Sprite.SMOKE, GREY, 0.5f, 16);
@@ -448,8 +550,22 @@ public final class MiwaFx {
                     snap(level, pos, d.add(0, 0.2, 0), 1.6f, now);
                     Flashes.flash(pos, 2.0f, 0.4f, WHITE, 1f, 4, now);
                 }
-                if (mine || isAttackerClose(mc, pos)) {
-                    ImpactFrames.play(ImpactFrames.Style.INK, 0.8f);
+                int carried = MiwaSpectacle.arrived(pos);
+                if (carried >= 0) {
+                    // Their own ultimate, come home.
+                    sound("miwa_abs_shatter", pos, 1.3f, 0.8f);
+                    sound("miwa_abs_release", pos, 1.2f, 0.8f);
+                    if (drawn) {
+                        Vec3 side = d.cross(UP).lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.cross(UP).normalize();
+                        MiwaSpectacle.worldCut(pos, side.scale(0.55).add(0, 0.85, 0), 9, 2, true, now);
+                        MiwaSpectacle.worldCut(pos, side.scale(0.8).add(0, -0.6, 0), 9, 2.5f, true, now + 1);
+                        MiwaSpectacle.flurry(pos, 4 + carried, 3f, true, now + 2, 0.6f);
+                        burstOpen(level, pos, pos.add(d.scale(5)), 5f, true, mc);
+                        later(now + 4 + Math.round((4 + carried) * 0.6f), () -> burstOpen(level, pos, pos.add(d.scale(3)), 4f, true, mc));
+                    }
+                }
+                if (mine || isAttackerClose(mc, pos) || carried >= 0 && near(mc, pos, 14)) {
+                    ImpactFrames.play(carried >= 0 ? ImpactFrames.Style.NEGATIVE : ImpactFrames.Style.INK, carried >= 0 ? 1.6f : 0.8f);
                     ScreenEffects.shake(0.45f, 7);
                 }
                 victimFeedback(p, 0.9f);
@@ -466,6 +582,30 @@ public final class MiwaFx {
                 stopTrail(p.entityId());
             }
             case "miwa_abs_shatter" -> {
+                spend(p.entityId(), now, 5);
+                if (drawn) {
+                    // Everything they had, stopped dead on her sword; the ground gives under it before it goes back.
+                    Vec3 hand = blade(level, p, pos.add(d.scale(0.9)));
+                    Vec3 floor = groundBelow(level, pos.add(0, 0.3, 0)).add(0, 0.05, 0);
+                    MiwaSpectacle.star(hand, 30, 5.5f, GOLD, now, 9);
+                    for (int i = 0; i < 7; i++) {
+                        double a = Mth.TWO_PI * i / 7 + RNG.nextDouble() * 0.5;
+                        Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+                        MiwaSpectacle.gash(floor.add(out.scale(0.5)), floor.add(out.scale(3 + RNG.nextDouble() * 2.5)), 0.14f, true, now, 30);
+                    }
+                    debris(level, floor.add(0, 0.1, 0), q(26), 0.5);
+                    sparks(level, hand, d, q(40), 1.2, GOLD, 0.13f, 12);
+                    Flashes.shock(hand, d, 0.4f, 6f, 0.25f, WHITE, GOLD, 1f, 0.05f, 9, now);
+                    // It all turns, and is drawn into the blade.
+                    implode(level, hand, 4.5, q(40), GOLD, 0.13f, 6);
+                    Flashes.shock(hand, d, 5f, 0.3f, 0.12f, GOLD, WHITE, 0.9f, 0.02f, 5, now + 1);
+                    glint(hand, 2.6f, now + 4);
+                }
+                if (mine || near(mc, pos, 14)) {
+                    ScreenEffects.tint(0x96000208, 6);
+                    if (mine) ImpactFrames.slowMotion(300);
+                }
+                if (mine) MiwaCamera.returned(pos, d);
                 dev.rick.jjk.client.render.BattoCircleRenderer.letGo(p.entityId());
                 sound("miwa_abs_shatter", pos, 1.4f, 1f);
                 if (drawn) {
@@ -490,16 +630,28 @@ public final class MiwaFx {
                 if (drawn) {
                     release(level, feet(level, p, pos), 3f, true, now);
                     Flashes.ripple(pos, d, 0.4f, 3f, WHITE, 0.9f, 6, now);
+                    MiwaSpectacle.drawCut(pos.subtract(d.scale(1.2)), d, 4.2f, 0.75, true, now, 9);
+                    for (int i = 0; i < 3; i++) Flashes.airRing(pos.add(d.scale(i * 1.4)), d, 0.6f, 3.4f - i * 0.6f, 0.2f, STEEL, 0.9f, 0.15f, 9, now + i);
+                    debris(level, groundBelow(level, pos).add(0, 0.1, 0), q(14), 0.4);
+                }
+                if (mine || near(mc, pos, 10)) {
+                    ScreenEffects.shake(0.8f, 11);
+                    ScreenEffects.fovPunch(0.06f);
                 }
             }
             case "miwa_return_slash" -> {
                 // The slash flying back: a tall crescent, square to its flight, with a tail behind it.
                 if (drawn) {
-                    slashArc(pos, d, Math.PI / 2 - 0.35, 5.5f, now);
-                    slashArc(pos.subtract(d.scale(0.6)), d, Math.PI / 2 - 0.35, 4.6f, now);
-                    slashArc(pos.subtract(d.scale(1.4)), d, Math.PI / 2 - 0.35, 3.4f, now);
-                    Flashes.flash(pos, 1.4f, 0.4f, PALE, 0.6f, 3, now);
-                    Flashes.beam(pos.subtract(d.scale(3)), pos, 0.2f, PALE, 0.5f, 4, now);
+                    MiwaSpectacle.returning(p.entityId(), pos, d, spent(p.entityId(), now), now);
+                    // The ground splits along under it, throwing sparks and earth to both sides.
+                    Vec3 g = groundBelow(level, pos).add(0, 0.05, 0), b = groundBelow(level, pos.subtract(d.scale(2.2))).add(0, 0.05, 0);
+                    if (g.distanceTo(pos) < 6) {
+                        if (g.distanceToSqr(b) > 0.05) MiwaSpectacle.gash(b, g, 0.2f, true, now, 34);
+                        Vec3 side = d.cross(UP).lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.cross(UP).normalize();
+                        for (int i = -1; i <= 1; i += 2) sparks(level, g, side.scale(i).add(0, 0.9, 0), q(9), 0.95, i < 0 ? GOLD : STEEL, 0.11f, 11);
+                        debris(level, g.add(0, 0.1, 0), q(5), 0.35);
+                    }
+                    Flashes.airRing(pos.subtract(d.scale(1.5)), d, 0.8f, 3.2f, 0.12f, STEEL, 0.6f, 0f, 6, now);
                 }
             }
             // --- A beam on the blade ---
@@ -511,11 +663,14 @@ public final class MiwaFx {
                     Flashes.flash(pos, 4.5f, 1.2f, col, 0.7f, 8, now);
                     Flashes.ripple(pos, d, 0.4f, 4.5f, col, 0.9f, 8, now);
                     sparks(level, pos, d, q(26), 0.9, GOLD, 0.12f, 9);
+                    MiwaSpectacle.star(pos, 24, 4.5f, col, now, 8);
+                    debris(level, groundBelow(level, pos).add(0, 0.1, 0), q(18), 0.4);
                     burst(level, groundBelow(level, pos).add(0, 0.1, 0), q(14), 0.3, Sprite.SMOKE, GREY, 0.5f, 16);
                 }
                 if (mine || isAttackerClose(mc, pos)) {
-                    ImpactFrames.play(ImpactFrames.Style.INK, 1f);
-                    ScreenEffects.shake(0.7f, 10);
+                    ImpactFrames.play(ImpactFrames.Style.NEGATIVE, 1.3f);
+                    ScreenEffects.shake(1f, 12);
+                    ScreenEffects.fovPunch(0.07f);
                 }
             }
             case "miwa_beam_stop" -> dev.rick.jjk.client.clash.BeamClashClient.stop(p.entityId(), s, now + 8);
@@ -523,11 +678,25 @@ public final class MiwaFx {
                 dev.rick.jjk.client.render.MiwaDeflects.tilt(p.entityId(), (float) dir.x, (float) dir.y, dir.z, now);
                 if (now % 6 == 0) sound("miwa_deflect_loop", pos, 0.9f, 0.95f + RNG.nextFloat() * 0.1f);
                 if (drawn) {
-                    sparks(level, pos, gaussian().normalize(), q(4), 0.7, now % 2 == 0 ? GOLD : STEEL, 0.09f, 6);
+                    sparks(level, pos, gaussian().normalize(), q(10), 1.0, now % 2 == 0 ? GOLD : STEEL, 0.11f, 9);
+                    // Its force has to go somewhere: lightning off the blade into the ground, the ground tearing back from her feet.
+                    Vec3 stand = feet(level, p, pos), floor = groundBelow(level, stand.add(0, 0.3, 0)).add(0, 0.05, 0);
+                    Vec3 at = pos.subtract(stand).multiply(1, 0, 1);
+                    Vec3 back = at.lengthSqr() > 1e-3 ? at.normalize().scale(-1) : new Vec3(0, 0, 1);
+                    Vec3 side = back.cross(UP);
+                    MiwaSpectacle.strain(pos, floor, kind(s), now);
+                    if (now % 3 == 0) {
+                        double lean = (RNG.nextDouble() - 0.5) * 1.7, len = 2.5 + RNG.nextDouble() * 3;
+                        Vec3 out = back.add(side.scale(lean)).normalize();
+                        MiwaSpectacle.gash(floor.add(out.scale(0.4)), floor.add(out.scale(len)), 0.11f, false, now, 26);
+                        debris(level, floor.add(out.scale(1.2)).add(0, 0.1, 0), q(6), 0.35);
+                        Flashes.shock(floor, UP, 0.5f, 3.6f, 0.1f, WHITE, kind(s), 0.7f, 0.02f, 7, now);
+                    }
                     Flashes.flash(pos, 1.1f + RNG.nextFloat() * 0.5f, 0.4f, kind(s), 0.7f, 2, now);
                     Flashes.flash(pos, 0.5f, 0.2f, WHITE, 1f, 2, now);
                 }
-                if (mine) ScreenEffects.shake(0.15f, 2);
+                if (mine) ScreenEffects.shake(0.32f, 3);
+                else if (near(mc, pos, 8)) ScreenEffects.shake(0.15f, 3);
             }
             // Where it is going, or (Purple, still held: scale 0) where it would go. Hers alone.
             case "miwa_deflect_aim" -> {
@@ -554,9 +723,15 @@ public final class MiwaFx {
                 if (drawn) {
                     Flashes.flash(pos, 2.6f, 0.4f, WHITE, 1f, 4, now);
                     Flashes.ripple(pos, d, 0.4f, 4f, kind(s), 0.9f, 7, now);
+                    MiwaSpectacle.drawCut(pos.subtract(d.scale(1.2)), d, 4.2f, 0.7, false, now, 9);
+                    MiwaSpectacle.star(pos, 18, 4f, kind(s), now, 7);
                     sparks(level, pos, d, q(18), 1.0, STEEL, 0.1f, 8);
                 }
-                if (mine) ScreenEffects.shake(0.4f, 6);
+                if (mine || near(mc, pos, 8)) {
+                    ImpactFrames.play(ImpactFrames.Style.INK, 0.9f);
+                    ScreenEffects.shake(0.8f, 10);
+                    ScreenEffects.fovPunch(0.06f);
+                }
             }
             case "miwa_deflect_end" -> dev.rick.jjk.client.render.MiwaDeflects.end(p.entityId());
             default -> {}
@@ -586,6 +761,77 @@ public final class MiwaFx {
 
     private static void stopTrail(int id) {
         TRAILS.remove(id);
+    }
+
+    /** Something stopped by her sword: a black and white burst, sparks fanned off the edge, rings, the ground cracking under her. */
+    private static void clash(ClientLevel level, Vec3 at, Vec3 d, float s, float[] col, long now) {
+        MiwaSpectacle.star(at, Math.round(14 * s), 2.6f * s, col, now, 6);
+        sparks(level, at, d, q(Math.round(20 * s)), 1.0, GOLD, 0.11f, 9);
+        sparks(level, at, d.cross(UP).add(0, 0.5, 0), q(Math.round(8 * s)), 0.9, STEEL, 0.1f, 8);
+        sparks(level, at, d.cross(UP).scale(-1).add(0, 0.5, 0), q(Math.round(8 * s)), 0.9, STEEL, 0.1f, 8);
+        Flashes.shock(at, d, 0.2f, 2.8f * s, 0.12f, WHITE, col, 1f, 0.04f, 7, now);
+        Vec3 g = groundBelow(level, at).add(0, 0.05, 0);
+        Flashes.shock(g, UP, 0.3f, 2.4f * s, 0.1f, WHITE, col, 0.8f, 0.02f, 7, now);
+        for (int i = 0; i < 3; i++) {
+            double a = RNG.nextDouble() * Mth.TWO_PI;
+            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+            MiwaSpectacle.gash(g, g.add(out.scale((1.1 + RNG.nextDouble() * 0.9) * s)), 0.07f, false, now, 18);
+        }
+        debris(level, g.add(0, 0.1, 0), q(Math.round(7 * s)), 0.3);
+    }
+
+    /** How many stored cuts she has just put into her sword, and when. */
+    private static final java.util.Map<Integer, long[]> SPENT = new java.util.HashMap<>();
+
+    private static void spend(int id, long now, float ticks) {
+        int cuts = BattoCircleRenderer.takeCuts(id, now, ticks);
+        if (cuts > 0) SPENT.put(id, new long[] {cuts, now});
+    }
+
+    private static int spent(int id, long now) {
+        long[] s = SPENT.get(id);
+        return s == null || now < s[1] || now - s[1] > 80 ? 0 : (int) s[0];
+    }
+
+    private static int breakAt() {
+        return dev.rick.jjk.config.JJKConfig.get().miwa.absGuardBreakCuts;
+    }
+
+    private static boolean near(Minecraft mc, Vec3 pos, double within) {
+        return mc.player != null && mc.player.position().distanceTo(pos) < within;
+    }
+
+    /** Where her sword is (half way up it), or {@code or} if she can't be seen. */
+    private static Vec3 blade(ClientLevel level, FxPayload p, Vec3 or) {
+        return level.getEntity(p.entityId()) instanceof LivingEntity e
+                ? HandPos.of(e, 1f, true, 0.3f).add(Vec3.directionFromRotation(0, e.yBodyRot).scale(0.35)) : or;
+    }
+
+    /** A four-pointed glint, a tick of light on steel. */
+    private static void glint(Vec3 at, float size, long now) {
+        Flashes.flash(at, size * 0.6f, 0.1f, WHITE, 1f, 4, now);
+        for (int i = 0; i < 2; i++) {
+            Flashes.beam(at, at.add(0, i == 0 ? size : -size, 0), 0.05f * size, WHITE, 1f, 4, now);
+            double a = RNG.nextDouble() * Math.PI + i * Math.PI;
+            Flashes.beam(at, at.add(Math.cos(a) * size * 0.7, 0, Math.sin(a) * size * 0.7), 0.04f * size, PALE, 1f, 4, now);
+        }
+    }
+
+    /** The end of it: a burst of black and white, a column of light, the ground thrown up, rings rolling out. */
+    private static void burstOpen(ClientLevel level, Vec3 at, Vec3 toward, float size, boolean gold, Minecraft mc) {
+        long now = level.getGameTime();
+        float[] col = gold ? GOLD : PALE;
+        Vec3 g = groundBelow(level, at).add(0, 0.05, 0), d = toward.subtract(at).normalize();
+        MiwaSpectacle.star(at, 26, size, col, now, 9);
+        Flashes.flash(at, size * 0.8f, 0.4f, WHITE, 1f, 5, now);
+        Flashes.beam(g, g.add(0, size * 3.2, 0), size * 0.13f, col, 1f, 9, now);
+        Flashes.shock(g, UP, 0.4f, size * 1.6f, 0.22f, WHITE, col, 1f, 0.02f, 9, now);
+        Flashes.shock(at, d, 0.3f, size, 0.16f, WHITE, col, 1f, 0.12f, 8, now + 1);
+        sparks(level, at, d.add(0, 0.4, 0), q(34), 1.2, col, 0.12f, 13);
+        debris(level, g.add(0, 0.1, 0), q(16), 0.45);
+        burst(level, g.add(0, 0.2, 0), q(14), 0.3, Sprite.SMOKE, GREY, 0.6f, 20);
+        sound("miwa_through", at, 1.1f, 0.8f);
+        if (near(mc, at, 14)) ScreenEffects.shake(size > 4.5f ? 0.8f : 0.5f, 10);
     }
 
     /** Where her feet are (the entity's own position when known: the effect follows her). */

@@ -727,6 +727,10 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
 
     private void miwaUltimate() {
         stage("miwa");
+        // Impact frames and her cinematics on the film's own clock, and in the picture.
+        ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
+                : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
+        ShowcaseCamera.cinematics = true;
         // Set, and everything that comes at her turned aside and stored; then let go.
         target(3);
         ctx.waitTicks(30);
@@ -785,7 +789,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         cam(LONG);
         film(8);
         tap(AbilitySlot.SKILL_1);
-        film(36);
+        film(46);
         // Someone else's ultimate, sent back.
         field(13);
         ctx.waitTicks(30);
@@ -876,6 +880,8 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         cmd("execute as @a run jjk domain cancel all");
         ctx.waitTicks(30);
         cmd("execute as @a run jjk restore now");
+        ShowcaseCamera.cinematics = false;
+        ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(null));
         resetPlayer();
     }
 
