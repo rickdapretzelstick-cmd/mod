@@ -32,6 +32,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         built = true;
         ctx.runOnClient(mc -> {
             mc.options.renderDistance().set(8);
+            mc.options.gamma().set(1.0);
             // (A longer lens than play: bodies fill the frame and the buildings stand up straight.)
             mc.options.fov().set(58);
         });
