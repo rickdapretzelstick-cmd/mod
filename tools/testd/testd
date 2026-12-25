@@ -1,0 +1,456 @@
+#!/usr/bin/env python3
+"""Warm gametest servers: rerun server gametests in seconds (docs/FAST_TEST_PROMPT.md).
+
+  tools/testd/testd start [N]          boot N warm test servers (default 1; about 15 s, once)
+  tools/testd/testd run <selector>...  compile what changed, hot-swap it in, run; exit 0 when every test passed
+  tools/testd/testd run all            the whole suite, split across JJK_TESTD_SHARDS servers (default 4)
+  tools/testd/testd loop <selector> N  run N times and report each test's pass rate (flake hunting)
+  tools/testd/testd stop
+
+<selector>: a vanilla test selector (jjk-test:miwa_*), a test class name (MiwaGameTests), a class plus a
+method-name fragment (MiwaGameTests.crosscut), or `all`.
+
+Changes inside method bodies are compiled with javac and swapped into the running servers. Anything the JVM can't swap
+(a new field, method or lambda, or a resource change) restarts them automatically. An edited `static final` or a
+deleted file compiles the whole project with Gradle first. Field initialisers and static blocks don't rerun on a
+swap: `stop` then `start` after changing those. `./gradlew build` is still the bar before pushing.
+"""
+import difflib
+import hashlib
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+STATE = ROOT / "build" / "testd"
+LAUNCH = STATE / "launch.json"
+SNAP = STATE / "snapshot.json"
+TIMINGS = STATE / "batch_ms.json"
+BASE_PORT = int(os.environ.get("JJK_TESTD_PORT", "25599"))
+MAX_SHARDS = 8
+SHARDS = max(1, min(MAX_SHARDS, int(os.environ.get("JJK_TESTD_SHARDS", str(min(4, os.cpu_count() or 1))))))
+
+
+def _java_home():
+    """JJK_JAVA_HOME, else JAVA_HOME if it is a JDK 25+, else /opt/jdks/jdk25."""
+    for cand in (os.environ.get("JJK_JAVA_HOME"), os.environ.get("JAVA_HOME")):
+        if not cand:
+            continue
+        rel = Path(cand) / "release"
+        m = re.search(r'JAVA_VERSION="(\d+)', rel.read_text()) if rel.exists() else None
+        if m and int(m.group(1)) >= 25:
+            return cand
+    return "/opt/jdks/jdk25"
+
+
+JAVA_HOME = _java_home()
+JAVA = str(Path(JAVA_HOME) / "bin" / "java")
+CLASS_ROOTS = [ROOT / "build/classes/java/main", ROOT / "build/classes/java/gametest"]
+RES_ROOTS = [ROOT / "build/resources/main", ROOT / "build/resources/gametest"]
+SRC_ROOTS = [ROOT / "src/main/java", ROOT / "src/gametest/java"]
+SRC_RES_ROOTS = [ROOT / "src/main/resources", ROOT / "src/gametest/resources"]
+SRC_SNAP = STATE / "sources.json"
+SRC_COPY = STATE / "src"
+COMPILE_TASKS = ["compileJava", "compileGametestJava", "processResources", "processGametestResources"]
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def port(k):
+    return BASE_PORT + 2 * k
+
+
+def jdwp(k):
+    return BASE_PORT + 2 * k + 1
+
+
+# --- compiling -------------------------------------------------------------------------------------------------------
+
+def gradle(*tasks):
+    env = dict(os.environ, JAVA_HOME=JAVA_HOME)
+    r = subprocess.run([str(ROOT / "gradlew"), *tasks, "--offline", "-q"], cwd=ROOT, env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode != 0:
+        log("\n".join(l for l in r.stdout.splitlines()
+                      if l.strip() and not l.startswith("Picked up") and "warning:" not in l))
+        log("testd: compile failed")
+        sys.exit(1)
+
+
+def _hash(p):
+    return hashlib.sha1(p.read_bytes()).hexdigest()
+
+
+def _hash_tree(roots):
+    snap = {}
+    for root in roots:
+        for p in root.rglob("*"):
+            if p.is_file():
+                snap[str(p)] = _hash(p)
+    return snap
+
+
+def snapshot():
+    """Content hashes of the compiled classes and processed resources the servers run from."""
+    return _hash_tree(CLASS_ROOTS + RES_ROOTS)
+
+
+def save_sources():
+    """Keep a copy of each compiled source so the next sync can see which lines changed."""
+    for root in SRC_ROOTS:
+        for p in root.rglob("*.java"):
+            dst = SRC_COPY / p.relative_to(ROOT)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(p.read_bytes())
+    SRC_SNAP.write_text(json.dumps(_hash_tree(SRC_ROOTS + SRC_RES_ROOTS)))
+
+
+def javac(files):
+    """Compile just the changed sources into the folders the servers read."""
+    d = json.loads(LAUNCH.read_text())
+    groups = {}
+    for f in files:
+        main = f.startswith(str(SRC_ROOTS[0]))
+        groups.setdefault("main" if main else "gametest", []).append(f)
+    for which, fs in groups.items():
+        out = CLASS_ROOTS[0] if which == "main" else CLASS_ROOTS[1]
+        cp = os.pathsep.join([str(out), *d["compileClasspath"][which]])
+        r = subprocess.run([str(Path(JAVA_HOME) / "bin/javac"), "--release", "25", "-encoding", "UTF-8", "-proc:none",
+                            "-nowarn", "-Xlint:none", "-cp", cp, "-d", str(out), *fs],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if r.returncode != 0:
+            log("\n".join(l for l in r.stdout.splitlines() if "warning" not in l and not l.startswith("Note:")))
+            log("testd: compile failed")
+            sys.exit(1)
+
+
+def needs_full_compile(changed):
+    """A whole-project compile when a quick javac of the changed files could leave stale code behind: a deleted
+    file, or an edited constant (javac inlines static finals into the classes that use them)."""
+    for f in changed:
+        p = Path(f)
+        if not p.exists():
+            return "a source was deleted"
+        old = SRC_COPY / p.relative_to(ROOT)
+        if not old.exists():
+            continue
+        for line in difflib.unified_diff(old.read_text().splitlines(), p.read_text().splitlines(), lineterm="", n=0):
+            if line[:1] in "+-" and not line.startswith(("+++", "---")) and re.search(r"\bstatic\s+final\b", line):
+                return "a static final changed"
+    return None
+
+
+# --- the servers -----------------------------------------------------------------------------------------------------
+
+def request(k, line, timeout=900):
+    s = socket.create_connection(("127.0.0.1", port(k)), timeout=timeout)
+    s.sendall((line + "\n").encode())
+    return s, s.makefile("r", encoding="utf-8")
+
+
+def alive(k):
+    try:
+        s, f = request(k, "ping", timeout=1)
+        ok = f.readline().strip() == "pong"
+        s.close()
+        return ok
+    except OSError:
+        return False
+
+
+def running():
+    return [k for k in range(MAX_SHARDS) if alive(k)]
+
+
+def prepare(compile_first=True):
+    STATE.mkdir(parents=True, exist_ok=True)
+    if compile_first or not LAUNCH.exists():
+        gradle("testdLaunchInfo", *COMPILE_TASKS)
+    hs = STATE / "hs"
+    src = ROOT / "tools/testd/HotSwap.java"
+    if not (hs / "HotSwap.class").exists() or (hs / "HotSwap.class").stat().st_mtime < src.stat().st_mtime:
+        hs.mkdir(exist_ok=True)
+        subprocess.run([str(Path(JAVA_HOME) / "bin/javac"), "-d", str(hs), str(src)], check=True,
+                       stderr=subprocess.DEVNULL)
+
+
+def launch(k):
+    d = json.loads(LAUNCH.read_text())
+    work = STATE / f"shard{k}"
+    work.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["rm", "-rf", str(work / "world")])  # a fresh test world every boot, like CI
+    jvm = [a for a in d["jvmArgs"] if not a.startswith("-Dfabric-api.gametest.report-file")]
+    agent = [f"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:{jdwp(k)}"]
+    bg = os.environ.get("JJK_TESTD_BG_THREADS", "1" if SHARDS > 1 else "")
+    extra = [f"-Dmax.bg.threads={bg}"] if bg else []
+    cmd = [JAVA, f"-Djjk.testd.port={port(k)}", *agent, *extra, *jvm, d["main"], *d["args"]]
+    logf = open(STATE / f"shard{k}.log", "w")
+    subprocess.Popen(cmd, cwd=work, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
+
+
+def start(n=1, compile_first=True):
+    up = running()
+    want = [k for k in range(n) if k not in up]
+    if not want:
+        return
+    t0 = time.time()
+    prepare(compile_first)
+    for k in want:
+        launch(k)
+    SNAP.write_text(json.dumps(snapshot()))
+    save_sources()
+    for k in want:
+        while not alive(k):
+            time.sleep(0.25)
+            if time.time() - t0 > 300:
+                log(f"testd: server {k} did not come up, see build/testd/shard{k}.log")
+                sys.exit(1)
+    log(f"testd: {len(want)} warm server(s) up in {time.time() - t0:.1f} s")
+
+
+def stop(quiet=False):
+    up = running()
+    for k in up:
+        try:
+            s, f = request(k, "stop", timeout=2)
+            f.readline()
+            s.close()
+        except OSError:
+            pass
+    for _ in range(50):
+        if not running():
+            break
+        time.sleep(0.1)
+    if not quiet:
+        log(f"testd: stopped {len(up)} server(s)" if up else "testd: not running")
+
+
+def restart():
+    n = max(running(), default=0) + 1
+    stop(quiet=True)
+    start(n, compile_first=False)
+
+
+def hotswap(k, classes):
+    r = subprocess.run([JAVA, "-cp", str(STATE / "hs"), "HotSwap", str(jdwp(k)), *classes],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    return r.returncode, (r.stdout.strip().splitlines() or ["hotswap: ?"])[-1]
+
+
+def sync():
+    """Compile what changed, then swap it into every running server (or restart them). Seconds per stage."""
+    t0 = time.time()
+    old_src = json.loads(SRC_SNAP.read_text()) if SRC_SNAP.exists() else {}
+    new_src = _hash_tree(SRC_ROOTS + SRC_RES_ROOTS)
+    changed_src = sorted({p for p in set(old_src) | set(new_src) if old_src.get(p) != new_src.get(p)})
+    if not changed_src:
+        return 0.0, 0.0
+    java = [p for p in changed_src if p.endswith(".java")]
+    if len(java) < len(changed_src):
+        gradle(*COMPILE_TASKS)
+    else:
+        why = needs_full_compile(java)
+        if why:
+            log(f"testd: full compile ({why})")
+            gradle(*COMPILE_TASKS)
+        else:
+            javac([p for p in java if Path(p).exists()])
+    t1 = time.time()
+    save_sources()
+    old = json.loads(SNAP.read_text()) if SNAP.exists() else {}
+    new = snapshot()
+    changed = [p for p, h in new.items() if old.get(p) != h]
+    res_changed = [p for p in changed if any(p.startswith(str(r) + "/") for r in RES_ROOTS)]
+    classes = []
+    for p in changed:
+        if p.endswith(".class"):
+            root = next(r for r in CLASS_ROOTS if p.startswith(str(r) + "/"))
+            classes.append(f"{root}={p}")
+    SNAP.write_text(json.dumps(new))
+    if res_changed:
+        log(f"testd: {len(res_changed)} resource(s) changed: restarting")
+        restart()
+    elif classes:
+        results = {}
+        threads = [threading.Thread(target=lambda k=k: results.__setitem__(k, hotswap(k, classes))) for k in running()]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        if results:
+            log("testd: " + next(iter(results.values()))[1])
+        if any(code != 0 for code, _ in results.values()):
+            log("testd: restarting for a structural change")
+            restart()
+    return t1 - t0, time.time() - t1
+
+
+# --- running tests ---------------------------------------------------------------------------------------------------
+
+def camel_to_snake(name):
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+
+
+def selector(arg):
+    if arg == "all":
+        return "jjk-test:*"
+    if ":" in arg:
+        return arg
+    cls, _, frag = arg.partition(".")
+    sel = "jjk-test:" + camel_to_snake(cls) + "_"
+    return sel + ("*" + camel_to_snake(frag).strip("_") + "*" if frag else "*")
+
+
+def run_on(k, sel, cont=False):
+    """Run on server k (cont: on the grid of its previous run). Returns (total, failed, fail lines, ms, times)."""
+    s, f = request(k, ("cont " if cont else "run ") + sel)
+    fails, times, done = [], {}, None
+    for line in f:
+        line = line.rstrip("\n")
+        if line.startswith("FAIL "):
+            fails.append(line[5:])
+        elif line.startswith("TIME "):
+            _, tid, env, ms = line.split(" ", 3)
+            times[tid] = (env, int(ms))
+        elif line.startswith("ERR "):
+            log(f"testd[{k}]: " + line[4:])
+        elif line.startswith("DONE "):
+            done = line.split()
+            break
+    s.close()
+    total, failed, ms = (int(done[1]), int(done[2]), int(done[3])) if done else (0, 0, 0)
+    if done and len(done) > 4 and os.environ.get("JJK_TESTD_VERBOSE"):
+        log(f"testd[{k}]: {done[4]} ticks in {ms} ms ({ms / max(1, int(done[4])):.2f} ms/tick)")
+    return total, failed, fails, ms, times
+
+
+def list_tests(sel):
+    s, f = request(0, "list " + sel)
+    ids = {}
+    for line in f:
+        line = line.rstrip("\n")
+        if line == "END":
+            break
+        if line.startswith("ID "):
+            _, tid, env = line.split(" ", 2)
+            ids[tid] = env
+    s.close()
+    return ids
+
+
+def batches(ids):
+    """The batches vanilla makes of a full run: tests grouped by environment in registration order, 50 at most per
+    batch. Kept exactly, because a few tests notice who else runs beside them."""
+    by_env = {}
+    for tid, env in ids.items():
+        by_env.setdefault(env, []).append(tid)
+    out = []
+    for env, tids in by_env.items():
+        for i in range(0, len(tids), 50):
+            out.append(tids[i:i + 50])
+    return out
+
+
+def run_all(sels):
+    """Every batch goes to whichever server is free next, slowest batches first (from the last run's timings)."""
+    start(SHARDS)
+    ids = {}
+    for sel in sels:
+        ids.update(list_tests(sel))
+    cost = json.loads(TIMINGS.read_text()) if TIMINGS.exists() else {}
+    queue = sorted(batches(ids), key=lambda b: -cost.get(b[0], 1000))
+    lock = threading.Lock()
+    total = [0, 0]
+    fails = []
+    busy = [0.0] * SHARDS
+
+    def worker(k):
+        first = True
+        while True:
+            with lock:
+                if not queue:
+                    return
+                batch = queue.pop(0)
+            t0 = time.time()
+            t, fl, fls, ms, times = run_on(k, " ".join(batch), cont=not first)
+            first = False
+            with lock:
+                busy[k] += time.time() - t0
+                cost[batch[0]] = int((time.time() - t0) * 1000)
+                total[0] += t
+                total[1] += fl
+                fails.extend(fls)
+
+    threads = [threading.Thread(target=worker, args=(k,)) for k in range(SHARDS)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    TIMINGS.write_text(json.dumps(cost))
+    log("  servers busy: " + ", ".join(f"{b:.1f} s" for b in busy))
+    return total[0], total[1], fails
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd = sys.argv[1]
+    if cmd == "start":
+        start(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
+        return 0
+    if cmd == "stop":
+        stop()
+        return 0
+    if cmd not in ("run", "loop"):
+        print(__doc__)
+        return 2
+    wall = time.time()
+    if not alive(0):
+        start(1)
+    tc, ts = sync()
+    t_tests = time.time()
+    if cmd == "run":
+        args = sys.argv[2:] or ["all"]
+        if "all" in args:
+            total, failed, fails = run_all([selector(a) for a in args])
+        else:
+            total = failed = 0
+            fails = []
+            for a in args:
+                t, fl, fls, ms, times = run_on(0, selector(a))
+                total, failed, fails = total + t, failed + fl, fails + fls
+        for fl in fails:
+            log("  FAIL " + fl)
+        log(f"testd: {total - failed}/{total} passed")
+        log(f"testd: wall {time.time() - wall:.1f} s (compile {tc:.1f}, swap {ts:.1f}, tests {time.time() - t_tests:.1f})")
+        return 0 if total and not failed else 1
+    sel = selector(sys.argv[2])
+    n = int(sys.argv[3]) if len(sys.argv) > 3 else 10
+    tally, count = {}, 0
+    for i in range(n):
+        t0 = time.time()
+        total, failed, fails, ms, times = run_on(0, sel)
+        count = total
+        for fl in fails:
+            tid, _, msg = fl.partition(" ")
+            tally.setdefault(tid, []).append(msg)
+        log(f"  run {i + 1}/{n}: {total - failed}/{total} passed ({time.time() - t0:.1f} s)")
+    if not tally:
+        log(f"testd: all {count} test(s) passed {n}/{n} times")
+    for tid, msgs in sorted(tally.items(), key=lambda kv: -len(kv[1])):
+        log(f"  {tid}: failed {len(msgs)}/{n}  e.g. {msgs[0][:200]}")
+    log(f"testd: wall {time.time() - wall:.1f} s")
+    return 0 if not tally else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

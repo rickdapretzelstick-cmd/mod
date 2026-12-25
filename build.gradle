@@ -106,3 +106,29 @@ tasks.register('cleanJar', Zip) {
     from('src/clean/resources') { include 'assets/jjk/display_names.json' }
     from({ zipTree(base.get().archiveFile) })
 }
+
+// The warm test daemon (tools/testd, docs/FAST_TEST_PROMPT.md) launches the game test server itself, without Gradle in
+// the loop. This writes the exact launch line runGameTest would use to build/testd/launch.json. Not part of `build`.
+tasks.register('testdLaunchInfo') {
+    group = 'verification'
+    description = 'Writes the gametest server launch line for tools/testd.'
+    dependsOn 'classes', 'gametestClasses'
+    def gt = tasks.named('runGameTest', JavaExec)
+    doLast {
+        def t = gt.get()
+        def out = layout.buildDirectory.file('testd/launch.json').get().asFile
+        out.parentFile.mkdirs()
+        out.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+            main     : t.mainClass.get(),
+            jvmArgs  : t.allJvmArgs,
+            args     : t.args,
+            classpath: t.classpath.files.collect { it.absolutePath },
+            compileClasspath: [
+                main    : sourceSets.main.compileClasspath.files.collect { it.absolutePath },
+                gametest: sourceSets.gametest.compileClasspath.files.collect { it.absolutePath },
+            ],
+            workDir  : t.workingDir.absolutePath,
+            java     : t.javaLauncher.present ? t.javaLauncher.get().executablePath.asFile.absolutePath : null,
+        ]))
+    }
+}

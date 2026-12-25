@@ -50,6 +50,7 @@
     {
       "config": "jjk-test.mixins.json",
       "environment": "client"
-    }
+    },
+    "jjk-testd.mixins.json"
   ]
 }
