@@ -70,6 +70,8 @@ public final class SecondHelpingAbility extends Ability {
                     endAt = 12;
                     return;
                 }
+                Vec3 flat = target.position().subtract(user.position()).multiply(1, 0, 1);
+                if (flat.lengthSqr() > 0.25) dir = flat.normalize();
                 Anim.play(user, "ryu_second_helping");
                 Fx.play(level, "second_helping_lock", target.getBoundingBox().getCenter(), Vec3.ZERO, 1f, user.getId());
                 Statuses.apply(user, CombatStatus.MELEE_ARMOR, HOMING + RyuCombat.cfg().secondHelpingKickTick);
@@ -86,6 +88,16 @@ public final class SecondHelpingAbility extends Ability {
                         .subtract(dir.scale(1.3 - 0.75 * in + target.getBbWidth() / 4));
             }
 
+            /** Exactly where the wheel starts, facing them: what follows has to land on them, on every screen. */
+            private void arrive() {
+                Vec3 at = stand(0);
+                Motion.set(user, Vec3.ZERO);
+                HakariCombat.faceTowards(user, user.getEyePosition().add(dir));
+                if (!level.noCollision(user, user.getBoundingBox().move(at.subtract(user.position())))) at = user.position();
+                if (user instanceof net.minecraft.server.level.ServerPlayer p) p.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), user.getYRot(), user.getXRot(), false);
+                else user.teleportTo(at.x, at.y, at.z);
+            }
+
             @Override
             public void tick() {
                 JJKConfig.Ryu cfg = RyuCombat.cfg();
@@ -100,15 +112,18 @@ public final class SecondHelpingAbility extends Ability {
                 }
                 if (wheelAt < 0) {
                     Vec3 flat = target.position().subtract(user.position()).multiply(1, 0, 1);
-                    if (flat.lengthSqr() > 1) dir = flat.normalize();
+                    // (Not from close by: a player's position is known a moment late, and he would turn round on the spot.)
+                    if (flat.lengthSqr() > 6) dir = flat.normalize();
                     Vec3 to = stand(0).subtract(user.position());
                     double dist = to.length();
-                    if (dist > 1.1 && age < HOMING) {
-                        Motion.set(user, to.normalize().scale(Math.min(dist, 2.2)));
+                    if (dist > 1.4 && age < HOMING) {
+                        // Slowing as he gets there, or that same moment carries a player clean through them.
+                        Motion.set(user, to.normalize().scale(Math.min(dist * 0.45, 2.2)));
                         HakariCombat.faceTowards(user, target.getEyePosition());
                         return;
                     }
                     wheelAt = age;
+                    if (dist <= 3) arrive();
                     air = Combat.isAirborne(target);
                     if (air) Statuses.apply(target, CombatStatus.TRUE_RAGDOLL, 30);
                     Anim.play(user, "ryu_second_helping_wheel");
@@ -121,7 +136,7 @@ public final class SecondHelpingAbility extends Ability {
                     if (air && near) Motion.set(target, Vec3.ZERO);
                     // Head over heels first, then in under his own legs as they come round, and there before the heel falls.
                     Vec3 to = stand(k >= cfg.secondHelpingKickTick - 4 ? 1 : 0).subtract(user.position());
-                    Motion.set(user, near ? to.normalize().scale(Math.min(to.length(), 0.6)) : new Vec3(0, -0.1, 0));
+                    Motion.set(user, near ? to.scale(Math.min(0.5, 0.6 / Math.max(0.01, to.length()))) : new Vec3(0, -0.1, 0));
                     HakariCombat.faceTowards(user, user.getEyePosition().add(dir));
                     return;
                 }

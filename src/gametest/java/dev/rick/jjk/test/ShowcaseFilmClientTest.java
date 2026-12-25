@@ -1181,7 +1181,8 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
                 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
         for (boolean ultimate : wanted("land") && !wanted("sight") ? new boolean[0] : new boolean[] {false, true}) {
-            field(9);
+            // (In the ultimate they stand still inside it: seen all the same.)
+            field(ultimate ? 4.5 : 9);
             ctx.waitTicks(30);
             if (ultimate) fullMeter();
             freeze();
@@ -1191,8 +1192,8 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             film(2);
             tap(ultimate ? AbilitySlot.ULTIMATE : AbilitySlot.SKILL_2);
             film(14);
-            walk(12);
-            film(ultimate ? 60 : 14);
+            if (!ultimate) walk(12);
+            film(ultimate ? 40 : 14);
             if (!ultimate) {
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 walk(8);
