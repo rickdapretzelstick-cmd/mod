@@ -71,6 +71,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         switch (scene) {
             case "r_combo" -> combo();
             case "r_pickups" -> pickups();
+            case "r_flash" -> flashShot();
+            case "r_fever" -> feverShot();
             case "r_gojo" -> gojoBasics();
             case "r_purple" -> purple();
             case "r_yuji" -> flash();
@@ -188,9 +190,12 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         act((p, d) -> {
             p.teleportTo(p.level(), p.getX(), p.getY() + 1.25, p.getZ(), java.util.Set.of(), p.getYRot(), -55f, false);
             p.setOnGround(false);
+            // (In the same step, or the client's own idea of where it stands can put them back on the ground first.)
+            MeleeSystem.light(p, Casters.get(p), MeleeInputPayload.FLAG_AIRBORNE, d == null ? -1 : d.getId());
+            if (!dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(p))) refused.append("R_AIR: no air lock\n");
         });
         for (int i = 0; i < 4; i++) {
-            light(MeleeInputPayload.FLAG_AIRBORNE);
+            if (i > 0) light(MeleeInputPayload.FLAG_AIRBORNE);
             film(i == 3 ? 26 : 7);
         }
         ctx.runOnClient(mc -> mc.player.setXRot(0));
@@ -308,10 +313,31 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
 
     // --- Yuji, and who lives in him ---
 
+    /** The opponent squarely ahead once the player's turn has settled, then their health to check the hit with. */
+    private void line(double ahead) {
+        ctx.waitTicks(10);
+        square(ahead);
+        act((p, d) -> before = d.getHealth());
+        freeze();
+    }
+
+    private void mustHit(String shot) {
+        act((p, d) -> {
+            if (d != null && d.getHealth() >= before) refused.append(shot).append(": missed\n");
+        });
+    }
+
+    private float before;
+
     private void flash() {
+        flashShot();
+        awakenings();
+    }
+
+    private void flashShot() {
         cast("yuji", "gojo", NIGHT);
         target(2.6);
-        freeze();
+        line(2.6);
         mark("R_DIVERGENT");
         both(0.5f);
         cam(new float[] {104, 4.4f, 0.3f, 1.4f});
@@ -322,6 +348,10 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         film(2);
         slowly("R_FLASH", 9, 5);
         film(24);
+        mustHit("R_FLASH");
+    }
+
+    private void awakenings() {
         cmd("time set " + DUSK);
         field(6);
         unfreeze();
@@ -379,16 +409,21 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         unfreeze();
         cmd("execute as @a run jjk domain cancel all");
         ctx.waitTicks(40);
+        feverShot();
+    }
+
+    private void feverShot() {
         cast("hakari", "ryu", DUSK);
         target(3.2);
+        line(3.2);
         act((p, d) -> dev.rick.jjk.core.anim.Anim.play(p, "jackpot"));
-        freeze();
         mark("R_FEVER");
         both(0.5f);
         cam(new float[] {108, 5f, 0.5f, 1.4f});
         film(3);
         tap(AbilitySlot.SKILL_4);
         filmCast(80, 12);
+        mustHit("R_FEVER");
     }
 
     // --- Yuta and Rika ---

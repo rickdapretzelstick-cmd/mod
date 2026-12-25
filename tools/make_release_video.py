@@ -12,6 +12,7 @@ live in the repository.
 import argparse
 import json
 import math
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -272,6 +273,13 @@ class Film:
         return mix
 
 
+def render(film, path, lo, hi, a):
+    """Frames lo to hi of the picture, on their own (a cut's parts are drawn side by side and joined)."""
+    wr = mdc.Writer(path, film.w, film.h, FPS, crf=a.crf, preset=a.preset)
+    wr.part('film', 'film', (film.frame(i).astype(np.float32) for i in range(lo, hi)))
+    wr.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cut')
@@ -282,6 +290,7 @@ def main():
     ap.add_argument('--preset', default='medium')
     ap.add_argument('--crf', type=int, default=18)
     ap.add_argument('--audio-only', action='store_true')
+    ap.add_argument('--jobs', type=int, default=3)
     a = ap.parse_args()
     film = Film(json.load(open(a.cut)), a.dirs, a.work)
     print('%.2f s, %d shots' % (film.total, len(film.shots)))
@@ -301,10 +310,21 @@ def main():
     os.remove(wav + '.raw.wav')
     if a.audio_only:
         return
-    silent = os.path.splitext(a.out)[0] + '.silent.mp4'
-    wr = mdc.Writer(silent, film.w, film.h, FPS, crf=a.crf, preset=a.preset)
-    wr.part('film', 'film', (film.frame(i).astype(np.float32) for i in range(int(round(film.total * FPS)))))
-    wr.close()
+    base, total = os.path.splitext(a.out)[0], int(round(film.total * FPS))
+    silent, edges = base + '.silent.mp4', [total * k // a.jobs for k in range(a.jobs + 1)]
+    parts = ['%s.part%d.mp4' % (base, k) for k in range(a.jobs)]
+    workers = [multiprocessing.get_context('fork').Process(target=render, args=(film, p, lo, hi, a)) for p, lo, hi in zip(parts, edges, edges[1:])]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join()
+    if any(w.exitcode for w in workers):
+        sys.exit('a part failed to render')
+    with open(base + '.parts.txt', 'w') as f:
+        f.writelines("file '%s'\n" % os.path.abspath(p) for p in parts)
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', base + '.parts.txt', '-c', 'copy', silent], check=True)
+    for p in parts + [base + '.parts.txt']:
+        os.remove(p)
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-v', 'error', '-i', silent, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k',
                     '-movflags', '+faststart', '-shortest', a.out], check=True)
     os.remove(silent)
