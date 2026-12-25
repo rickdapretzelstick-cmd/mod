@@ -132,6 +132,18 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         });
     }
 
+    /** Puts the other fighter back squarely in front of the hero (an awakening moves people about). */
+    private void square(double ahead) {
+        act((p, d) -> {
+            if (d == null) return;
+            var look = p.getLookAngle().multiply(1, 0, 1).normalize();
+            var at = p.position().add(look.scale(ahead));
+            d.teleportTo(at.x, p.getY(), at.z);
+            ClashAim.at(d, p);
+        });
+        ctx.waitTicks(3);
+    }
+
     /** How far above the hero the nearest dummy is. */
     private double heightAbove() {
         return server.computeOnServer(s -> {
@@ -221,6 +233,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
             field(15);
             awaken();
             ctx.waitTicks(30);
+            square(15);
             freeze();
             mark(front ? "R_PURPLE_FRONT" : "R_PURPLE");
             float[] a = front ? new float[] {150, 5.6f, 0.4f, 1.2f} : new float[] {26, 6.4f, 1.0f, 3.2f};
@@ -287,16 +300,19 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         field(14);
         awaken();
         ctx.waitTicks(40);
+        square(14);
         freeze();
         mark("R_OPEN");
-        float[] a = {152, 4.2f, 0.3f, 0.6f}, b = {30, 8.5f, 2.4f, 4f};
+        float[] a = {152, 4.2f, 0.3f, 0.6f}, b = {58, 9f, 2.6f, 5f};
         cam(a);
         film(2);
         tap(AbilitySlot.SKILL_2);
         film(24);
         mark("R_OPEN_FIRE");
+        both(0.4f);
         cam(b);
-        film(60);
+        film(70);
+        both(0);
     }
 
     // --- Hakari ---
@@ -397,18 +413,20 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
 
     @Override
     protected void dark() {
-        cast("miwa", "sukuna", NIGHT);
-        field(7);
+        cast("miwa", "sukuna", DUSK);
+        field(6.5);
         ctx.waitTicks(30);
         freeze();
         mark("R_DARK");
-        cam(new float[] {158, 5.0f, 1.4f, 3.2f});
+        cam(new float[] {24, 5.2f, 1.7f, 3.4f});
         gauges(false);
         film(2);
         tap(AbilitySlot.SKILL_2);
-        film(16);
-        walk(22);
-        film(16);
+        film(14);
+        walk(16);
+        film(12);
+        walk(16);
+        film(8);
         gauges(true);
         // The ultimate: the walk, and the one cut.
         field(9);
@@ -433,6 +451,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
     private void gauges(boolean off) {
         hud(!off);
         ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.showHud = off);
+        FilmSkins.hideBars = !off;
     }
 
     private void deflect() {

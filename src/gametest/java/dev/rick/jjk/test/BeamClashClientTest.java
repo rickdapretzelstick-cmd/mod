@@ -64,6 +64,18 @@ public class BeamClashClientTest implements FabricClientGameTest {
             spawnRyu(16);
             ctx.waitTicks(10);
 
+            // --- 0: a beam left held by a clash nobody hears of any more (we were too far off for its end) lets go ---
+            ctx.runOnClient(mc -> {
+                var eye = mc.player.getEyePosition();
+                var b = new dev.rick.jjk.client.render.ClientBeam(eye.add(6, 0, 0), new net.minecraft.world.phys.Vec3(0, 0, 1), 20, 1.3, 3, 6, 40, mc.level.getGameTime(), false);
+                b.held = true;
+                dev.rick.jjk.client.render.RyuBeams.start(987654, b);
+            });
+            ctx.waitTicks(10);
+            if (!ctx.computeOnClient(mc -> dev.rick.jjk.client.render.RyuBeams.get(987654) != null)) throw new AssertionError("a held beam stays at first");
+            ctx.waitTicks(40);
+            if (!ctx.computeOnClient(mc -> dev.rick.jjk.client.render.RyuBeams.get(987654) == null)) throw new AssertionError("a beam held by no clash is gone");
+
             // --- 1: True Love Beam, answered by Every Last Drop ---
             in.pressKey(s5);
             ctx.waitTicks(6);
@@ -106,7 +118,7 @@ public class BeamClashClientTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             ctx.takeScreenshot("bclash_4_world_side");
             ShowcaseCamera.off();
-            waitPhase(BeamClashClient.RESOLVE, 120);
+            waitPhase(BeamClashClient.RESOLVE, BeamClashSession.DUEL_TICKS + 40);
             ctx.waitTicks(16);
             ShowcaseCamera.set(80, 16f, 3f, 11f);
             ctx.waitTicks(2);
@@ -157,7 +169,7 @@ public class BeamClashClientTest implements FabricClientGameTest {
             ctx.waitTicks(3);
             ctx.takeScreenshot("bclash_9_second_side");
             ShowcaseCamera.off();
-            waitPhase(-1, 200);
+            waitPhase(-1, BeamClashSession.DUEL_TICKS + 120);
             ctx.waitTicks(10);
             boolean clean = server.computeOnServer(s -> BeamClashManager.sessions().isEmpty());
             if (!clean) throw new AssertionError("a session outlived its clash");

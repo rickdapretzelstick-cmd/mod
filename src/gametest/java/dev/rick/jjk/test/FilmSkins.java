@@ -11,6 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** The fighters' looks while a film runs (painted by tools/gen_film_skins.py): the hero's, and each dummy's. Never in the mod itself. */
 public final class FilmSkins {
+    /** No hearts or hotbar while the overlays are drawn (her darkness is one). */
+    public static volatile boolean hideBars;
     /** Which look the player and the dummies wear; null: their own. */
     public static volatile String hero, dummy;
     /** A look for one dummy, by entity id. */

@@ -152,6 +152,11 @@ public final class BeamClashClient {
         return null;
     }
 
+    /** Whether {@code ownerId} is in a clash this client still hears of. */
+    public static boolean clashing(int ownerId) {
+        return of(ownerId) != null;
+    }
+
     /** Beams stopped on something (Miwa's blade): how far down them, and until when (the server says so every few ticks). */
     private record Stop(double at, long until) {}
 

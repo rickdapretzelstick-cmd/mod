@@ -82,6 +82,7 @@ public final class RifleBeams {
             Map.Entry<Integer, ClientBeam> e = it.next();
             ClientBeam b = e.getValue();
             float time = now + partial;
+            b.checkHeld(time, BeamClashClient.clashing(e.getKey()));
             float t = b.age(time, true);
             if (t >= b.life() || !b.held && t > 600) {
                 it.remove();

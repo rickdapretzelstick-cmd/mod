@@ -26,6 +26,9 @@ public final class ClientBeam {
     /** When the last surge set off down it (game ticks). */
     public long surgeAt = -1000;
     private float seen = Float.NaN;
+    /** Since when it has been held with no clash to hold it (its release was never heard: we were too far off). */
+    private float aloneSince = Float.NaN;
+    private static final int ALONE_TICKS = 20;
 
     public ClientBeam(Vec3 origin, Vec3 dir, double length, double half, int grow, int collapse, int hold, long start, boolean quick) {
         this.origin = origin;
@@ -47,6 +50,13 @@ public final class ClientBeam {
             seen = time;
         }
         return time - Math.max(start, Math.min(seen, start + 4));
+    }
+
+    /** Lets go of a beam still held once its clash is gone; a clash is heard of from farther off than the beams' own cues. */
+    public void checkHeld(float time, boolean clashing) {
+        if (!held || clashing) aloneSince = Float.NaN;
+        else if (Float.isNaN(aloneSince) || time < aloneSince) aloneSince = time;
+        else if (time - aloneSince > ALONE_TICKS) stop((long) time);
     }
 
     /** How long it is drawn in all: held, it never runs out. */
