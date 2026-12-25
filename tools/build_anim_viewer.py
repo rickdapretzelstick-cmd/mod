@@ -4,7 +4,10 @@ Builds the animation viewer: a single web page that plays every player clip of t
 bones, pivots, elbow/knee splits and rotation order as client.anim.rig.Rig), with a clip list, play/pause, scrub, speed
 and an orbiting camera, so animation work can be judged in real time without starting the game.
 
-    python3 tools/build_anim_viewer.py            # writes build/anim_viewer.html
+    python3 tools/build_anim_viewer.py                    # writes build/anim_viewer.html
+    python3 tools/build_anim_viewer.py --before HEAD~1    # and a Before button on the clips changed since that commit
+    node tools/anim_viewer/sheet.js miwa/miwa_beat_1 out.png [ms,ms,...] [34,front,side,top]   # look at one from four sides
+    node tools/anim_viewer/sheet.js --check miwa/         # what the page's own checks find (grip, feet, blade, joints)
 
 Miwa's clips also carry her katana and scabbard, placed as client/render/YutaGearLayer places them, and her moves that
 are made of several clips are listed whole too (MIWA_MOVES), played end to end: the game cuts from one to the next on its
@@ -21,6 +24,8 @@ import glob
 import json
 import os
 import re
+import subprocess
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ANIMS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'jjk', 'animations')
@@ -166,6 +171,28 @@ def whole_moves(clips):
     return out
 
 
+def one(d, group, name, poses):
+    c = {'name': d.get('name', name), 'group': group, 'duration': d.get('duration', 500), 'hold': bool(d.get('hold')),
+         'priority': d.get('priority', ''), 'authored': bool(d.get('authored')) and group != 'miwa', 'tracks': compile_clip(d, poses)}
+    if group == 'miwa':  # (all of hers are authored; the tag would only crowd the list)
+        c['sheathed'] = d.get('sheathed', [])
+    return c
+
+
+def at_commit(ref, clips, poses):
+    """The clips as they were at ``ref``, where they differ from now (poses as they are now)."""
+    out, was = {}, []
+    for c in clips:
+        path = 'src/main/resources/assets/jjk/animations/%s/%s.json' % (c['group'], c['name'])
+        got = subprocess.run(['git', '-C', ROOT, 'show', ref + ':' + path], capture_output=True, text=True)
+        was.append(one(json.loads(got.stdout), c['group'], c['name'], poses) if got.returncode == 0 else c)
+    pairs = list(zip(clips, was)) + list(zip(whole_moves(clips), whole_moves(was)))
+    for now, then in pairs:
+        if then['tracks'] != now['tracks'] or then.get('sheathed') != now.get('sheathed'):
+            out[now['group'] + '/' + now['name']] = then
+    return out
+
+
 def main():
     poses = load_poses()
     clips = []
@@ -179,12 +206,9 @@ def main():
             continue
         if d.get('rig', 'player') != 'player' or 'keys' not in d:
             continue
-        clips.append({'name': d.get('name', os.path.basename(f)[:-5]), 'group': group, 'duration': d.get('duration', 500),
-                      'hold': bool(d.get('hold')), 'priority': d.get('priority', ''), 'authored': bool(d.get('authored')),
-                      'tracks': compile_clip(d, poses)})
-        if group == 'miwa':
-            clips[-1]['sheathed'] = d.get('sheathed', [])
-            clips[-1]['authored'] = False  # (all of hers are; the tag would only crowd the list)
+        clips.append(one(d, group, os.path.basename(f)[:-5], poses))
+    ref = sys.argv[sys.argv.index('--before') + 1] if '--before' in sys.argv else None
+    before = at_commit(ref, clips, poses) if ref else {}
     clips = whole_moves(clips) + sorted(clips, key=lambda c: c['group'] != 'miwa')
     # Footage conversions (tools/r6_fit.py --clip) whose clip still exists.
     ids = {c['group'] + '/' + c['name'] for c in clips}
@@ -202,9 +226,10 @@ def main():
             convs.append(v)
     html = open(TEMPLATE).read().replace('/*CLIPS*/[]', json.dumps(clips, separators=(',', ':')))
     html = html.replace('/*CONVERSIONS*/[]', json.dumps(convs, separators=(',', ':')))
+    html = html.replace('/*BEFORE*/{}', json.dumps(before, separators=(',', ':')))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, 'w').write(html)
-    print(f'{OUT}: {len(clips)} player clips, {len(convs)} conversions, {len(html) // 1024} KB')
+    print(f'{OUT}: {len(clips)} player clips, {len(convs)} conversions, {len(before)} changed, {len(html) // 1024} KB')
 
 
 if __name__ == '__main__':

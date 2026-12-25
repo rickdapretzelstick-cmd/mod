@@ -52,6 +52,14 @@ button.ctl:focus-visible, .clip:focus-visible, input:focus-visible { outline: 2p
 #scrub { width: 100%; accent-color: var(--accent); }
 .ticks { position: relative; height: 8px; margin: 0 8px; }
 .ticks i { position: absolute; top: 0; width: 2px; height: 8px; background: var(--accent); opacity: .7; transform: translateX(-1px); }
+#graph { width: 100%; height: 92px; display: block; cursor: pointer; border-radius: 6px; background: var(--bg); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-height: 124px; overflow-y: auto; }
+.checks .ok { font-size: .85rem; color: var(--muted); }
+.checks button { border: 1px solid var(--accent); background: var(--chip); color: var(--ink); border-radius: 7px; padding: 6px 9px; font: inherit; font-size: .8rem; cursor: pointer; text-align: left; }
+.checks button small { font-family: var(--f-mono); color: var(--muted); margin-left: 6px; }
+.clip .bad { font-family: var(--f-mono); font-size: .7rem; color: var(--accent); margin-left: auto; white-space: nowrap; }
+.clip[aria-current="true"] .bad { color: var(--accent-ink); }
+.quad i { position: absolute; font: normal .7rem var(--f-mono); color: var(--muted); }
 .tabs { display: flex; gap: 4px; }
 .tabs button { flex: 1; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 7px; padding: 5px 8px; font: inherit; font-size: .82rem; cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -94,8 +102,9 @@ button.ctl:focus-visible, .clip:focus-visible, input:focus-visible { outline: 2p
         <div class="cams" role="group" aria-label="Camera">
           <button class="ctl" data-cam="34">¾</button><button class="ctl" data-cam="front">Front</button>
           <button class="ctl" data-cam="side">Side</button><button class="ctl" data-cam="back">Back</button><button class="ctl" data-cam="top">Top</button>
-          <button class="ctl" id="zoomIn" aria-label="Zoom in">+</button><button class="ctl" id="zoomOut" aria-label="Zoom out">−</button>
+          <button class="ctl" id="zoomIn" aria-label="Zoom in">+</button><button class="ctl" id="zoomOut" aria-label="Zoom out">−</button><button class="ctl" id="quad" aria-pressed="false">4 views</button>
         </div>
+        <div class="quad" id="quadLabels" hidden><i style="left:10px;top:48px">¾</i><i style="left:calc(50% + 8px);top:48px">Front</i><i style="left:10px;top:calc(50% + 6px)">Side</i><i style="left:calc(50% + 8px);top:calc(50% + 6px)">Top</i></div>
         <div class="hint">Drag to orbit · scroll to zoom · Space play/pause · ←/→ one tick</div>
       </div>
     </div>
@@ -107,12 +116,15 @@ button.ctl:focus-visible, .clip:focus-visible, input:focus-visible { outline: 2p
         <div class="scrub"><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Time in the clip"><div class="ticks" id="ticks"></div></div>
         <span class="time" id="time">0 / 0 ms</span>
       </div>
+      <canvas id="graph" aria-label="Speed of the blade tip or fastest hand and of the body over the clip, with the problems found"></canvas>
+      <div class="checks" id="checks" aria-label="Problems found"></div>
       <div class="row" role="group" aria-label="Speed">
         <span class="meta">Speed</span>
         <button class="ctl" data-speed="0.1">0.1×</button><button class="ctl" data-speed="0.25">0.25×</button>
         <button class="ctl" data-speed="0.5">0.5×</button><button class="ctl" data-speed="1" aria-pressed="true">1×</button>
         <span class="meta" style="margin-left:8px">Loop</span><button class="ctl" id="loop" aria-pressed="true">On</button>
         <span class="meta" style="margin-left:8px">Ghosts</span><button class="ctl" id="ghost" aria-pressed="false">Key poses</button>
+        <button class="ctl" id="path" aria-pressed="true">Path</button><button class="ctl" id="before" aria-pressed="false" hidden>Before</button>
       </div>
       <div class="row" id="convRow" role="group" aria-label="Conversion" hidden>
         <span class="meta">Footage</span><button class="ctl" id="fitBtn" aria-pressed="true">Fit overlay</button>
@@ -129,6 +141,8 @@ const CLIPS = /*CLIPS*/[];
 // Footage-to-clip conversions (tools/r6_fit.py --clip): per footage frame its picture, the fitted R6 boxes over it and
 // the fitted camera (viewer yaw/pitch, radians); the converted clip plays on the rig beside it.
 const CONVERSIONS = /*CONVERSIONS*/[];
+// The same clips as they were at an older commit, where they differ (tools/build_anim_viewer.py --before REF): "group/name" -> clip.
+const BEFORE = /*BEFORE*/{};
 const REST = { root: [0, 24, 0], hips: [0, 12, 0], chest: [0, 8, 0], neck: [0, 0, 0], head: [0, 0, 0],
   rightArm: [-5, 2, 0], rightForearm: [-6, 6, 0], rightHand: [-6, 10, 0], leftArm: [5, 2, 0], leftForearm: [6, 6, 0], leftHand: [6, 10, 0],
   rightThigh: [-1.9, 12, 0], rightShin: [-1.9, 18, 0], rightFoot: [-1.9, 22, 0], leftThigh: [1.9, 12, 0], leftShin: [1.9, 18, 0], leftFoot: [1.9, 22, 0] };
@@ -279,6 +293,206 @@ function pose(r, clip, t) {
   s.held.matrixWorldNeedsUpdate = s.saya.matrixWorldNeedsUpdate = true;
 }
 
+// --- Checks: the clip sampled every 16 ms (a frame at 60 fps) on this same skeleton; px, y down, floor at y = 24 ---
+const STEP = 16, V = THREE.Vector3;
+const at = (m, x, y, z) => new V(x, y, z).applyMatrix4(m);
+const dirOf = (m, x, y, z) => new V(x, y, z).transformDirection(m);
+const isSheathed = (c, t) => (c.sheathed || []).some(([a, b]) => t >= a && t <= b);
+/** The fist's centre: the arm sits 1 px out along the chest, the sword 2 px past the wrist. */
+function fist(w, side) {
+  const out = new V().setFromMatrixColumn(w.chest, 0).multiplyScalar(side === 'right' ? 1 : -1);
+  return at(w[side + 'Hand'], 0, 2, -0.2).add(out);
+}
+function sheathedHilt(w) {
+  const m = w.chest.clone().multiply(new M().makeTranslation(2.2, 1, -3.4)).multiply(new M().makeRotationX(177 * Math.PI / 180)).multiply(new M().makeRotationY(-28 * Math.PI / 180));
+  return { grip: at(m, 0, 0, 2.6), dir: dirOf(m, 0, 0, -1) };
+}
+function sampleClip(c) {
+  if (c.samples) return c.samples;
+  const n = Math.max(2, Math.ceil(c.duration / STEP) + 1), out = [];
+  for (let i = 0; i < n; i++) {
+    const t = Math.min(c.duration, i * STEP), w = solve(c, t), sword = isMiwa(c), sheathed = sword && isSheathed(c, t);
+    const right = fist(w, 'right'), left = fist(w, 'left'), blade = dirOf(w.rightHand, 0, 0, -1), up = dirOf(w.rightHand, 0, -1, 0);
+    const tip = right.clone().addScaledVector(blade, 24.1).addScaledVector(up, SORI);
+    const foot = side => {
+      const m = w[side + 'Foot'], pts = [-2, 0, 2].map(z => at(m, 0, 2, z));
+      return { low: Math.max(...pts.map(p => p.y)), mid: pts[1] };
+    };
+    out.push({ t, w, sheathed, right, left, blade, up, tip, feet: { right: foot('right'), left: foot('left') } });
+  }
+  const q = m => new THREE.Quaternion().setFromRotationMatrix(m);
+  for (let i = 0; i < n; i++) {
+    const a = out[Math.max(0, i - 1)], b = out[i], dt = Math.max(1, b.t - a.t) / 1000;
+    // Blocks a second for the hands and the point, degrees a second for the trunk and the fastest joint.
+    b.hand = Math.max(b.right.distanceTo(a.right), b.left.distanceTo(a.left)) / 16 / dt;
+    b.tipSpeed = isMiwa(c) && !b.sheathed && !a.sheathed ? b.tip.distanceTo(a.tip) / 16 / dt : b.hand;
+    b.trunk = Math.max(...['hips', 'chest', 'head'].map(k => q(a.w[k]).angleTo(q(b.w[k])))) * 180 / Math.PI / dt;
+    b.joint = Math.max(...ORDER.map(k => q(a.w[k]).angleTo(q(b.w[k])))) * 180 / Math.PI / dt;
+  }
+  return c.samples = out;
+}
+const BODY = [['head', [-4, -8, -4], [4, 0, 4], 'head'], ['chest', [-4, -8, -2], [4, 0, 2], 'chest'], ['hips', [-4, -4, -2], [4, 0, 2], 'hips'],
+  ['rightThigh', [-2, 0, -2], [2, 6, 2], 'right thigh'], ['leftThigh', [-2, 0, -2], [2, 6, 2], 'left thigh']];
+/** Runs of samples where {@code test} gives a number: [{from, to, worst}], a gap of one sample bridged. */
+function runs(ss, test, minMs) {
+  const out = []; let cur = null, gap = 0;
+  for (const s of ss) {
+    const v = test(s);
+    if (v !== null && v !== undefined && v !== false) { if (!cur) out.push(cur = { from: s.t, to: s.t, worst: v, when: s.t }); cur.to = s.t; if (v > cur.worst) { cur.worst = v; cur.when = s.t; } gap = 0; }
+    else if (cur && ++gap > 1) cur = null;
+  }
+  return out.filter(x => x.to - x.from >= minMs);
+}
+function check(c) {
+  if (c.issues) return c.issues;
+  const ss = sampleClip(c), out = [], px = v => v.toFixed(1) + ' px';
+  const add = (kind, list, say) => { for (const x of list) out.push({ kind, from: x.from, to: x.to, when: x.when, worst: x.worst, text: say(x) }); };
+  const travels = /walk|dash|step|sprint|leap|rush|run/i.test(c.name), air = /air|stomp|downslam|thrown|leap|raise|upside|spin/i.test(c.name);
+  if (isMiwa(c)) {
+    // Two hands on the hilt: the left fist belongs on the handle's line, 2 to 8 px down it.
+    add('grip', runs(ss, s => {
+      if (s.sheathed) return null;
+      const d = s.left.clone().sub(s.right), down = -d.dot(s.blade);
+      if (down < 0 || down > 9.5 || d.length() > 8) return null;
+      const off = Math.sqrt(Math.max(0, d.lengthSq() - down * down));
+      return off > 1.8 && off < 6 ? off : null;
+    }, 60), x => `Left hand ${px(x.worst)} off the hilt`);
+    const jumps = [];
+    ss.forEach((s, i) => {
+      if (!i || s.sheathed === ss[i - 1].sheathed) return;
+      const held = s.sheathed ? ss[i - 1] : s, h = sheathedHilt(held.w), off = held.right.distanceTo(h.grip);
+      if (off > 3) jumps.push({ from: held.t, to: held.t, when: held.t, worst: off, drawn: !s.sheathed });
+    });
+    add('jump', jumps, x => `Sword jumps ${px(x.worst)} as it is ${x.drawn ? 'drawn' : 'put away'}`);
+    add('through', runs(ss, s => {
+      if (s.sheathed) return null;
+      let deep = 0;
+      for (const [bone, a, b, label] of BODY) {
+        const inv = new M().copy(s.w[bone]).invert();
+        for (let k = 0.08; k <= 1; k += 0.04) {
+          const p = s.right.clone().addScaledVector(s.blade, 1.6 + 22.5 * k).addScaledVector(s.up, SORI * k * k).applyMatrix4(inv);
+          const d = Math.min(p.x - a[0], b[0] - p.x, p.y - a[1], b[1] - p.y, p.z - a[2], b[2] - p.z);
+          if (d > deep) { deep = d; s.part = label; }
+        }
+      }
+      return deep > 0.7 ? deep : null;
+    }, 0), x => `Blade goes ${px(x.worst)} into the ${ss.find(s => s.t === x.when).part}`);
+    add('floor', runs(ss, s => !s.sheathed && s.tip.y > 25 ? s.tip.y - 24 : null, 0), x => `Blade ${px(x.worst)} under the floor`);
+  }
+  if (!travels && !air) {
+    for (const side of ['right', 'left']) {
+      let start = null;
+      const slides = [];
+      const end = () => { if (start && start.far > 3) slides.push({ from: start.t, to: start.last, when: start.when, worst: start.far }); start = null; };
+      for (const s of ss) {
+        const f = s.feet[side];
+        if (Math.abs(f.low - 24) > 0.6) { end(); continue; }
+        if (!start) start = { t: s.t, p: f.mid, far: 0, when: s.t };
+        start.last = s.t;
+        const d = Math.hypot(f.mid.x - start.p.x, f.mid.z - start.p.z);
+        if (d > start.far) { start.far = d; start.when = s.t; }
+      }
+      end();
+      add('slide', slides, x => `Planted ${side} foot slides ${px(x.worst)}`);
+    }
+    add('float', runs(ss, s => { const g = 24 - Math.max(s.feet.right.low, s.feet.left.low); return g > 1.2 ? g : null; }, 60), x => `Both feet ${px(x.worst)} off the floor`);
+  }
+  if (!air) add('sunk', runs(ss, s => { const g = Math.max(s.feet.right.low, s.feet.left.low) - 24; return g > 1.2 ? g : null; }, 60), x => `Foot ${px(x.worst)} under the floor`);
+  // Rigid strikes. Each cut (a peak of the point's speed) should be led by the hips, then the chest, then the arm, and
+  // should run on past its peak; a body whose parts all peak on one frame moves like a statue being turned.
+  if (isMiwa(c)) {
+    const local = (s, a, b) => { const q = (w, m) => new THREE.Quaternion().setFromRotationMatrix(new M().copy(w[PARENT[m]]).invert().multiply(w[m])); return q(s.w, b).angleTo(q(a.w, b)); };
+    const top = Math.max(...ss.map(s => s.tipSpeed)), peaks = [];
+    ss.forEach((s, i) => {
+      if (s.tipSpeed < Math.max(25, top * 0.45)) return;
+      const near = ss.slice(Math.max(0, i - 8), i + 9);
+      if (near.every(o => o.tipSpeed <= s.tipSpeed) && !(peaks.length && i - peaks[peaks.length - 1] < 8)) peaks.push(i);
+    });
+    const together = [], dead = [];
+    c.strikes = peaks.map(i => {
+      const lead = {};
+      for (const b of ['hips', 'chest', 'rightArm']) {
+        let best = -1, sp = 0.035;  // (2 degrees a frame: less is not a drive)
+        for (let k = Math.max(1, i - 14); k <= Math.min(ss.length - 1, i + 3); k++) { const v = local(ss[k], ss[k - 1], b); if (v > sp) { sp = v; best = k; } }
+        lead[b] = best < 0 ? null : (i - best) * STEP;
+      }
+      const s = ss[i];
+      if (lead.hips === null || lead.hips < 2 * STEP) together.push({ from: Math.max(0, s.t - 60), to: s.t, when: s.t, worst: 1, lead });
+      const later = ss[Math.min(ss.length - 1, i + 4)];
+      if (i + 4 < ss.length && later.tipSpeed < s.tipSpeed * 0.06) dead.push({ from: s.t, to: later.t, when: later.t, worst: s.tipSpeed });
+      return { t: s.t, lead };
+    });
+    add('stiffhips', together, x => x.lead.hips === null ? 'Cut with no drive from the hips' : 'Hips and blade move together, hips should lead');
+    add('dead', dead, x => `Cut stops dead from ${Math.round(x.worst)} blocks/s, no follow-through`);
+  }
+  add('stiff', runs(ss.slice(1), s => s.joint < 5 ? 5 - s.joint : null, 180), x => `Frozen for ${Math.round(x.to - x.from)} ms`);
+  add('snap', runs(ss.slice(1), s => s.trunk > 2800 ? s.trunk * STEP / 1000 : null, 0), x => `Body snaps ${Math.round(x.worst)}° in one frame`);
+  for (const side of ['right', 'left']) {
+    const rot = (s, b) => { const tr = c.tracks[side + b]; return (tr && sample(tr.rot, s.t)) || [0, 0, 0]; };
+    add('elbow', runs(ss, s => rot(s, 'Forearm')[0] > 6 ? rot(s, 'Forearm')[0] : null, 0), x => `${side} elbow bends ${Math.round(x.worst)}° backwards`);
+    add('knee', runs(ss, s => rot(s, 'Shin')[0] < -6 ? -rot(s, 'Shin')[0] : null, 0), x => `${side} knee bends ${Math.round(x.worst)}° backwards`);
+    add('wrist', runs(ss, s => { const q = new THREE.Quaternion().setFromEuler(new E(...rot(s, 'Hand').map(v => v * Math.PI / 180), 'ZYX')); const a = 2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180 / Math.PI; return a > 135 ? a : null; }, 30),
+      x => `${side} wrist twisted ${Math.round(x.worst)}°`);
+  }
+  for (const i of out) i.text = i.text[0].toUpperCase() + i.text.slice(1);
+  return c.issues = out.sort((a, b) => a.from - b.from);
+}
+
+// --- The point's path through the air: a dot a frame, so wide gaps are fast and bunched dots are slow ---
+let pathObj = null;
+function drawPath(c) {
+  if (pathObj) { rig.model.remove(pathObj); pathObj.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }); pathObj = null; }
+  if (!state.path || !c) return;
+  pathObj = new THREE.Group();
+  const ss = sampleClip(c), sword = isMiwa(c), line = [];
+  const flush = () => { if (line.length > 1) pathObj.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line.splice(0)), new THREE.LineBasicMaterial({ color: 0xe0475a, transparent: true, opacity: 0.6 }))); line.length = 0; };
+  const dots = [];
+  for (const s of ss) { if (sword && s.sheathed) { flush(); continue; } const p = sword ? s.tip : s.right; line.push(p.clone()); dots.push(p.clone()); }
+  flush();
+  if (dots.length) pathObj.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(dots), new THREE.PointsMaterial({ color: 0xc8102e, size: 4, sizeAttenuation: false })));
+  rig.model.add(pathObj);
+}
+const graph = document.getElementById('graph');
+function drawGraph(c) {
+  const W = graph.clientWidth, H = graph.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+  if (!W) return;
+  if (graph.width !== Math.round(W * d)) { graph.width = Math.round(W * d); graph.height = Math.round(H * d); }
+  const g = graph.getContext('2d'), cs = getComputedStyle(document.documentElement), col = v => cs.getPropertyValue(v).trim();
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const ss = sampleClip(c), x = t => 8 + (W - 16) * t / Math.max(1, c.duration);
+  const rows = [];  // problems as thin bars under the curves, one row each while they overlap
+  for (const i of check(c)) {
+    let k = rows.findIndex(end => end < i.from - 20); if (k < 0) k = rows.length; rows[k] = i.to;
+    g.fillStyle = col('--accent'); g.globalAlpha = 0.75; g.fillRect(x(i.from) - 1, H - 4 - (k % 6) * 4, Math.max(3, x(i.to) - x(i.from) + 2), 3);
+  }
+  g.globalAlpha = 1;
+  for (const [key, color] of [['trunk', col('--muted')], ['tipSpeed', col('--accent')]]) {
+    const top = Math.max(key === 'trunk' ? 200 : 4, ...ss.map(s => s[key]));
+    g.strokeStyle = color; g.lineWidth = 1.5; g.beginPath();
+    ss.forEach((s, i) => { const y = H - 30 - (H - 46) * s[key] / top; i ? g.lineTo(x(s.t), y) : g.moveTo(x(s.t), y); });
+    g.stroke();
+  }
+  g.font = '11px ' + (col('--f-mono') || 'monospace');
+  const peak = Math.max(...ss.map(s => s.tipSpeed)).toFixed(0);
+  g.fillStyle = col('--accent'); g.fillText(`${isMiwa(c) ? 'blade tip' : 'hands'} (peak ${peak} blocks/s)`, 8, 11);
+  g.fillStyle = col('--muted'); g.fillText('body turn', W - 72, 11);
+  g.fillStyle = col('--ink'); g.fillRect(x(state.t) - 0.75, 0, 1.5, H);
+}
+function scrubGraph(e) { const b = graph.getBoundingClientRect(); setPlaying(false); state.t = Math.max(0, Math.min(1, (e.clientX - b.left - 8) / (b.width - 16))) * state.clip.duration; }
+graph.addEventListener('pointerdown', e => { graph.setPointerCapture(e.pointerId); scrubGraph(e); });
+graph.addEventListener('pointermove', e => { if (e.buttons) scrubGraph(e); });
+function listChecks(c) {
+  const el = document.getElementById('checks'), found = check(c);
+  el.textContent = '';
+  if (!found.length) { const p = document.createElement('span'); p.className = 'ok'; p.textContent = 'No problems found by the automatic checks.'; el.append(p); return; }
+  for (const i of found) {
+    const b = document.createElement('button'), at = document.createElement('small');
+    b.textContent = i.text; at.textContent = `${Math.round(i.from)}–${Math.round(i.to)} ms`; b.append(at);
+    b.addEventListener('click', () => { setPlaying(false); state.t = i.when; });
+    el.append(b);
+  }
+}
+
 // --- Camera (orbit) ---
 const cam = { yaw: -0.6, pitch: 0.18, dist: 4.2, target: new THREE.Vector3(0, 1.0, 0) };
 const PRESETS = { '34': [-0.6, 0.18], front: [0, 0.08], side: [-Math.PI / 2, 0.05], back: [Math.PI, 0.1], top: [-0.4, 1.25] };
@@ -298,7 +512,7 @@ for (const [id, k] of [['zoomIn', 0.85], ['zoomOut', 1.18]]) document.getElement
 document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => { [cam.yaw, cam.pitch] = PRESETS[b.dataset.cam]; }));
 
 // --- Clips and transport ---
-const state = { clip: null, t: 0, playing: true, speed: 1, loop: true, ghosts: false, tab: 'clips', conv: null, fit: true, follow: true };
+const state = { clip: null, t: 0, playing: true, speed: 1, loop: true, ghosts: false, tab: 'clips', path: true, quad: false, before: false, conv: null, fit: true, follow: true };
 const list = document.getElementById('list'), search = document.getElementById('search'), onlyNew = document.getElementById('onlyNew');
 function renderList() {
   const q = search.value.trim().toLowerCase();
@@ -311,7 +525,7 @@ function renderList() {
     if (c.group !== group) { group = c.group; const g = document.createElement('div'); g.className = 'group'; g.textContent = group; list.append(g); }
     const b = document.createElement('button');
     b.className = 'clip'; b.setAttribute('aria-current', String(c === state.clip && !state.conv));
-    b.innerHTML = `<span>${c.name}</span>${c.authored ? '<span class="new">reworked</span>' : ''}<small>${c.duration}</small>`;
+    b.innerHTML = `<span>${c.name}</span>${c.authored ? '<span class="new">reworked</span>' : ''}${isMiwa(c) && check(c).length ? `<span class="bad">${check(c).length} ⚑</span>` : ''}<small>${c.duration}</small>`;
     b.addEventListener('click', () => { state.conv = null; showSplit(false); select(c); });
     list.append(b);
   }
@@ -404,9 +618,24 @@ function select(c) {
   ghosts = [];
   const every = isMiwa(c) ? Math.max(1, Math.ceil(keyTimes(c).length / 10)) : 1;
   if (state.ghosts) for (const k of keyTimes(c).filter((_, i) => i % every === 0)) { const g = makeRig(0.18); pose(g, c, k); ghosts.push(g); }
+  drawPath(c); listChecks(c); showBefore();
   try { localStorage.setItem('jjk-anim-clip-2', c.group + '/' + c.name); } catch (e) {}
   renderList();
 }
+// The clip as it was, in red glass over the new one.
+let old = null;
+function showBefore() {
+  const was = BEFORE[state.clip.group + '/' + state.clip.name];
+  document.getElementById('before').hidden = !was;
+  if (old) { scene.remove(old.model); old = null; }
+  if (was && state.before) { old = makeRig(0.35); old.clip = was; for (const { mesh } of old.pieces) mesh.material.color.setHex(0xff3b50); }
+}
+for (const id of ['path', 'quad', 'before']) document.getElementById(id).addEventListener('click', e => {
+  state[id] = !state[id]; e.currentTarget.setAttribute('aria-pressed', String(state[id]));
+  if (id === 'path') drawPath(state.clip);
+  if (id === 'before') showBefore();
+  if (id === 'quad') document.getElementById('quadLabels').hidden = !state.quad;
+});
 search.addEventListener('input', renderList);
 onlyNew.addEventListener('change', renderList);
 const playBtn = document.getElementById('play');
@@ -435,6 +664,20 @@ function resize() {
   camera.aspect = Math.max(1, r.width) / Math.max(1, r.height); camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(canvas);
+const QUAD = ['34', 'front', 'side', 'top'];
+function draw() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  if (!state.quad) { renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); placeCamera(); renderer.render(scene, camera); return; }
+  const keep = [cam.yaw, cam.pitch];
+  renderer.setScissorTest(true);
+  QUAD.forEach((v, i) => {
+    const x = i % 2 * W / 2, y = i < 2 ? H / 2 : 0;
+    renderer.setViewport(x, y, W / 2, H / 2); renderer.setScissor(x, y, W / 2 - 1, H / 2 - 1);
+    [cam.yaw, cam.pitch] = i ? PRESETS[v] : keep;
+    placeCamera(); renderer.render(scene, camera);
+  });
+  [cam.yaw, cam.pitch] = keep;
+}
 let last = performance.now();
 const PAUSE_AT_END = 350;
 let endWait = 0;
@@ -453,8 +696,8 @@ function frame(now) {
     document.getElementById('scrub').value = state.t;
     document.getElementById('time').textContent = `${Math.round(state.t)} / ${c.duration} ms`;
   }
-  placeCamera();
-  renderer.render(scene, camera);
+  if (c) { if (old) pose(old, old.clip, Math.min(state.t, old.clip.duration)); drawGraph(c); }
+  draw();
   requestAnimationFrame(frame);
 }
 // Scripted control (tools/anim_viewer/snap.js): show one clip, paused at a time, from a camera yaw/pitch (radians).
@@ -466,11 +709,37 @@ window.jjkShow = (id, t, yaw, pitch) => {
   pose(rig, c, t); placeCamera(); renderer.render(scene, camera);
   return true;
 };
+// Scripted sheet (tools/anim_viewer/sheet.js): the clip at each time (columns) from each side (rows), as a PNG data URL.
+window.jjkSheet = (id, times, views, size = 300, dist = 0) => {
+  const c = CLIPS.find(c => c.group + '/' + c.name === id);
+  if (!c) return null;
+  select(c); setPlaying(false);
+  if (!times) times = Array.from({ length: 10 }, (_, i) => c.duration * i / 9);
+  const L = 22, out = document.createElement('canvas'); out.width = size * times.length; out.height = (size + L) * views.length;
+  const g = out.getContext('2d'), quad = state.quad; state.quad = false;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, out.width, out.height); g.font = '14px monospace';
+  renderer.setPixelRatio(1); renderer.setScissorTest(false); renderer.setSize(size, size, false); renderer.setViewport(0, 0, size, size); camera.aspect = 1; camera.updateProjectionMatrix();
+  if (dist) cam.dist = dist;
+  views.forEach((v, row) => times.forEach((t, col) => {
+    pose(rig, c, t); if (old) pose(old, old.clip, Math.min(t, old.clip.duration));
+    [cam.yaw, cam.pitch] = PRESETS[v]; placeCamera(); renderer.render(scene, camera);
+    g.drawImage(canvas, col * size, row * (size + L) + L, size, size);
+    const bad = check(c).filter(i => t >= i.from - STEP && t <= i.to + STEP);
+    g.fillStyle = bad.length ? '#c8102e' : '#222'; g.fillText(`${v} ${Math.round(t)} ms ${[...new Set(bad.map(i => i.kind))].join(',')}`, col * size + 5, row * (size + L) + 16, size - 10);
+  }));
+  state.quad = quad; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); resize();
+  return out.toDataURL('image/png');
+};
+window.jjkCheck = q => CLIPS.filter(c => (c.group + '/' + c.name).startsWith(q)).map(c => ({ id: c.group + '/' + c.name, issues: check(c) }));
 let start = CLIPS[0];
 try { const saved = localStorage.getItem('jjk-anim-clip-2'); start = CLIPS.find(c => c.group + '/' + c.name === saved) || CLIPS.find(c => c.name === '1 Three-Beat Form') || start; } catch (e) {}
 document.querySelector('.tabs').hidden = !CONVERSIONS.length;
 renderList();
 if (start) select(start);
 resize();
+// A link's #name opens that clip (letters and digits, the rest as dashes).
+const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const fromHash = () => { const c = CLIPS.find(c => slug(c) === location.hash.slice(1)); if (c) select(c); };
+addEventListener('hashchange', fromHash); fromHash();
 requestAnimationFrame(frame);
 </script>
