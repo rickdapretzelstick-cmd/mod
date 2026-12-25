@@ -299,7 +299,8 @@ public final class MiwaSpectacle {
                 float mine = age - late[i], u = mine / life[i];
                 b[i] = f.local(spark(at, v[i], Math.max(0, mine), floor));
                 a[i] = f.local(spark(at, v[i], Math.max(0, mine - 0.9f), floor));
-                w[i] = u <= 0 || u >= 1 ? 0 : wide[i] * (1 - 0.6f * u);
+                // (Never more than a sliver on screen, however close to the eye it flies.)
+                w[i] = u <= 0 || u >= 1 ? 0 : Math.min(wide[i], b[i].length() * 0.004f) * (1 - 0.6f * u);
                 // White hot, then gold, then orange going out.
                 float x = Mth.clamp(u * 1.6f, 0, 1);
                 col[i] = new float[] {1f, Mth.lerp(x, 0.97f, 0.5f), Mth.lerp(x, 0.82f, 0.12f), u > 0.7f ? (1 - u) / 0.3f : 1f};

@@ -51,7 +51,19 @@ public final class Glow {
         ink = strength;
     }
 
+    private static int lightOrder;
+
+    /**
+     * Whether light drawn right now goes on after the solid shapes drawn with it. Within one order the game draws a whole
+     * kind at a time, and which kind goes first changes from launch to launch: a beam's white core could end up under its
+     * own solid body. Callers switch it off again.
+     */
+    static void lightOnTop(boolean on) {
+        lightOrder = on ? 1 : 0;
+    }
+
     private static void submit(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, SubmitNodeCollector.CustomGeometryRenderer geo) {
+        if (lightOrder > 0 && c instanceof SubmitNodeCollector all) c = all.order(lightOrder);
         c.submitCustomGeometry(ps, ADDITIVE, geo);
         if (ink <= 0) return;
         org.joml.Vector3f t = ps.last().pose().getTranslation(new org.joml.Vector3f());

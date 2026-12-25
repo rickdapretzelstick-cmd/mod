@@ -174,12 +174,14 @@ public final class Flashes {
         BladeTrail.render(c, ps, cam, now, partial);
         BattoCircleRenderer.render(c, ps, cam, now, partial);
         BlackFlashFracture.render(c, ps, cam, camRot, now, partial);
+        Glow.lightOnTop(true);
         LoveBeams.render(c, ps, cam, camRot, now, partial);
         RyuBeams.render(c, ps, cam, camRot, now, partial);
         RifleBeams.render(c, ps, cam, camRot, now, partial);
         MiwaDeflects.render(c, ps, cam, camRot, now, partial);
         MiwaSpectacle.render(c, ps, cam, now, partial);
         BeamClashVisuals.render(c, ps, cam, camRot, now, partial);
+        Glow.lightOnTop(false);
         Iterator<Effect> it = ACTIVE.iterator();
         while (it.hasNext()) {
             Effect f = it.next();

@@ -581,30 +581,33 @@ public final class MiwaFx {
                 stopTrail(p.entityId());
             }
             case "miwa_abs_shatter" -> {
+                // (dir carries the cuts here: she has just been turned to face whoever sent it.)
+                Entity her = level.getEntity(p.entityId());
+                Vec3 ahead = her == null ? d : Vec3.directionFromRotation(0, her.getYRot());
                 spend(p.entityId(), now, 5);
                 if (drawn) {
                     // Everything they had, stopped dead on her sword; the ground gives under it before it goes back.
-                    Vec3 hand = blade(level, p, pos.add(d.scale(0.9)));
+                    Vec3 hand = blade(level, p, pos.add(ahead.scale(0.9)));
                     Vec3 floor = groundBelow(level, pos.add(0, 0.3, 0)).add(0, 0.05, 0);
-                    MiwaSpectacle.grind(hand, d.scale(-0.6).add(0, 0.5, 0), 70, 1.1, 5, now);
+                    MiwaSpectacle.grind(hand, ahead.scale(-0.6).add(0, 0.5, 0), 70, 1.1, 5, now);
                     for (int i = 0; i < 7; i++) {
                         double a = Mth.TWO_PI * i / 7 + RNG.nextDouble() * 0.5;
                         Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
                         MiwaSpectacle.gash(floor.add(out.scale(0.5)), floor.add(out.scale(3 + RNG.nextDouble() * 2.5)), 0.14f, true, now, 30);
                     }
                     debris(level, floor.add(0, 0.1, 0), q(26), 0.5);
-                    sparks(level, hand, d, q(40), 1.2, GOLD, 0.13f, 12);
-                    Flashes.shock(hand, d, 0.4f, 6f, 0.25f, WHITE, GOLD, 1f, 0.05f, 9, now);
+                    sparks(level, hand, ahead, q(40), 1.2, GOLD, 0.13f, 12);
+                    Flashes.shock(hand, ahead, 0.4f, 6f, 0.25f, WHITE, GOLD, 1f, 0.05f, 9, now);
                     // It all turns, and is drawn into the blade.
                     implode(level, hand, 4.5, q(40), GOLD, 0.13f, 6);
-                    Flashes.shock(hand, d, 5f, 0.3f, 0.12f, GOLD, WHITE, 0.9f, 0.02f, 5, now + 1);
+                    Flashes.shock(hand, ahead, 5f, 0.3f, 0.12f, GOLD, WHITE, 0.9f, 0.02f, 5, now + 1);
                     glint(hand, 2.6f, now + 4);
                 }
                 if (mine || near(mc, pos, 14)) {
                     ScreenEffects.tint(0x96000208, 6);
                     if (mine) ImpactFrames.slowMotion(300);
                 }
-                if (mine) MiwaCamera.returned(pos, d);
+                if (mine) MiwaCamera.returned(pos, ahead);
                 dev.rick.jjk.client.render.BattoCircleRenderer.letGo(p.entityId());
                 sound("miwa_abs_shatter", pos, 1.4f, 1f);
                 if (drawn) {
@@ -617,7 +620,7 @@ public final class MiwaFx {
                         sparks(level, from, new Vec3(Math.cos(a), 0.9, Math.sin(a)), 1, 0.5, STEEL, 0.1f, 9);
                     }
                     Flashes.shock(g, UP, s, s * 1.7f, 0.2f, WHITE, PALE, 1f, 0.02f, 8, now);
-                    Flashes.flash(pos.add(d.scale(0.7)).add(0, 1.1, 0), 2.6f, 0.5f, WHITE, 1f, 5, now);
+                    Flashes.flash(pos.add(ahead.scale(0.7)).add(0, 1.1, 0), 2.6f, 0.5f, WHITE, 1f, 5, now);
                 }
                 if (mine || isAttackerClose(mc, pos)) {
                     ImpactFrames.play(ImpactFrames.Style.INK, 0.8f);
