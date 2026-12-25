@@ -39,15 +39,37 @@ public class CameraWorkClientTest implements FabricClientGameTest {
     private static float lastYaw, lastPitch;
     private static double lastAt = -1;
     private static String shot;
+    /** Every frame of the shot: its time in ms, how far it turned, how far the camera itself went. Written beside the table. */
+    private static final StringBuilder trace = new StringBuilder();
+    private static net.minecraft.world.phys.Vec3 lastPos;
     private static double clock;
 
-    private static synchronized void frame(String owner, float vy, float vp, float yaw, float pitch, float tilt) {
+    /** The last frame's turn, not judged until the next one is known; whether the camera changed place in it, or swung over 25 degrees. */
+    private static float pending, before;
+    private static boolean jumped, sharp;
+
+    /**
+     * Judges the last frame's turn, {@code next} being the one after it. A cut is one frame: the view changes place, or by more
+     * than 25 degrees, with the frames either side of it calm. Anything else over the limit is a turn, however short.
+     */
+    private static void settle(float next) {
+        double limit = CameraLimits.TURN * 1.05;
+        boolean cut = sharp || jumped && before <= limit && next <= limit;
+        if (!cut) maxTurn = Math.max(maxTurn, pending);
+        before = cut ? 0 : pending;
+        pending = 0;
+        jumped = sharp = false;
+    }
+
+    private static synchronized void frame(String owner, float vy, float vp, float yaw, float pitch, float tilt, net.minecraft.world.phys.Vec3 here) {
         double at = FxClock.nanos() / 1e6;
         maxTilt = Math.max(maxTilt, Math.abs(tilt));
         if (owner == null) {
             maxShake = Math.max(maxShake, (float) Math.hypot(Mth.wrapDegrees(yaw - vy), pitch - vp));
             maxZoom = Math.max(maxZoom, Math.abs(CameraDirector.lastZoom - 1));
+            settle(0);
             shotFrom = lastAt = -1;
+            lastPos = null;
             return;
         }
         shot = owner;
@@ -55,12 +77,17 @@ public class CameraWorkClientTest implements FabricClientGameTest {
         shotLength = Math.max(shotLength, at - shotFrom);
         if (lastAt >= 0 && at - lastAt > 5) {
             float turned = (float) Math.hypot(Mth.wrapDegrees(yaw - lastYaw) * Math.cos(Math.toRadians(pitch)), pitch - lastPitch);
-            // (More than 25 degrees between two frames is a cut, not a turn.)
-            if (turned < 25) maxTurn = Math.max(maxTurn, (float) (turned / (at - lastAt) * 1000));
+            trace.append(String.format(Locale.ROOT, "%s %.0f turned %.2f in %.0f ms, went %.2f%n", owner, at - shotFrom, turned, at - lastAt, lastPos == null ? 0 : here.distanceTo(lastPos)));
+            float speed = (float) (turned / (at - lastAt) * 1000);
+            settle(speed);
+            pending = speed;
+            jumped = turned >= 25 || lastPos != null && here.distanceTo(lastPos) > 1;
+            sharp = turned >= 25;
         }
         if (lastAt < 0 || at - lastAt > 5) {
             lastAt = at;
             lastYaw = yaw;
+            lastPos = here;
             lastPitch = pitch;
         }
     }
@@ -105,6 +132,7 @@ public class CameraWorkClientTest implements FabricClientGameTest {
         }
         try {
             Files.createDirectories(Path.of("screenshots"));
+            Files.writeString(Path.of("screenshots", "trace.txt"), trace);
             Files.writeString(Path.of("screenshots", "camera.txt"), out + "\nWRONG " + wrong.size() + "\n" + String.join("\n", wrong) + "\n");
         } catch (java.io.IOException e) {
             throw new RuntimeException(e);
@@ -133,7 +161,8 @@ public class CameraWorkClientTest implements FabricClientGameTest {
         ticks(ctx, 8);
         ctx.runOnClient(mc -> CameraDirector.reset());
         synchronized (CameraWorkClientTest.class) {
-            maxShake = maxTilt = maxZoom = maxTurn = 0;
+            maxShake = maxTilt = maxZoom = maxTurn = pending = before = 0;
+            jumped = sharp = false;
             shotFrom = lastAt = -1;
             shotLength = 0;
             shot = null;
@@ -190,6 +219,7 @@ public class CameraWorkClientTest implements FabricClientGameTest {
             if (shooting && inShot++ % 5 == 2) ctx.takeScreenshot(String.format(Locale.ROOT, "%s_%s_%03d", charId, a.id, t));
             if (t > 24) idle = casting(server) ? 0 : idle + 1;
         }
+        settle(0);
         String name = charId + "/" + a.id;
         out.append(String.format(Locale.ROOT, "%-7s %-26s %6.2f %6.2f %6.1f  %-12s %7.0f %7.0f%n", charId, a.id, maxShake, maxTilt, maxZoom * 100, shot, shotLength, maxTurn));
         if (maxShake > CameraLimits.SHAKE_ULTIMATE + 0.01f) wrong.add(name + " shakes the aim " + maxShake);
@@ -264,6 +294,7 @@ public class CameraWorkClientTest implements FabricClientGameTest {
             ticks(ctx, 1);
             if (lastAt >= 0 && n++ % 5 == 2) ctx.takeScreenshot(name + "_" + t);
         }
+        settle(0);
         if (n == 0) wrong.add(name + ": no shot");
         if (shotLength > CameraLimits.SHOT_MS) wrong.add(name + " holds the view " + shotLength);
         if (maxTurn > CameraLimits.TURN * 1.05f) wrong.add(name + " turns " + maxTurn);

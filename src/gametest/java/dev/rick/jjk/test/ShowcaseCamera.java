@@ -28,7 +28,10 @@ public final class ShowcaseCamera {
     /** Lets her own short cinematics take the picture while they run (as a player sees them). */
     public static volatile boolean cinematics;
 
-    @Nullable private static Vec3 smoothPos;
+    /** 0..1: how far the shot is centred toward whoever they are fighting (wherever they have been thrown); it backs off as the two part. */
+    public static volatile float pair;
+
+    @Nullable private static Vec3 smoothPos, smoothFocus;
     @Nullable private static double[] last;
 
     private ShowcaseCamera() {}
@@ -45,7 +48,7 @@ public final class ShowcaseCamera {
     public static void off() {
         enabled = false;
         frozen = false;
-        smoothPos = null;
+        smoothPos = smoothFocus = null;
         last = null;
     }
 
@@ -66,9 +69,25 @@ public final class ShowcaseCamera {
         Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
         Vec3 focus = base.add(fwd.scale(lookAhead)).add(0, 1.1, 0);
+        double back = distance;
+        if (pair > 0) {
+            Vec3 foe = null;
+            for (var e : mc.level.getEntitiesOfClass(dev.rick.jjk.entity.TrainingDummy.class, p.getBoundingBox().inflate(32))) {
+                Vec3 at = e.getPosition(partial);
+                if (foe == null || at.distanceTo(base) < foe.distanceTo(base)) foe = at;
+            }
+            if (foe != null) {
+                focus = base.lerp(foe, pair).add(0, 1.1, 0);
+                back += Math.max(0, foe.distanceTo(base) - 3) * 0.55;
+            }
+            smoothFocus = smoothFocus == null || smoothFocus.distanceTo(focus) > 14 ? focus : smoothFocus.lerp(focus, 0.2);
+            focus = smoothFocus;
+        } else {
+            smoothFocus = null;
+        }
         double a = Math.toRadians(angle);
         Vec3 dir = fwd.scale(-Math.cos(a)).add(right.scale(-Math.sin(a)));
-        Vec3 pos = focus.add(dir.scale(distance)).add(0, height, 0);
+        Vec3 pos = focus.add(dir.scale(back)).add(0, height, 0);
         smoothPos = smoothPos == null || smoothPos.distanceTo(pos) > 12 ? pos : smoothPos.lerp(pos, 0.25);
         Vec3 d = focus.subtract(smoothPos);
         float camYaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));

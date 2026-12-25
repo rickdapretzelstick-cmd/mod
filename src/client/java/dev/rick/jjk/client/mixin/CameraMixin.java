@@ -34,7 +34,8 @@ public abstract class CameraMixin {
         float tilt = dev.rick.jjk.client.camera.CameraDirector.tilt(partialTicks, steady);
         if (dev.rick.jjk.client.camera.CameraDirector.probe != null) {
             dev.rick.jjk.client.camera.CameraDirector.probe.frame(dev.rick.jjk.client.camera.CameraDirector.owner(), yRot, xRot,
-                    r == null ? yRot : (float) r[3], r == null ? xRot : (float) r[4], tilt);
+                    r == null ? yRot : (float) r[3], r == null ? xRot : (float) r[4], tilt,
+                    r == null || r[5] == 0 ? position() : new net.minecraft.world.phys.Vec3(r[0], r[1], r[2]));
         }
         if (r == null && tilt == 0) return;
         if (r == null) r = new double[] {0, 0, 0, yRot, xRot, 0};

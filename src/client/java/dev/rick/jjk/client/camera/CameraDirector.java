@@ -114,7 +114,7 @@ public final class CameraDirector {
 
     /** Tests: told of every frame's view, after everything has had its say. */
     public interface Probe {
-        void frame(@Nullable String owner, float vanillaYaw, float vanillaPitch, float yaw, float pitch, float tilt);
+        void frame(@Nullable String owner, float vanillaYaw, float vanillaPitch, float yaw, float pitch, float tilt, Vec3 pos);
     }
 
     @Nullable public static volatile Probe probe;

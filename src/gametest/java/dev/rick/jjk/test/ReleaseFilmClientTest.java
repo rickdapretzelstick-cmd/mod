@@ -11,6 +11,7 @@ import dev.rick.jjk.core.clash.BeamClashManager;
 import dev.rick.jjk.core.combat.melee.MeleeSystem;
 import dev.rick.jjk.miwa.MiwaState;
 import dev.rick.jjk.core.net.MeleeInputPayload;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -23,8 +24,47 @@ import net.minecraft.world.phys.Vec3;
 public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
     private static final int DAY = 6000, DUSK = 12700, NIGHT = 15500;
 
+    private boolean built;
+
+    /** Raises the city out past the arena and makes its crossing the place everything is staged. */
+    private void city() {
+        if (built) return;
+        built = true;
+        ctx.runOnClient(mc -> {
+            mc.options.renderDistance().set(8);
+            // (A longer lens than play: bodies fill the frame and the buildings stand up straight.)
+            mc.options.fov().set(58);
+        });
+        double x = Math.floor(center[0]) + 200.5, z = Math.floor(center[2]) + 0.5;
+        cmd(String.format(java.util.Locale.ROOT, "tp @a %.1f %.1f %.1f 0 0", x, center[1] + 1, z));
+        ctx.waitTicks(60);
+        server.runOnServer(s -> {
+            var p = hero(s);
+            FilmCity.build(p.level(), BlockPos.containing(x, center[1] - 0.5, z));
+        });
+        center = new double[] {x, center[1], z - 12};
+        ctx.waitTicks(200);
+    }
+
+    /** On the crossing, facing down the street. */
+    @Override
+    protected void resetPlayer() {
+        if (built) cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 0", center[0], center[1], center[2]));
+        super.resetPlayer();
+        if (built) cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 0", center[0], center[1], center[2]));
+        ctx.waitTicks(2);
+    }
+
+    /** The whole city is the open ground here. */
+    @Override
+    protected void field(double ahead) {
+        both(0);
+        target(ahead);
+    }
+
     @Override
     protected void more(String scene) {
+        city();
         ctx.runOnClient(mc -> FxClock.pin(() -> mc.level == null ? 0
                 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
         switch (scene) {
@@ -59,8 +99,14 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         FilmSkins.hero = hero;
         FilmSkins.dummy = other;
         cmd("time set " + time);
+        ShowcaseCamera.pair = 0;
         stage(hero);
         calm();
+    }
+
+    /** Keeps both fighters in the picture, wherever the other is thrown. */
+    private void both(float weight) {
+        ShowcaseCamera.pair = weight;
     }
 
     private void mark(String name) {
@@ -99,7 +145,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         field(2.4);
         freeze();
         mark("R_COMBO");
-        cam(new float[] {62, 4.6f, 0.8f, 1.3f});
+        both(0.5f);
+        cam(new float[] {68, 4.4f, 0.4f, 1.2f});
         film(4);
         for (int i = 0; i < 3; i++) {
             light(0);
@@ -107,19 +154,16 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         }
         light(MeleeInputPayload.FLAG_JUMP);
         mark("R_LAUNCH");
-        cam(new float[] {70, 6.2f, 1.6f, 1.2f});
-        film(9);
-        // Up after them.
-        act((p, d) -> {
-            Vec3 to = d.position().subtract(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.7));
-            p.teleportTo(to.x, d.getY(), to.z);
-            p.setDeltaMovement(0, 0.1, 0);
-            p.setOnGround(false);
-        });
+        cam(new float[] {112, 5.2f, -0.2f, 1.2f});
+        film(7);
+        // Up after them: a real jump, then the air chain.
+        in.pressKey(key("key.jump"));
+        film(3);
         for (int i = 0; i < 4; i++) {
             light(MeleeInputPayload.FLAG_AIRBORNE);
             film(i == 3 ? 24 : 7);
         }
+        both(0);
     }
 
     // --- Gojo ---
@@ -129,14 +173,16 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         field(9);
         freeze();
         mark("R_BLUE");
-        cam(new float[] {42, 6.8f, 1.3f, 3.6f});
+        both(0.5f);
+        cam(new float[] {58, 6.2f, 0.8f, 3f});
         film(3);
         tap(AbilitySlot.SKILL_1);
         filmCast(60, 6);
         field(6);
         freeze();
         mark("R_RED");
-        cam(new float[] {118, 5.4f, 0.7f, 2.6f});
+        both(0.45f);
+        cam(new float[] {104, 6.2f, 0.4f, 2.6f});
         film(3);
         tap(AbilitySlot.SKILL_2);
         filmCast(50, 14);
@@ -185,7 +231,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         target(2.6);
         freeze();
         mark("R_DIVERGENT");
-        cam(new float[] {112, 3.9f, 0.5f, 1.4f});
+        both(0.5f);
+        cam(new float[] {104, 4.4f, 0.3f, 1.4f});
         film(6);
         tap(AbilitySlot.SKILL_3);
         film(6);
@@ -194,7 +241,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         slowly("R_FLASH", 9, 5);
         film(24);
         cmd("time set " + DUSK);
-        target(6);
+        field(6);
         unfreeze();
         clearDummies();
         ctx.waitTicks(24);
@@ -212,7 +259,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
             ctx.waitTicks(40);
             freeze();
             mark(slot == AbilitySlot.SKILL_1 ? "R_DISMANTLE" : "R_CLEAVE");
-            cam(slot == AbilitySlot.SKILL_1 ? new float[] {58, 5.6f, 0.9f, 2.6f} : new float[] {120, 4.6f, 0.8f, 1.4f});
+            both(0.5f);
+            cam(slot == AbilitySlot.SKILL_1 ? new float[] {64, 5.4f, 0.6f, 2.6f} : new float[] {112, 5f, 0.5f, 1.4f});
             film(3);
             tap(slot);
             filmCast(50, 10);
@@ -251,7 +299,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         act((p, d) -> dev.rick.jjk.core.anim.Anim.play(p, "jackpot"));
         freeze();
         mark("R_FEVER");
-        cam(new float[] {118, 4.8f, 0.8f, 1.4f});
+        both(0.5f);
+        cam(new float[] {108, 5f, 0.5f, 1.4f});
         film(3);
         tap(AbilitySlot.SKILL_4);
         filmCast(80, 12);
@@ -271,12 +320,14 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         tap(AbilitySlot.SKILL_5);
         film(6);
         mark("R_SMASH");
-        cam(new float[] {72, 8.4f, 1.8f, 3f});
+        both(0.4f);
+        cam(new float[] {74, 8f, 1.2f, 3f});
         tap(AbilitySlot.SKILL_1);
         film(40);
         act((p, d) -> d.teleportTo(p.getX() + p.getLookAngle().x * 4, p.getY(), p.getZ() + p.getLookAngle().z * 4));
         mark("R_HAYMAKER");
-        cam(new float[] {118, 7.4f, 1.2f, 2f});
+        both(0.4f);
+        cam(new float[] {112, 8f, 0.9f, 2f});
         tap(AbilitySlot.SKILL_3);
         film(44);
     }
@@ -306,7 +357,8 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         field(8);
         freeze();
         mark("R_WHEEL");
-        cam(new float[] {84, 5.6f, 1.2f, 1.6f});
+        both(0.5f);
+        cam(new float[] {80, 6f, 0.7f, 1.6f});
         film(3);
         tap(AbilitySlot.SKILL_3);
         film(36);
