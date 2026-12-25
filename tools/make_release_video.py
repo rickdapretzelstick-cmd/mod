@@ -262,7 +262,7 @@ class Film:
             music[at:at + c] += seg[:c]
         speaking = mds.duck_gain(voice, 9.0)[:n]
         hits = mds.duck_gain(fx, 4.0)[:n]
-        under = mds.duck_gain(voice, 5.0)[:n]
+        under = mds.duck_gain(voice, 7.0)[:n]
         shape = lambda g: g[:, None] if g.ndim == 1 else g  # noqa: E731
         mix = voice * 1.0 + fx * shape(under) + music * shape(speaking) * shape(hits)
         bed = fx * shape(under) + music * shape(speaking) * shape(hits)
