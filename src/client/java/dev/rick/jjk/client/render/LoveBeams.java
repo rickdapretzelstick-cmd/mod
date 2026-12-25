@@ -157,9 +157,21 @@ public final class LoveBeams {
         final double span = neck == null ? 1 : Math.max(0.8, Math.min(front * 0.6, b.half * 3.4));
         // At the steel it is no wider than the edge can turn.
         final double thin = Math.min(1, 0.16 / Math.max(0.05, H));
-        Glow.Radius at = neck == null ? s -> TrueLoveBeamProfile.half(s, front, 1.0) * H
-                : neck.leaving ? s -> (s > span ? TrueLoveBeamProfile.half(s, front, 1.0) : 1) * H * (thin + (1 - thin) * smooth(s / span))
-                : s -> (s < front - span ? TrueLoveBeamProfile.half(s, front, 1.0) : 1) * H * (thin + (1 - thin) * smooth((front - s) / span));
+        // Rika's and Ryu's pour out of a narrow mouth and swell smoothly into their full size, on the same curve.
+        final boolean swell = !b.quick && (P == PINK || P == BLUE) && (neck == null || !neck.leaving);
+        final double mouth = neck == null ? b.half * 3.4 : Math.min(b.half * 3.4, front * 0.4);
+        final double small = Math.min(1, 0.3 / Math.max(0.05, H));
+        Glow.Radius at = s -> {
+            double k = swell ? s < 0 || s > front ? 0 : (small + (1 - small) * smooth(s / mouth)) * TrueLoveBeamProfile.nose(front - s)
+                    : neck != null && neck.leaving && s <= span ? 1 : TrueLoveBeamProfile.half(s, front, 1.0);
+            if (neck != null) {
+                double off = neck.leaving ? s : front - s;
+                // (No blunt nose where it is stopped on the steel: it runs on through.)
+                if (!neck.leaving && off < span) k = swell ? small + (1 - small) * smooth(s / mouth) : 1;
+                k *= thin + (1 - thin) * smooth(off / span);
+            }
+            return k * H;
+        };
         final Glow.Bend curve;
         if (neck == null) curve = null;
         else {
@@ -174,7 +186,7 @@ public final class LoveBeams {
             }
         }
         Glow.bend(curve);
-        int rings = b.quick && neck == null ? 10 : Math.max(8, Math.min(neck == null ? 48 : 90, (int) (len / (neck == null ? 1.6f : 0.45f))));
+        int rings = b.quick && neck == null ? 10 : Math.max(8, Math.min(neck == null && !swell ? 48 : 100, (int) (len / (neck == null && !swell ? 1.6f : 0.5f))));
 
         ps.pushPose();
         ps.translate(b.origin.x - cam.x, b.origin.y - cam.y, b.origin.z - cam.z);
@@ -274,8 +286,8 @@ public final class LoveBeams {
             Glow.halo(c, ps, camRot, (float) (4.6 * scale) * bright, P.r(0.03f), P.g(0.03f), P.b(0.03f), 0.42f * fade);
             Glow.halo(c, ps, camRot, (float) (2.2 * scale) * bright, P.r(0.92f), P.g(0.92f), P.b(0.92f), 0.8f * fade);
             ps.popPose();
-            Glow.squareRing(c, ps, n, u, w, 0.3f, (float) (b.half * 1.5 * scale), 0.5f, t * 0.08f, P.r(0.33f), P.g(0.33f), P.b(0.33f), 0.6f * fade);
-            Glow.squareRing(c, ps, n, u, w, 0.6f, (float) (b.half * 1.15 * scale), 0.35f, -t * 0.13f, P.r(0.92f), P.g(0.92f), P.b(0.92f), 0.7f * fade);
+            Glow.squareRing(c, ps, n, u, w, 0.3f, (float) (b.half * (swell ? 0.7 : 1.5) * scale), 0.5f, t * 0.08f, P.r(0.33f), P.g(0.33f), P.b(0.33f), 0.6f * fade);
+            Glow.squareRing(c, ps, n, u, w, 0.6f, (float) (b.half * (swell ? 0.5 : 1.15) * scale), 0.35f, -t * 0.13f, P.r(0.92f), P.g(0.92f), P.b(0.92f), 0.7f * fade);
             }
         }
         // 7. The impact: where it strikes now (unless a clash has it, which draws its own collision).

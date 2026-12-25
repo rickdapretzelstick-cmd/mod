@@ -92,7 +92,7 @@ public final class BladeTrail {
     // ---- Baked slashes (her M1s) --------------------------------------------------------------------------------
 
     /** A slash drawn whole: the inner-edge and point paths of the cut (world), and when it appeared (ticks). */
-    private record Slash(Vec3[] base, Vec3[] tip, float start) {}
+    private record Slash(int id, Vec3[] base, Vec3[] tip, float start) {}
 
     private static final List<Slash> SLASHES = new ArrayList<>();
     /** The clip instances whose slash has already been drawn. */
@@ -166,7 +166,7 @@ public final class BladeTrail {
                     base[k] = vec(m.transformPosition(new Vector3f(b[0], b[1], b[2])));
                     tip[k] = vec(m.transformPosition(new Vector3f(q[0], q[1], q[2])));
                 }
-                SLASHES.add(new Slash(base, tip, time));
+                SLASHES.add(new Slash(le.getId(), base, tip, time));
             }
         }
         SLASHES.removeIf(sl -> time - sl.start > LIFE);
@@ -257,22 +257,32 @@ public final class BladeTrail {
         return best;
     }
 
-    /** The point of her drawn blade nearest to {@code thing}, as last drawn: where it would touch it. Null if she can't be seen. */
+    /**
+     * Where her blade would touch {@code thing}: the nearest point of the drawn sword, or, in a cut too fast to see, of the
+     * arc its point is sweeping; and with it in its scabbard, as far toward it as she can reach. Null if she isn't there.
+     */
     @Nullable
     public static Vec3 steel(int id, Vec3 thing) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity her = mc.level == null ? null : mc.level.getEntity(id);
+        if (her == null) return null;
+        for (int k = SLASHES.size() - 1; k >= 0; k--) {
+            Slash sl = SLASHES.get(k);
+            if (sl.id == id) return nearest(sl.tip, thing);
+        }
         ArrayDeque<Sample> q = TRAILS.get(id);
-        Sample s = q == null ? null : q.peekLast();
-        if (s == null) return null;
-        Vec3 best = null;
-        double bd = Double.MAX_VALUE;
-        for (int i = 0; i + 1 < s.edge.length; i++) {
-            Vec3 a = s.edge[i], ab = s.edge[i + 1].subtract(a);
+        Sample s = q == null || sheathedPose(id) || bladeHidden(id) ? null : q.peekLast();
+        if (s != null) return nearest(s.edge, thing);
+        Vec3 chest = her.position().add(0, her.getBbHeight() * 0.68, 0), to = thing.subtract(chest);
+        return to.lengthSqr() < 1e-4 ? chest : chest.add(to.normalize().scale(Math.min(1.5, to.length() * 0.6)));
+    }
+
+    private static Vec3 nearest(Vec3[] line, Vec3 thing) {
+        Vec3 best = line[0];
+        for (int i = 0; i + 1 < line.length; i++) {
+            Vec3 a = line[i], ab = line[i + 1].subtract(a);
             Vec3 p = a.add(ab.scale(Mth.clamp(thing.subtract(a).dot(ab) / Math.max(1e-9, ab.lengthSqr()), 0, 1)));
-            double d = p.distanceToSqr(thing);
-            if (d < bd) {
-                bd = d;
-                best = p;
-            }
+            if (p.distanceToSqr(thing) < best.distanceToSqr(thing)) best = p;
         }
         return best;
     }

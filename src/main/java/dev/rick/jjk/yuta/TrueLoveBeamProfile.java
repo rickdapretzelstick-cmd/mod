@@ -46,9 +46,12 @@ public final class TrueLoveBeamProfile {
     public static double half(double s, double front, double half) {
         if (s < 0 || s > front) return 0;
         double swell = 0.45 + 0.55 * smooth(Math.min(1, s / SWELL));
-        double left = front - s;
-        double nose = left >= NOSE ? 1 : 0.55 + 0.45 * Math.sqrt(Math.max(0, left / NOSE));
-        return half * swell * nose;
+        return half * swell * nose(front - s);
+    }
+
+    /** How much of its width it has {@code left} blocks short of its front. */
+    public static double nose(double left) {
+        return left >= NOSE ? 1 : 0.55 + 0.45 * Math.sqrt(Math.max(0, left / NOSE));
     }
 
     /** The beam's square frame: {@code [side, up]}, both unit and square to {@code dir}; up is as vertical as it can be. */

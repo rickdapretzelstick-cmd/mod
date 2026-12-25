@@ -152,7 +152,7 @@ final class RifleFx {
                 b.strike = pos;
                 double[] st = RifleBeams.state(id, now, 0);
                 if (st == null || st[1] <= 0.05) return;
-                boolean capped = st[0] + 0.5 < pos.distanceTo(b.origin);
+                boolean capped = st[0] + 0.5 < pos.distanceTo(b.origin) || dev.rick.jjk.client.clash.BeamClashClient.stopped(p.entityId());
                 boolean surge = ((int) s) % 8 == 0;
                 if (surge) b.surgeAt = now;
                 if (capped || !drawn) return;

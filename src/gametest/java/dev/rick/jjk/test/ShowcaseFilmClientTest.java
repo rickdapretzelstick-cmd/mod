@@ -92,6 +92,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "ryu" -> ryu();
                     case "miwa" -> miwa();
                     case "miwault" -> miwaUltimate();
+                    case "swell" -> swell();
                     case "domains" -> domains();
                     case "clash" -> clash("gojo", "yuji", true, "DOMAIN CLASH", "255,225,140");
                     case "beam" -> finale();
@@ -1073,6 +1074,23 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             sub = was;
             section(names[v] + "_AFTER;;;;1");
             film(16);
+        }
+    }
+
+    private void swell() {
+        // Rika's and Ryu's great beams from the side: how they leave whoever fires them.
+        for (String who : new String[] {"yuta", "ryu"}) {
+            stage(who);
+            calm();
+            target(12);
+            unfreeze();
+            clearDummies();
+            ctx.waitTicks(24);
+            freeze();
+            cam(new float[] {70, 15f, 4f, 2.5f});
+            film(2);
+            tap(AbilitySlot.ULTIMATE);
+            filmCast(who.equals("yuta") ? 90 : 110, 4);
         }
     }
 
