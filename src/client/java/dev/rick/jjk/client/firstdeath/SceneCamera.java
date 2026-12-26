@@ -192,7 +192,7 @@ public final class SceneCamera implements CameraDirector.Stage {
                 .to(43, 46, shot(k -> h(1.18).add(n().scale(0.12)), k -> h(0.72 + 0.06 * k).add(n().scale(0.85)).add(out(1.45 - 0.25 * k))))
                 .to(54, 52, shot(k -> h(1.2).lerp(s.foe(43).add(0, s.height() * 0.6, 0), 0.6), k -> h(1.0).lerp(s.foe(43), 0.6).add(out((4.2 - 0.3 * k) * big())).add(0, 0.9, 0)))
                 // Into his face past it, while he goes on driving it in; then from low behind the punch.
-                .to(63, 42, shot(k -> h(1.38).add(n().scale(0.45)), k -> h(1.2).add(n().scale(0.5)).add(out(1.9 - 0.2 * k))))
+                .to(63, 42, shot(k -> h(1.4).add(n().scale(0.35)), k -> h(1.05).subtract(n().scale(0.35)).add(out(2.0 - 0.2 * k))))
                 .to(74, 58, shot(k -> f(0.75), k -> h(0.45).subtract(n().scale(0.9 + 0.3 * k)).add(out(1.5))))
                 // It comes past the camera, and he is left standing in what it left behind.
                 .to(81, 60, shot(k -> h(1.25).add(n().scale(0.5)), k -> h(0.65).add(n().scale(Math.min(open, 5.4))).add(out(1.5 + 0.2 * k))))
