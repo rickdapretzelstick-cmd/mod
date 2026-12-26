@@ -147,15 +147,16 @@ public final class MeshSplit {
                 float h = segs[i], y0 = y + start - (first ? gy / 2 : 0) + (last ? gy / 2 : 0);
                 CubeDeformation grow = first || last ? new CubeDeformation(g.jjk$x(), gy / 2, g.jjk$z()) : flat;
                 Set<Direction> faces = EnumSet.copyOf(a.jjk$faces());
-                // The far end's cap is drawn by its own sliver below, with the original texture.
-                if (last && segs.length > 1) faces.remove(Direction.DOWN);
+                // The far end (y points down the limb, so the game calls it UP) is drawn by its own sliver below, with the
+                // original texture: the piece itself is cut further down the skin.
+                if (last && segs.length > 1) faces.remove(Direction.UP);
                 if (!faces.isEmpty()) {
                     out.get(i).add(new CubeDefinition(a.jjk$comment(), u, v + start, x, y0, z, w, h, d, grow, a.jjk$mirror(),
                             a.jjk$texScale().u(), a.jjk$texScale().v(), faces));
                 }
-                if (last && segs.length > 1 && a.jjk$faces().contains(Direction.DOWN)) {
+                if (last && segs.length > 1 && a.jjk$faces().contains(Direction.UP)) {
                     out.get(i).add(new CubeDefinition(a.jjk$comment(), u, v, x, y + start + h + gy, z, w, 0, d, flat, a.jjk$mirror(),
-                            a.jjk$texScale().u(), a.jjk$texScale().v(), EnumSet.of(Direction.DOWN)));
+                            a.jjk$texScale().u(), a.jjk$texScale().v(), EnumSet.of(Direction.UP)));
                 }
                 start += segs[i];
             }

@@ -132,6 +132,28 @@ public final class MiwaCombat {
         }
     }
 
+    /** Her guard is the drawn blade: out of the scabbard as it goes up. */
+    public static void guardUp(LivingEntity user) {
+        boolean wasOut = dev.rick.jjk.core.combat.Combat.has(user, CombatStatus.KATANA);
+        RESTING.remove(user);
+        M1_SHEATHE.remove(user);
+        drawKatana(user);
+        if (!wasOut && user.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            Fx.play(level, "miwa_m1_draw", user.position().add(0, 0.9, 0), HakariCombat.flat(user), 1f, user.getId());
+        }
+    }
+
+    /** Her guard comes down: the sword goes home, or stays in her hand until she has her balance back if it was broken. */
+    public static void guardDown(LivingEntity user) {
+        long now = user.level().getGameTime();
+        if (dev.rick.jjk.core.combat.Combat.has(user, CombatStatus.GUARD_BROKEN)) {
+            M1_SHEATHE.put(user, now + JJKConfig.get().guard.guardBreakStun);
+            return;
+        }
+        dev.rick.jjk.core.anim.Anim.play(user, "miwa_guard_down");
+        M1_SHEATHE.put(user, now + 4);
+    }
+
     /** The click of the sword going home. */
     public static void sheathe(LivingEntity user) {
         Statuses.remove(user, CombatStatus.KATANA);

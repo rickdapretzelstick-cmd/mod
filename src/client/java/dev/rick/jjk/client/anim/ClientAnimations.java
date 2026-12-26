@@ -107,6 +107,7 @@ public final class ClientAnimations {
         CAST_MARKS.clear();
         SETTLES.clear();
         AimPose.clear();
+        Recoil.clear();
     }
 
     public static void forget(int entityId) {
@@ -119,6 +120,7 @@ public final class ClientAnimations {
         STALE_SINCE.remove(entityId);
         CAST_MARKS.remove(entityId);
         SETTLES.remove(entityId);
+        Recoil.forget(entityId);
     }
 
     /**
@@ -227,6 +229,7 @@ public final class ClientAnimations {
         float part = now - (float) Math.floor(now);
         AimPose.apply(id, f, net.minecraft.util.Mth.rotLerp(part, e.yBodyRotO, e.yBodyRot), now);
         DragPose.apply(id, f, now);
+        Recoil.apply(e, p, f, now);
         return f.any() ? f : null;
     }
 
@@ -448,6 +451,7 @@ public final class ClientAnimations {
     /** A hit's signal: which way it pushed entity {@code id} (world) and its hitstun in ticks. */
     public static void struck(int id, net.minecraft.world.phys.Vec3 dir, float stun) {
         STRUCK.put(id, new Struck(new net.minecraft.world.phys.Vec3(dir.x, 0, dir.z), stun));
+        Recoil.struck(id, dir, stun);
     }
 
     /**

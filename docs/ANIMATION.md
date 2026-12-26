@@ -216,3 +216,15 @@ Reference accuracy comes first. The workflow:
 Exaggeration is welcome: the only limit is the model coming apart. Keep in mind:
 - A 360° spin should end at -360 and then `STEP` back to 0, so the next blend doesn't unwind it.
 - Crouch with `root` down while the thighs go forward (x-) and the shins bend back (x+), about twice the thigh angle.
+
+## Guards and hit reactions
+
+- Every fighter blocks in their own way: `GuardAbility.clip` picks the clip, `tools/gen_guard_anims.py` makes them all
+  (`<guard>`, `<guard>_parry_l`, `<guard>_parry_r`; left/right is the side the blow came from). Each is a quick raise, then a
+  living loop; the parries settle back into the same loop. New ones go in `Anim.HELD`. Miwa's and Yuta's swords are solved
+  with both hands on the hilt; Miwa draws for hers and sheathes after it (`miwa_guard_down`).
+- What a blow does to the body is not in the clips. `client/anim/Recoil` lays damped springs over the guard or the flinch,
+  knocked by the blow's own direction and force: `GuardDefense` sends `guarded` (dir = the way it drove them, length = force,
+  scale = how worn the guard is), `HitResolver` sends `react`. It re-solves the legs so the feet stay planted, and steps them
+  while walking with the guard up.
+- Look at them with `GuardFilmClientTest` (`JJK_GUARDS="yuji miwa hits"`), which also checks the directions.

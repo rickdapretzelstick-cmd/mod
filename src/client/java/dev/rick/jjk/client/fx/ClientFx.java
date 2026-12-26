@@ -52,6 +52,11 @@ public final class ClientFx {
             dev.rick.jjk.client.anim.ClientAnimations.struck(p.entityId(), p.dir(), p.scale());
             return;
         }
+        // A blow the guard met: which way it drove them and how hard, and how worn the guard is.
+        if (p.id().equals("guarded")) {
+            dev.rick.jjk.client.anim.Recoil.guarded(p.entityId(), p.dir(), p.scale());
+            return;
+        }
         Vec3 pos = p.pos();
         Vec3 dir = p.dir();
         float s = p.scale();
@@ -204,16 +209,15 @@ public final class ClientFx {
                 dev.rick.jjk.client.rifle.RifleClient.guardHit(p.entityId(), now, false);
                 sound("block", pos, 0.9f, 1f + RNG.nextFloat() * 0.1f);
                 if (drawn) {
-                    Flashes.ripple(pos, dir, 0.2f, 1.1f, BLUE_LIGHT, 0.7f, 6, now);
-                    sparks(level, pos, dir, q(5), 0.3, WHITE, 0.09f, 5);
+                    Flashes.flash(pos, 0.35f + 0.35f * s, 0.12f, WHITE, 0.8f, 3, now);
+                    sparks(level, pos, dir, q(Math.round(8 * s)), 0.32 * s, WHITE, 0.09f, 5);
                 }
             }
             case "parry" -> {
                 dev.rick.jjk.client.rifle.RifleClient.guardHit(p.entityId(), now, true);
                 sound("parry", pos, 1f, 1f);
-                Flashes.flash(pos, 2.2f, 0.4f, GOLD, 1f, 6, now);
-                impactStar(pos, dir, 8, 2.2f, 0.07f, GOLD, now);
-                Flashes.ring(pos, 0.2f, 2.8f, GOLD, 0.8f, 9, now);
+                Flashes.flash(pos, 1.3f, 0.3f, GOLD, 1f, 4, now);
+                impactStar(pos, dir, 8, 1.8f, 0.06f, GOLD, now);
                 if (drawn) burst(level, pos, q(12), 0.5, Sprite.STAR, GOLD, 0.16f, 10);
                 if (mine) ScreenEffects.flash(0x40FFE9A0, 5);
             }

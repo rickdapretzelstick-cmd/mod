@@ -26,12 +26,25 @@ public class GuardAbility extends Ability {
 
     /** The guard's pose clip for this user. */
     protected String anim(net.minecraft.world.entity.LivingEntity user) {
+        return clip(user);
+    }
+
+    /** Everyone blocks in their own way (tools/gen_guard_anims.py); each clip has a {@code _parry_l} and {@code _parry_r}. */
+    public static String clip(net.minecraft.world.entity.LivingEntity user) {
         // Gojo doesn't need to block (JJS): Infinity lets him just float there at ease.
         var character = dev.rick.jjk.core.ability.Casters.get(user).character();
         if (character != null && dev.rick.jjk.gojo.GojoCharacter.ID.equals(character.id)) return "guard_gojo";
         // Swordsmanship: with the katana out, Yuta blocks with the blade.
         if (character != null && dev.rick.jjk.yuta.YutaCharacter.ID.equals(character.id)
                 && Combat.has(user, dev.rick.jjk.core.combat.CombatStatus.KATANA)) return "yuta_guard_katana";
+        if (character == null) return "guard";
+        if (dev.rick.jjk.yuta.YutaCharacter.ID.equals(character.id)) return "guard_yuta";
+        if (dev.rick.jjk.miwa.MiwaCharacter.ID.equals(character.id)) return "miwa_guard";
+        if (dev.rick.jjk.hakari.HakariCharacter.ID.equals(character.id)) return "guard_hakari";
+        if (dev.rick.jjk.ryu.RyuCharacter.ID.equals(character.id)) return "guard_ryu";
+        if (dev.rick.jjk.yuji.YujiCharacter.ID.equals(character.id)) {
+            return Combat.has(user, dev.rick.jjk.core.combat.CombatStatus.SUKUNA) ? "guard_sukuna" : "guard_yuji";
+        }
         return "guard";
     }
 
@@ -40,29 +53,43 @@ public class GuardAbility extends Ability {
 
     @Override
     public @Nullable AbilityInstance activate(AbilityContext ctx) {
-        return new AbilityInstance(this, ctx) {
-            @Override
-            public void start() {
-                Combat.state(user).startGuard(level.getGameTime());
-                onGuard(user);
-                Anim.play(user, anim(user));
-            }
+        return new Raised(ctx);
+    }
 
-            @Override
-            public void tick() {
-                if (!held || !Combat.state(user).isGuarding()) finish();
-            }
+    /** The guard while it is up. */
+    public final class Raised extends AbilityInstance {
+        /** The clip it is held in. */
+        public String clip = "";
 
-            @Override
-            public void end() {
-                Combat.state(user).stopGuard();
-                Anim.stop(user);
-            }
+        private Raised(AbilityContext ctx) {
+            super(GuardAbility.this, ctx);
+        }
 
-            @Override
-            public float movementMultiplier() {
-                return JJKConfig.get().guard.guardMoveSpeed;
-            }
-        };
+        @Override
+        public void start() {
+            Combat.state(user).startGuard(level.getGameTime());
+            onGuard(user);
+            clip = anim(user);
+            if (clip.equals("miwa_guard")) dev.rick.jjk.miwa.MiwaCombat.guardUp(user);
+            Anim.play(user, clip);
+        }
+
+        @Override
+        public void tick() {
+            if (!held || !Combat.state(user).isGuarding()) finish();
+            else if (clip.equals("miwa_guard")) dev.rick.jjk.miwa.MiwaCombat.drawKatana(user);
+        }
+
+        @Override
+        public void end() {
+            Combat.state(user).stopGuard();
+            Anim.stop(user);
+            if (clip.equals("miwa_guard")) dev.rick.jjk.miwa.MiwaCombat.guardDown(user);
+        }
+
+        @Override
+        public float movementMultiplier() {
+            return JJKConfig.get().guard.guardMoveSpeed;
+        }
     }
 }

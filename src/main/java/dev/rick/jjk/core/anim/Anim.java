@@ -40,6 +40,11 @@ public final class Anim {
             // Cursed Partners
             "yuta_guard_katana", "yuta_heavy_charge", "yuta_steel_heavy_charge", "yuta_outburst_grip", "yuta_domain_sign",
             "yuta_jacobs_ladder",
+            // Everyone's own guard, and the parries that settle back into it
+            "guard_yuji", "guard_sukuna", "guard_hakari", "guard_ryu", "guard_yuta", "miwa_guard",
+            "guard_parry_l", "guard_parry_r", "guard_yuji_parry_l", "guard_yuji_parry_r", "guard_sukuna_parry_l", "guard_sukuna_parry_r",
+            "guard_hakari_parry_l", "guard_hakari_parry_r", "guard_ryu_parry_l", "guard_ryu_parry_r", "guard_yuta_parry_l", "guard_yuta_parry_r",
+            "guard_gojo_parry_l", "guard_gojo_parry_r", "yuta_guard_katana_parry_l", "yuta_guard_katana_parry_r", "miwa_guard_parry_l", "miwa_guard_parry_r",
             // The Cursed Rifle braced to guard (its stance draws the pose)
             "rf_guard",
             // Gojo's barrage, Hakari's rhythm and volley, Yuta's blade run
