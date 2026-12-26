@@ -1,15 +1,15 @@
 # Miwa moveset (4-slot overhaul)
 
-Miwa has two key layouts, like Yuta's Rika mode. Pressing **2** plants the Batto Circle (a Simple Domain), and while
+Miwa has two key layouts, like Yuta's Rika mode. Pressing **R** plants the Batto Circle (a Simple Domain), and while
 it is up, 1/3/4/R become draw-cuts.
 
 | Slot | Normal | In Batto Circle |
 |---|---|---|
 | 1 | Three-Beat Form | Perfect Draw |
-| 2 | Batto Circle (enter) | leave the circle |
+| 2 | Evening Moon Sword Drawing | Batto Parry |
 | 3 | Piercing Advance | Rising Moon |
 | 4 | Crosscut Pursuit | Batto Rush (spends the circle) |
-| R | Iai Step | Batto Parry |
+| R | Batto Circle (enter) | leave the circle |
 | G | Absolute Batto Circle (needs a full Awakening meter) | the same |
 
 She uses no cursed energy anywhere: moves cost cooldowns, and the Awakening meter is her only resource.
@@ -61,12 +61,19 @@ follow-up is gated on `connected()` on the server.
   5. She sheathes (noto). 7 ticks later the delayed reaction lands: unblockable, knockdown or execute.
   - If the first cut misses, she breaks off.
   - If she is interrupted after the finisher has landed, the reaction still fires.
-- **Batto Parry (R):** a 7-tick window.
+- **Batto Parry (2):** a 7-tick window.
   - A whiff costs only R's 120-tick cooldown and keeps the circle.
   - A catch staggers or reflects the attack, then makes her next 1/3/4 within 24 ticks free, aimed at the caught
     attacker.
 
 Finishers used outside the circle refund cooldown on slot 2 (`refund*`). M1 and the air M1 are unchanged.
+
+## 2 · Evening Moon Sword Drawing (`EveningMoonAbility`)
+
+New Shadow Style: Iai, Yuzuki. Tick 0-5 the slip (3.2 blocks in the input direction, easing off 2.3 blocks from a target;
+melee and projectiles pass over her), tick 6 the flash (the sword slid as far as her arms take it along the scabbard, never
+out of it; whoever is within 3.4 blocks and in front is marked), tick 9 the click, when the cut lands on them (8 damage, 3 of a
+guard's 6, 18 ticks of hitstun). Free at 13 on a hit, 21 on a miss. Clips `miwa_moon_{left,right,forward,back}`.
 
 ## G · Absolute Batto Circle
 She has no awakened form. G spends the whole meter on a 5-block ring for `absTicks` 160. There is no timing to it: while it

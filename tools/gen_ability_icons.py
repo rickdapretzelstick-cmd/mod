@@ -1119,14 +1119,18 @@ i.line(6, 6, 9, 6, 0xC8A050)
 i.outline()
 i.save('absolute_batto')
 
-# Iai Step: a figure stepping aside, two fading afterimages where she was.
+# Evening Moon: a thin low moon, and the sword under it only a hand's breadth out of its scabbard.
 i = Icon()
-FIG = ["..#..", ".###.", "..#..", ".###.", "#.#.#", "..#..", "..#..", ".#.#.", ".#.#.", "#...#"]
-for k, col in enumerate((MIWA_N, MIWA_L, MIWA_W)):
-    x0 = k * 5
-    for y, row in enumerate(FIG):
-        for x, ch in enumerate(row):
-            if ch == '#':
-                i.set(x0 + x, 3 + y, col)
+for k in range(33):
+    a = math.pi * (0.06 + 0.88 * k / 32)
+    i.set(round(C + math.cos(a) * 6.4), round(3.2 + math.sin(a) * 5.6), 0xFFF6D8)
+    if 5 < k < 27:
+        i.set(round(C + math.cos(a) * 5.6), round(3.2 + math.sin(a) * 4.6), 0xE6D49A)
+i.line(1, 13, 5, 13, MIWA_N)
+i.set(6, 12, 0xC8A050)
+i.set(6, 13, 0xC8A050)
+i.set(6, 14, 0xC8A050)
+i.line(7, 13, 9, 13, 0xFFFFFF)
+i.line(10, 13, 14, 13, 0x2A3A78)
 i.outline()
-i.save('iai_step')
+i.save('evening_moon')

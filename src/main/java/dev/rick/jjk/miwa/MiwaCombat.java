@@ -233,7 +233,7 @@ public final class MiwaCombat {
     /** Takes time off the stance's cooldown (an off-stance hit). */
     static void refund(AbilityCaster caster, int ticks) {
         if (ticks <= 0) return;
-        caster.reduceCooldown(AbilitySlot.SKILL_2, MiwaCharacter.BASE, ticks);
+        caster.reduceCooldown(AbilitySlot.SKILL_5, MiwaCharacter.BASE, ticks);
     }
 
 
@@ -272,7 +272,7 @@ public final class MiwaCombat {
             case "miwa_abs_cut_hit" -> 0;
             case "miwa_abs_heavy_hit" -> cfg.absHitStop;
             case "miwa_abs_hit" -> r.hit().tags.contains(AttackTag.PROJECTILE) ? 0 : cfg.absHitStop;
-            case "miwa_hit_light", "miwa_cross_hit" -> cfg.biteTicks;
+            case "miwa_hit_light", "miwa_cross_hit", "miwa_moon_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
             case "miwa_rush_finish_hit" -> cfg.rushHitStop;
             case "miwa_rush_hit", "miwa_rush_reaction_hit", "miwa_thrust_hit" -> 0;
@@ -293,6 +293,7 @@ public final class MiwaCombat {
         return switch (r.hit().source) {
             case ThreeBeatAbility.FINAL -> cfg.refundBeat;
             case PiercingAdvanceAbility.ID -> cfg.refundAdvance;
+            case EveningMoonAbility.ID -> cfg.refundMoon;
             case CrosscutPursuitAbility.FINAL -> cfg.refundCrosscut;
             case ThreeBeatAbility.ID, CrosscutPursuitAbility.ID -> 0;
             default -> r.hit().tags.contains(AttackTag.MELEE) ? cfg.refundM1 : 0;

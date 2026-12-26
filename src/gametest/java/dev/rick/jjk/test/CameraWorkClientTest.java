@@ -199,7 +199,7 @@ public class CameraWorkClientTest implements FabricClientGameTest {
         // Rika out, or the circle up: the moveset the move is in.
         if (mode > 1) {
             // (The first press may only call Rika; the next takes her over.)
-            AbilitySlot into = charId.equals("yuta") ? AbilitySlot.SKILL_5 : AbilitySlot.SKILL_2;
+            AbilitySlot into = charId.equals("yuta") || charId.equals("miwa") ? AbilitySlot.SKILL_5 : AbilitySlot.SKILL_2;
             int in = -1;
             for (int i = 0; i < 3 && in != mode; i++) {
                 press(server, into, true);

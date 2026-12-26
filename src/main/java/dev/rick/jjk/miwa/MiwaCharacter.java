@@ -30,10 +30,10 @@ import org.jetbrains.annotations.Nullable;
  * <pre>
  *  key | normal                      | in Batto Circle ({@link #BATTO})
  *   1  | Three-Beat Form             | Perfect Draw
- *   2  | Batto Circle (enter)        | Batto Circle (leave)
+ *   2  | Evening Moon                | the parry
  *   3  | Piercing Advance            | Rising Moon
  *   4  | Crosscut Pursuit            | Batto Rush (1, 3 and 4 end the stance)
- *   R  | Iai Step                    | the parry
+ *   R  | Batto Circle (enter)        | Batto Circle (leave)
  *   G  | Absolute Batto Circle       | Absolute Batto Circle; again: let it go
  * </pre>
  * No cursed energy: her moves run on their cooldowns, and G on a full Awakening meter ({@link AbsoluteBattoAbility}).
@@ -55,19 +55,19 @@ public final class MiwaCharacter extends JJKCharacter {
         bind(AbilitySlot.DASH, dash);
         bind(AbilitySlot.GUARD, guard);
         bind(AbilitySlot.SKILL_1, ThreeBeatAbility.create());
-        bind(AbilitySlot.SKILL_2, batto);
+        bind(AbilitySlot.SKILL_2, EveningMoonAbility.create());
         bind(AbilitySlot.SKILL_3, PiercingAdvanceAbility.create());
         bind(AbilitySlot.SKILL_4, CrosscutPursuitAbility.create());
-        bind(AbilitySlot.SKILL_5, new IaiStepAbility());
+        bind(AbilitySlot.SKILL_5, batto);
         bind(AbilitySlot.ULTIMATE, absolute);
 
         bindMode(BATTO, AbilitySlot.DASH, dash);
         bindMode(BATTO, AbilitySlot.GUARD, guard);
         bindMode(BATTO, AbilitySlot.SKILL_1, PerfectDrawAbility.create());
-        bindMode(BATTO, AbilitySlot.SKILL_2, batto);
+        bindMode(BATTO, AbilitySlot.SKILL_2, new BattoParryAbility());
         bindMode(BATTO, AbilitySlot.SKILL_3, RisingMoonAbility.create());
         bindMode(BATTO, AbilitySlot.SKILL_4, BattoRushAbility.create());
-        bindMode(BATTO, AbilitySlot.SKILL_5, new BattoParryAbility());
+        bindMode(BATTO, AbilitySlot.SKILL_5, batto);
         bindMode(BATTO, AbilitySlot.ULTIMATE, absolute);
         MiwaCombat.hook();
     }
@@ -89,7 +89,7 @@ public final class MiwaCharacter extends JJKCharacter {
 
     @Override
     public String description() {
-        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press 2 to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G sets Absolute Batto Circle: nothing touches her, and everything she turns aside is a cut she gives back.";
+        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press R to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G sets Absolute Batto Circle: nothing touches her, and everything she turns aside is a cut she gives back.";
     }
 
     @Override
@@ -120,7 +120,7 @@ public final class MiwaCharacter extends JJKCharacter {
         if (!(user.level() instanceof ServerLevel level)) return false;
         MiwaState s = MiwaState.of(user);
         if (s.absolute) {
-            // G again lets the cuts go (or lets go of what the blade is holding); 2 does nothing until it is over.
+            // G again lets the cuts go (or lets go of what the blade is holding); 2 and R do nothing until it is over.
             if (slot == AbilitySlot.ULTIMATE) {
                 AbilityInstance cur = caster.cast();
                 if (cur instanceof AbsoluteDeflect d) {
@@ -129,12 +129,12 @@ public final class MiwaCharacter extends JJKCharacter {
                 }
                 return (cur == null || cur.isFinished()) && AbsoluteBattoAbility.release(caster);
             }
-            return slot == AbilitySlot.SKILL_2 || slot == AbilitySlot.DASH;
+            return slot == AbilitySlot.SKILL_2 || slot == AbilitySlot.SKILL_5 || slot == AbilitySlot.DASH;
         }
         // She is rooted while a circle is up: a dash leaves the ordinary one; the ultimate she stands in until it is over.
         if (slot == AbilitySlot.DASH && s.batto && !(caster.cast() instanceof MiwaMove) && caster.cooldown(AbilitySlot.DASH) <= 0) BattoCircleAbility.end(caster, "dash");
-        // 2 in the stance: she rises out of it (its cooldown starts). Not mid-move: the move finishes first.
-        if (slot == AbilitySlot.SKILL_2 && s.batto) {
+        // R in the stance: she rises out of it (its cooldown starts). Not mid-move: the move finishes first.
+        if (slot == AbilitySlot.SKILL_5 && s.batto) {
             AbilityInstance cur = caster.cast();
             if (cur == null || cur.isFinished() || cur instanceof BattoCircleAbility.Enter) BattoCircleAbility.end(caster, "manual");
             return true;

@@ -50,7 +50,7 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
             rule("rapid_barrage|rapid_heavy|volley_flurry|fever_rush|cursed_strikes_flurry|rika_barrage|yuta_elbow_barrage|yuta_elbow_rush"
                     + "|yuta_second_wind_pummel|ryu_dessert_flurry|sd_flurry|yuta_severing_swings|overwhelm_(left|right)", BARRAGE),
             // Dodges
-            rule("dash_(forward|back|left|right)|miwa_step_(forward|back|left|right)|sd_quickstep|yuta_veilstep|manji_dodge", DODGE),
+            rule("dash_(forward|back|left|right)|sd_quickstep|yuta_veilstep|manji_dodge", DODGE),
             // Teleports and Limitless
             rule("teleport|teleport_strike|limitless_raise|sd_flicker|instincts_feint|yuta_fakeout", BLINK),
             // Lunges that end in a hit

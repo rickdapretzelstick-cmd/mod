@@ -529,7 +529,7 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
         cam(new float[] {24, 5.2f, 1.7f, 3.4f});
         gauges(false);
         film(2);
-        tap(AbilitySlot.SKILL_2);
+        tap(AbilitySlot.SKILL_5);
         film(26);
         for (int i = 0; i < 3; i++) {
             walk(14);

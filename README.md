@@ -377,8 +377,8 @@ from Every Last Drop, so the Awakening key never transforms him on its own.
 ### Kasumi Miwa — New Shadow Style
 
 90 HP. No innate technique: a sheathed katana and **Batto Circle**, the Simple Domain her style is built on. Like
-Yuta's Rika mode, she has two movesets on the same four keys: pressing 2 plants the circle and turns 1, 3, 4 and R into
-draw-cuts; pressing 2 again (or its time running out, a stun, or Batto Rush) ends it. She uses no cursed energy, only
+Yuta's Rika mode, she has two movesets on the same four keys: pressing R plants the circle and turns 1, 2, 3 and 4 into
+draw-cuts and a parry; pressing R again (or its time running out, a stun, or Batto Rush) ends it. She uses no cursed energy, only
 cooldowns. Every cinematic touch (her camera, the impact frames, Batto Rush's delayed reaction) waits for a hit the server has
 resolved, never the button press. Full design and timings: `docs/MIWA_MOVESET.md`. Her sounds are CC0 recordings the
 audio judge accepted for the matching moves of other characters plus `tools/gen_miwa_sounds.py` for the rest
@@ -388,15 +388,15 @@ audio judge accepted for the matching moves of other characters plus `tools/gen_
 |---|---|---|
 | M1 | Katana combo: every cut a draw from the sheath · hold M1 to run the chain | the same |
 | 1 | **Three-Beat Form**: a diagonal cut, a reverse cut level at the waist, a heavier diagonal down (4, 4, 7); only the third knocks back | **Perfect Draw** (ends the circle): a still beat, one explosive step, the fastest horizontal draw (20); pressed within 0.5 s of someone crossing the circle it is the true one on them (30, unblockable, knockdown, hit-stop) |
-| 2 | **Batto Circle**: plant the feet and sink; a fine etched circle (3.6 blocks) on the ground. She can't walk or jump in it (a dash leaves it), and her own screen goes dark: she only makes out whoever moves, or is inside the circle. Up to 8 s | leave the stance (its 10 s cooldown starts) |
+| 2 | **Evening Moon Sword Drawing**: a low slip whichever way she is moving (toward them if she is not); melee and projectiles pass over her. Then the sword shows only a hand of steel and is home again: a low crescent of light, and the cut lands on the click (8). It comes in under a guard (half of one) and staggers them long enough for 1 or 3; a miss leaves her down for a moment. 8 s | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. A whiff only costs 2 (6 s) |
 | 3 | **Piercing Advance**: coil, then a real lunge (about 5 blocks) with a narrow thrust that staggers (7) and carries them; turn and withdraw | **Rising Moon** (ends the circle): sink, step, a low-to-high crescent that launches (7) with a burst under the target |
 | 4 | **Crosscut Pursuit**: burst in and draw (3.5), pivot round them and cut back (3.5), plant and finish flat (7, knockback). A dodged or blocked cut ends it | **Batto Rush** (spends the stance): a held preparation, a burst with afterimages, three cuts from three sides (2.5 each), a planted finisher with hit-stop (6), then the cuts open as her sword clicks home (4, unblockable, knockdown). Breaks off if the first cut finds nothing |
-| R | **Iai Step**: a 4-block sidestep; melee and projectiles pass through her | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. A whiff only costs R (6 s) |
+| R | **Batto Circle**: plant the feet and sink; a fine etched circle (3.6 blocks) on the ground. She can't walk or jump in it (a dash leaves it), and her own screen goes dark: she only makes out whoever moves, or is inside the circle. Up to 8 s | leave the stance (its 10 s cooldown starts) |
 | G | **Absolute Batto Circle** (spends a full Awakening meter): 8 s in a 5-block ring that parries, returns and draws on everything by itself, storing up to 12 cuts. She is rooted and in the dark as in Batto Circle, and every 3.5 s her eyes close for a second (no Perfect Draw while they are). Spend them all at once: **G** releases the ring, **1** locks on from 30 blocks: they are held where they stand while she walks them down, then one heavy swing and a hit for every cut. An ultimate's beam or Hollow Purple is caught on the blade and sent on at twice its strength (A/D, W/S steer it); any other ultimate goes back after its owner | the same |
 
 As a Simple Domain, the circle keeps a domain's sure-hits and effects off her. A part-filled Awakening meter pays for that
 time; with an empty or a full one the circle runs out three times as fast. Off-stance finishers take time off Batto Circle's cooldown (M1 0.5 s, Three-Beat 1.5 s, Piercing Advance 2 s,
-Crosscut Pursuit 2.5 s, an Iai Step dodge 3 s).
+Crosscut Pursuit 2.5 s, Evening Moon 2 s and a blow slipped with it 3 s).
 
 
 ## The survival system (archived)

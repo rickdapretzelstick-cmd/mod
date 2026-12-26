@@ -1575,7 +1575,7 @@ public final class JJKConfig {
          */
         public int biteTicks = 2, heavyBiteTicks = 3;
 
-        // 2 · New Shadow Style: Batto Circle (her Simple Domain). Press to enter, press again to leave.
+        // R · New Shadow Style: Batto Circle (her Simple Domain). Press to enter, press again to leave.
         // (No cursed energy anywhere in her kit: cooldowns only.)
         public int battoMaxTicks = 160;
         public int battoCooldown = 200;
@@ -1646,19 +1646,23 @@ public final class JJKConfig {
         public int rushHitStop = 5, rushDelay = 7;
         public int rushEndTicks = 36;
 
-        // R in the stance: the parry.
+        // 2 in the stance: the parry.
         public int parryTicks = 7;
         public int parryCooldown = 240;
         public int parryWhiffCooldown = 120;
         public int parryStagger = 24;
         /** After a parry, 1, 3 or 4 is free (no cooldown) for this long. */
         public int freeWindow = 24;
-        // R · Iai Step (off-stance): a sidestep that melee and projectiles pass through.
-        public int stepCooldown = 100;
-        public double stepDistance = 4;
-        public int stepTicks = 6;
-        // Hits off the stance take time off 2's cooldown.
-        public int refundM1 = 10, refundBeat = 30, refundAdvance = 40, refundCrosscut = 50, refundStep = 60;
+        // 2 · Evening Moon (off-stance): a low slip that melee and projectiles pass over, the flash, and the cut on the click.
+        public int moonCooldown = 160;
+        public double moonSlip = 3.2, moonReach = 3.4;
+        public int moonFlashTick = 6, moonClickTick = 9;
+        public float moonDamage = 8f;
+        /** Out of a guard's maxGuardHits; and how long it leaves them open. */
+        public int moonGuardDamage = 3, moonStagger = 18;
+        public int moonHitEnd = 13, moonMissEnd = 21;
+        // Hits off the stance take time off R's cooldown.
+        public int refundM1 = 10, refundBeat = 30, refundAdvance = 40, refundCrosscut = 50, refundStep = 60, refundMoon = 40;
 
         // G · Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md): spends the whole Awakening meter.
         public int absTicks = 160, absEnterTicks = 8;

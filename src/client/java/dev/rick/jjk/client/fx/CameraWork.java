@@ -95,8 +95,8 @@ public final class CameraWork {
 
     static {
         // Everyone: the dash leans the way it goes; a counter closes in for its freeze.
-        on(cue().lean(-1), "dash_left", "miwa_step_left");
-        on(cue().lean(1), "dash_right", "miwa_step_right");
+        on(cue().lean(-1), "dash_left", "miwa_moon_left");
+        on(cue().lean(1), "dash_right", "miwa_moon_right");
         on(cue().zoom(-0.03f, 2).hold(4), "door_guard", "miwa_parry", "yuta_outburst_parry", "cb_guard_counter", "sd_riposte", "cl_counter");
 
         // Gojo.

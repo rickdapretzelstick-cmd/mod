@@ -101,6 +101,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
                     case "swords" -> swords();
                     case "dodges" -> dodges();
                     case "dark" -> dark();
+                    case "moon" -> moon();
                     case "helping" -> helping();
                     case "stomp" -> stomp();
                     case "openblast" -> openBlast();
@@ -638,14 +639,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         miwaMove("MIWA_BEAT", "THREE-BEAT FORM", 2.6, AbilitySlot.SKILL_1, NEAR);
         miwaMove("MIWA_ADVANCE", "PIERCING ADVANCE", 5, AbilitySlot.SKILL_3, WIDE_SIDE);
         miwaMove("MIWA_CROSSCUT", "CROSSCUT PURSUIT", 5, AbilitySlot.SKILL_4, QUARTER);
-        target(3.4);
-        ctx.waitTicks(30);
-        freeze();
-        caption("MIWA_STEP", "IAI STEP", "", MIWA);
-        cam(OTS);
-        film(4);
-        tap(AbilitySlot.SKILL_5);
-        film(16);
+        miwaMove("MIWA_MOON", "EVENING MOON", 3.8, AbilitySlot.SKILL_2, QUARTER);
         // Batto Circle, and someone walking into a true Perfect Draw.
         target(8);
         ctx.waitTicks(30);
@@ -653,7 +647,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         caption("MIWA_CIRCLE", "BATTO CIRCLE", "", MIWA);
         cam(QUARTER);
         film(3);
-        tap(AbilitySlot.SKILL_2);
+        tap(AbilitySlot.SKILL_5);
         film(26);
         caption("MIWA_PERFECT", "PERFECT DRAW", "", MIWA);
         bringDummy(2.6);
@@ -670,7 +664,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         caption("MIWA_PARRY", "PARRY", "", MIWA);
         cam(NEAR);
         film(3);
-        tap(AbilitySlot.SKILL_5);
+        tap(AbilitySlot.SKILL_2);
         film(2);
         dummyStrikes();
         film(6);
@@ -681,12 +675,12 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     }
 
     protected void stanceUp() {
-        if (!server.computeOnServer(s -> dev.rick.jjk.miwa.MiwaState.of(hero(s)).batto)) tap(AbilitySlot.SKILL_2);
+        if (!server.computeOnServer(s -> dev.rick.jjk.miwa.MiwaState.of(hero(s)).batto)) tap(AbilitySlot.SKILL_5);
         ctx.waitTicks(10);
     }
 
     protected void stanceDown() {
-        if (server.computeOnServer(s -> dev.rick.jjk.miwa.MiwaState.of(hero(s)).batto)) tap(AbilitySlot.SKILL_2);
+        if (server.computeOnServer(s -> dev.rick.jjk.miwa.MiwaState.of(hero(s)).batto)) tap(AbilitySlot.SKILL_5);
         ctx.waitTicks(20);
     }
 
@@ -699,6 +693,24 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         film(4);
         tap(slot);
         filmCast(90, 8);
+    }
+
+    /** Evening Moon, from the side and over her shoulder. */
+    protected void moon() {
+        stage("miwa");
+        calm();
+        for (float[] view : new float[][] {{100, 4.4f, 0.7f, 1.3f}, {35, 3.6f, 0.9f, 1.2f}, OTS}) {
+            target(4);
+            ctx.waitTicks(30);
+            freeze();
+            caption("MOON_" + Math.round(view[0]), "", "", MIWA);
+            cam(view);
+            film(1);
+            tap(AbilitySlot.SKILL_2);
+            film(16);
+        }
+        unfreeze();
+        resetPlayer();
     }
 
     protected void miwaStance(String name, String title, double ahead, AbilitySlot slot, float[] camera) {
@@ -1111,7 +1123,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         caption("LIVE_PARRY", "PARRY", "", MIWA);
         cam(new float[] {68, 4.6f, 0.9f, 1.3f});
         film(3);
-        tap(AbilitySlot.SKILL_5);
+        tap(AbilitySlot.SKILL_2);
         film(2);
         dummyStrikes();
         film(16);
@@ -1169,7 +1181,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
     protected void dodges() {
         stage("miwa");
         calm();
-        for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.DASH, AbilitySlot.SKILL_5}) {
+        for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.DASH, AbilitySlot.SKILL_2}) {
             field(9);
             ctx.waitTicks(20);
             freeze();
@@ -1198,7 +1210,7 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             cam(new float[] {158, 5.5f, 2.2f, 5f});
             hud(true);
             film(2);
-            tap(ultimate ? AbilitySlot.ULTIMATE : AbilitySlot.SKILL_2);
+            tap(ultimate ? AbilitySlot.ULTIMATE : AbilitySlot.SKILL_5);
             film(14);
             if (!ultimate) walk(12);
             film(ultimate ? 40 : 14);

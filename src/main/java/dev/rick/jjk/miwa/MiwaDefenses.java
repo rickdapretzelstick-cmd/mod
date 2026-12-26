@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
-/** Miwa's defenses: Batto Circle's parry window and its Simple Domain, and Iai Step's pass-through. */
+/** Miwa's defenses: Batto Circle's parry window and its Simple Domain, and Evening Moon's slip. */
 public final class MiwaDefenses {
     private MiwaDefenses() {}
 
@@ -97,7 +97,7 @@ public final class MiwaDefenses {
         }
     }
 
-    /** Iai Step: melee and projectiles pass through her while she steps; the first one refunds the stance. */
+    /** Evening Moon: melee and projectiles pass over her while she slips; the first one refunds the stance. */
     public static final class Step implements DefenseLayer {
         @Override
         public String id() {

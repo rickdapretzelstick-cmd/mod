@@ -95,7 +95,7 @@ final class BattoParryAbility extends Ability {
             if (age >= cfg.parryTicks) {
                 // Caught nothing: R waits its short cooldown; she settles back into the stance.
                 MiwaState.of(user).parryUntil = -1;
-                caster.startCooldown(AbilitySlot.SKILL_5, MiwaCharacter.BATTO, cfg.parryWhiffCooldown);
+                caster.startCooldown(AbilitySlot.SKILL_2, MiwaCharacter.BATTO, cfg.parryWhiffCooldown);
                 // (Released: the stance the client draws from the status shows through again.)
                 Anim.play(user, "");
                 dev.rick.jjk.core.fx.Fx.play(level, "miwa_parry_whiff", user.position().add(0, 1.1, 0), dev.rick.jjk.hakari.HakariCombat.flat(user), 1f, user.getId());
@@ -108,7 +108,7 @@ final class BattoParryAbility extends Ability {
             JJKConfig.Miwa cfg = MiwaCombat.cfg();
             MiwaState s = MiwaState.of(user);
             s.parryUntil = -1;
-            caster.startCooldown(AbilitySlot.SKILL_5, MiwaCharacter.BATTO, cfg.parryCooldown);
+            caster.startCooldown(AbilitySlot.SKILL_2, MiwaCharacter.BATTO, cfg.parryCooldown);
             MiwaCombat.drawKatana(user);
             Anim.play(user, "miwa_parry");
             setPhase(1, 8);

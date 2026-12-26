@@ -129,7 +129,7 @@ MIWA_MOVES = [
     ('1 Three-Beat Form', ['beat_1', 'beat_2', 'beat_3']),
     ('2 Piercing Advance', ['advance', 'advance_withdraw']),
     ('3 Crosscut Pursuit', ['crosscut_1', 'crosscut_2', 'crosscut_3']),
-    ('4 Iai Step (left)', ['step_left']),
+    ('2 Evening Moon (left)', ['moon_left']),
     ('R Batto Circle', ['batto_enter', 'batto_idle', 'batto_exit']),
     ('Batto 1 Perfect Draw', ['batto_perfect']),
     ('Batto 2 Rising Moon', ['rising_moon']),

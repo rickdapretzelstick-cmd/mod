@@ -33,6 +33,8 @@ import static dev.rick.jjk.client.fx.ClientFx.*;
 public final class MiwaFx {
     static final float[] STEEL = {0.86f, 0.93f, 1f};
     static final float[] PALE = {0.55f, 0.75f, 1f};
+    /** Evening Moon's light. */
+    static final float[] MOON = {1f, 0.95f, 0.8f};
     static final float[] SHEATH = {0.07f, 0.1f, 0.26f};
     static final float[] GOLD_FIT = {0.85f, 0.66f, 0.3f};
     static final float[] UNDER = {0.02f, 0.03f, 0.06f};
@@ -266,6 +268,41 @@ public final class MiwaFx {
                     burst(level, g.add(0, 0.1, 0), q(8), 0.12, Sprite.SMOKE, GREY, 0.35f, 12);
                 }
                 if (mine || isAttackerClose(mc, pos)) ScreenEffects.shake(0.25f, 5);
+            }
+            // --- 2: Evening Moon: the flash at the crouch, the click, and only then the cut ---
+            case "miwa_moon_slip" -> {
+                sound("miwa_step", pos, 0.8f, 1.05f);
+                if (drawn) {
+                    // Only the dust her back foot throws out behind her, low to the ground.
+                    Vec3 g = groundBelow(level, pos).add(d.scale(-0.4)).add(0, 0.08, 0);
+                    for (int i = 0; i < q(10); i++) {
+                        level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, g.x + gauss(0.12), g.y, g.z + gauss(0.12),
+                                -d.x * 0.18 + gauss(0.05), 0.015, -d.z * 0.18 + gauss(0.05));
+                    }
+                }
+            }
+            case "miwa_moon" -> {
+                sound("miwa_m1_draw", pos, 0.8f, 1.35f);
+                if (drawn) {
+                    // A low crescent hung in front of her, thin and still, and a glint where the steel showed.
+                    MiwaSpectacle.arcCut(pos.add(0, -0.05, 0), d, s * 0.72f, 0.05, 1.25, MOON, now, 7);
+                    Flashes.flash(pos.add(d.scale(0.45)).add(0, 0.05, 0), 0.5f, 0.05f, MOON, 0.9f, 3, now);
+                }
+            }
+            case "miwa_moon_click" -> {
+                sound("miwa_sheath", pos, 1f, 1.12f);
+                if (s > 0.5f) sound("miwa_line", pos, 0.4f, 1.1f);
+            }
+            case "miwa_moon_hit" -> {
+                sound("miwa_cut", pos, 1f, 1.05f + RNG.nextFloat() * 0.06f);
+                if (drawn) {
+                    Vec3 side = d.cross(UP).normalize();
+                    // One level line through the waist, where the crescent hung; sparks off its far end.
+                    Vec3 at = pos.add(0, -0.15, 0);
+                    MiwaSpectacle.streak(at.subtract(side.scale(1.5)), at.add(side.scale(1.5)), 0.07f, now, 6);
+                    sparks(level, at.add(side.scale(0.4)), side, q(14), 0.7, MOON, 0.08f, 8);
+                }
+                victimFeedback(p, 0.45f);
             }
             // --- 4: Crosscut Pursuit ---
             case "miwa_burst" -> {

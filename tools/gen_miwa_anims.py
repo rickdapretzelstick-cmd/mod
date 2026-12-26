@@ -606,7 +606,7 @@ def chudan(t, ease='inout', twist=-6.0):
 PARRY_NOTO = ((7.5, 11.0, 7.0), (0.3, -0.6, 0.74), (0.0, -0.7, -0.7))
 
 
-# ---- R in Batto Circle: the parry --------------------------------------------------------------------------------------
+# ---- 2 in Batto Circle: the parry --------------------------------------------------------------------------------------
 
 def parry_clips():
     build('miwa_parry_ready', 400, [
@@ -648,18 +648,43 @@ def batto_walk_clip():
     ], loop=(0, 1100), priority='ATTACK', blend_in=0, step=100, layer='LOWER_BODY')
 
 
-# ---- R · Iai Step ----------------------------------------------------------------------------------------------------
+# ---- 2 · Evening Moon ----------------------------------------------------------------------------------------------
 
-def step_clips():
-    for side, (lean_x, roll) in {'left': (0, -16), 'right': (0, 16), 'back': (-14, 0), 'forward': (16, 0)}.items():
-        low = pose(body(twist=16, lean=8 + lean_x, crouch=4.0, roll=roll * 0.6, head_down=-6),
-                   leg('right', -30, 44, 6, -6), leg('left', 26, 40, 6, 8))
-        build('miwa_step_' + side, 420, [
-            K(0, stance_body(0.6), None, 'saya'),
+def kneel_body(twist, lean, roll=0.0, back=4.0):
+    """Down on the back knee: the front shin upright, its thigh level, the back knee brushing the floor; the chest folded
+    ``lean`` forward and the eyes kept up on them. ``back`` stretches the back leg out behind her."""
+    from scipy.optimize import brentq
+
+    def make(c, shin):
+        p = pose(body(twist=twist, lean=0, crouch=c, head_down=-lean * 0.8, head_turn=-twist * 0.5),
+                 leg('right', -96, 98, 7, -6), leg('left', back, shin, 6, 8))
+        p['chest'] = {'rot': [lean, twist, roll]}
+        return p
+    c = brentq(lambda c: _sole(make(c, 60), 'right') - 24, -3, 16)
+    return make(c, 78.0 - back)
+
+
+def moon_clips():
+    """2 · Evening Moon (Iai, Yuzuki): the slip into a low crouch, then the sword drawn only as far as her arms take it along
+    the scabbard (the flash, tick 6) and home again on the click (tick 9). It never leaves the scabbard."""
+    ready = stance_body(0.6, twist=22)
+    for side, (lean_x, roll) in {'left': (0, -14), 'right': (0, 14), 'back': (-10, 0), 'forward': (8, 0)}.items():
+        # Under the blow: folded forward over a deep front knee, sliding on it.
+        low = kneel_body(24, 30 + lean_x, roll=roll, back=26)
+        coil, snap = kneel_body(36, 24), kneel_body(-4, 15)
+        build('miwa_moon_' + side, 1000, [
+            K(0, ready, None, 'saya'),
             K(60, low, None, 'saya', 'out'),
-            K(230, low, None, 'saya', 'linear'),
-            K(420, stance_body(0.6), None, 'saya', 'inout'),
-        ], blend_in=20, step=50)
+            K(170, low, None, 'saya', 'linear'),
+            K(262, coil, None, 'saya', 'inout'),
+            # The hips turn and the steel shows...
+            K(300, snap, Saya(1.0), 'saya', 'snap'),
+            K(385, kneel_body(-8, 14), Saya(1.0), 'saya', 'out'),
+            # ...and it is home: the click.
+            K(450, kneel_body(6, 18), None, 'saya', 'in'),
+            K(700, kneel_body(10, 20), None, 'saya', 'linear'),
+            K(1000, ready, None, 'saya', 'inout'),
+        ], blend_in=20, step=20)
 
 
 # ---- M1s: two-handed cuts timed to the shared melee (contact on the startup tick) ------------------------------------
@@ -1185,7 +1210,7 @@ def main():
             os.remove(os.path.join(OUT, old))
     parry_clips()
     batto_walk_clip()
-    step_clips()
+    moon_clips()
     m1_clips()
     moveset_clips()
     absolute_clips()

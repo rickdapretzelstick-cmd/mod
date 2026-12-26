@@ -114,7 +114,7 @@ public class MiwaUltimateTests {
         floor(h, 14);
         TrainingDummy g = dummy(h, 9.5, 9.5), m = miwa(h, 5.5, 5.5, null, 0);
         float hp = m.getHealth();
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "Batto Circle");
+        h.assertTrue(press(m, AbilitySlot.SKILL_5), "Batto Circle");
         h.runAfterDelay(8, () -> h.assertTrue(voidDomain(g, 400) != null, "the domain opens"));
         int burn = MiwaCombat.cfg().battoMaxTicks / MiwaCombat.cfg().wardBurn;
         h.runAfterDelay(8 + burn - 8, () -> {
@@ -133,8 +133,8 @@ public class MiwaUltimateTests {
     public void aPartFilledMeterPaysForTheCircleAndAFullOneIsSaved(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy g = dummy(h, 9.5, 9.5), m = miwa(h, 5.5, 5.5, null, full() / 2), saver = miwa(h, 12.5, 5.5, null, full());
-        press(m, AbilitySlot.SKILL_2);
-        press(saver, AbilitySlot.SKILL_2);
+        press(m, AbilitySlot.SKILL_5);
+        press(saver, AbilitySlot.SKILL_5);
         long[] left = new long[1];
         h.runAfterDelay(8, () -> voidDomain(g, 400));
         h.runAfterDelay(14, () -> left[0] = MiwaState.of(m).battoUntil - h.getLevel().getGameTime());
@@ -170,7 +170,7 @@ public class MiwaUltimateTests {
         float hp = t.getHealth();
         h.runAfterDelay(20, () -> {
             h.assertFalse(press(m, AbilitySlot.SKILL_4), "Batto Rush is locked");
-            press(m, AbilitySlot.SKILL_2);
+            press(m, AbilitySlot.SKILL_5);
             h.assertTrue(MiwaState.of(m).absolute, "2 does nothing");
             c.gainAwakening(30);
             h.assertValueEqual(c.awakening(), 0f, "no meter while it is up");
@@ -180,7 +180,7 @@ public class MiwaUltimateTests {
         h.runAfterDelay(end + 14, () -> h.assertTrue(t.getHealth() < hp - 5, "released on whoever is in the ring"));
         h.runAfterDelay(end + 40, () -> {
             h.assertFalse(MiwaState.of(m).batto, "and the stance ended with it");
-            h.assertTrue(c.cooldown(AbilitySlot.SKILL_2) > 0, "its cooldown running");
+            h.assertTrue(c.cooldown(AbilitySlot.SKILL_5) > 0, "its cooldown running");
             h.succeed();
         });
     }
@@ -589,7 +589,7 @@ public class MiwaUltimateTests {
         floor(h, 14);
         var cow = cow(h, 4.5, 7.0);
         TrainingDummy m = miwa(h, 4.5, 4.5, null, 0);
-        h.assertTrue(press(m, AbilitySlot.SKILL_2), "Batto Circle (" + Casters.get(m).lastRefusal + ")");
+        h.assertTrue(press(m, AbilitySlot.SKILL_5), "Batto Circle (" + Casters.get(m).lastRefusal + ")");
         h.runAfterDelay(20, () -> {
             for (int i = 0; i < 6; i++) Combat.state(cow).registerComboHit(m.getUUID(), h.getLevel().getGameTime(), 200, 1);
             face(m, cow.getBoundingBox().getCenter());

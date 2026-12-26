@@ -22,11 +22,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * 2 · New Shadow Style: Batto Circle, her Simple Domain. One technique under two names: the drawing stance and the small
+ * R · New Shadow Style: Batto Circle, her Simple Domain. One technique under two names: the drawing stance and the small
  * domain it spreads around her are the same thing. Pressed, she plants her feet, sinks, sets her hand on the hilt and the
  * other on the scabbard, and the circle is etched on the ground round her. While it is up:
  * <ul>
- *   <li>1, 3 and 4 are their draw-cut forms (Perfect Draw, Rising Moon, Batto Rush: {@link MiwaCharacter#BATTO}), R is
+ *   <li>1, 3 and 4 are their draw-cut forms (Perfect Draw, Rising Moon, Batto Rush: {@link MiwaCharacter#BATTO}), 2 is
  *       the parry; M1 is still her katana chain;</li>
  *   <li>she can't walk, jump or dash in it (a dash leaves it), and everything goes dark for her but what moves (client
  *       render/BattoDark); it reads who crosses into it: whoever came
@@ -34,7 +34,7 @@ import java.util.Set;
  *   <li>as a Simple Domain nothing an enemy domain does reaches her ({@link dev.rick.jjk.core.domain.DomainWards}, {@link
  *       MiwaDefenses.SimpleDomain}). Holding that off is paid for by a part-filled Awakening meter, and the circle's own time
  *       stands still while it is; with none (or a full one, saved for G) its time burns {@code wardBurn} times as fast;</li>
- *   <li>it ends when she presses 2 again, after {@code battoMaxTicks}, when she is stunned, or when she draws out of it (1, 3 or 4). Its cooldown starts when it ends, however it ends.</li>
+ *   <li>it ends when she presses R again, after {@code battoMaxTicks}, when she is stunned, or when she draws out of it (1, 3 or 4). Its cooldown starts when it ends, however it ends.</li>
  * </ul>
  * The state lives in {@link MiwaState} (server) and the synced {@link CombatStatus#BATTO} status (clients: the circle,
  * her stance idle and walk, the HUD's moveset).
@@ -193,7 +193,7 @@ public final class BattoCircleAbility extends Ability {
         s.inside.clear();
         s.enteredAt.clear();
         Statuses.remove(user, CombatStatus.BATTO);
-        caster.startCooldown(AbilitySlot.SKILL_2, MiwaCharacter.BASE, MiwaCombat.cfg().battoCooldown);
+        caster.startCooldown(AbilitySlot.SKILL_5, MiwaCharacter.BASE, MiwaCombat.cfg().battoCooldown);
         caster.markDirty();
         if (user.level() instanceof ServerLevel level) {
             Fx.play(level, "miwa_batto_end", user.position().add(0, 0.9, 0), HakariCombat.flat(user), "manual".equals(reason) ? 1f : 0f, user.getId());

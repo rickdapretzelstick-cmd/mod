@@ -11,7 +11,7 @@ import java.util.WeakHashMap;
 
 /**
  * New Shadow Style's per-life memory, keyed to the living entity: Batto Circle (whether it is up, since and until when,
- * who stands inside and when each came in), the parry window, the free follow-up a parry earns, and Iai Step's
+ * who stands inside and when each came in), the parry window, the free follow-up a parry earns, and Evening Moon's
  * pass-through.
  */
 public final class MiwaState {
@@ -48,13 +48,13 @@ public final class MiwaState {
     /** Tests: the deflect's keys (right, up; -1..1) for someone with no keyboard. */
     @Nullable public float[] steer;
 
-    /** Game time until which R's parry window is open. */
+    /** Game time until which the parry's window is open. */
     public long parryUntil = -1;
     /** Game time until which 1, 3 or 4 is free (after a parry). */
     public long freeUntil = -1;
     /** Whom the parried attack came from: the free follow-up's target. */
     @Nullable public LivingEntity freeTarget;
-    /** Game time until which Iai Step's pass-through lasts, and whether this step already dodged something. */
+    /** Game time until which Evening Moon's slip lasts, and whether this step already dodged something. */
     public long stepUntil = -1;
     public boolean stepDodged;
 

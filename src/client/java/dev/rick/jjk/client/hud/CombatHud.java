@@ -122,7 +122,7 @@ public final class CombatHud {
             java.util.Map.entry("batto_rush", meta("Batto Rush", 0xFFFFFFFF, false, "batto_rush")),
             java.util.Map.entry("batto_parry", meta("Parry", 0xFF9DB8F0, false, "batto_parry")),
             java.util.Map.entry("absolute_batto", meta("Absolute Batto Circle", 0xFFFFD98A, true, "absolute_batto")),
-            java.util.Map.entry("iai_step", meta("Iai Step", 0xFF9DB8F0, false, "iai_step")));
+            java.util.Map.entry("evening_moon", meta("Evening Moon", 0xFFFFF2CF, false, "evening_moon")));
     /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,
             AbilitySlot.SKILL_5, AbilitySlot.ULTIMATE};
