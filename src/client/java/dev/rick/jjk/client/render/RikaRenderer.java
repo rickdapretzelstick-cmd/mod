@@ -88,7 +88,9 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         fade.put(e.getId(), a);
         if (fade.size() > 64) fade.clear();
         s.alpha = a;
-        s.clear = viewFade(e, partial);
+        // (A first death's cameras are placed for her: whole, or not there at all when one stands inside her.)
+        s.clear = !dev.rick.jjk.client.firstdeath.FirstDeathClient.filming() ? viewFade(e, partial)
+                : e.getPosition(partial).add(0, 1.5, 0).distanceToSqr(net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position()) < 1.5 * 1.5 ? 1 : 0;
         carrying(e, s, now, partial);
         // Partly manifested she is mostly black smoke, pale limbs showing through it (JJS): a constant smoky aura.
         if (!s.solid && a > 0.15f && smokedAt.getOrDefault(e.getId(), -1) != e.tickCount && dev.rick.jjk.client.fx.ClientFx.q(2) > 0) {

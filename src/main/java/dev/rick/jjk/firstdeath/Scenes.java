@@ -6,6 +6,7 @@ import dev.rick.jjk.core.combat.Hit;
 import dev.rick.jjk.core.combat.HitResult;
 import dev.rick.jjk.core.fx.BlackFlash;
 import dev.rick.jjk.core.fx.Fx;
+import dev.rick.jjk.miwa.MiwaCombat;
 import dev.rick.jjk.ryu.RyuCombat;
 import dev.rick.jjk.util.Crater;
 import dev.rick.jjk.util.Destruction;
@@ -304,9 +305,9 @@ final class Scenes {
                 fx("hit_launch", chest(t), new Vec3(0, 1, 0), 1f);
                 Fx.shake(level, hero.position(), 30, 0.8f, 10);
             }
-            if (t == 66) rika.moveTo(s.foe(74).add(s.dir().scale(-1.2)).add(0, 1.6, 0), 1.5, 24);
+            if (t == 66) rika.moveTo(s.foe(80).add(s.dir().scale(-2.1)).add(0, -0.7, 0), 1.5, 24);
             if (t == 84) Anim.playOn(rika, "rika_downslam_air");
-            if (t > 88 && t < 94) rika.moveTo(s.foe(t).add(s.dir().scale(-1.2)).add(0, 0.6, 0), 3, 14);
+            if (t > 88 && t < 94) rika.moveTo(s.foe(t).add(s.dir().scale(-1.9)).add(0, 0.2, 0), 3, 14);
             if (t == 94) {
                 Vec3 at = s.foe(t);
                 settle();
@@ -314,6 +315,8 @@ final class Scenes {
                 Fx.shake(level, at, 48, 1.4f, 20);
                 Destruction.flinging(new Destruction.Fling(at, 0.85, 0.5f), () -> Crater.start(level, hero, at.add(0, -0.4, 0), 2.6, 60, 90, SOURCE));
             }
+            // She comes down with it, onto it.
+            if (t == 94) rika.moveTo(s.foe(t).add(s.dir().scale(-1.3)), 3, 12);
             if (t == 104) {
                 rika.setTarget(null);
                 rika.faceToward(s.hero(t).add(0, 1.4, 0));
@@ -376,6 +379,7 @@ final class Scenes {
                 fx("eld_hit", chest(t), dir, 1f);
             }
             if (t == FIRE + HOLD + 8) fx("eld_stop", tip, dir, 1f);
+            if (t == FIRE + HOLD + 22) Anim.releaseHeld(hero);
         }
 
         /** Anyone else standing in it is thrown aside and singed, never killed by somebody else's moment. */
@@ -403,10 +407,14 @@ final class Scenes {
             if (t == 28) sfx("miwa_sheath", s.hero(t), 0.8f);
             if (t == 41) {
                 sfx("miwa_line", s.hero(t), 1.4f);
+                MiwaCombat.drawKatana(hero);
                 Anim.play(hero, "fd_miwa_after");
             }
             if (t == 68) Anim.play(hero, "fd_miwa_noto");
-            if (t == Staging.CLICK) sfx("miwa_sheath", s.hero(t), 1f);
+            if (t == Staging.CLICK) {
+                sfx("miwa_sheath", s.hero(t), 1f);
+                MiwaCombat.sheathe(hero);
+            }
             if (t == Staging.CLICK + 1) sfx("miwa_perfect", chest(t), 0.7f);
             if (t == s.release()) {
                 settle();

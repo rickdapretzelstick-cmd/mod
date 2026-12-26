@@ -84,6 +84,8 @@ public final class FirstDeath {
         @Nullable Staging staging;
         @Nullable Scenes.Play play;
         boolean released;
+        /** The last beat played: each exactly once, though the server ticks on while the game's clock is stopped (or skips). */
+        int played;
 
         Pocket(ServerPlayer hero, LivingEntity foe) {
             this.hero = hero;
@@ -291,7 +293,7 @@ public final class FirstDeath {
                     p.foe.setYHeadRot(s.foeYaw());
                     p.foe.setYBodyRot(s.foeYaw());
                 }
-                p.play.tick(t);
+                while (p.played < Math.min(t, s.thought().length(s)) && POCKETS.contains(p)) p.play.tick(++p.played);
                 if (t >= s.thought().length(s)) close(p, true);
             }
         }

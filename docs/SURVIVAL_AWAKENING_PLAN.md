@@ -1,6 +1,6 @@
 # Survival: "Your first death doesn't kill you"
 
-Status: **plan, nothing built.** Agreed with the user: the concept and all six scenes.
+Status: **the first death and its six scenes are built** (`firstDeath.enabled`, off by default). "Learning the rest" is not: it is still only proposed, and the scene gives the whole kit. Agreed with the user: the concept and all six scenes.
 Shot by shot, camera and multiplayer: `AWAKENING_SCENES.md`.
 Marked *(proposed)*: my own suggestions, not agreed yet.
 

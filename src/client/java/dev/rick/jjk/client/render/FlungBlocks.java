@@ -108,6 +108,8 @@ public final class FlungBlocks {
         for (Block b : BLOCKS) {
             Vec3 at = b.old.lerp(b.pos, partial);
             if (at.distanceToSqr(cam) > 96 * 96) continue;
+            // (Nothing flies into a scene's lens.)
+            if (at.distanceToSqr(cam) < 2.6 * 2.6 && dev.rick.jjk.client.firstdeath.FirstDeathClient.filming()) continue;
             float size = b.rest < REST ? 0.98f : Math.max(0.02f, 0.98f * (1 - (b.rest - REST + partial) / (SINK + 1f)));
             // Lit where it is; inside the ground (its first moment) by the air above.
             BlockPos lit = BlockPos.containing(at);

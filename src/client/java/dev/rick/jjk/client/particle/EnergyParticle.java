@@ -25,6 +25,7 @@ public class EnergyParticle extends SingleQuadParticle {
         }
     }
 
+    private final boolean smoke;
     private final float startSize, endSize;
     private final float startAlpha;
     @Nullable private Vec3 attractor;
@@ -35,6 +36,7 @@ public class EnergyParticle extends SingleQuadParticle {
     public EnergyParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, Sprite sprite,
                           float r, float g, float b, float alpha, float startSize, float endSize, int lifetime) {
         super(level, x, y, z, vx, vy, vz, sprite(sprite));
+        this.smoke = sprite == Sprite.SMOKE;
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
@@ -119,6 +121,10 @@ public class EnergyParticle extends SingleQuadParticle {
         double d = Math.sqrt(cam.distanceToSqr(x, y, z));
         double near = 0.6 + quadSize * 2.5;
         return (float) Mth.clamp((d - quadSize) / near, 0, 1);
+    }
+
+    public boolean smoke() {
+        return smoke;
     }
 
     @Override

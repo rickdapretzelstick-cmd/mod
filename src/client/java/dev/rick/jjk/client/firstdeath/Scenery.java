@@ -196,6 +196,7 @@ public final class Scenery {
     }
 
     private static void block(ClientLevel level, SubmitNodeCollector c, PoseStack ps, Vec3 cam, BlockState state, Vec3 at, Vector3f axis, float turn, float size, BlockPos lit) {
+        if (at.distanceToSqr(cam) < 1.4 * 1.4) return;
         MovingBlockRenderState m = new MovingBlockRenderState();
         m.randomSeedPos = BlockPos.ZERO;
         m.blockPos = lit;

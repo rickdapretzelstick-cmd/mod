@@ -66,16 +66,18 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
                 cmd(o + "fill ~-2 ~ ~-5 ~2 ~2 ~8 air");
                 cmd(o + "setblock ~2 ~2 ~1 torch");
             }
-            case "air" -> cmd(o + "fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 stone");
+            case "air" -> cmd(o + "fill ~-1 ~13 ~-1 ~1 ~13 ~1 stone");
+            case "pad" -> cmd(o + "fill ~-3 ~13 ~-3 ~3 ~13 ~3 stone");
             default -> {}
         }
-        if (place.equals("air")) y += 0;
+        if (place.equals("air") || place.equals("pad")) y += 14;
         double fy = y;
         ctx.runOnClient(mc -> {
             FxClock.pin(() -> mc.level == null ? 0 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L));
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.options.fov().set(70);
             ShowcaseCamera.off();
+            FirstDeathClient.onlooker = false;
         });
         FilmSkins.hero = who.id;
         hud(true);
@@ -83,6 +85,7 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
             var p = hero(s);
             CharacterService.assign(p, null);
             p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().clearContent();
             p.teleportTo(p.level(), x, fy, z, java.util.Set.of(), 0, 0, true);
             Mob m = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(mob)).create(p.level(), EntitySpawnReason.EVENT);
             m.setPos(x + 0.3, fy, z + 1.7);
@@ -90,6 +93,7 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
             m.setYHeadRot(180);
             m.setYBodyRot(180);
             m.setNoAi(true);
+            m.setNoGravity(true);
             if (mob.equals("zombie")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
             p.level().addFreshEntity(m);
         });
@@ -100,10 +104,13 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
         section(scene + "_CHOICE");
         server.runOnServer(s -> {
             var p = hero(s);
-            Entity foe = p.level().getEntities(p, p.getBoundingBox().inflate(4), e -> e instanceof Mob).getFirst();
+            Entity foe = p.level().getEntities(p, p.getBoundingBox().inflate(4), e -> e instanceof Mob).stream().findFirst().orElseThrow(() -> new AssertionError("nobody to hit " + p.position() + ": "
+                    + p.level().getEntities(p, p.getBoundingBox().inflate(40), e -> true)));
             JJKConfig.get().firstDeath.enabled = true;
             p.hurtServer(p.level(), p.damageSources().mobAttack((Mob) foe), 1000);
             JJKConfig.get().firstDeath.enabled = false;
+            ((Mob) foe).setNoAi(false);
+            foe.setNoGravity(false);
         });
         step(5);
         film(1);
@@ -119,17 +126,22 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
         step(7);
         film(1);
         section(scene + "_SCENE");
-        if (out) ctx.runOnClient(mc -> ShowcaseCamera.set(70, 8, 2.4f, 2.5f));
         ctx.runOnClient(mc -> FirstDeathClient.click());
         ctx.waitTicks(3);
         if (ctx.computeOnClient(mc -> FirstDeathClient.stage()) != 1) {
             step(1);
             if (ctx.computeOnClient(mc -> FirstDeathClient.stage()) != 1) throw new AssertionError("no scene: " + server.computeOnServer(s -> FirstDeath.phaseOf(hero(s))));
         }
+        if (out) ctx.runOnClient(mc -> {
+            FirstDeathClient.onlooker = true;
+            ShowcaseCamera.set(70, 8, 2.4f, 2.5f);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        });
         int len = server.computeOnServer(s -> who.length(FirstDeath.stagingOf(hero(s))));
         for (int t = 0; t < len + 6; t += every) {
             film(1);
             step(every - 1);
+            if (out) ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         }
         unfreeze();
         hud(false);

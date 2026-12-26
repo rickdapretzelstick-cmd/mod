@@ -13,7 +13,7 @@ final class SceneScript {
             case YUJI -> t < 44 ? 0.6f + 0.4f * Mth.clamp((t - 24) / 16, 0, 1) : t < 74 ? 0.5f : fade(0.5f, t - 74, 6);
             case HAKARI -> t < 80 ? 0.85f + 0.15f * Mth.clamp((t - 50) / 20, 0, 1) : fade(1, t - 80, 2);
             case YUTA -> t < 56 ? 0.95f : t < 94 ? 0.5f : fade(0.5f, t - 94, 20);
-            case RYU -> t < 48 ? 0.5f + 0.5f * Mth.clamp((t - 14) / 30, 0, 1) : fade(1, t - 48, 1);
+            case RYU -> t < 48 ? 0.5f + 0.35f * Mth.clamp((t - 14) / 30, 0, 1) : fade(0.85f, t - 48, 1);
             case MIWA -> t < Staging.CLICK ? 0.8f : fade(0.8f, t - s.release(), 18);
         };
     }

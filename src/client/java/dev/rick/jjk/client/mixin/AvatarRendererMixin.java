@@ -23,6 +23,17 @@ public abstract class AvatarRendererMixin {
                                 CallbackInfo ci) {
         if (!(entity instanceof net.minecraft.world.entity.player.Player p)) return;
         state.setData(dev.rick.jjk.client.rifle.RifleStance.VIEW, null);
+        if (dev.rick.jjk.client.firstdeath.FirstDeathClient.playing(p.getId())) {
+            // Empty-handed for as long as their moment lasts, whatever they died holding.
+            state.rightHandItemState.clear();
+            state.leftHandItemState.clear();
+            state.rightHandItemStack = net.minecraft.world.item.ItemStack.EMPTY;
+            state.leftHandItemStack = net.minecraft.world.item.ItemStack.EMPTY;
+            state.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+            state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+            state.setData(dev.rick.jjk.client.gear.CursedGear.HOLSTERED, null);
+            return;
+        }
         net.minecraft.world.item.ItemStack tool = dev.rick.jjk.client.gear.CursedGear.equipped(p);
         if (tool.isEmpty()) {
             state.setData(dev.rick.jjk.client.gear.CursedGear.HOLSTERED, null);

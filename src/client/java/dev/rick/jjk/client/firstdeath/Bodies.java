@@ -48,6 +48,16 @@ public final class Bodies {
             return staging != null && staging.thought() == Thought.GOJO && t >= staging.contact() - 2;
         }
 
+        /** Yuta's: sent up by her, until she brings it down. */
+        boolean thrown() {
+            return staging != null && staging.thought() == Thought.YUTA && t >= 60;
+        }
+
+        /** Yuji's: struck, and not yet let go. */
+        boolean folded() {
+            return staging != null && staging.thought() == Thought.YUJI && t >= staging.release();
+        }
+
         boolean cut() {
             return staging != null && staging.thought() == Thought.MIWA && t >= Staging.CLICK;
         }
@@ -60,6 +70,25 @@ public final class Bodies {
     /** Moves everything {@code state} is about to submit at ({@code x}, {@code y}, {@code z}); whether it pushed a pose. */
     public static boolean push(EntityRenderState state, double x, double y, double z, PoseStack ps) {
         Held h = state.getData(HELD);
+        if (h != null && h.thrown()) {
+            // Head over heels on the way up, hanging on its back at the top, and driven down flat.
+            float up = Staging.ease((h.t - 60) / 12f), down = Staging.ease((h.t - 87) / 5f);
+            float turn = 1.15f * up + 0.12f * Mth.sin(h.t * 0.35f) * up * (1 - down) + (Mth.HALF_PI - 1.15f) * down;
+            float mid = h.height / 2, toward = (float) Math.atan2(h.staging.dir().x, h.staging.dir().z);
+            ps.pushPose();
+            ps.mulPose(new Matrix4f().translate((float) x, (float) y + mid, (float) z).rotateY(toward).rotateX(turn).rotateY(-toward)
+                    .translate((float) -x, (float) -y - mid, (float) -z));
+            return true;
+        }
+        if (h != null && h.folded()) {
+            // Lifted off its feet and shaking harder and harder.
+            float k = Staging.ease((h.t - h.staging.release()) / 3f), shake = 0.015f + 0.0015f * (h.t - h.staging.release());
+            float toward = (float) Math.atan2(h.staging.dir().x, h.staging.dir().z);
+            ps.pushPose();
+            ps.mulPose(new Matrix4f().translate((float) x + shake * Mth.sin(h.t * 9.3f), (float) y + 0.18f * k + h.height / 2, (float) z + shake * Mth.cos(h.t * 7.7f))
+                    .rotateY(toward).translate(0, 0, 0.12f * k).rotateX(-0.42f * k).rotateY(-toward).translate((float) -x, (float) -y - h.height / 2, (float) -z));
+            return true;
+        }
         if (h == null || !h.pressed()) return false;
         Staging s = h.staging;
         float laid = s.laid(h.t), in = s.pressed(h.t);
@@ -107,6 +136,21 @@ public final class Bodies {
             set(b.rightLeg, k, 0.1f, 0, 0.3f + 0.12f * in + q * 0.6f);
             set(b.leftLeg, k, -0.05f, 0, -0.38f - 0.1f * in + q * 0.6f);
             set(b.head, k, -0.22f - 0.12f * in, 0.55f + q, 0.12f);
+        } else if (h.folded()) {
+            float k = Staging.ease((h.t - h.staging.release()) / 3f), q = 0.08f * Mth.sin(h.t * 6.1f);
+            set(b.rightArm, 1, Mth.lerp(k, -1.72f, -1.25f + q), 0.15f, 0.2f);
+            set(b.leftArm, 1, Mth.lerp(k, 0.35f, -1.1f - q), -0.15f, -0.25f);
+            set(b.rightLeg, 1, Mth.lerp(k, 0.5f, -0.55f), 0, 0.12f);
+            set(b.leftLeg, 1, Mth.lerp(k, -0.55f, -0.8f + q), 0, -0.1f);
+            set(b.head, 1, Mth.lerp(k, 0.12f, 0.75f), 0.15f + q, 0.1f);
+        } else if (h.thrown()) {
+            float k = Staging.ease((h.t - 60) / 4f), q = Mth.sin(h.t * 0.8f), w = Mth.cos(h.t * 0.65f), down = Staging.ease((h.t - 87) / 4f);
+            // Trailing behind it going up, loose at the top, thrown up in front when it is driven down.
+            set(b.rightArm, k, Mth.lerp(down, -0.6f + 0.4f * q, -1.5f), 0.2f, 1.1f + 0.25f * w);
+            set(b.leftArm, k, Mth.lerp(down, -0.9f - 0.4f * w, -1.7f), -0.2f, -0.9f + 0.25f * q);
+            set(b.rightLeg, k, Mth.lerp(down, -0.5f + 0.3f * w, -0.9f), 0, 0.2f);
+            set(b.leftLeg, k, Mth.lerp(down, 0.1f - 0.3f * q, -0.5f), 0, -0.25f);
+            set(b.head, k, 0.35f - 0.7f * down, 0.2f * q, 0);
         } else if (!h.cut()) {
             // Stopped in the middle of the blow: the whole arm behind it, the weight going onto the front foot.
             set(b.rightArm, 1, -1.72f, -0.28f, 0.12f);

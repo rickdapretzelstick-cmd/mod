@@ -79,7 +79,7 @@ public final class FirstDeathClient {
             v.hung.clear();
             Entity hero = mc.level.getEntity(p.hero()), foe = mc.level.getEntity(p.foe());
             if (p.still() && hero != null) {
-                for (Entity e : mc.level.getEntities(hero, hero.getBoundingBox().inflate(FirstDeath.STILL), FirstDeath::canHang)) v.hung.add(e.getId());
+                for (Entity e : mc.level.getEntities(hero, hero.getBoundingBox().inflate(FirstDeath.STILL), FirstDeath::canHang)) if (e != foe) v.hung.add(e.getId());
             }
             if (hero != null && fresh) {
                 Vec3 way = foe == null ? hero.getLookAngle() : foe.position().subtract(hero.position());
@@ -114,11 +114,25 @@ public final class FirstDeathClient {
         return false;
     }
 
+    /** Whether {@code id} is the one whose scene is playing (its poses are the scene's). */
+    public static boolean playing(int id) {
+        View v = VIEWS.isEmpty() ? null : VIEWS.get(id);
+        return v != null && v.scene();
+    }
+
+    /** Whether it is dark on this screen: thin smoke may not pass for something near then, or the bright sky shows in it. */
+    public static boolean dimmed() {
+        return dark > 0.02f || darkOld > 0.02f;
+    }
+
+    /** Films: this player's own scene drawn as somebody standing by would see it. */
+    public static boolean onlooker;
+
     /** The first death this player is dying, or null. */
     @Nullable
     static View own() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player == null || VIEWS.isEmpty() ? null : VIEWS.get(mc.player.getId());
+        return mc.player == null || onlooker || VIEWS.isEmpty() ? null : VIEWS.get(mc.player.getId());
     }
 
     /** Whether this player is in the middle of their own. */
@@ -164,7 +178,8 @@ public final class FirstDeathClient {
 
     // ---------------------------------------------------------------- where they are drawn
 
-    /** Puts a body of the pair where the script has it at this instant, and says how it is held. */
+    /** (Called twice: for the pose worked out in the middle, and again once the game has had its own say.)
+     * Puts a body of the pair where the script has it at this instant, and says how it is held. */
     public static void extract(LivingEntity e, EntityRenderState state, float partial) {
         if (VIEWS.isEmpty()) {
             state.setData(Bodies.HELD, null);
@@ -180,12 +195,15 @@ public final class FirstDeathClient {
             if (!v.scene()) {
                 if (foe) {
                     state.ageInTicks = e.tickCount;
+                    if (state instanceof LivingEntityRenderState l) l.hasRedOverlay = false;
                     state.setData(Bodies.HELD, new Bodies.Held(null, -1, e.position(), e.getBbWidth(), e.getBbHeight(), e.getId()));
                 }
                 return;
             }
             Staging s = v.p.staging();
             float t = v.t(partial);
+            // The two of them can be made out however dark it is.
+            state.lightCoords = net.minecraft.util.LightCoordsUtil.max(state.lightCoords, net.minecraft.util.LightCoordsUtil.pack(12, 0));
             LivingEntityRenderState l = state instanceof LivingEntityRenderState x ? x : null;
             if (hero) {
                 place(state, s.hero(t));
@@ -198,10 +216,33 @@ public final class FirstDeathClient {
                 return;
             }
             boolean gone = !s.spared() && (s.thought() == Thought.GOJO || s.thought() == Thought.RYU || s.thought() == Thought.MIWA);
+            if (s.thought() == Thought.YUJI && !s.spared() && t >= s.release() && t < s.release() + dev.rick.jjk.config.JJKConfig.get().general.blackFlashFinisherTicks) {
+                // Dead on its feet: held in the contact, folded over his fist, until the flash lets it go.
+                place(state, s.foe(t));
+                if (l != null) {
+                    l.deathTime = 0;
+                    l.bodyRot = s.foeYaw();
+                    l.yRot = 0;
+                    l.xRot = 0;
+                    l.hasRedOverlay = false;
+                }
+                state.setData(Bodies.HELD, new Bodies.Held(s, t, s.foe(t), s.width(), s.height(), e.getId()));
+                return;
+            }
             if (t >= s.release()) {
                 // (The moment before the server's word that it is gone.)
                 if (gone) state.isInvisible = true;
                 if (gone && l != null) l.isInvisibleToPlayer = true;
+                if (s.thought() == Thought.YUTA && !s.spared() && l != null) {
+                    // Flat in the hole she put it in.
+                    Vec3 in = s.foe(s.release());
+                    place(state, new Vec3(in.x, Math.min(state.y, in.y), in.z));
+                    l.bodyRot = s.foeYaw();
+                    l.yRot = 0;
+                    l.xRot = 0;
+                    l.deathTime = 20;
+                    l.hasRedOverlay = false;
+                }
                 return;
             }
             Vec3 at = s.foe(t);

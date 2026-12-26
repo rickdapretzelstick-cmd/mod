@@ -156,12 +156,14 @@ public final class FirstDeathHud {
         // The last one holds the whole screen's breath.
         float close = Mth.clamp((t - 48) / 26, 0, 1);
         int rw = Math.round(38 * size), rh = Math.round(48 * size), gap = Math.round(8 * size);
-        int x0 = w / 2 - (rw * 3 + gap * 2) / 2, y0 = Math.round(h * 0.15f + drop);
+        // Beside him while they turn (his face is the other half of it); the middle of everything when they land.
+        float mid = Mth.lerp(Mth.clamp((t - 78) / 3, 0, 1), 0.31f, 0.5f);
+        int x0 = Math.round(w * mid) - (rw * 3 + gap * 2) / 2, y0 = Math.round(h * Mth.lerp(Mth.clamp((t - 78) / 3, 0, 1), 0.5f - 0.5f * rh / h, 0.15f) + drop);
         for (int i = 0; i < 3; i++) {
             int x = x0 + i * (rw + gap);
             boolean set = t >= STOP[i];
             float since = t - STOP[i], pop = set ? Math.max(0, 1 - since / 5) : 0;
-            float dim = i < 2 && !set || t >= 80 ? 1 : i < 2 ? 1 - 0.55f * close : 1;
+            float dim = i < 2 && set && t < 80 ? 1 - 0.35f * close : 1;
             int up = Math.round(pop * 5 * size), a = Math.round(255 * in * out * dim);
             g.fill(x - 3 - up, y0 - 3 - up, x + rw + 3 + up, y0 + rh + 3 + up, a << 24 | (set ? 0xF0C040 : 0x7A5A30));
             g.fillGradient(x, y0, x + rw, y0 + rh, a << 24 | 0xFFFFFF, a << 24 | 0xCFC8DC);

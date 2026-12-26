@@ -1,6 +1,6 @@
 # The awakening scenes: storyboard, camera and multiplayer
 
-Companion to `SURVIVAL_AWAKENING_PLAN.md`. Status: **design, nothing built.** Times are targets, to be tuned by eye.
+Companion to `SURVIVAL_AWAKENING_PLAN.md`. Status: **all six built** (off by default: `firstDeath.enabled`); checked in photo bursts from the hero's screen and from beside it. Times are targets, to be tuned by eye.
 
 ## 1. What every scene obeys
 

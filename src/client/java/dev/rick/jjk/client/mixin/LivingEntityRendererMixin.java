@@ -17,6 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityRendererMixin {
     @Shadow protected EntityModel<?> model;
 
+    /** The game sets which way a body faces and whether it is flushed red after ours: a first death has the last word. */
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
+    private void jjk$firstDeath(net.minecraft.world.entity.LivingEntity e, LivingEntityRenderState state, float partial, CallbackInfo ci) {
+        dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(e, state, partial);
+    }
+
     /** What a body held in a first death has in its hand goes where the scene has put its arm. */
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))

@@ -22,7 +22,18 @@ public final class Glow {
      * Purple's core showed clear wedges where the world came through. Light added on top should never hide anything.
      */
     private static RenderType additive() {
-        var base = net.minecraft.client.renderer.RenderPipelines.LIGHTNING;
+        var pipeline = depthless(net.minecraft.client.renderer.RenderPipelines.LIGHTNING, "glow");
+        return dev.rick.jjk.client.mixin.RenderTypeInvoker.jjk$create("jjk_glow",
+                net.minecraft.client.renderer.rendertype.RenderSetup.builder(pipeline).sortOnUpload().createRenderSetup());
+    }
+
+    /** Vanilla's see-through particles, writing no depth. */
+    public static final net.minecraft.client.particle.SingleQuadParticle.Layer THIN = new net.minecraft.client.particle.SingleQuadParticle.Layer(true,
+            net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT.textureAtlasLocation(),
+            depthless(net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_PARTICLE, "thin_particle"),
+            net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT.oitPipelineSet());
+
+    private static com.mojang.renderpearl.api.pipeline.RenderPipeline depthless(com.mojang.renderpearl.api.pipeline.RenderPipeline base, String name) {
         var snippet = new com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet(base.getShaders(), java.util.Optional.of(base.getShaderDefines()),
                 java.util.Optional.of(base.getBindGroupLayouts()), base.getColorTargetStates().toArray(new com.mojang.renderpearl.api.pipeline.ColorTargetState[0]),
                 base.getColorTargetStates().size(),
@@ -30,9 +41,7 @@ public final class Glow {
                 java.util.Optional.of(base.getPolygonMode()), java.util.Optional.of(base.isCull()),
                 base.getVertexFormatBindings().toArray(new com.mojang.renderpearl.api.vertex.VertexFormat[0]), java.util.Optional.of(base.getPrimitiveTopology()),
                 base.pushConstantSize());
-        var pipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(snippet).withLocation(dev.rick.jjk.JJK.id("pipeline/glow")).build();
-        return dev.rick.jjk.client.mixin.RenderTypeInvoker.jjk$create("jjk_glow",
-                net.minecraft.client.renderer.rendertype.RenderSetup.builder(pipeline).sortOnUpload().createRenderSetup());
+        return com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(snippet).withLocation(dev.rick.jjk.JJK.id("pipeline/" + name)).build();
     }
 
     /** Alpha-blended (not additive) position-colour quads: the "ink" copy of a glow, which shows on white. */
