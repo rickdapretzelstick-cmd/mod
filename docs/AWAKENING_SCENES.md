@@ -41,33 +41,35 @@ Choosing stays in first person on purpose: the thing that is about to kill you i
 
 ## 3. The scenes
 
-### Yuji: "Hit it back." (about 5.5 s)
+### Yuji: "Hit it back." (6.5 s)
 
-| Time | Camera | Action | Sound |
-|---|---|---|---|
-| 0.0 | close, side on | Full speed. He slips it: the blow scrapes past his cheek | cloth, one breath |
-| 0.6 | on the ground, behind the attacker's feet | His foot slams down inside its guard. The ground cracks | a stomp |
-| 1.2 | tight on the fist | It drives forward, blue energy trailing behind it, late | rising |
-| 1.8 | the same shot, held | The energy catches the fist. Everything stops for four ticks | **silence** |
-| 2.0 | ink frame: two black shapes on red | Contact | the crack |
-| 2.2 | wide, side on, quarter speed | The Black Flash opens through it. It folds around his fist | the hit rolling out, low |
-| 3.6 | locked wide shot, full speed | It is thrown out of frame and is dead before it lands | distance |
-| 4.4 | low, in front of him | He looks at his own smoking fist, as surprised as anyone | breath, embers |
-| 5.2 | push in to his eyes, into first person | Your fist, still smoking, in your view | the world comes back |
+| Time | Camera | Action |
+|---|---|---|
+| 0.0 | close, side on | He slips it: the blow scrapes past his cheek |
+| 0.7 | on the ground, behind the attacker's feet | His foot slams down inside its guard |
+| 1.2 | from under his fist, his face over it | The fist comes back; the energy trails it, late |
+| 2.2 | wide, side on | **The Black Flash.** It folds round his fist and they both hang there |
+| 2.7 | his face | He goes on driving it in, lower, his whole back behind it |
+| 3.2 | low, behind the punch | It comes up off its feet |
+| 3.7 | down range, looking back | It is gone past the lens; the red fracture is left standing behind him |
+| 4.1 | low, behind him | Where it went |
+| 4.8 | front, low | He stands and looks at the fist that did that, as surprised as anyone |
+| 5.7 | push in to his eyes, into first person | |
 
-### Hakari: "Bet everything." (about 7 s)
+### Hakari: "Bet everything." (9.6 s)
 
-| Time | Camera | Action | Sound |
-|---|---|---|---|
-| 0.0 | snap zoom to his face | He grins. **The blow lands.** It would have killed him | a coin flicked |
-| 0.5 | front on | Three reels drop between him and the attacker, already spinning | reels |
-| 1.0 | snap zoom, on the beat | **7** | ding |
-| 1.7 | snap zoom, closer | **7** | ding, higher |
-| 2.4 | tight on the last reel | It slows. A 6... it nearly stops... | reels dying, his heartbeat fading |
-| 3.6 | the same shot, held | It hangs between the 6 and the 7 | **silence** |
-| 4.0 | hard cut wide | **7.** Jackpot. Light and colour burst out, the wound closes, he stands up straight | his theme drops |
-| 4.4 | low, moving with him, cuts on the beat | One, two, and a kick that sends it out of frame | hits on the beat |
-| 6.2 | front on | He dusts his jacket and walks at the camera, into first person | music carries on, fading |
+| Time | Camera | Action |
+|---|---|---|
+| 0.0 | side on, his arm's side | **The blow lands and takes his left arm.** It bursts into blocks (no blood) |
+| 0.6 | close on his bowed face, reels beside it | **7** ... **7** ... and the last one slows |
+| 3.6 | the same, held | He lifts his head and grins. Silence |
+| 4.0 | hard cut wide | **7-7-7.** Jackpot, his theme drops |
+| 4.6 | close, on the empty shoulder | **The arm grows back block by block,** shoulder to fingertips: green cubes fly in, snap into place and turn into sleeve and skin |
+| 6.0 | the same, held | He turns the new hand over and makes a fist of it |
+| 6.7 | low, side on | The new arm throws the first punch; two, and a kick that sends it out of frame |
+| 8.4 | front on | He rolls the new shoulder, into first person |
+
+The regrowth is `VoxelArm`: it takes the arm's own drawn surface, so it works with any skin or sleeve.
 
 ### Yuta: "Don't leave me alone." (about 7.5 s)
 
@@ -77,22 +79,24 @@ Choosing stays in first person on purpose: the thing that is about to kill you i
 | 1.0 | over his shoulder, on the attacker | A huge pale hand comes into frame past his ear and closes around the blow | bone, creaking |
 | 1.8 | from the ground, straight up | **Rika is there**, filling the sky above them both. Only now do we see the size of her | **silence**, then her voice |
 | 2.8 | wide, side on | She launches it. It leaves the top of the frame | a boom |
-| 3.4 | up in the air with it, looking down | It hangs, turning. Yuta is a dot. She is suddenly above it | wind |
-| 4.2 | ground level, locked | She drives it into the ground. Earth and broken blocks fly past the lens | the slam |
+| 3.4 | up in the air with it, looking down at the ground | It hangs, turning, a long way up. She is suddenly up there too | wind |
+| 4.5 | far back, following it down | She drives it into the ground. Earth and dust, no rings | the slam |
 | 5.4 | close, side on | Dust. Her enormous hand stops beside his face, very gently | quiet |
 | 6.6 | his eyes | She fades like smoke. First person: her hand is the last thing to go | the world comes back |
 
-### Ryu: "Give it all I've got." (about 6.5 s)
+### Ryu: "Give it all I've got." (7.6 s)
 
-| Time | Camera | Action | Sound |
-|---|---|---|---|
-| 0.0 | low, in front | He catches the blow with one hand and holds it there | a dull thud |
-| 0.8 | close, side on | He leans back. Light gathers at his brow, air pulls inward, small stones lift | a deep charge |
-| 2.0 | very far back, him tiny, sky huge | The light shrinks to a point | **silence** |
-| 2.4 | the same wide shot | **The beam.** It crosses the whole frame and grows to full width | the release |
-| 3.2 | behind the attacker, looking into it | It is a black shape in white, then nothing | everything |
-| 4.4 | wide, from above | A burning trench running to the horizon, him at one end | low rumble |
-| 5.6 | behind him, over the shoulder | Smoke off his hair. He breathes out. Into first person, looking down the trench | the world comes back |
+| Time | Camera | Action |
+|---|---|---|
+| 0.0 | close, in front | He catches the blow with one hand and holds it there |
+| 0.8 | from the ground | Light gathers at his brow, and pieces of the ground lift out of it round him |
+| 1.5 | close, down his arm | He looks at it along the arm |
+| 2.1 | far back, him tiny | Everything goes dark but a point of light. **Silence** |
+| 2.4 | the same shot | **The beam.** It crosses the whole frame; the hanging pieces are thrown off him |
+| 3.2 | behind the attacker, looking into it | It is a black shape in white, then nothing |
+| 4.3 | above him | The trench, still glowing, going to embers |
+| 5.4 | front, low | He sweeps his hair back up with one hand, and looks at what he made |
+| 6.9 | his eyes, into first person | |
 
 ### Miwa: "Draw." (about 8 s)
 

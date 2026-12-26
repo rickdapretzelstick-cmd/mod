@@ -270,7 +270,7 @@ final class Scenes {
             if (t == Staging.REGROW) sfx("jackpot_heal", hero.position().add(0, 1.4, 0), 1.2f);
             if (t > Staging.REGROW + 4 && t < Staging.REGROW + 32 && t % 4 == 0) sfx("rhythm_tick", hero.position().add(0, 1.4, 0), 0.5f);
             if (t == Staging.REGROW + 36) sfx("gamble_stop", hero.position().add(0, 1.4, 0), 1f);
-            if (t > 80 && t < 180 && t % 5 == 0) fx("jackpot_aura", s.hero(t).add(0, 1, 0), Vec3.ZERO, 1f);
+            if (t > Staging.REGROW + 38 && t < 180 && t % 5 == 0) fx("jackpot_aura", s.hero(t).add(0, 1, 0), Vec3.ZERO, 1f);
             // The first one back is with the new arm.
             if (t == Staging.PUNCH - 3) Anim.play(hero, "light_2");
             if (t == Staging.PUNCH2 - 3) Anim.play(hero, "light_1");
@@ -325,7 +325,7 @@ final class Scenes {
             if (t == 94) {
                 Vec3 at = s.foe(t);
                 settle();
-                Fx.play(level, "rika_downslam", at, new Vec3(0, -1, 0), 1.6f, rika.getId());
+                Fx.play(level, "rika_slam_scene", at, new Vec3(0, -1, 0), 1.6f, rika.getId());
                 Fx.shake(level, at, 48, 1.4f, 20);
                 Destruction.flinging(new Destruction.Fling(at, 0.8, 0.3f), () -> Crater.start(level, hero, at.add(0, -0.4, 0), 2.6, 60, 90, SOURCE));
             }

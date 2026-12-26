@@ -377,16 +377,18 @@ final class YutaFx {
                 sound(p.id().equals("rika_haymaker_windup") ? "rika_haymaker" : "rika_move", pos, 1.3f, 1f);
                 if (drawn) burst(level, pos, q(10), 0.06, Sprite.SMOKE, SMOKE, 0.6f, 14);
             }
-            case "rika_smash", "rika_dunk", "rika_downslam", "rika_double_slam", "rika_slam" -> {
+            case "rika_smash", "rika_dunk", "rika_downslam", "rika_double_slam", "rika_slam", "rika_slam_scene" -> {
                 sound("yuta_slam", pos, 1.5f, 0.95f);
                 if (drawn) {
                     // Her fist coming down: a shockwave, the floor thrown up, dust and her black smoke.
                     Flashes.flash(pos.add(0, 0.5, 0), 2.6f * s, 0.4f, WHITE, 1f, 4, now);
-                    Flashes.ground(pos, 0.5f, 3.5f * s, GREY, 0.7f, 14, now);
-                    Flashes.ripple(pos, up, 0.5f, 4.5f * s, WHITE, 0.7f, 12, now);
+                    // (In a first death it is earth and dust alone: no rings, and nothing over the two of them.)
+                    boolean scene = p.id().equals("rika_slam_scene");
+                    if (!scene) Flashes.ground(pos, 0.5f, 3.5f * s, GREY, 0.7f, 14, now);
+                    if (!scene) Flashes.ripple(pos, up, 0.5f, 4.5f * s, WHITE, 0.7f, 12, now);
                     debris(level, pos, q(24), 0.55);
                     burst(level, pos, q(14), 0.18, Sprite.SMOKE, GREY, 0.9f, 20);
-                    smoke(level, pos.add(0, 1.2, 0), q(10), 0.6, 0.8f, 1.6f, 16);
+                    if (!scene) smoke(level, pos.add(0, 1.2, 0), q(10), 0.6, 0.8f, 1.6f, 16);
                 }
                 distanceShake(pos, 20, 0.7f);
             }

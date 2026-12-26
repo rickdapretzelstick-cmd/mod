@@ -192,10 +192,11 @@ public final class SceneCamera implements CameraDirector.Stage {
                 .to(43, 46, shot(k -> h(1.18).add(n().scale(0.12)), k -> h(0.72 + 0.06 * k).add(n().scale(0.85)).add(out(1.45 - 0.25 * k))))
                 .to(54, 52, shot(k -> h(1.2).lerp(s.foe(43).add(0, s.height() * 0.6, 0), 0.6), k -> h(1.0).lerp(s.foe(43), 0.6).add(out((4.2 - 0.3 * k) * big())).add(0, 0.9, 0)))
                 // Into his face past it, while he goes on driving it in; then from low behind the punch.
-                .to(63, 40, shot(k -> h(1.35).add(n().scale(0.3)), k -> s.foe(43).add(n().scale(0.35)).add(out((1.55 - 0.15 * k) * Math.sqrt(big()))).add(0, 1.75, 0)))
+                .to(63, 42, shot(k -> h(1.38).add(n().scale(0.45)), k -> h(1.2).add(n().scale(0.5)).add(out(1.9 - 0.2 * k))))
                 .to(74, 58, shot(k -> f(0.75), k -> h(0.45).subtract(n().scale(0.9 + 0.3 * k)).add(out(1.5))))
                 // It comes past the camera, and he is left standing in what it left behind.
-                .to(92, 60, shot(k -> h(1.25).add(n().scale(0.5)), k -> h(0.65).add(n().scale(Math.min(open, 5.4))).add(out(1.5 + 0.2 * k))))
+                .to(81, 60, shot(k -> h(1.25).add(n().scale(0.5)), k -> h(0.65).add(n().scale(Math.min(open, 5.4))).add(out(1.5 + 0.2 * k))))
+                .to(95, 56, shot(k -> h(1.35).add(n().scale(1.0)), k -> h(0.6).subtract(n().scale(1.5 + 0.2 * k)).add(out(1.7))))
                 .to(114, 44, shot(k -> h(1.3).add(n().scale(0.25)), k -> h(1.12).add(n().scale(1.75 - 0.2 * k)).add(out(1.1))))
                 .eyes(50, 1.8);
     }
@@ -227,8 +228,8 @@ public final class SceneCamera implements CameraDirector.Stage {
                 .to(55, 68, shot(k -> h(2.5 + 0.3 * k).subtract(n().scale(0.5)), k -> h(0.35).add(n().scale(1.7)).add(out(2.3))))
                 .to(66, 62, shot(k -> h(1.4 + 1.6 * Shots.ease(k)).add(n().scale(1.4)), k -> h(1.0).add(n().scale(0.9)).add(out(5.4 * big()))))
                 // Up there with it, looking down: how far it is, and what is up there too.
-                .to(87, 62, shot(k -> f(0.4).subtract(n().scale(0.9)), k -> s.foe(80).add(0, 2.9 - 0.9 * k, 0).add(n().scale(0.9)).add(out((3.3 - 0.4 * k) * big()))))
-                .to(114, 58, shot(k -> s.foe(94).add(0, 1.0 + 0.5 * Math.max(0, s.foe(Math.min(94, now())).y - s.foe(94).y), 0), k -> s.foe(94).add(0, 1.5 + 0.5 * k, 0).subtract(n().scale(2.4)).add(out((6.2 - 0.5 * k) * big()))))
+                .to(90, 62, shot(k -> f(0.4).subtract(n().scale(0.9)), k -> s.foe(80).add(0, 2.9 - 0.9 * k, 0).add(n().scale(0.9)).add(out((3.3 - 0.4 * k) * big()))))
+                .to(114, 58, shot(k -> s.foe(94).add(0, 1.0 + 0.42 * Math.max(0, s.foe(Math.min(94, now())).y - s.foe(94).y), 0), k -> s.foe(94).add(0, 1.5 + 0.5 * k, 0).subtract(n().scale(2.4)).add(out((7.0 - 0.9 * k) * big()))))
                 .to(136, 46, shot(k -> h(1.75).add(n().scale(0.65)).add(out(1, 0.7)), k -> h(1.5).add(n().scale(3.5 - 0.35 * k)).add(out(1, -1.25))))
                 .eyes(48, 1.8);
     }
