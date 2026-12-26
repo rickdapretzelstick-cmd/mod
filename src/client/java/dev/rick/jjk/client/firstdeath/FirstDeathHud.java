@@ -150,14 +150,14 @@ public final class FirstDeathHud {
     private static final int[] STOP = {20, 34, 80};
 
     private static void reels(GuiGraphicsExtractor g, Font font, int w, int h, float t) {
-        if (t < 9 || t > 94) return;
-        float in = Mth.clamp((t - 9) / 5, 0, 1), out = Mth.clamp((94 - t) / 8, 0, 1);
-        float size = h / 270f * 1.9f, drop = (1 - in * in * (3 - 2 * in)) * -h * 0.6f;
+        if (t < 9 || t > 92) return;
+        float in = Mth.clamp((t - 9) / 5, 0, 1), out = Mth.clamp((92 - t) / 5, 0, 1);
+        float size = h / 270f * Mth.lerp(Mth.clamp((t - 79) / 3, 0, 1), 1.9f, 1.35f), drop = (1 - in * in * (3 - 2 * in)) * -h * 0.6f;
         // The last one holds the whole screen's breath.
         float close = Mth.clamp((t - 48) / 26, 0, 1);
         int rw = Math.round(38 * size), rh = Math.round(48 * size), gap = Math.round(8 * size);
         // Beside him while they turn (his face is the other half of it); the middle of everything when they land.
-        float mid = Mth.lerp(Mth.clamp((t - 78) / 3, 0, 1), 0.31f, 0.5f);
+        float mid = Mth.lerp(Mth.clamp((t - 78) / 3, 0, 1), SceneCamera.mirrored() ? 0.69f : 0.31f, 0.5f);
         int x0 = Math.round(w * mid) - (rw * 3 + gap * 2) / 2, y0 = Math.round(h * Mth.lerp(Mth.clamp((t - 78) / 3, 0, 1), 0.5f - 0.5f * rh / h, 0.15f) + drop);
         for (int i = 0; i < 3; i++) {
             int x = x0 + i * (rw + gap);
@@ -180,7 +180,7 @@ public final class FirstDeathHud {
         }
         if (t >= 80) {
             float k = t - 80, pop = 4.2f + Math.max(0, 2.5f - k / 2);
-            CinematicPanels.labelCentered(g, font, "JACKPOT", w / 2f, h * 0.56f, pop, CinematicPanels.mix(0xFFF0C040, 0xFF4CF0A0, 0.5f + 0.5f * Mth.sin(k)) | 0xFF000000, out);
+            CinematicPanels.labelCentered(g, font, "JACKPOT", w / 2f, h * 0.72f, pop, CinematicPanels.mix(0xFFF0C040, 0xFF4CF0A0, 0.5f + 0.5f * Mth.sin(k)) | 0xFF000000, out);
         }
     }
 

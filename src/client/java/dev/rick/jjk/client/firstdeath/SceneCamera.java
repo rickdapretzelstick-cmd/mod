@@ -39,6 +39,7 @@ public final class SceneCamera implements CameraDirector.Stage {
         open = Math.max(1.5, Shots.clearance(high, high.add(n().scale(9))) - 0.6);
         side = Shots.clearance(mid, mid.add(out(1, 6))) >= Shots.clearance(mid, mid.add(out(-1, 6))) - 0.5 ? 1 : -1;
         if (s.thought() == dev.rick.jjk.firstdeath.Thought.MIWA && Shots.clearance(mid, mid.add(out(-1, 4.5))) > 4) side = -1; // (the side she wears it on)
+        if (s.thought() == dev.rick.jjk.firstdeath.Thought.HAKARI && Shots.clearance(mid, mid.add(out(-1, 3.2))) > 2.6) side = -1; // (the arm)
         seq = CameraDirector.reducedMotion() ? stills() : switch (s.thought()) {
             case GOJO -> gojo();
             case YUJI -> yuji();
@@ -47,6 +48,11 @@ public final class SceneCamera implements CameraDirector.Stage {
             case RYU -> ryu();
             case MIWA -> miwa();
         };
+    }
+
+    /** Seen from his left (Hakari's reels go on whichever side of the picture the attacker isn't behind). */
+    static boolean mirrored() {
+        return side < 0;
     }
 
     // ---------------------------------------------------------------- where things are now
@@ -114,7 +120,7 @@ public final class SceneCamera implements CameraDirector.Stage {
             Vec3 to = f.look().subtract(f.pos()), flat = to.multiply(1, 0, 1).normalize();
             var win = Minecraft.getInstance().getWindow();
             double half = Math.tan(Math.toRadians(fovNow()) / 2) * win.getWidth() / Math.max(1, win.getHeight());
-            return new Frame(f.pos(), f.look().add(new Vec3(flat.z, 0, -flat.x).scale(half * share * to.length())));
+            return new Frame(f.pos(), f.look().add(new Vec3(flat.z, 0, -flat.x).scale(half * (side < 0 ? -share : share) * to.length())));
         };
     }
 
@@ -182,24 +188,35 @@ public final class SceneCamera implements CameraDirector.Stage {
         return new Cuts()
                 .to(14, 52, shot(k -> h(1.45).add(n().scale(0.5)), k -> h(1.5).add(n().scale(0.3)).add(out(2.0 - 0.2 * k))))
                 .to(23, 60, shot(k -> h(0.75), k -> s.foe(0).add(n().scale(0.5 + s.width() / 2)).add(out(0.55 + s.width() * 0.4)).add(0, 0.28, 0)))
-                .to(43, 44, shot(k -> h(1.12).add(n().scale(0.1)), k -> h(1.12).add(n().scale(0.45)).add(out(1.85 - 0.35 * k))))
-                .to(74, 52, shot(k -> h(1.2).lerp(s.foe(43).add(0, s.height() * 0.6, 0), 0.6), k -> h(1.0).lerp(s.foe(43), 0.6).add(out((4.4 - 0.7 * k) * big())).add(0, 0.9, 0)))
-                .to(98, 62, shot(k -> h(1.3).add(n().scale(0.8 * open)), k -> h(1.7).subtract(n().scale(3.4)).add(out(2.6))))
-                .eyes(50, 2.0);
+                // From under his fist: his face over it, and what he is about to hit.
+                .to(43, 46, shot(k -> h(1.18).add(n().scale(0.12)), k -> h(0.72 + 0.06 * k).add(n().scale(0.85)).add(out(1.45 - 0.25 * k))))
+                .to(54, 52, shot(k -> h(1.2).lerp(s.foe(43).add(0, s.height() * 0.6, 0), 0.6), k -> h(1.0).lerp(s.foe(43), 0.6).add(out((4.2 - 0.3 * k) * big())).add(0, 0.9, 0)))
+                // Into his face past it, while he goes on driving it in; then from low behind the punch.
+                .to(63, 40, shot(k -> h(1.35).add(n().scale(0.3)), k -> s.foe(43).add(n().scale(0.35)).add(out((1.55 - 0.15 * k) * Math.sqrt(big()))).add(0, 1.75, 0)))
+                .to(74, 58, shot(k -> f(0.75), k -> h(0.45).subtract(n().scale(0.9 + 0.3 * k)).add(out(1.5))))
+                // It comes past the camera, and he is left standing in what it left behind.
+                .to(92, 60, shot(k -> h(1.25).add(n().scale(0.5)), k -> h(0.65).add(n().scale(Math.min(open, 5.4))).add(out(1.5 + 0.2 * k))))
+                .to(114, 44, shot(k -> h(1.3).add(n().scale(0.25)), k -> h(1.12).add(n().scale(1.75 - 0.2 * k)).add(out(1.1))))
+                .eyes(50, 1.8);
     }
 
-    /** Snap zooms on the beat: a game show. */
+    /** Snap zooms on the beat: a game show. On the side of the arm he is about to lose. */
     private static ShotSequence hakari() {
+        float jackpot = 80, grown = Staging.REGROW + 38;
         return new Cuts()
-                .to(9, 60, shot(k -> h(1.55), k -> h(1.5).add(n().scale(0.95)).add(out(1.0 - 0.15 * Shots.ease(k * 3)))))
-                .to(20, 54, beside(0.5, shot(k -> h(1.25), k -> h(1.35).add(n().scale(1.15)).add(out(2.6 - 0.2 * k)))))
-                .to(34, 48, beside(0.5, shot(k -> h(1.35), k -> h(1.35).add(n().scale(1.05)).add(out(2.0 - 0.15 * k)))))
-                .to(56, 42, beside(0.52, shot(k -> h(1.45), k -> h(1.42).add(n().scale(1.1)).add(out(1.6 - 0.15 * k)))))
-                .to(80, 34, beside(0.54, shot(k -> h(1.55), k -> h(1.5).add(n().scale(1.2)).add(out(1.35 - 0.12 * k)))))
-                .to(93, 66, shot(k -> h(1.2).lerp(f(0.5), 0.35), k -> h(0.7).add(n().scale(0.8)).add(out((4.4 + 0.5 * k) * big()))))
-                .to(107, 54, shot(k -> h(1.25).lerp(f(0.6), 0.5), k -> h(0.75).lerp(f(0.3), 0.4).add(out((2.7 - 0.25 * k) * big()))))
-                .to(126, 60, shot(k -> h(1.2).add(n().scale(1.6 + 2.5 * k)), k -> h(0.8).subtract(n().scale(1.7)).add(out(3.0))))
-                .eyes(50, 2.1);
+                .to(10, 58, shot(k -> h(1.35), k -> h(1.45).add(n().scale(0.55)).add(out(2.0 + 0.3 * Shots.ease(k * 3)))))
+                .to(20, 54, beside(0.5, shot(k -> h(1.2), k -> h(1.35).add(n().scale(1.15)).add(out(2.6 - 0.2 * k)))))
+                .to(34, 48, beside(0.5, shot(k -> h(1.2), k -> h(1.25).add(n().scale(1.05)).add(out(2.0 - 0.15 * k)))))
+                .to(56, 42, beside(0.52, shot(k -> h(1.36), k -> h(1.2).add(n().scale(1.15)).add(out(1.7 - 0.15 * k)))))
+                .to(jackpot, 34, beside(0.54, shot(k -> h(1.5), k -> h(1.35).add(n().scale(1.25)).add(out(1.5 - 0.12 * k)))))
+                .to(Staging.REGROW + 1, 66, shot(k -> h(1.75).lerp(f(0.7), 0.25), k -> h(0.6).add(n().scale(0.8)).add(out((4.2 + 0.5 * k) * big()))))
+                // The arm, and his face behind it.
+                .to(grown, 44, shot(k -> h(1.38).add(n().scale(0.38)).add(out(0.2)), k -> h(1.55 - 0.1 * k).add(n().scale(0.6 - 0.1 * k)).add(out(2.25 - 0.3 * k))))
+                .to(Staging.PUNCH2 - 3, 56, shot(k -> h(1.3).lerp(f(0.7), 0.55), k -> h(1.0).lerp(f(0.4), 0.7).add(out((2.5 - 0.15 * k) * big()))))
+                .to(Staging.KICK - 4, 56, shot(k -> h(1.3).lerp(f(0.7), 0.55), k -> h(1.5).subtract(n().scale(0.9)).add(out((1.9 - 0.15 * k) * big()))))
+                .to(Staging.KICK + 13, 62, shot(k -> h(1.15).add(n().scale(1.2 + 0.25 * Math.min(12, Math.max(0, f(0.5).distanceTo(h(1)) - 2)))), k -> h(0.4).add(n().scale(0.6)).add(out(3.1))))
+                .to(Staging.KICK + 25, 44, shot(k -> h(1.35), k -> h(1.3).add(n().scale(1.5)).add(out(1.35 - 0.1 * k))))
+                .eyes(50, 1.9);
     }
 
     /** Low, looking up, things coming in from outside the frame: horror, then tenderness. */
@@ -208,22 +225,28 @@ public final class SceneCamera implements CameraDirector.Stage {
                 .to(20, 52, shot(k -> h(1.7), k -> h(0.55).add(n().scale(1.05)).add(out(1.25 - 0.15 * k))))
                 .to(38, 54, shot(k -> f(0.55), k -> h(1.75).subtract(n().scale(1.2)).add(out(-1, 1.15))))
                 .to(55, 68, shot(k -> h(2.5 + 0.3 * k).subtract(n().scale(0.5)), k -> h(0.35).add(n().scale(1.7)).add(out(2.3))))
-                .to(66, 62, shot(k -> h(1.4 + 1.6 * Shots.ease(k)).add(n().scale(1.4)), k -> h(1.0).add(n().scale(0.9)).add(out(6.2 * big()))))
-                .to(86, 62, shot(k -> f(0.5).add(0, 0.5, 0).subtract(n().scale(1.1)), k -> s.foe(80).add(0, -0.4 + 1.2 * k, 0).subtract(n().scale(0.6)).add(out(6.4 * big()))))
-                .to(114, 60, shot(k -> s.foe(94).add(0, 1.4 + 0.45 * Math.max(0, s.foe(Math.min(94, now())).y - s.foe(94).y), 0), k -> s.foe(94).add(0, 0.55, 0).subtract(n().scale(1.4)).add(out((5.6 + 0.3 * k) * big()))))
+                .to(66, 62, shot(k -> h(1.4 + 1.6 * Shots.ease(k)).add(n().scale(1.4)), k -> h(1.0).add(n().scale(0.9)).add(out(5.4 * big()))))
+                // Up there with it, looking down: how far it is, and what is up there too.
+                .to(87, 62, shot(k -> f(0.4).subtract(n().scale(0.9)), k -> s.foe(80).add(0, 2.9 - 0.9 * k, 0).add(n().scale(0.9)).add(out((3.3 - 0.4 * k) * big()))))
+                .to(114, 58, shot(k -> s.foe(94).add(0, 1.0 + 0.5 * Math.max(0, s.foe(Math.min(94, now())).y - s.foe(94).y), 0), k -> s.foe(94).add(0, 1.5 + 0.5 * k, 0).subtract(n().scale(2.4)).add(out((6.2 - 0.5 * k) * big()))))
                 .to(136, 46, shot(k -> h(1.75).add(n().scale(0.65)).add(out(1, 0.7)), k -> h(1.5).add(n().scale(3.5 - 0.35 * k)).add(out(1, -1.25))))
                 .eyes(48, 1.8);
     }
 
-    /** Far back, a tiny figure and an enormous sky: scale. */
+    /** Close on the calm, then far back, a tiny figure and an enormous beam: scale. */
     private static ShotSequence ryu() {
         return new Cuts()
-                .to(14, 54, shot(k -> h(1.35).add(n().scale(0.5)), k -> h(0.7).add(n().scale(1.0)).add(out(2.3 - 0.15 * k))))
-                .to(45, 48, shot(k -> h(1.45), k -> h(1.3).add(n().scale(0.6)).add(out(2.5 - 0.5 * k))))
-                .to(62, 62, shot(k -> h(1.0 + 0.25 * open).add(n().scale(0.6 * open)), k -> h(1.2 + 0.35 * open).add(n().scale(0.45 * open)).add(out(6 + 1.4 * open + 1.0 * k))))
+                .to(15, 50, shot(k -> h(1.4).add(n().scale(0.55)), k -> h(1.0).add(n().scale(1.0)).add(out(2.1 - 0.2 * k))))
+                // From the ground, and the ground coming up with him.
+                .to(30, 64, shot(k -> h(1.25 + 0.1 * k), k -> h(0.3).add(n().scale(1.0 - 0.3 * k)).add(out(3.1 - 0.4 * k))))
+                // Down his arm.
+                .to(41, 36, shot(k -> h(1.52).add(n().scale(0.25)), k -> h(1.42).add(n().scale(1.15)).add(out(1.55 - 0.2 * k))))
+                // Tiny, and not a sound; and then all of it.
+                .to(64, 60, shot(k -> h(1.6).add(n().scale(Math.min(6, 0.7 * open))), k -> h(1.5 + 0.15 * open).add(n().scale(Math.min(4.5, 0.5 * open))).add(out(5.5 + 0.75 * open + 0.6 * k))))
                 .to(86, 66, shot(k -> h(1.4), k -> s.foe(0).add(0, 1.9, 0).add(n().scale(3.2)).add(out(2.9 * big()))))
-                .to(110, 66, shot(k -> h(1.0).add(n().scale(open)), k -> h(6.5 + 0.8 * k).subtract(n().scale(5.5)).add(out(3.5))))
-                .eyes(54, 2.0);
+                .to(Staging.COMB + 2, 66, shot(k -> h(0.6).add(n().scale(5)), k -> h(3.4 + 0.7 * k).subtract(n().scale(3.4)).add(out(2.2))))
+                .to(Staging.COMB + 32, 42, shot(k -> h(1.5), k -> h(1.25).add(n().scale(1.75 - 0.2 * k)).add(out(0.95))))
+                .eyes(54, 1.8);
     }
 
     /** One flat side view, held far too long: silence. */

@@ -36,7 +36,7 @@ public final class Scenery {
 
     private static final class Set {
         FirstDeathPayload p;
-        final List<Cell> wall = new ArrayList<>(), heap = new ArrayList<>();
+        final List<Cell> wall = new ArrayList<>(), heap = new ArrayList<>(), lift = new ArrayList<>();
         boolean gone;
     }
 
@@ -56,6 +56,10 @@ public final class Scenery {
     /** Remembers the wall as it stands, before any of it moves. */
     static void begin(ClientLevel level, FirstDeathPayload p) {
         Staging s = p.staging();
+        if (s.thought() == Thought.RYU) {
+            gather(level, p, s);
+            return;
+        }
         if (s.thought() != Thought.GOJO) return;
         Set set = new Set();
         set.p = p;
@@ -82,11 +86,88 @@ public final class Scenery {
         SETS.put(p.hero(), set);
     }
 
+    /** Ryu: pieces of the ground round him that come loose while he gathers himself. */
+    private static void gather(ClientLevel level, FirstDeathPayload p, Staging s) {
+        Set set = new Set();
+        set.p = p;
+        RandomSource r = RandomSource.create(p.hero() * 31L + 7);
+        for (int i = 0; i < 34; i++) {
+            double a = Math.PI * 2 * (i * 0.618 % 1), far = 1.5 + 3.2 * r.nextDouble();
+            Vec3 at = s.hero().add(Math.cos(a) * far, 0, Math.sin(a) * far);
+            // (Not between the two of them: that is where to look.)
+            Vec3 off = at.subtract(s.hero());
+            double along = off.dot(s.dir());
+            if (along > 0.4 && off.subtract(s.dir().scale(along)).length() < 1.1) continue;
+            BlockPos b = BlockPos.containing(at.add(0, 0.3, 0));
+            int down = 0;
+            while (down++ < 3 && level.getBlockState(b).getCollisionShape(level, b).isEmpty()) b = b.below();
+            BlockState st = level.getBlockState(b);
+            if (st.getRenderShape() != RenderShape.MODEL || !st.isCollisionShapeFullBlock(level, b)) continue;
+            Vector3f axis = new Vector3f((float) r.nextGaussian(), (float) r.nextGaussian() * 0.5f, (float) r.nextGaussian()).normalize();
+            set.lift.add(new Cell(st, b, new Vec3(at.x, b.getY() + 1, at.z), 0.3f + 1.3f * r.nextFloat(), axis, 16 + 18 * r.nextFloat()));
+        }
+        SETS.put(p.hero(), set);
+    }
+
+    private static float sizeOf(Cell c) {
+        return 0.14f + 0.26f * ((c.pos.hashCode() * 31 + (int) (c.tilt * 977) & 255) / 255f);
+    }
+
+    /** Where a loose piece hangs at {@code t}: up out of the ground, slower and slower, then drawn a little tighter in the last quiet. */
+    private static Vec3 hang(Staging s, Cell c, float t) {
+        float k = Mth.clamp((t - c.delay) / 26f, 0, 1);
+        k = 1 - (1 - k) * (1 - k);
+        return c.off.add(0, -0.25 + k * (0.55 + c.tilt * 1.15) + 0.03 * Mth.sin(t * 0.2f + c.delay), 0);
+    }
+
+    /** Ryu's: thrown off the moment it fires, and the ground it leaves glowing after. */
+    private static void burn(ClientLevel level, Set set, Staging s, int t) {
+        if (t > 16 && t < Staging.FIRE && t % 2 == 0) {
+            for (Cell c : set.lift) if (t > c.delay && t < c.delay + 6) {
+                Vec3 at = hang(s, c, t);
+                level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, c.state), at.x, at.y - 0.1, at.z, 0, 0, 0);
+            }
+        }
+        if (t >= Staging.FIRE && !set.gone) {
+            set.gone = true;
+            for (Cell c : set.lift) {
+                Vec3 at = hang(s, c, t), out = at.subtract(s.hero()).multiply(1, 0, 1).normalize();
+                for (int i = 0; i < ClientFx.q(5); i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, c.state), at.x, at.y, at.z, out.x * 0.35, 0.12, out.z * 0.35);
+            }
+        }
+        if (t < Staging.FIRE + 30 || t > Staging.COMB + 26) return;
+        float fade = 1 - Mth.clamp((t - Staging.FIRE - 34) / 50f, 0, 1);
+        Vec3 side = new Vec3(-s.dir().z, 0, s.dir().x);
+        long now = level.getGameTime();
+        for (int i = 0; i < ClientFx.q(12); i++) {
+            double far = 2.5 + 30 * RNG.nextDouble() * RNG.nextDouble();
+            Vec3 at = ground(level, s.hero().add(s.dir().scale(far)).add(side.scale(RNG.nextGaussian() * 1.3)).add(0, 1.2, 0));
+            // Still white with it in the middle, going to embers.
+            float hot = Mth.clamp(fade * 1.3f - 0.5f * RNG.nextFloat(), 0, 1);
+            float[] c = {Mth.lerp(hot, 1f, 0.45f), Mth.lerp(hot, 0.42f, 0.8f), Mth.lerp(hot, 0.12f, 1f)};
+            ClientFx.add(level, at.add(0, 0.1, 0), new Vec3(RNG.nextGaussian() * 0.01, 0.03 + 0.05 * RNG.nextDouble(), RNG.nextGaussian() * 0.01),
+                    dev.rick.jjk.client.particle.EnergyParticle.Sprite.GLOW, c, 0.55f + 0.4f * fade, 0.1f + 0.1f * RNG.nextFloat(), 0.02f, 22 + RNG.nextInt(16));
+            if (i % 3 == 0) dev.rick.jjk.client.render.Flashes.flash(at.add(0, 0.05, 0), 0.7f + 0.6f * fade, 0.35f, c, 0.32f * fade + 0.1f, 16, now);
+            if (i % 4 == 0) ClientFx.add(level, at.add(0, 0.2, 0), new Vec3(0, 0.05, 0), dev.rick.jjk.client.particle.EnergyParticle.Sprite.SMOKE,
+                    new float[] {0.45f, 0.5f, 0.58f}, 0.25f, 0.3f, 1.1f, 30);
+        }
+    }
+
+    private static Vec3 ground(ClientLevel level, Vec3 from) {
+        BlockPos b = BlockPos.containing(from);
+        for (int i = 0; i < 7 && level.getBlockState(b).getCollisionShape(level, b).isEmpty(); i++) b = b.below();
+        return new Vec3(from.x, b.getY() + 1, from.z);
+    }
+
     /** Chips and dust off whatever it is against, with every press; and the end of it. */
     static void tick(ClientLevel level, FirstDeathPayload p, int t) {
         Set set = SETS.get(p.hero());
         if (set == null) return;
         Staging s = p.staging();
+        if (s.thought() == Thought.RYU) {
+            burn(level, set, s, t);
+            return;
+        }
         for (int i = 0; i < 3; i++) if (t == s.press(i) && (i < 2 || s.spared())) chips(level, set, s, 1 + i, t);
         if (t == s.contact()) chips(level, set, s, 1, t);
         if (t > s.contact() && t < s.crush() && t % 3 == 0) dust(level, set, s, t);
@@ -161,6 +242,12 @@ public final class Scenery {
             if (set.gone) continue;
             Staging s = set.p.staging();
             float t = Math.max(0, level.getGameTime() - set.p.start() + partial);
+            if (s.thought() == Thought.RYU) {
+                for (Cell c1 : set.lift) if (t > c1.delay) {
+                    block(level, c, ps, cam, c1.state, hang(s, c1, t), c1.axis, 0.045f * (t - c1.delay) * (0.4f + c1.tilt), sizeOf(c1), c1.pos.above());
+                }
+                continue;
+            }
             float laid = s.laid(t), in = s.pressed(t);
             if (t >= s.contact()) {
                 Vec3 mid = s.face().add(0, s.height() * 0.5, 0);

@@ -85,17 +85,65 @@ clip('fd_yuji_slip', 1200, [
     (1200, pose(head=(4, -26, 0), chest=(14, 50, 0), hips=(12, 28, 0), ra=(26, 34, 27), rf=-119, la=(-93, 30, -15), lf=-35, rl=(34, 0, 8), rs=50, ll=(-38, 0, -6), ls=54), 'EASE_OUT')],
      hold=True, blendIn=50)
 
-# ------------------------------------------------------------------ Hakari: it lands. Slowly, he starts to grin
-hung = dict(ra=(-24, 0, 58), rf=-30, la=(-10, 0, -64), lf=-22, rl=(-20, 0, 8), rs=16, ll=(12, 0, -8), ls=22)
-clip('fd_hakari_hit', 4000, [
-    (0, pose(head=(-10, 0, 0), chest=(4, 0, 0)), 'LINEAR'),
-    (110, pose(**dict(hung, head=(-52, 24, 14), chest=(-24, 14, 8), hips=(-6, 6, 0))), 'EASE_OUT'),
-    (420, pose(**dict(hung, head=(-58, 28, 18), chest=(-29, 17, 10), hips=(-8, 8, 0), ra=(-30, 0, 70), la=(-14, 0, -78))), 'EASE_OUT'),
-    (1500, pose(**dict(hung, head=(-46, 22, 16), chest=(-22, 14, 8), hips=(-5, 6, 0), ra=(-18, 0, 44), la=(-8, 0, -50))), 'EASE_IN_OUT'),
-    (2500, pose(head=(-16, 10, 12), chest=(-8, 8, 4), ra=(-6, 0, 22), rf=-20, la=(-4, 0, -26), lf=-16, rl=(-8, 0, 7), rs=8, ll=(8, 0, -7), ls=9), 'EASE_IN_OUT'),
-    (3300, pose(head=(10, 0, 8), chest=(6, 0, 2), ra=(-12, 0, 18), rf=-44, la=(-8, 0, -18), lf=-36, rl=(-9, 0, 9), rs=14, ll=(8, 0, -9), ls=12), 'EASE_IN_OUT'),
-    (4000, pose(head=(14, 0, 9), chest=(10, 0, 0), ra=(-14, 0, 24), rf=-74, la=(-12, 0, -24), lf=-70, rl=(-14, 0, 11), rs=26, ll=(10, 0, -11), ls=20), 'EASE_IN_OUT')],
+# The flash holds them both, and he goes on driving it in: lower, further, his whole back behind it (he starts as the punch left him).
+fist = dict(chest=(13, -52, 0), head=(-2, 31, 0), hips=(26, -30, 0), ra=(-104, 0, -2), rf=0, rh=(-12, 0, 0), la=(34, -22, -18), lf=-36, rl=(50, 0, 4), rs=4, ll=(-46, 0, -4), ls=52)
+clip('fd_yuji_drive', 1500, [
+    (0, pose(z=8, **fist), 'LINEAR'),
+    (260, pose(z=8, **dict(fist, chest=(10, -46, 2), ra=(-98, 0, 0), rf=-10)), 'EASE_OUT'),
+    (900, pose(z=9.5, **dict(fist, chest=(19, -60, 3), head=(-10, 38, 4), ra=(-108, -6, -2), la=(46, -26, -26), lf=-62, rl=(54, 0, 5), ll=(-56, 0, -4), ls=66)), 'EASE_IN_OUT'),
+    (1500, pose(z=11, **dict(fist, chest=(26, -68, 4), head=(-14, 44, 5), ra=(-112, -10, -2), la=(56, -28, -32), lf=-78, rl=(58, 0, 5), ll=(-62, 0, -4), ls=74)), 'EASE_IN')],
+     hold=True, blendIn=60)
+
+# Through it. He stays where it left him, then stands, and looks at the fist that did that.
+clip('fd_yuji_through', 2700, [
+    (0, pose(z=11, **dict(fist, chest=(26, -68, 4), head=(-14, 44, 5), ra=(-112, -10, -2), la=(56, -28, -32), lf=-78, rl=(58, 0, 5), ll=(-62, 0, -4), ls=74)), 'LINEAR'),
+    (90, pose(z=13, **dict(fist, chest=(32, -84, 8), head=(-18, 58, 6), ra=(-100, -34, 6), rf=-4, la=(62, -30, -40), lf=-60, rl=(62, 0, 6), ll=(-66, 0, -4), ls=76)), 'EASE_OUT'),
+    (700, pose(z=12, **dict(fist, chest=(28, -76, 7), head=(-16, 54, 5), ra=(-94, -30, 8), rf=-10, la=(48, -26, -34), lf=-52, rl=(60, 0, 6), ll=(-64, 0, -4), ls=74)), 'EASE_IN_OUT'),
+    (1250, pose(z=6, head=(10, 20, 2), chest=(12, -22, 2), hips=(6, -10, 0), ra=(-62, -10, 14), rf=-34, la=(12, 0, -16), lf=-24, rl=(26, 0, 6), rs=16, ll=(-24, 0, -5), ls=30), 'EASE_IN_OUT'),
+    (1650, pose(z=2, head=(20, 14, 4), chest=(4, -6, 0), hips=(0, -4, 0), ra=(-48, -4, 12), rf=-78, rh=(0, 30, 0), la=(6, 0, -12), lf=-16, rl=(10, 0, 5), rs=6, ll=(-8, 0, -5), ls=9), 'EASE_IN_OUT'),
+    (2200, pose(z=2, head=(22, 14, 5), chest=(5, -6, 0), hips=(0, -4, 0), ra=(-50, -4, 12), rf=-82, rh=(0, -20, 0), la=(6, 0, -12), lf=-16, rl=(10, 0, 5), rs=6, ll=(-8, 0, -5), ls=9), 'EASE_IN_OUT'),
+    (2700, pose(z=0, head=(0, 0, 0), chest=(0, 0, 0), ra=(-20, 0, 9), rf=-60, la=(2, 0, -9), lf=-12, rl=(5, 0, 4), rs=4, ll=(-5, 0, -4), ls=5), 'EASE_IN_OUT')],
      hold=True, blendIn=30)
+
+# ------------------------------------------------------------------ Hakari: it lands, and takes his arm. Slowly, he starts to grin
+# (His left arm is not there from the blow until it grows back: what it does until then is nobody's to see.)
+hung = dict(ra=(-24, 0, 58), rf=-30, la=(-30, 0, -40), lf=-10, rl=(-20, 0, 8), rs=16, ll=(12, 0, -8), ls=22)
+hold_it = dict(ra=(-42, -62, 0), rf=-84, la=(0, 0, -10), lf=-10)
+clip('fd_hakari_hit', 4000, [
+    (0, pose(head=(-10, 0, 0), chest=(4, 0, 0), la=(-30, 0, -40)), 'LINEAR'),
+    (110, pose(**dict(hung, head=(-34, 24, 14), chest=(-20, 34, 10), hips=(-6, 14, 0))), 'EASE_OUT'),
+    (420, pose(**dict(hung, head=(-30, 20, 16), chest=(-18, 40, 12), hips=(-8, 16, 0), ra=(-30, 0, 66))), 'EASE_OUT'),
+    # Down over it, his good hand going to where it was.
+    (1000, pose(head=(26, -26, 4), chest=(22, 14, 4), hips=(4, 6, 0), rl=(-22, 0, 8), rs=34, ll=(10, 0, -8), ls=32, **hold_it), 'EASE_IN_OUT'),
+    (1700, pose(head=(24, -20, 2), chest=(20, 12, 3), hips=(4, 6, 0), rl=(-21, 0, 8), rs=32, ll=(10, 0, -8), ls=30, **hold_it), 'EASE_IN_OUT'),
+    # And up again, from under his brow, grinning.
+    (2500, pose(head=(12, -14, 7), chest=(16, 8, 3), hips=(3, 4, 0), rl=(-18, 0, 8), rs=26, ll=(9, 0, -8), ls=25, **hold_it), 'EASE_IN_OUT'),
+    (3400, pose(head=(-4, -12, 9), chest=(10, 6, 3), hips=(2, 4, 0), rl=(-14, 0, 8), rs=20, ll=(9, 0, -8), ls=20, **hold_it), 'EASE_IN_OUT'),
+    (4000, pose(head=(-8, -12, 10), chest=(8, 6, 3), hips=(2, 4, 0), rl=(-14, 0, 8), rs=19, ll=(9, 0, -8), ls=19, **hold_it), 'EASE_IN_OUT')],
+     hold=True, blendIn=30)
+
+# The jackpot lifts him upright, the stump held out; he watches it come, turns the hand over, and shuts it.
+reach = dict(ra=(-10, 0, 20), rf=-26, rl=(-14, 0, 9), rs=14, ll=(14, 0, -9), ls=12)
+clip('fd_hakari_regrow', 2600, [
+    (0, pose(head=(-8, -12, 10), chest=(8, 6, 3), rl=(-14, 0, 8), rs=19, ll=(9, 0, -8), ls=19, **hold_it), 'LINEAR'),
+    (140, pose(head=(-30, 0, 0), chest=(-16, 0, 0), ra=(-30, 0, 70), rf=-24, la=(-30, 0, -70), lf=-14, rl=(-10, 0, 10), rs=8, ll=(10, 0, -10), ls=8), 'EASE_OUT'),
+    (420, pose(head=(-26, 0, 0), chest=(-14, 0, 0), ra=(-26, 0, 64), rf=-28, la=(-60, -8, -40), lf=-12, rl=(-10, 0, 10), rs=8, ll=(10, 0, -10), ls=8), 'EASE_IN_OUT'),
+    (640, pose(**dict(reach, head=(4, -40, 6), chest=(0, 10, 0), la=(-78, 4, -8), lf=-10)), 'EASE_IN_OUT'),
+    (1700, pose(**dict(reach, head=(6, -38, 9), chest=(2, 8, 0), la=(-82, 6, -6), lf=-14, lh=(0, 20, 0))), 'EASE_IN_OUT'),
+    (2050, pose(**dict(reach, head=(8, -34, 9), chest=(3, 6, 0), la=(-80, 6, -6), lf=-26, lh=(0, -40, 0))), 'EASE_IN_OUT'),
+    # The fist, brought up between him and it.
+    (2300, pose(**dict(reach, head=(6, -20, 8), chest=(4, -4, 0), la=(-58, 4, -10), lf=-92, lh=(-10, 0, 0))), 'EASE_IN_OUT'),
+    (2600, pose(**dict(reach, head=(5, -8, 6), chest=(5, -16, 0), la=(-44, -14, -20), lf=-116, ra=(-62, -6, 8), rf=-92, rl=(-20, 0, 8), rs=26, ll=(18, 0, -8), ls=22)), 'EASE_IN')],
+     hold=True, blendIn=40)
+
+# Done: the new hand opened and shut once more, a roll of the shoulder. It'll do.
+clip('fd_hakari_after', 1400, [
+    (0, pose(head=(0, 0, 0), ra=(-20, 0, 16), rf=-40, la=(-30, 0, -14), lf=-60), 'LINEAR'),
+    (300, pose(head=(16, -10, 6), chest=(2, 6, 0), ra=(4, 0, 12), rf=-14, la=(-34, 2, -12), lf=-84, lh=(-10, 0, 0), rl=(-6, 0, 6), rs=6, ll=(8, 0, -6), ls=6), 'EASE_IN_OUT'),
+    (650, pose(head=(17, -11, 7), chest=(3, 6, 0), ra=(4, 0, 12), rf=-14, la=(-36, 2, -12), lf=-88, lh=(24, 30, 0), rl=(-6, 0, 6), rs=6, ll=(8, 0, -6), ls=6), 'EASE_IN_OUT'),
+    (900, pose(head=(8, -6, 8), chest=(0, 4, -2), ra=(4, 0, 12), rf=-14, la=(-28, 2, -13), lf=-76, lh=(-16, 0, 0), rl=(-6, 0, 6), rs=6, ll=(8, 0, -6), ls=6), 'EASE_IN_OUT'),
+    (1400, pose(head=(-6, 0, 6), chest=(-3, 0, 0), ra=(2, 0, 12), rf=-12, la=(0, 0, -13), lf=-16, rl=(-6, 0, 6), rs=6, ll=(8, 0, -6), ls=6), 'EASE_IN_OUT')],
+     hold=True, blendIn=160)
 
 # ------------------------------------------------------------------ Yuta: arms up, eyes shut. And then the shadow is hers
 curl = dict(head=(34, -14, 0), chest=(30, -8, 0), hips=(6, 0, 0), ra=(-128, -34, 0), rf=-96, la=(-124, 34, 0), lf=-98, rl=(-34, 0, 5), rs=64, ll=(-16, 0, -5), ls=62)
@@ -125,6 +173,16 @@ clip('fd_ryu_catch', 900, [
     (420, pose(head=(4, -6, -7), chest=(1, 13, 0), hips=(0, 5, 0), la=(-90, 13, -5), lf=-26, lh=(-42, 0, 0), ra=(5, 0, 12), rf=-20, rl=(15, 0, 7), rs=12, ll=(-20, 0, -7), ls=21, z=-0.6), 'EASE_IN_OUT'),
     (900, pose(head=(5, -6, -10), chest=(1, 13, 0), hips=(0, 5, 0), la=(-90, 13, -5), lf=-26, lh=(-42, 0, 0), ra=(5, 0, 12), rf=-20, rl=(15, 0, 7), rs=12, ll=(-20, 0, -7), ls=21, z=-0.6), 'EASE_IN_OUT')],
      hold=True, blendIn=40)
+
+# Nothing left in front of him. He breathes out, sweeps his hair back up with one hand, and looks at what he made.
+clip('fd_ryu_comb', 2300, [
+    (0, pose(head=(6, -20, 6), chest=(4, 20, 0), ra=(6, 0, 12), rf=-18, la=(-60, -14, -6), lf=-20, rl=(18, 0, 8), rs=12, ll=(-18, 0, -8), ls=16), 'LINEAR'),
+    (380, pose(head=(20, 0, 0), chest=(12, 4, 0), ra=(-34, 0, 14), rf=-60, la=(-6, 0, -14), lf=-18, rl=(10, 0, 7), rs=12, ll=(-10, 0, -7), ls=14), 'EASE_IN_OUT'),
+    (720, pose(head=(12, 6, -4), chest=(6, 0, 0), ra=(-146, -30, 4), rf=-88, rh=(-20, 0, 0), la=(0, 0, -12), lf=-14, rl=(7, 0, 6), rs=8, ll=(-7, 0, -6), ls=9), 'EASE_IN_OUT'),
+    (1180, pose(head=(-20, 10, -7), chest=(-9, -4, 0), ra=(-168, -26, 10), rf=-112, rh=(-30, 0, 0), la=(4, 0, -13), lf=-16, rl=(5, 0, 6), rs=5, ll=(-5, 0, -6), ls=6), 'EASE_IN_OUT'),
+    (1650, pose(head=(-12, 6, -9), chest=(-6, -2, 0), ra=(-40, 0, 22), rf=-40, la=(6, 0, -13), lf=-18, rl=(5, 0, 6), rs=5, ll=(-5, 0, -6), ls=6), 'EASE_IN_OUT'),
+    (2300, pose(head=(-6, 0, -8), chest=(-4, 0, 0), ra=(6, 0, 13), rf=-20, la=(6, 0, -13), lf=-20, rl=(5, 0, 6), rs=5, ll=(-5, 0, -6), ls=6), 'EASE_OUT')],
+     hold=True, blendIn=160)
 
 # ------------------------------------------------------------------ Miwa: past it, and the blade put away
 noto = json.load(open(os.path.join(BASE, 'miwa/miwa_abs_noto.json')))

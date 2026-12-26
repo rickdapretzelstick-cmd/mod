@@ -228,7 +228,13 @@ final class Scenes {
                 fx("ground_impact", s.hero(t).add(s.dir().scale(0.4)), new Vec3(0, 1, 0), 0.8f);
                 Fx.shake(level, s.hero(t), 16, 0.3f, 6);
             }
-            if (t == 22) Anim.play(hero, "divergent_windup");
+            if (t == 22) {
+                Anim.play(hero, "divergent_windup");
+                sfx("divergent_charge", s.hero(t), 0.8f);
+            }
+            // It holds them both, and he keeps on driving it in; then it goes.
+            if (t == 48) Anim.play(hero, "fd_yuji_drive");
+            if (t == 74) Anim.play(hero, "fd_yuji_through");
             if (t == 40) Anim.play(hero, "black_flash_punch");
             if (t == 44) {
                 Vec3 at = chest(t);
@@ -245,36 +251,44 @@ final class Scenes {
 
         private void hakari(int t) {
             if (t == 0) {
-                // The blow does land.
+                // The blow does land. It takes his arm.
                 fx("hit_heavy", between(t).add(s.dir().scale(-0.4)), s.dir().scale(-1), 1f);
-                Fx.shake(level, hero.position(), 16, 0.7f, 8);
+                sfx("hit_slam", between(t), 1f);
+                Fx.shake(level, hero.position(), 16, 0.9f, 10);
                 Anim.play(hero, "fd_hakari_hit");
             }
             if (t == 10) sfx("gamble_visual", hero.position(), 1f);
             if (t == 20 || t == 34) sfx("gamble_stop", hero.position(), 1.3f);
             if (t == 80) {
                 fx("jackpot", hero.position().add(0, 1.2, 0), Vec3.ZERO, 7f);
-                Anim.play(hero, "jackpot", 1.6f);
+                Anim.play(hero, "fd_hakari_regrow");
                 hero.setHealth(hero.getMaxHealth());
                 fx("music:jackpot_music", hero.position(), Vec3.ZERO, 1f);
                 Fx.shake(level, hero.position(), 30, 0.8f, 12);
             }
-            if (t > 80 && t < 140 && t % 5 == 0) fx("jackpot_aura", s.hero(t).add(0, 1, 0), Vec3.ZERO, 1f);
-            if (t == 94) Anim.play(hero, "light_1");
-            if (t == 103) Anim.play(hero, "light_2");
-            if (t == 96 || t == 105) {
-                fx("hit_heavy", chest(t), s.dir(), 1f);
-                Fx.shake(level, hero.position(), 16, 0.4f, 5);
+            // Cube by cube, shoulder to fingertips; and the fist closing.
+            if (t == Staging.REGROW) sfx("jackpot_heal", hero.position().add(0, 1.4, 0), 1.2f);
+            if (t > Staging.REGROW + 4 && t < Staging.REGROW + 32 && t % 4 == 0) sfx("rhythm_tick", hero.position().add(0, 1.4, 0), 0.5f);
+            if (t == Staging.REGROW + 36) sfx("gamble_stop", hero.position().add(0, 1.4, 0), 1f);
+            if (t > 80 && t < 180 && t % 5 == 0) fx("jackpot_aura", s.hero(t).add(0, 1, 0), Vec3.ZERO, 1f);
+            // The first one back is with the new arm.
+            if (t == Staging.PUNCH - 3) Anim.play(hero, "light_2");
+            if (t == Staging.PUNCH2 - 3) Anim.play(hero, "light_1");
+            if (t == Staging.PUNCH || t == Staging.PUNCH2) {
+                fx(t == Staging.PUNCH ? "lucky_final" : "hit_heavy", chest(t), s.dir(), 1f);
+                sfx("hit_slam", chest(t), 0.8f);
+                Fx.shake(level, hero.position(), 16, 0.55f, 6);
             }
-            if (t == 108) Anim.play(hero, "surge_kick");
-            if (t == 112) {
+            if (t == Staging.KICK - 4) Anim.play(hero, "surge_kick");
+            if (t == Staging.KICK) {
                 Vec3 at = chest(t);
                 settle();
-                fx("hit_heavy", at, s.dir(), 1.5f);
+                fx("surge_kick_hit", at, s.dir(), 1.5f);
                 fx("hit_launch", at, s.dir(), 1.5f);
                 Fx.shake(level, at, 32, 1f, 12);
             }
-            if (t == 144) fx("jackpot_end", hero.position().add(0, 1.2, 0), Vec3.ZERO, 1f);
+            if (t == Staging.KICK + 12) Anim.play(hero, "fd_hakari_after");
+            if (t == 188) fx("jackpot_end", hero.position().add(0, 1.2, 0), Vec3.ZERO, 1f);
         }
 
         // ------------------------------------------------------------ Yuta: don't leave me alone
@@ -313,7 +327,7 @@ final class Scenes {
                 settle();
                 Fx.play(level, "rika_downslam", at, new Vec3(0, -1, 0), 1.6f, rika.getId());
                 Fx.shake(level, at, 48, 1.4f, 20);
-                Destruction.flinging(new Destruction.Fling(at, 0.85, 0.5f), () -> Crater.start(level, hero, at.add(0, -0.4, 0), 2.6, 60, 90, SOURCE));
+                Destruction.flinging(new Destruction.Fling(at, 0.8, 0.3f), () -> Crater.start(level, hero, at.add(0, -0.4, 0), 2.6, 60, 90, SOURCE));
             }
             // She comes down with it, onto it.
             if (t == 94) rika.moveTo(s.foe(t).add(s.dir().scale(-1.3)), 3, 12);
@@ -331,7 +345,7 @@ final class Scenes {
 
         // ------------------------------------------------------------ Ryu: everything he's got
 
-        private static final int FIRE = 48, HOLD = 34;
+        private static final int FIRE = Staging.FIRE, HOLD = 34;
 
         /** The way the beam goes: at its middle, a touch down, so the ground it leaves burns to the horizon. */
         private Vec3 line() {
@@ -379,7 +393,7 @@ final class Scenes {
                 fx("eld_hit", chest(t), dir, 1f);
             }
             if (t == FIRE + HOLD + 8) fx("eld_stop", tip, dir, 1f);
-            if (t == FIRE + HOLD + 22) Anim.releaseHeld(hero);
+            if (t == Staging.COMB) Anim.play(hero, "fd_ryu_comb");
         }
 
         /** Anyone else standing in it is thrown aside and singed, never killed by somebody else's moment. */

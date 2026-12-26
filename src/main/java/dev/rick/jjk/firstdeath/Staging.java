@@ -27,6 +27,12 @@ public record Staging(Thought thought, Vec3 hero, Vec3 dir, float width, float h
     /** Miwa: the tick the guard meets the scabbard, and what she cut comes apart. */
     public static final int CLICK = 97;
 
+    /** Hakari: his arm begins to grow back; his two punches; the kick that ends it. */
+    public static final int REGROW = 90, PUNCH = 134, PUNCH2 = 143, KICK = 154;
+
+    /** Ryu: the beam goes; it is over and he sweeps his hair back. */
+    public static final int FIRE = 48, COMB = 106;
+
     /** How far apart the two stand. */
     public double gap() {
         return 1.25 + width / 2;
@@ -85,7 +91,7 @@ public record Staging(Thought thought, Vec3 hero, Vec3 dir, float width, float h
         return switch (thought) {
             case GOJO -> crush();
             case YUJI -> 44;
-            case HAKARI -> 112;
+            case HAKARI -> KICK;
             case YUTA -> 94;
             case RYU -> 74;
             case MIWA -> 132;
@@ -130,7 +136,7 @@ public record Staging(Thought thought, Vec3 hero, Vec3 dir, float width, float h
         return spot(switch (thought) {
             case GOJO -> walked(t);
             case YUJI -> 0.35 * ease((t - 14) / 8f);
-            case HAKARI -> 0.5 * ease((t - 92) / 5f) + 0.45 * ease((t - 107) / 4f);
+            case HAKARI -> 0.5 * ease((t - PUNCH + 5) / 5f) + 0.55 * ease((t - KICK + 5) / 4f);
             // She is simply past it (never seen on the way: the dark covers it).
             case MIWA -> t < 41 ? 0 : gap() * 2 + 0.7;
             default -> 0;
@@ -148,7 +154,7 @@ public record Staging(Thought thought, Vec3 hero, Vec3 dir, float width, float h
                 double flat = laid(t) * (width / 2 - thick());
                 yield spot(at + on).add(dir.scale(flat + 0.2 * pressed(t)));
             }
-            case HAKARI -> spot(at + 0.45 * ease((t - 96) / 3f) + 0.5 * ease((t - 105) / 3f));
+            case HAKARI -> spot(at + 0.4 * ease((t - PUNCH) / 3f) + 0.55 * ease((t - PUNCH2) / 3f));
             case YUTA -> {
                 double up = run * out((t - 60) / 11f);
                 if (t > 88) up *= 1 - Mth.clamp((t - 88) / 6f, 0, 1) * Mth.clamp((t - 88) / 6f, 0, 1);

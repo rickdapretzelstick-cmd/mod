@@ -181,6 +181,7 @@ public final class FirstDeathClient {
     /** (Called twice: for the pose worked out in the middle, and again once the game has had its own say.)
      * Puts a body of the pair where the script has it at this instant, and says how it is held. */
     public static void extract(LivingEntity e, EntityRenderState state, float partial) {
+        state.setData(Bodies.ARM, null);
         if (VIEWS.isEmpty()) {
             state.setData(Bodies.HELD, null);
             return;
@@ -207,6 +208,7 @@ public final class FirstDeathClient {
             LivingEntityRenderState l = state instanceof LivingEntityRenderState x ? x : null;
             if (hero) {
                 place(state, s.hero(t));
+                if (s.thought() == Thought.HAKARI && VoxelArm.active(t)) state.setData(Bodies.ARM, new Bodies.Arm(t, s.dir().scale(-1)));
                 if (l != null) {
                     l.bodyRot = s.heroYaw(t);
                     l.yRot = 0;
@@ -232,6 +234,7 @@ public final class FirstDeathClient {
             if (t >= s.release()) {
                 // (The moment before the server's word that it is gone.)
                 if (gone) state.isInvisible = true;
+                if (l != null) l.hasRedOverlay = false;
                 if (gone && l != null) l.isInvisibleToPlayer = true;
                 if (s.thought() == Thought.YUTA && !s.spared() && l != null) {
                     // Flat in the hole she put it in.

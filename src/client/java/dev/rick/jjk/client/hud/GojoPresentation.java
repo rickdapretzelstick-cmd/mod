@@ -69,7 +69,7 @@ public final class GojoPresentation {
 
     public static void jackpotCards(int entityId, int number) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
+        if (mc.level == null || dev.rick.jjk.client.firstdeath.FirstDeathClient.playing(entityId)) return;
         CARDS.removeIf(c -> c.entityId == entityId);
         CARDS.add(new Cards(entityId, mc.level.getGameTime(), number));
     }

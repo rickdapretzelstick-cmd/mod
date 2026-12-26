@@ -58,10 +58,21 @@ public final class Bodies {
             return staging != null && staging.thought() == Thought.YUJI && t >= staging.release();
         }
 
+        /** Hakari's: hit back. */
+        boolean reeling() {
+            return staging != null && staging.thought() == Thought.HAKARI && t >= Staging.PUNCH;
+        }
+
         boolean cut() {
             return staging != null && staging.thought() == Thought.MIWA && t >= Staging.CLICK;
         }
     }
+
+    /** Set on Hakari's own render state while his arm is coming off or back. */
+    public static final RenderStateDataKey<Arm> ARM = RenderStateDataKey.create(() -> "jjk first death arm");
+
+    /** {@code t}: ticks into the scene; {@code away}: the way the blow went. */
+    public record Arm(float t, Vec3 away) {}
 
     private Bodies() {}
 
@@ -78,6 +89,13 @@ public final class Bodies {
             ps.pushPose();
             ps.mulPose(new Matrix4f().translate((float) x, (float) y + mid, (float) z).rotateY(toward).rotateX(turn).rotateY(-toward)
                     .translate((float) -x, (float) -y - mid, (float) -z));
+            return true;
+        }
+        if (h != null && h.reeling()) {
+            float k = Staging.ease((h.t - Staging.PUNCH) / 2f), two = Staging.ease((h.t - Staging.PUNCH2) / 2f);
+            float toward = (float) Math.atan2(h.staging.dir().x, h.staging.dir().z);
+            ps.pushPose();
+            ps.mulPose(new Matrix4f().translate((float) x, (float) y, (float) z).rotateY(toward).rotateX(0.2f * k + 0.12f * two).rotateY(-toward).translate((float) -x, (float) -y, (float) -z));
             return true;
         }
         if (h != null && h.folded()) {
@@ -143,6 +161,15 @@ public final class Bodies {
             set(b.rightLeg, 1, Mth.lerp(k, 0.5f, -0.55f), 0, 0.12f);
             set(b.leftLeg, 1, Mth.lerp(k, -0.55f, -0.8f + q), 0, -0.1f);
             set(b.head, 1, Mth.lerp(k, 0.12f, 0.75f), 0.15f + q, 0.1f);
+        } else if (h.reeling()) {
+            // Knocked out of its blow, and not given the time to get back into it.
+            float k = Staging.ease((h.t - Staging.PUNCH) / 2f), two = Staging.ease((h.t - Staging.PUNCH2) / 2f) * (1 - Staging.ease((h.t - Staging.PUNCH2 - 5) / 6f));
+            float q = 0.07f * Mth.sin(h.t * 0.9f);
+            set(b.rightArm, 1, Mth.lerp(k, -1.72f, -0.55f + 0.7f * two), 0.2f, 0.45f * k + 0.7f * two + q);
+            set(b.leftArm, 1, Mth.lerp(k, 0.35f, -0.4f + 0.5f * two), -0.2f, -0.4f * k - 0.8f * two - q);
+            set(b.rightLeg, 1, Mth.lerp(k, 0.5f, 0.25f), 0, 0.12f);
+            set(b.leftLeg, 1, Mth.lerp(k, -0.55f, -0.35f - 0.3f * two), 0, -0.12f);
+            set(b.head, 1, Mth.lerp(k, 0.12f, -0.5f - 0.3f * two), Mth.lerp(k, 0.1f, 0.55f - 1.1f * two), 0.2f * k);
         } else if (h.thrown()) {
             float k = Staging.ease((h.t - 60) / 4f), q = Mth.sin(h.t * 0.8f), w = Mth.cos(h.t * 0.65f), down = Staging.ease((h.t - 87) / 4f);
             // Trailing behind it going up, loose at the top, thrown up in front when it is driven down.
@@ -170,6 +197,8 @@ public final class Bodies {
     // ---------------------------------------------------------------- the collector it submits to
 
     public static SubmitNodeCollector wrap(EntityRenderState state, double x, double y, double z, SubmitNodeCollector c) {
+        Arm arm = state.getData(ARM);
+        if (arm != null) return (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(), new Class<?>[] {SubmitNodeCollector.class}, handler(c, arm));
         Held h = state.getData(HELD);
         if (h == null) return c;
         Cut cut = h.cut() ? Cut.of(h, new Vector3f((float) x, (float) y, (float) z)) : null;
@@ -208,6 +237,56 @@ public final class Bodies {
                 throw e.getCause();
             }
         };
+    }
+
+    /** Everything as it comes, but his left arm (and whatever he wears on it) in cubes. */
+    private static InvocationHandler handler(OrderedSubmitNodeCollector to, Arm arm) {
+        return (proxy, method, args) -> {
+            String name = method.getName();
+            if (name.equals("submitModel") && args.length == 9 && args[0] instanceof HumanoidModel<?>) {
+                armless(to, arm, args);
+                return null;
+            }
+            if (method.isDefault() && name.startsWith("submitModel")) return InvocationHandler.invokeDefault(proxy, method, args);
+            try {
+                Object r = method.invoke(to, args);
+                if (name.equals("order") && r instanceof OrderedSubmitNodeCollector o) {
+                    return Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(), new Class<?>[] {OrderedSubmitNodeCollector.class}, handler(o, arm));
+                }
+                return r;
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        };
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void armless(OrderedSubmitNodeCollector to, Arm arm, Object[] a) {
+        Model<Object> model = (Model<Object>) a[0];
+        var left = ((HumanoidModel<?>) a[0]).leftArm;
+        Object state = a[1];
+        int light = (int) a[4], overlay = (int) a[5], tint = (int) a[6];
+        UvMapping uv = (UvMapping) a[7];
+        to.submitCustomGeometry((PoseStack) a[2], (RenderType) a[3], (pose, vc) -> {
+            model.setupAnim(state);
+            PoseStack ps = new PoseStack();
+            ps.last().set(pose);
+            VertexConsumer out = uv == null ? vc : uv.wrap(vc);
+            boolean seen = left.visible;
+            left.visible = false;
+            try {
+                model.renderToBuffer(ps, out, light, overlay, tint);
+            } finally {
+                left.visible = seen;
+            }
+            if (seen) VoxelArm.skin(model.root(), left, pose, out, arm.t, arm.away.toVector3f(), light, overlay, tint);
+        });
+        if (a[0] instanceof net.minecraft.client.model.player.PlayerModel) {
+            to.submitCustomGeometry((PoseStack) a[2], net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, vc) -> {
+                model.setupAnim(state);
+                VoxelArm.energy(model.root(), left, pose, vc, arm.t);
+            });
+        }
     }
 
     private static boolean moves(String name) {
