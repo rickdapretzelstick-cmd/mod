@@ -61,6 +61,7 @@ public final class Bootstrap {
         Defenses.register(new GuardDefense());
         VanillaDamageBridge.init();
         CharacterService.init();
+        dev.rick.jjk.firstdeath.FirstDeath.init();
         dev.rick.jjk.core.domain.structure.DomainStructures.init();
         dev.rick.jjk.core.world.WorldRestoration.init();
         dev.rick.jjk.core.fx.BlackFlash.init();

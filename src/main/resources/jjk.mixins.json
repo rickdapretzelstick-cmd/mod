@@ -10,6 +10,7 @@
     "PlayerMixin",
     "ProjectileMixin",
     "ServerLevelSpawnMixin",
+    "ServerLevelTickMixin",
     "AbstractContainerMenuAccessor",
     "InventoryMenuMixin",
     "CreativeCursedSlotSyncMixin"

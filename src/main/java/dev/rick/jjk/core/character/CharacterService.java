@@ -80,7 +80,7 @@ public final class CharacterService {
 
     private static void restore(ServerPlayer player) {
         String id = player.getAttached(ModAttachments.CHARACTER);
-        if (id == null && JJKConfig.get().general.autoAssignGojo) id = GojoCharacter.ID;
+        if (id == null && JJKConfig.get().general.autoAssignGojo && !JJKConfig.get().firstDeath.enabled) id = GojoCharacter.ID;
         if (id != null && !id.isEmpty()) assign(player, Characters.get(id));
         else sync(player);
     }

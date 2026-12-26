@@ -63,9 +63,28 @@ public final class JJKConfig {
     public Clearance clearance = new Clearance();
     public Curses curses = new Curses();
     public Encounters encounters = new Encounters();
+    public FirstDeath firstDeath = new FirstDeath();
 
     public static JJKConfig get() {
         return instance;
+    }
+
+    /** Survival: you join as nobody, and the first attack that should kill you is when you find out who you are. */
+    public static class FirstDeath {
+        /** Off: everyone picks a fighter from the menu, as ever. On: nobody has one until their first death. */
+        public boolean enabled = false;
+        /** Ticks to choose when someone is near, and when the attacker is a player (alone there is no limit). */
+        public int choiceTicksNear = 200, choiceTicksPlayer = 120;
+        /** Someone this near means the choice is timed and only the two of them stop. */
+        public double nearRange = 64;
+        /** Ticks nothing can hurt them after it. */
+        public int safeTicks = 60;
+        /** A server with one of each fighter: a thought someone already is can't be picked. */
+        public boolean oneOfEach = false;
+        /** What a player or boss loses of a full health bar (they always live through it). */
+        public float sparedShare = 0.4f;
+        /** Anything with more health than this counts as a boss. */
+        public float bossHealth = 150;
     }
 
     public static class General {

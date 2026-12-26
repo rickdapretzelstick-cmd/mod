@@ -13,6 +13,10 @@ public abstract class MinecraftMixin {
     /** In combat mode, left click is this mod's melee instead of a vanilla attack (never mining). */
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void jjk$startAttack(CallbackInfoReturnable<Boolean> cir) {
+        if (dev.rick.jjk.client.firstdeath.FirstDeathClient.click()) {
+            cir.setReturnValue(false);
+            return;
+        }
         if (InputHandler.inStance()) {
             InputHandler.onAttackPressed();
             cir.setReturnValue(false);
@@ -22,7 +26,13 @@ public abstract class MinecraftMixin {
     /** Holding left click charges a heavy; it must never mine blocks. */
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void jjk$continueAttack(boolean down, CallbackInfo ci) {
-        if (InputHandler.inStance()) ci.cancel();
+        if (InputHandler.inStance() || dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) ci.cancel();
+    }
+
+    /** Nothing is used in the middle of one's own first death. */
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void jjk$startUse(CallbackInfo ci) {
+        if (dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) ci.cancel();
     }
 
 }

@@ -25,6 +25,7 @@ public abstract class EntityRendererMixin {
             state.nameTag = null;
         }
         if (entity instanceof LivingEntity le) {
+            dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(le, state, partialTicks);
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);
             state.setData(PoseKeys.FRAME, f);

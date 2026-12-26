@@ -87,6 +87,9 @@ public final class CombatStatus {
     /** Miwa's ultimate, Absolute Batto Circle, is up (informational: the ring and the HUD). */
     public static final CombatStatus ABSOLUTE_BATTO = register(builder("absolute_batto"));
 
+    /** Lifted out of time by a first death: rooted, weightless, can't act, and nothing reaches them. */
+    public static final CombatStatus FIRST_DEATH = register(builder("first_death").lockMovement().lockActions().lockTechniques().evasive().gravity(0f).interrupts());
+
     public final String id;
     public final int index;
     public final boolean locksMovement;

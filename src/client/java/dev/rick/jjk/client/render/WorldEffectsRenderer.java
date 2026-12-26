@@ -38,6 +38,7 @@ public final class WorldEffectsRenderer {
         long now = mc.level.getGameTime();
 
         FlungBlocks.render(c, ps, cam, partial);
+        dev.rick.jjk.client.firstdeath.Scenery.render(c, ps, cam, partial);
         for (Map.Entry<Integer, ClientState.Cast> e : ClientState.CASTS.entrySet()) {
             Entity ent = mc.level.getEntity(e.getKey());
             if (!(ent instanceof LivingEntity user) || ent.isRemoved()) continue;

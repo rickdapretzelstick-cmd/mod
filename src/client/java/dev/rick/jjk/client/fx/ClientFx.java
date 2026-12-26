@@ -315,6 +315,7 @@ public final class ClientFx {
                 Flashes.flash(core, 1.4f * s, 0.3f, BLUE_LIGHT, 0.8f, 5, now + 8);
                 if (drawn) implode(level, core, 3.5 * s, q(24), BLUE, 0.16f, 12);
             }
+            case "fd_grind" -> dev.rick.jjk.client.firstdeath.Scenery.grind(level, pos, dir);
             case "block_flung" -> dev.rick.jjk.client.render.FlungBlocks.add(level, Block.stateById(p.entityId()), pos, dir);
             case "blue_debris" -> {
                 BlockState st = Block.stateById(p.entityId());

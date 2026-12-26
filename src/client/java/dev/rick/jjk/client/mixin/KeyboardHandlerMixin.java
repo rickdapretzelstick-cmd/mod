@@ -18,6 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void jjk$clashLanes(long handle, int action, KeyEvent event, CallbackInfo ci) {
+        // A first death: Escape goes straight to the end of its scene.
+        if (event.key() == InputConstants.KEY_ESCAPE && action == 1 && Minecraft.getInstance().gui.screen() == null && dev.rick.jjk.client.firstdeath.FirstDeathClient.skip()) {
+            ci.cancel();
+            return;
+        }
         // A beam clash's skill check takes the space bar (the contestants are rooted anyway).
         if (dev.rick.jjk.client.clash.BeamClashClient.playing() && event.key() == InputConstants.KEY_SPACE && Minecraft.getInstance().gui.screen() == null) {
             if (action == 1) dev.rick.jjk.client.clash.BeamClashClient.press();

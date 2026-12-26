@@ -95,10 +95,13 @@ public class JJKClient implements ClientModInitializer {
                 net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MOB_EFFECTS, net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.OVERLAY_MESSAGE,
                 // The chat would sit over the gauges (it comes back, unread lines and all, when the check is over).
                 net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT)) {
-            HudElementRegistry.replaceElement(id, vanilla -> (g, delta) -> vanilla.extractRenderState(g, delta));
+            HudElementRegistry.replaceElement(id, vanilla -> (g, delta) -> {
+                if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) vanilla.extractRenderState(g, delta);
+            });
         }
+        HudElementRegistry.addLast(JJK.id("first_death"), (g, delta) -> dev.rick.jjk.client.firstdeath.FirstDeathHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
-            if (dev.rick.jjk.client.CombatMode.enabled()) CombatHud.render(g, delta);
+            if (dev.rick.jjk.client.CombatMode.enabled() && !dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) CombatHud.render(g, delta);
         });
         HudElementRegistry.addLast(JJK.id("gamble_hud"), (g, delta) -> {
             if (dev.rick.jjk.client.CombatMode.enabled()) dev.rick.jjk.client.hud.GambleHud.render(g);
@@ -156,6 +159,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.camera.CameraDirector.reset();
             dev.rick.jjk.client.render.Flashes.clear();
             dev.rick.jjk.client.render.FlungBlocks.clear();
+            dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
             dev.rick.jjk.client.cinematic.DomainCinematic.reset();
@@ -168,6 +172,7 @@ public class JJKClient implements ClientModInitializer {
     }
 
     private static void registerReceivers() {
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.firstdeath.FirstDeathClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
@@ -316,6 +321,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
+        dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.fx.MiwaFx.tick(mc);
         dev.rick.jjk.client.clash.ClashCamera.tick(mc);
         dev.rick.jjk.client.clash.BeamClashClient.tick(mc);
@@ -393,6 +399,9 @@ public class JJKClient implements ClientModInitializer {
      * outright (Black Flash's finisher).
      */
     private static void registerCameras() {
+        // A first death's own scene: before everything else, which then leaves it alone.
+        dev.rick.jjk.client.camera.CameraDirector.register("first_death", 50, new dev.rick.jjk.client.firstdeath.SceneCamera());
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.firstdeath.FirstDeathClient::filming);
         dev.rick.jjk.client.camera.CameraDirector.register("domain_clash", 100, dev.rick.jjk.client.clash.ClashCamera::apply);
         dev.rick.jjk.client.camera.CameraDirector.register("rifle_scope", 200, (pos, yaw, pitch) -> {
             net.minecraft.world.phys.Vec3 eye = dev.rick.jjk.client.rifle.RifleClient.scopeEye();

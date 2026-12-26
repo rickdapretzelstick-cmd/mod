@@ -186,6 +186,8 @@ public final class ImpactFrames {
         List<Identifier> out = new ArrayList<>(2);
         Identifier dark = ink() != null ? null : dev.rick.jjk.client.render.BattoDark.effect();
         if (dark != null) out.add(dark);
+        Identifier still = ink() != null ? null : dev.rick.jjk.client.firstdeath.FirstDeathClient.effect();
+        if (still != null) out.add(still);
         if (held != null) {
             out.add(held);
             return out;
