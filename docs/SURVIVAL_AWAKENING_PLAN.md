@@ -1,6 +1,6 @@
 # Survival: "Your first death doesn't kill you"
 
-Status: **plan, nothing built.** Agreed with the user: the concept, and the Hakari, Yuji, Yuta, Ryu and Miwa scenes.
+Status: **plan, nothing built.** Agreed with the user: the concept and all six scenes.
 Shot by shot, camera and multiplayer: `AWAKENING_SCENES.md`.
 Marked *(proposed)*: my own suggestions, not agreed yet.
 
@@ -31,7 +31,7 @@ It is a world setting. With it off, everyone picks from K with everything unlock
 
 | Thought | Fighter | The scene |
 |---|---|---|
-| "Don't let it touch me." | Gojo *(proposed)* | The blow stops an inch from the face and can't move. Gojo looks at it, then flicks it: the attacker is gone, a trench where it stood. |
+| "Don't let it touch me." | Gojo | The blow stops an inch from his face. He walks forward. Infinity pushes the attacker back, step by step, into the wall, and he keeps walking until it is **slowly crushed**, like Hanami. |
 | "Hit it back." | Yuji | He steps through the hit and kills with a **Black Flash**. |
 | "Bet everything." | Hakari | The reels spin while the blow hangs there. 7... 7... **7. Jackpot.** The hit that should have killed him heals off, and he finishes it to the music. |
 | "Don't leave me alone." | Yuta | **Rika is summoned.** She launches the attacker into the air, then slams it into the ground. |

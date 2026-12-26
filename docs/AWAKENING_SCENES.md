@@ -19,7 +19,7 @@ You should know whose scene it is with the sound off.
 
 | Fighter | Camera | Feeling |
 |---|---|---|
-| Gojo | dead centre, perfectly level, almost no movement | he was never in danger |
+| Gojo | dead centre, perfectly level, moves only at his walking pace | he was never in danger |
 | Yuji | close, low, slightly shaky, hard cuts | a brawl |
 | Hakari | snap zooms on the beat | a game show |
 | Yuta | low, looking up, things entering from out of frame | horror, then tenderness |
@@ -110,15 +110,33 @@ Choosing stays in first person on purpose: the thing that is about to kill you i
 
 The cut's angle follows the body: a diagonal on anything upright, flat across a spider, down the middle of a slime.
 
-### Gojo: "Don't let it touch me." (proposed, about 6 s)
+### Gojo: "Don't let it touch me." (about 9 s, the user's idea: the Hanami scene)
+
+He never hits it. He just walks, and Infinity does the rest.
 
 | Time | Camera | Action | Sound |
 |---|---|---|---|
 | 0.0 | dead centre, extreme close, side on | The blow and his face with a finger of air between. It is pushing. It isn't moving | a hum |
-| 1.4 | front on, level | He looks at it. Tilts his head | the hum |
-| 2.4 | the same framing | He raises one hand, unhurried, finger against thumb | **silence** |
-| 3.2 | very wide, level | The flick. It is gone, and there is a line through the world where it went | one crack, far too late |
-| 4.6 | front on, level | He looks at his hand. Into first person | the world comes back |
+| 1.2 | front on, level | He looks at it, and takes one step forward. **It slides back one step** | one footstep |
+| 2.2 | flat side view, moving with him at walking pace | He walks, hands down, unhurried. It digs in and is pushed along anyway, feet carving two lines in the ground. The gap between them never changes | footsteps, earth scraping, the hum rising |
+| 4.2 | from behind its shoulder, on his face | Its back meets the wall. He doesn't stop | a thud, then **silence** |
+| 5.0 | the flat side view again, now still | One more step. The wall cracks outward around it. It is held flat, arms pinned | stone, slowly |
+| 6.2 | tight on his face, level | No effort in it at all. One last step | the hum, very loud |
+| 7.0 | very wide, level | The wall caves in behind it in one go. It is gone, and there is a shape pressed into the stone | one deep crunch, then dust |
+| 8.2 | front on, level | He stops and looks at his hand. Into first person | the world comes back |
+
+**Finding the wall.** Before the scene, look for a solid face at least two blocks high within 12 blocks, starting behind
+the attacker and widening from there. The pair are turned so he walks straight at it.
+
+| Where you are | What it is crushed against |
+|---|---|
+| Cave, house, cliff, forest | the nearest wall, slope or thick trunk |
+| **Open field, desert, beach** | **its own wall:** it ploughs up the ground as it is pushed, and the earth banks up behind it until it can't go further. Then he keeps walking |
+| Bridge, tower, thin ice | the floor: he looks down at it, and it is pressed flat into the ground |
+| Water or mid-air | the pressure closes from every side at once, on the spot |
+
+The pair move, so the pocket moves with them. The wall and the ploughed ground are battle damage and repair themselves.
+A player or a boss is pressed until the wall cracks, then let go, badly hurt: never the last step. No gore: dust and stone.
 
 ## 4. Making it work anywhere
 
