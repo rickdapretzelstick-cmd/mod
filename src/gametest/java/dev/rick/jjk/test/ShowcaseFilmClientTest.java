@@ -767,6 +767,28 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
         ctx.runOnClient(mc -> dev.rick.jjk.client.fx.FxClock.pin(() -> mc.level == null ? 0
                 : (long) ((mc.level.getGameTime() + (double) Math.max(0, ShowcaseCamera.pinnedPartial)) * 50_000_000L)));
         ShowcaseCamera.cinematics = true;
+        if (wanted("route")) {
+            // Her bread and butter: Evening Moon, Three-Beat, Crosscut Pursuit, each as soon as she is free.
+            field(3.2);
+            act((p, d) -> d.setAutoHeal(false));
+            ctx.waitTicks(20);
+            freeze();
+            caption("ROUTE", "", "", MIWA);
+            cam(new float[] {80, 4.6f, 1.6f, 1.4f});
+            for (AbilitySlot k : new AbilitySlot[] {AbilitySlot.SKILL_2, AbilitySlot.SKILL_1, AbilitySlot.SKILL_4}) {
+                tap(k);
+                int[] left = {40};
+                boolean[] busy = {true};
+                film(3);
+                while (left[0]-- > 0 && busy[0]) {
+                    film(1);
+                    act((p, d) -> busy[0] = dev.rick.jjk.core.ability.Casters.get(p).cast() != null);
+                }
+            }
+            film(14);
+            unfreeze();
+            ctx.waitTicks(20);
+        }
         if (wanted("rip")) {
             // The true Perfect Draw on someone it leaves nearly dead.
             field(6);

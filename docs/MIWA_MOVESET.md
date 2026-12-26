@@ -37,7 +37,8 @@ follow-up is gated on `connected()` on the server.
 
 - **Three-Beat Form:** three tracked cuts at ticks 6, 12 and 20 (4, 4 and 7 damage).
   - Beats 1 and 2 hold the target in hitstun until the next beat.
-  - Beat 3 is HEAVY and knocks back.
+  - Beat 3 is HEAVY and comes up from low right: it lifts them in front of her (`beatLift`, LAUNCHED 26). Once it has landed
+    she is free 5 ticks later (`beatFree`) to follow them: her opener.
 - **Perfect Draw:** whether the target is fresh is read when the key is pressed.
   - She holds still for 7 ticks, takes a 2-tick step, then draws.
   - On a fresh target it is unblockable and HEAVY for 17 damage, then knocks down (or executes).
@@ -49,10 +50,13 @@ follow-up is gated on `connected()` on the server.
   - It staggers on hit and guard-breaks on block.
   - Hitting a wall stops the lunge.
 - **Rising Moon:** a low draw at tick 6 that launches the target straight up (LAUNCHED 30).
-- **Crosscut Pursuit:** the aggressive closer, not a counter.
-  - She bursts in for cut 1, orbits 100° round the target for cut 2, then plants for cut 3, a HEAVY finisher
-    (or an execute).
+- **Crosscut Pursuit:** the chase, not a counter.
+  - She bursts in for cut 1, runs on through them, turns and cuts back through for cut 2 (the passes make an X), then plants
+    for cut 3, a HEAVY finisher (or an execute).
+  - She rises after someone in the air and keeps them there for the next pass, so it follows Three-Beat and Rising Moon. Out of
+    the air the finisher drives them down and away.
   - If a cut misses, she recovers and the chain ends.
+- The routes that hold are listed in the README and tested (`MiwaGameTests#route`).
 - **Batto Rush:** spends the circle.
   1. 8-tick preparation.
   2. A burst with afterimages. She physically drives to orbit points around the target; there is no teleport.

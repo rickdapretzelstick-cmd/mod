@@ -192,6 +192,8 @@ public class DuelTests {
                 a.setYHeadRot(a.getYRot());
                 a.setXRot((float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
             }
+            // (A domain is a whole phase of a fight, not a move, and one can clash with a neighbouring test's.)
+            if (caster.ability(slots.get(n)) instanceof dev.rick.jjk.core.domain.DomainAbility) return;
             if (at == 3) caster.input(slots.get(n), true, 0, 0, null);
             if (at == 5) caster.input(slots.get(n), false, 0, 0, null);
             a.doTick();
@@ -252,5 +254,19 @@ public class DuelTests {
     @GameTest(maxTicks = 1200, structure = "jjk-test:arena20", environment = "jjk-test:kit_d")
     public void noAwakenedRyuMoveKillsFromFullHealth(GameTestHelper h) {
         kit(h, "ryu", true);
+    }
+
+    /** Malevolent Shrine's slashes between players: a fiftieth of the bar each, a quarter of that on a guard, which they can't finish. */
+    @GameTest(maxTicks = 40, structure = "jjk-test:arena20", environment = "jjk-test:kit_d")
+    public void theShrineCannotFinishAPlayerWhoGuards(GameTestHelper h) {
+        floor(h);
+        ServerPlayer a = player(h, 4, 4, "yuji"), b = player(h, 6, 4, "hakari");
+        float slash = JJKConfig.get().yuji.shrineSlashDamage;
+        near(h, lost(b, () -> HitResolver.resolve(Hit.builder(a, "malevolent_shrine").damage(slash).tag(AttackTag.SURE_HIT, AttackTag.UNBLOCKABLE)
+                .noComboScaling().build(), b)), slash * 0.2f, "one slash");
+        b.setHealth(1.05f);
+        h.assertTrue(Duel.deals(a, b, Duel.spare(a, b)) < b.getHealth(), "what a guard lets through leaves them standing");
+        gone(h, a, b);
+        h.succeed();
     }
 }

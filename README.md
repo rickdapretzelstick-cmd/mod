@@ -400,12 +400,24 @@ audio judge accepted for the matching moves of other characters plus `tools/gen_
 | Key | Normal | In Batto Circle |
 |---|---|---|
 | M1 | Katana combo: every cut a draw from the sheath · hold M1 to run the chain | the same |
-| 1 | **Three-Beat Form**: a diagonal cut, a reverse cut level at the waist, a heavier diagonal down (4, 4, 7); only the third knocks back | **Perfect Draw** (ends the circle): a still beat, one explosive step, the fastest horizontal draw (20); pressed within 0.5 s of someone crossing the circle it is the true one on them (30, unblockable, knockdown, hit-stop) |
+| 1 | **Three-Beat Form** (the opener): a diagonal cut, a reverse cut level at the waist, then the blade comes up from low right and pops them up in front of her (4, 4, 7); once it lands she is free to follow | **Perfect Draw** (ends the circle): a still beat, one explosive step, the fastest horizontal draw (20); pressed within 0.5 s of someone crossing the circle it is the true one on them (30, unblockable, knockdown, hit-stop) |
 | 2 | **Evening Moon Sword Drawing**: a low slip whichever way she is moving (toward them if she is not); melee and projectiles pass over her. Then the sword shows only a hand of steel and is home again: a low crescent of light, and the cut lands on the click (8). It comes in under a guard (half of one) and staggers them long enough for 1 or 3; a miss leaves her down for a moment. 8 s | **Parry**: a 0.35 s window; a blow is negated and staggers the attacker, and 1, 3 or 4 is free for 1.2 s; a projectile is cut down and sent back. A whiff only costs 2 (6 s) |
 | 3 | **Piercing Advance**: coil, then a real lunge (about 5 blocks) with a narrow thrust that staggers (7) and carries them; turn and withdraw | **Rising Moon** (ends the circle): sink, step, a low-to-high crescent that launches (7) with a burst under the target |
-| 4 | **Crosscut Pursuit**: burst in and draw (3.5), pivot round them and cut back (3.5), plant and finish flat (7, knockback). A dodged or blocked cut ends it | **Batto Rush** (spends the stance): a held preparation, a burst with afterimages, three cuts from three sides (2.5 each), a planted finisher with hit-stop (6), then the cuts open as her sword clicks home (4, unblockable, knockdown). Breaks off if the first cut finds nothing |
+| 4 | **Crosscut Pursuit** (the chase): she bursts at them, up into the air if they are there, cuts on the way in (3.5), runs on through, cuts back through the other way (3.5), and finishes flat from where she started (7, knockback). A dodged or blocked cut ends it | **Batto Rush** (spends the stance): a held preparation, a burst with afterimages, three cuts from three sides (2.5 each), a planted finisher with hit-stop (6), then the cuts open as her sword clicks home (4, unblockable, knockdown). Breaks off if the first cut finds nothing |
 | R | **Batto Circle**: plant the feet and sink; a fine etched circle (3.6 blocks) on the ground. She can't walk or jump in it (a dash leaves it), and her own screen goes dark: she only makes out whoever moves, or is inside the circle. Up to 8 s | leave the stance (its 10 s cooldown starts) |
 | G | **Never Again** (spends a full Awakening meter): she stops and slides the sword home, and on the click the colour and the sound go out of the world. Then up to 6 s in the draw stance: she can turn but not walk, blows and shots are parried, an ultimate's beam or Hollow Purple goes back. The longer she waits, the farther (6 to 26 blocks) and harder (25% to 60% of a fighter's health) one straight cut goes; the line on the ground shows how far, and turns gold when it will break a guard. **G** again, or the time running out, and she is past everyone on it; then it lands on all of them at once, and whoever it kills comes apart. The price: 15 s with the sword sealed (short, weak blows with the sheath, dash and guard only). A grab breaks the vow | the same |
+
+What each one is for: **2** gets in under a guard and staggers, **1** opens and lifts, **3** closes distance and carries, **4**
+catches whoever is in the air or running, and in the circle **1** punishes, **2** turns a blow aside, **3** launches, **4** is the
+big finish. Routes that hold (each is a gametest or built from ones that are):
+
+| Route | |
+|---|---|
+| **2 → 1 → 4** | the everyday one: slip in, three beats, chase them into the air |
+| **2 → 1 → jump, M1 M1 M1 M1** | the same start, ended with the air chain's downslam |
+| **2 → 3** | slip in, then carry them (to a wall, off a ledge) |
+| **R, 3 → 4** | Rising Moon launches, Crosscut Pursuit goes up after them |
+| **R, 2 (parry) → 3 → 4** | the same off a parried blow, the 3 free |
 
 As a Simple Domain, the circle keeps a domain's sure-hits and effects off her. A part-filled Awakening meter pays for that
 time; with an empty or a full one the circle runs out three times as fast. Off-stance finishers take time off Batto Circle's cooldown (M1 0.5 s, Three-Beat 1.5 s, Piercing Advance 2 s,

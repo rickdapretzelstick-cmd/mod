@@ -205,7 +205,7 @@ public class MiwaGameTests {
     }
 
     @GameTest(maxTicks = 80, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
-    public void threeBeatFormLandsThreeCutsAndOnlyTheLastKnocksBack(GameTestHelper h) {
+    public void threeBeatFormLandsThreeCutsAndTheLastPopsThemUp(GameTestHelper h) {
         floor(h, 14);
         TrainingDummy t = dummy(h, 4.5, 6.8);
         TrainingDummy m = miwa(h, 4.5, 4.5, t);
@@ -224,7 +224,9 @@ public class MiwaGameTests {
         h.runAfterDelay(at[2] + 10, () -> {
             h.assertTrue(afterOne.get() > 1f, "the first beat landed (" + afterOne.get() + ")");
             h.assertTrue(hp - t.getHealth() > 10f, "all three landed (" + (hp - t.getHealth()) + ")");
-            h.assertTrue(t.position().distanceTo(before3.get()) > 1.0, "the third knocked them away (" + t.position().distanceTo(before3.get()) + ")");
+            h.assertTrue(t.getY() - before3.get().y > 1.0, "the third lifted them (" + (t.getY() - before3.get().y) + ")");
+            h.assertTrue(t.distanceTo(m) < 4.2, "in front of her, not away (" + t.distanceTo(m) + ")");
+            h.assertValueEqual(cast(m), "", "and she is free to follow");
             h.succeed();
         });
     }
@@ -322,7 +324,7 @@ public class MiwaGameTests {
             Vec3 approach = new Vec3(0, 0, -1);
             Vec3 s = side.get();
             double ang = Math.toDegrees(Math.acos(Mth.clamp((s.x * approach.x + s.z * approach.z) / Math.max(1e-3, Math.hypot(s.x, s.z)), -1, 1)));
-            h.assertTrue(ang > 45, "she pivoted round them (" + Math.round(ang) + " deg from where she came in)");
+            h.assertTrue(ang > 100, "she went through them (" + Math.round(ang) + " deg from where she came in)");
             float third = hp - t.getHealth() - two.get();
             h.assertTrue(third > two.get() * 0.6f, "the finisher is the biggest blow (" + two.get() + " then " + third + ")");
             h.succeed();
@@ -577,5 +579,50 @@ public class MiwaGameTests {
             h.assertFalse(dev.rick.jjk.core.combat.melee.MeleeAirLock.locked(Casters.get(m)), "a jump at a grounded foe doesn't lock");
             h.succeed();
         });
+    }
+
+    /** One move after another as soon as she is free: each of them has to land on someone who never got out of the last. */
+    private static void route(GameTestHelper h, boolean stance, AbilitySlot... keys) {
+        floor(h, 16);
+        TrainingDummy t = dummy(h, 6.5, 7.4);
+        TrainingDummy m = miwa(h, 6.5, 5.0, t);
+        if (stance) enter(h, m);
+        int[] n = {0}, free = {0};
+        boolean[] stunned = {true};
+        float[] before = {t.getHealth()};
+        h.onEachTick(() -> {
+            if (h.getTick() < 14) return;
+            if (n[0] > 0 && !cast(m).isEmpty()) {
+                // Until the next move's first hit they must still be held by the one before.
+                if (n[0] > 1 && t.getHealth() == before[0]) stunned[0] &= Combat.has(t, CombatStatus.HITSTUN) || Combat.has(t, CombatStatus.LAUNCHED);
+                return;
+            }
+            if (n[0] > 0) h.assertTrue(t.getHealth() < before[0], "move " + n[0] + " of the route landed");
+            h.assertTrue(stunned[0], "they got out before move " + n[0] + " hit");
+            if (n[0] == keys.length) {
+                h.succeed();
+                return;
+            }
+            before[0] = t.getHealth();
+            face(m, t.getBoundingBox().getCenter());
+            h.assertTrue(press(m, keys[n[0]]), "move " + (n[0] + 1) + " (" + Casters.get(m).lastRefusal + ")");
+            release(m, keys[n[0]]);
+            n[0]++;
+        });
+    }
+
+    @GameTest(maxTicks = 160, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void eveningMoonOpensThreeBeatWhichOpensCrosscut(GameTestHelper h) {
+        route(h, false, AbilitySlot.SKILL_2, AbilitySlot.SKILL_1, AbilitySlot.SKILL_4);
+    }
+
+    @GameTest(maxTicks = 160, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void eveningMoonOpensPiercingAdvance(GameTestHelper h) {
+        route(h, false, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3);
+    }
+
+    @GameTest(maxTicks = 160, padding = 8, structure = "jjk-test:arena20", environment = "jjk-test:miwa")
+    public void crosscutCatchesWhoeverRisingMoonLaunched(GameTestHelper h) {
+        route(h, true, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4);
     }
 }

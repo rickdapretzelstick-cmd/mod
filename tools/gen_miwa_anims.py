@@ -958,10 +958,13 @@ def moveset_clips():
     # Beat 2 played 4 ticks before its cut (contact 200 ms): back the other way, a reverse cut level at the waist.
     cut('miwa_beat_2', 420, 200, [at_rest(0, feet_l), K(120, yoko_l[3], yoko_l[:3], 'two', 'inout')],
         rev_thru, yoko_r, [at_rest(420, yoko_r)], 120, hold=True)
-    # Beat 3 (contact 200 ms): she sets her feet, winds over the left shoulder and brings it down hard to low right;
+    # Beat 3 (contact 200 ms): she sinks with the blade low at her right and it comes back up through them to high left;
     # noto 12 ticks after the cut (800 ms).
-    cut('miwa_beat_3', 1100, 200, [at_rest(0, yoko_r), K(76, lerp_pose(yoko_r[3], over_l[3], 0.55), ((1.0, 19.0, 11.0), (0.3, 0.6, 0.74), _edge_to((0.3, 0.6, 0.74), (-0.5, 0.8, 0))), 'two', 'in'), K(142, over_l[3], over_l[:3], 'two', 'inout')],
-        gk_down, feet_r, noto_then(800, ready, dur=1100, frm=feet_r), 140)
+    lift_thru = ((1.0, 17.5, 11.0), (-0.05, 0.42, 0.9), _edge_to((-0.05, 0.42, 0.9), (-0.55, 0.8, -0.2)), cut_body(2, lean=4, crouch=3.0, fwd=1.5))
+    lift_end = (over_l[0], over_l[1], over_l[2], pose(body(twist=30, lean=-7, crouch=1.0, head_down=-12), leg('right', -30, 28, 4), leg('left', 22, 28, 4)))
+    low_r = (feet_r[0], feet_r[1], feet_r[2], cut_body(-34, lean=10, crouch=5.4, lunge=1.2))
+    cut('miwa_beat_3', 1100, 200, [at_rest(0, yoko_r), K(130, low_r[3], low_r[:3], 'two', 'inout')],
+        lift_thru, lift_end, noto_then(800, ready, dur=1100, frm=lift_end), 140)
 
     # 1 in the stance · Perfect Draw: dead still for 7 ticks, the step (7-8), the cut on 9 (450 ms); noto on 27.
     still = stance_body(1.18, twist=30)

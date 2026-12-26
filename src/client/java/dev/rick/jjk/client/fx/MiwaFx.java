@@ -329,7 +329,11 @@ public final class MiwaFx {
                 int k = Math.round(s);
                 sound("miwa_swing", pos, k == 3 ? 1f : 0.85f, k == 1 ? 1.05f : k == 2 ? 0.98f : 0.8f);
                 if (k == 3) sound("miwa_through", pos, 0.6f, 0.85f);
-                if (drawn && k == 2) silhouette(level, feet(level, p, pos), 0.45f, 6);
+            }
+            case "miwa_cross_pass" -> {
+                // Where she went through them: one bar of the X.
+                sound("miwa_step", pos, 0.7f, 1.15f);
+                if (drawn) MiwaSpectacle.streak(pos.subtract(d.scale(0.5)), pos.add(dir).add(d.scale(0.5)), 0.07f, now, 7);
             }
             case "miwa_cross_hit" -> {
                 sound("miwa_cut", pos, 0.8f, 1.1f + RNG.nextFloat() * 0.08f);

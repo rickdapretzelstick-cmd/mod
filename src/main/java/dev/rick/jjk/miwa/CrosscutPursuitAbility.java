@@ -5,10 +5,13 @@ import dev.rick.jjk.core.ability.Ability;
 import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.anim.Anim;
 import dev.rick.jjk.core.combat.AttackTag;
+import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.HitResult;
 import dev.rick.jjk.core.combat.Knockback;
 import dev.rick.jjk.hakari.HakariCombat;
 import dev.rick.jjk.util.Aim;
+import dev.rick.jjk.util.Motion;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -17,8 +20,9 @@ import java.util.List;
 
 /**
  * 4 · Crosscut Pursuit: her aggressive answer off the stance. She bursts at them and draws on arrival, a rising diagonal
- * cut (1); she pivots round them, her feet really carrying her to their side, and cuts back the other way (2); then she
- * plants and finishes with a flat horizontal cut that knocks them away (3). Three damage events, the last the largest.
+ * cut (1); it carries her on past them, and she turns and cuts back through the other way, the two passes an X over them
+ * (2); then she plants on the side she came from and finishes with a flat cut that knocks them away (3). She goes up after
+ * someone in the air, which is what makes it the move that catches whoever another one has launched. Three damage events, the last the largest.
  * Each cut is gated on the one before connecting (resolved by the server): a cut that is dodged, blocked or parried ends
  * the pursuit into its recovery rather than swinging on at nothing.
  */
@@ -37,13 +41,12 @@ final class CrosscutPursuitAbility {
         @Nullable private LivingEntity target;
         private int cuts;
         private int endAt = -1;
-        /** Which way round them she pivots (toward the side her blade is on after the first cut). */
-        private final double side;
+        /** Where this pass takes her (relative to them), and where it started. */
+        private Vec3 through = Vec3.ZERO, from = Vec3.ZERO;
 
         Instance(Ability ability, AbilityContext ctx) {
             super(ability, ctx);
             target = Aim.target(ctx.user(), MiwaCombat.cfg().crosscutRange, 16, ctx.targetHint());
-            side = 1;
         }
 
         @Override
@@ -70,7 +73,8 @@ final class CrosscutPursuitAbility {
                 if (valid(target)) {
                     face(target);
                     double gap = Math.max(0, target.distanceTo(user) - 1.6);
-                    drive(toward(target), Math.min(1.6, gap / Math.max(1, at[0] - age)));
+                    double speed = Math.min(1.6, gap / Math.max(1, at[0] - age));
+                    chase(toward(target).scale(speed), Math.max(1, at[0] - age));
                 } else {
                     drive(facing(), age < at[0] - 2 ? 0.8 : 0.2);
                 }
@@ -78,32 +82,55 @@ final class CrosscutPursuitAbility {
                 return;
             }
             if (cuts == 1) {
-                // The pivot: round them to their side, facing them all the way.
-                if (valid(target)) {
-                    Vec3 from = target.position().subtract(user.position());
-                    Vec3 away = new Vec3(-from.x, 0, -from.z);
-                    away = away.lengthSqr() < 1e-4 ? facing().scale(-1) : away.normalize();
-                    double a = Math.toRadians(100) * side;
-                    Vec3 orbit = new Vec3(away.x * Math.cos(a) - away.z * Math.sin(a), 0, away.x * Math.sin(a) + away.z * Math.cos(a));
-                    Vec3 want = target.position().add(orbit.scale(1.7));
-                    Vec3 d = want.subtract(user.position());
-                    int left = Math.max(1, at[1] - 1 - age);
-                    double len = Math.sqrt(d.x * d.x + d.z * d.z);
-                    if (len > 0.05) drive(d, Math.min(1.4, len / left));
-                    else plant();
-                    face(target);
-                } else {
-                    plant();
-                }
+                // Through them and out the other side, turning as she stops, for the cut back.
+                pass(at[0], at[1]);
                 if (age == at[1] - 4) Anim.play(user, "miwa_crosscut_2");
                 if (age == at[1]) strike(cfg, 1);
                 return;
             }
-            // Planted for the finisher.
-            plant();
-            if (valid(target)) face(target);
+            // Back through to the side she came from; planted for the finisher.
+            pass(at[1], at[2]);
             if (age == at[2] - 4) Anim.play(user, "miwa_crosscut_3");
             if (age == at[2]) strike(cfg, 2);
+        }
+
+        /** One pass through them: from the tick after the cut at {@code cut} to two ticks before the one at {@code next}. */
+        private void pass(int cut, int next) {
+            if (!valid(target)) {
+                plant();
+                return;
+            }
+            if (age == cut + 1) {
+                Vec3 away = MiwaCombat.toward(target, user);
+                double a = Math.toRadians(155);
+                through = new Vec3(away.x * Math.cos(a) - away.z * Math.sin(a), 0, away.x * Math.sin(a) + away.z * Math.cos(a)).scale(1.8);
+                from = user.position();
+            }
+            int left = next - 1 - age;
+            if (left > 0) {
+                Vec3 d = target.position().add(through).subtract(user.position());
+                chase(new Vec3(d.x, 0, d.z).scale(1.0 / left), left);
+                // (She keeps looking the way she runs until she is past them.)
+                if (left <= 2) face(target);
+            } else {
+                if (left == 0) fx("miwa_cross_pass", from.add(0, 1.0, 0), user.position().subtract(from), cuts);
+                hang();
+                face(target);
+            }
+        }
+
+        /** Along {@code flat}, and up (or down) to them if they are in the air. */
+        private void chase(Vec3 flat, int left) {
+            double up = target.getY() - user.getY();
+            double y = !target.onGround() && Math.abs(up) > 0.4 ? Mth.clamp(up / Math.max(1, Math.min(left, 3)), -0.8, 0.9)
+                    : target.onGround() ? Mth.clamp(user.getDeltaMovement().y, -0.4, 0.2) : 0.04;
+            Motion.set(user, new Vec3(flat.x, y, flat.z));
+        }
+
+        /** Planted; level with them if they are in the air. */
+        private void hang() {
+            if (!valid(target) || target.onGround()) plant();
+            else Motion.set(user, new Vec3(0, Mth.clamp((target.getY() - user.getY()) * 0.5, -0.4, 0.4), 0));
         }
 
         private void strike(JJKConfig.Miwa cfg, int i) {
@@ -121,10 +148,14 @@ final class CrosscutPursuitAbility {
             List<HitResult> rs = cut(sweep(last ? 3.4 : 3.0, last ? 3.2 : 2.6), t -> {
                 var b = MiwaCombat.strike(user, last ? FINAL : ID, cfg.crosscutDamage[i], false);
                 if (!last) {
-                    return b.guardDamage(6).knockback(Knockback.HOLD).hitstun(cfg.crosscutTicks[i + 1] - cfg.crosscutTicks[i] + 8)
+                    // Someone in the air stays there for the next pass.
+                    if (!t.onGround()) b.status(CombatStatus.LAUNCHED, cfg.crosscutTicks[i + 1] - cfg.crosscutTicks[i] + 6);
+                    return b.guardDamage(6).knockback(t.onGround() ? Knockback.HOLD : Knockback.set(new Vec3(0, 0.16, 0))).hitstun(cfg.crosscutTicks[i + 1] - cfg.crosscutTicks[i] + 8)
                             .fx("miwa_cross_hit", 1f);
                 }
-                return b.tag(AttackTag.HEAVY).guardDamage(20).knockback(Knockback.directional(MiwaCombat.toward(user, t), 1.15, 0.35))
+                // (Out of the air it drives them down and away rather than floating them.)
+                if (!t.onGround()) dev.rick.jjk.core.combat.Statuses.remove(t, CombatStatus.LAUNCHED);
+                return b.tag(AttackTag.HEAVY).guardDamage(20).knockback(Knockback.directional(MiwaCombat.toward(user, t), 1.15, t.onGround() ? 0.35 : -0.15))
                         .hitstun(20).fx("miwa_heavy_hit", 1.5f).noComboScaling();
             });
             boolean hit = anyConnected(rs);

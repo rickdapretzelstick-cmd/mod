@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 23;
+    public static final int CURRENT_VERSION = 24;
     public int version;
 
     public General general = new General();
@@ -1617,6 +1617,9 @@ public final class JJKConfig {
         public double beatReach = 3.4, beatStep = 0.5;
         public int beatGuardDamage = 12;
         public int beatEndTicks = 30;
+        /** The third beat lifts them this hard, for this long; she is free this soon after it has landed. */
+        public double beatLift = 0.5;
+        public int beatLiftTicks = 26, beatFree = 5;
 
         // 1 (stance) · Perfect Draw: stillness, one explosive step, one draw; the cut shows a beat after the blade passes.
         public int perfectCooldown = 200;

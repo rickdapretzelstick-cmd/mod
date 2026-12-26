@@ -99,6 +99,11 @@ public final class MiwaCombat {
         return "miwa_m1_sheathe_3";   // light_3 and air_2 both rest over the left shoulder
     }
 
+    /** The sword goes home {@code ticks} from now on its own (a move that let her go before its noto), unless she uses it first. */
+    static void sheatheIn(LivingEntity user, int ticks) {
+        M1_SHEATHE.put(user, user.level().getGameTime() + ticks);
+    }
+
     /** Slides the sword home when it is due, and starts the slide home for chains that have lapsed. */
     private static void tickSheathes(net.minecraft.server.MinecraftServer server) {
         if (!RESTING.isEmpty()) {

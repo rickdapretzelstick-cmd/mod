@@ -5,7 +5,7 @@ import dev.rick.jjk.core.ability.Ability;
 import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.anim.Anim;
 import dev.rick.jjk.core.combat.AttackTag;
-import dev.rick.jjk.core.combat.HitResult;
+import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.Knockback;
 import dev.rick.jjk.hakari.HakariCombat;
 import dev.rick.jjk.util.Aim;
@@ -20,10 +20,10 @@ import java.util.List;
  * <ol>
  *   <li>a diagonal cut, high right to low left, drawn straight from the sheath;</li>
  *   <li>the blade comes back the other way: a reverse horizontal cut at the waist;</li>
- *   <li>she sets her feet and brings it down: a heavier diagonal, high left to low right, that knocks them away.</li>
+ *   <li>she sets her feet and it comes up again from low right: a rising cut that pops them up in front of her.</li>
  * </ol>
- * The first two keep them in front of her (no knockback, enough hitstun to reach the next beat); only the third sends
- * them off. A cut strikes each target once; a target that moves is tracked between beats (she turns and steps after it).
+ * The first two keep them in front of her (no knockback, enough hitstun to reach the next beat); the third
+ * lifts them, and once it has landed she is free: her opener, there to be followed (jump and M1, or Crosscut Pursuit). A cut strikes each target once; a target that moves is tracked between beats (she turns and steps after it).
  */
 final class ThreeBeatAbility {
     static final String ID = "three_beat";
@@ -39,6 +39,7 @@ final class ThreeBeatAbility {
     static final class Instance extends MiwaMove {
         @Nullable private LivingEntity target;
         private int beat;
+        private int endAt;
 
         Instance(Ability ability, AbilityContext ctx) {
             super(ability, ctx);
@@ -52,6 +53,7 @@ final class ThreeBeatAbility {
             MiwaCombat.drawKatana(user);
             fx("miwa_draw", user.position().add(0, 0.9, 0), facing(), 1f);
             Anim.play(user, "miwa_beat_1");
+            endAt = cfg.beatTicks[2] + cfg.beatEndTicks;
             setPhase(0, cfg.beatTicks[2] + cfg.beatEndTicks);
         }
 
@@ -76,7 +78,10 @@ final class ThreeBeatAbility {
             }
             plant();
             if (age == at[2] + 12) noto();
-            if (age >= at[2] + cfg.beatEndTicks) finish();
+            if (age < endAt) return;
+            // (Let go before the noto: the clip slides it home, and the sword goes with it.)
+            if (endAt < at[2] + 12) MiwaCombat.sheatheIn(user, at[2] + 12 - endAt);
+            finish();
         }
 
         private void strike(JJKConfig.Miwa cfg, int i) {
@@ -85,16 +90,17 @@ final class ThreeBeatAbility {
             Vec3 f = facing();
             // The swing's path (always: it is the swing, not the hit) - the client draws the slash along the real blade.
             fx("miwa_beat", user.position().add(0, 1.1, 0), f, i + 1);
-            cut(sweep(cfg.beatReach, last ? 3.0 : 2.6), t -> {
+            var hits = cut(sweep(cfg.beatReach, last ? 3.0 : 2.6), t -> {
                 var b = MiwaCombat.strike(user, last ? FINAL : ID, cfg.beatDamage[i], false).guardDamage(last ? cfg.beatGuardDamage : 4);
                 if (!last) {
                     // Kept in front of her, held long enough for the next beat to arrive.
                     return b.knockback(Knockback.set(f.scale(0.08))).hitstun(cfg.beatTicks[i + 1] - cfg.beatTicks[i] + 8)
                             .fx("miwa_hit_light", 1f);
                 }
-                return b.tag(AttackTag.HEAVY).knockback(Knockback.directional(MiwaCombat.toward(user, t), 0.95, 0.32)).hitstun(18)
-                        .fx("miwa_heavy_hit", 1.3f).noComboScaling();
+                return b.tag(AttackTag.HEAVY).knockback(Knockback.set(f.scale(0.1).add(0, cfg.beatLift, 0))).hitstun(cfg.beatLiftTicks)
+                        .status(CombatStatus.LAUNCHED, cfg.beatLiftTicks).fx("miwa_heavy_hit", 1.3f).noComboScaling();
             });
+            if (last && anyConnected(hits)) endAt = age + cfg.beatFree;
         }
 
         @Override
