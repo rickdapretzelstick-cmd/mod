@@ -65,6 +65,7 @@ public class AwakeningDomainTests {
 
     private static void floor(GameTestHelper h) {
         applyConfig();
+        TestArea.keepTicking(h, -4, -4, 12, 12);
         for (int x = -4; x < 12; x++) for (int z = -4; z < 12; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 

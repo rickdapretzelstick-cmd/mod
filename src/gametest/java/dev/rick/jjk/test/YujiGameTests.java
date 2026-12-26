@@ -75,6 +75,7 @@ public class YujiGameTests {
 
     private static void floor(GameTestHelper h, int size) {
         applyConfig();
+        TestArea.keepTicking(h, -2, -2, size, size);
         for (int x = -2; x < size; x++) for (int z = -2; z < size; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 

@@ -57,6 +57,7 @@ public class WorldRestorationTests {
 
     private static void floor(GameTestHelper h) {
         applyConfig();
+        TestArea.keepTicking(h, 0, 0, 8, 8);
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 

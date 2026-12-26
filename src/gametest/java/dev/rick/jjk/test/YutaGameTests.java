@@ -555,7 +555,8 @@ public class YutaGameTests {
             last[0] = now;
         });
         h.succeedWhen(() -> {
-            h.assertTrue(opened[0], "it opened (" + trace + ", refusal " + Casters.get(y).lastRefusal + ")");
+            h.assertTrue(opened[0], "it opened (" + trace + ", refusal " + Casters.get(y).lastRefusal + ", age " + y.tickCount + ", ticking "
+                    + h.getLevel().isPositionEntityTicking(y.blockPosition()) + ", held " + dev.rick.jjk.firstdeath.FirstDeath.guarded(y) + ", removed " + y.getRemovalReason() + ")");
             h.assertTrue(DomainManager.ownedBy(y) == null, "and broke at once with no enemy inside");
         });
     }

@@ -49,6 +49,7 @@ public class BeamClashMatchupTests {
         cfg.ryu.secondHelpingRange = 12;
         cfg.ryu.invitedWallRange = 12;
         cfg.ryu.invitedWallHeldRange = 14;
+        TestArea.keepTicking(h, -2, -2, size, size);
         for (int x = -2; x < size; x++) for (int z = -2; z < size; z++) {
             h.setBlock(x, 0, z, Blocks.STONE);
             for (int y = 1; y < 8; y++) if (h.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).is(Blocks.BARRIER)) h.setBlock(x, y, z, Blocks.AIR);

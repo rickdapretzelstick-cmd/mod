@@ -50,6 +50,7 @@ public class MovesetAuditTests {
 
     private static void floor(GameTestHelper h) {
         // The shared test config (whichever class set it) is fine: only cooldowns and completion are checked here.
+        TestArea.keepTicking(h, -2, -2, 10, 10);
         for (int x = -2; x < 10; x++) for (int z = -2; z < 10; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 

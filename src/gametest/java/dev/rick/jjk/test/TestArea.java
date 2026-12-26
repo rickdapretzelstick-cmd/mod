@@ -20,5 +20,19 @@ final class TestArea {
         int cx0 = Math.min(a.getX(), b.getX()) >> 4, cx1 = Math.max(a.getX(), b.getX()) >> 4;
         int cz0 = Math.min(a.getZ(), b.getZ()) >> 4, cz1 = Math.max(a.getZ(), b.getZ()) >> 4;
         for (int cx = cx0; cx <= cx1; cx++) for (int cz = cz0; cz <= cz1; cz++) level.setChunkForced(cx, cz, true);
+        // Forced is not yet ticking: the chunks (and those round them) load in the background, and a sprinting server can
+        // run a whole test before they have. The test's clock waits for its ground.
+        long until = System.nanoTime() + 20_000_000_000L;
+        while (!ticking(level, cx0, cz0, cx1, cz1)) {
+            if (System.nanoTime() > until) throw new IllegalStateException("the test's ground never started ticking");
+            if (!level.getChunkSource().pollTask()) java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+        }
+    }
+
+    private static boolean ticking(ServerLevel level, int cx0, int cz0, int cx1, int cz1) {
+        for (int cx = cx0; cx <= cx1; cx++) for (int cz = cz0; cz <= cz1; cz++) {
+            if (!level.isPositionEntityTicking(new BlockPos((cx << 4) + 8, 0, (cz << 4) + 8))) return false;
+        }
+        return true;
     }
 }

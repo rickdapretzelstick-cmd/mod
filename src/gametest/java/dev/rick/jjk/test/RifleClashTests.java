@@ -43,6 +43,7 @@ public class RifleClashTests {
         cfg.yuta.beamRange = 13;
         cfg.yuta.beamQuickRange = 11;
         cfg.ryu.eldRange = 14;
+        TestArea.keepTicking(h, -2, -2, 16, 16);
         for (int x = -2; x < 16; x++) for (int z = -2; z < 16; z++) {
             h.setBlock(x, 0, z, Blocks.STONE);
             for (int y = 1; y < 8; y++) if (h.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).is(Blocks.BARRIER)) h.setBlock(x, y, z, Blocks.AIR);

@@ -73,6 +73,7 @@ public class GojoGameTests {
 
     private static void floor(GameTestHelper h, int size) {
         applyConfig();
+        TestArea.keepTicking(h, -size, -size, 8 + size, 8 + size);
         for (int x = -size; x < 8 + size; x++) for (int z = -size; z < 8 + size; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 

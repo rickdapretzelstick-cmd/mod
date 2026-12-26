@@ -46,6 +46,7 @@ public class StabilityTests {
         JJKConfig cfg = JJKConfig.get();
         cfg.general.autoAssignGojo = false;
 
+        TestArea.keepTicking(h, 0, 0, size, size);
         for (int x = 0; x < size; x++) for (int z = 0; z < size; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 
