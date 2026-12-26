@@ -9,7 +9,7 @@ final class SceneScript {
 
     static float dark(Staging s, float t) {
         return switch (s.thought()) {
-            case GOJO -> t < s.crush() ? 0.62f + 0.3f * s.pressed(t) : fade(0.92f, t - s.crush(), 3);
+            case GOJO -> t < s.crush() ? 0.85f + 0.15f * s.pressed(t) : fade(1, t - s.crush(), 3);
             case YUJI -> t < 44 ? 0.6f + 0.4f * Mth.clamp((t - 24) / 16, 0, 1) : t < 74 ? 0.5f : fade(0.5f, t - 74, 6);
             case HAKARI -> t < 80 ? 0.85f + 0.15f * Mth.clamp((t - 50) / 20, 0, 1) : fade(1, t - 80, 2);
             case YUTA -> t < 56 ? 0.95f : t < 94 ? 0.5f : fade(0.5f, t - 94, 20);

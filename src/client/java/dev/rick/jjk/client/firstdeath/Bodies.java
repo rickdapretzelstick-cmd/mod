@@ -97,7 +97,8 @@ public final class Bodies {
     }
 
     /** Limbs laid out along the surface behind it (or, before anything, caught in the middle of the blow). */
-    private static void pose(Model<?> model, Held h) {
+    public static void pose(Model<?> model, @Nullable Held h) {
+        if (h == null) return;
         if (!(model instanceof HumanoidModel<?> b)) return;
         if (h.pressed()) {
             float k = h.staging.laid(h.t), in = h.staging.pressed(h.t), q = 0.05f * Mth.sin(h.t * 5.7f);
@@ -106,6 +107,13 @@ public final class Bodies {
             set(b.rightLeg, k, 0.1f, 0, 0.3f + 0.12f * in + q * 0.6f);
             set(b.leftLeg, k, -0.05f, 0, -0.38f - 0.1f * in + q * 0.6f);
             set(b.head, k, -0.22f - 0.12f * in, 0.55f + q, 0.12f);
+        } else if (!h.cut()) {
+            // Stopped in the middle of the blow: the whole arm behind it, the weight going onto the front foot.
+            set(b.rightArm, 1, -1.72f, -0.28f, 0.12f);
+            set(b.leftArm, 1, 0.35f, 0.1f, -0.3f);
+            set(b.rightLeg, 1, 0.5f, 0, 0.06f);
+            set(b.leftLeg, 1, -0.55f, 0, -0.06f);
+            set(b.head, 1, 0.12f, 0.1f, 0);
         }
     }
 
@@ -119,7 +127,7 @@ public final class Bodies {
 
     public static SubmitNodeCollector wrap(EntityRenderState state, double x, double y, double z, SubmitNodeCollector c) {
         Held h = state.getData(HELD);
-        if (h == null || !h.pressed() && !h.cut()) return c;
+        if (h == null) return c;
         Cut cut = h.cut() ? Cut.of(h, new Vector3f((float) x, (float) y, (float) z)) : null;
         return (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(), new Class<?>[] {SubmitNodeCollector.class}, handler(c, h, cut));
     }

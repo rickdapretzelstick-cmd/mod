@@ -133,7 +133,10 @@ public final class Scenery {
         if (st.isAir()) return;
         for (int i = 0; i < ClientFx.q(3); i++) {
             Vec3 at = mid.add(side.scale((RNG.nextDouble() - 0.5) * (s.width() + 1.6))).add(0, (RNG.nextDouble() - 0.2) * s.height(), 0);
-            level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, st), at.x, at.y, at.z, 0, 0, 0);
+            int rgb = st.getMapColor(level, BlockPos.containing(at)).col;
+            float[] c = {(rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f};
+            ClientFx.add(level, at.subtract(s.dir().scale(0.15)), new Vec3(RNG.nextGaussian() * 0.01, -0.015, RNG.nextGaussian() * 0.01).subtract(s.dir().scale(0.02)),
+                    dev.rick.jjk.client.particle.EnergyParticle.Sprite.SMOKE, c, 0.3f, 0.12f, 0.5f, 16);
         }
     }
 
@@ -172,6 +175,8 @@ public final class Scenery {
                     Vec3 lean = side.scale(y).subtract(0, x, 0);
                     Vector3f axis = lean.lengthSqr() < 0.05 ? new Vector3f((float) side.x, 0, (float) side.z) : lean.normalize().toVector3f();
                     float tilt = (float) (0.32 * in * r * (r > 0.95 ? 0.5 : 1)) + 0.02f * laid * ((cell.pos.hashCode() & 7) - 3.5f) / 3.5f;
+                    // (Turned about its outer edge, so nothing stands out of the wall in front of the body.)
+                    depth += 0.5 * Math.abs(Mth.sin(tilt));
                     block(level, c, ps, cam, cell.state, at.add(s.dir().scale(depth)), axis, tilt, 1.001f, cell.pos.relative(net.minecraft.core.Direction.getApproximateNearest(s.dir().scale(-1))));
                 }
             }

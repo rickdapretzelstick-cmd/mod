@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.rick.jjk.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["MinecraftMixin", "CameraMixin", "EntityRendererMixin", "HumanoidModelMixin", "PlayerModelMixin", "AvatarRendererMixin", "KeyboardHandlerMixin", "SpecialModelWrapperMixin", "CursedSlotFrameMixin", "CreativeCursedSlotMixin", "FirstPersonHandsMixin", "FirstPersonRifleMixin", "FirstPersonGrabMixin", "ScopeSensitivityMixin", "GameRendererPostMixin", "ClientLevelTickMixin", "EntityRenderDispatcherMixin", "ImpactMaskMixin$Figures", "ImpactMaskMixin$Outline",
+  "client": ["MinecraftMixin", "CameraMixin", "EntityRendererMixin", "HumanoidModelMixin", "PlayerModelMixin", "AvatarRendererMixin", "KeyboardHandlerMixin", "SpecialModelWrapperMixin", "CursedSlotFrameMixin", "CreativeCursedSlotMixin", "FirstPersonHandsMixin", "FirstPersonRifleMixin", "FirstPersonGrabMixin", "ScopeSensitivityMixin", "GameRendererPostMixin", "ClientLevelTickMixin", "ToastManagerMixin", "LivingEntityRendererMixin", "EntityRenderDispatcherMixin", "ImpactMaskMixin$Figures", "ImpactMaskMixin$Outline",
     "rig.PartDefinitionAccessor", "rig.CubeDefinitionAccessor", "rig.CubeDeformationAccessor", "rig.ModelPartAccessor", "rig.PlayerModelMeshMixin", "RenderTypeInvoker"],
   "injectors": { "defaultRequire": 1 }
 }

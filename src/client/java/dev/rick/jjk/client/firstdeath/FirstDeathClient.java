@@ -176,8 +176,12 @@ public final class FirstDeathClient {
             if (v.hung.contains(e.getId())) state.ageInTicks = e.tickCount;
             if (!hero && !foe) continue;
             state.nameTag = null;
+            state.displayFireAnimation = false;
             if (!v.scene()) {
-                if (foe) state.ageInTicks = e.tickCount;
+                if (foe) {
+                    state.ageInTicks = e.tickCount;
+                    state.setData(Bodies.HELD, new Bodies.Held(null, -1, e.position(), e.getBbWidth(), e.getBbHeight(), e.getId()));
+                }
                 return;
             }
             Staging s = v.p.staging();

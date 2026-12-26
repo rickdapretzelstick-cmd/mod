@@ -125,7 +125,10 @@ final class Scenes {
                 fx("infinity_ripple", gap, s.dir().scale(-1), 1f);
                 Anim.play(hero, "fd_gojo_stand");
             }
-            if (t < s.crush() && t % 14 == 7) sfx("infinity_hold", gap, t > contact ? 1f : 0.6f);
+            if (t < s.crush() && t % 14 == 7) {
+                sfx("infinity_hold", gap, t > contact ? 1f : 0.6f);
+                if (t > 7 && t < contact) fx("infinity_ripple", gap, s.dir().scale(-1), 0.4f);
+            }
             if (t == Staging.STEP) Anim.play(hero, s.surface() < Staging.FLOOR ? "fd_gojo_walk" : "fd_gojo_press", s.surface() < Staging.FLOOR ? 8 / s.stepTicks() : 1);
             if (t >= Staging.STEP && t < contact && s.surface() < Staging.FLOOR) {
                 if ((t - Staging.STEP) % Math.round(s.stepTicks()) == 1) step(s.hero(t), 0.55f);

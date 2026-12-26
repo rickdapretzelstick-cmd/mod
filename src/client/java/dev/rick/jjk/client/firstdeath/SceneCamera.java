@@ -149,11 +149,11 @@ public final class SceneCamera implements CameraDirector.Stage {
         int contact = s.contact(), crush = s.crush();
         Cuts c = new Cuts()
                 .to(Staging.STEP, 42, shot(k -> h(1.5).add(n().scale(0.72)), k -> h(1.5).add(n().scale(0.72)).add(out(2.35 * Math.sqrt(big()) - 0.2 * k))))
-                .to(Staging.WALK, 46, shot(k -> h(1.45), k -> h(1.5).add(n().scale(s.gap() + s.width() / 2 + 1.5)).add(out(0.95 * big()))));
+                .to(Staging.WALK, 46, shot(k -> h(1.45), k -> h(1.5).add(n().scale(s.gap() + s.width() / 2 + 1.25)).add(out(1.55 * big()))));
         if (s.surface() < Staging.FLOOR) {
             c.to(contact - 7, 50, shot(k -> h(0.95).lerp(f(0.5), 0.5), k -> h(1.0).lerp(f(0.5), 0.5).add(out(5.0 * big()))));
         }
-        return c.to(s.press(0) - 7, 52, shot(k -> f(0.6).subtract(n().scale(0.2)), k -> h(1.72).subtract(n().scale(1.5)).add(out(0.95))))
+        return c.to(s.press(0) - 7, 52, shot(k -> f(0.6).subtract(n().scale(0.2)), k -> h(1.75).subtract(n().scale(0.9)).add(out(1.75 * Math.sqrt(big())))))
                 .to(s.press(1) + 5, 46, shot(k -> f(0.52).subtract(n().scale(0.85)), k -> f(0.55).subtract(n().scale(1.5)).add(out((3.6 - 0.35 * k) * big()))))
                 .to(crush - 2, 40, shot(k -> h(1.6), k -> h(1.6).add(n().scale(0.98)).add(out(0.62 - 0.08 * k))))
                 .to(crush + 13, 58, shot(k -> s.foe(crush - 1).add(0, s.height() * 0.5, 0).subtract(n().scale(0.8)),
