@@ -67,7 +67,9 @@ public final class CharacterService {
 
     /** With first deaths on, who you are isn't picked from a menu in survival: only a first death (or an operator's command) says. */
     public static boolean menuLocked(net.minecraft.world.entity.player.Player player) {
-        return JJKConfig.get().firstDeath.enabled && !player.isCreative() && !player.isSpectator();
+        if (!JJKConfig.get().firstDeath.enabled) return false;
+        // (The server's own word on the mode, not what the player says of itself.)
+        return player instanceof ServerPlayer sp ? sp.gameMode.isSurvival() : !player.isCreative() && !player.isSpectator();
     }
 
     /** A player picked a character on the select screen. Returns why not, or null once switched. */
