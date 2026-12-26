@@ -77,6 +77,8 @@ public final class JJKConfig {
         public int choiceTicksNear = 200, choiceTicksPlayer = 120;
         /** Someone this near means the choice is timed and only the two of them stop. */
         public double nearRange = 64;
+        /** Two first deaths nearer than this wait for each other. */
+        public double apart = 64;
         /** Ticks nothing can hurt them after it. */
         public int safeTicks = 60;
         /** A server with one of each fighter: a thought someone already is can't be picked. */

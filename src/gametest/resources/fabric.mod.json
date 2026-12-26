@@ -29,7 +29,8 @@
       "dev.rick.jjk.test.BlackFlashTests",
       "dev.rick.jjk.test.TestMenuTests",
       "dev.rick.jjk.test.BladeTests",
-      "dev.rick.jjk.test.MotionBlurTests"
+      "dev.rick.jjk.test.MotionBlurTests",
+      "dev.rick.jjk.test.FirstDeathTests"
     ],
     "fabric-client-gametest": [
       "dev.rick.jjk.test.AnimFrameworkClientTest",

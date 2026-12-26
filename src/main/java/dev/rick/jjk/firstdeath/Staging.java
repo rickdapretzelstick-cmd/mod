@@ -39,7 +39,13 @@ public record Staging(Thought thought, Vec3 hero, Vec3 dir, float width, float h
 
     /** The tick its back meets the surface. */
     public int contact() {
-        return surface >= FLOOR ? WALK : WALK + Mth.clamp(Math.round((run - 0.9f) / 0.115f), 18, 80);
+        return surface >= FLOOR ? WALK : WALK + Mth.clamp(Math.round((run - 0.9f) / 0.1f), 18, 90);
+    }
+
+    /** How many ticks one of his steps takes (a pace of about three quarters of a block, whatever the walk's length). */
+    public float stepTicks() {
+        double pace = Math.max(0.03, (run - 0.9) / 0.925 / Math.max(1, contact() - WALK));
+        return (float) Mth.clamp(0.74 / pace, 5, 11);
     }
 
     /** The three presses after it, and the last one, which ends it. */

@@ -54,8 +54,6 @@ import java.util.UUID;
  * client reads as well.
  */
 public final class FirstDeath {
-    /** Two pockets never overlap within this. */
-    public static final double APART = 64;
     /** How far around the pair everything else hangs still when they are alone. */
     public static final double STILL = 24;
     static final double TELL = 128;
@@ -266,7 +264,7 @@ public final class FirstDeath {
                 p.foe.setPos(p.foeAt);
                 for (Pocket o : POCKETS) {
                     if (o == p) break;
-                    if (o.level == p.level && o.heroAt.distanceTo(p.heroAt) < APART) return;
+                    if (o.level == p.level && o.heroAt.distanceTo(p.heroAt) < cfg().apart) return;
                 }
                 choose(p);
             }
@@ -461,7 +459,7 @@ public final class FirstDeath {
     }
 
     /** Gone mid-moment: alive at one heart, and still nobody. The next blow that should kill them starts it over. */
-    private static void left(ServerPlayer player) {
+    public static void left(ServerPlayer player) {
         Pocket p = of(player);
         if (p == null) return;
         if (p.hero == player) {

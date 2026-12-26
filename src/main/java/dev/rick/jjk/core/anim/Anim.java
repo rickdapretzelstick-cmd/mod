@@ -50,6 +50,8 @@ public final class Anim {
             // Miwa: the parry window, her held rests between cuts (each cut of a move cuts on from where the last rested)
             "miwa_parry_ready", "miwa_beat_1", "miwa_beat_2", "miwa_advance", "miwa_crosscut_1", "miwa_crosscut_2",
             "miwa_abs_release_prep", "miwa_abs_dash", "miwa_abs_glare", "miwa_abs_drop", "miwa_abs_walk", "miwa_abs_heavy", "miwa_rush_prep", "miwa_rush_1", "miwa_rush_2", "miwa_rush_3", "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3",
+            // The first-death scenes
+            "fd_gojo_stand", "fd_gojo_walk", "fd_gojo_press", "fd_yuji_slip", "fd_hakari_hit", "fd_yuta_curl", "fd_ryu_catch", "fd_miwa_after",
             // The cursed tools' kits
             "cb_guard", "cb_ult_raise", "cb_wave_charge", "cl_charge", "cl_exec_leap", "cl_heavy_charge", "cl_wall", "sd_parry_stance",
             "sd_sever_windup");

@@ -108,6 +108,7 @@ final class Scenes {
         }
 
         void end() {
+            Anim.releaseHeld(hero);
             if (rika != null && !rika.isRemoved()) {
                 Fx.play(level, "rika_dismiss", rika.position().add(0, 1.6, 0), Vec3.ZERO, 1f, rika.getId());
                 rika.discard();
@@ -125,9 +126,9 @@ final class Scenes {
                 Anim.play(hero, "fd_gojo_stand");
             }
             if (t < s.crush() && t % 14 == 7) sfx("infinity_hold", gap, t > contact ? 1f : 0.6f);
-            if (t == Staging.STEP) Anim.play(hero, "fd_gojo_walk");
+            if (t == Staging.STEP) Anim.play(hero, s.surface() < Staging.FLOOR ? "fd_gojo_walk" : "fd_gojo_press", s.surface() < Staging.FLOOR ? 8 / s.stepTicks() : 1);
             if (t >= Staging.STEP && t < contact && s.surface() < Staging.FLOOR) {
-                if ((t - Staging.STEP) % 9 == 6) step(s.hero(t), 0.55f);
+                if ((t - Staging.STEP) % Math.round(s.stepTicks()) == 1) step(s.hero(t), 0.55f);
                 // Its feet dig in and are pushed along anyway.
                 if (t % 3 == 0) grind(s.foe(t).add(s.dir().scale(-s.width() * 0.2)), 1);
             }
