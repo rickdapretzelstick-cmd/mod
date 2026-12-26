@@ -1,6 +1,7 @@
 # Survival: "Your first death doesn't kill you"
 
 Status: **plan, nothing built.** Agreed with the user: the concept, and the Hakari, Yuji, Yuta, Ryu and Miwa scenes.
+Shot by shot, camera and multiplayer: `AWAKENING_SCENES.md`.
 Marked *(proposed)*: my own suggestions, not agreed yet.
 
 **The rule everything is measured against: Minecraft stays the game.** No menus to live in, no new dimensions, no forced
@@ -49,7 +50,7 @@ Hakari always hits the Jackpot here. The suspense is real for the player; losing
 | Several attackers | The scene takes the one that landed the blow. The rest are thrown back at the return. |
 | Another player landed the blow | They get hit hard and thrown, never killed, never cut in half. |
 | Warden, Wither, dragon | A heavy hit, not a kill. Miwa's cut leaves a glowing line instead of two halves. |
-| Other players nearby | The world can't stop for them. Only the two of you freeze; others see it happen. 10 seconds to choose, then "Hit it back." |
+| Other players nearby | The world can't stop for them. Only the two of you freeze; others see it happen. 10 seconds to choose (6 if a player hit you), then "Hit it back." |
 | Disconnect mid-scene | You wake up alive and unchosen. The next deadly hit starts it again. |
 | Hardcore | Works the same, and matters most there. |
 | Ryu's beam near your house | It uses the mod's battle damage, which repairs itself. |
