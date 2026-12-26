@@ -50,7 +50,7 @@ import java.util.Locale;
  * /jjk domain cancel                   collapse your domain (or all domains with "all")
  * /jjk status [target]                 print combat statuses
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
- * /jjk firstdeath again [players]      have it (again) at the next blow that would kill you
+ * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
  * /jjk config reload                   reload config/jjk.json
  * </pre>
  */
@@ -164,7 +164,7 @@ public final class JJKCommand {
                             ServerPlayer p = c.getSource().getPlayer();
                             boolean on = JJKConfig.get().firstDeath.enabled;
                             c.getSource().sendSuccess(() -> Component.literal("First death is " + (on ? "on" : "off") + (p == null ? "." : on
-                                    && dev.rick.jjk.firstdeath.FirstDeath.due(p) ? ". Yours is still to come." : on ? ". You have had yours (/jjk firstdeath again)." : ".")), false);
+                                    && dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) ? ". Yours is still to come." : on ? ". You already have a fighter (/jjk firstdeath again)." : ".")), false);
                             return on ? 1 : 0;
                         })
                         .then(Commands.literal("on").executes(c -> firstDeath(c, true)))
@@ -183,16 +183,12 @@ public final class JJKCommand {
     private static int firstDeath(CommandContext<CommandSourceStack> c, boolean on) {
         JJKConfig.get().firstDeath.enabled = on;
         JJKConfig.save();
-        // (Players already here when it is turned on are looked at now, not only when they next join.)
-        for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) {
-            dev.rick.jjk.firstdeath.FirstDeath.joined(p, p.getAttached(dev.rick.jjk.registry.ModAttachments.CHARACTER));
-        }
         c.getSource().sendSuccess(() -> Component.literal("First death is " + (on ? "on." : "off.")), true);
         return 1;
     }
 
     private static int firstDeathAgain(CommandContext<CommandSourceStack> c, java.util.Collection<ServerPlayer> players) {
-        players.forEach(dev.rick.jjk.firstdeath.FirstDeath::again);
+        players.forEach(p -> dev.rick.jjk.core.character.CharacterService.assign(p, null));
         boolean on = JJKConfig.get().firstDeath.enabled;
         c.getSource().sendSuccess(() -> Component.literal("The next blow that would kill " + (players.size() == 1 ? players.iterator().next().getName().getString() : players.size()
                 + " players") + " is a first death." + (on ? "" : " (It is off: /jjk firstdeath on)")), true);

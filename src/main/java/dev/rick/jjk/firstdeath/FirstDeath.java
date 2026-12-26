@@ -131,7 +131,7 @@ public final class FirstDeath {
             return striking || !guarded(entity);
         }
         if (of(hero) != null) return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        if (!cfg().enabled || !due(hero) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+        if (!cfg().enabled || !isNobody(hero) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
         if (!(source.getEntity() instanceof LivingEntity foe) || foe == hero || foe instanceof EnderDragon || foe.level() != hero.level()) return true;
         if (holdsTotem(hero)) return true;
         hero.setHealth(1f);
@@ -156,22 +156,6 @@ public final class FirstDeath {
     public static boolean isNobody(ServerPlayer p) {
         String id = p.getAttached(ModAttachments.CHARACTER);
         return id == null || id.isEmpty();
-    }
-
-    /** Whether the next blow that should kill them is their first death. */
-    public static boolean due(ServerPlayer p) {
-        return isNobody(p) || "due".equals(p.getAttached(ModAttachments.FIRST_DEATH));
-    }
-
-    /** Someone who was already playing before there were first deaths (most were made Gojo on joining) still has theirs to come. */
-    public static void joined(ServerPlayer p, @Nullable String character) {
-        if (!cfg().enabled || p.getAttached(ModAttachments.FIRST_DEATH) != null) return;
-        p.setAttached(ModAttachments.FIRST_DEATH, character == null || character.isEmpty() ? "known" : "due");
-    }
-
-    /** Has it all again: the next blow that should kill them starts it, whoever they are now. */
-    public static void again(ServerPlayer p) {
-        p.setAttached(ModAttachments.FIRST_DEATH, "due");
     }
 
     private static boolean holdsTotem(LivingEntity e) {
@@ -368,8 +352,6 @@ public final class FirstDeath {
 
     private static void choose(Pocket p) {
         p.phase = Phase.CHOICE;
-        // Whoever they were, they are nobody for this.
-        if (!isNobody(p.hero)) CharacterService.assign(p.hero, null);
         p.start = p.level.getGameTime();
         boolean crowd = crowd(p);
         p.limit = p.foe instanceof Player ? cfg().choiceTicksPlayer : crowd ? cfg().choiceTicksNear : 0;
@@ -469,7 +451,6 @@ public final class FirstDeath {
             Motion.set(p.hero, Vec3.ZERO);
             boolean became = p.phase == Phase.SCENE;
             if (became) {
-                p.hero.setAttached(ModAttachments.FIRST_DEATH, "done");
                 Vec3 at = p.staging.hero(Math.min(p.age(), p.staging.thought().length(p.staging)));
                 p.hero.teleportTo(p.level, at.x, at.y, at.z, Set.of(), p.staging.heroYaw(p.age()), 0, true);
                 p.hero.setHealth(Math.max(p.hero.getHealth(), p.hero.getMaxHealth() / 2));

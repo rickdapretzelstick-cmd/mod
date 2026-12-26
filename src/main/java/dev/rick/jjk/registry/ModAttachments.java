@@ -9,12 +9,9 @@ public final class ModAttachments {
     /** Which character a player is playing; survives death and relogging. */
     public static final AttachmentType<String> CHARACTER = AttachmentRegistry.create(JJK.id("character"),
             b -> b.persistent(Codec.STRING).copyOnDeath());
-    /**
-     * Where a player stands with their first death: none yet looked at, {@code "known"} (joined; being nobody is what starts one),
-     * {@code "due"} (one is coming whoever they are now: a player from before there were any, or asked for again), {@code "done"}.
-     */
-    public static final AttachmentType<String> FIRST_DEATH = AttachmentRegistry.create(JJK.id("first_death"),
-            b -> b.persistent(Codec.STRING).copyOnDeath());
+    /** Set once a player has started out as nobody (first deaths on): whatever they are after that, they came by it. */
+    public static final AttachmentType<Boolean> STARTED = AttachmentRegistry.create(JJK.id("started_as_nobody"),
+            b -> b.persistent(Codec.BOOL).copyOnDeath());
     /** The Cursed Rifle's own reserve of cursed energy (it never needs a technique): kept per player, not on the item. */
     public static final AttachmentType<Float> RIFLE_ENERGY = AttachmentRegistry.create(JJK.id("rifle_energy"),
             b -> b.persistent(com.mojang.serialization.Codec.FLOAT).copyOnDeath());

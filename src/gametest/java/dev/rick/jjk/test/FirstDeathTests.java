@@ -95,30 +95,22 @@ public class FirstDeathTests {
         h.succeed();
     }
 
-    @GameTest(maxTicks = 60, environment = ENV)
-    public void someoneFromBeforeStillHasTheirs(GameTestHelper h) {
-        ServerPlayer p = nobody(h), again = player(h, 8.5, 9.5);
-        player(h, 11.5, 2.5); // (a friend in the same world)
-        Mob z = mob(h, EntityTypes.ZOMBIE, 4, 4.5), y = mob(h, EntityTypes.ZOMBIE, 10, 9.5);
-        for (ServerPlayer o : java.util.List.of(p, again)) {
-            CharacterService.assign(o, Characters.get("gojo"));
-            o.removeAttached(dev.rick.jjk.registry.ModAttachments.FIRST_DEATH);
+    @GameTest(maxTicks = 20, environment = ENV)
+    public void inSurvivalTheMenuPicksNobody(GameTestHelper h) {
+        ServerPlayer p = nobody(h);
+        JJKConfig cfg = JJKConfig.get();
+        cfg.firstDeath.enabled = true;
+        try {
+            h.assertTrue(CharacterService.menuLocked(p), "survival: not from a menu");
+            p.setGameMode(GameType.CREATIVE);
+            h.assertTrue(!CharacterService.menuLocked(p), "creative: as you like");
+            p.setGameMode(GameType.SURVIVAL);
+            cfg.firstDeath.enabled = false;
+            h.assertTrue(!CharacterService.menuLocked(p), "off: everyone picks, as ever");
+        } finally {
+            cfg.firstDeath.enabled = false;
         }
-        JJKConfig.get().firstDeath.enabled = true;
-        FirstDeath.joined(p, "gojo");
-        JJKConfig.get().firstDeath.enabled = false;
-        FirstDeath.again(again);
-        h.assertTrue(FirstDeath.due(p) && FirstDeath.due(again), "Gojo since before there were any: theirs is still to come");
-        strike(p, z);
-        h.assertTrue(p.isAlive() && FirstDeath.phaseOf(p) == 1, "it starts, friend about or not");
-        h.runAfterDelay(8, () -> {
-            h.assertTrue(FirstDeath.phaseOf(p) == 2 && FirstDeath.isNobody(p), "choosing, and nobody while they do");
-            FirstDeath.left(p);
-            strike(again, y);
-            h.assertTrue(again.isAlive() && FirstDeath.phaseOf(again) == 1, "asked for again, it comes again");
-            FirstDeath.left(again);
-            h.succeed();
-        });
+        h.succeed();
     }
 
     @GameTest(maxTicks = 60, environment = ENV)

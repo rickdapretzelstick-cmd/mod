@@ -28,8 +28,9 @@ public class JJKSettingsScreen extends Screen {
             CombatMode.toggle();
             b.setMessage(modeText());
         }).bounds(x, y, bw, 20).build());
+        var me = net.minecraft.client.Minecraft.getInstance().player;
         addRenderableWidget(Button.builder(Component.literal("Choose Character..."), b -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(this)))
-                .bounds(x, y + 24, bw, 20).build());
+                .bounds(x, y + 24, bw, 20).build()).active = me == null || !dev.rick.jjk.core.character.CharacterService.menuLocked(me);
         addRenderableWidget(Button.builder(toggleText("CE numbers", JJKConfig.get().client.showCeNumbers), b -> {
             JJKConfig.get().client.showCeNumbers = !JJKConfig.get().client.showCeNumbers;
             JJKConfig.save();

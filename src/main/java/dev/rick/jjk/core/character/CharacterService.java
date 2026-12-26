@@ -65,6 +65,11 @@ public final class CharacterService {
         return null;
     }
 
+    /** With first deaths on, who you are isn't picked from a menu in survival: only a first death (or an operator's command) says. */
+    public static boolean menuLocked(net.minecraft.world.entity.player.Player player) {
+        return JJKConfig.get().firstDeath.enabled && !player.isCreative() && !player.isSpectator();
+    }
+
     /** A player picked a character on the select screen. Returns why not, or null once switched. */
     @Nullable
     public static String select(ServerPlayer player, String id) {
@@ -81,7 +86,12 @@ public final class CharacterService {
     private static void restore(ServerPlayer player) {
         String id = player.getAttached(ModAttachments.CHARACTER);
         if (id == null && JJKConfig.get().general.autoAssignGojo && !JJKConfig.get().firstDeath.enabled) id = GojoCharacter.ID;
-        dev.rick.jjk.firstdeath.FirstDeath.joined(player, id);
+        if (JJKConfig.get().firstDeath.enabled && player.getAttached(ModAttachments.STARTED) == null) {
+            // Everyone starts with nothing, also whoever an older version made Gojo on joining.
+            player.setAttached(ModAttachments.STARTED, true);
+            player.setAttached(ModAttachments.CHARACTER, "");
+            id = "";
+        }
         if (id != null && !id.isEmpty()) assign(player, Characters.get(id));
         else sync(player);
     }

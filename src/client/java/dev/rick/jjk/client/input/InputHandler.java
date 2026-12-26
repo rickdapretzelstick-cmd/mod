@@ -131,7 +131,9 @@ public final class InputHandler {
         if (player == null) return;
         while (modeKey.consumeClick()) dev.rick.jjk.client.CombatMode.toggle();
         while (characterKey.consumeClick()) {
-            if (mc.gui.screen() == null) mc.gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(null));
+            if (dev.rick.jjk.core.character.CharacterService.menuLocked(player)) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Your first death decides who you are."));
+            } else if (mc.gui.screen() == null) mc.gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(null));
         }
         if (!dev.rick.jjk.client.CombatMode.enabled()) {
             // Vanilla Minecraft mode: the combat keys do nothing (swallowed so nothing fires later), but the Special and
