@@ -16,6 +16,7 @@ import dev.rick.jjk.ryu.RyuCombat;
 import dev.rick.jjk.yuta.YutaCharacter;
 import dev.rick.jjk.yuta.YutaState;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import dev.rick.jjk.util.Motion;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -149,6 +150,76 @@ public class RyuGameTests {
             h.assertTrue(highest[0] > ground + 2.5, "he went up after them (" + (highest[0] - ground) + ")");
             h.assertTrue(target.getY() < ground + 0.5, "down on the floor (" + (target.getY() - ground) + ")");
         });
+    }
+
+    /** Second Helping against someone who does not stand still: {@code move} is run on them every tick of the chase. */
+    private static void chased(GameTestHelper h, String what, TrainingDummy target, Runnable move) {
+        TrainingDummy r = character(h, RyuCharacter.ID, 2.5, 2.5, target);
+        float hp = target.getHealth();
+        h.assertTrue(press(r, AbilitySlot.SKILL_3), "Second Helping (" + Casters.get(r).lastRefusal + ")");
+        StringBuilder log = new StringBuilder();
+        h.onEachTick(() -> {
+            if (target.getHealth() < hp) return;
+            move.run();
+            log.append(String.format(" %.1f", target.position().distanceTo(r.position())));
+        });
+        h.runAfterDelay(34, () -> {
+            h.assertTrue(target.getHealth() < hp, what + ": missed; distance by tick" + log);
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingRunsDownSomeoneSprintingAway(GameTestHelper h) {
+        floor(h, 20);
+        TrainingDummy t = dummy(h, 2.5, 10.5);
+        chased(h, "sprinting away", t, () -> Motion.set(t, new Vec3(0, t.getDeltaMovement().y, 0.3)));
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingFollowsASideDash(GameTestHelper h) {
+        floor(h, 20);
+        TrainingDummy t = dummy(h, 2.5, 9.5);
+        int[] n = {0};
+        // A dash across him just as he closes in, then a sprint on the same way.
+        chased(h, "dashing aside", t, () -> Motion.set(t, new Vec3(n[0]++ < 3 ? 0 : n[0] < 9 ? 1.0 : 0.3, t.getDeltaMovement().y, 0)));
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingGoesOverWhatIsInTheWay(GameTestHelper h) {
+        floor(h, 14);
+        // Low enough to see over, too high to walk over.
+        for (int x = -2; x < 8; x++) h.setBlock(x, 1, 6, Blocks.STONE);
+        TrainingDummy t = dummy(h, 2.5, 9.5);
+        chased(h, "behind a low wall", t, () -> {});
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingCanStillBeDashedOutOf(GameTestHelper h) {
+        floor(h, 20);
+        TrainingDummy t = dummy(h, 2.5, 6.5), r = character(h, RyuCharacter.ID, 2.5, 2.5, t);
+        float hp = t.getHealth();
+        h.assertTrue(press(r, AbilitySlot.SKILL_3), "Second Helping (" + Casters.get(r).lastRefusal + ")");
+        // Once he is over them and turning, a dash gets them clear.
+        int[] turning = {0};
+        h.onEachTick(() -> {
+            if (turning[0] > 0 || t.position().distanceTo(r.position()) < 2.1) turning[0]++;
+            if (turning[0] > 1 && turning[0] < 8) Motion.set(t, new Vec3(1.2, t.getDeltaMovement().y, 0));
+        });
+        h.runAfterDelay(34, () -> {
+            h.assertTrue(turning[0] > 0, "he got there");
+            h.assertValueEqual(t.getHealth(), hp, "dashed clear of the wheel");
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60, padding = 8, environment = "jjk-test:ryu")
+    public void secondHelpingGoesUpToSomeoneOnALedge(GameTestHelper h) {
+        floor(h, 14);
+        for (int x = -2; x < 8; x++) for (int z = 7; z < 12; z++) for (int y = 1; y < 4; y++) h.setBlock(x, y, z, Blocks.STONE);
+        TrainingDummy t = dummy(h, 2.5, 7.8);
+        t.setPos(t.getX(), t.getY() + 3, t.getZ());
+        chased(h, "up on a ledge", t, () -> {});
     }
 
     // --- Overheat ---

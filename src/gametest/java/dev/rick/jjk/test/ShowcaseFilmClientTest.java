@@ -1284,6 +1284,27 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             act((p, d) -> d.setNoGravity(false));
             film(25);
         }
+        // And someone who runs, and dashes as he closes in: he has to end up on them all the same.
+        field(8);
+        ctx.waitTicks(20);
+        freeze();
+        caption("HELPING_RUN", "", "", "138,200,255");
+        cam(new float[] {90, 6f, 2.2f, 0.6f});
+        float[] hp = new float[2];
+        act((p, d) -> hp[0] = d.getHealth());
+        tap(AbilitySlot.SKILL_3);
+        StringBuilder gaps = new StringBuilder();
+        for (int i = 0; i < 30; i++) {
+            int n = i;
+            act((p, d) -> {
+                gaps.append(String.format(" %.1f", d.position().distanceTo(p.position())));
+                if (d.getHealth() < hp[0]) hp[1] = 1;
+                if (hp[1] == 0) dev.rick.jjk.util.Motion.set(d, new Vec3(n >= 3 && n < 9 ? 1.0 : 0.28, d.getDeltaMovement().y, 0));
+            });
+            film(1);
+        }
+        System.out.println("HELPING_RUN hit " + (hp[1] == 1) + "; gap by tick" + gaps);
+        if (hp[1] == 0) throw new AssertionError("Second Helping lost a runner; gap by tick" + gaps);
         unfreeze();
         resetPlayer();
     }

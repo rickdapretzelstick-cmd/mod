@@ -7,6 +7,7 @@ import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.ability.AbilityInstance;
 import dev.rick.jjk.core.ability.AbilitySlot;
 import dev.rick.jjk.core.anim.Anim;
+import dev.rick.jjk.util.Aim;
 import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
@@ -22,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Second Helping (True Cannon 3, 15s). Aimed with the cursor: he homes in on someone within 19.5 blocks, follows them
- * wherever they go, into the air too, with melee i-frames; as he reaches them he turns a whole wheel over his own hips,
+ * wherever they go, into the air, over cover and through a dash, with melee i-frames; as he reaches them he turns a whole wheel over his own hips,
  * heels over head, into an axe kick (unblockable, bypasses ragdoll). On the ground it drives them into the floor and they
  * bounce skywards (12). In the air they lose their ragdoll cancel as he arrives, hang there for the wheel, and are kicked
  * straight down (6), then hit the floor (6). Someone who gets away from him during the wheel is missed. Landing it takes
@@ -31,7 +32,9 @@ import org.jetbrains.annotations.Nullable;
 public final class SecondHelpingAbility extends Ability {
     public static final String ID = "second_helping";
     /** The longest he chases them (ticks). */
-    private static final int HOMING = 16;
+    private static final int HOMING = 24;
+    /** How far off the crosshair someone can be and still be picked (degrees), and what is too fast to wheel over (blocks a tick). */
+    private static final double ASSIST = 20, DASHING = 0.6;
 
     public SecondHelpingAbility() {
         super(ID);
@@ -54,10 +57,13 @@ public final class SecondHelpingAbility extends Ability {
 
     @Override
     public @Nullable AbilityInstance activate(AbilityContext ctx) {
-        LivingEntity target = HakariCombat.aim(ctx.user(), RyuCombat.cfg().secondHelpingRange, ctx.targetHint());
+        LivingEntity target = Aim.target(ctx.user(), RyuCombat.cfg().secondHelpingRange, ASSIST, ctx.targetHint());
         return new AbilityInstance(this, ctx) {
             private Vec3 dir = HakariCombat.flat(user);
             private boolean air;
+            /** Where they were a tick ago, and how they are really moving (a player's own velocity is not known here). */
+            private @Nullable Vec3 was;
+            private Vec3 going = Vec3.ZERO;
             /** When he reached them, when their fall ends, when he is done. */
             private int wheelAt = -1, fallAt = -1, endAt = -1, bounceAt = -1;
 
@@ -110,15 +116,24 @@ public final class SecondHelpingAbility extends Ability {
                     finish();
                     return;
                 }
+                Vec3 now = target.position();
+                // (A jump of several blocks is a teleport, not a direction.)
+                going = was == null || was.distanceToSqr(now) > 9 ? Vec3.ZERO : now.subtract(was);
+                was = now;
                 if (wheelAt < 0) {
                     Vec3 flat = target.position().subtract(user.position()).multiply(1, 0, 1);
                     // (Not from close by: a player's position is known a moment late, and he would turn round on the spot.)
                     if (flat.lengthSqr() > 6) dir = flat.normalize();
                     Vec3 to = stand(0).subtract(user.position());
                     double dist = to.length();
-                    if (dist > 1.4 && age < HOMING) {
-                        // Slowing as he gets there, or that same moment carries a player clean through them.
-                        Motion.set(user, to.normalize().scale(Math.min(dist * 0.45, 2.2)));
+                    // Someone mid-dash on the ground would slide out from under the wheel: he stays on them until it is spent.
+                    boolean dashing = going.horizontalDistance() > DASHING && !Combat.isAirborne(target);
+                    if ((dist > 1.4 || dashing) && age < HOMING) {
+                        // To where they are heading, slowing as he gets there, or a moment's delay carries a player clean through them.
+                        Vec3 v = to.scale(Math.min(0.45, 2.2 / Math.max(0.01, dist))).add(going.x, Math.max(going.y, -0.5), going.z);
+                        // Something in the way: up over it.
+                        if (!level.noCollision(user, user.getBoundingBox().move(v.x, 0, v.z).move(0, Math.max(0, v.y), 0))) v = new Vec3(v.x, Math.max(v.y, 0.7), v.z);
+                        Motion.set(user, v);
                         HakariCombat.faceTowards(user, target.getEyePosition());
                         return;
                     }
@@ -135,7 +150,7 @@ public final class SecondHelpingAbility extends Ability {
                     boolean near = target.position().distanceTo(user.position()) <= cfg.secondHelpingReach;
                     if (air && near) Motion.set(target, Vec3.ZERO);
                     // Head over heels first, then in under his own legs as they come round, and there before the heel falls.
-                    Vec3 to = stand(k >= cfg.secondHelpingKickTick - 3 ? 1 : 0).subtract(user.position());
+                    Vec3 to = stand(k >= cfg.secondHelpingKickTick - 3 ? 1 : 0).subtract(user.position()).add(going.x, 0, going.z);
                     Motion.set(user, near ? to.scale(Math.min(0.6, 0.6 / Math.max(0.01, to.length()))) : new Vec3(0, -0.1, 0));
                     HakariCombat.faceTowards(user, user.getEyePosition().add(dir));
                     return;
