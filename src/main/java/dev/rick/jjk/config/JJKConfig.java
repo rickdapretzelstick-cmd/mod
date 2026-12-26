@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 20;
+    public static final int CURRENT_VERSION = 21;
     public int version;
 
     public General general = new General();
@@ -71,8 +71,8 @@ public final class JJKConfig {
 
     /** Survival: you join as nobody, and the first attack that should kill you is when you find out who you are. */
     public static class FirstDeath {
-        /** Off: everyone picks a fighter from the menu, as ever. On: nobody has one until their first death. */
-        public boolean enabled = false;
+        /** Off: everyone picks a fighter from the menu, as ever. On: nobody has one until their first death (/jjk firstdeath). */
+        public boolean enabled = true;
         /** Ticks to choose when someone is near, and when the attacker is a player (alone there is no limit). */
         public int choiceTicksNear = 200, choiceTicksPlayer = 120;
         /** Someone this near means the choice is timed and only the two of them stop. */
