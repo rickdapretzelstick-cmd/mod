@@ -120,7 +120,7 @@ He never hits it. He just walks, and Infinity does the rest.
 | 1.2 | front on, level | He looks at it, and takes one step forward. **It slides back one step** | one footstep |
 | 2.2 | flat side view, moving with him at walking pace | He walks, hands down, unhurried. It digs in and is pushed along anyway, feet carving two lines in the ground. The gap between them never changes | footsteps, earth scraping, the hum rising |
 | 4.2 | from behind its shoulder, on his face | Its back meets the wall. He doesn't stop | a thud, then **silence** |
-| 5.0 | the flat side view again, now still | One more step. The wall cracks outward around it. It is held flat, arms pinned | stone, slowly |
+| 5.0 | the flat side view again, now still | One more step. It is **pressed flat against the surface**, back and limbs laid along it, and the wall cracks outward around its shape | stone, slowly |
 | 6.2 | tight on his face, level | No effort in it at all. One last step | the hum, very loud |
 | 7.0 | very wide, level | The wall caves in behind it in one go. It is gone, and there is a shape pressed into the stone | one deep crunch, then dust |
 | 8.2 | front on, level | He stops and looks at his hand. Into first person | the world comes back |
@@ -134,6 +134,18 @@ the attacker and widening from there. The pair are turned so he walks straight a
 | **Open field, desert, beach** | **its own wall:** it ploughs up the ground as it is pushed, and the earth banks up behind it until it can't go further. Then he keeps walking |
 | Bridge, tower, thin ice | the floor: he looks down at it, and it is pressed flat into the ground |
 | Water or mid-air | the pressure closes from every side at once, on the spot |
+
+**The crush (the user's note: whatever it is against, it lies against it).** The body is laid onto the surface it meets,
+never left standing in front of it:
+
+- It turns so its back is flat to the surface and tilts to match: upright on a wall, leaning on a slope, on its back on a
+  floor. Head, arms and legs are pushed out against it, and it shakes under the pressure.
+- With each of his steps, all of these together: the body sinks a little deeper, the blocks around it dent inward into a
+  shallow bowl, cracks run out from its outline, and chips and dust of **that block** (stone, dirt, wood, sand) press out
+  from its edges and fall.
+- The air between them bends faintly, so you can see that something is pushing. No rings, no lightning.
+- Four-legged and odd shapes (spider, ravager, slime) are laid on their side or simply flattened a little.
+- Last step: the bowl caves in, the body is gone, and its outline stays in the cracked blocks until they repair.
 
 The pair move, so the pocket moves with them. The wall and the ploughed ground are battle damage and repair themselves.
 A player or a boss is pressed until the wall cracks, then let go, badly hurt: never the last step. No gore: dust and stone.
