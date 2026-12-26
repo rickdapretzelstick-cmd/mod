@@ -228,7 +228,7 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
             due.put(t, age + cfg.deflectHitEvery);
             float full = base * cfg.deflectStrength;
             float had = dealt.getOrDefault(t, 0f);
-            float dmg = Math.min(dealt.containsKey(t) ? full * cfg.deflectTickShare : full, t.getMaxHealth() * cfg.absCap - had);
+            float dmg = Math.min(dealt.containsKey(t) ? full * cfg.deflectTickShare : full, dev.rick.jjk.core.combat.Duel.max(user, t) * cfg.absCap - had);
             if (dmg <= 0.05f) continue;
             HitResult r = HakariCombat.hit(blow(dmg).build(), t);
             dealt.put(t, had + (r.connected() ? dmg : 0f));

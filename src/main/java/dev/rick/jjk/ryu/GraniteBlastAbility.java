@@ -129,7 +129,7 @@ public final class GraniteBlastAbility extends Ability {
         }
 
         private void hit(LivingEntity t, float dmg, boolean charged, Vec3 dir) {
-            if (RyuCombat.finishable(t) && dmg >= t.getHealth()) {
+            if (RyuCombat.finishable(t) && dev.rick.jjk.core.combat.Duel.kills(user, t, dmg)) {
                 RyuCombat.execute(user, t, ID, "granite_finisher");
                 return;
             }

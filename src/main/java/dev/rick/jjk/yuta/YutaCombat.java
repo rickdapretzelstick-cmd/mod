@@ -28,7 +28,7 @@ public final class YutaCombat {
     }
 
     public static boolean finishable(LivingEntity target) {
-        return target.isAlive() && target.getHealth() <= target.getMaxHealth() * cfg().finisherThreshold;
+        return dev.rick.jjk.core.combat.Duel.finishable(target, cfg().finisherThreshold);
     }
 
     public static HitResult execute(LivingEntity user, LivingEntity target, String id, String fx) {

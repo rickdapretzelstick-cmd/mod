@@ -61,10 +61,10 @@ public final class NeverAgain extends MiwaMove {
     }
 
     /** What it does to {@code t}: a share of a fighter's max health, or a flat blow to anything else. */
-    static float damage(LivingEntity t, float power) {
+    static float damage(LivingEntity user, LivingEntity t, float power) {
         JJKConfig.Miwa cfg = MiwaCombat.cfg();
         boolean fighter = t instanceof Player || Casters.active(t) != null;
-        return fighter ? t.getMaxHealth() * Mth.lerp(power, cfg.neverShareMin, cfg.neverShare) : Mth.lerp(power, cfg.neverDamageMin, cfg.neverDamage);
+        return fighter ? dev.rick.jjk.core.combat.Duel.max(user, t) * Mth.lerp(power, cfg.neverShareMin, cfg.neverShare) : Mth.lerp(power, cfg.neverDamageMin, cfg.neverDamage);
     }
 
     /**
@@ -197,7 +197,7 @@ public final class NeverAgain extends MiwaMove {
             Statuses.remove(t, CombatStatus.STOPPED);
             if (!valid(t)) continue;
             boolean full = e.getValue() >= 1f;
-            float dmg = damage(t, power) * e.getValue();
+            float dmg = damage(user, t, power) * e.getValue();
             var b = MiwaCombat.strike(user, ID, dmg, true).tag(AttackTag.HEAVY, AttackTag.OTG).origin(from.add(0, 1.2, 0)).noComboScaling()
                     .knockback(Knockback.set(dir.scale(full ? 0.35 : 0.2).add(0, full ? 0.22 : 0.05, 0))).hitstun(full ? 30 : 12).fx("miwa_never_hit", 1f + 0.8f * power);
             HitResult r = HakariCombat.hit(b.build(), t);

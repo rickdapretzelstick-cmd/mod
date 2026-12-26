@@ -113,7 +113,7 @@ public class HollowPurpleEntity extends TechniqueEntity {
             Vec3 side = away.subtract(direction.scale(away.dot(direction)));
             Vec3 kb = direction.scale(cfg.knockback).add(side.lengthSqr() > 1e-4 ? side.normalize().scale(cfg.knockback * 0.35) : Vec3.ZERO).add(0, 0.5, 0);
             Hit.Builder b = base.toBuilder().knockback(Knockback.set(kb));
-            if (sentDamage > 0) b.damage(Math.min(sentDamage, t.getMaxHealth() * sentCap));
+            if (sentDamage > 0) b.damage(Math.min(sentDamage, dev.rick.jjk.core.combat.Duel.max(owner, t) * sentCap));
             HitResolver.resolve(b.build(), t);
             // Someone caught it on their blade: it goes no further.
             if (held > 0) return;

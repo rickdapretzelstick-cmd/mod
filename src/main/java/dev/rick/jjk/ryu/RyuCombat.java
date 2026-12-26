@@ -155,7 +155,7 @@ public final class RyuCombat {
     }
 
     public static boolean finishable(LivingEntity target) {
-        return target.isAlive() && target.getHealth() <= target.getMaxHealth() * cfg().finisherThreshold;
+        return dev.rick.jjk.core.combat.Duel.finishable(target, cfg().finisherThreshold);
     }
 
     public static HitResult execute(LivingEntity user, LivingEntity target, String id, String fx) {
@@ -169,6 +169,6 @@ public final class RyuCombat {
     /** Self damage some of his awakened blows cost him (it can't kill, unlike a feint). */
     public static void selfDamage(LivingEntity user, float amount) {
         if (amount <= 0) return;
-        user.setHealth(Math.max(1f, user.getHealth() - amount));
+        user.setHealth(Math.max(1f, user.getHealth() - dev.rick.jjk.core.combat.Duel.self(user, amount)));
     }
 }

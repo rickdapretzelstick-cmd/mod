@@ -121,7 +121,7 @@ public final class NotInvitedAbility extends Ability {
 
             private void punch(LivingEntity t, JJKConfig.Ryu cfg, boolean full) {
                 float dmg = cfg.invitedDamage * (full ? 2 : 1);
-                if (RyuCombat.finishable(t) || t.getHealth() <= dmg) {
+                if (RyuCombat.finishable(t) || dev.rick.jjk.core.combat.Duel.kills(user, t, dmg)) {
                     RyuCombat.execute(user, t, ID, "invited_finisher");
                     return;
                 }
@@ -194,7 +194,7 @@ public final class NotInvitedAbility extends Ability {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(1.6), e -> Targeting.canTarget(user, e))) {
                 if (!carried.contains(e)) {
                     carried.add(e);
-                    if (RyuCombat.finishable(e) || e.getHealth() <= damage) {
+                    if (RyuCombat.finishable(e) || dev.rick.jjk.core.combat.Duel.kills(user, e, damage)) {
                         RyuCombat.execute(user, e, ID, "invited_finisher");
                         continue;
                     }

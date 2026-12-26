@@ -99,7 +99,7 @@ public final class CleaveAbility extends Ability {
                     YujiCombat.execute(user, victim, ID, "cleave_dice");
                 } else {
                     Fx.play(level, "cleave", at, HakariCombat.flat(user), 1f, user.getId());
-                    float damage = Math.max(cfg.cleaveMinDamage, victim.getHealth() * cfg.cleaveShare);
+                    float damage = Math.max(cfg.cleaveMinDamage, dev.rick.jjk.core.combat.Duel.health(user, victim) * cfg.cleaveShare);
                     HakariCombat.hit(YujiCombat.slash(user, ID, damage).tag(dev.rick.jjk.core.combat.AttackTag.UNBLOCKABLE).noComboScaling()
                             .knockback(Knockback.directional(HakariCombat.flat(user), cfg.cleaveKnockback, 0.5)).hitstun(30)
                             .status(CombatStatus.LAUNCHED, 26).fx("cleave_hit", 1.4f).build(), victim);

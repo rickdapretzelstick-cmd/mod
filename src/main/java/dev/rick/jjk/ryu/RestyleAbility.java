@@ -62,7 +62,7 @@ public final class RestyleAbility extends Ability {
                 if (age < length) return;
                 if (awakened) {
                     if (caster.isAwakened()) {
-                        user.heal(cfg.restyleHeal);
+                        user.heal(dev.rick.jjk.core.combat.Duel.heal(user, cfg.restyleHeal));
                         caster.setAwakening(Math.min(caster.maxAwakening(), caster.awakening() + caster.maxAwakening() * cfg.restyleMeter));
                         Fx.play(level, "ryu_restyle_done", user.position().add(0, 1, 0), Vec3.ZERO, 1f, user.getId());
                     }

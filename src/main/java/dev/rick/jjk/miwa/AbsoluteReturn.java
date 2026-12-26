@@ -87,7 +87,7 @@ final class AbsoluteReturn extends AbsoluteSpend {
             at = at.add(dir.scale(speed));
             Fx.play(level, "miwa_return_slash", at, dir, 1f, user.getId());
             if (d.length() - speed > 0.8) return;
-            HakariCombat.hit(MiwaCombat.strike(user, ID, Math.min(base, to.getMaxHealth() * cfg.absCap), true).tag(AttackTag.PROJECTILE, AttackTag.OTG)
+            HakariCombat.hit(MiwaCombat.strike(user, ID, Math.min(base, dev.rick.jjk.core.combat.Duel.max(user, to) * cfg.absCap), true).tag(AttackTag.PROJECTILE, AttackTag.OTG)
                     .origin(at.subtract(dir.scale(2))).noComboScaling().hitstun(26).knockback(Knockback.directional(dir, 1.0, 0.4))
                     .fx("miwa_abs_hit", 1.6f).build(), to);
             finish();

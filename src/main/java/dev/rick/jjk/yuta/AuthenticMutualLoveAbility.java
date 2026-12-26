@@ -223,7 +223,7 @@ public final class AuthenticMutualLoveAbility extends Ability implements dev.ric
             }
             Fx.play(level, "ladder_impact", victim.getBoundingBox().getCenter(), new Vec3(0, 1, 0), 1f, victim.getId());
             Fx.shake(level, victim.position(), 30, 1.0f, 14);
-            if (victim.getHealth() <= cfg.ladderDamage + 0.01f || YutaCombat.finishable(victim)) {
+            if (dev.rick.jjk.core.combat.Duel.kills(user, victim, cfg.ladderDamage + 0.01f) || YutaCombat.finishable(victim)) {
                 // Their soul keeps rising while the body falls.
                 Fx.play(level, "jacobs_ladder_finisher", victim.position(), new Vec3(0, 1, 0), 1f, victim.getId());
                 YutaCombat.execute(user, victim, ID, "jacobs_ladder_finisher");

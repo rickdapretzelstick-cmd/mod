@@ -39,7 +39,7 @@ public final class MiwaCombat {
     }
 
     public static boolean finishable(LivingEntity target) {
-        return target.isAlive() && target.getHealth() <= target.getMaxHealth() * cfg().finisherThreshold;
+        return dev.rick.jjk.core.combat.Duel.finishable(target, cfg().finisherThreshold);
     }
 
     /** A cut of hers: melee by default; {@code unblockable} skips guard. */

@@ -235,7 +235,7 @@ public final class EveryLastDropAbility extends Ability {
                 hit.add(e);
                 double along = e.getBoundingBox().getCenter().subtract(origin).dot(dir);
                 float dmg = Mth.lerp((float) Mth.clamp(along / range, 0, 1), cfg.eldDamage, cfg.eldMinDamage) / players;
-                if (RyuCombat.finishable(e) || e.getHealth() <= dmg) {
+                if (RyuCombat.finishable(e) || dev.rick.jjk.core.combat.Duel.kills(user, e, dmg)) {
                     RyuCombat.execute(user, e, ID, "eld_finisher");
                     continue;
                 }
@@ -264,7 +264,7 @@ public final class EveryLastDropAbility extends Ability {
             RyuCombat.setHeat(user, 100f);
             if (heatBefore >= cfg.awakenFrom && heatBefore < 100f && !caster.isAwakened() && user.isAlive()) {
                 caster.enterAwakening();
-                user.heal(cfg.eldHeal);
+                user.heal(dev.rick.jjk.core.combat.Duel.heal(user, cfg.eldHeal));
                 Fx.play(level, "ryu_awaken", user.position().add(0, 1.2, 0), Vec3.ZERO, 1f, user.getId());
                 Fx.shake(level, user.position(), 40, 0.8f, 16);
             }

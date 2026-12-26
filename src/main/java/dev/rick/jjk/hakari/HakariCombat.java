@@ -62,7 +62,7 @@ public final class HakariCombat {
 
     /** Low enough to be finished off by a finisher move. */
     public static boolean finishable(LivingEntity target) {
-        return target.isAlive() && target.getHealth() <= target.getMaxHealth() * dev.rick.jjk.config.JJKConfig.get().hakari.finisherThreshold;
+        return dev.rick.jjk.core.combat.Duel.finishable(target, dev.rick.jjk.config.JJKConfig.get().hakari.finisherThreshold);
     }
 
     /** A finisher: the target is killed outright, with the finisher presentation. */
@@ -70,7 +70,7 @@ public final class HakariCombat {
         Hit kill = Hit.builder(user, id).type(dev.rick.jjk.registry.ModDamageTypes.TECHNIQUE).damage(target.getHealth() + target.getMaxHealth() * 4)
                 .tag(dev.rick.jjk.core.combat.AttackTag.ULTIMATE, dev.rick.jjk.core.combat.AttackTag.UNBLOCKABLE)
                 .origin(user.getEyePosition()).knockback(dev.rick.jjk.core.combat.Knockback.directional(flat(user), 1.2, 0.5))
-                .noComboScaling().fx(fx, 1.5f).build();
+                .noComboScaling().finisher().fx(fx, 1.5f).build();
         return HitResolver.resolve(kill, target);
     }
 

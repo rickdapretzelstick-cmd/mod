@@ -229,7 +229,7 @@ public final class DismantleAbility extends Ability {
             // Cutting the world itself: the more it cuts through, the less each one takes.
             float damage = cfg.worldSlashDamage / (float) Math.sqrt(Math.max(1, hit.size()));
             for (LivingEntity t : hit) {
-                if (YujiCombat.finishable(t) || t.getHealth() <= damage) {
+                if (YujiCombat.finishable(t) || dev.rick.jjk.core.combat.Duel.kills(user, t, damage)) {
                     YujiCombat.execute(user, t, ID, "world_slash_halve");
                     continue;
                 }

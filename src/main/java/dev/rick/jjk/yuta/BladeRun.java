@@ -283,7 +283,7 @@ public final class BladeRun extends AbilityInstance {
             float per = cfg.shikigamiDamage / (cfg.shikigamiTicks / 10f);
             boolean guarding = Combat.isGuarding(victim);
             if (weak && guarding) per *= 0.5f;
-            if (weak && victim.getHealth() <= per + 0.5f) per = Math.max(0, victim.getHealth() - 1f);
+            if (weak) per = Math.min(per, dev.rick.jjk.core.combat.Duel.spare(user, victim));
             if (!weak && YutaCombat.finishable(victim)) {
                 YutaCombat.execute(user, victim, AuthenticMutualLoveAbility.ID, "shikigami_finisher");
                 finish();

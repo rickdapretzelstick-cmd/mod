@@ -19,7 +19,7 @@ public final class GojoCombat {
 
     /** Low enough for a Gojo finisher. */
     public static boolean finishable(LivingEntity target) {
-        return target.isAlive() && target.getHealth() <= target.getMaxHealth() * JJKConfig.get().gojo.finisherThreshold;
+        return dev.rick.jjk.core.combat.Duel.finishable(target, JJKConfig.get().gojo.finisherThreshold);
     }
 
     /** A finisher: the target dies outright with the finisher presentation. */

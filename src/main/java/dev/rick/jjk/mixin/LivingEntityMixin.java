@@ -23,6 +23,16 @@ public abstract class LivingEntityMixin implements CombatHolder, CasterHolder {
         return dev.rick.jjk.core.combat.LaunchHeight.adjust(self, fallDistance);
     }
 
+    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "getDamageAfterArmorAbsorb")
+    private float jjk$duelArmor(net.minecraft.world.damagesource.DamageSource source, float amount, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+        return dev.rick.jjk.core.combat.Duel.throughArmor((LivingEntity) (Object) this, source, amount, original.call(source, amount));
+    }
+
+    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "getDamageAfterMagicAbsorb")
+    private float jjk$duelProtection(net.minecraft.world.damagesource.DamageSource source, float amount, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+        return dev.rick.jjk.core.combat.Duel.throughProtection((LivingEntity) (Object) this, source, amount, original.call(source, amount));
+    }
+
     @Unique private CombatState jjk$combat;
     @Unique private AbilityCaster jjk$caster;
 

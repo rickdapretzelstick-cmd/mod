@@ -374,6 +374,19 @@ from Every Last Drop, so the Awakening key never transforms him on its own.
 ![Appetizer](docs/screenshots/ryu_appetizer.png)
 ![Decadence](docs/screenshots/ryu_decadence.png)
 
+### Player against player
+The moves' damage is written for 100 health, as in Jujutsu Shenanigans. Against mobs (and players without a technique) the
+numbers are used as they are; between two players who both have one, each point takes a hundredth of a normal bar (`Duel`):
+
+- a base move takes about 6 to 17% of a full bar and an awakened one up to about 45%; no single blow takes more than 60%
+  (`playerHitCap`), and finishers only kill below 10% (`playerFinisher`);
+- a full set of armour takes at most 30% off, its enchantments and potions 20% more; swords and arrows between fighters are
+  on the same scale;
+- a full stomach doesn't heal for 8 s after trading blows (`playerRegenPause`). Golden apples and potions do;
+- the Awakening meter fills as it does against anything else. What moves cost their own user is on the same scale.
+
+All of it is in the config under `general`.
+
 ### Kasumi Miwa — New Shadow Style
 
 90 HP. No innate technique: a sheathed katana and **Batto Circle**, the Simple Domain her style is built on. Like

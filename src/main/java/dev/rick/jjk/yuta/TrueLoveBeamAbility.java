@@ -444,7 +444,7 @@ public final class TrueLoveBeamAbility extends Ability {
                 boolean first = due == null;
                 nextHit.put(e, age + (quick ? 999 : cfg.beamDamageInterval));
                 float dmg = (quick ? cfg.beamQuickDamage : first ? cfg.beamDamage : cfg.beamTickDamage) * damageScale;
-                if (YutaCombat.finishable(e) || e.getHealth() <= dmg) {
+                if (YutaCombat.finishable(e) || dev.rick.jjk.core.combat.Duel.kills(user, e, dmg)) {
                     YutaCombat.execute(user, e, ID, "beam_finisher");
                     continue;
                 }

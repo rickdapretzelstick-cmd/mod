@@ -153,7 +153,7 @@ public class RedEntity extends TechniqueEntity {
             dev.rick.jjk.core.fx.BlackFlash.land(level, owner, caught, r, caught.getBoundingBox().getCenter(), dev.rick.jjk.hakari.HakariCombat.flat(owner), 1.5f);
         } else {
             Fx.play(level, "red_explosion", owner.getBoundingBox().getCenter(), Vec3.ZERO, 1f, owner.getId());
-            owner.hurtServer(level, ModDamageTypes.source(level, ModDamageTypes.RED, this, owner), cfg.reboundSelfDamage);
+            owner.hurtServer(level, ModDamageTypes.source(level, ModDamageTypes.RED, this, owner), dev.rick.jjk.core.combat.Duel.self(owner, cfg.reboundSelfDamage));
         }
     }
 
@@ -260,7 +260,7 @@ public class RedEntity extends TechniqueEntity {
             }
             // Through a guard: half damage, and it can neither kill nor send them flying.
             if (dev.rick.jjk.core.combat.Combat.state(t).isGuarding()) {
-                float half = Math.min(damage * 0.5f, Math.max(0, t.getHealth() - 1));
+                float half = Math.min(damage * 0.5f, dev.rick.jjk.core.combat.Duel.spare(owner, t));
                 HitResolver.resolve(hit.toBuilder().damage(half / Math.max(0.01f, JJKConfig.get().guard.blockedTechniqueDamageScale))
                         .knockback(Knockback.NONE).build(), t);
                 continue;

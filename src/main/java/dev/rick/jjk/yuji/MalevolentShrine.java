@@ -80,7 +80,7 @@ public final class MalevolentShrine implements DomainDefinition {
         boolean guarding = Combat.isGuarding(target);
         float damage = guarding ? cfg.shrineBlockedDamage : cfg.shrineSlashDamage;
         // Through a guard the slashes can't finish anyone.
-        if (guarding && target.getHealth() <= damage + 0.5f) damage = Math.max(0, target.getHealth() - 1f);
+        if (guarding) damage = Math.min(damage, dev.rick.jjk.core.combat.Duel.spare(domain.owner, target));
         Vec3 at = target.getBoundingBox().getCenter();
         Fx.play(domain.level, "shrine_slash", at, Vec3.ZERO, guarding ? 0.6f : 1f, target.getId());
         if (damage <= 0) return;

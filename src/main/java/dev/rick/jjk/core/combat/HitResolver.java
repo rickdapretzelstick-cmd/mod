@@ -82,8 +82,11 @@ public final class HitResolver {
             DamageSource src = ModDamageTypes.source(level, hit.damageType, hit.direct != null ? hit.direct : hit.attacker, hit.attacker);
             if (target.isInvulnerableTo(level, src)) return finish(new HitResult(hit, target, HitResult.Outcome.INVALID, 0, prior));
             float before = target.getHealth() + target.getAbsorptionAmount();
-            target.hurtServer(level, src, damage);
-            dealt = Math.max(0, before - (target.getHealth() + target.getAbsorptionAmount()));
+            // Between players the numbers are on a 100-health scale (a finisher is a kill whatever the scale).
+            float blow = hit.finisher ? damage : Duel.deals(hit.attacker, target, damage);
+            Duel.land(hit.attacker, target, () -> target.hurtServer(level, src, blow));
+            // (What it dealt is told on the move's own scale: the meter fills and the combo counts as against anything else.)
+            dealt = Math.max(0, before - (target.getHealth() + target.getAbsorptionAmount())) / Duel.scale(hit.attacker, target);
             if (target.isDeadOrDying()) dealt = Math.max(dealt, damage);
         }
 

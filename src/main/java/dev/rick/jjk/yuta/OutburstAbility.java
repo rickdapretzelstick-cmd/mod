@@ -191,7 +191,7 @@ public final class OutburstAbility extends Ability {
                 HitResult r = HakariCombat.hit(b.build(), t);
                 if (r.outcome() == HitResult.Outcome.BLOCKED) {
                     // Semi-blockable: the damage goes through the guard, but it can't kill through one.
-                    float through = Math.min(damage, Math.max(0, t.getHealth() - 1f));
+                    float through = Math.min(damage, dev.rick.jjk.core.combat.Duel.spare(user, t));
                     if (through > 0) {
                         HakariCombat.hit(YutaCombat.strike(user, ID, through, true).tag(AttackTag.EXPLOSION).knockback(Knockback.NONE)
                                 .noComboScaling().fx("outburst_hit", 0.6f).build(), t);

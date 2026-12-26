@@ -92,7 +92,7 @@ public final class AbsoluteDefense implements DefenseLayer {
                 Ability g = caster.character() == null ? null : caster.character().ability(AbilitySlot.ULTIMATE, MiwaCharacter.BATTO);
                 if (g == null || attacker == null) return;
                 AbilityContext ctx = new AbilityContext(caster, user, level, AbilitySlot.ULTIMATE, 0, 0, attacker);
-                float damage = Math.min(a.damage, user.getMaxHealth());
+                float damage = Math.min(a.damage, dev.rick.jjk.core.combat.Duel.max(attacker, user));
                 // Whatever of the same ultimate is still on its way is turned aside as well, even after the vow is over.
                 s.sentBack = source(a);
                 s.sentBackUntil = level.getGameTime() + 80;

@@ -31,6 +31,8 @@ public final class Hit {
     public final String impactFx;
     public final float impactScale;
     public final boolean comboScaling;
+    /** A finisher: it kills whatever scale its target's health is on. */
+    public final boolean finisher;
     @Nullable public final Consumer<HitResult> onResolved;
 
     public record StatusApplication(CombatStatus status, int ticks) {}
@@ -50,6 +52,7 @@ public final class Hit {
         this.impactFx = b.impactFx;
         this.impactScale = b.impactScale;
         this.comboScaling = b.comboScaling;
+        this.finisher = b.finisher;
         this.onResolved = b.onResolved;
     }
 
@@ -75,6 +78,7 @@ public final class Hit {
         b.impactFx = impactFx;
         b.impactScale = impactScale;
         b.comboScaling = comboScaling;
+        b.finisher = finisher;
         b.onResolved = onResolved;
         return b;
     }
@@ -94,6 +98,7 @@ public final class Hit {
         private String impactFx = "hit_light";
         private float impactScale = 1f;
         private boolean comboScaling = true;
+        private boolean finisher;
         private Consumer<HitResult> onResolved;
 
         private Builder(LivingEntity attacker, String source) {
@@ -112,6 +117,7 @@ public final class Hit {
         public Builder guardDamage(int g) { this.guardDamage = g; return this; }
         public Builder fx(String fx, float scale) { this.impactFx = fx; this.impactScale = scale; return this; }
         public Builder noComboScaling() { this.comboScaling = false; return this; }
+        public Builder finisher() { this.finisher = true; return this; }
         public Builder onResolved(Consumer<HitResult> c) { this.onResolved = c; return this; }
 
         public Hit build() {

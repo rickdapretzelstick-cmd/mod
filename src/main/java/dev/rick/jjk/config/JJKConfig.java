@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 22;
+    public static final int CURRENT_VERSION = 23;
     public int version;
 
     public General general = new General();
@@ -94,6 +94,19 @@ public final class JJKConfig {
         public boolean autoAssignGojo = true;
         /** Whether players can hurt each other with techniques and melee (vanilla pvp setting still applies). */
         public boolean playerVsPlayer = true;
+        /**
+         * Player against another player who has a technique. The moves' damage is written for 100 health; this is what one
+         * point of it takes from a player's 20. Everything else (mobs, players without a technique) takes the plain number.
+         */
+        public float playerDamage = 0.2f;
+        /** The most a single blow can take from such a player, as a share of a full bar. */
+        public float playerHitCap = 0.6f;
+        /** At or below this share of a full bar a finisher kills them (each character's own threshold is for everything else). */
+        public float playerFinisher = 0.1f;
+        /** What a full set of armour, and all its enchantments and potions, can take off such a blow at most. */
+        public float playerArmor = 0.3f, playerProtection = 0.2f;
+        /** Ticks after trading blows with another player in which a full stomach doesn't heal. */
+        public int playerRegenPause = 160;
         /** Whether techniques can hit tamed pets owned by the caster. */
         public boolean hitOwnPets = false;
         /** A Black Flash's local hit-stop (ticks both fighters hang in the contact); longer when it kills. 0 turns it off. */
