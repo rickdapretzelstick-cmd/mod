@@ -51,7 +51,6 @@ public final class MiwaSpectacle {
     private static final class Flight {
         Vec3 was, now, dir;
         long first, last;
-        int cuts;
         final List<Vec3> path = new ArrayList<>();
     }
 
@@ -253,6 +252,28 @@ public final class MiwaSpectacle {
         });
     }
 
+    /** One perfectly straight cut in the ground along {@code along} (points on it): bare dark earth, its edges white-hot and cooling. */
+    public static void scored(List<Vec3> along, float width, long now, float life) {
+        int n = along.size();
+        if (n < 2) return;
+        add(now, life, (f, t, age) -> {
+            Vector3f[] p = new Vector3f[n];
+            float[] w = new float[n], dark = new float[n], hot = new float[n];
+            float heat = (float) Math.exp(-age / 9f), stay = Mth.clamp((1 - t) * 3, 0, 1);
+            for (int i = 0; i < n; i++) {
+                p[i] = f.local(along.get(i));
+                float point = Mth.clamp(Math.min(i, n - 1 - i) / Math.min(4f, n / 2f) + 0.15f, 0, 1);
+                w[i] = width * point;
+                dark[i] = 0.85f * stay;
+                hot[i] = heat * point;
+            }
+            Glow.groundBand(f.c, f.ps, p, scaled(w, 2.1f), 0.2f, 0.2f, 0.14f, 0.09f, scaled(dark, 0.7f), false);
+            Glow.groundBand(f.c, f.ps, p, w, 0.7f, 0.03f, 0.03f, 0.035f, dark, false);
+            Glow.groundBand(f.c, f.ps, p, scaled(w, 3.4f), 0.1f, PALE[0], PALE[1], PALE[2], scaled(hot, 0.55f), true);
+            Glow.groundBand(f.c, f.ps, p, scaled(w, 0.8f), 0.5f, 1f, 1f, 1f, hot, true);
+        });
+    }
+
     /** The ground scored along {@code a} to {@code b}: a thin red-hot line, cooling. */
     public static void gash(Vec3 a, Vec3 b, float width, boolean gold, long now, float life) {
         long seed = Double.doubleToLongBits(a.x * 31 + a.z);
@@ -281,14 +302,13 @@ public final class MiwaSpectacle {
     // ---- The return ---------------------------------------------------------------------------------------------
 
     /** The server's word on where a returned ultimate is this tick. Its first call answers true. */
-    public static boolean returning(int id, Vec3 at, Vec3 dir, int cuts, long now) {
+    public static boolean returning(int id, Vec3 at, Vec3 dir, long now) {
         Flight s = FLIGHTS.get(id);
         boolean first = s == null || now - s.last > 3;
         if (first) {
             s = new Flight();
             s.was = at.subtract(dir.scale(2.2));
             s.first = now;
-            s.cuts = cuts;
             FLIGHTS.put(id, s);
         } else {
             s.was = s.now;
@@ -300,15 +320,15 @@ public final class MiwaSpectacle {
         return first;
     }
 
-    /** If a returned ultimate has just reached {@code at}: it is over, and how many cuts it carried; -1 if none did. */
-    public static int arrived(Vec3 at) {
+    /** If a returned ultimate has just reached {@code at}: it is over. False if none did. */
+    public static boolean arrived(Vec3 at) {
         for (Iterator<Flight> it = FLIGHTS.values().iterator(); it.hasNext(); ) {
             Flight s = it.next();
             if (s.now.distanceTo(at) > 5) continue;
             it.remove();
-            return s.cuts;
+            return true;
         }
-        return -1;
+        return false;
     }
 
     private static void flight(Frame f, Flight s, long now, float partial) {
@@ -323,17 +343,6 @@ public final class MiwaSpectacle {
         for (int g = 3; g >= 0; g--) {
             float a = gone * (g == 0 ? 1f : 0.42f - 0.1f * g);
             crescent(f, at.subtract(d.scale(g * 1.15)), d, span, size * (1 - g * 0.1f), g == 0, a);
-        }
-        // The cuts it carries, wound round it like a drill.
-        int n = Math.min(12, s.cuts);
-        for (int i = 0; i < n; i++) {
-            double base = Mth.TWO_PI * i / n + age * 0.9;
-            Vec3[] p = new Vec3[8];
-            for (int k = 0; k < p.length; k++) {
-                double b = base - k * 0.17, rad = 1.7 * grow + 0.05 * k;
-                p[k] = at.subtract(d.scale(0.3 + k * 0.5)).add(side.scale(Math.cos(b) * rad)).add(up.scale(Math.sin(b) * rad));
-            }
-            stroke(f, p, 0.09f, i % 2 == 0 ? GOLD : PALE, gone, true, 1);
         }
     }
 

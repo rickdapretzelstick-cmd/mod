@@ -58,7 +58,7 @@ public final class MeleeSystem {
 
     private static boolean blocked(LivingEntity user, AbilityCaster caster) {
         CombatState state = Combat.state(user);
-        return state.actionsLocked() || state.isGuarding() || caster.isBusy();
+        return state.actionsLocked() || state.isGuarding() || caster.isBusy() || caster.activeKit() != null && !caster.activeKit().canMelee(caster);
     }
 
     public static void light(LivingEntity user, AbilityCaster caster, int flags, int targetHint) {

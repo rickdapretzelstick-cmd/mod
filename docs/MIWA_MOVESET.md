@@ -10,7 +10,7 @@ it is up, 1/3/4/R become draw-cuts.
 | 3 | Piercing Advance | Rising Moon |
 | 4 | Crosscut Pursuit | Batto Rush (spends the circle) |
 | R | Batto Circle (enter) | leave the circle |
-| G | Absolute Batto Circle (needs a full Awakening meter) | the same |
+| G | Never Again (needs a full Awakening meter) | the same |
 
 She uses no cursed energy anywhere: moves cost cooldowns, and the Awakening meter is her only resource.
 
@@ -75,35 +75,26 @@ melee and projectiles pass over her), tick 6 the flash (the sword slid as far as
 out of it; whoever is within 3.4 blocks and in front is marked), tick 9 the click, when the cut lands on them (8 damage, 3 of a
 guard's 6, 18 ticks of hitstun). Free at 13 on a hit, 21 on a miss. Clips `miwa_moon_{left,right,forward,back}`.
 
-## G · Absolute Batto Circle
-She has no awakened form. G spends the whole meter on a 5-block ring for `absTicks` 160. There is no timing to it: while it
-is up, it works. 2 does nothing, 4 and R are locked, and Perfect Draw is ready at once.
+## G · Never Again (`AbsoluteBattoAbility`, `NeverAgain`)
+A vow: one more cut, and then no sword. She has no awakened form; G spends the whole meter. Nothing is stored.
 
-**What it does by itself.** Each of these stores one cut, up to 12:
-- blows are parried and the attacker is staggered;
-- thrown things and small beams go back where they came from;
-- a domain's sure-hits are turned aside;
-- anyone who crosses the ring is drawn on (4 damage, at most every 30 ticks each);
-- inside an active enemy domain, the pressure alone stores one every 10 ticks. The ring closes from 5 blocks to 2 as that
-  domain runs out, and lets go just before it ends.
+1. **The vow** (`absEnterTicks` 30): she stops, lowers her head and slides the sword home. On the click the colour and the
+   sound go out of the world; only she keeps hers.
+2. **The wait** (up to `absTicks` 120): the draw stance. She can turn, not walk. Blows and shots are parried and the attacker
+   staggered, an ultimate's beam or Hollow Purple is caught on the blade and sent on, any other ultimate goes back after its
+   owner, and none of it uses up the swing. A domain does nothing to her. The thin line on the ground, which everyone sees, is
+   how far she would cut now; it turns gold once the cut would break a guard (`neverBreak`).
+3. **The swing** (G again, or the time running out): `neverWind` 6 ticks, one black frame with a white line, and she stands at the
+   end of it. `neverStill` 9 ticks later it lands on everyone she crossed at once.
+   - From a hasty one to a full one: reach 6 to 26 blocks, 25% to 60% of a fighter's max health (30 to 90 on anything else).
+   - A guard takes most of a hasty one and is broken by a full one. I-frames, a wall or stepping off the line save you.
+   - Whoever dies of it comes apart along the cut (`Bodies.Held.cut`).
+4. **The price** (`SWORD_SEALED`, `neverSealTicks` 300): she looks at the sword and puts it away. Until it is over she has the
+   sheath (half damage, shorter), a dash and a guard, and no moves.
 
-**How the cuts are spent.** Once, all together: a base plus 4 for each cut, never more than 60% of the target's max health. The locked-on Perfect Draw is the exception: 45 plus 4 for each cut, up to 85% of a fighter's max health and all of it on anything else.
-- **Release** (G again, or the time running out): 8 ticks dead still as a warning, then the whole ring is cut. It can be
-  guarded below 6 cuts and breaks guards from 6. I-frames avoid it. Inside a domain she runs its owner down first.
-- **Perfect Draw** (1): locks on to whoever she is looking at from up to 30 blocks and walks them down. They are held
-  from the lock on (no moving, guarding or attacking; only i-frames or a wall save them) for up to about 5 seconds while
-  she comes, dragging her sword's point through the ground. Then one heavy swing up out of it, one hit for each stored cut,
-  and a knockdown. With nobody to lock on to it is refused and nothing is spent.
-- **Deflect** (automatic): an ultimate's beam or Hollow Purple is caught on the flat of the blade and sent on at twice its
-  strength. The blade is a true mirror: A/D and W/S tilt it up to 45°, and the beam turns by twice that. It keeps the width and length it came with. G lets go early.
-- **Return** (automatic): any other ultimate is taken whole. The circle shatters, and a slash with 75% of its damage plus the
-  cuts homes in on whoever used it.
+A grab gets through and breaks the vow; then there is no price.
 
-After a release, a draw or a deflect inside a domain the normal circle stays up at its full time; outside one the stance ends.
-A return always ends it. Grabs get through and end it, but a grab that opens with a blow has that blow parried.
-
-Code: `AbsoluteBattoAbility` (the ring), `AbsoluteDefense` (what it turns aside), `AbsoluteRelease`, `AbsoluteDraw`,
-`AbsoluteDeflect`, `AbsoluteReturn`. Shared: `core/clash/BeamStops` cuts a beam off at her blade.
+Code: `AbsoluteBattoAbility` (vow and wait), `NeverAgain` (swing, price), `AbsoluteDefense` (what it turns aside), `AbsoluteDeflect`, `AbsoluteReturn`. Shared: `core/clash/BeamStops` cuts a beam off at her blade.
 
 ## Balance
 Damage a second if every hit lands and every move is used the moment it is ready (damage x 20 / cooldown): the others'
@@ -126,17 +117,17 @@ about half everyone else's: 4.9 off the stance alone.) An estimate from the conf
 - **The dark** (`BattoDark`, only on her own screen, with either circle up): everything black but her own circle, and whoever
   moves or attacks: a dark shape with a faint cold rim, brighter the faster, gone half a second after they stop, never through a
   wall. Inside her circle they show even standing still. Names are hidden. It lifts as she draws, and while she holds a beam on her blade.
-- **Her eyes** (ultimate): every `absEyesEvery` 70 ticks they close for `absEyesShut` 20 (`miwa_abs_eyes`): lids over the screen, a
-  heartbeat, the ring sinking to an ember for everyone to see. Perfect Draw is refused meanwhile (`eyes_shut`); the release isn't.
-- **The landing** (`miwa_abs_land`, from the draw's big blow and the release's hits): 7 ticks of hit-stop, an ink frame, slowed
-  time, then the ground breaking behind them.
-- **The ultimate's ring** (`BattoCircleRenderer`): a doubled line with a turning scale, a breath running out under it, with a mark for each stored cut and an arc for the time left.
-  It turns gold at 6 cuts, when the release will break guards. The turned beam is `MiwaDeflects`; her blade tilts with it.
+- **The colour going out** (`NeverStill`, for her and whoever is near): from outside, in the outline pass, where her figure is in
+  the silhouette buffer (`post/never`); from her own eyes over the finished picture (`post/never_eyes`). It comes back at once as
+  the cut lands. Everything but players' sounds is hushed meanwhile; only a heartbeat is left.
+- **The camera** (`MiwaCamera.never`): it creeps over her shoulder as she waits; low in front of her after the swing; behind the
+  first she crossed as the cut opens; close on her as she looks at the sword.
+- **The score in the ground** (`MiwaSpectacle.scored`): one straight cut along the line, white-hot at its edges, cooling.
 - **Sound:** a profile per move, built from the `miwa_*` sound events at different pitches and layers.
 
 ## Tests
 - **Server gametests:** `MiwaGameTests` (21 tests: bindings, stance, moves, parry, refunds, M1) and `MiwaUltimateTests`
-  (18 tests: storing, each way of spending, the mirror, domains).
+  (the vow, the wait, the swing, the price, the mirror, domains).
 - **Client film:** `ShowcaseFilmClientTest` films the whole kit (`JJK_SCENES=miwa,miwault`). `MiwaFilmClientTest` is opt-in. It presses the real keys against a dummy and screenshots every
   2 ticks.
 

@@ -94,6 +94,11 @@ public abstract class JJKCharacter {
 
     public abstract MeleeMoveset melee();
 
+    /** Whether they can use basic attacks at all right now. */
+    public boolean canMelee(AbilityCaster caster) {
+        return true;
+    }
+
     /** The melee this caster fights with right now (a character whose basic attacks change while awakened overrides it). */
     public MeleeMoveset melee(AbilityCaster caster) {
         return melee();

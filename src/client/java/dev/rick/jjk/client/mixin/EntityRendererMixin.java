@@ -24,8 +24,12 @@ public abstract class EntityRendererMixin {
             state.outlineColor = dev.rick.jjk.client.render.BattoDark.color(entity);
             state.nameTag = null;
         }
+        else if (dev.rick.jjk.client.render.NeverStill.on() && !dev.rick.jjk.client.fx.ImpactFrames.inking()) {
+            state.outlineColor = dev.rick.jjk.client.render.NeverStill.keeps(entity) ? 0xFFFFFFFF : 0;
+        }
         if (entity instanceof LivingEntity le) {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(le, state, partialTicks);
+            dev.rick.jjk.client.render.NeverStill.extract(le, state, partialTicks);
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);
             state.setData(PoseKeys.FRAME, f);
@@ -39,7 +43,9 @@ public abstract class EntityRendererMixin {
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.STEEL_ARM)) visual |= PoseKeys.STEEL_ARM;
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.NEW_SHADOW)) visual |= PoseKeys.NEW_SHADOW;
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.SCABBARD_OUT)) visual |= PoseKeys.SCABBARD_OUT;
-            if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.bladeHidden(le.getId())) visual |= PoseKeys.BLADE_HIDDEN;
+            boolean sealed = dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.SWORD_SEALED);
+            if (sealed && dev.rick.jjk.client.render.BladeTrail.sheathInHand(le.getId())) visual |= PoseKeys.SHEATH_HAND;
+            if (!sealed && (visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.bladeHidden(le.getId())) visual |= PoseKeys.BLADE_HIDDEN;
             if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.sheathedPose(le.getId())) {
                 visual |= PoseKeys.SHEATHED_POSE;
                 visual |= Math.round(255 * net.minecraft.util.Mth.clamp(dev.rick.jjk.client.render.BladeTrail.slide(le.getId()), 0f, 1f)) << PoseKeys.SLIDE_SHIFT;

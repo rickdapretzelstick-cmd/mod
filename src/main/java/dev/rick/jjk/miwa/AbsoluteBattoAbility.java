@@ -7,17 +7,13 @@ import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.ability.AbilityInstance;
 import dev.rick.jjk.core.ability.AbilitySlot;
 import dev.rick.jjk.core.anim.Anim;
-import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.CombatStatus;
-import dev.rick.jjk.core.combat.Hit;
-import dev.rick.jjk.core.combat.Knockback;
 import dev.rick.jjk.core.combat.Statuses;
 import dev.rick.jjk.core.domain.DomainInstance;
 import dev.rick.jjk.core.domain.DomainManager;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.hakari.HakariCombat;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -27,20 +23,22 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * G · Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md). Spends the whole Awakening meter; she is never awakened. For a
- * few seconds nothing that crosses the ring touches her ({@link AbsoluteDefense}), and everything she turns aside is a
- * cut kept back. The cuts are spent exactly once, by one of:
- * <ul>
- *   <li>the release (G again, or when it runs out: {@link AbsoluteRelease});</li>
- *   <li>Perfect Draw, locked on from afar ({@link AbsoluteDraw});</li>
- *   <li>an ultimate beam caught on her blade and turned ({@link AbsoluteDeflect});</li>
- *   <li>any other ultimate taken whole and sent back ({@link AbsoluteReturn}).</li>
- * </ul>
- * Inside an enemy domain its time is the domain's: the ring closes in as the domain runs out, and it is released just before
- * the domain closes. It is not a domain itself: it starts no clash.
+ * G · Never Again (docs/MIWA_ULTIMATE_PROMPT.md). Her binding vow: one swing, for everything the sword has after it. Spends
+ * the whole Awakening meter; she is never awakened.
+ * <ol>
+ *   <li>The vow ({@code absEnterTicks}): the sword goes home and the world goes quiet.</li>
+ *   <li>The wait (up to {@code absTicks}): she stands on the draw and can only turn. Nothing that comes at her lands
+ *       ({@link AbsoluteDefense}); an ultimate is sent back ({@link AbsoluteDeflect}, {@link AbsoluteReturn}) and the wait
+ *       goes on. The longer she waits, the farther and the harder the swing.</li>
+ *   <li>The swing (G again, or when the wait is over): {@link NeverAgain}.</li>
+ *   <li>The price: her sword stays shut in its sheath for {@code neverSealTicks}.</li>
+ * </ol>
+ * A grab during the wait breaks the vow. It is not a domain: it starts no clash, though it wards one off like her circle.
  */
 public final class AbsoluteBattoAbility extends Ability {
     public static final String ID = "absolute_batto";
+    /** When in the vow the sword is home (tools/gen_miwa_anims.py, miwa_vow). */
+    static final int VOW_CLICK = 20;
 
     public AbsoluteBattoAbility() {
         super(ID);
@@ -61,7 +59,7 @@ public final class AbsoluteBattoAbility extends Ability {
         return false;
     }
 
-    /** (G while it is up is the release: {@link MiwaCharacter#interceptInput}.) */
+    /** (G while it is up is the swing: {@link MiwaCharacter#interceptInput}.) */
     @Override
     public @Nullable String checkActivation(AbilityContext ctx) {
         return MiwaState.of(ctx.user()).absolute ? "already_active" : null;
@@ -72,7 +70,7 @@ public final class AbsoluteBattoAbility extends Ability {
         return new Enter(this, ctx);
     }
 
-    /** The click that sets the ring: it holds from the first tick. */
+    /** The vow: it guards her from the first tick. */
     static final class Enter extends MiwaMove {
         Enter(Ability ability, AbilityContext ctx) {
             super(ability, ctx);
@@ -83,39 +81,31 @@ public final class AbsoluteBattoAbility extends Ability {
             JJKConfig.Miwa cfg = MiwaCombat.cfg();
             MiwaState s = MiwaState.of(user);
             long now = level.getGameTime();
-            MiwaCombat.sheathe(user);
             if (!s.batto) s.battoSince = now;
             s.batto = true;
             s.absolute = true;
             s.spending = false;
-            s.cuts = 0;
-            s.pressure = 0;
-            s.drawnOn.clear();
+            s.inside.clear();
             s.enteredAt.clear();
             s.parryUntil = -1;
             s.freeUntil = -1;
             s.sentBack = null;
-            s.absUntil = now + cfg.absEnterTicks + cfg.absTicks;
             s.absSince = now + cfg.absEnterTicks;
-            s.eyesShutUntil = -1;
-            s.absDomain = -1;
-            s.absRadius = cfg.absRadius;
-            DomainInstance d = domain(user);
-            if (d != null) enterDomain(s, d);
-            // Whoever is already inside when it is set didn't cross it.
-            s.inside = ids(MiwaCombat.inCircle(user, s.absRadius, cfg.circleBelow, cfg.circleAbove));
+            s.absUntil = s.absSince + cfg.absTicks;
             Statuses.apply(user, CombatStatus.BATTO, 20);
             Statuses.apply(user, CombatStatus.ABSOLUTE_BATTO, 20);
-            caster.resetSlot(AbilitySlot.SKILL_1, MiwaCharacter.BATTO);
-            Anim.play(user, "miwa_abs_enter");
+            // (The clip has the blade in her hand until it slides home.)
+            MiwaCombat.drawKatana(user);
+            Anim.play(user, "miwa_vow");
             setPhase(0, cfg.absEnterTicks);
-            fx("miwa_abs_start", user.position().add(0, 0.9, 0), facing(), (float) s.absRadius);
+            fx("miwa_abs_start", user.position().add(0, 0.9, 0), facing(), (float) cfg.absRadius);
             caster.markDirty();
         }
 
         @Override
         public void tick() {
             plant();
+            if (age == VOW_CLICK) MiwaCombat.sheathe(user);
             if (age >= MiwaCombat.cfg().absEnterTicks) finish();
         }
 
@@ -139,22 +129,7 @@ public final class AbsoluteBattoAbility extends Ability {
         return best;
     }
 
-    private static void enterDomain(MiwaState s, DomainInstance d) {
-        s.absDomain = d.id;
-        s.absDomainTotal = Math.max(1, d.remaining());
-    }
-
-    /** One more cut kept back (never past the cap, never once they are being spent). */
-    static void store(LivingEntity user) {
-        MiwaState s = MiwaState.of(user);
-        if (!s.absolute || s.spending || s.cuts >= MiwaCombat.cfg().absMaxCuts) return;
-        s.cuts++;
-        if (user.level() instanceof ServerLevel level) {
-            Fx.play(level, "miwa_abs_store", user.position().add(0, 0.1, 0), new Vec3(s.cuts, MiwaCombat.cfg().absMaxCuts, 0), (float) s.absRadius, user.getId());
-        }
-    }
-
-    /** Each tick ({@link BattoCircleAbility#tick}): the ring's size and time, the pressure, who crosses, and running out. */
+    /** Each tick ({@link BattoCircleAbility#tick}): what the wait is worth by now, and running out. */
     static void tick(AbilityCaster caster, ServerLevel level) {
         LivingEntity user = caster.owner;
         MiwaState s = MiwaState.of(user);
@@ -162,117 +137,85 @@ public final class AbsoluteBattoAbility extends Ability {
         long now = level.getGameTime();
         Statuses.apply(user, CombatStatus.BATTO, 10);
         Statuses.apply(user, CombatStatus.ABSOLUTE_BATTO, 10);
-        if (s.spending) return;
-        // Every so often she closes her eyes and only listens: for that long she has lost sight of them.
-        long up = now - s.absSince, open = cfg.absEyesEvery - cfg.absEyesShut;
-        if (up >= open && (up - open) % cfg.absEyesEvery == 0 && cfg.absEyesShut > 0) {
-            s.eyesShutUntil = now + cfg.absEyesShut;
-            Fx.play(level, "miwa_abs_eyes", user.getEyePosition(), HakariCombat.flat(user), cfg.absEyesShut, user.getId());
+        if (s.spending) {
+            // Her hands are full: the wait stands still.
+            s.absSince++;
+            s.absUntil++;
+            return;
         }
-        DomainInstance d = domain(user);
-        float left;
-        boolean out;
-        if (d != null) {
-            if (s.absDomain != d.id) enterDomain(s, d);
-            left = Mth.clamp(d.remaining() / (float) s.absDomainTotal, 0f, 1f);
-            // Out in time to reach its owner before it closes.
-            out = d.phase() == DomainInstance.Phase.ACTIVE && d.remaining() <= cfg.absReleasePrep + cfg.absDashTicks + 4;
-            s.absRadius = Mth.lerp(left, cfg.absRadiusMin, cfg.absRadius);
-            if (d.phase() == DomainInstance.Phase.ACTIVE && ++s.pressure >= cfg.absPressureTicks) {
-                s.pressure = 0;
-                store(user);
-            }
-        } else {
-            s.absDomain = -1;
-            left = Mth.clamp((s.absUntil - now) / (float) cfg.absTicks, 0f, 1f);
-            out = now >= s.absUntil;
-            s.absRadius = cfg.absRadius;
+        if (now % 4 == 0 && now >= s.absSince) {
+            Fx.play(level, "miwa_abs_state", user.position(), new Vec3(s.patience(now), NeverAgain.reach(s.patience(now)), 0), (float) cfg.absRadius, user.getId());
         }
-        Set<Integer> nowInside = new HashSet<>();
-        for (LivingEntity t : MiwaCombat.inCircle(user, s.absRadius, cfg.circleBelow, cfg.circleAbove)) {
-            nowInside.add(t.getId());
-            if (s.inside.contains(t.getId()) || now - s.drawnOn.getOrDefault(t.getId(), -10000L) < cfg.absAutoTicks) continue;
-            s.drawnOn.put(t.getId(), now);
-            drawOn(caster, level, t);
-        }
-        s.inside = nowInside;
-        if (now % 4 == 0) {
-            Fx.play(level, "miwa_abs_state", user.position(), new Vec3(s.cuts, s.absRadius, left), d != null ? 1f : 0f, user.getId());
-        }
-        // (A draw-cut already under way finishes first.)
-        if (out && !(caster.cast() instanceof MiwaMove && now < s.absUntil + 40)) release(caster);
-        else if (out && d != null) release(caster);
+        if (now >= s.absUntil && (caster.cast() == null || caster.cast().isFinished())) swing(caster);
     }
 
-    /** Someone crossed the ring: the blade is out, through them and home again before they know it. */
-    private static void drawOn(AbilityCaster caster, ServerLevel level, LivingEntity t) {
-        LivingEntity user = caster.owner;
-        Vec3 dir = MiwaCombat.toward(user, t);
-        Fx.play(level, "miwa_cross", user.position().add(dir.scale(MiwaState.of(user).absRadius)), dir, (float) MiwaState.of(user).absRadius, user.getId());
-        if (caster.cast() == null) {
-            HakariCombat.faceTowards(user, t.getBoundingBox().getCenter());
-            Anim.play(user, "miwa_abs_cut");
-        }
-        Fx.play(level, "miwa_abs_cut", t.getBoundingBox().getCenter(), dir, 1f, user.getId());
-        HakariCombat.hit(MiwaCombat.strike(user, "absolute_cut", MiwaCombat.cfg().absAutoDamage, false).hitstun(8)
-                .knockback(Knockback.directional(dir, 0.35, 0.1)).fx("miwa_abs_cut_hit", 0.9f).build(), t);
-        store(user);
-    }
-
-    /** G again, or time: the cuts go out at once. */
-    static boolean release(AbilityCaster caster) {
+    /** G again, or the end of the wait: the one swing. */
+    static boolean swing(AbilityCaster caster) {
         LivingEntity user = caster.owner;
         MiwaState s = MiwaState.of(user);
-        if (!s.absolute || s.spending || !(user.level() instanceof ServerLevel level)) return false;
+        if (!s.absolute || s.spending || !(user.level() instanceof ServerLevel level) || level.getGameTime() < s.absSince) return false;
         Ability a = caster.character() == null ? null : caster.character().ability(AbilitySlot.ULTIMATE, MiwaCharacter.BATTO);
         if (a == null) return false;
-        caster.begin(new AbsoluteRelease(a, new AbilityContext(caster, user, level, AbilitySlot.ULTIMATE, 0, 0, null)));
+        caster.begin(new NeverAgain(a, new AbilityContext(caster, user, level, AbilitySlot.ULTIMATE, 0, 0, null), s.patience(level.getGameTime())));
         return true;
     }
 
-    // --- Spending the cuts ---
-
-    /** A blow that spends the cuts: a base and so much for each, never more than a share of their max health. */
-    static float damage(LivingEntity target, float base, int cuts) {
-        JJKConfig.Miwa cfg = MiwaCombat.cfg();
-        return Math.min(base + cuts * cfg.absCutDamage, target.getMaxHealth() * cfg.absCap);
+    /** Her hands are free again: back to waiting. */
+    static void resume(LivingEntity user) {
+        MiwaState s = MiwaState.of(user);
+        s.spending = false;
+        if (s.absolute && user.isAlive() && user.level() instanceof ServerLevel level) {
+            Fx.play(level, "miwa_abs_resume", user.position().add(0, 0.9, 0), HakariCombat.flat(user), (float) MiwaCombat.cfg().absRadius, user.getId());
+        }
     }
 
-    static Hit.Builder blow(LivingEntity user, LivingEntity target, String id, float base, int cuts) {
-        return MiwaCombat.strike(user, id, damage(target, base, cuts), false).tag(AttackTag.HEAVY, AttackTag.OTG).noComboScaling();
-    }
-
-    /**
-     * The ultimate is over. Inside someone's domain her ordinary circle is still round her, at full time ({@code keep});
-     * otherwise the stance ends with it.
-     */
-    static void over(AbilityCaster caster, boolean keep) {
+    /** The ultimate is over, and the stance with it. If she swung, the sword stays home. */
+    static void over(AbilityCaster caster, boolean swung) {
         LivingEntity user = caster.owner;
         MiwaState s = MiwaState.of(user);
         if (!s.absolute) return;
         clear(user);
-        if (!(user.level() instanceof ServerLevel level)) return;
-        Fx.play(level, "miwa_abs_end", user.position().add(0, 0.1, 0), HakariCombat.flat(user), 1f, user.getId());
-        if (keep && user.isAlive() && domain(user) != null) {
-            JJKConfig.Miwa cfg = MiwaCombat.cfg();
-            s.battoUntil = level.getGameTime() + cfg.battoMaxTicks;
-            s.inside = ids(MiwaCombat.inCircle(user, cfg.battoRadius, cfg.circleBelow, cfg.circleAbove));
-            s.enteredAt.clear();
-            Fx.play(level, "miwa_batto_start", user.position().add(0, 0.9, 0), HakariCombat.flat(user), (float) cfg.battoRadius, user.getId());
-            caster.markDirty();
-        } else {
-            BattoCircleAbility.end(caster, "spent");
-        }
+        BattoCircleAbility.end(caster, "spent");
+        if (swung && user.isAlive()) seal(caster);
     }
 
-    /** Drops the ultimate's own state (the cuts are lost). */
+    /** Drops the ultimate's own state. */
     static void clear(LivingEntity user) {
         MiwaState s = MiwaState.of(user);
         s.absolute = false;
         s.spending = false;
-        s.cuts = 0;
-        s.drawnOn.clear();
         Statuses.remove(user, CombatStatus.ABSOLUTE_BATTO);
+        if (user.level() instanceof ServerLevel level) {
+            Fx.play(level, "miwa_abs_end", user.position().add(0, 0.1, 0), HakariCombat.flat(user), 1f, user.getId());
+        }
+    }
+
+    // --- The price ---
+
+    static final AbilitySlot[] SWORD = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5};
+
+    /** No sword: nothing but the sheath, her guard and her feet until it is over. */
+    private static void seal(AbilityCaster caster) {
+        int ticks = MiwaCombat.cfg().neverSealTicks;
+        if (ticks <= 0) return;
+        LivingEntity user = caster.owner;
+        MiwaCombat.sheathe(user);
+        MiwaState.of(user).sealedUntil = user.level().getGameTime() + ticks;
+        Statuses.apply(user, CombatStatus.SWORD_SEALED, ticks);
+        for (AbilitySlot slot : SWORD) caster.startCooldown(slot, MiwaCharacter.BASE, ticks);
+        caster.markDirty();
+    }
+
+    /** Each tick (MiwaCharacter#tick): the sword is hers again. */
+    static void tickSeal(AbilityCaster caster) {
+        LivingEntity user = caster.owner;
+        MiwaState s = MiwaState.of(user);
+        if (s.sealedUntil < 0 || s.sealed(user.level().getGameTime())) return;
+        s.sealedUntil = -1;
+        Statuses.remove(user, CombatStatus.SWORD_SEALED);
+        if (!(user.level() instanceof ServerLevel level) || !user.isAlive()) return;
+        if (caster.cast() == null && !caster.melee.isCommitted() && !dev.rick.jjk.core.combat.Combat.actionsLocked(user)) Anim.play(user, "miwa_unseal");
+        Fx.play(level, "miwa_unseal", user.position().add(0, 0.9, 0), HakariCombat.flat(user), 1f, user.getId());
     }
 
     static Set<Integer> ids(List<LivingEntity> es) {

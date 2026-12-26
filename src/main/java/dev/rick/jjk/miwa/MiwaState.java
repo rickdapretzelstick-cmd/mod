@@ -27,21 +27,15 @@ public final class MiwaState {
     /** The game time a part-filled Awakening meter last paid for the circle (no meter is gained while it does). */
     public long meterPaidAt = -1;
 
-    // --- G: Absolute Batto Circle ({@link AbsoluteBattoAbility}) ---
-    /** It is up (always with {@link #batto}). */
+    // --- G: Never Again ({@link AbsoluteBattoAbility}) ---
+    /** The vow is made and she stands waiting (always with {@link #batto}). */
     public boolean absolute;
-    /** Its cuts are being spent (the release, the draw, the deflect or the return is under way). */
+    /** Her hands are full with it: the one swing, or an ultimate on her blade (its wait stands still meanwhile). */
     public boolean spending;
-    public int cuts;
-    /** Outside a domain: when it runs out. Inside one: which, and how much of it was left when she (or it) opened. */
-    public long absUntil = -1;
-    /** Since when it has been up, and until when her eyes are shut. */
-    public long absSince = -1, eyesShutUntil = -1;
-    public int absDomain = -1, absDomainTotal;
-    public double absRadius;
-    /** Ticks under a domain's pressure since the last cut it stored, and when each one was last drawn on. */
-    public int pressure;
-    public final Map<Integer, Long> drawnOn = new HashMap<>();
+    /** Since when she has been waiting, and when it goes off by itself. */
+    public long absSince = -1, absUntil = -1;
+    /** The price: until when her sword stays shut in its sheath (-1: it isn't). */
+    public long sealedUntil = -1;
     /** The ultimate she just turned round: whatever of it is still coming is turned aside too, until then. */
     @Nullable public String sentBack;
     public long sentBackUntil = -1;
@@ -66,9 +60,13 @@ public final class MiwaState {
         STATES.remove(e);
     }
 
-    /** Whether her eyes are shut (Absolute Batto Circle: she can't draw on what she can't see). */
-    public boolean eyesShut(long now) {
-        return absolute && now < eyesShutUntil;
+    /** How much of the wait she has behind her, 0..1: what the swing is worth. */
+    public float patience(long now) {
+        return absolute ? net.minecraft.util.Mth.clamp((now - absSince) / (float) Math.max(1, MiwaCombat.cfg().absTicks), 0f, 1f) : 0f;
+    }
+
+    public boolean sealed(long now) {
+        return now < sealedUntil;
     }
 
     public boolean free(long now) {

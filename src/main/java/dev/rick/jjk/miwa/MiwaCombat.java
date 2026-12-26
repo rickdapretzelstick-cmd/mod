@@ -51,6 +51,7 @@ public final class MiwaCombat {
 
     /** The katana comes out of its sheath (and stays out for a while before she sheathes it again). */
     public static void drawKatana(LivingEntity user) {
+        if (MiwaState.of(user).sealed(user.level().getGameTime())) return;
         Statuses.apply(user, CombatStatus.KATANA, cfg().katanaHolsterTicks);
     }
 
@@ -137,6 +138,8 @@ public final class MiwaCombat {
         boolean wasOut = dev.rick.jjk.core.combat.Combat.has(user, CombatStatus.KATANA);
         RESTING.remove(user);
         M1_SHEATHE.remove(user);
+        // (After Never Again the sword stays home: the sheath is her guard.)
+        if (MiwaState.of(user).sealed(user.level().getGameTime())) return;
         drawKatana(user);
         if (!wasOut && user.level() instanceof net.minecraft.server.level.ServerLevel level) {
             Fx.play(level, "miwa_m1_draw", user.position().add(0, 0.9, 0), HakariCombat.flat(user), 1f, user.getId());
@@ -251,7 +254,8 @@ public final class MiwaCombat {
             if (c == null || !(c.character() instanceof MiwaCharacter) || c.usingTool()) return;
             bite(r);
             // In the stance its cooldown isn't running: nothing to take off.
-            if (MiwaState.of(r.hit().attacker).batto) return;
+            MiwaState s = MiwaState.of(r.hit().attacker);
+            if (s.batto || s.sealed(r.hit().attacker.level().getGameTime())) return;
             refund(c, refundFor(r));
         });
     }
@@ -269,9 +273,8 @@ public final class MiwaCombat {
         if (r.outcome() != HitResult.Outcome.HIT && r.outcome() != HitResult.Outcome.GUARD_BROKEN) return;
         JJKConfig.Miwa cfg = cfg();
         int ticks = switch (fx) {
-            case "miwa_abs_cut_hit" -> 0;
-            case "miwa_abs_heavy_hit" -> cfg.absHitStop;
-            case "miwa_abs_hit" -> r.hit().tags.contains(AttackTag.PROJECTILE) ? 0 : cfg.absHitStop;
+            // (Sent back from afar; and the one swing has its own stillness.)
+            case "miwa_abs_hit", "miwa_never_hit" -> 0;
             case "miwa_hit_light", "miwa_cross_hit", "miwa_moon_hit" -> cfg.biteTicks;
             case "miwa_perfect_hit" -> cfg.perfectHitStop;
             case "miwa_rush_finish_hit" -> cfg.rushHitStop;

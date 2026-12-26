@@ -167,6 +167,7 @@ public final class Flashes {
         MiwaDeflects.clear();
         MiwaSpectacle.clear();
         MiwaStalk.clear();
+        NeverStill.clear();
     }
 
     public static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {

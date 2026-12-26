@@ -32,7 +32,7 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
         boolean drawn = (flags & PoseKeys.KATANA) != 0 && (flags & PoseKeys.SHEATHED_POSE) == 0;
         // New Shadow Style (Miwa): the same sword and sheath, no necklace; while the scabbard is thrown the hip is empty.
         boolean yuta = (flags & PoseKeys.CURSED_PARTNERS) != 0;
-        boolean sheathed = (flags & PoseKeys.SCABBARD_OUT) == 0;
+        boolean club = (flags & PoseKeys.SHEATH_HAND) != 0, sheathed = (flags & PoseKeys.SCABBARD_OUT) == 0 && !club;
         boolean steel = (flags & PoseKeys.STEEL_ARM) != 0;
         float slide = (flags >> PoseKeys.SLIDE_SHIFT & 255) / 255f;
         M model = getParentModel();
@@ -94,6 +94,20 @@ public class YutaGearLayer<S extends HumanoidRenderState, M extends HumanoidMode
             c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
                 if (yuta) katana(pose, buf, light, true);
                 else miwaKatana(pose, buf, light, (flags & PoseKeys.BLADE_BARE) == 0);
+            });
+            ps.popPose();
+        }
+
+        if (club) {
+            // The sheathed sword, held by the hilt like the blade would be.
+            ps.pushPose();
+            model.translateToHand(state, HumanoidArm.RIGHT, ps);
+            ps.translate(-1f / 16f, 10f / 16f, -0.2f / 16f);
+            c.submitCustomGeometry(ps, TYPE, (pose, buf) -> {
+                PoseStack.Pose p = pose.copy();
+                p.translate(0, 0, -1.2f / 16f);
+                miwaSheath(p, buf, light);
+                miwaKatana(pose, buf, light, false);
             });
             ps.popPose();
         }

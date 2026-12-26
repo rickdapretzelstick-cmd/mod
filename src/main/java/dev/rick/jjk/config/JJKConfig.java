@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 21;
+    public static final int CURRENT_VERSION = 22;
     public int version;
 
     public General general = new General();
@@ -1612,6 +1612,8 @@ public final class JJKConfig {
         public float perfectDamage = 20f, truePerfectDamage = 30f;
         public int perfectSnapDelay = 2, perfectKnockdown = 40, perfectHitStop = 4;
         public int perfectEndTicks = 26;
+        /** The true Perfect Draw on someone it leaves nearly dead: the point dropped into the ground and ripped up through them. */
+        public int perfectRipWind = 10;
 
         // 3 · Piercing Advance: the coil, a driving lunge, the thrust carried through, the turn and the withdrawal.
         public int advanceCooldown = 180;
@@ -1664,40 +1666,25 @@ public final class JJKConfig {
         // Hits off the stance take time off R's cooldown.
         public int refundM1 = 10, refundBeat = 30, refundAdvance = 40, refundCrosscut = 50, refundStep = 60, refundMoon = 40;
 
-        // G · Absolute Batto Circle (docs/MIWA_ULTIMATE_PROMPT.md): spends the whole Awakening meter.
-        public int absTicks = 160, absEnterTicks = 8;
-        /** Her eyes close this often (ticks from one closing to the next), for this long: no Perfect Draw while they are shut. */
-        public int absEyesEvery = 70, absEyesShut = 20;
-        /** Its radius; inside an enemy domain it closes to absRadiusMin as the domain runs out. */
-        public double absRadius = 5, absRadiusMin = 2;
-        /** Stored cuts: the most it holds, and how many break a guard on the release. */
-        public int absMaxCuts = 12, absGuardBreakCuts = 6;
-        /** Inside an active enemy domain the pressure alone stores a cut this often (ticks). */
-        public int absPressureTicks = 10;
-        /** The automatic draw on whoever crosses the ring, at most this often for each of them; a parried attacker's stagger. */
-        public int absAutoTicks = 30, absStagger = 8;
-        public float absAutoDamage = 4f;
-        /** Every way of spending the cuts: a base, this much for each cut, never more than this share of their max health. */
-        public float absReleaseDamage = 10f, absCutDamage = 4f, absCap = 0.6f;
-        /** The release: the dead-still warning before it, and (inside a domain) how fast and long she runs its owner down. */
-        public int absReleasePrep = 8, absDashTicks = 16;
-        public double absDashSpeed = 2.6;
-        /**
-         * Perfect Draw during it: the heavy cut (each stored cut adds absCutDamage), and the most of their max health it may
-         * take from a fighter. Anything that isn't one takes all of it.
-         */
-        public float absDrawDamage = 45f, absDrawCap = 0.85f;
-        /** How far it locks on, and the knockdown. */
-        public double absDrawRange = 30;
-        public int absKnockdown = 40;
-        /** Its slow approach (ticks): the glare, the point dropping, the walk at most, the heavy cut's wind-up. */
-        public int absGlareTicks = 26, absDropTicks = 8, absWalkTicks = 56, absHeavyWind = 10;
-        /** How near she is by the time she starts to walk, and how fast she walks (blocks a tick). */
-        public double absWalkFrom = 6.6, absWalkSpeed = 0.08;
-        /** The earned cuts after the heavy one: how long until the first, and between them. */
-        public int absCutWait = 7, absCutGap = 2;
-        /** How long the ultimate's one big blow holds them both as it lands. */
-        public int absHitStop = 7;
+        // G · Never Again (docs/MIWA_ULTIMATE_PROMPT.md): spends the whole Awakening meter. The vow, and the longest she can wait.
+        public int absEnterTicks = 30, absTicks = 120;
+        public double absRadius = 5;
+        /** A parried attacker's stagger; the most of someone's max health a beam or an ultimate sent back may take. */
+        public int absStagger = 8;
+        public float absCap = 0.6f;
+        /** The one swing: a beat of warning, then how far it goes, let go at once and after the whole wait. */
+        public int neverWind = 6;
+        public double neverReachMin = 6, neverReach = 26, neverHalfWidth = 1.5;
+        /** What it takes of a fighter's max health, and off anything else, at once and after the whole wait. */
+        public float neverShareMin = 0.25f, neverShare = 0.6f, neverDamageMin = 30f, neverDamage = 90f;
+        /** From this much of the wait on it breaks a guard; before it, a guard lets this share through. */
+        public float neverBreak = 0.9f, neverGuardShare = 0.35f;
+        /** Everything it crossed stands still this long before the cut opens; the knockdown; then she looks at it, and sheathes it. */
+        public int neverStill = 9, neverKnockdown = 40, neverLook = 34;
+        /** The price: this long with the sword shut in its sheath. */
+        public int neverSealTicks = 300;
+        public float sealedDamage = 0.5f, sealedReach = 0.8f;
+
         /** Another ultimate, taken whole and sent back: this share of its damage, on a slash that homes this fast and long. */
         public float absReturnShare = 0.75f;
         public double absReturnSpeed = 2.2;

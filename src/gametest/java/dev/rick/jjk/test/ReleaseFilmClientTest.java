@@ -540,21 +540,22 @@ public class ReleaseFilmClientTest extends ShowcaseFilmClientTest {
 
     private void lastWalk() {
         cast("miwa", "sukuna", DUSK);
-        // The ultimate: the walk, and the one cut.
+        // The ultimate: the wait, and the one swing.
         field(9);
         ctx.waitTicks(30);
         fullMeter();
         tap(AbilitySlot.ULTIMATE);
-        ctx.waitTicks(24);
-        act((p, d) -> MiwaState.of(p).cuts = 6);
+        ctx.waitTicks(34);
+        act((p, d) -> MiwaState.of(p).absSince -= 70);
         ShowcaseCamera.cinematics = true;
         freeze();
         mark("R_WALK");
         cam(new float[] {60, 7f, 1.6f, 4f});
         gauges(false);
         film(2);
-        tap(AbilitySlot.SKILL_1);
-        film(150);
+        film(24);
+        tap(AbilitySlot.ULTIMATE);
+        film(90);
         gauges(true);
         ShowcaseCamera.cinematics = false;
     }

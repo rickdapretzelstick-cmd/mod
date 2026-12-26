@@ -45,7 +45,7 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
 
     /** First match wins. Clip names, as in assets/jjk/animations. */
     private static final List<Rule> RULES = List.of(
-            rule("(.*_)?heavy_charge|(.*_)?sprint|cursed_rifle_.*|miwa_m1_(legs_idle|legs_walk|sheathe_[123])|miwa_batto_(enter|idle|exit|legs_walk)|miwa_rush_prep|miwa_abs_(enter|release_prep|glare|drop|walk|noto)|miwa_deflect_[clrud]|rf_(volley|flare)", NONE),
+            rule("(.*_)?heavy_charge|(.*_)?sprint|cursed_rifle_.*|miwa_m1_(legs_idle|legs_walk|sheathe_[123])|miwa_batto_(enter|idle|exit|legs_walk)|miwa_rush_prep|miwa_abs_noto|miwa_vow|miwa_never_(wait|look)|miwa_unseal|miwa_deflect_[clrud]|rf_(volley|flare)", NONE),
             // Barrages first (their names also say "rush", "flurry", "kick"...)
             rule("rapid_barrage|rapid_heavy|volley_flurry|fever_rush|cursed_strikes_flurry|rika_barrage|yuta_elbow_barrage|yuta_elbow_rush"
                     + "|yuta_second_wind_pummel|ryu_dessert_flurry|sd_flurry|yuta_severing_swings|overwhelm_(left|right)", BARRAGE),
@@ -54,11 +54,11 @@ public record MotionBlurStyle(String name, int layers, float smearTicks, float w
             // Teleports and Limitless
             rule("teleport|teleport_strike|limitless_raise|sd_flicker|instincts_feint|yuta_fakeout", BLINK),
             // Lunges that end in a hit
-            rule("miwa_(advance|rush_[123]|crosscut_1|abs_draw)|ryu_invited_lunge|ryu_after_lunge|ryu_granite_dash|crushing_blow_dash|cb_lunge|rush_leap|rush_knee"
+            rule("miwa_(advance|rush_[123]|crosscut_1|never)|ryu_invited_lunge|ryu_after_lunge|ryu_granite_dash|crushing_blow_dash|cb_lunge|rush_leap|rush_knee"
                     + "|manji_swoop|surge_kick|rough_charge|energy_leap|limitless_air_kick|cursed_strikes_dropkick|black_flash_dropkick"
                     + "|cl_exec_leap|ryu_after_leap|sd_drawcut|miwa_batto_perfect", LUNGE),
             // Runs
-            rule("miwa_abs_dash|surge_dash|rushdown_run|rush_run|rush_chase"
+            rule("surge_dash|rushdown_run|rush_run|rush_chase"
                     + "|ryu_dessert_run|yuta_blade_run|cursed_strikes_slide|cursed_strikes_hop", DASH),
             // The air combo's launcher and slam (every kit's)
             rule("(.*_)?(uppercut|downslam)|rika_downslam(_air)?|crushing_blow_slam|rush_slam|ryu_after_slam|ryu_second_helping_wheel|rough_stomp_(drop|land)"

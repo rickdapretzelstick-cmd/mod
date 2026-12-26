@@ -39,8 +39,8 @@ import java.util.Map;
  * An ultimate beam caught on the flat of her blade. The beam stops at her; what leaves the blade goes where a mirror held at
  * that angle would send it: square to the beam, straight back; tilted by t, turned by 2t. Her movement keys tilt it (left
  * and right, forward for up, back for down) and it stays where she leaves it. A beam streams on while she steers; Hollow
- * Purple is held and thrown when she lets it go (G) or can't hold it any longer. Twice as strong as it came, and the
- * cuts with it.
+ * Purple is held and thrown when she lets it go (G) or can't hold it any longer. Twice as strong as it came. Then she
+ * goes back to waiting.
  */
 public final class AbsoluteDeflect extends AbsoluteSpend {
     static final String ID = "absolute_deflect";
@@ -74,7 +74,7 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
     private final Map<LivingEntity, Integer> due = new HashMap<>();
 
     AbsoluteDeflect(Ability ability, AbilityContext ctx, LivingEntity attacker, String kind, float damage, Vec3 cameFrom, @Nullable HollowPurpleEntity ball) {
-        super(ability, ctx, true);
+        super(ability, ctx);
         this.attacker = attacker;
         this.kind = kind;
         this.base = damage;
@@ -226,7 +226,7 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
             if (!inside(t)) continue;
             if (t == user || !MiwaCombat.canTarget(user, t) || age < due.getOrDefault(t, -1)) continue;
             due.put(t, age + cfg.deflectHitEvery);
-            float full = base * cfg.deflectStrength + cuts * cfg.absCutDamage;
+            float full = base * cfg.deflectStrength;
             float had = dealt.getOrDefault(t, 0f);
             float dmg = Math.min(dealt.containsKey(t) ? full * cfg.deflectTickShare : full, t.getMaxHealth() * cfg.absCap - had);
             if (dmg <= 0.05f) continue;
@@ -272,7 +272,7 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
         fx("miwa_deflect_throw", blade, out, kindScale());
         if (ball != null && !ball.isRemoved()) {
             ball.setPos(blade.add(out.scale(ball.radius() + 0.5)));
-            ball.sendBack(user, out, base * cfg.deflectStrength + cuts * cfg.absCutDamage, cfg.absCap);
+            ball.sendBack(user, out, base * cfg.deflectStrength, cfg.absCap);
         }
         spendBeam();
     }
@@ -288,6 +288,8 @@ public final class AbsoluteDeflect extends AbsoluteSpend {
         // Cut short with it still on the blade (she died, or left): the beam is spent all the same.
         spendBeam();
         fx("miwa_deflect_end", blade, out, 1f);
+        // (The last of it may still be on its way.)
+        MiwaState.of(user).sentBackUntil = Math.max(MiwaState.of(user).sentBackUntil, level.getGameTime() + 20);
         super.end();
     }
 }

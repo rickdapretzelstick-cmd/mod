@@ -23,23 +23,28 @@ import java.util.Map;
 public final class BattoCircleRenderer {
     private record State(long since, float radius) {}
 
-    /** Absolute Batto Circle: the cuts stored, the ring's real radius (last and now: it shrinks inside a domain), its time. */
-    private static final class Absolute {
-        int cuts, max = 12;
-        float was, radius, left = 1;
-        long since, last, stored = -100, shutUntil = -1;
-        float dim = 1;
-        /** Its cuts are on their way: nothing is drawn while she spends them. */
+    /** Never Again, while she waits: the ring she stands in, how much of the wait is behind her, and the line it would take. */
+    private static final class Vow {
+        final float radius;
+        final long since;
+        long last;
+        float power;
+        /** It has gone off, or something is on her blade: no line, no ring. */
         boolean gone;
-        /** Its stored cuts have been drawn into her sword (the ring itself still shows where it hits). */
-        boolean taken;
+        long walked = -1;
+        java.util.List<Vec3> path = java.util.List.of();
+
+        Vow(float radius, long since) {
+            this.radius = radius;
+            this.since = last = since;
+        }
+
+        float power(float now) {
+            return gone || power < 0 ? Math.max(0, power) : Mth.clamp(power + (now - last) / Math.max(1, dev.rick.jjk.config.JJKConfig.get().miwa.absTicks), 0, 1);
+        }
     }
 
-    private static final Map<Integer, Absolute> ABSOLUTE = new HashMap<>();
-    /** From this many cuts the release breaks a guard: the marks turn gold. */
-    private static int breakAt() {
-        return dev.rick.jjk.config.JJKConfig.get().miwa.absGuardBreakCuts;
-    }
+    private static final Map<Integer, Vow> VOWS = new HashMap<>();
 
     private static final Map<Integer, State> UP = new HashMap<>();
     private static final Map<Integer, Long> CROSSED = new HashMap<>();
@@ -54,87 +59,53 @@ public final class BattoCircleRenderer {
         ENDED.remove(entityId);
     }
 
-    /** Absolute Batto Circle set. */
-    public static void absolute(int id, float radius, long now) {
-        Absolute a = new Absolute();
-        a.was = a.radius = radius;
-        a.since = a.last = now;
-        ABSOLUTE.put(id, a);
+    /** The vow is made. */
+    public static void vow(int id, float radius, long now) {
+        Vow v = new Vow(radius, now);
+        v.power = -1;
+        VOWS.put(id, v);
         ENDED.remove(id);
         UP.put(id, new State(now - 20, (float) dev.rick.jjk.config.JJKConfig.get().miwa.battoRadius));
     }
 
-    /** A cut stored. */
-    public static void stored(int id, int cuts, int max, long now) {
-        Absolute a = ABSOLUTE.get(id);
-        if (a == null) return;
-        a.cuts = cuts;
-        a.max = Math.max(1, max);
-        a.stored = now;
-        a.taken = false;
+    /** The server's word on the wait, every few ticks. */
+    public static void waiting(int id, float power, float radius, long now) {
+        Vow v = VOWS.get(id);
+        if (v == null) VOWS.put(id, v = new Vow(radius, now - 20));
+        v.gone = false;
+        v.power = power;
+        v.last = now;
     }
 
-    /** The server's word on it, every few ticks. */
-    public static void state(int id, int cuts, float radius, float left, long now) {
-        Absolute a = ABSOLUTE.get(id);
-        if (a == null) {
-            absolute(id, radius, now - 20);
-            a = ABSOLUTE.get(id);
-        }
-        a.gone = false;
-        a.taken = false;
-        a.was = a.radius;
-        a.radius = radius;
-        a.cuts = cuts;
-        a.left = left;
-        a.last = now;
+    /** How much of the wait she has behind her (0..1). */
+    public static float patience(int id) {
+        Vow v = VOWS.get(id);
+        Minecraft mc = Minecraft.getInstance();
+        return v == null || mc.level == null ? 0 : v.power(mc.level.getGameTime());
     }
 
-    /** The cuts have been let go: the ring goes with them. */
+    /** Whether she is waiting (or on her way there). */
+    public static boolean waits(int id) {
+        return VOWS.containsKey(id);
+    }
+
+    /** Her hands are on something else: the ring and the line go. */
     public static void letGo(int id) {
-        Absolute a = ABSOLUTE.get(id);
-        if (a != null) a.gone = true;
-    }
-
-    /** Her stored cuts have gone into her sword; how many there were (0 if already taken). */
-    public static int takeCuts(int id) {
-        Absolute a = ABSOLUTE.get(id);
-        if (a == null || a.taken || a.gone || a.cuts <= 0) return 0;
-        a.taken = true;
-        return a.cuts;
-    }
-
-    /** Whether the ultimate's cuts are already on their way (its ring is gone, though the stance isn't over yet). */
-    public static boolean spent(int id) {
-        Absolute a = ABSOLUTE.get(id);
-        return a != null && a.gone;
+        Vow v = VOWS.get(id);
+        if (v != null) v.gone = true;
     }
 
     /** How far the circle she has up reaches now (0 without one). */
     public static float reach(int id) {
-        Absolute a = ABSOLUTE.get(id);
-        if (a != null && !a.gone) return a.radius;
         State s = UP.get(id);
         return s == null ? 0 : s.radius;
     }
 
-    /** Her eyes are shut until then: the ring sinks to an ember, which tells whoever is watching. */
-    public static void shut(int id, long until) {
-        Absolute a = ABSOLUTE.get(id);
-        if (a != null) a.shutUntil = until;
+    public static void vowEnded(int id) {
+        if (VOWS.remove(id) != null) QUIET.add(id);
     }
 
-    /** Whether her ultimate's ring is up. */
-    public static boolean absolute(int id) {
-        return ABSOLUTE.containsKey(id);
-    }
-
-    public static void absoluteEnded(int id) {
-        Absolute a = ABSOLUTE.remove(id);
-        if (a != null && a.gone) QUIET.add(id);
-    }
-
-    /** Whose circle has already gone into her sword: the stance ending with it leaves no ring behind. */
+    /** Whose circle has already gone with the swing: the stance ending with it leaves no ring behind. */
     private static final java.util.Set<Integer> QUIET = new java.util.HashSet<>();
 
     /** Someone crossed into the circle. */
@@ -151,7 +122,8 @@ public final class BattoCircleRenderer {
     public static void clear() {
         UP.clear();
         CROSSED.clear();
-        ABSOLUTE.clear();
+        VOWS.clear();
+        QUIET.clear();
         ENDED.clear();
     }
 
@@ -201,9 +173,9 @@ public final class BattoCircleRenderer {
             float r = Mth.lerp(ease, radius * 0.55f, radius);
             ps.pushPose();
             ps.translate(at.x - cam.x, at.y - cam.y + 0.03, at.z - cam.z);
-            Absolute abs = up ? ABSOLUTE.get(e.getId()) : null;
-            if (abs != null) {
-                if (!abs.gone) absolute(c, ps, abs, lit, now, partial);
+            Vow vow = up ? VOWS.get(e.getId()) : null;
+            if (vow != null) {
+                if (!vow.gone) waiting(c, ps, vow, le, at, now, partial);
                 ps.popPose();
                 Glow.key(false);
                 continue;
@@ -219,75 +191,49 @@ public final class BattoCircleRenderer {
     }
 
     /**
-     * The ultimate's ring: two hard white lines (the outer one is exactly where it hits) with a turning scale between them, a
-     * blade-like mark across them for every cut stored, waves running out under it, all of it gold once the release would break a guard, and the inner line running out with its time.
+     * The vow's ring, thin and dead still; and on the ground ahead of her the line the swing would take from where she is
+     * looking, longer the longer she waits, with a stroke across its end as wide as it cuts. Gold once no guard would hold it.
      */
-    private static void absolute(SubmitNodeCollector c, PoseStack ps, Absolute s, float lit, long now, float partial) {
-        float r = Mth.lerp(Mth.clamp((now - s.last + partial) / 4f, 0, 1), s.was, s.radius);
-        float open = Mth.clamp((now - s.since + partial) / 5f, 0, 1);
-        open = 1 - (1 - open) * (1 - open);
-        r *= 0.3f + 0.7f * open;
-        boolean gold = s.cuts >= breakAt();
-        float cr = 1f, cg = gold ? 0.84f : 0.97f, cb = gold ? 0.45f : 1f;
-        float since = now - s.stored + partial, fresh = since < 0 ? 0 : Mth.clamp(1 - since / 8f, 0, 1);
-        // Her eyes shut: it sinks to an ember.
-        s.dim += ((now < s.shutUntil ? 0.22f : 1f) - s.dim) * 0.12f;
-        float k = s.dim, time = now - s.since + partial;
-        float gr = gold ? 1f : 0.45f, gg = gold ? 0.66f : 0.7f, gb = gold ? 0.22f : 1f;
-        // It breathes: every two seconds a wave runs out over the ground from under her feet and breaks on the ring.
-        float wave = (time % 40) / 26f;
-        if (wave < 1 && open >= 1) Glow.ring(c, ps, r * (0.12f + 0.88f * wave), 0.5f + 0.9f * wave, gr, gg, gb, 0.3f * k * (1 - wave) + 0.1f * k);
-        float swell = wave < 1 ? Math.max(0, 1 - Math.abs(wave - 1) * 4) : Math.max(0, 1 - (time % 40 - 26) / 8f);
-        // The ring: a deep band of light, two hard lines on it.
-        Glow.ring(c, ps, r, 1.9f, gr, gg, gb, k * (0.16f + 0.16f * swell + 0.2f * Math.max(lit, fresh)));
-        Glow.ring(c, ps, r, 0.8f, gr, gg, gb, k * (0.3f + 0.25f * Math.max(swell, Math.max(lit, fresh))));
-        Glow.ring(c, ps, r, 0.13f + 0.07f * Math.max(lit, fresh), cr, cg, cb, k);
-        Glow.ring(c, ps, r - 0.5f, 0.05f, cr, cg, cb, 0.8f * k);
-        // Between them a scale, turning slowly; inside, two broken circles going round against each other.
-        ps.pushPose();
-        ps.rotate(new org.joml.Quaternionf().rotateY(time * 0.012f));
-        for (int i = 0; i < 72; i++) {
-            float a = Mth.TWO_PI * i / 72, x = Mth.cos(a), z = Mth.sin(a), in = r - (i % 6 == 0 ? 0.42f : 0.26f), out = r - 0.12f;
-            Glow.quad(c, ps, x * in, z * in, x * out, z * out, i % 6 == 0 ? 0.022f : 0.011f, cr, cg, cb, (i % 6 == 0 ? 0.85f : 0.5f) * k);
+    private static void waiting(SubmitNodeCollector c, PoseStack ps, Vow v, LivingEntity her, Vec3 at, long now, float partial) {
+        float open = Mth.clamp((now - v.since + partial - VOW_OPENS) / 9f, 0, 1);
+        if (open <= 0) return;
+        open = 1 - (1 - open) * (1 - open) * (1 - open);
+        float r = v.radius * open;
+        Glow.ring(c, ps, r, 0.34f, 0.55f, 0.72f, 1f, 0.1f);
+        Glow.ring(c, ps, r, 0.045f, 1f, 1f, 1f, 0.95f);
+        if (v.power < 0 || her.level() == null) return;
+        float p = v.power(now + partial);
+        var cfg = dev.rick.jjk.config.JJKConfig.get().miwa;
+        if (v.walked != now) {
+            v.walked = now;
+            Vec3 look = her.getViewVector(1f).multiply(1, 0, 1);
+            if (look.lengthSqr() > 1e-6) v.path = dev.rick.jjk.miwa.NeverAgain.path(her.level(), her, look.normalize(), dev.rick.jjk.miwa.NeverAgain.reach(p));
         }
-        ps.popPose();
-        for (int layer = 0; layer < 2; layer++) {
-            float rad = r * (layer == 0 ? 0.68f : 0.6f);
-            for (int i = 0; i < 3; i++) {
-                ps.pushPose();
-                ps.rotate(new org.joml.Quaternionf().rotateY((layer == 0 ? 1 : -1) * time * 0.03f + Mth.TWO_PI * i / 3));
-                Glow.arc(c, ps, rad, layer == 0 ? 0.07f : 0.13f, layer == 0 ? 0.24f : 0.13f, cr, cg, cb, 0.75f * k * open);
-                ps.popPose();
-            }
+        int n = v.path.size();
+        if (n < 2) return;
+        boolean gold = p >= cfg.neverBreak;
+        float cr = 1f, cg = gold ? 0.82f : 1f, cb = gold ? 0.4f : 1f;
+        org.joml.Vector3f[] pts = new org.joml.Vector3f[n];
+        float[] core = new float[n], soft = new float[n], a = new float[n], sa = new float[n];
+        for (int i = 0; i < n; i++) {
+            pts[i] = on(v.path.get(i), at);
+            float out = Mth.clamp((i * 0.5f - 0.8f) / 1.5f, 0, 1), far = (i + 1f) / n;
+            core[i] = 0.035f + 0.02f * p;
+            soft[i] = 0.3f;
+            a[i] = out * (0.75f + 0.25f * far);
+            sa[i] = out * (0.1f + 0.2f * p * far);
         }
-        // Its time, running down round the inside.
-        arc(c, ps, r - 0.72f, 0.1f, s.left, cr, cg, cb, 0.7f * k);
-        for (int i = 0; i < s.max; i++) {
-            float a = Mth.TWO_PI * i / s.max - Mth.HALF_PI, x = Mth.cos(a), z = Mth.sin(a);
-            boolean on = i < s.cuts && !s.taken;
-            // A stroke across both lines for each cut she holds, long and drawn to a point outside like a blade.
-            float in = r - 0.62f, out = r + 0.3f;
-            if (!on) Glow.quad(c, ps, x * in, z * in, x * (r + 0.1f), z * (r + 0.1f), 0.02f, cr, cg, cb, 0.3f * k);
-            else {
-                float len = 0.55f + 0.35f * (i == s.cuts - 1 ? fresh : 0);
-                Glow.quad(c, ps, x * (in - 0.25f), z * (in - 0.25f), x * out, z * out, 0.16f, gr, gg, gb, 0.35f * k);
-                Glow.quad(c, ps, x * (in - 0.25f), z * (in - 0.25f), x * out, z * out, 0.05f, cr, cg, cb, k);
-                Glow.quad(c, ps, x * out, z * out, x * (out + len), z * (out + len), 0.02f, cr, cg, cb, 0.9f * k);
-            }
-        }
-        // Slivers of light lifting off the ground all over it, slow, as though nothing here had weight.
-        java.util.Random rnd = new java.util.Random(s.since);
-        for (int i = 0; i < 34; i++) {
-            float ang = rnd.nextFloat() * Mth.TWO_PI, rad = r * (0.35f + 0.65f * Mth.sqrt(rnd.nextFloat())), off = rnd.nextFloat(), speed = 0.012f + 0.014f * rnd.nextFloat();
-            float u = (time * speed + off) % 1f, y = u * (1.3f + 1.2f * rnd.nextFloat()), len = 0.12f + 0.22f * rnd.nextFloat();
-            float al = Mth.sin(Mth.PI * u) * 0.8f * k * open;
-            float x = Mth.cos(ang + time * 0.004f) * rad, z = Mth.sin(ang + time * 0.004f) * rad;
-            Glow.ribbon(c, ps, new org.joml.Vector3f[] {new org.joml.Vector3f(x, y, z), new org.joml.Vector3f(x, y + len / 2, z), new org.joml.Vector3f(x, y + len, z)},
-                    new float[] {0.004f, 0.022f, 0.004f}, new float[] {0, al, 0}, cr, cg, cb);
-        }
+        Glow.groundBand(c, ps, pts, soft, 0.15f, gold ? 1f : 0.55f, gold ? 0.6f : 0.72f, gold ? 0.2f : 1f, sa, true);
+        Glow.groundBand(c, ps, pts, core, 0.6f, cr, cg, cb, a, true);
+        Vec3 end = v.path.get(n - 1), way = end.subtract(v.path.get(n - 2)).multiply(1, 0, 1).normalize(), side = new Vec3(-way.z, 0, way.x).scale(cfg.neverHalfWidth);
+        org.joml.Vector3f[] across = {on(end.subtract(side), at), on(end, at), on(end.add(side), at)};
+        Glow.groundBand(c, ps, across, new float[] {0.012f, 0.05f, 0.012f}, 0.6f, cr, cg, cb, new float[] {0.3f, 1f, 0.3f}, true);
     }
 
-    private static void arc(SubmitNodeCollector c, PoseStack ps, float radius, float width, float part, float r, float g, float b, float a) {
-        Glow.arc(c, ps, radius, width, Mth.clamp(part, 0, 1), r, g, b, a);
+    /** The ring opens on the click (AbsoluteBattoAbility.VOW_CLICK). */
+    private static final int VOW_OPENS = 20;
+
+    private static org.joml.Vector3f on(Vec3 p, Vec3 at) {
+        return new org.joml.Vector3f((float) (p.x - at.x), (float) (p.y - at.y) + 0.02f, (float) (p.z - at.z));
     }
 }

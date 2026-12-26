@@ -21,6 +21,7 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
     private void jjk$firstDeath(net.minecraft.world.entity.LivingEntity e, LivingEntityRenderState state, float partial, CallbackInfo ci) {
         dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(e, state, partial);
+        dev.rick.jjk.client.render.NeverStill.extract(e, state, partial);
     }
 
     /** What a body held in a first death has in its hand goes where the scene has put its arm. */

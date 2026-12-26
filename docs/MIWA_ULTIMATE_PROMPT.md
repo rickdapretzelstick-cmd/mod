@@ -4,6 +4,9 @@ Paste this into a Claude Code session on this repo (branch `claude/minecraft-mod
 owner. Read `CLAUDE.md` first and follow it. The design below was agreed with the owner; build it, don't redesign it.
 Every number is a starting value and lives in `JJKConfig.Miwa`.
 
+> **Replaced:** the stored cuts, the release and the walk-down draw below are gone. The ultimate is now **Never Again**; see
+> `docs/MIWA_MOVESET.md`. Part 1 (no cursed energy), the mirror and the return still hold.
+
 ---
 
 ## The idea in one line

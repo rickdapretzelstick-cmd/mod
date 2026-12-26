@@ -338,7 +338,7 @@ public final class ClientAnimations {
     private static PoseFrame battoStance(LivingEntity e, float now) {
         float[] tilt = dev.rick.jjk.client.render.MiwaDeflects.tilt(e.getId(), now);
         if (tilt != null) return strain(deflectStance(tilt[0] / 45f, tilt[1] / 45f), tilt[2], now);
-        Clip idle = AnimLibrary.get("miwa_batto_idle");
+        Clip idle = AnimLibrary.get(Combat.has(e, CombatStatus.ABSOLUTE_BATTO) ? "miwa_never_wait" : "miwa_batto_idle");
         if (idle == null) return null;
         float ms = now * 50f;
         PoseFrame f = new PoseFrame();

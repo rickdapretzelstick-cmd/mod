@@ -13,6 +13,8 @@ public final class PoseKeys {
     public static final int BLINDFOLD = 1, AWAKENED = 2, SUKUNA = 4, CURSED_PARTNERS = 8, KATANA = 16, STEEL_ARM = 32, NEW_SHADOW = 64, SCABBARD_OUT = 128, BLADE_HIDDEN = 256, SHEATHED_POSE = 512;
     /** Her hand has only the handle for a frame or two: the blade is going into the scabbard's mouth, or just out of it. */
     public static final int BLADE_BARE = 1024;
+    /** Her sword is shut in its sheath for good (for now) and she has the whole of it in her fist. */
+    public static final int SHEATH_HAND = 2048;
     /** 0..255 from this bit up: how far her sword is slid out of the scabbard (client/render/YutaGear.MIWA_SLIDE). */
     public static final int SLIDE_SHIFT = 16;
 

@@ -39,7 +39,16 @@ public final class Bodies {
     public static final RenderStateDataKey<Held> HELD = RenderStateDataKey.create(() -> "jjk first death");
 
     /** {@code t}: ticks into the scene (negative while the choice is being made). {@code at}: where its feet are drawn. */
-    public record Held(@Nullable Staging staging, float t, Vec3 at, float width, float height, float seed) {
+    public record Held(@Nullable Staging staging, float t, Vec3 at, float width, float height, float seed, @Nullable Vec3 split) {
+        Held(@Nullable Staging staging, float t, Vec3 at, float width, float height, float seed) {
+            this(staging, t, at, width, height, seed, null);
+        }
+
+        /** Cut in two outside any scene, {@code t} ticks ago: the halves slide along {@code dir}. */
+        public static Held cut(float t, Vec3 at, float width, float height, float seed, Vec3 dir) {
+            return new Held(null, t, at, width, height, seed, dir);
+        }
+
         boolean upright() {
             return height > width * 1.25f;
         }
@@ -64,7 +73,7 @@ public final class Bodies {
         }
 
         boolean cut() {
-            return staging != null && staging.thought() == Thought.MIWA && t >= Staging.CLICK;
+            return split != null || staging != null && staging.thought() == Thought.MIWA && t >= Staging.CLICK;
         }
     }
 
@@ -324,9 +333,9 @@ public final class Bodies {
         }
 
         static Cut of(Held h, Vector3f feet) {
-            Vector3f d = h.staging.dir().toVector3f(), up = new Vector3f(0, 1, 0);
+            Vector3f d = (h.split != null ? h.split : h.staging.dir()).toVector3f(), up = new Vector3f(0, 1, 0);
             Vector3f across = new Vector3f(up).cross(d);
-            float u = Math.max(0, h.t - Staging.CLICK - 1), H = h.height;
+            float u = h.split != null ? h.t : Math.max(0, h.t - Staging.CLICK - 1), H = h.height;
             float k = u / 24f, slide = Math.min(1, k * k), fall = Mth.clamp((u - 13) / 15f, 0, 1);
             fall *= fall;
             Vector3f c = new Vector3f(feet).add(0, H * 0.56f, 0), n;

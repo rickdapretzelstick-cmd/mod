@@ -84,8 +84,11 @@ public final class CombatStatus {
     public static final CombatStatus STOPPED = register(builder("stopped").lockMovement().lockActions().lockTechniques().gravity(0f).interrupts());
     /** Miwa's Batto Circle is up (informational: the circle on the ground, her stance idle and walk, the HUD's moveset). */
     public static final CombatStatus BATTO = register(builder("batto"));
-    /** Miwa's ultimate, Absolute Batto Circle, is up (informational: the ring and the HUD). */
+    /** Miwa's ultimate, Never Again, is up (informational: the ring and the HUD). */
     public static final CombatStatus ABSOLUTE_BATTO = register(builder("absolute_batto"));
+
+    /** The price of Never Again: Miwa's sword is shut in its sheath (informational: she fights with the sheath, and the HUD). */
+    public static final CombatStatus SWORD_SEALED = register(builder("sword_sealed"));
 
     /** Lifted out of time by a first death: rooted, weightless, can't act, and nothing reaches them. */
     public static final CombatStatus FIRST_DEATH = register(builder("first_death").lockMovement().lockActions().lockTechniques().evasive().gravity(0f).interrupts());

@@ -18,8 +18,8 @@ import java.util.Map;
 /**
  * What Miwa sees with either circle up: nothing, but what moves. Her own screen goes black (nobody else's), her circle stays
  * lit on the ground, and a body shows as a dark shape with a faint rim for as long as it moves or attacks, the more the
- * faster, and is gone half a second after it holds still; inside her circle it shows even standing still. Nothing shows through walls. In Absolute Batto Circle her eyes
- * also close now and then ({@link #shut}): then there is nothing to see at all.
+ * faster, and is gone half a second after it holds still; inside her circle it shows even standing still. Nothing shows through walls. (Never Again has its
+ * own stillness: {@link NeverStill}.)
  *
  * <p>How: moving bodies go into the game's silhouette buffer (mixin/ImpactMaskMixin), post effect {@code batto_mark} paints
  * them into the picture in a colour nothing else has, her circle is drawn in the same colour ({@link Glow#key}), and
@@ -35,25 +35,19 @@ public final class BattoDark {
 
     private static final Map<Integer, Seen> SEEN = new HashMap<>();
     private static float dark;
-    private static long liftUntil = -1, shutFrom = -1, shutTo = -1;
+    private static long liftUntil = -1;
 
     private BattoDark() {}
 
     public static void clear() {
         SEEN.clear();
         dark = 0;
-        liftUntil = shutFrom = shutTo = -1;
+        liftUntil = -1;
     }
 
     /** She has to see for a moment (a beam on her blade). */
     public static void lift(long until) {
         liftUntil = until;
-    }
-
-    /** Her eyes close for {@code ticks}. */
-    public static void shut(long now, int ticks) {
-        shutFrom = now;
-        shutTo = now + ticks;
     }
 
     public static void tick(Minecraft mc) {
@@ -63,9 +57,8 @@ public final class BattoDark {
         }
         long now = mc.level.getGameTime();
         int me = mc.player.getId();
-        boolean on = mc.player.isAlive() && Combat.has(mc.player, CombatStatus.BATTO) && !BattoCircleRenderer.spent(me) && (now >= liftUntil || liftUntil > now + 100);
+        boolean on = mc.player.isAlive() && Combat.has(mc.player, CombatStatus.BATTO) && !Combat.has(mc.player, CombatStatus.ABSOLUTE_BATTO) && (now >= liftUntil || liftUntil > now + 100);
         dark = Mth.clamp(dark + (on ? 0.2f : -0.34f), 0, 1);
-        if (!on || shutTo > now + 200) shutFrom = shutTo = -1;
         if (dark <= 0) {
             SEEN.clear();
             return;
@@ -116,14 +109,5 @@ public final class BattoDark {
     @Nullable
     public static Identifier mark() {
         return on() ? JJK.id("batto_mark") : null;
-    }
-
-    /** How far her eyelids are down, 0..1. */
-    public static float lids(float partial) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || shutTo < 0) return 0;
-        float t = mc.level.getGameTime() + partial, k = Math.min((t - shutFrom) / 3f, (shutTo - t) / 3f);
-        k = Mth.clamp(k, 0, 1);
-        return k * k * (3 - 2 * k);
     }
 }

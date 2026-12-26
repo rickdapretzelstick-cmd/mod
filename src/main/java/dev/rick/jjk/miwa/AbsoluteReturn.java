@@ -13,8 +13,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * An ultimate no blade could turn, taken whole: the circle shatters round it, and a slash carries most of it (and every cut)
- * back to whoever sent it, following them until it finds them.
+ * An ultimate no blade could turn, taken whole: it breaks on her blade, and a slash carries most of it back to whoever
+ * sent it, following them until it finds them.
  */
 final class AbsoluteReturn extends AbsoluteSpend {
     static final String ID = "absolute_return";
@@ -23,7 +23,7 @@ final class AbsoluteReturn extends AbsoluteSpend {
     private final float taken;
 
     AbsoluteReturn(Ability ability, AbilityContext ctx, LivingEntity sender, float taken) {
-        super(ability, ctx, false);
+        super(ability, ctx);
         this.sender = sender;
         this.taken = taken;
     }
@@ -33,7 +33,7 @@ final class AbsoluteReturn extends AbsoluteSpend {
         face(sender);
         Anim.play(user, "miwa_abs_return");
         setPhase(0, 24);
-        fx("miwa_abs_shatter", user.position().add(0, 0.1, 0), new Vec3(cuts, 0, 0), (float) MiwaState.of(user).absRadius);
+        fx("miwa_abs_shatter", user.position().add(0, 0.1, 0), facing(), (float) MiwaCombat.cfg().absRadius);
     }
 
     @Override
@@ -45,7 +45,7 @@ final class AbsoluteReturn extends AbsoluteSpend {
             fx("miwa_abs_return", from, facing(), 1f);
             JJKConfig.Miwa cfg = MiwaCombat.cfg();
             caster.addOverlay(new Slash(ability, new AbilityContext(caster, user, level, dev.rick.jjk.core.ability.AbilitySlot.ULTIMATE, 0, 0, sender),
-                    from, sender, taken * cfg.absReturnShare, cuts));
+                    from, sender, taken * cfg.absReturnShare));
         }
         if (age == 18) noto();
         if (age >= 24) finish();
@@ -56,14 +56,12 @@ final class AbsoluteReturn extends AbsoluteSpend {
         private Vec3 at;
         private final LivingEntity to;
         private final float base;
-        private final int cuts;
 
-        Slash(Ability ability, AbilityContext ctx, Vec3 at, LivingEntity to, float base, int cuts) {
+        Slash(Ability ability, AbilityContext ctx, Vec3 at, LivingEntity to, float base) {
             super(ability, ctx);
             this.at = at;
             this.to = to;
             this.base = base;
-            this.cuts = cuts;
         }
 
         @Override
@@ -89,7 +87,7 @@ final class AbsoluteReturn extends AbsoluteSpend {
             at = at.add(dir.scale(speed));
             Fx.play(level, "miwa_return_slash", at, dir, 1f, user.getId());
             if (d.length() - speed > 0.8) return;
-            HakariCombat.hit(MiwaCombat.strike(user, ID, AbsoluteBattoAbility.damage(to, base, cuts), true).tag(AttackTag.PROJECTILE, AttackTag.OTG)
+            HakariCombat.hit(MiwaCombat.strike(user, ID, Math.min(base, to.getMaxHealth() * cfg.absCap), true).tag(AttackTag.PROJECTILE, AttackTag.OTG)
                     .origin(at.subtract(dir.scale(2))).noComboScaling().hitstun(26).knockback(Knockback.directional(dir, 1.0, 0.4))
                     .fx("miwa_abs_hit", 1.6f).build(), to);
             finish();

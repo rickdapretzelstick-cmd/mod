@@ -24,11 +24,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 
 /**
- * Absolute Batto Circle's defense: nothing that comes at her lands, with no timing needed. What she does about it depends on
+ * Never Again's defense while she waits: nothing that comes at her lands, with no timing needed. What she does about it depends on
  * what it is: a blow is parried, a thrown thing or a small beam goes back where it came from, a domain's sure-hit is turned
- * aside (a cut stored for each); an ultimate beam is caught on the blade ({@link AbsoluteDeflect}), and any other ultimate
+ * aside; an ultimate beam is caught on the blade ({@link AbsoluteDeflect}), and any other ultimate
  * is taken whole and returned ({@link AbsoluteReturn}). The world itself (a fall, the void) still hurts, and a grab that
- * strikes no blow still takes hold of her.
+ * strikes no blow still takes hold of her, and breaks the vow.
  */
 public final class AbsoluteDefense implements DefenseLayer {
     private static final String SURE = "miwa_abs_sure", BEAM = "miwa_abs_beam", TAKE = "miwa_abs_take", THROWN = "miwa_abs_thrown",
@@ -66,7 +66,8 @@ public final class AbsoluteDefense implements DefenseLayer {
         if (a.has(AttackTag.ENVIRONMENTAL) || a.attacker == null && a.direct == null || a.attacker == defender) return DefenseResult.PASS;
         MiwaState s = MiwaState.of(defender);
         String src = source(a);
-        if (!s.absolute) return src.equals(s.sentBack) ? DefenseResult.negate(ASIDE) : DefenseResult.PASS;
+        if (src.equals(s.sentBack) && defender.level().getGameTime() < s.sentBackUntil) return DefenseResult.negate(ASIDE);
+        if (!s.absolute) return DefenseResult.PASS;
         if (a.has(AttackTag.SURE_HIT)) return DefenseResult.negate(SURE);
         if (s.spending) return DefenseResult.negate(ASIDE);
         if (BEAMS.contains(src)) return DefenseResult.negate(a.attacker instanceof LivingEntity ? BEAM : ASIDE);
@@ -86,14 +87,13 @@ public final class AbsoluteDefense implements DefenseLayer {
         switch (result.reason()) {
             case SURE -> {
                 Fx.play(level, "miwa_simple_domain", user.position().add(0, 0.2, 0), Vec3.ZERO, 1f, user.getId());
-                AbsoluteBattoAbility.store(user);
             }
             case BEAM, TAKE -> {
                 Ability g = caster.character() == null ? null : caster.character().ability(AbilitySlot.ULTIMATE, MiwaCharacter.BATTO);
                 if (g == null || attacker == null) return;
                 AbilityContext ctx = new AbilityContext(caster, user, level, AbilitySlot.ULTIMATE, 0, 0, attacker);
                 float damage = Math.min(a.damage, user.getMaxHealth());
-                // Whatever of the same ultimate is still on its way is turned aside as well, even after the circle is gone.
+                // Whatever of the same ultimate is still on its way is turned aside as well, even after the vow is over.
                 s.sentBack = source(a);
                 s.sentBackUntil = level.getGameTime() + 80;
                 if (result.reason().equals(BEAM)) {
@@ -115,7 +115,6 @@ public final class AbsoluteDefense implements DefenseLayer {
                             .knockback(Knockback.directional(dir.normalize(), 0.5, 0.15)).fx("miwa_draw_hit", 1f).build(), attacker);
                 }
                 Fx.play(level, "miwa_reflect", thing ? a.direct.position() : at, HakariCombat.flat(user), 1f, user.getId());
-                AbsoluteBattoAbility.store(user);
             }
             case BLOW -> {
                 answer(caster, a.origin);
@@ -124,7 +123,6 @@ public final class AbsoluteDefense implements DefenseLayer {
                     Statuses.apply(attacker, CombatStatus.GUARD_BROKEN, cfg.absStagger);
                     dev.rick.jjk.util.Motion.set(attacker, MiwaCombat.toward(user, attacker).scale(0.4).add(0, 0.1, 0));
                 }
-                AbsoluteBattoAbility.store(user);
             }
             default -> { }
         }

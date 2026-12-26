@@ -24,7 +24,9 @@ import java.util.Set;
  * where the blade went; a beat later it snaps and the cut lands on whoever it crossed (they are held where they were cut
  * until then). Then she recovers, and the sword goes home.
  * <p>Pressed within {@code perfectWindow} ticks of someone crossing into the circle, it is the true Perfect Draw on them: more
- * damage, unblockable, a knockdown and a longer hit-stop; and a finisher on a target low enough. The draw ends the stance.
+ * damage, unblockable, a knockdown and a longer hit-stop. If that leaves them nearly dead she isn't done: they are held where
+ * they stand, the point drops into the ground beside her, and she rips it up out of the earth through them (the finisher). The
+ * draw ends the stance.
  */
 final class PerfectDrawAbility {
     static final String ID = "perfect_draw";
@@ -32,27 +34,7 @@ final class PerfectDrawAbility {
     private PerfectDrawAbility() {}
 
     static Ability create() {
-        return new MiwaSkill(ID, c -> c.perfectCooldown, Instance::new) {
-            /** In the ultimate it is the lock-on draw instead: it needs someone to lock on to, and spends no cooldown. */
-            @Override
-            public String checkActivation(AbilityContext ctx) {
-                MiwaState s = MiwaState.of(ctx.user());
-                if (!s.absolute) return super.checkActivation(ctx);
-                if (s.spending) return "busy";
-                if (s.eyesShut(ctx.user().level().getGameTime())) return "eyes_shut";
-                return AbsoluteDraw.pick(ctx) == null ? "no_target" : null;
-            }
-
-            @Override
-            public int cooldown(dev.rick.jjk.core.ability.AbilityCaster caster) {
-                return MiwaState.of(caster.owner).absolute ? 0 : super.cooldown(caster);
-            }
-
-            @Override
-            public dev.rick.jjk.core.ability.AbilityInstance activate(AbilityContext ctx) {
-                return MiwaState.of(ctx.user()).absolute ? new AbsoluteDraw(this, ctx, AbsoluteDraw.pick(ctx)) : super.activate(ctx);
-            }
-        };
+        return new MiwaSkill(ID, c -> c.perfectCooldown, Instance::new);
     }
 
     static final class Instance extends MiwaMove {
@@ -63,6 +45,9 @@ final class PerfectDrawAbility {
         /** Who had just crossed into the circle when she pressed it (the read is the press; the cut lands after the step). */
         private final Set<Integer> fresh = new HashSet<>();
         private boolean anyTrue;
+        /** The finisher: whom, and when it rips out of the ground. */
+        @Nullable private LivingEntity last;
+        private int ripAt = -1;
 
         Instance(Ability ability, AbilityContext ctx) {
             super(ability, ctx);
@@ -108,7 +93,12 @@ final class PerfectDrawAbility {
             }
             if (age == drawAt) draw(cfg);
             plant();
+            if (ripAt >= 0 && age == ripAt + 5) Anim.play(user, "miwa_abs_noto");
             if (snapAt >= 0 && age == snapAt) snap(cfg);
+            if (ripAt >= 0 && age <= ripAt) {
+                rip(cfg);
+                return;
+            }
             if (endAt >= 0 && age == endAt - 8) noto();
             if (endAt >= 0 && age >= endAt) finish();
         }
@@ -146,13 +136,45 @@ final class PerfectDrawAbility {
                 boolean fresh = trueCut.contains(t.getId());
                 Vec3 away = MiwaCombat.toward(user, t);
                 fx(fresh ? "miwa_perfect_snap" : "miwa_snap", t.getBoundingBox().getCenter(), away.cross(new Vec3(0, 1, 0)), fresh ? 1.4f : 1f);
-                if (fresh && MiwaCombat.finishable(t)) {
-                    HakariCombat.execute(user, t, ID, "miwa_finisher");
+                if (fresh && last == null && MiwaCombat.finishable(t)) {
+                    last = t;
+                    ripAt = age + cfg.perfectRipWind;
+                    // (The rip, the beat it takes to go through, and the way home from there.)
+                    endAt = ripAt + 22;
+                    setPhase(2, endAt - age);
+                    face(t);
+                    Anim.play(user, "miwa_abs_heavy");
+                    fx("miwa_rip", user.position().add(0, 1.0, 0), facing(), cfg.perfectRipWind);
                     continue;
                 }
                 Motion.set(t, away.scale(fresh ? 0.6 : 0.45).add(0, fresh ? 0.25 : 0.15, 0));
                 if (fresh) Statuses.apply(t, CombatStatus.KNOCKDOWN, cfg.perfectKnockdown);
             }
+        }
+
+        /** They are held, the point is in the ground; then it isn't. */
+        private void rip(JJKConfig.Miwa cfg) {
+            if (!valid(last)) return;
+            if (age < ripAt) {
+                Statuses.apply(last, CombatStatus.STOPPED, 3);
+                Motion.set(last, Vec3.ZERO);
+                face(last);
+                return;
+            }
+            Statuses.remove(last, CombatStatus.STOPPED);
+            fx("miwa_rip_cut", user.position().add(0, 1.0, 0), facing(), (float) cfg.perfectReach);
+            if (last.distanceTo(user) > cfg.perfectReach + 1.5) return;
+            HakariCombat.execute(user, last, ID, "miwa_finisher");
+            if (!last.isAlive()) {
+                // (It comes apart where it stands.)
+                Motion.set(last, Vec3.ZERO);
+                fx("miwa_split", last.position(), facing().cross(new Vec3(0, -1, 0)), last.getId());
+            }
+        }
+
+        @Override
+        public void end() {
+            if (last != null && age < ripAt) Statuses.remove(last, CombatStatus.STOPPED);
         }
 
         @Override

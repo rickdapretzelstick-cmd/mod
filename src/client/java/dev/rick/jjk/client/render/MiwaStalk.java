@@ -22,13 +22,11 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Miwa walking someone down (AbsoluteDraw): the light that runs along her raised blade, the sparkle at her eye as it
- * goes by, and the line her sword's point carves in the ground.
+ * Miwa's sword in the ground (the true Perfect Draw's finisher): how it grinds and catches there, and the line its point
+ * carves before it is ripped up out of it.
  */
 public final class MiwaStalk {
     private static final float[] PALE = {0.42f, 0.72f, 1f};
-    /** When the light runs along the blade and when it catches in her eye, and for how long (ticks into the glare). */
-    private static final float RUN = 11, RUN_LASTS = 9, EYES = 14, SPARKLE = 8;
     /** How long the line in the ground stays, and how long it glows. */
     private static final float SCAR = 110, HOT = 26;
 
@@ -46,24 +44,14 @@ public final class MiwaStalk {
 
     private MiwaStalk() {}
 
-    public static void begin(int id, long now) {
+    /** The point goes into the ground {@code in} ticks from now and is ripped out of it at {@code out}. */
+    public static void drag(int id, long now, int in, int out) {
         Stalk s = new Stalk();
         s.since = now;
+        s.dragFrom = now + in;
+        s.windFrom = now + in + 1;
+        s.dragEnd = now + out;
         STALKS.put(id, s);
-    }
-
-    /** The point is down from {@code from} on. */
-    public static void drag(int id, long from) {
-        Stalk s = STALKS.get(id);
-        if (s != null) s.dragFrom = from;
-    }
-
-    /** She sets herself for the heavy cut, the point still in the ground until it is ripped up out of it. */
-    public static void lift(int id, long now, int wind) {
-        Stalk s = STALKS.get(id);
-        if (s == null) return;
-        s.windFrom = now;
-        s.dragEnd = now + wind;
     }
 
     /** It is over (however it ended): what she left in the ground fades by itself. */
@@ -78,7 +66,7 @@ public final class MiwaStalk {
     }
 
     /**
-     * Where the point is cutting the ground this tick, or null when it isn't (she isn't walking, or it has skipped into the
+     * Where the point is cutting the ground this tick, or null when it isn't (it isn't down, or it has skipped into the
      * air).
      */
     @Nullable
@@ -179,17 +167,6 @@ public final class MiwaStalk {
         return new float[] {up * in, aside * in, tug * loose};
     }
 
-    /** How hard the point was thrown out of the ground in the tick before {@code now} (0 when it wasn't). */
-    public static float skipped(int id, long now) {
-        Stalk s = STALKS.get(id);
-        float[] c = s == null || now >= s.windFrom ? null : caught(s, now);
-        return c == null || c[0] < 0.9f || c[0] >= 1.9f ? 0 : 0.45f + 0.55f * hash(s.since, 100 + (int) c[1]);
-    }
-
-    public static List<Integer> ids() {
-        return List.copyOf(STALKS.keySet());
-    }
-
     static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (STALKS.isEmpty() || mc.level == null) return;
@@ -199,61 +176,7 @@ public final class MiwaStalk {
             Stalk s = e.getValue();
             score(e.getKey(), s, time);
             scar(c, ps, cam, s, time);
-            float age = time - s.since;
-            if (age >= RUN && age < RUN + RUN_LASTS + 3) glare(c, ps, cam, camRot, e.getKey(), (age - RUN) / RUN_LASTS);
-            if (age >= EYES && age < EYES + SPARKLE && mc.level.getEntity(e.getKey()) instanceof LivingEntity her && her.isAlive())
-                sparkle(c, ps, cam, camRot, her, partial, age - EYES);
         }
-    }
-
-    /** A star of light running from the guard to the point. */
-    private static void glare(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, int id, float k) {
-        Vec3[] steel = BladeTrail.edge(id);
-        if (steel == null) return;
-        float u = Mth.clamp(k, 0, 1), at = u * u * (3 - 2 * u) * (steel.length - 1);
-        int i = Math.min(steel.length - 2, (int) at);
-        Vec3 p = steel[i].lerp(steel[i + 1], at - i);
-        float a = Mth.sin(Mth.PI * Mth.clamp(k / 1.33f, 0.04f, 1)), size = 0.25f + 0.55f * a;
-        // The edge itself catches along its whole length as it passes.
-        Vector3f[] line = new Vector3f[steel.length];
-        float[] w = new float[line.length], la = new float[line.length], wide = new float[line.length];
-        for (int j = 0; j < line.length; j++) {
-            line[j] = local(steel[j], cam);
-            float near = (float) Math.exp(-Mth.square((j - at) / (0.28f * line.length)));
-            w[j] = 0.016f * (0.3f + near);
-            wide[j] = w[j] * 5;
-            la[j] = a * near;
-        }
-        Glow.ribbon(c.order(2), ps, line, wide, scaled(la, 0.6f), PALE[0], PALE[1], PALE[2]);
-        Glow.ribbon(c.order(2), ps, line, w, la, 1f, 1f, 1f);
-        star(c, ps, cam, camRot, p, size, 0.028f * (0.4f + a), a);
-    }
-
-    /** A four-pointed glint square to the view, its long arms across. */
-    private static void star(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, Vec3 p, float size, float width, float a) {
-        Vector3f at = local(p, cam);
-        // (Toward the eye a little, so what it sits on doesn't cut it in half.)
-        at.mul(Math.max(0.5f, 1 - 0.06f / Math.max(0.12f, at.length())));
-        for (int k = 0; k < 2; k++) {
-            Vector3f d = (k == 0 ? new Vector3f(1, 0.12f, 0) : new Vector3f(-0.12f, 1, 0)).normalize().rotate(camRot).mul(size * (k == 0 ? 1 : 0.6f));
-            Vector3f[] l = {new Vector3f(at).sub(d), new Vector3f(d).mul(-0.4f).add(at), new Vector3f(at), new Vector3f(d).mul(0.4f).add(at), new Vector3f(at).add(d)};
-            float[] w = {0, width * 0.45f, width, width * 0.45f, 0}, al = {0, a, a, a, 0};
-            Glow.ribbon(c.order(2), ps, l, scaled(w, 3.5f), scaled(al, 0.45f), PALE[0], PALE[1], PALE[2]);
-            Glow.ribbon(c.order(2), ps, l, w, al, 1f, 1f, 1f);
-        }
-        halo(c, ps, camRot, at, size * 0.34f, PALE, 0.55f * a);
-        halo(c, ps, camRot, at, size * 0.12f, new float[] {1, 1, 1}, a);
-    }
-
-    /** One sparkle at the corner of her eye as the light on the blade goes by it: it opens, turns a little and is gone. */
-    private static void sparkle(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, LivingEntity her, float partial, float age) {
-        Vec3[] bones = HandPos.bones(her, partial), ax = HandPos.axes(her, partial, Bone.HEAD, 1 / 16f);
-        if (bones == null || ax == null) return;
-        Vec3 at = bones[Bone.HEAD.ordinal()].add(ax[1].scale(3.4)).add(ax[2].scale(4.8)).subtract(ax[0].scale(2.4));
-        if (ax[2].dot(cam.subtract(at)) <= 0) return;
-        float k = age / SPARKLE, a = Mth.sin(Mth.PI * (float) Math.pow(k, 0.6));
-        Quaternionf turned = new Quaternionf(camRot).rotateZ(0.5f * k - 0.1f);
-        star(c, ps, cam, turned, at, 0.34f * a, 0.013f * (0.4f + a), a);
     }
 
     /** The line in the ground: a dark cut, white-hot where the point is and cooling behind it. */
@@ -293,13 +216,6 @@ public final class MiwaStalk {
         Glow.groundBand(c.order(2), ps, over, scaled(w, 1.5f), 0.7f, 0.03f, 0.028f, 0.03f, dark, false);
         Glow.groundBand(c.order(3), ps, over, scaled(w, 3.2f), 0.2f, PALE[0], PALE[1], PALE[2], scaled(glow, 0.5f), true);
         Glow.groundBand(c.order(3), ps, over, scaled(w, 0.8f), 0.5f, 1f, 1f, 1f, hot, true);
-    }
-
-    private static void halo(SubmitNodeCollector c, PoseStack ps, Quaternionf camRot, Vector3f at, float radius, float[] col, float a) {
-        ps.pushPose();
-        ps.translate(at.x, at.y, at.z);
-        Glow.halo(c, ps, camRot, radius, col[0], col[1], col[2], a);
-        ps.popPose();
     }
 
     private static Vector3f local(Vec3 p, Vec3 cam) {

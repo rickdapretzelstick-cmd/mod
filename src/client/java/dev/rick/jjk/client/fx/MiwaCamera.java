@@ -18,14 +18,13 @@ import org.jetbrains.annotations.Nullable;
  *   <li>Batto Rush: from the first cut that connects, a side-on shot drifting round the target while she passes it;
  *       when the finisher connects, a low wide shot holds on the two of them through the hit-stop and the beat before
  *       the cuts open. If the finisher never connects, the shot ends where the rush broke off.</li>
- *   <li>A true Perfect Draw: a brief low side shot on the cut as it snaps (longer from the ultimate).</li>
- *   <li>The ultimate's slow Perfect Draw: her own face as the light runs along the blade and it catches in her eye, the point
- *       striking the ground, then the walk (low beside the dragging blade, over their shoulder, her face again), and wide
- *       for the wind-up.</li>
+ *   <li>A true Perfect Draw: a brief low side shot on the cut as it snaps.</li>
+ *   <li>Never Again: the view creeping in over her shoulder while she waits; low in front of her once she has swung, whoever
+ *       she crossed standing behind her; then close on her last look at the sword.</li>
  *   <li>Another ultimate sent back: low on her as she stops it, then chasing the slash to its sender.</li>
  * </ul>
  * Short (under two seconds), eased within, never through a wall (Shots clips every frame), and it gives the view back at
- * once if she is hit (but not by the ultimate she is sending back, nor as she walks someone down), dies, or the target is gone. With Reduced Camera Motion there is no cinematic.
+ * once if she is hit (but not by the ultimate she is sending back), dies, or the target is gone. With Reduced Camera Motion there is no cinematic.
  */
 public final class MiwaCamera {
     private static long since;
@@ -34,7 +33,7 @@ public final class MiwaCamera {
     private static Vec3 anchor = Vec3.ZERO, side = new Vec3(1, 0, 0), along = new Vec3(0, 0, 1);
     @Nullable private static Vec3 lastTarget;
     @Nullable private static ShotSequence seq;
-    /** Which cinematic is running: 0 none, 1 the rush's passes, 2 the rush's finisher, 3 the Perfect Draw, 4 the return, 5 the walk. */
+    /** Which cinematic is running: 0 none, 1 the rush's passes, 2 the rush's finisher, 3 the Perfect Draw, 4 the return, 5 Never Again. */
     private static int kind;
 
     private MiwaCamera() {}
@@ -68,25 +67,12 @@ public final class MiwaCamera {
         restart();
     }
 
-    /** A true Perfect Draw's cut snapping at {@code at}; from the ultimate it holds through the cuts that follow. */
-    static void perfect(Vec3 at, boolean ultimate, double ms) {
+    /** A true Perfect Draw's cut snapping at {@code at}. */
+    static void perfect(Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
-        if (!CameraDirector.shots() || mc.player == null || mc.level == null || kind != 0 && kind != 5) return;
-        // (From the ultimate it is one shot with the walk before it.)
-        if (ultimate || kind == 5) CameraDirector.takeUltimateShot();
-        else if (!mayFinish(mc, at)) return;
+        if (!CameraDirector.shots() || mc.player == null || mc.level == null || kind != 0 || !mayFinish(mc, at)) return;
         begin(at, mc);
         kind = 3;
-        if (ultimate) {
-            // The line across the whole view first, from low down; then back and round as the rest land.
-            lengthMs = Math.max(900, ms);
-            seq = new ShotSequence()
-                    .then(k -> Shots.place(target(), anchor.subtract(along.scale(3.6 + 0.3 * k)).add(side.scale(1.8)).add(0, -0.7, 0)), 260)
-                    .then(k -> Shots.place(target(), anchor.subtract(along.scale(5.0 + 1.4 * k)).add(side.scale(2.6 - 1.2 * k)).add(0, 0.2 + 0.9 * k, 0)), lengthMs - 260,
-                            ShotSequence.Join.MOVE, 160);
-            restart();
-            return;
-        }
         lengthMs = 650;
         seq = new ShotSequence().then(k -> Shots.place(target(), anchor.add(side.scale(2.0 - 0.3 * k)).add(0, -0.5 + 0.2 * k, 0)
                 .subtract(along.scale(3.4 + 0.6 * k))), 650);
@@ -131,75 +117,72 @@ public final class MiwaCamera {
         restart();
     }
 
-    // ---- The walk (kind 5): each part is told by the server as it happens --------------------------------------------
+    // ---- Never Again -------------------------------------------------------------------------------------------------
 
-    /** Locked on: in on her own face, over the raised blade, until her eyes fill the view. */
-    static void stare(Vec3 reach) {
+    /**
+     * She has swung and stands at {@code end} of the line (which came along {@code dir}): low in front of her while nothing
+     * moves; from behind the first she crossed as it opens on them, her back beyond; then close, for the last look at the
+     * sword.
+     */
+    static void never(Vec3 end, Vec3 dir, double stillMs) {
         Minecraft mc = Minecraft.getInstance();
         if (!CameraDirector.shots() || mc.player == null || mc.level == null) return;
         CameraDirector.takeUltimateShot();
-        begin(mc.player.position().add(reach).add(0, 1, 0), mc);
-        stalk(new ShotSequence()
-                .then(k -> face(3.0 - 0.7 * Shots.ease(k), 0.9 - 0.25 * k, -0.35), 420)
-                .then(k -> face(1.3 - 0.45 * Shots.ease(k), 0.3 - 0.22 * k, -0.05), 900), 1420);
-    }
-
-    /** The point let fall: low on the ground beside it. */
-    static void drop() {
-        if (kind != 5) return;
-        stalk(new ShotSequence().then(k -> {
-            Vec3 f = feet(), tip = f.subtract(along.scale(1.1)).add(side.scale(1.15)).add(0, 0.25, 0);
-            return Shots.place(tip, tip.add(side.scale(1.5)).subtract(along.scale(1.1 - 0.2 * k)).add(0, 0.12, 0));
-        }, 440), 560);
-    }
-
-    /** The walk, {@code ticks} long: beside the dragging point, over their shoulder, then her face coming on. */
-    static void walk(float ticks) {
-        if (kind != 5) return;
-        double ms = Math.max(8, ticks) * 50;
-        ShotSequence s = new ShotSequence();
-        if (ms > 1100) {
-            s.then(k -> {
-                // Low behind the point, the line running back past the camera, whoever it is ahead of her.
-                Vec3 f = feet();
-                Vec3 from = f.subtract(along.scale(2.9 - 0.3 * k)).add(side.scale(1.75)).add(0, 0.34 + 0.1 * k, 0);
-                return new Frame(Shots.clip(f.add(0, 0.8, 0), from), f.add(along.scale(1.6)).add(0, 0.85, 0));
-            }, ms * 0.36);
-            s.then(k -> {
-                Vec3 t = target().add(0, 0.55, 0);
-                Vec3 from = t.add(along.scale(1.5)).add(side.scale(1.05)).add(0, 0.3, 0);
-                return new Frame(Shots.clip(t, from), feet().add(0, 1.3, 0));
-            }, ms * 0.32);
-        }
-        s.then(k -> face(2.1 - 1.0 * Shots.ease(k), -0.5 + 0.35 * k, 0.12), ms > 1100 ? ms * 0.32 : ms);
-        stalk(s, ms + 400);
-    }
-
-    /** In front of them: the two of them from the side as she winds it up. */
-    static void wind() {
-        if (kind != 5) return;
-        stalk(new ShotSequence().then(k -> {
-            Vec3 mid = feet().add(0, 1.15, 0).lerp(target(), 0.45);
-            return Shots.place(mid, mid.subtract(side.scale(-3.6 + 0.5 * k)).subtract(along.scale(0.9)).add(0, -0.55, 0));
-        }, 560), 700);
-    }
-
-    private static void stalk(ShotSequence s, double ms) {
+        anchor = end;
+        lastTarget = null;
+        targetId = -1;
+        along = Shots.flatDir(Vec3.ZERO, dir);
+        side = Shots.perpendicular(along, 1);
+        victim = null;
         kind = 5;
-        seq = s;
-        lengthMs = ms;
+        double them = 950, look = 850;
+        lengthMs = stillMs + them + look;
+        seq = new ShotSequence()
+                .then(k -> front(k * stillMs / (stillMs + them)), stillMs)
+                .then(k -> {
+                    if (victim == null) return front((stillMs + k * them) / (stillMs + them));
+                    Vec3 from = victim.subtract(along.scale(3.1 + 0.5 * k)).add(side.scale(-1.7)).add(0, 0.55, 0);
+                    return new Frame(Shots.clip(victim.add(0, 0.6, 0), from), victim.add(along.scale(1.2)).add(0, 0.1, 0));
+                }, them)
+                .then(k -> {
+                    Vec3 eyes = feet().add(0, 1.4, 0);
+                    return Shots.place(eyes.add(along.scale(0.15)), eyes.add(along.scale(1.75 - 0.2 * k)).add(side.scale(-1.0)).add(0, 0.05, 0));
+                }, look);
         restart();
     }
+
+    private static Frame front(double k) {
+        Vec3 f = anchor, from = f.add(along.scale(2.7 + 0.35 * k)).add(side.scale(-1.25)).add(0, 0.75 + 0.15 * k, 0);
+        return new Frame(Shots.clip(f.add(0, 1.1, 0), from), f.subtract(along.scale(2.2)).add(side.scale(0.35)).add(0, 1.05, 0));
+    }
+
+    /** The first of those the line went through. */
+    @Nullable private static Vec3 victim;
+
+    static void crossed(Vec3 at) {
+        if (kind == 5 && (victim == null || at.distanceTo(anchor) > victim.distanceTo(anchor))) victim = at;
+    }
+
+    /** While she waits, from behind her: the camera comes in over her shoulder, a little more the longer she stands there. */
+    @Nullable
+    private static double[] waiting(float yaw, float pitch) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !mc.options.getCameraType().equals(net.minecraft.client.CameraType.THIRD_PERSON_BACK) || !CameraDirector.shots()
+                || !dev.rick.jjk.core.combat.Combat.has(mc.player, dev.rick.jjk.core.combat.CombatStatus.ABSOLUTE_BATTO)) return null;
+        double p = dev.rick.jjk.client.render.BattoCircleRenderer.patience(mc.player.getId());
+        creep += (p - creep) * 0.08;
+        if (creep < 0.01) return null;
+        Vec3 look = Vec3.directionFromRotation(pitch, yaw), right = Vec3.directionFromRotation(0, yaw + 90), eyes = feet().add(0, 1.55, 0);
+        Vec3 want = Shots.clip(eyes, eyes.subtract(look.scale(2.0)).add(right.scale(0.85)).add(0, 0.1, 0));
+        Vec3 f = Shots.clip(eyes, eyes.subtract(look.scale(4))).lerp(want, Shots.ease(creep));
+        return new double[] {f.x, f.y, f.z, yaw, pitch};
+    }
+
+    private static double creep;
 
     private static Vec3 feet() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player == null ? anchor : mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-    }
-
-    /** Her face from {@code away} blocks in front of it, {@code up} above it and {@code aside} to her right. */
-    private static Frame face(double away, double up, double aside) {
-        Vec3 eyes = feet().add(0, 1.56, 0).add(along.scale(0.25));
-        return Shots.place(eyes, eyes.add(along.scale(away)).add(side.scale(aside)).add(0, up * 0.5, 0));
     }
 
     /** Nobody else in the fight, and long enough since the last shot. */
@@ -268,7 +251,7 @@ public final class MiwaCamera {
     /** {x, y, z, yaw, pitch}, or null when not in use. */
     @Nullable
     public static double[] apply(Vec3 vanillaPos, float vanillaYaw, float vanillaPitch) {
-        if (!active() || seq == null) return null;
+        if (!active() || seq == null) return waiting(vanillaYaw, vanillaPitch);
         Frame f = seq.at((FxClock.nanos() - since) / 1e6);
         return f == null ? null : f.array();
     }

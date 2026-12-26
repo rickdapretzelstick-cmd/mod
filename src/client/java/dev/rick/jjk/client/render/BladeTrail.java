@@ -148,6 +148,13 @@ public final class BladeTrail {
         return false;
     }
 
+    /** Her sword shut in its sheath: whether she has it in her fist (swinging it, or up in her guard) rather than at her hip. */
+    public static boolean sheathInHand(int id) {
+        dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
+        if (top == null || top.stopping || top.clip.name.startsWith("miwa_never") || top.clip.name.equals("miwa_unseal")) return false;
+        return top.clip.name.startsWith("miwa_guard") || !top.clip.cuts.isEmpty() && !within(top.clip.sheathedSpans, top.time);
+    }
+
     /** Whether her drawn sword is mid-cut on this entity (too fast to see: not drawn, only its slash). */
     public static boolean bladeHidden(int id) {
         dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(id);
@@ -166,7 +173,7 @@ public final class BladeTrail {
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof LivingEntity le) || !Combat.has(le, CombatStatus.NEW_SHADOW) && !Combat.has(le, CombatStatus.CURSED_PARTNERS)) continue;
             dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(le.getId());
-            if (p == null) continue;
+            if (p == null || Combat.has(le, CombatStatus.SWORD_SEALED)) continue;
             for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) {
                 for (int c = 0; c < i.clip.cuts.size(); c++) {
                     dev.rick.jjk.client.anim.Clip.Cut cut = i.clip.cuts.get(c);

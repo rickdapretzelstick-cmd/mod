@@ -1,6 +1,7 @@
 package dev.rick.jjk.miwa;
 
 import dev.rick.jjk.JJK;
+import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.ability.Ability;
 import dev.rick.jjk.core.ability.AbilityCaster;
 import dev.rick.jjk.core.ability.AbilityContext;
@@ -34,11 +35,12 @@ import org.jetbrains.annotations.Nullable;
  *   3  | Piercing Advance            | Rising Moon
  *   4  | Crosscut Pursuit            | Batto Rush (1, 3 and 4 end the stance)
  *   R  | Batto Circle (enter)        | Batto Circle (leave)
- *   G  | Absolute Batto Circle       | Absolute Batto Circle; again: let it go
+ *   G  | Never Again (the vow)       | Never Again; again: the one swing
  * </pre>
  * No cursed energy: her moves run on their cooldowns, and G on a full Awakening meter ({@link AbsoluteBattoAbility}).
  * A parried blow makes 1, 3 or 4 free against the attacker for a moment. Off-stance hits take time off Batto Circle's
- * cooldown. She never awakens.
+ * cooldown. She never awakens. After Never Again her sword stays sheathed for a while: the sheath, a dash and a guard are all
+ * she has ({@link MiwaState#sealed}).
  */
 public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
@@ -89,7 +91,7 @@ public final class MiwaCharacter extends JJKCharacter {
 
     @Override
     public String description() {
-        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press R to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G sets Absolute Batto Circle: nothing touches her, and everything she turns aside is a cut she gives back.";
+        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press R to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G is Never Again: she vows the rest of her sword away for one swing. Nothing touches her while she waits, the longer she waits the farther and harder it cuts, and afterwards the sword stays in its sheath.";
     }
 
     @Override
@@ -107,6 +109,20 @@ public final class MiwaCharacter extends JJKCharacter {
         return katana;
     }
 
+    /** The sheath alone, while the sword is shut in it. */
+    @Override
+    public MeleeMoveset melee(AbilityCaster caster) {
+        if (!MiwaState.of(caster.owner).sealed(caster.owner.level().getGameTime())) return katana;
+        JJKConfig.Miwa cfg = MiwaCombat.cfg();
+        return new MeleeMoveset("miwa_", "miwa_sheath_", katana.damageMultiplier() * cfg.sealedDamage, 0.8f, 1.05f, cfg.sealedReach, true, false, null);
+    }
+
+    /** Not while she waits on the one swing: her hand stays on the hilt. */
+    @Override
+    public boolean canMelee(AbilityCaster caster) {
+        return !MiwaState.of(caster.owner).absolute;
+    }
+
     /** Not while the meter is paying to hold a domain off, nor while the ultimate it bought is up. */
     @Override
     public boolean gainsAwakening(AbilityCaster caster) {
@@ -120,17 +136,16 @@ public final class MiwaCharacter extends JJKCharacter {
         if (!(user.level() instanceof ServerLevel level)) return false;
         MiwaState s = MiwaState.of(user);
         if (s.absolute) {
-            // G again lets the cuts go (or lets go of what the blade is holding); 2 and R do nothing until it is over.
+            // G again is the swing (or lets go of what the blade is holding); nothing else moves her until it is over.
             if (slot == AbilitySlot.ULTIMATE) {
                 AbilityInstance cur = caster.cast();
-                if (cur instanceof AbsoluteDeflect d) {
-                    d.letGo();
-                    return true;
-                }
-                return (cur == null || cur.isFinished()) && AbsoluteBattoAbility.release(caster);
+                if (cur instanceof AbsoluteDeflect d) d.letGo();
+                else if (cur == null || cur.isFinished()) AbsoluteBattoAbility.swing(caster);
             }
-            return slot == AbilitySlot.SKILL_2 || slot == AbilitySlot.SKILL_5 || slot == AbilitySlot.DASH;
+            return true;
         }
+        // Her sword is shut in its sheath.
+        if (s.sealed(level.getGameTime()) && slot != AbilitySlot.GUARD && slot != AbilitySlot.DASH) return true;
         // She is rooted while a circle is up: a dash leaves the ordinary one; the ultimate she stands in until it is over.
         if (slot == AbilitySlot.DASH && s.batto && !(caster.cast() instanceof MiwaMove) && caster.cooldown(AbilitySlot.DASH) <= 0) BattoCircleAbility.end(caster, "dash");
         // R in the stance: she rises out of it (its cooldown starts). Not mid-move: the move finishes first.
@@ -164,6 +179,7 @@ public final class MiwaCharacter extends JJKCharacter {
         CombatState state = Combat.state(caster.owner);
         if (state.get(CombatStatus.NEW_SHADOW) < 20) state.set(CombatStatus.NEW_SHADOW, 200);
         BattoCircleAbility.tick(caster);
+        AbsoluteBattoAbility.tickSeal(caster);
         applyRoot(caster);
         applyHealth(caster);
     }
@@ -213,6 +229,7 @@ public final class MiwaCharacter extends JJKCharacter {
         st.remove(CombatStatus.SCABBARD_OUT);
         st.remove(CombatStatus.BATTO);
         st.remove(CombatStatus.ABSOLUTE_BATTO);
+        st.remove(CombatStatus.SWORD_SEALED);
         MiwaState.clear(caster.owner);
     }
 
