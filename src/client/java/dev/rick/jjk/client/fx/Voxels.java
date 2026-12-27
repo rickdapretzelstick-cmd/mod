@@ -100,16 +100,16 @@ public final class Voxels {
     private Voxels() {}
 
     public static boolean on() {
-        return JJKConfig.get().client.voxelPurple;
+        return JJKConfig.get().client.voxels;
     }
 
     public static void init() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> {
             // The second is what it was called while only Purple had it.
             for (String name : new String[] {"jjkvoxels", "jjkpurple"}) dispatcher.register(ClientCommands.literal(name).executes(c -> {
-                JJKConfig.get().client.voxelPurple = !on();
+                JJKConfig.get().client.voxels = !on();
                 JJKConfig.save();
-                c.getSource().sendFeedback(Component.literal("Gojo's Blue, Red and Purple: " + (on() ? "voxels (test)" : "the usual look")));
+                c.getSource().sendFeedback(Component.literal("Gojo's Blue, Red and Purple: " + (on() ? "voxels" : "the old look")));
                 return 1;
             }));
         });

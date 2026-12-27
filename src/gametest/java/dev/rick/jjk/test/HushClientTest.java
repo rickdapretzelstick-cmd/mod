@@ -205,7 +205,7 @@ public class HushClientTest implements FabricClientGameTest {
                     dev.rick.jjk.gojo.UnlimitedPurple.start(p.level(), p, dev.rick.jjk.entity.BlueEntity.spawn(p.level(), p, there, dev.rick.jjk.entity.BlueEntity.Params.max()));
                 });
                 // Gojo's Blue, Red and Purple in cubes, or as they are.
-                case "voxel" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.voxelPurple = w[1].equals("on"));
+                case "voxel" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.voxels = w[1].equals("on"));
                 case "fov" -> ctx.runOnClient(mc -> mc.options.fov().set(Integer.parseInt(w[1])));
                 case "hud" -> ctx.runOnClient(mc -> mc.gui.hud.toggle());
                 case "view" -> ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(w[1])]));
