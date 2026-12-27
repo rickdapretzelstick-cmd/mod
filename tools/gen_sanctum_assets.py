@@ -77,6 +77,54 @@ def student_c():
     return s.save()
 
 
+# ------------------------------------------------------------------ Evening Line Station: her, and the rest of the train
+def commuter_her():
+    """Always a book: a mustard coat to the knee, a teal scarf, dark red hair to the shoulder."""
+    s = Skin('commuter_her', slim=True)
+    s.face(0xF0CDB2, 0x3E6B58, 0x5A2A20, lash=0x3A1C18)
+    s.hair(0x7A3426, (5, 3, 2, 2, 1, 2, 4, 6), 8, 8, dark=0x5E2619)
+    coat, teal = 0xD49A2C, 0x1F7A78
+    s.fill('body', coat, fold=0.08), s.fill('jacket', coat, 'right left front back', fold=0.1), s.arms(coat, fold=0.1), s.legs(0x2A2A36, fold=0.06)
+    for y in range(3, 12):
+        s.px('jacket', 'front', 4, y, 0xA87418)
+        if y % 3 == 1:
+            s.px('jacket', 'front', 5, y, 0x4A3010)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, coat, 'right front left back', rows=(0, 6), fold=0.12)
+    for face, w in (('front', 8), ('back', 8), ('right', 4), ('left', 4)):
+        for x in range(w):
+            for y in (0, 1):
+                s.px('jacket', face, x, y, teal, 1.0 - 0.12 * ((x + y) % 3 == 0) - 0.08 * y)
+    for y in range(2, 7):
+        s.px('jacket', 'front', 2, y, teal, 0.92), s.px('jacket', 'front', 1, y, teal, 1.04 if y % 2 else 0.86)
+    s.hands(0xF0CDB2), s.shoes(0x6A3A22)
+    return s.save()
+
+
+def commuter(name, slim, skin, eye, brow, hair, fringe, sides, coat, legs, shirt, shoes, long=False, tie=None):
+    s = Skin(name, slim=slim)
+    s.face(skin, eye, brow)
+    s.hair(hair, fringe, *sides)
+    s.fill('body', coat, fold=0.1), s.fill('jacket', coat, 'right left back', fold=0.1), s.arms(coat, fold=0.1), s.legs(legs, fold=0.08)
+    for y in range(6):
+        for x in range(3 - (y < 2), 5 + (y < 2)):
+            s.px('body', 'front', x, y, shirt)
+        if tie:
+            s.px('body', 'front', 4, y, tie)
+    if long:
+        for l in ('rpants', 'lpants'):
+            s.fill(l, coat, 'right front left back', rows=(0, 5), fold=0.12)
+    s.hands(skin), s.shoes(shoes)
+    return s.save()
+
+
+def commuters():
+    """Three grown people on their way home, who want off this train."""
+    return [commuter('commuter_a', False, 0xD9A67E, 0x3A2A1E, 0x2A2420, 0x8A8780, (2, 1, 1, 1, 1, 1, 2, 2), (4, 5), 0x2E3440, 0x2A2E38, 0xE8E6DE, 0x1C1A1A, tie=0x7A2A2E),
+            commuter('commuter_b', True, 0x9A6A48, 0x2A1C14, 0x1E1612, 0x201816, (2, 2, 1, 1, 1, 1, 2, 3), (6, 7), 0x6E2F3C, 0x33303A, 0xD8CFC0, 0x2A2022, long=True),
+            commuter('commuter_c', False, 0xEFCDB4, 0x4A5A3A, 0x6A4A2A, 0x6A4626, (3, 3, 2, 2, 2, 3, 3, 3), (5, 6), 0x4A5E46, 0x4C4438, 0xC8B48A, 0x4A3626)]
+
+
 # ------------------------------------------------------------------ props
 def save(data, *path):
     path = os.path.join(ASSETS, *path)
@@ -172,7 +220,7 @@ def finger_held():
 
 
 if __name__ == '__main__':
-    made = [student_a(), student_b(), student_c()]
+    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters()]
     paper('paper_a', 0xC9B07E, 0x4A3A2A, 3)
     paper('paper_b', 0xB89A68, 0x3A2C22, 5)
     paper('paper_c', 0xD6C498, 0x5A2A24, 8)

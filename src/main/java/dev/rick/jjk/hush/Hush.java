@@ -49,6 +49,32 @@ public final class Hush {
         return NEAR + (FAR - NEAR) * k * k * (3 - 2 * k);
     }
 
+    /** A story's own sky over its place, for the one who watches it: low, high, what falls from it, how much, and how much of it there is yet. */
+    public record Sky(Vector3f low, Vector3f high, Vector3f light, float strength, float k) {}
+
+    /** (This screen's; never set on a server.) */
+    @org.jspecify.annotations.Nullable public static volatile Sky sky;
+
+    private static Vector3fc mix(Vector3fc hush, java.util.function.Function<Sky, Vector3f> of) {
+        Sky s = sky;
+        return s == null ? hush : new Vector3f(hush).lerp(of.apply(s), s.k);
+    }
+
+    private static float mix(float hush, float open) {
+        Sky s = sky;
+        return s == null ? hush : hush + (open - hush) * s.k;
+    }
+
+    /** Over the Hush's air, on a screen only. */
+    public static void story(EnvironmentAttributeSystem.Builder b) {
+        b.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (v, tick) -> mix(v, Sky::low));
+        b.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (v, tick) -> mix(v, Sky::low));
+        b.addPositionalLayer(EnvironmentAttributes.FOG_START_DISTANCE, (v, at, biomes) -> mix(v, 50));
+        b.addPositionalLayer(EnvironmentAttributes.FOG_END_DISTANCE, (v, at, biomes) -> mix(v, 150));
+        b.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_COLOR, (v, tick) -> mix(v, Sky::light));
+        b.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (v, tick) -> sky instanceof Sky s ? mix(v, s.strength) : v);
+    }
+
     /** The last word on its air, whatever the biomes and the game have said. */
     public static void air(EnvironmentAttributeSystem.Builder b) {
         b.addConstantLayer(EnvironmentAttributes.SKY_COLOR, v -> CHARCOAL);

@@ -189,4 +189,117 @@ clip('stu_uneasy', 9000, [
 clip('stu_uneasy_b', 9000, [
     (0, pose(**dict(easy, **folded)), LIN), (1300, mix(dict(easy, **folded), head=(-20, 6, 0), chest=(-1, 0, 0)), IO), (2600, mix(dict(easy, **folded), head=(-19, 10, 2), chest=(-1, 0, 0)), IO), (3500, mix(dict(easy, **folded), head=(4, 26, 0), chest=(3, 4, 0)), IO),
     (5000, mix(dict(easy, **folded), head=(4, 28, 2), chest=(3, 4, 0)), IO), (6000, mix(dict(easy, **folded), head=(2, -44, 0), chest=(2, -14, 0)), IO), (7200, mix(dict(easy, **folded), head=(2, -46, 0), chest=(2, -14, 0)), IO), (9000, mix(dict(easy, **folded), head=(16, 0, 0), chest=(8, 0, 0)), IO)], hold=True, blendIn=300)
+# ================================================================== "The Evening Line": you
+stand = dict(chest=(2, 0, 0), head=(2, 0, 0), ra=(-2, 0, 6), rf=-10, la=(2, 0, -6), lf=-9, rl=(-4, 0, 4), rs=5, ll=(5, 0, -4), ls=4)
+
+# The end of another long day: slow, the head down, the arms just hanging.
+walk('line_trudge', 860, reach=0.86, lean=9, swing=8, head=17)
+walk('line_stroll', 600, reach=0.98, lean=1, swing=16, head=-3)
+# Hand in hand up to the train: his left, her right.
+walk('line_lead', 760, reach=0.95, lean=1, swing=10, head=-2, la=(-8, 0, -20), lf=-8)
+walk('line_led', 760, reach=0.95, lean=1, swing=10, head=-2, ra=(-8, 0, 20), rf=-8)
+walk('line_walk', 500, reach=1.0, lean=4, swing=20, head=0)
+
+# On the train, holding on to a strap, going with every sway of it.
+strap = dict(chest=(3, -4, 2), hips=(0, 0, 1), head=(12, 6, -3), ra=(-158, -8, 8), rf=-22, rh=(0, 0, 0), la=(4, 0, -6), lf=-14, rl=(-6, 0, 7), rs=6, ll=(7, 0, -7), ls=5)
+loop('line_strap', 3600, [
+    (0, pose(**strap), LIN), (900, mix(strap, chest=(4, -3, 4), hips=(0, 0, 2.5), head=(13, 4, -5), ra=(-157, -8, 5), x=0.5, rs=9), IO),
+    (1800, mix(strap, chest=(3, -5, 0), head=(10, 12, -1), ra=(-159, -8, 9)), IO), (2700, mix(strap, chest=(2, -4, -1.5), hips=(0, 0, -1), head=(12, 8, -1), ra=(-160, -8, 12), x=-0.5, ls=8), IO), (3600, pose(**strap), IO)])
+
+# Tonight. A breath, the shoulders, and off you go; and then the whole train gets up.
+w1, w2 = dict(rl=(-24, 0, 3), rs=6, ll=(20, 0, -3), ls=16), dict(rl=(20, 0, 3), rs=16, ll=(-24, 0, -3), ls=6)
+clip('line_brave', 1700, [
+    (0, mix(strap, ra=(-60, -6, 8), rf=-30), LIN), (200, mix(stand, chest=(-4, 0, 0), head=(-4, 0, 0), ra=(-6, 0, 8), rf=-14, up=0.3), OE), (450, mix(stand, chest=(3, 2, 0), ra=(12, 0, 6), la=(-14, 0, -6), **w1), IO),
+    (850, mix(stand, chest=(3, -2, 0), ra=(-14, 0, 6), la=(12, 0, -6), **w2), LIN), (1250, mix(stand, chest=(3, 2, 0), ra=(-22, -4, 8), rf=-34, la=(-8, 0, -6), **w1), LIN), (1700, mix(stand, head=(0, 0, 0), ra=(-26, -8, 8), rf=-40), OE)], hold=True, blendIn=140)
+# Shouldered one way and the other, up on the toes to see over them. Then the seat, and nobody in it.
+clip('line_lost', 3700, [
+    (0, mix(stand, head=(0, 0, 0), ra=(-26, -8, 8), rf=-40), LIN), (350, mix(stand, x=0.8, chest=(-3, 14, -4), head=(-4, -10, 4), ra=(-38, -18, 14), rf=-70, la=(-30, 14, -14), lf=-62, rl=(-10, 0, 6), rs=8, ll=(12, 0, -6), ls=9), OE),
+    (800, mix(stand, up=1.1, chest=(-2, 4, 2), head=(-12, 8, 0), ra=(-34, -14, 12), rf=-64, la=(-34, 14, -12), lf=-64, toe=(20, 20)), IO), (1200, mix(stand, x=-0.8, chest=(-2, -16, 4), head=(-6, 18, -3), ra=(-30, -14, 14), rf=-62, la=(-40, 18, -14), lf=-70, rl=(-10, 0, 6), rs=8, ll=(12, 0, -6), ls=9), IO),
+    (1650, mix(stand, up=1.2, chest=(-2, 0, -1), head=(-13, 4, 0), ra=(-32, -12, 12), rf=-58, la=(-30, 12, -12), lf=-56, toe=(22, 22)), IO), (2150, mix(stand, chest=(4, 0, 0), head=(4, 6, 0), ra=(-20, -6, 8), rf=-34, la=(-16, 4, -8), lf=-28), IO),
+    (2900, mix(stand, chest=(9, 0, 0), head=(16, 4, 3), ra=(-4, 0, 5), rf=-10, la=(-2, 0, -5), lf=-8), IO), (3700, mix(stand, chest=(11, 0, 0), head=(20, 2, 3), ra=(0, 0, 4), rf=-8, la=(0, 0, -4), lf=-7), IO)], hold=True, blendIn=100)
+
+# Waiting on a platform. (The weight goes from one leg to the other.)
+loop('line_wait', 5200, [
+    (0, pose(**stand), LIN), (1300, mix(stand, x=0.4, hips=(0, 0, 2), chest=(1, 3, -1), head=(-2, -8, 0)), IO), (2300, mix(stand, x=0.4, hips=(0, 0, 2), chest=(1, 4, -1), head=(4, -4, 2)), IO),
+    (3500, mix(stand, x=-0.4, hips=(0, 0, -2), chest=(3, -3, 1), head=(0, 6, 0)), IO), (5200, pose(**stand), IO)])
+# "Morning." Caught looking: a small, quick bow.
+clip('line_bow', 1800, [
+    (0, pose(**stand), LIN), (200, mix(stand, chest=(-5, 0, 0), head=(-6, 0, 0), ra=(-14, 0, 9), rf=-24), OE), (560, mix(stand, chest=(19, 0, 0), hips=(8, 0, 0), head=(14, 0, 0), ra=(-10, 0, 5), rf=-8, la=(-10, 0, -5), lf=-8, z=0.8), IO),
+    (800, mix(stand, chest=(20, 0, 0), hips=(8, 0, 0), head=(13, 0, 0), ra=(-10, 0, 5), rf=-8, la=(-10, 0, -5), lf=-8, z=0.8), IO), (1250, mix(stand, head=(-3, 0, 4), chest=(0, 0, 0)), IO),
+    (1800, mix(stand, head=(0, 0, 5), chest=(1, 0, 0), ra=(-118, -26, 16), rf=-112), IO)], hold=True, blendIn=100)
+
+# Across the platform, a whole arm of it.
+wave = dict(chest=(-3, 0, -3), head=(-5, 0, 3), ra=(-150, 0, 22), rf=-24, la=(2, 0, -7), lf=-10, rl=(-5, 0, 4), rs=4, ll=(5, 0, -4), ls=4)
+loop('line_wave', 800, [(0, mix(wave, ra=(-152, 0, 8), rf=-14), LIN), (400, mix(wave, ra=(-148, 0, 40), rf=-34, up=0.25), IO), (800, mix(wave, ra=(-152, 0, 8), rf=-14), IO)], blendIn=180)
+
+# Talking, with the hands in it.
+loop('line_talk', 3400, [
+    (0, mix(stand, head=(0, 0, 3)), LIN), (420, mix(stand, head=(-3, 4, 5), chest=(4, 4, 0), ra=(-44, -6, 12), rf=-54, rh=(0, 50, 0)), IO), (900, mix(stand, head=(4, 2, 0), chest=(5, 2, 0), ra=(-34, -10, 14), rf=-42, rh=(0, 60, 0)), IO),
+    (1400, mix(stand, head=(-7, -3, -3), chest=(-3, 0, 0), ra=(-16, -4, 8), rf=-30, la=(-10, 4, -8), lf=-26), IO), (2000, mix(stand, head=(3, -2, 4), chest=(4, -4, 0), la=(-42, 8, -12), lf=-52, lh=(0, -50, 0), ra=(-10, 0, 7), rf=-18), IO),
+    (2700, mix(stand, head=(-2, 2, 6), chest=(1, 0, 0), la=(-14, 4, -8), lf=-24), IO), (3400, mix(stand, head=(0, 0, 3)), IO)])
+
+# On the bench, hands between the knees; the one beside you is on your left.
+seat = dict(chest=(9, 0, 0), hips=(0, 0, 0), head=(4, 0, 0), ra=(-34, -12, 4), rf=-22, la=(-34, 12, -4), lf=-22, rl=(-72, 0, 5), rs=68, ll=(-70, 0, -5), ls=66, up=0.7)
+loop('line_sit', 5000, [
+    (0, mix(seat, head=(2, -22, 0)), LIN), (1500, mix(seat, head=(6, -26, 2), chest=(10, -3, 0)), IO), (2700, mix(seat, head=(-9, -4, 0), chest=(6, 0, 0)), IO), (3700, mix(seat, head=(-10, 2, 0), chest=(6, 0, 0)), IO), (5000, mix(seat, head=(2, -22, 0)), IO)])
+loop('line_sit_talk', 3300, [
+    (0, mix(seat, head=(0, -34, 0), chest=(7, -8, 0)), LIN), (600, mix(seat, head=(-4, -36, 4), chest=(5, -10, 0), ra=(-48, -4, 10), rf=-44, rh=(0, 50, 0)), IO), (1300, mix(seat, head=(-14, -6, 0), chest=(3, -2, 0), ra=(-56, 4, 16), rf=-30, rh=(0, 60, 0)), IO),
+    (2100, mix(seat, head=(-10, -10, 0), chest=(4, -4, 0), ra=(-44, -6, 10), rf=-34), IO), (2700, mix(seat, head=(4, -32, 4), chest=(9, -8, 0)), IO), (3300, mix(seat, head=(0, -34, 0), chest=(7, -8, 0)), IO)])
+
+# The hand. Half way it nearly turns back. Then it is there, open, and it stays there.
+clip('line_offer', 3100, [
+    (0, pose(**stand), LIN), (350, mix(stand, head=(14, 0, 0), chest=(4, 0, 0), ra=(-8, -4, 6), rf=-26), IO), (700, mix(stand, head=(3, 0, 0), chest=(2, 6, 0), ra=(-34, -8, 6), rf=-34, rh=(0, 40, 0)), IO),
+    (880, mix(stand, head=(5, 0, 0), chest=(2, 5, 0), ra=(-31, -8, 6), rf=-42, rh=(0, 40, 0)), IO), (1250, mix(stand, head=(1, 0, 2), chest=(5, 10, 0), ra=(-60, -8, 3), rf=-14, rh=(-10, 80, 0), z=0.6), OE),
+    (2200, mix(stand, head=(3, 0, 2), chest=(5, 10, 0), ra=(-59, -8, 3), rf=-15, rh=(-10, 82, 0), z=0.6), IO), (3100, mix(stand, head=(-3, 0, 5), chest=(3, 10, 0), ra=(-57, -8, 3), rf=-17, rh=(-10, 82, 0), z=0.6), IO)], hold=True, blendIn=140)
+
+# Side by side at the window, hand in hand. (Hers is on your right.)
+loop('line_window', 4200, [
+    (0, mix(stand, head=(0, 6, 0), ra=(-6, 0, 17), rf=-8), LIN), (1300, mix(stand, head=(2, 30, 3), chest=(1, 5, 0), ra=(-6, 0, 17), rf=-8), IO), (2700, mix(stand, head=(1, 32, 5), chest=(1, 6, 0), ra=(-7, 0, 17), rf=-9), IO), (4200, mix(stand, head=(0, 6, 0), ra=(-6, 0, 17), rf=-8), IO)])
+
+# Something on the ground. Down on one knee; nearly rubbish; up with it again, into the light of the machine.
+down = dict(chest=(24, 6, 0), hips=(8, 0, 0), head=(18, 6, 0), ra=(-46, -10, 4), rf=-8, la=(-46, 10, -10), lf=-62, rl=(18, 0, 5), rs=88, ll=(-78, 0, -4), ls=82, z=1.5)
+read_ = dict(chest=(7, 0, 0), hips=(0, 0, 0), head=(16, 0, 0), ra=(-28, -18, 2), rf=-62, rh=(-4, 20, 0), la=(-26, 24, -2), lf=-66, rl=(-4, 0, 4), rs=5, ll=(6, 0, -4), ls=5)
+clip('line_pick', 2400, [
+    (0, mix(stand, head=(12, 0, 0)), LIN), (260, mix(stand, head=(24, 6, 0), chest=(8, 2, 0)), IO), (780, pose(**down), IO), (980, mix(down, chest=(29, 8, 0), ra=(-40, -10, 4), rf=-4), IO), (1200, mix(down, chest=(20, 4, 0), ra=(-52, -14, 3), rf=-34), IO),
+    (1750, mix(read_, chest=(10, 0, 0), la=(-10, 0, -7), lf=-14), IO), (2050, mix(read_, head=(-2, 36, 0), chest=(5, 8, 0), la=(-10, 0, -7), lf=-14), IO), (2400, pose(**read_), IO)], hold=True, blendIn=120)
+
+# From the slip to the board and back, a number at a time (the scene rings them on these beats); and then nothing moves at all.
+keys = [(0, pose(**read_), LIN)]
+for i in range(6):
+    t = (6 + i * 10 + (6 if i == 5 else 0)) * 50
+    keys += [(t - 150, mix(read_, head=(16 - i * 0.6, 0, 0)), IO), (t + 60, mix(read_, head=(-8 + i * 0.7, 16, 0), chest=(7 - 1.4 * i, 3, 0), ra=(-28 - 1.6 * i, -18, 2)), OE)]
+keys += [(3300, mix(read_, head=(20, 0, 0), chest=(9, 0, 0), ra=(-36, -18, 2), rf=-64, la=(-34, 24, -2), lf=-68), OE), (3900, mix(read_, head=(20, 0, 0), chest=(9, 0, 0), ra=(-36, -18, 2), rf=-64, la=(-34, 24, -2), lf=-68), LIN)]
+clip('line_check', 3900, keys, hold=True, blendIn=100)
+
+# It starts in the shoulders. Then all of you: bent over with it, thrown back with it, up off the ground, both arms, the slip on high.
+ha = dict(chest=(-12, 0, 0), hips=(-3, 0, 0), head=(-22, 0, 0), ra=(-24, -6, 16), rf=-70, la=(-24, 6, -16), lf=-70, rl=(-8, 0, 6), rs=8, ll=(8, 0, -6), ls=8)
+bent = dict(chest=(26, 0, 0), hips=(8, 0, 0), head=(6, 0, 0), ra=(-34, -24, 4), rf=-72, la=(-34, 24, -4), lf=-72, rl=(-20, 0, 6), rs=30, ll=(-10, 0, -6), ls=26)
+high = dict(chest=(-8, 0, 0), hips=(0, 0, 0), head=(-18, 0, 0), ra=(-168, 4, 14), rf=-8, la=(-164, -4, -18), lf=-12, rl=(-4, 0, 6), rs=4, ll=(6, 0, -6), ls=4)
+load = dict(chest=(18, 0, 0), hips=(6, 0, 0), head=(-4, 0, 0), ra=(26, 0, 12), rf=-26, la=(26, 0, -12), lf=-26, rl=(-42, 0, 6), rs=66, ll=(-40, 0, -6), ls=64)
+clip('line_laugh', 4100, [
+    (0, mix(read_, head=(20, 0, 0), chest=(9, 0, 0), ra=(-36, -18, 2), rf=-64, la=(-34, 24, -2), lf=-68), LIN), (150, mix(read_, head=(10, 0, 0), chest=(4, 0, 0), ra=(-34, -18, 2), up=0.2), IO), (270, mix(read_, head=(16, 0, 0), chest=(10, 0, 0)), IO),
+    (500, pose(**ha), OE), (620, mix(ha, chest=(-6, 0, 0), head=(-14, 0, 0)), IO), (740, mix(ha, chest=(-13, 0, 0), head=(-24, 0, 0)), IO), (1040, pose(**bent), IO), (1170, mix(bent, chest=(20, 0, 0)), IO), (1300, mix(bent, chest=(27, 0, 0)), IO),
+    (1520, pose(**load), IO), (1700, mix(high, up=5.5, rl=(-30, 0, 6), rs=46, ll=(10, 0, -6), ls=40), OE), (1900, mix(high, up=3.4, rl=(-16, 0, 6), rs=22, ll=(6, 0, -6), ls=20), IE), (2020, mix(high, chest=(6, 0, 0), rl=(-30, 0, 6), rs=46, ll=(-26, 0, -6), ls=44), OE),
+    (2280, pose(**high), IO), (2520, mix(high, chest=(-11, 3, 0), head=(-24, 4, 0), ra=(-162, 4, 20)), IO), (2760, mix(high, chest=(-7, -3, 0), head=(-16, -4, 0), la=(-158, -4, -26)), IO), (3050, mix(high, chest=(-11, 0, 0), head=(-23, 0, 0)), IO),
+    (3500, mix(ha, chest=(-6, 0, 0), head=(-12, 0, 0), ra=(-150, 0, 14), rf=-14, la=(-60, 10, -10), lf=-90), IO), (4100, mix(ha, chest=(-3, 0, 0), head=(-8, 0, 3), ra=(-146, 0, 12), rf=-16, la=(-20, 8, -10), lf=-50), IO)], hold=True, blendIn=60)
+
+
+# ------------------------------------------------------------------ "The Evening Line": her
+book = dict(ra=(-40, -26, 4), rf=-62, rh=(0, 30, 0), la=(-40, 28, -4), lf=-62)
+reads = dict(seat, chest=(7, 0, 0), head=(24, 0, 0), **book)
+loop('line_read', 5200, [
+    (0, pose(**reads), LIN), (1500, mix(reads, head=(26, -6, 2), chest=(8, 0, 0)), IO), (1900, mix(reads, head=(26, -7, 2), la=(-46, 16, -4), lf=-54, lh=(0, -30, 0)), IO), (2250, mix(reads, head=(24, 6, 0), la=(-40, 32, -4), lf=-66), IO),
+    (3900, mix(reads, head=(26, -4, 0), chest=(8, 0, 0)), IO), (5200, pose(**reads), IO)])
+standing = dict(stand, chest=(3, 0, 0), head=(23, 0, 0), **book)
+loop('line_stand_read', 4000, [(0, pose(**standing), LIN), (1400, mix(standing, x=0.4, hips=(0, 0, 2), head=(25, -6, 2)), IO), (2900, mix(standing, head=(24, 5, 0)), IO), (4000, pose(**standing), IO)])
+# Up from the page, and there you are. The book comes down on its own.
+clip('line_notice', 2900, [
+    (0, pose(**standing), LIN), (300, mix(standing, head=(18, 6, 0)), IO), (620, mix(standing, head=(-2, 0, 0), chest=(0, 0, 0)), OE), (1050, mix(standing, head=(-3, 0, 3), chest=(0, 0, 0), ra=(-24, -30, 4), rf=-74, la=(-24, 32, -4), lf=-74), IO),
+    (1500, mix(standing, head=(6, 2, 8), chest=(1, 0, 2), ra=(-22, -32, 4), rf=-78, la=(-22, 34, -4), lf=-78, up=0.1), IO), (2900, mix(standing, head=(1, 0, 9), chest=(1, 0, 2), ra=(-22, -32, 4), rf=-80, la=(-22, 34, -4), lf=-80), IO)], hold=True, blendIn=80)
+# She looks at the hand. She looks at you. Nobody says anything. She takes it. (With her left: the one across from your right.)
+clip('line_take', 1600, [
+    (0, pose(**stand), LIN), (250, mix(stand, head=(20, 6, 0)), IO), (620, mix(stand, head=(2, 0, -2)), IO), (1000, mix(stand, head=(12, 4, -3), chest=(5, -10, 0), la=(-58, 8, -3), lf=-14, lh=(20, 0, 0), z=0.6), IO),
+    (1600, mix(stand, head=(-2, 0, -7), chest=(4, -10, 0), la=(-56, 8, -3), lf=-16, lh=(20, 0, 0), z=0.6), IO)], hold=True, blendIn=80)
+loop('line_window_her', 4200, [
+    (0, mix(stand, head=(2, -10, -8), la=(-6, 0, -17), lf=-8), LIN), (1600, mix(stand, head=(2, -28, -4), chest=(1, -5, 0), la=(-6, 0, -17), lf=-8), IO), (2900, mix(stand, head=(3, -8, -13), chest=(1, -2, -3), la=(-7, 0, -17), lf=-9), IO), (4200, mix(stand, head=(2, -10, -8), la=(-6, 0, -17), lf=-8), IO)])
 print('sanctum clips written:', len(os.listdir(OUT)))

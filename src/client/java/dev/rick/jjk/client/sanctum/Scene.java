@@ -36,6 +36,14 @@ abstract class Scene {
         return 0;
     }
 
+    /** The sky over it, if it is not the Hush's: its color low down and high up, the light's color, how strong that is. */
+    record Sky(int low, int high, int light, float strength) {}
+
+    @org.jspecify.annotations.Nullable
+    Sky sky(float t) {
+        return null;
+    }
+
     abstract List<Person> people();
 
     /** What the hero holds. */

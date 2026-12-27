@@ -2,7 +2,7 @@
 
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
 and using it, and you have their kit. Status: **paused until the Hush's steps are approved (docs/THE_HUSH.md).**
-Hakari's station is built and its scene half written, neither seen in game yet.
+Hakari's station, its bullet train and its scene are built and seen in game; their gametests are written but not yet run.
 
 ## The rules for all six
 

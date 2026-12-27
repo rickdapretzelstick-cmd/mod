@@ -71,6 +71,7 @@ public final class HushLook {
 
     public static void clear() {
         asked = color = colorOld = 0;
+        Hush.sky = null;
         ECHOES.clear();
     }
 
@@ -90,7 +91,7 @@ public final class HushLook {
 
     /** This frame's camera, for the shader's HushLens block. */
     public static GpuBuffer lens() {
-        if (lens == null) lens = new MappableRingBuffer(() -> "Hush lens", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 10 * 16);
+        if (lens == null) lens = new MappableRingBuffer(() -> "Hush lens", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 11 * 16);
         else lens.rotate();
         Minecraft mc = Minecraft.getInstance();
         Camera cam = mc.gameRenderer.mainCamera();
@@ -99,6 +100,14 @@ public final class HushLook {
         Vector3fc f = cam.forwardVector(), u = cam.upVector(), l = cam.leftVector();
         float sight = Hush.sight(cam.position().y);
         var near = lights;
+        Hush.Sky own = Hush.sky;
+        float k = own == null ? 0 : own.k();
+        var low = new org.joml.Vector3f(Hush.CHARCOAL);
+        var high = new org.joml.Vector3f(Hush.CHARCOAL);
+        if (own != null) {
+            low.lerp(own.low(), k);
+            high.lerp(own.high(), k);
+        }
         boolean dry = cam.getFluidInCamera() == FogType.NONE;
         try (GpuBufferSlice.MappedView view = lens.currentBuffer().map(false, true)) {
             Std140Builder b = Std140Builder.intoBuffer(view.data())
@@ -106,12 +115,13 @@ public final class HushLook {
                     .putVec4((float) (-l.x() * tan * wide), (float) (-l.y() * tan * wide), (float) (-l.z() * tan * wide), 0)
                     .putVec4((float) (u.x() * tan), (float) (u.y() * tan), (float) (u.z() * tan), 0)
                     .putVec4((float) RING.x, (float) RING.y, (float) RING.z, Mth.lerp(partial, colorOld, color))
-                    .putVec4(Hush.CHARCOAL.x(), Hush.CHARCOAL.y(), Hush.CHARCOAL.z(), dry ? 1 : 0)
-                    .putVec4(sight * Hush.CLEAR, sight, Math.max(mc.options.getEffectiveRenderDistance() * 16 * 4, mc.options.cloudRange().get() * 16), 0);
+                    .putVec4(low.x, low.y, low.z, dry ? 1 : 0)
+                    .putVec4(Mth.lerp(k, sight * Hush.CLEAR, 50), Mth.lerp(k, sight, 150), Math.max(mc.options.getEffectiveRenderDistance() * 16 * 4, mc.options.cloudRange().get() * 16), 0);
             for (int i = 0; i < 4; i++) {
                 Vec3 at = i < near.size() ? near.get(i).subtract(cam.position()) : Vec3.ZERO;
                 b.putVec4((float) at.x, (float) at.y, (float) at.z, i < near.size() ? 1 : 0);
             }
+            b.putVec4(high.x, high.y, high.z, k);
         }
         return lens.currentBuffer();
     }
@@ -128,7 +138,11 @@ public final class HushLook {
         colorOld = color;
         float want = SanctumClient.mine() ? 1 : asked;
         color = Mth.clamp(want, color - 0.022f, color + 0.022f);
-        ash(mc, level);
+        // A story's own sky comes in with the colors, and goes out with them.
+        Hush.Sky own = SanctumClient.sky(color), last = Hush.sky;
+        if (own == null && last != null && color > 0 && !SanctumClient.mine()) own = new Hush.Sky(last.low(), last.high(), last.light(), last.strength(), color);
+        Hush.sky = own;
+        if (own == null || own.k() < 0.5f) ash(mc, level);
         long now = level.getGameTime();
         while (!ECHOES.isEmpty() && ECHOES.peek().at <= now) {
             Step s = ECHOES.poll();

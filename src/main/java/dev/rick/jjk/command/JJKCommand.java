@@ -214,27 +214,34 @@ public final class JJKCommand {
                                     c.getSource().sendSuccess(() -> Component.literal(s.title + " has its " + s.gives.id + " item again"), true);
                                     return 1;
                                 }))))
-                .then(Commands.literal("place").executes(c -> {
-                    // To the gate of the fighter's place nearest to where they are.
-                    ServerPlayer p = c.getSource().getPlayerOrException();
-                    ServerLevel hush = p.level().getServer().getLevel(dev.rick.jjk.hush.Hush.KEY);
-                    if (hush != null) dev.rick.jjk.hush.HushPlaces.all(hush).join();
-                    var at = hush == null ? null : dev.rick.jjk.hush.HushPlaces.nearest(hush, p.position(), false);
-                    if (at == null) {
-                        c.getSource().sendFailure(Component.literal("Nothing stands in the Hush"));
-                        return 0;
-                    }
-                    BlockPos in = at.heart().offset(0, 0, -at.sanctum().script.heart()[2] - 3);
-                    dev.rick.jjk.hush.HushBuilds.now(hush, net.minecraft.world.level.ChunkPos.containing(in));
-                    int y = hush.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, in.getX(), in.getZ());
-                    p.teleportTo(hush, in.getX() + 0.5, y, in.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
-                    return 1;
-                }))
+                .then(Commands.literal("place").executes(c -> place(c, null))
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(v -> v.id), b))
+                                .executes(c -> place(c, StringArgumentType.getString(c, "name")))))
                 .then(Commands.literal("config").then(Commands.literal("reload").executes(c -> {
                     JJKConfig.load();
                     c.getSource().sendSuccess(() -> Component.literal("Reloaded config/jjk.json"), true);
                     return 1;
                 }))));
+    }
+
+    /** To the gate of a fighter's place in the Hush: the one called {@code name}, or the nearest to where they are. */
+    private static int place(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        ServerLevel hush = p.level().getServer().getLevel(dev.rick.jjk.hush.Hush.KEY);
+        dev.rick.jjk.hush.HushPlaces.Place at = null;
+        if (hush != null) for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
+            if (name != null ? o.sanctum().id.equals(name) : at == null || o.heart().distToCenterSqr(p.position()) < at.heart().distToCenterSqr(p.position())) at = o;
+        }
+        if (at == null) {
+            c.getSource().sendFailure(Component.literal(name == null ? "Nothing stands in the Hush" : "No " + name + " stands in the Hush"));
+            return 0;
+        }
+        BlockPos in = at.heart().offset(0, 0, -at.sanctum().script.heart()[2] - 3);
+        dev.rick.jjk.hush.HushBuilds.now(hush, net.minecraft.world.level.ChunkPos.containing(in));
+        int y = hush.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, in.getX(), in.getZ());
+        p.teleportTo(hush, in.getX() + 0.5, y, in.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+        return 1;
     }
 
     private static int sanctum(CommandContext<CommandSourceStack> c, boolean play) throws CommandSyntaxException {

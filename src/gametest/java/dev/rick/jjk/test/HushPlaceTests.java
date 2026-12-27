@@ -5,6 +5,7 @@ import dev.rick.jjk.hush.Hush;
 import dev.rick.jjk.hush.HushBuilds;
 import dev.rick.jjk.hush.HushGates;
 import dev.rick.jjk.hush.HushPlaces;
+import dev.rick.jjk.sanctum.EveningLine;
 import dev.rick.jjk.sanctum.Sanctum;
 import dev.rick.jjk.sanctum.Sanctums;
 import dev.rick.jjk.sanctum.Stage;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** The fighters' places that stand in the Hush (hush/HushPlaces), and what happens in them. */
 public class HushPlaceTests {
@@ -140,9 +142,62 @@ public class HushPlaceTests {
         });
     }
 
+    /** Hakari's station: it stands, its scene ends with the ticket in hand, and the ticket makes them Hakari. */
+    @GameTest(maxTicks = 1500)
+    public void theStationGivesTheTicket(GameTestHelper h) {
+        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.EVENING_LINE);
+        var server = h.getLevel().getServer();
+        HushPlaces.giveBack(server, at.sanctum());
+        for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
+        h.assertTrue(hush(h).getBlockState(at.heart().offset(3, 4, 0)).is(Blocks.COPPER_BULB.waxed().unaffected()), "The lamps hang over the platform");
+        h.assertTrue(hush(h).getBlockState(at.heart().offset(0, -1, 4)).is(Blocks.RAIL), "The line runs by it");
+        ServerPlayer p = visitor(h, at.stage());
+        Sanctums.play(p, at.stage());
+        h.runAfterDelay(Sanctum.EVENING_LINE.given - 40, () -> h.assertTrue(Sanctums.playing(p) && count(p, Sanctum.EVENING_LINE) == 0, "Not found yet"));
+        h.runAfterDelay(Sanctum.EVENING_LINE.length + 40, () -> {
+            h.assertTrue(!Sanctums.playing(p) && count(p, Sanctum.EVENING_LINE) == 1, "Over, with one ticket: " + count(p, Sanctum.EVENING_LINE));
+            h.assertTrue(at.stage().sanctum().script.inside(at.stage().local(p.position())), "Left on the platform, at " + at.stage().local(p.position()));
+            var held = p.getMainHandItem();
+            h.assertTrue(Keepsakes.kept(held, Sanctum.EVENING_LINE.gives), "In their hand: " + held);
+            held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var c = dev.rick.jjk.core.ability.Casters.get(p);
+            var who = c == null ? null : c.character();
+            h.assertTrue(who != null && who.id.equals("hakari"), "Used, it makes them Hakari: " + who);
+            p.discard();
+            h.succeed();
+        });
+    }
+
+    /** Its train never moves with a door open, and nobody walks through a wall of it. */
+    @GameTest
+    public void theTrainKeepsItsDoors(GameTestHelper h) {
+        for (int t = 1; t < EveningLine.END; t++) {
+            double a = EveningLine.train(t - 1), b = EveningLine.train(t);
+            boolean moving = !Double.isNaN(a) && !Double.isNaN(b) && Math.abs(a - b) > 0.02 || EveningLine.speed(t) > 0;
+            h.assertTrue(!moving || EveningLine.doors(t) == 0, "It moves with its doors open at " + t);
+            if (Double.isNaN(a) || Double.isNaN(b)) continue;
+            through(h, t, "you", EveningLine.hero(t - 1), EveningLine.hero(t));
+            through(h, t, "her", EveningLine.her(t - 1), EveningLine.her(t));
+            for (int i = 0; i < EveningLine.crowd(); i++) through(h, t, "passer " + i, EveningLine.passer(i, t - 1), EveningLine.passer(i, t));
+        }
+        h.succeed();
+    }
+
+    private static void through(GameTestHelper h, int t, String who, Vec3 a, Vec3 b) {
+        double wall = 2.7;
+        // (A step longer than this is a cut.)
+        if (a.distanceTo(b) > 1.2 || (a.z < wall) == (b.z < wall)) return;
+        double x = b.x - EveningLine.train(t), off = Math.min(Math.abs(x - EveningLine.DOOR), Math.abs(x - EveningLine.DOOR2));
+        h.assertTrue(off < 0.72 && EveningLine.doors(t) > 0.7, who + " goes through the wall at " + t + ", " + off + " from a door open " + EveningLine.doors(t));
+    }
+
     private static int count(ServerPlayer p) {
+        return count(p, Sanctum.OLD_COLLECTION);
+    }
+
+    private static int count(ServerPlayer p, Sanctum of) {
         int n = 0;
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Keepsakes.of(Sanctum.OLD_COLLECTION.gives).asItem())) n += p.getInventory().getItem(i).getCount();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Keepsakes.of(of.gives).asItem())) n += p.getInventory().getItem(i).getCount();
         return n;
     }
 }

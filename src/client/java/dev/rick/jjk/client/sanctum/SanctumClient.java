@@ -84,6 +84,11 @@ public final class SanctumClient {
     }
 
     /** Leaving the world: nothing to put back. */
+    /** The game's files have been read again. */
+    public static void reread() {
+        SceneMesh.clear();
+    }
+
     public static void clear() {
         SCENES.clear();
         ACTORS.clear();
@@ -137,6 +142,16 @@ public final class SanctumClient {
         if (!mine()) return false;
         ClientPlayNetworking.send(new SanctumPayload.Skip());
         return true;
+    }
+
+    /** The sky the scene has of its own just now, {@code k} of it. */
+    public static dev.rick.jjk.hush.Hush.@org.jspecify.annotations.Nullable Sky sky(float k) {
+        var s = mine() ? scene().sky(t(0)) : null;
+        return s == null ? null : new dev.rick.jjk.hush.Hush.Sky(rgb(s.low()), rgb(s.high()), rgb(s.light()), s.strength(), k);
+    }
+
+    private static org.joml.Vector3f rgb(int c) {
+        return new org.joml.Vector3f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
     }
 
     /** The hour the scene is at, or -1 for the world's own. */
