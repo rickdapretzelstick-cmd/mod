@@ -57,6 +57,8 @@ public final class Anim {
             "miwa_never", "miwa_abs_heavy", "miwa_rush_prep", "miwa_rush_1", "miwa_rush_2", "miwa_rush_3", "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3",
             // The first-death scenes
             "fd_gojo_stand", "fd_gojo_walk", "fd_gojo_press", "fd_yuji_slip", "fd_hakari_hit", "fd_hakari_regrow", "fd_hakari_after", "fd_yuji_drive", "fd_yuji_through", "fd_ryu_comb", "fd_yuta_curl", "fd_ryu_catch", "fd_miwa_after", "miwa_batto_idle",
+            // The sanctums' scenes: Yuji's school
+            "room_walk", "room_lean", "room_unwrap", "room_start", "room_pick", "room_turn_it", "room_no", "room_hold", "room_alone",
             // The cursed tools' kits
             "cb_guard", "cb_ult_raise", "cb_wave_charge", "cl_charge", "cl_exec_leap", "cl_heavy_charge", "cl_wall", "sd_parry_stance",
             "sd_sever_windup");

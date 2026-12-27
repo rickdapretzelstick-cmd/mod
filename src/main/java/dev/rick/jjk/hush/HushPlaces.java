@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -76,14 +77,18 @@ public final class HushPlaces {
     public static final class Known extends SavedData {
         private static final Codec<Known> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, BlockPos.CODEC).fieldOf("places").forGetter(k -> k.at),
-                Codec.STRING.listOf().fieldOf("given").forGetter(k -> List.copyOf(k.given))).apply(i, Known::new));
+                Codec.STRING.listOf().fieldOf("given").forGetter(k -> List.copyOf(k.given)),
+                BlockPos.CODEC.optionalFieldOf("from").forGetter(k -> Optional.ofNullable(k.from))).apply(i, Known::new));
         static final SavedDataType<Known> TYPE = new SavedDataType<>(JJK.id("hush_places"), Known::new, CODEC, DataFixTypes.LEVEL);
         final Map<String, BlockPos> at = new HashMap<>();
         final Set<String> given = new HashSet<>();
+        /** Where the spawn was when the first of them was placed: they all lie round that. */
+        @Nullable BlockPos from;
 
         Known() {}
 
-        private Known(Map<String, BlockPos> at, List<String> given) {
+        private Known(Map<String, BlockPos> at, List<String> given, Optional<BlockPos> from) {
+            this.from = from.orElse(null);
             this.at.putAll(at);
             this.given.addAll(given);
         }
@@ -113,7 +118,7 @@ public final class HushPlaces {
         if (found != null) return found;
         MinecraftServer server = hush.getServer();
         Map<String, BlockPos> was = Map.copyOf(known(server).at);
-        BlockPos spawn = server.overworld().getRespawnData().pos();
+        BlockPos spawn = from(server);
         CompletableFuture<List<Place>> now = CompletableFuture.supplyAsync(() -> {
             List<Place> out = new ArrayList<>();
             for (Sanctum k : KINDS) out.add(was.containsKey(k.id) ? new Place(k, was.get(k.id)) : look(hush, k, spawn));
@@ -129,6 +134,16 @@ public final class HushPlaces {
             }
         }));
         return now;
+    }
+
+    /** What they lie round: the world's spawn, as it was when they were first looked for. */
+    public static BlockPos from(MinecraftServer server) {
+        Known known = known(server);
+        if (known.from == null) {
+            known.from = server.overworld().getRespawnData().pos();
+            known.setDirty();
+        }
+        return known.from;
     }
 
     /** The one of {@code kind}. */

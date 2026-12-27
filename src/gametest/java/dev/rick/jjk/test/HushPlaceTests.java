@@ -67,7 +67,7 @@ public class HushPlaceTests {
     @GameTest
     public void thereIsOneOfEachWithinReach(GameTestHelper h) {
         ServerLevel hush = hush(h);
-        BlockPos spawn = h.getLevel().getServer().overworld().getRespawnData().pos();
+        BlockPos spawn = HushPlaces.from(h.getLevel().getServer());
         var all = HushPlaces.all(hush).join();
         h.assertTrue(all.stream().map(HushPlaces.Place::sanctum).distinct().count() == all.size(), "No kind twice");
         for (HushPlaces.Place p : all) {
