@@ -19,6 +19,7 @@ public final class Targeting {
         if (target instanceof Player p && p.getAbilities().invulnerable) return false;
         if (attacker.isAlliedTo(target)) return false;
         if (target.isPassengerOfSameVehicle(attacker)) return false;
+        if (dev.rick.jjk.mahito.Shapes.spares(attacker, target)) return false;
         if (attacker instanceof Player && target instanceof Player targetPlayer) {
             if (!JJKConfig.get().general.playerVsPlayer) return false;
             if (attacker instanceof ServerPlayer sp && !sp.canHarmPlayer(targetPlayer)) return false;

@@ -45,6 +45,10 @@ public record CharacterTheme(
     public static final CharacterTheme MIWA = register("miwa", new CharacterTheme(0xFFE6F0FF, 0xFF4F78C8, 0xFF1E2A44,
             "RESOLVE", "AWAKENING", "NEVER AGAIN READY", 0xFF9DB8F0, 0xFFE6F0FF, 0xFFE6F0FF, 0xFF9DB8F0, false, 0xFF9DB8F0));
 
+    /** Mahito: patched greys and the blue of a bared soul. */
+    public static final CharacterTheme MAHITO = register("mahito", new CharacterTheme(0xFFCFE0EA, 0xFF5E7E96, 0xFF242C34,
+            "TRUE FORM", "AWAKENING", "TRUE FORM READY", 0xFF7FA6C0, 0xFFE4EEF4, 0xFFE4EEF4, 0xFF7FA6C0, false, 0xFF8FB4CC));
+
     public static CharacterTheme register(String characterId, CharacterTheme theme) {
         THEMES.put(characterId, theme);
         return theme;

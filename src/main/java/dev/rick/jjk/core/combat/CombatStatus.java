@@ -92,6 +92,8 @@ public final class CombatStatus {
 
     /** Lifted out of time by a first death: rooted, weightless, can't act, and nothing reaches them. */
     public static final CombatStatus FIRST_DEATH = register(builder("first_death").lockMovement().lockActions().lockTechniques().evasive().gravity(0f).interrupts());
+    /** Being remade into something else by Mahito (or back). */
+    public static final CombatStatus RESHAPED = register(builder("reshaped").lockMovement().lockActions().lockTechniques().evasive().interrupts());
 
     public final String id;
     public final int index;

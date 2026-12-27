@@ -137,6 +137,7 @@ public final class FirstDeath {
             return striking || !guarded(entity);
         }
         if (of(hero) != null) return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (dev.rick.jjk.mahito.Worn.locks(hero) || dev.rick.jjk.mahito.Shapes.takes(hero)) return true;
         if (!cfg().enabled || !isNobody(hero) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
         if (!(source.getEntity() instanceof LivingEntity foe) || foe == hero || foe instanceof EnderDragon || foe.level() != hero.level()) return true;
         if (holdsTotem(hero)) return true;
