@@ -19,19 +19,20 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 
 ## The six
 
-### 1. The Blind Observatory (Gojo's kit) · holds the blindfold
-- **Why it is here:** nothing can get close to it. So they locked it in a place built for looking at what can't be reached.
-- **Place:** mountains. A white dome above the clouds, a giant telescope, a floor like black glass, star charts cut into the
-  walls. Calcite, quartz, black glass, copper, blue glass. **Container:** a sphere of blue glass rings, turning, where the
-  eyepiece should be.
+### 1. The Last Lesson (Gojo's kit) · holds the blindfold
+- **Why it is here:** nothing can get close to it. A teacher of a tiny village school shut it in the one room everybody had
+  already stopped trying to reach.
+- **Place:** mountains. A small, empty wooden schoolhouse on a ledge above the clouds: one long corridor, one classroom, a
+  bell, a swing outside. (Our own school: not one from the show.) Spruce, white terracotta, slate roof, blue glass.
+  **Container:** a sphere of blue glass rings, turning, on the teacher's desk.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | You cross the black floor; the telescope turns by itself to look at you | From the dome's rim, tiny figure |
-| 12-24 | The dome grinds open. There are too many stars, and they are getting bigger | Up the barrel of the telescope |
-| 24-38 | They fall. The harder you look, the faster they come. You shut your eyes and raise one palm. Silence | Straight down, lights closing |
-| 38-50 | The whole sky stops a hand's width away. You walk on through the hanging stars, eyes shut | One long orbit |
-| 50-60 | The rings slow and open. The stars go back up; the item is in your hand | Close, then wide |
+| 0-12 | You walk the corridor to the classroom. Chalk on the wall: "Come in." The door gets no closer | Level, from the far end, tiny figure |
+| 12-24 | You run. The corridor grows as fast as you do; its windows show more and more sky | Low behind your heels |
+| 24-38 | The roof lifts off and the whole mountain top comes down. You stop chasing. You shut your eyes, and raise one palm. Silence | Straight down, the shadow growing |
+| 38-50 | It all stops a hand's width away. Now the distance is yours: one step, and you are in the room | One long orbit through hanging rock and desks |
+| 50-60 | The rings slow and open. The school is whole again; the bell rings; the item is in your hand | Close, then wide |
 
 ### 2. The Sealed Pit (Yuji's kit) · holds the cursed finger
 - **Why it is here:** it can't be destroyed and it draws curses. So they buried it under a weight, behind hundreds of seals.
@@ -91,18 +92,19 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 39-50 | One shot, all of it. Through the wave, the storm and the clouds | From far out: a thread, then a white sky |
 | 50-60 | The last sign settles to a soft glow. The lid turns; the item is in your hand | Behind you, looking out |
 
-### 6. The Last Platform (Miwa's kit) · holds the worn katana
-- **Why it is here:** it answers any movement near it with a cut. So they left it at a station where nothing stops any more.
-- **Place:** snowy plains and taiga. A one-room station, a single platform, a bench, a clock, two tracks running into the
-  snow. Spruce, stone brick, iron, blue lanterns. **Container:** a long station locker, chained.
+### 6. The Worn Floor (Miwa's kit) · holds the worn katana
+- **Why it is here:** it answers any movement near it with a cut. So they kept it where people had learned to stand still.
+- **Place:** snowy plains and taiga. A small, poor dojo in the snow: patched paper walls, one floorboard worn hollow by
+  thousands of the same step, a rack of cheap practice swords. Spruce, birch, white stained glass, mud brick, blue
+  lanterns. **Container:** a long plain box on the rack, tied with cord.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | Night. A flake drifts under the roof and is halved in the air. The clock has stopped a minute short | One long, level side view |
-| 12-25 | The lanterns go out from the far end. A light shows, far down the line: a train that hasn't run for years | Still; only the light moves |
-| 25-41 | It isn't slowing, and the rails end at the platform. You stand on the edge line, and don't move. Silence. One drop leaves the roof | Extreme close on the drop |
-| 41-50 | It arrives, and you move once. A white line; the train goes by on both sides of you, in two halves, as snow | Flat and wide, held |
-| 50-60 | The clock ticks over. The locker's chain drops in two; the item is in your hand | The opening view, lanterns lit |
+| 0-12 | Night. You step in, and the sound of the snow stops. A flake drifts in after you and is halved in the air | One long, level side view |
+| 12-25 | The lanterns go out one by one. Shadows of swordsmen stand up on the paper walls, all round | Still; only the dark moves |
+| 25-41 | They slide closer, wall to wall. You find the worn board with your foot, and stand on it. You don't move. Silence. One drop leaves the roof | Along the floor; then extreme close on the drop |
+| 41-50 | You move once. A white line; every wall falls open along it, out onto the snow | Flat and wide, held |
+| 50-60 | Nothing but snow and the floor you stand on. The cord drops in two; the item is in your hand | Rising, the floor a small square of light |
 
 ## The bar for the structures
 
@@ -119,7 +121,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 - Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each container opens in its own way. Anticipation, contact,
   follow-through and settle in each; weight in the hips; feet planted (docs/ANIMATION.md).
 - The hand meets the container on the contact tick, exactly. The existing item is given to the player as it opens.
-- Moving set pieces (stars, chains and weight, wheel, lamps and petals, wave, train) are drawn for the scene only. The real blocks never change,
+- Moving set pieces (rock and desks, chains and weight, wheel, lamps and petals, wave, walls) are drawn for the scene only. The real blocks never change,
   so nothing can be left broken.
 - Cameras come from the shot kit (`client/camera/Shots`), stay out of walls, and obey Reduced Camera Motion.
 - Sound: a bed that builds act by act, one great hit, one full silence before it, from sounds already in the mod or vanilla.
