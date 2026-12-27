@@ -746,3 +746,151 @@ stroke = lambda r, l, **k: reach(reach(mix(ease_, **k), 'right', r), 'left', l)
 f1, m1, b1 = stroke((5.8, 32.0, 8.0), (-4.8, 28.6, 4.4), head=(4, 0, 0)), stroke((6.0, 33.4, 0.6), (-5.4, 31.0, 0.4), head=(2, 0, 0)), stroke((4.8, 31.2, -5.6), (-4.6, 29.8, -5.0), head=(-4, 0, 0))
 clip('course_comb', 3600, [(0, mix(ease_, chest=(1, 0, 0), head=(0, 6, 0), ra=tuple(out_of['rightArm']['rot']), rf=out_of['rightForearm']['rot'][0]), LIN), (420, f1, IO), (700, m1, IO), (950, b1, OE), (1250, f1, IO), (1530, m1, IO), (1800, b1, OE), (1950, b1, LIN),
                            (2500, mix(ease_, head=(-9, 0, 5), chest=(-6, 0, 0), ra=(-22, -6, 14), rf=-64), IO), (3600, mix(ease_, head=(-8, 0, 7), chest=(-5, 0, 0), ra=(-20, -6, 14), rf=-60), IO)], hold=True, blendIn=120)
+
+# ------------------------------------------------------------------ "Pure Love": Rika at her full height, on her own rig
+BIG = 2.6 * 0.85 / 16
+HERS = (0.0, 0.0, -2.7)
+
+
+def in_court(x, y, z):
+    """A place in the court (blocks), on her rig, standing where sanctum/PureLove.java has her."""
+    return np.array([-(x - HERS[0]) / BIG, (y - HERS[1]) / BIG, -(z - HERS[2]) / BIG])
+
+
+def both_hands(p, near_x, far_x, name=''):
+    """Pose p with the hollows of her hands at two places (``near_x``: the hand on the scene's +x side)."""
+    p = {k: dict(v) for k, v in p.items()}
+    for side, m, to, guess in (('right', -1, near_x, (-40, 0, 6)), ('left', 1, far_x, (-40, 0, -6))):
+        names, hollow = (side + '_upper_arm', side + '_forearm'), (m * (18 if m < 0 else 20), 13.5 if m < 0 else 32.5, -12.5 if m < 0 else -15.5)
+
+        def miss(v):
+            q = dict(p, **{names[0]: {'rot': (v[0], v[1], v[2])}, names[1]: {'rot': (v[3], v[4], 0)}})
+            at, _ = rika_at(q, side + '_hand', hollow)
+            return np.concatenate([at - to, (v - np.array([*guess, -10, 0])) * 0.015])
+        v, damp = np.array([*guess, -10.0, 0]), 1.0
+        for _ in range(200):
+            e = miss(v)
+            j = np.stack([(miss(v + d) - e) / 0.01 for d in np.eye(5) * 0.01], 1)
+            step = np.linalg.solve(j.T @ j + damp * np.eye(5) * 0.01, -j.T @ e)
+            v, damp = (v + step, damp * 0.5) if (miss(v + step) ** 2).sum() < (e ** 2).sum() else (v, damp * 3)
+        p[names[0]], p[names[1]] = {'rot': (v[0], v[1], v[2])}, {'rot': (v[3], v[4], 0)}
+        print(name, side, 'hand', round(float(np.linalg.norm(rika_at(p, side + '_hand', hollow)[0] - to)) * BIG, 2), 'blocks off', np.round(v))
+    return p
+
+
+def hers(bend, head, jaw, near_x, far_x, name='', sway=0.0, curl=0.0):
+    p = both_hands(her_pose(bend, head, jaw, 0, sway), in_court(*near_x), in_court(*far_x), name)
+    for side in ('right', 'left'):
+        for f in (1, 2, 3, 4):
+            p[f'{side}_finger_{f}'] = {'rot': (curl, 0, 0)}
+    return p
+
+
+# Up out of the dark with her arms over her head; they come down and round; and there she stays, breathing, over them.
+round_ = lambda b=0.0, s=0.0: hers(34 + b, (6, 0, s), 4 + b, (2.1, 1.0 + b * 0.03, 1.7), (-2.1, 1.0 + b * 0.03, 1.7), 'round', s * 0.3, 18)
+rise = hers(-6, (-24, 0, 0), 26, (4.2, 8.4, -3.2), (-4.2, 8.4, -3.2), 'rise', 0, -20)
+wide = hers(14, (4, 0, 0), 30, (4.6, 4.6, 0.2), (-4.6, 4.6, 0.2), 'wide', 0, -14)
+rika('love_rika_rise', 7000, [(0, her_pose(48, (30, 0, 0)), LIN), (1500, rise, OE), (2500, rise, IO), (3400, wide, IO), (4600, round_(), IO), (5800, round_(1.5, 3), IO), (7000, round_(), IO)], hold=True, blendIn=0)
+rika('love_rika_guard', 3600, [(0, round_(), LIN), (1800, round_(2, 2), IO), (3600, round_(), IO)], loop=True, loopStart=0, loopEnd=3600, blendIn=200)
+# Her hands to either side of what they make between them, her jaw over it.
+hold_ = lambda w=1.5, b=0.0, jaw=20: hers(40 + b, (2, 0, 0), jaw, (w, 2.9, 2.2), (-w, 2.9, 2.2), 'hold', 0, 26)
+rika('love_rika_hold', 9000, [(0, round_(), LIN), (1300, hold_(1.1), IO), (4000, hold_(1.5), IO), (7000, hold_(1.9, 2, 30), IO), (9000, hold_(2.1, -3, 38), IO)], hold=True, blendIn=200)
+# Let go of: thrown open, and leaning into it.
+open_ = lambda s: hers(37, (2, 0, 0), 52, (2.9, 3.1 + s, 1.6), (-2.9, 3.1 - s, 1.6), 'open', 0, -8)
+rika('love_rika_fire', 800, [(0, open_(0), LIN), (200, open_(0.12), LIN), (400, open_(-0.1), LIN), (600, open_(0.08), LIN), (800, open_(0), LIN)], loop=True, loopStart=0, loopEnd=800, blendIn=100)
+# Looking down at them, one last time.
+last = lambda s=0.0: hers(44, (26, 0, 8 + s), 0, (1.7, 2.0, 0.3), (-2.8, 1.2, -1.5), 'last', 0, 14)
+rika('love_rika_last', 5000, [(0, open_(0), LIN), (1300, last(), IO), (3000, last(3), IO), (5000, last(), IO)], hold=True, blendIn=300)
+
+# You: worn out; a knee goes, and is not let go; both hands shut round the ring.
+worn_ = dict(head=(16, 0, 3), chest=(17, 0, 2), hips=(5, 0, 0), ra=(-6, 0, 9), rf=-12, la=(-10, 0, -8), lf=-14, rl=(-16, 0, 5), rs=22, ll=(6, 0, -6), ls=14)
+sag = mix(worn_, head=(24, 0, 6), chest=(28, 4, 6), rl=(-44, 0, 7), rs=62, ll=(-6, 0, -7), ls=52, ra=(-20, 0, 22), la=(-26, 0, -18), lf=-24)
+clasp = lambda **k: reach(reach(mix(worn_, **k), 'left', (-0.9, 17.0, 6.6)), 'right', (0.7, 17.2, 7.4))
+held = clasp()
+clip('love_worn', 10200, [(0, pose(**worn_), LIN), (1000, mix(worn_, chest=(20, 0, 2), head=(13, 0, 3)), IO), (2000, pose(**worn_), IO), (2900, mix(worn_, chest=(21, 0, 3), head=(12, 0, 2)), IO), (3500, sag, IE), (3800, mix(worn_, head=(28, 0, 6), chest=(30, 4, 6), rl=(-48, 0, 7), rs=68, ll=(-8, 0, -7), ls=58, ra=(-22, 0, 24), la=(-28, 0, -20), lf=-24), OE),
+    (4600, sag, IO), (5600, mix(worn_, chest=(20, 0, 1), head=(4, 0, 0)), IO), (6600, held, IO), (7600, clasp(chest=(20, 0, 2), head=(6, 0, 2)), IO), (8800, held, IO), (10200, clasp(chest=(19, 0, 1), head=(20, 0, 2)), IO)], hold=True, blendIn=0)
+# The ring; a voice; then round, and up, to what stands behind; "I'll give you everything."
+see = dict(head=(26, 6, 0), chest=(8, -6, 0), hips=(2, 0, 0), ra=(-8, 0, 8), rf=-14, rl=(-8, 0, 5), rs=10, ll=(8, 0, -5), ls=8)
+seen_ = reach(mix(see, la=(-60, 30, -4), lf=-80), 'left', (-1.6, 20.5, 8.4))
+about = reach(mix(see, head=(-24, -58, 0), chest=(-2, -34, 0), hips=(0, -14, 0), la=(-60, 30, -4), lf=-80), 'left', (-3.4, 18.6, 7.4))
+clip('love_ring', 10000, [(0, clasp(chest=(19, 0, 1), head=(20, 0, 2)), LIN), (900, seen_, IO), (2600, dict(seen_, head={'rot': [28, 8, 3]}), IO), (4400, seen_, IO), (5600, about, IO), (7800, dict(about, head={'rot': [-26, -60, 2]}), IO), (9200, dict(about, head={'rot': [-14, -46, 0]}), IO), (10000, seen_, IO)], hold=True, blendIn=200)
+# The ground goes; and then there is somebody over them, and they stand up straight.
+brace = dict(head=(-4, 0, 0), chest=(14, 0, 0), ra=(-16, 0, 30), rf=-30, la=(-16, 0, -30), lf=-30, rl=(-26, 0, 9), rs=34, ll=(8, 0, -9), ls=26)
+tall = dict(head=(-3, 0, 0), chest=(-3, 0, 0), ra=(4, 0, 9), rf=-14, la=(4, 0, -9), lf=-14, rl=(-6, 0, 5), rs=4, ll=(6, 0, -5), ls=4)
+clip('love_stand', 12000, [(0, seen_, LIN), (500, pose(**brace), OE), (1100, mix(brace, chest=(17, 3, 2)), IO), (1900, mix(brace, chest=(13, -3, -2), rs=30, ls=22), IO), (3000, mix(brace, chest=(15, 2, 0)), IO), (4600, pose(**tall), IO), (6000, mix(tall, head=(-40, -14, 0), chest=(-7, -6, 0)), IO), (7600, mix(tall, head=(-40, -14, 0), chest=(-7, -6, 0)), IO), (8800, pose(**tall), IO), (12000, mix(tall, chest=(-1, 0, 0)), IO)], hold=True, blendIn=100)
+# The hand with the ring up to hers; the other to it.
+up_to = reach(mix(tall, head=(-26, 0, 0), chest=(-6, -10, 0), la=(-150, 10, -4), lf=-20), 'left', (-2.2, 32.0, 8.0))
+two = reach(reach(mix(tall, head=(-12, 0, 0), chest=(4, -4, 0), rl=(-20, 0, 6), rs=16, ll=(16, 0, -6), ls=10), 'left', (-3.0, 27.5, 9.5)), 'right', (3.0, 27.5, 9.5))
+press = reach(reach(mix(tall, head=(-4, 0, 0), chest=(12, 0, 0), rl=(-28, 0, 7), rs=30, ll=(18, 0, -7), ls=18), 'left', (-2.6, 25.0, 11.0)), 'right', (2.6, 25.0, 11.0))
+clip('love_reach', 11000, [(0, pose(**tall), LIN), (1300, up_to, IO), (2800, dict(up_to, head={'rot': [-24, 0, 3]}), IO), (4200, two, IO), (6500, dict(two, chest={'rot': [6, -3, 1]}), IO), (9000, press, IO), (11000, dict(press, chest={'rot': [14, 0, 0]}), IO)], hold=True, blendIn=160)
+# Back; and all of it, forward.
+wound = mix(tall, head=(2, 30, 0), chest=(-6, -42, 0), hips=(0, -16, 0), la=(24, 0, -30), lf=-84, ra=(-62, -14, 8), rf=-30, rl=(-24, 0, 6), rs=26, ll=(20, 0, -7), ls=22)
+thrown = reach(mix(tall, head=(2, -28, 0), chest=(16, 30, 0), hips=(4, 12, 0), lh=(-50, 0, 0), ra=(34, 0, 24), rf=-40, rl=(34, 0, 6), rs=10, ll=(-46, 0, -7), ls=50), 'left', (-1.0, 20.5, 15.5))
+give = lambda s: dict(thrown, head={'rot': [2 + s, -28, 0]}, chest={'rot': [16 + s, 30 + s, s]})
+shaking = [(520 + 90 * i, give((1.4, -1.2, 0.8, -1.6)[i % 4]), LIN) for i in range(1, 96)]
+clip('love_give', 9400, [(0, press, LIN), (300, wound, IO), (400, wound, LIN), (520, give(0), OE)] + shaking + [(9400, give(0), LIN)], hold=True, blendIn=100)
+# Nothing left to hold up; a hand down; round, to nobody; and the ring.
+spent = dict(head=(12, 0, 0), chest=(12, 0, 0), ra=(-2, 0, 8), rf=-10, la=(-14, 0, -8), lf=-14, rl=(-10, 0, 5), rs=14, ll=(6, 0, -6), ls=10)
+clip('love_after', 7000, [(0, give(0), LIN), (900, mix(spent, la=(-40, 4, -8), lf=-20, chest=(16, 6, 0)), IO), (1500, pose(**spent), IO), (2300, mix(spent, head=(-18, -46, 0), chest=(4, -26, 0), hips=(0, -10, 0)), IO), (3300, mix(spent, head=(-18, -46, 0), chest=(4, -26, 0), hips=(0, -10, 0)), IO), (4400, seen_, IO), (7000, dict(seen_, head={'rot': [28, 6, 2]}), IO)], hold=True, blendIn=300)
+
+# The other one: at ease under all of that; then a hand up, and it comes; and then both arms, for what good it does.
+sure = dict(head=(-3, 0, 0), chest=(-5, 0, 0), ra=(-150, 0, 26), rf=-30, la=(2, 0, -10), lf=-12, rl=(-4, 0, 7), rs=4, ll=(5, 0, -7), ls=4)
+loop('court_hold', 3800, [(0, pose(**sure), LIN), (1900, mix(sure, ra=(-154, 0, 22), chest=(-3, 0, 0), head=(-5, 0, 3)), IO), (3800, pose(**sure), IO)])
+throw = dict(head=(2, 0, 0), chest=(20, 16, 0), ra=(-96, 0, 4), rf=-6, la=(24, 0, -20), lf=-30, rl=(-34, 0, 7), rs=36, ll=(24, 0, -7), ls=12)
+strain = lambda s: mix(throw, chest=(10 + s, 0, s), ra=(-96 + s, -10, 6), la=(-96 - s, 10, -6), rf=-24, lf=-24, rl=(26, 0, 8), rs=14, ll=(-32, 0, -8), ls=34)
+clip('court_brace', 9000, [(0, pose(**sure), LIN), (300, mix(sure, head=(4, 0, 0), chest=(6, 0, 0)), IO), (900, mix(sure, head=(2, 0, 0), chest=(-10, -14, 0), ra=(-168, 0, 20), rl=(16, 0, 7), rs=10, ll=(-18, 0, -7), ls=14), IO), (1500, strain(0), IO), (9000, strain(1.5), IO)], hold=True, blendIn=200)
+clip('court_strain', 720, [(0, strain(0), LIN), (180, strain(2.5), LIN), (360, strain(-2), LIN), (540, strain(1.6), LIN), (720, strain(0), LIN)], loop=True, loopStart=0, loopEnd=720, blendIn=80)
+
+# ------------------------------------------------------------------ "The King Takes Over": you; and then not
+hurt = dict(head=(14, 0, 5), chest=(20, 8, 5), hips=(6, 0, 0), ra=(-34, -46, 2), rf=-84, la=(-4, 0, -10), lf=-14, rl=(-18, 0, 6), rs=28, ll=(8, 0, -7), ls=16)
+clip('king_hurt', 6000, [(0, pose(**hurt), LIN), (900, mix(hurt, chest=(24, 8, 6)), IO), (1800, mix(hurt, head=(2, 0, 4)), IO), (3000, mix(hurt, head=(-6, 0, 3), chest=(18, 8, 4)), IO), (4200, mix(hurt, head=(-10, 0, 3), chest=(22, 8, 5), rl=(-24, 0, 6), rs=38, ll=(4, 0, -7), ls=28), IO), (5100, mix(hurt, head=(-12, 0, 3), chest=(18, 8, 4)), IO), (6000, mix(hurt, head=(-12, 0, 3)), IO)], hold=True, blendIn=0)
+guard_ = lambda up, **k: mix(hurt, **dict(dict(head=(-12, 0, 2), chest=(14, -6, 0), ra=(-20 - 46 * up, -20 * up, 6), rf=-30 - 74 * up, la=(-20 - 50 * up, 20 * up, -6), lf=-30 - 70 * up), **k))
+clip('king_fists', 4200, [(0, mix(hurt, head=(-12, 0, 3)), LIN), (500, guard_(0.5), IO), (800, guard_(0.4), IO), (1200, guard_(0.86), IO), (1330, guard_(0.8, chest=(16, -4, 2)), LIN), (1460, guard_(0.86), LIN), (1590, guard_(0.76, chest=(17, -4, 2)), LIN), (1720, guard_(0.8), LIN), (2300, guard_(0.12, head=(-14, 0, 5), chest=(20, 0, 4)), IE), (3000, guard_(0.3, head=(-24, 0, 3), chest=(18, 0, 2)), IO), (4200, guard_(0.05, head=(-26, 0, 3), chest=(15, 0, 2)), IO)], hold=True, blendIn=120)
+# A hand, open; it isn't enough. Eyes shut; and then nobody is holding any of it up.
+palm_ = reach(mix(hurt, head=(24, -8, 2), chest=(12, 0, 2), ra=(-50, -20, 4), rf=-70, rh=(0, 60, 0), la=(-4, 0, -8), lf=-12), 'right', (1.6, 19.0, 8.6))
+clip('king_look', 7400, [(0, guard_(0.05, head=(-26, 0, 3), chest=(15, 0, 2)), LIN), (1000, palm_, IO), (2300, dict(palm_, rightHand={'rot': [-14, 60, 0]}), IO), (3000, palm_, IO), (3700, mix(hurt, head=(20, -4, 2), chest=(12, 0, 2), ra=(-20, -10, 6), rf=-40), IO), (4300, mix(hurt, head=(2, 0, 0), chest=(6, 0, 0), ra=(-4, 0, 7), rf=-10, rl=(-8, 0, 5), rs=10, ll=(6, 0, -5), ls=8), IO), (7400, mix(hurt, head=(0, 0, 0), chest=(4, 0, 0), ra=(-2, 0, 7), rf=-8, rl=(-6, 0, 5), rs=8, ll=(6, 0, -5), ls=8), IO)], hold=True, blendIn=160)
+gone = dict(head=(44, 0, 10), chest=(26, 0, 5), hips=(4, 0, 0), ra=(-27, 0, 4), rf=-3, la=(-26, 0, -4), lf=-3, rl=(-14, 0, 5), rs=24, ll=(-4, 0, -6), ls=22)
+clip('king_limp', 3400, [(0, mix(hurt, head=(0, 0, 0), chest=(4, 0, 0), ra=(-2, 0, 7), rf=-8, rl=(-6, 0, 5), rs=8, ll=(6, 0, -5), ls=8), LIN), (420, mix(gone, chest=(32, 0, 7), head=(50, 0, 12)), IE), (900, mix(gone, chest=(23, 0, 3), ra=(-32, 0, 5), la=(-20, 0, -4)), IO), (1500, mix(gone, ra=(-23, 0, 4), la=(-29, 0, -4)), IO), (2300, pose(**gone), IO), (3400, pose(**gone), LIN)], hold=True, blendIn=80)
+# (All of what he is, is in how he moves: nothing is drawn on the face. So everything is a size larger than life, held, and let go.)
+# The head first, all by itself; a breath, as if air were new; the head falls to one side: well, well.
+lord = dict(head=(-10, 0, 0), chest=(-6, 0, 0), hips=(-2, 0, 0), ra=(4, 0, 11), rf=-12, la=(4, 0, -11), lf=-12, rl=(-5, 0, 8), rs=3, ll=(4, 0, -8), ls=3)
+clip('king_wakes', 5400, [(0, pose(**gone), LIN), (900, mix(gone, head=(20, 0, 14)), IO), (1900, mix(gone, head=(-14, 0, 12), chest=(22, 0, 4)), IO), (2600, mix(gone, head=(-20, 0, 7), chest=(14, 0, 2)), IO),
+    (3400, mix(lord, head=(-24, 0, 0), chest=(-14, 0, 0), ra=(10, 0, 17), la=(10, 0, -17), up=0.4), OE), (4000, mix(lord, head=(-4, 0, 0), chest=(-3, 0, 0)), IO), (4400, mix(lord, head=(4, 0, 26), chest=(-3, 0, 3)), OE), (5000, mix(lord, head=(4, 0, 27), chest=(-3, 0, 3)), LIN), (5400, mix(lord, head=(0, 0, 8)), IO)], hold=True, blendIn=60)
+# One shoulder, the other, the neck; two hands, turned over, as if they had just been bought. It starts in the shoulders; it bends him
+# over; a hand goes to his face; and it throws his head back.
+mine = reach(reach(mix(lord, head=(22, 6, 0), chest=(2, 0, 0), ra=(-50, -20, 4), rf=-80, la=(-50, 20, -4), lf=-80), 'right', (3.0, 18.5, 8.4)), 'left', (-3.0, 18.5, 8.4))
+turned = lambda a: dict(mine, rightHand={'rot': [0, a, 0]}, leftHand={'rot': [0, -a, 0]})
+held = reach(mix(lord, head=(30, 0, 4), chest=(20, 0, 0), ra=(-80, -30, 10), rf=-120, la=(-10, 0, -14), lf=-46), 'right', (1.0, 24.5, 9.6))
+def over(k, back=0.0):
+    a = dict(held)
+    a['chest'], a['head'] = {'rot': [20 - 34 * back + k, 0, 0]}, {'rot': [30 - 66 * back - k * 0.5, 0, 4]}
+    a['root'] = {'pos': [0, held['root']['pos'][1] - 0.05 * k, 0]}
+    return a
+wide = lambda k: mix(lord, head=(-38 + k, 0, 3), chest=(-18 + 1.3 * k, 0, 0), ra=(-14, 0, 66 - 1.5 * k), rf=-22, la=(-14, 0, -66 + 1.5 * k), lf=-22, up=0)
+clip('king_ease', 8200, [(0, mix(lord, head=(0, 0, 8)), LIN), (450, mix(lord, chest=(-4, 20, -10), ra=(24, 0, 24), rf=-30, head=(-4, -14, 10)), IO), (950, mix(lord, chest=(-4, -20, 10), la=(24, 0, -24), lf=-30, head=(-4, 14, -10)), IO), (1450, mix(lord, head=(4, 0, -32)), IO), (1800, mix(lord, head=(4, 0, 32)), IO),
+    (2500, turned(0), IO), (3100, turned(80), IO), (3650, turned(-20), IO), (3850, dict(turned(-20), chest={'rot': [6, 0, 0]}), LIN), (4000, turned(-20), LIN), (4150, dict(turned(-20), chest={'rot': [8, 0, 0]}), LIN),
+    (4500, over(0), IO), (4640, over(8), LIN), (4780, over(0), LIN), (4920, over(9), LIN), (5060, over(0), LIN), (5200, over(8), LIN), (5500, wide(0), OE), (5660, wide(9), LIN), (5820, wide(0), LIN), (5980, wide(9), LIN), (6140, wide(0), LIN), (6300, wide(7), LIN), (6500, wide(0), LIN), (7200, mix(lord, head=(2, 0, 14)), IO), (8200, mix(lord, head=(2, 0, 18)), IO)], hold=True, blendIn=120)
+# A lean to one side, hands down, while it goes by, his head going round after it; then once, with everything behind it. He looks at the
+# fist that did that; opens it, shuts it; shakes it out; and at where it went, his head on the other side.
+lean_ = mix(lord, head=(-6, 26, -16), chest=(-10, 10, -20), hips=(0, 0, -8), ra=(8, 0, 26), la=(10, 0, -8), rl=(-10, 0, 16), rs=10, ll=(4, 0, 2), ls=20)
+clip('king_slip', 2200, [(0, mix(lord, head=(2, 0, 18)), LIN), (260, lean_, OE), (900, dict(lean_, head={'rot': [-6, 32, -10]}), IO), (2200, mix(lord, head=(-4, 20, 0)), IO)], hold=True, blendIn=40)
+cocked = mix(lord, head=(-2, -34, 0), chest=(4, 48, 0), hips=(0, 20, 0), ra=(38, 0, 34), rf=-104, la=(-60, 10, -6), lf=-40, rl=(20, 0, 7), rs=34, ll=(-30, 0, -7), ls=40)
+through = mix(lord, head=(2, 30, 0), chest=(18, -46, 0), hips=(6, -18, 0), ra=(-98, -24, 0), rf=-2, la=(36, 0, -20), lf=-70, rl=(32, 0, 7), rs=12, ll=(-46, 0, -7), ls=52)
+fist = reach(mix(lord, head=(20, -16, 6), chest=(0, -6, 0), ra=(-60, -10, 8), rf=-90), 'right', (3.6, 20.5, 8.0))
+shake = lambda a: dict(mix(lord, head=(-4, 0, -20), chest=(-6, 0, 0), ra=(-26, 0, 22), rf=-50), rightHand={'rot': [a, 0, 0]})
+clip('king_punch', 3600, [(0, cocked, LIN), (180, dict(cocked, chest={'rot': [2, 54, 0]}), LIN), (300, through, OE), (900, dict(through, chest={'rot': [20, -50, 0]}), OE), (1400, through, IO), (2050, fist, IO), (2350, dict(fist, rightHand={'rot': [0, 60, 0]}), IO), (2650, dict(fist, rightHand={'rot': [0, -10, 0]}), IO),
+    (2900, shake(40), IO), (2990, shake(-40), LIN), (3080, shake(40), LIN), (3170, shake(-30), LIN), (3300, shake(0), IO), (3600, mix(lord, head=(-4, 0, -24), chest=(-8, 0, 0)), IO)], hold=True, blendIn=50)
+# Nobody has ever been in less of a hurry.
+walk('king_stroll', 1320, reach=0.86, lean=-9, swing=20, head=-3, tilt=9)
+clip('king_stand', 2000, [(0, pose(**lord), LIN), (700, mix(lord, head=(2, 0, 22), chest=(-8, 0, 0)), IO), (2000, mix(lord, head=(2, 0, 22), chest=(-8, 0, 0)), IO)], hold=True, blendIn=200)
+# Two fingers' worth of trouble, and he doesn't even stand up straight for it. Then he breathes it in; opens his arms to it; and it is
+# funny all over again.
+flick0 = mix(lord, head=(2, 0, 16), chest=(-6, -8, 0), ra=(-92, -30, 12), rf=-66, rh=(-10, 0, 0))
+flick1 = mix(lord, head=(-2, 0, 16), chest=(-2, 16, 0), ra=(-88, 34, 16), rf=-6, rh=(24, 0, 0), la=(16, 0, -16))
+clip('king_raise', 9000, [(0, mix(lord, head=(2, 0, 22), chest=(-8, 0, 0)), LIN), (900, flick0, IO), (1840, dict(flick0, rightHand={'rot': [-30, 0, 0]}), IO), (1960, flick1, OE), (3000, flick1, IO), (3500, mix(lord, head=(6, 0, 10)), IO), (4600, wide(0), IO), (5600, wide(-4), IO),
+    (5760, wide(6), LIN), (5920, wide(-2), LIN), (6080, wide(8), LIN), (6240, wide(-2), LIN), (6400, wide(8), LIN), (6560, wide(-2), LIN), (6720, wide(6), LIN), (6900, wide(0), LIN), (7700, mix(lord, head=(8, 0, 0)), IO), (9000, mix(lord, head=(8, 0, 0)), IO)], hold=True, blendIn=120)
+# Round, to whoever is looking: he stops short; his head goes over, slowly; he leans in, to see better; one finger; and it wags: you next.
+point_ = reach(mix(lord, head=(2, 0, 16), chest=(14, -4, 0), hips=(6, 0, 0), ra=(-70, -10, 10), rf=-110, la=(14, 0, -18), lf=-30), 'right', (5.2, 22.5, 8.6))
+wag = lambda a: dict(point_, rightHand={'rot': [0, 0, a]}, head={'rot': [2, 0, 16 + a * 0.2]})
+clip('king_turn', 6400, [(0, mix(lord, head=(8, 0, 0)), LIN), (500, mix(lord, head=(2, 30, 0), chest=(-4, 14, 0)), IO), (1000, mix(lord, head=(-6, 0, 0), chest=(-10, 0, 0)), OE), (1500, mix(lord, head=(-6, 0, 0), chest=(-10, 0, 0)), LIN), (2300, mix(lord, head=(2, 0, 28), chest=(2, 0, 4)), IO), (3100, wag(0), IO), (3500, wag(0), LIN),
+    (3750, wag(24), IO), (4050, wag(-22), IO), (4350, wag(22), IO), (4650, wag(0), IO), (6400, wag(0), LIN)], hold=True, blendIn=200)

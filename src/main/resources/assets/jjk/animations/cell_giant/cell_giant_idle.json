@@ -1,0 +1,1442 @@
+{
+ "name": "cell_giant_idle",
+ "rig": "cell_giant",
+ "reference": "tools/gen_curse_models.py",
+ "duration": 3000,
+ "priority": "SPECIAL",
+ "blendIn": 300,
+ "blendOut": 120,
+ "keys": [
+  {
+   "t": 0.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      5.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 300.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      1.469,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      7.351,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -1.176,
+      3.527,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      1.236,
+      7.053,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 600.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      2.378,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      8.804,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -1.902,
+      5.706,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      -3.236,
+      11.413,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 900.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      2.378,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      8.804,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -1.902,
+      5.706,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      -3.236,
+      11.413,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 1200.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      1.469,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      7.351,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -1.176,
+      3.527,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      1.236,
+      7.053,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 1500.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      5.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 1800.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      -1.469,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      2.649,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      1.176,
+      -3.527,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      1.236,
+      -7.053,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 2100.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      -2.378,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      1.196,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      1.902,
+      -5.706,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      -3.236,
+      -11.413,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 2400.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      -2.378,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      1.196,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      1.902,
+      -5.706,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      -3.236,
+      -11.413,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      1.902
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 2700.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      -1.469,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      2.649,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      1.176,
+      -3.527,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      1.236,
+      -7.053,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      -1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      1.176
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  },
+  {
+   "t": 3000.0,
+   "bones": {
+    "body": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "torso": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "jaw": {
+     "rot": [
+      5.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "head": {
+     "rot": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "eye": {
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "arm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "forearm_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "hand_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "leg_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_left": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    },
+    "shin_right": {
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ease": "LINEAR"
+    }
+   }
+  }
+ ],
+ "loop": true
+}

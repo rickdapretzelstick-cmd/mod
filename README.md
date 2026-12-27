@@ -425,6 +425,14 @@ time; with an empty or a full one the circle runs out three times as fast. Off-s
 Crosscut Pursuit 2.5 s, Evening Moon 2 s and a blow slipped with it 3 s).
 
 
+### Mahito (in progress)
+
+`/jjk character mahito`. Only **Idle Transfiguration (2)** and its wheel (**R**) are built so far; moves 1, 3 and 4, his ultimate and domain are not.
+
+- **2** is an open palm; bare hits before it make it stronger. If it kills, the body is remade, voxel by voxel, into whatever is picked on his wheel instead.
+- **Hold R** for the wheel (release to pick, right-click to forget one). The last creature he transfigured waits there with a **+**: let go on it to keep it. Anything can be kept except the ender dragon, the wither and the warden.
+- **Players live on as the creature** (or die, if he turns that round in the middle of the wheel): its size, eye height, view, health, speed and abilities, with **R** for its special power. No kit and no items until it wears off (`mahito.playerTicks`, 45 s), then they are back with half their health. Killed as the creature, they are dead.
+
 ## The survival system (archived)
 
 The mod is the six characters, their movesets and the cursed tools. Everything that used to wrap them, the village news

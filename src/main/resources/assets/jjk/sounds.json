@@ -2963,6 +2963,94 @@
     ],
     "subtitle": "subtitles.jjk.miwa_m1_sheath"
   },
+  "mahito_reach": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_reach",
+        "volume": 0.6
+      }
+    ]
+  },
+  "mahito_touch": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_touch_1",
+        "volume": 0.9
+      },
+      {
+        "name": "jjk:mahito_touch_2",
+        "volume": 0.9
+      }
+    ]
+  },
+  "mahito_mark": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_mark_1",
+        "volume": 0.6
+      },
+      {
+        "name": "jjk:mahito_mark_2",
+        "volume": 0.6
+      }
+    ]
+  },
+  "mahito_keep": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_keep",
+        "volume": 0.7
+      }
+    ]
+  },
+  "mahito_squish": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_squish_1",
+        "volume": 0.8
+      },
+      {
+        "name": "jjk:mahito_squish_2",
+        "volume": 0.8
+      },
+      {
+        "name": "jjk:mahito_squish_3",
+        "volume": 0.8
+      }
+    ]
+  },
+  "mahito_burst": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_burst",
+        "volume": 1.0
+      }
+    ]
+  },
+  "mahito_beast": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_beast_1",
+        "volume": 0.7
+      },
+      {
+        "name": "jjk:mahito_beast_2",
+        "volume": 0.7
+      },
+      {
+        "name": "jjk:mahito_beast_3",
+        "volume": 0.7
+      }
+    ]
+  },
+  "mahito_change": {
+    "sounds": [
+      {
+        "name": "jjk:mahito_change",
+        "volume": 1.0
+      }
+    ]
+  },
   "talk_bright_a": {
     "sounds": [
       {

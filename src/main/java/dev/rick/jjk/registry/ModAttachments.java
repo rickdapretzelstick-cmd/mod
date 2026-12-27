@@ -39,6 +39,19 @@ public final class ModAttachments {
     public static final AttachmentType<Boolean> TOOL_DRAWN = AttachmentRegistry.create(JJK.id("tool_drawn"),
             b -> b.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
+    /** Mahito's wheel: what he can turn someone into, and what he has picked. */
+    public static final AttachmentType<dev.rick.jjk.mahito.SoulWheel> SOUL_WHEEL = AttachmentRegistry.create(JJK.id("soul_wheel"),
+            b -> b.persistent(dev.rick.jjk.mahito.SoulWheel.CODEC).copyOnDeath()
+                    .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(dev.rick.jjk.mahito.SoulWheel.CODEC).cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
+    /** On a body Mahito made: whose it is, and whether it fights for him. */
+    public static final AttachmentType<dev.rick.jjk.mahito.Shaped> SHAPED = AttachmentRegistry.create(JJK.id("shaped"),
+            b -> b.persistent(dev.rick.jjk.mahito.Shaped.CODEC));
+
+    /** On a player Mahito has transfigured: the creature they are for now. */
+    public static final AttachmentType<dev.rick.jjk.mahito.Worn> WORN = AttachmentRegistry.create(JJK.id("worn"),
+            b -> b.persistent(dev.rick.jjk.mahito.Worn.CODEC)
+                    .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(dev.rick.jjk.mahito.Worn.CODEC).cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
     private ModAttachments() {}
 
     public static void init() {}

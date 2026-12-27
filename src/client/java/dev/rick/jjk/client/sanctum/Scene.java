@@ -90,9 +90,9 @@ abstract class Scene {
         return 0;
     }
 
-    /** How far Sukuna's marks are over them, and how wide he smiles (0..1). */
-    float[] possessed(float t) {
-        return new float[2];
+    /** How far Sukuna's marks are over them (0..1). */
+    float possessed(float t) {
+        return 0;
     }
 
     /** What the scene has put on them. */
@@ -127,6 +127,8 @@ abstract class Scene {
 
     static Scene of(Sanctum s) {
         return switch (s) {
+            case KING_TAKES_OVER -> KingTakesOverScene.IT;
+            case PURE_LOVE -> PureLoveScene.IT;
             case LAST_CROSSING -> LastCrossingScene.IT;
             case LAST_COURSE -> LastCourseScene.IT;
             case STILL_YARD -> StillYardScene.IT;

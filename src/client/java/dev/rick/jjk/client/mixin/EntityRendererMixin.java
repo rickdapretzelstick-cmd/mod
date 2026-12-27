@@ -33,6 +33,7 @@ public abstract class EntityRendererMixin {
         if (entity instanceof LivingEntity le) {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(le, state, partialTicks);
             dev.rick.jjk.client.render.NeverStill.extract(le, state, partialTicks);
+            dev.rick.jjk.client.mahito.Flesh.extract(le, state);
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);
             state.setData(PoseKeys.FRAME, f);
@@ -56,9 +57,8 @@ public abstract class EntityRendererMixin {
             visual = dev.rick.jjk.client.firstdeath.FirstDeathClient.worn(le.getId(), visual, partialTicks);
             visual = dev.rick.jjk.client.sanctum.SanctumClient.worn(le.getId(), visual, partialTicks);
             state.setData(PoseKeys.VISUAL, visual);
-            var scene = dev.rick.jjk.client.sanctum.SanctumClient.possessed(le.getId(), partialTicks);
-            state.setData(PoseKeys.MARKED, scene != null ? scene[0] : dev.rick.jjk.client.render.SukunaMarks.spread(le.getId(), (visual & PoseKeys.SUKUNA) != 0, now));
-            state.setData(PoseKeys.GRIN, scene != null ? scene[1] : 0f);
+            float scene = dev.rick.jjk.client.sanctum.SanctumClient.possessed(le.getId(), partialTicks);
+            state.setData(PoseKeys.MARKED, scene >= 0 ? scene : dev.rick.jjk.client.render.SukunaMarks.spread(le.getId(), (visual & PoseKeys.SUKUNA) != 0, now));
             state.setData(PoseKeys.POMPADOUR, dev.rick.jjk.client.sanctum.SanctumClient.hair(le, partialTicks));
             float t = ClientAnimations.elapsed(le.getId(), "awaken", now);
             float off = dev.rick.jjk.client.sanctum.SanctumClient.off(le.getId(), partialTicks);

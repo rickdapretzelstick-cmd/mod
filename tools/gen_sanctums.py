@@ -727,7 +727,7 @@ def broken_mile():
         for z in range(Z0, Z1 + 1):
             if 4.6 <= far(x, z) < 5.7 and z < centre(x) and (x, z) not in [l for l in lamps] and high[x, z] == 0:
                 if far(x - 1, z) < 4.6 or far(x, z + 1) < 4.6:
-                    b.set(x, 0, z, 'polished_andesite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]' if (x + z) % 3 == 0 else plate('north' if far(x, z + 1) < 4.6 else 'east'))
+                    b.set(x, 0, z, 'andesite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]' if (x + z) % 3 == 0 else plate('north' if far(x, z + 1) < 4.6 else 'east'))
 
     # The van: on its rims, its back in the rail, grass up through where the engine was.
     W = lambda: R.choices(['white_concrete', 'light_gray_concrete', 'white_terracotta'], [6, 3, 1])[0]
@@ -1280,7 +1280,7 @@ def last_crossing():
 
     RUBBLE = lambda: R.choice(['cobblestone', 'andesite', 'stone', 'gravel', 'light_gray_concrete', 'cobbled_deepslate', slab('smooth_stone'), slab('cobblestone'), slab('andesite')])
     ROAD = lambda: R.choices([CC('gray'), 'cyan_terracotta', 'gray_concrete_powder', 'cobbled_deepslate'], [16, 4, 2, 1])[0]
-    fill(-X, -5, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, 20, Z1, 'air')
+    fill(-X, -5, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, 30, Z1, 'air')
     for x in range(-X, X + 1):
         for z in range(Z0, Z1 + 1):
             walk = abs(x) > 5 and not (-4 <= z <= 4)
@@ -1384,6 +1384,218 @@ def last_crossing():
         b.set(x, y, z, 'light[level=12,waterlogged=false]')
     b.set(0, 2, 51, 'white_wool'), b.set(0, 3, 51, 'white_wool')
     lo = b.save('last_crossing')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+def pure_love():
+    """The grounds of an old school in the hills, at night, after most of it has come down: a paved court with a hall broken open behind it,
+    a wing down each side, and the gate and its wall at the far end. (sanctum/PureLove.java is staged down the middle of it.)"""
+    b, R = Build(), random.Random(1212)
+    X, Z0, Z1 = 21, -30, 46
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    stair = lambda m, f, h='bottom': f'{m}_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    POST = log('stripped_dark_oak_log')
+    RUBBLE = lambda: R.choice(['cobblestone', 'andesite', 'stone_bricks', 'cracked_stone_bricks', 'deepslate_tiles', slab('deepslate_tile'), slab('dark_oak'), slab('stone_brick'), 'white_terracotta', log('stripped_dark_oak_log', 'x')])
+    PAVE = lambda: R.choices(['stone_bricks', 'cracked_stone_bricks', 'andesite', 'polished_andesite', 'gravel', 'mossy_stone_bricks'], [8, 5, 5, 4, 1, 2])[0]
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -6, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, 30, Z1, 'air')
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            court = abs(x) <= 11 and -13 <= z <= 25
+            path = abs(x) <= 3 and z > 25
+            b.set(x, -1, z, PAVE() if court or path else R.choices(['grass_block[snowy=false]', 'coarse_dirt', 'podzol[snowy=false]'], [7, 3, 2])[0])
+            if court and (x in (-11, 11) or z in (-13, 25)):
+                b.set(x, -1, z, 'polished_andesite')
+            elif not court and not path and z > 26 and R.random() < 0.2:
+                b.set(x, 0, z, R.choice(['short_grass', 'fern']))
+    # Where it has been hit already: shallow bowls in the paving, the slabs round them tipped up.
+    for cx, cz, r in ((-7, 5, 2.6), (6, 12, 3.0), (7, -5, 2.2), (-5, 17, 2.4), (-8, -8, 1.8)):
+        for x in range(-X, X + 1):
+            for z in range(Z0, Z1 + 1):
+                d = math.hypot(x - cx, z - cz) + R.uniform(-0.3, 0.3)
+                if d < r:
+                    b.set(x, -1, z, 'air' if d < r * 0.75 else 'cobbled_deepslate'), b.set(x, -2, z, R.choice(['cobbled_deepslate', 'gravel', 'tuff']))
+                elif d < r + 0.9 and abs(x) > 2 and R.random() < 0.6:
+                    b.set(x, 0, z, R.choice([slab('stone_brick'), slab('andesite'), 'cobblestone_stairs[facing=%s,half=bottom,shape=straight,waterlogged=false]' % R.choice(['north', 'south', 'east', 'west'])]))
+
+    def hall(x0, x1, z0, z1, along, wreck):
+        """Dark posts and white plaster on a stone foot, under a tiled roof; ``wreck(x, z)`` is how high it still stands there."""
+        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        for x in range(x0 - 1, x1 + 2):
+            for z in range(z0 - 1, z1 + 2):
+                up = wreck(x, z) + R.uniform(-0.8, 0.8)
+                inside = x0 <= x <= x1 and z0 <= z <= z1
+                off = abs(x - cx) if along == 'z' else abs(z - cz)
+                wide = ((x1 - x0) if along == 'z' else (z1 - z0)) / 2 + 1
+                if inside:
+                    b.set(x, -1, z, 'spruce_planks')
+                    wall, end = x in (x0, x1), z in (z0, z1)
+                    if wall or end:
+                        post = wall and end or (wall and (z - z0) % 4 == 0) or (end and (x - x0) % 4 == 0)
+                        for y in range(0, 9):
+                            if y > up:
+                                break
+                            k = y % 5
+                            m = POST if post else 'stone_bricks' if y == 0 else 'dark_oak_planks' if k == 4 else 'white_terracotta'
+                            if not post and k in (2, 3) and ((z - z0) if wall else (x - x0)) % 4 == 2:
+                                m = 'air' if R.random() < 0.6 else 'black_stained_glass'
+                            b.set(x, y, z, m)
+                    elif up > 4 and R.random() < 0.9:
+                        b.set(x, 4, z, 'spruce_planks')
+                    elif R.random() < 0.35:
+                        b.set(x, 0, z, RUBBLE())
+                # The roof, wherever the walls under it are still up; its beams a little further than its tiles.
+                rise = (wide - off) * 0.5
+                if up > 9.4:
+                    b.set(x, 9 + int(rise), z, slab('deepslate_tile', 'top' if rise % 1 else 'bottom') if off > 0.6 else 'deepslate_tiles')
+                    if not (inside and not (x in (x0, x1) or z in (z0, z1))):
+                        for y in range(9, 9 + int(rise)):
+                            if inside and b.get(x, y, z) == 'air':
+                                b.set(x, y, z, 'white_terracotta')
+                elif up > 8 and R.random() < 0.5:
+                    b.set(x, 9 + int(rise), z, log('stripped_dark_oak_log', 'x' if along == 'z' else 'z'))
+
+    # Behind them: the great hall, its middle fallen in (she stands up out of that). A wing on each side, one of them nearly flat.
+    hall(-16, 16, -28, -17, 'x', lambda x, z: 1.2 + 0.075 * x * x)
+    hall(-20, -14, -9, 22, 'z', lambda x, z: 12 - 0.13 * max(0, 9 - abs(z - 8)) ** 2 - (5 if z < -3 else 0))
+    hall(14, 20, -9, 22, 'z', lambda x, z: 2.5 + 0.55 * max(0, z - 6) if z < 17 else 10.5)
+    for _ in range(300):
+        side = R.random()
+        x, z = (R.randint(-18, 18), R.randint(-17, -13)) if side < 0.4 else (R.choice((-1, 1)) * round(13 - abs(R.gauss(0, 1.8))), R.randint(-9, 22))
+        if abs(x) < 5 and z > -14 or b.get(x, -1, z) == 'air':
+            continue
+        y = 0
+        while y < 3 and b.get(x, y, z) not in ('air', None):
+            y += 1
+        if y == 0 or y < 3 and R.random() < 0.35 and 'slab' not in str(b.get(x, y - 1, z)):
+            b.set(x, y, z, RUBBLE())
+    # The gate at the far end, and its wall; trees beyond.
+    for x in range(-X, X + 1):
+        if abs(x) > 3:
+            fill(x, 0, 27, x, 2, 27, 'white_terracotta' if x % 5 else POST), b.set(x, 0, 27, 'stone_bricks'), b.set(x, 3, 27, slab('deepslate_tile'))
+            if R.random() < 0.15:
+                fill(x, 1, 27, x, 3, 27, 'air')
+    for x in (-4, 4):
+        fill(x, 0, 27, x, 6, 27, POST), fill(x, 0, 28, x, 4, 28, POST)
+    fill(-6, 6, 27, 6, 6, 27, log('stripped_dark_oak_log', 'x'))
+    for x in range(-7, 8):
+        for z in (26, 27, 28):
+            b.set(x, 7 if z != 27 else 8, z, slab('deepslate_tile', 'top' if z != 27 else 'bottom'))
+        b.set(x, 7, 27, 'deepslate_tiles')
+    LEAF = 'spruce_leaves[distance=1,persistent=true,waterlogged=false]'
+    trees = []
+    for _ in range(900):
+        x, z = R.randint(-X + 2, X - 2), R.randint(31, Z1 - 2)
+        if abs(x) < 3 or any(math.hypot(x - a, z - c) < 3.6 for a, c in trees):
+            continue
+        trees.append((x, z))
+        h = R.randint(9, 14)
+        fill(x, 0, z, x, h - 1, z, log('spruce_log'))
+        for y in range(3, h + 2):
+            r = (h + 2 - y) * 0.3 + (0.6 if y % 2 else 0)
+            for a in range(-3, 4):
+                for c in range(-3, 4):
+                    if math.hypot(a, c) < min(3, r) and abs(x + a) <= X and z + c <= Z1 and b.get(x + a, y, z + c) == 'air':
+                        b.set(x + a, y, z + c, LEAF)
+    # A cherry that stood in the court, snapped; stone lamps, most of them out.
+    fill(10, 0, 8, 10, 2, 8, log('cherry_log')), fill(7, 0, 8, 9, 0, 8, log('cherry_log', 'x'))
+    for x, y, z in ((6, 0, 8), (6, 1, 8), (7, 1, 8), (6, 0, 7), (6, 0, 9), (8, 1, 8), (7, 0, 9)):
+        b.set(x, y, z, 'cherry_leaves[distance=1,persistent=true,waterlogged=false]')
+    for x, z, on in ((-10, -11, 1), (10, -11, 0), (-10, 1, 0), (10, 20, 1), (-10, 23, 1)):
+        b.set(x, 0, z, 'stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]')
+        b.set(x, 1, z, 'lantern[hanging=false,waterlogged=false]' if on else 'chiseled_stone_bricks'), b.set(x, 2, z, slab('stone_brick') if on else 'air')
+    # (Enough of a moon to see a face by.)
+    for x, y, z in ((-4, 6, 4), (4, 6, 4), (0, 7, -4), (0, 6, 14), (-6, 6, 20), (6, 6, 20), (0, 8, -13)):
+        b.set(x, y, z, 'light[level=9,waterlogged=false]')
+    lo = b.save('pure_love')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+def king_takes_over():
+    """One corridor of a place where people were locked up, long shut: cells down both sides, lamps down the middle of the ceiling, two
+    walls across its far end and a hall behind them with its roof gone. (sanctum/KingTakesOver.java is staged down the middle of it.)"""
+    b, R = Build(), random.Random(404)
+    X, Z0, Z1 = 12, -17, 42
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    bars = lambda a: 'iron_bars[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    WALL = lambda: R.choices(['light_gray_concrete', 'andesite', 'stone', 'cracked_stone_bricks', 'light_gray_concrete_powder'], [14, 4, 3, 2, 2])[0]
+    LOW = lambda: R.choices(['cyan_terracotta', 'gray_concrete', 'light_gray_terracotta'], [12, 2, 1])[0]
+    FLOOR = lambda: R.choices(['smooth_stone', 'polished_andesite', 'andesite', 'gravel', 'cobblestone'], [10, 6, 3, 1, 1])[0]
+    CEIL = lambda: R.choices(['stone', 'light_gray_concrete', 'andesite', 'cobblestone'], [6, 8, 3, 1])[0]
+    RUBBLE = lambda: R.choice(['cobblestone', 'andesite', 'stone', slab('smooth_stone'), slab('cobblestone'), slab('andesite'), 'gravel'])
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -5, Z0, X, -2, Z1, 'stone'), fill(-X, -1, Z0, X, 8, Z1, WALL), fill(-X, 9, Z0, X, 24, Z1, 'air')
+    # The corridor: its floor, the band of paint up to the shoulder, the beams across it.
+    fill(-3, -1, Z0, 3, -1, 26, FLOOR), fill(-3, 0, Z0, 3, 5, 26, 'air'), fill(-3, 6, Z0, 3, 6, 26, CEIL)
+    for z in range(Z0, 27):
+        for x in (-4, 4):
+            for y in range(6):
+                b.set(x, y, z, LOW() if y < 2 else WALL())
+        if z % 6 == 1:
+            for x in range(-3, 4):
+                b.set(x, 5, z, 'polished_andesite' if abs(x) > 2 or R.random() < 0.85 else 'air')
+            fill(-3, 0, z, -3, 4, z, 'polished_andesite'), fill(3, 0, z, 3, 4, z, 'polished_andesite')
+    for z in range(-14, 20, 6):
+        b.set(0, 6, z, 'redstone_lamp[lit=false]'), b.set(-1, 6, z, 'iron_block'), b.set(1, 6, z, 'iron_block'), b.set(0, 5, z, 'light[level=10,waterlogged=false]')
+    # Cells: bars, a gate standing open or lying flat, a shelf to sleep on, a slit of a window.
+    for i, z in enumerate(range(-15, 16, 6)):
+        for s in (-1, 1):
+            x0, x1 = sorted((s * 5, s * 9))
+            fill(x0, 0, z, x1, 4, z + 4, 'air'), fill(x0, -1, z, x1, -1, z + 4, FLOOR), fill(x0, 5, z, x1, 5, z + 4, CEIL)
+            for zz in range(z, z + 5):
+                gate = zz in (z + 2, z + 3) and (i + (s > 0)) % 3 != 1
+                for y in range(4):
+                    b.set(s * 4, y, zz, 'air' if gate and y < 3 or R.random() < 0.05 else bars('z'))
+                b.set(s * 4, 4, zz, 'iron_block')
+            b.set(s * 9, 0, z, slab('smooth_stone', 'top')), b.set(s * 9, 0, z + 1, slab('smooth_stone', 'top')), b.set(s * 9, 0, z + 2, slab('smooth_stone', 'top'))
+            b.set(s * 9, 1, z, 'gray_carpet')
+            b.set(s * 10, 3, z + 2, bars('z')), b.set(s * 11, 3, z + 2, 'air'), b.set(s * 12, 3, z + 2, 'air')
+            if R.random() < 0.6:
+                b.set(s * 8, 0, z + 4, 'cauldron')
+            if R.random() < 0.4:
+                b.set(s * 6, 0, z + 4, 'cobweb')
+    # What has come down in it; cracks.
+    for x, z in ((-3, -10), (-2, -10), (3, -5), (2, -11), (-3, 4), (3, 9), (-3, 13), (3, 15), (-2, 16), (3, -1), (-3, -4)):
+        b.set(x, 0, z, RUBBLE())
+    for x, z in ((-2, -10), (2, 9), (-1, 14), (1, -4)):
+        b.set(x, 6, z, 'air'), b.set(x, 7, z, 'air')
+    for _ in range(46):
+        x, z = R.randint(-2, 2), R.randint(-15, 25)
+        b.set(x, -1, z, R.choice(['cracked_stone_bricks', 'cobblestone', 'cobbled_deepslate']))
+    # The way in, at the back; the two walls at the other end; the hall.
+    fill(-1, 0, Z0, 1, 2, Z0, 'air')
+    fill(-3, 0, 20, 3, 5, 20, WALL), fill(-3, 0, 27, 3, 5, 27, WALL), fill(-3, 0, 20, 3, 1, 20, LOW)
+    fill(-10, 0, 28, 10, 12, 40, 'air'), fill(-10, -1, 28, 10, -1, 40, FLOOR)
+    for x in range(-11, 12):
+        for z in range(27, 42):
+            if (abs(x) == 11 or z in (27, 41)) and not (z == 27 and abs(x) <= 3):
+                h = 9 + round(1.6 * math.sin(x * 0.7) + 1.4 * math.cos(z * 0.9) + R.uniform(-1, 1))
+                fill(x, 0, z, x, h, z, WALL)
+            elif abs(x) < 11 and z > 27 and R.random() < 0.16 and (abs(x) > 4 or z > 37):
+                b.set(x, 0, z, RUBBLE())
+    fill(-3, 6, 27, 3, 8, 27, WALL)
+    for z in (30, 34, 38):
+        for x in range(-10, 11):
+            if abs(x) > 5 - (z == 34) * 2 or R.random() < 0.2:
+                b.set(x, 9, z, 'polished_andesite')
+    for z in (13, 19, 24):
+        b.set(0, 4, z, 'light[level=10,waterlogged=false]')
+    for x, y, z in ((-6, 5, 30), (6, 5, 30), (0, 6, 34), (-6, 5, 38), (6, 5, 38), (0, 6, 30)):
+        b.set(x, y, z, 'light[level=8,waterlogged=false]')
+    lo = b.save('king_takes_over')
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
@@ -1563,4 +1775,6 @@ if __name__ == '__main__':
     seven_palms()
     still_yard()
     last_crossing()
+    pure_love()
+    king_takes_over()
     last_course()

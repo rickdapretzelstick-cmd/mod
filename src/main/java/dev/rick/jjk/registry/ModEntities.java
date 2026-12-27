@@ -47,6 +47,10 @@ public final class ModEntities {
     public static final EntityType<TrainingDummy> TRAINING_DUMMY = register("training_dummy",
             EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
 
+    /** Somebody Mahito remade to fight for him (dev.rick.jjk.mahito). */
+    public static final EntityType<dev.rick.jjk.mahito.SoulBeast> SOUL_BEAST = register("soul_beast",
+            EntityType.Builder.<dev.rick.jjk.mahito.SoulBeast>of(dev.rick.jjk.mahito.SoulBeast::new, MobCategory.MISC).sized(1.0f, 2.0f).clientTrackingRange(10).noLootTable());
+
     private ModEntities() {}
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -56,5 +60,6 @@ public final class ModEntities {
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
+        FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
     }
 }

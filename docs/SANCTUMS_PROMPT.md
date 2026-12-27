@@ -4,7 +4,11 @@ The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it
 and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms"), Miwa's (the dojo, "The Still Yard") and Ryu's (the diner, "The Last Course") are built.
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
 unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). "The Final Draw" is the same
-for Miwa's vow. Ryu's is being built by another session, from docs/RYU_SCENE_PROMPT.md. Everybody who talks does it in blips of their own pitch
+for Miwa's vow, and "Pure Love" for Yuta's True Love (Rika's own model, 2.6 times her size in a fight). "The King Takes Over" is for Yuji's
+King of Curses (curse, texture and clips: `tools/gen_cell_giant.py`).
+
+**No drawn-on expressions.** Never paint a smile or any other mouth on a character. They act with the body, the way masked heroes do
+in films: head tilts, shoulders, a pause, a lean, larger than life. Ryu's is being built by another session, from docs/RYU_SCENE_PROMPT.md. Everybody who talks does it in blips of their own pitch
 (`Scene.voice`, client/sanctum/Voices.java, tools/gen_talk_sounds.py).
 Hakari's station, its bullet train and its scene are built and seen in game, and its gametests pass.
 

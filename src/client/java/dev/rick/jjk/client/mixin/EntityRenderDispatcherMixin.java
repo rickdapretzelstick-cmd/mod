@@ -23,6 +23,20 @@ public abstract class EntityRenderDispatcherMixin {
         return Bodies.wrap(state, x, y, z, c);
     }
 
+    /** A transfigured player is drawn as what they are now (client/mahito/WornClient). */
+    @Inject(method = "extractEntity", at = @At("HEAD"), cancellable = true)
+    private void jjk$worn(net.minecraft.world.entity.Entity e, float partial, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<EntityRenderState> cir) {
+        if (!(e instanceof net.minecraft.world.entity.player.Player p)) return;
+        EntityRenderState s = dev.rick.jjk.client.mahito.WornClient.extract((EntityRenderDispatcher) (Object) this, p, partial);
+        if (s != null) cir.setReturnValue(s);
+    }
+
+    /** A body that is only flesh for now isn't drawn as itself (client/mahito/Flesh). */
+    @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
+    private void jjk$flesh(EntityRenderState state, CameraRenderState camera, double x, double y, double z, PoseStack ps, SubmitNodeCollector c, CallbackInfo ci) {
+        if (dev.rick.jjk.client.mahito.Flesh.hidden(state)) ci.cancel();
+    }
+
     @Inject(method = "submit", at = @At("HEAD"))
     private void jjk$press(EntityRenderState state, CameraRenderState camera, double x, double y, double z, PoseStack ps, SubmitNodeCollector c, CallbackInfo ci) {
         jjk$pushed = Bodies.push(state, x, y, z, ps);

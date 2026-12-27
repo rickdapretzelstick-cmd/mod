@@ -43,6 +43,8 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.HOLLOW_PURPLE, TechniqueRenderer.purple());
         EntityRendererRegistry.register(ModEntities.TRAINING_DUMMY, DummyRenderer::new);
         EntityRendererRegistry.register(ModEntities.RIKA, dev.rick.jjk.client.render.RikaRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SOUL_BEAST, dev.rick.jjk.client.mahito.SoulBeastRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(dev.rick.jjk.client.mahito.SoulBeastRenderer.LAYER, dev.rick.jjk.client.mahito.SoulBeastRenderer::layer);
         EntityRendererRegistry.register(ModEntities.DOMAIN_BLADE, dev.rick.jjk.client.render.DomainBladeRenderer::new);
         EntityRendererRegistry.register(ModEntities.PACHINKO_BALL, dev.rick.jjk.client.render.HakariRenderers.ball());
         EntityRendererRegistry.register(ModEntities.HAKARI_DOOR, dev.rick.jjk.client.render.HakariRenderers.door());
@@ -107,6 +109,7 @@ public class JJKClient implements ClientModInitializer {
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
             if (dev.rick.jjk.client.CombatMode.enabled() && !dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) CombatHud.render(g, delta);
         });
+        HudElementRegistry.addLast(JJK.id("worn_hud"), (g, delta) -> dev.rick.jjk.client.mahito.WornClient.hud(g));
         HudElementRegistry.addLast(JJK.id("gamble_hud"), (g, delta) -> {
             if (dev.rick.jjk.client.CombatMode.enabled()) dev.rick.jjk.client.hud.GambleHud.render(g);
         });
@@ -142,6 +145,7 @@ public class JJKClient implements ClientModInitializer {
         registerReceivers();
 
         ClientTickEvents.END_CLIENT_TICK.register(JJKClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(dev.rick.jjk.client.mahito.WornClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(InputHandler::beforeVanillaKeys);
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -170,6 +174,8 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.camera.CameraDirector.reset();
             dev.rick.jjk.client.render.Flashes.clear();
             dev.rick.jjk.client.render.FlungBlocks.clear();
+            dev.rick.jjk.client.mahito.Flesh.clear();
+            dev.rick.jjk.client.mahito.LooseSoul.clear();
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
@@ -188,6 +194,7 @@ public class JJKClient implements ClientModInitializer {
     private static void registerReceivers() {
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.sanctum.SanctumPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.sanctum.SanctumClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.firstdeath.FirstDeathClient.handle(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.mahito.TransfigurePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.mahito.Flesh.start(p));
         ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
@@ -337,7 +344,11 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.clash.ClashClient.tick(mc);
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
-        if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
+        if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
+            dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
+            dev.rick.jjk.client.mahito.Flesh.tick(mc.level);
+            dev.rick.jjk.client.mahito.LooseSoul.tick(mc.level);
+        }
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);

@@ -9,6 +9,8 @@ public enum Sanctum {
     SEVEN_PALMS("seven_palms", "Seven Palms", Thought.GOJO, SevenPalms.SCRIPT, SevenPalms.END, SevenPalms.HELD),
     STILL_YARD("still_yard", "The Still Yard", Thought.MIWA, StillYard.SCRIPT, StillYard.END, StillYard.STILL),
     LAST_CROSSING("last_crossing", "The Final Draw", Thought.MIWA, LastCrossing.SCRIPT, LastCrossing.END, LastCrossing.FALLS, true),
+    KING_TAKES_OVER("king_takes_over", "The King Takes Over", Thought.YUJI, KingTakesOver.SCRIPT, KingTakesOver.END, KingTakesOver.MARKS, true),
+    PURE_LOVE("pure_love", "Pure Love", Thought.YUTA, PureLove.SCRIPT, PureLove.END, PureLove.LIT, true),
     LAST_LESSON("last_lesson", "The Last Lesson", Thought.GOJO, LastLesson.SCRIPT, LastLesson.END, LastLesson.BARE, true),
     LAST_COURSE("last_course", "The Last Course", Thought.RYU, LastCourse.SCRIPT, LastCourse.END, LastCourse.HELD),
     EVENING_LINE("evening_line", "Evening Line Station", Thought.HAKARI, EveningLine.SCRIPT, EveningLine.END, 1012),

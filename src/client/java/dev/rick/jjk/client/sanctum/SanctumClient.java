@@ -172,10 +172,10 @@ public final class SanctumClient {
         return p == null ? dev.rick.jjk.core.combat.Combat.has(e, dev.rick.jjk.core.combat.CombatStatus.NEW_SHADOW) : (Scene.of(p.stage().sanctum()).worn(t(p, 0)) & PoseKeys.NEW_SHADOW) != 0;
     }
 
-    /** How far Sukuna has them and how wide he smiles, in a scene; null: in none. */
-    public static float @Nullable [] possessed(int id, float partial) {
+    /** How far Sukuna's marks are over them, in a scene; -1: in none. */
+    public static float possessed(int id, float partial) {
         SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
-        return p == null ? null : Scene.of(p.stage().sanctum()).possessed(t(p, partial));
+        return p == null ? -1 : Scene.of(p.stage().sanctum()).possessed(t(p, partial));
     }
 
     /** How far down their blindfold is; -1 if they are in no scene. */

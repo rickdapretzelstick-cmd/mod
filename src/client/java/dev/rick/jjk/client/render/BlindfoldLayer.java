@@ -30,7 +30,7 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
         if (state.isInvisible) return;
-        SukunaMarks.draw(c, ps, getParentModel(), state, light, state.getDataOrDefault(PoseKeys.MARKED, 0f), state.getDataOrDefault(PoseKeys.GRIN, 0f));
+        SukunaMarks.draw(c, ps, getParentModel(), state, light, state.getDataOrDefault(PoseKeys.MARKED, 0f));
         Integer flags = state.getData(PoseKeys.VISUAL);
         if (flags == null || flags == 0) return;
         ps.pushPose();
