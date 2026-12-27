@@ -148,7 +148,6 @@ public final class CombatHud {
         abilityHud(g, font, mc, state, w, h, partial);
         awakeningBar(g, font, mc, w, h);
         awakeningBanner(g, font, mc, w, h, partial);
-        LevelHud.draw(g, font, mc, w, h, partial);
         castBar(g, font, w, h, partial);
         if (JJKConfig.get().client.showComboCounter) comboCounter(g, font, mc, w, h);
         statusBanner(g, font, state, w, h);
@@ -294,8 +293,7 @@ public final class CombatHud {
         boolean technique = !id.equals("dash") && !id.equals("guard") && !id.equals("awaken") && !id.equals("door_guard")
                 && !id.equals("king_of_curses") && !id.equals("combat_instincts") && !id.equals("true_love") && !id.equals("copy_wheel")
                 && !id.equals("rika_launch") && !id.equals("rika_throw");
-        boolean shut = LevelHud.locked(slot);
-        boolean locked = shut || state != null && state.techniquesLocked() && technique;
+        boolean locked = state != null && state.techniquesLocked() && technique;
         boolean casting = ClientState.activeCast.equals(id);
         boolean opensUp = id.equals("awaken") || id.equals("idle_death_gamble") || id.equals("king_of_curses") || id.equals("true_love");
         boolean awakenReady = opensUp && !ClientState.awakened() && ClientState.awakening >= ClientState.awakeningMax;
@@ -338,12 +336,11 @@ public final class CombatHud {
             smallText(g, font, String.format(cd >= 200 ? "%.0f" : "%.1f", cd / 20f), x + size / 2f, y + size / 2f - 3, 0.75f, 0xFFFFE08A, true);
         }
         // Not enough of a resource: a strip along the bottom in the colour of what's missing.
-        if (!shut && !cooling && (lackCe || lackMeter)) {
+        if (!cooling && (lackCe || lackMeter)) {
             g.fill(x, y + size - 2, x + size, y + size, lackCe ? 0xFFFF4A4A : 0xFFB08AFF);
             smallText(g, font, lackCe ? "CE" : "AWK", x + size / 2f, y + size - 8, 0.5f, lackCe ? 0xFFFF8A8A : 0xFFD8C8FF, true);
         }
         if (locked) padlock(g, x + size - 7, y + size - 8);
-        if (shut) smallText(g, font, LevelHud.why(slot), x + size / 2f, y + 2, 0.5f, 0xFFB8C0CC, true);
         if (id.equals("authentic_mutual_love") && YutaHud.ladderHits > 0) {
             // Jacob's Ladder: direct katana hits toward it, gold once it's ready.
             smallText(g, font, YutaHud.ladderReady() ? "LADDER" : YutaHud.ladderLabel(), x + size / 2f, y + 1, 0.5f,
@@ -408,12 +405,6 @@ public final class CombatHud {
         };
     }
 
-    /** What a move is called on screen. */
-    static String nameOf(String id) {
-        Meta m = META.get(id);
-        return m == null ? id : m.name;
-    }
-
     private static void padlock(GuiGraphicsExtractor g, int x, int y) {
         g.fill(x + 1, y, x + 5, y + 1, 0xFFB8C0CC);
         g.fill(x + 1, y, x + 2, y + 3, 0xFFB8C0CC);
@@ -430,7 +421,7 @@ public final class CombatHud {
     }
 
     /** Text at a smaller scale; centred on x or left-aligned. */
-    static void smallText(GuiGraphicsExtractor g, Font font, String text, float x, float y, float scale, int color, boolean centered) {
+    private static void smallText(GuiGraphicsExtractor g, Font font, String text, float x, float y, float scale, int color, boolean centered) {
         var pose = g.pose();
         pose.pushMatrix();
         pose.translate(x, y);
@@ -480,7 +471,6 @@ public final class CombatHud {
             jackpotTimer(g, font, theme, w, h, now + partial);
             return;
         }
-        if (!awakened && LevelHud.locked(AbilitySlot.ULTIMATE)) return;
         // A kit with nothing on the Awakening key (Miwa, for now) shows no meter: there is nothing to fill it for.
         if (!awakened && ClientState.abilityIn(AbilitySlot.ULTIMATE).isEmpty() && !ClientState.usingTool()) return;
         int bw = 182, bh = 5, x = w / 2 - bw / 2, y = h - 52;

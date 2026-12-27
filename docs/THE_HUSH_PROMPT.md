@@ -44,9 +44,8 @@ creatures throughout.
 - They never spawn inside a player's ruined build while the player watches; something may already be in there.
 
 ## 6. What it is for
-- Curses pay far more toward the next move than anything in the normal world.
 - The six fighters' items wait here, each in its own small, detailed place. (How each is won: to be decided.)
-- The special grade counts as the big fight that opens the ultimate.
+- What curses and the special grade give: to be decided (no levels).
 
 ## 7. Rules
 - Server settings: on/off, curse strength, talisman cost, refresh time, whether builds are copied at all.

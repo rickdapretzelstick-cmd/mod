@@ -176,7 +176,6 @@ public class JJKClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.firstdeath.FirstDeathClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
-        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.progression.level.LevelPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.LevelHud.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.YutaPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.YutaHud.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.RyuPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.RyuHud.apply(p));

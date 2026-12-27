@@ -30,7 +30,6 @@ public final class Network {
 
         var s2c = PayloadTypeRegistry.clientboundPlay();
         s2c.register(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, dev.rick.jjk.firstdeath.FirstDeathPayload.CODEC);
-        s2c.register(dev.rick.jjk.progression.level.LevelPayload.TYPE, dev.rick.jjk.progression.level.LevelPayload.CODEC);
         s2c.register(ScopeViewPayload.TYPE, ScopeViewPayload.CODEC);
         s2c.register(RifleStatePayload.TYPE, RifleStatePayload.CODEC);
         s2c.register(FxPayload.TYPE, FxPayload.CODEC);

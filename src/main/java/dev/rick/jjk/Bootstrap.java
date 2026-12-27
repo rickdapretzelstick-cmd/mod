@@ -79,7 +79,6 @@ public final class Bootstrap {
         });
 
         dev.rick.jjk.core.character.AwakeningGain.init();
-        dev.rick.jjk.progression.level.Levels.init();
         dev.rick.jjk.core.utility.Utilities.init();
 
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
