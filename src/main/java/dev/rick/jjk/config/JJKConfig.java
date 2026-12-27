@@ -82,6 +82,9 @@ public final class JJKConfig {
         public boolean copyBuilds = true;
         /** After how many (real) days without anybody there a chunk is made anew. */
         public double refreshDays = 7;
+        /** Whether anything lives there, and how strong it is (their health and blows, times this). Off until the first is finished. */
+        public boolean curses = false;
+        public double curseStrength = 1;
     }
 
     public static class Sanctums {

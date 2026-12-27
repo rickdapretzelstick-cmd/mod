@@ -24,6 +24,7 @@ public final class HushRules {
             HushGates.tick(server);
             HushBuilds.tick(server);
             HushPlaces.tick(server);
+            HushCurses.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Talisman.clear();
@@ -31,6 +32,7 @@ public final class HushRules {
             HushGates.clear();
             HushBuilds.clear();
             HushPlaces.clear();
+            HushCurses.clear();
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!Hush.is(level) || player.isSpectator() || player.isSecondaryUseActive() && !player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;

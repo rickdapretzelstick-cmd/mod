@@ -73,8 +73,9 @@ public final class Hush {
         b.addConstantLayer(EnvironmentAttributes.BEES_STAY_IN_HIVE, v -> true);
     }
 
-    /** Nothing of the game's own lives there: only what this mod puts in it. */
+    /** Nothing of the game's own lives there: only what this mod puts in it. And its curses are nowhere else. */
     public static boolean refuses(ServerLevel level, Entity e) {
+        if (e instanceof HushCurse) return !is(level);
         return is(level) && e instanceof Mob && !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().startsWith("jjk");
     }
 
