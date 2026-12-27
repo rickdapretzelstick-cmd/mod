@@ -47,10 +47,6 @@ public final class ModEntities {
     public static final EntityType<TrainingDummy> TRAINING_DUMMY = register("training_dummy",
             EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
 
-    public static final EntityType<dev.rick.jjk.hush.Murmur> MURMUR = register("murmur",
-            EntityType.Builder.<dev.rick.jjk.hush.Murmur>of(dev.rick.jjk.hush.Murmur::new, MobCategory.MONSTER).sized(0.85f, 1.6f).eyeHeight(1.35f).noSave()
-                    .clientTrackingRange(6).updateInterval(2).noLootTable());
-
     private ModEntities() {}
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -60,6 +56,5 @@ public final class ModEntities {
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
-        FabricDefaultAttributeRegistry.register(MURMUR, dev.rick.jjk.hush.Murmur.createAttributes());
     }
 }
