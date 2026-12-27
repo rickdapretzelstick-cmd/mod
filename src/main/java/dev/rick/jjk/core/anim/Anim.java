@@ -59,6 +59,7 @@ public final class Anim {
             "fd_gojo_stand", "fd_gojo_walk", "fd_gojo_press", "fd_yuji_slip", "fd_hakari_hit", "fd_hakari_regrow", "fd_hakari_after", "fd_yuji_drive", "fd_yuji_through", "fd_ryu_comb", "fd_yuta_curl", "fd_ryu_catch", "fd_miwa_after", "miwa_batto_idle",
             // The sanctums' scenes: Yuji's school
             "room_walk", "room_lean", "room_unwrap", "room_start", "room_pick", "room_turn_it", "room_no", "room_hold", "room_alone",
+            "mile_light", "mile_give", "mile_watch", "mile_shout", "mile_still", "mile_run", "mile_kneel", "mile_hold", "mile_reach", "mile_taken", "mile_rise",
             "line_trudge", "line_stroll", "line_lead", "line_walk", "line_strap", "line_brave", "line_lost", "line_wait", "line_bow", "line_wave", "line_talk", "line_sit", "line_sit_talk",
             "line_offer", "line_window", "line_pick", "line_check", "line_laugh",
             // The cursed tools' kits

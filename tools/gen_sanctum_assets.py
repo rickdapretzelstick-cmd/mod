@@ -125,7 +125,30 @@ def commuters():
             commuter('commuter_c', False, 0xEFCDB4, 0x4A5A3A, 0x6A4A2A, 0x6A4626, (3, 3, 2, 2, 2, 3, 3, 3), (5, 6), 0x4A5E46, 0x4C4438, 0xC8B48A, 0x4A3626)]
 
 
-# ------------------------------------------------------------------ props
+# ------------------------------------------------------------------ The Broken Mile: her, and what waits there
+def mile_her():
+    """She lights the lanterns: a grown woman in a red raincoat to the knee, its hood down, short black hair, yellow boots."""
+    s = Skin('mile_her', slim=True)
+    s.face(0xE2B48E, 0x5A3A22, 0x1E1614, lash=0x1A1210)
+    s.hair(0x1D1A20, (3, 2, 1, 1, 2, 3, 4, 5), 6, 7, dark=0x141218)
+    red, dark = 0xC4262E, 0x8E1820
+    s.fill('body', red, fold=0.05), s.fill('jacket', red, 'right left front back', fold=0.07), s.arms(red, fold=0.07), s.legs(0x2C3444, fold=0.06)
+    for y in range(12):
+        s.px('jacket', 'front', 4, y, dark)
+        if y % 3 == 1:
+            s.px('jacket', 'front', 3, y, 0xF0E2C0)
+    # (The hood, folded down between the shoulders.)
+    for x in range(1, 7):
+        for y in range(4):
+            s.px('jacket', 'back', x, y, dark, 1.12 - 0.09 * y)
+    for x in (0, 1, 2, 5, 6, 7):
+        s.px('jacket', 'front', x, 0, dark, 1.1)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, red, 'right front left back', rows=(0, 6), fold=0.1)
+    s.hands(0xE2B48E), s.shoes(0xE0B030, 0x9A7418)
+    return s.save()
+
+
 def save(data, *path):
     path = os.path.join(ASSETS, *path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -220,7 +243,7 @@ def finger_held():
 
 
 if __name__ == '__main__':
-    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters()]
+    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her()]
     paper('paper_a', 0xC9B07E, 0x4A3A2A, 3)
     paper('paper_b', 0xB89A68, 0x3A2C22, 5)
     paper('paper_c', 0xD6C498, 0x5A2A24, 8)

@@ -7,6 +7,10 @@ import json
 import math
 import os
 
+import numpy as np
+
+from sword_ik import fk, hand_frame, to_author
+
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/main/resources/assets/jjk/animations/sanctum')
 WHO = 'tools/gen_sanctum_anims.py'
 IO, OE, IE, LIN = 'EASE_IN_OUT', 'EASE_OUT', 'EASE_IN', 'LINEAR'
@@ -302,4 +306,164 @@ clip('line_take', 1600, [
     (1600, mix(stand, head=(-2, 0, -7), chest=(4, -10, 0), la=(-56, 8, -3), lf=-16, lh=(20, 0, 0), z=0.6), IO)], hold=True, blendIn=80)
 loop('line_window_her', 4200, [
     (0, mix(stand, head=(2, -10, -8), la=(-6, 0, -17), lf=-8), LIN), (1600, mix(stand, head=(2, -28, -4), chest=(1, -5, 0), la=(-6, 0, -17), lf=-8), IO), (2900, mix(stand, head=(3, -8, -13), chest=(1, -2, -3), la=(-7, 0, -17), lf=-9), IO), (4200, mix(stand, head=(2, -10, -8), la=(-6, 0, -17), lf=-8), IO)])
+# ================================================================== "Lamps for the Bend": you
+# To the lantern: a hand to its little door, the flame, a look at it.
+lamp = dict(chest=(12, 4, 0), hips=(3, 0, 0), head=(8, 0, 0), ra=(-66, -10, 4), rf=-26, rh=(-10, 0, 0), la=(-10, 4, -8), lf=-24, rl=(-8, 0, 4), rs=8, ll=(9, 0, -4), ls=6)
+clip('mile_light', 1500, [
+    (0, mix(stand, ra=(-20, 0, 6), rf=-20), LIN), (320, pose(**lamp), IO), (620, mix(lamp, rh=(-10, 40, 0), chest=(14, 5, 0), ra=(-70, -10, 4), rf=-20), IO), (820, mix(lamp, rh=(-10, -10, 0)), OE),
+    (1100, mix(lamp, chest=(4, 0, 0), head=(2, 0, 5), ra=(-34, -6, 6), rf=-50), IO), (1500, mix(stand, head=(0, 0, 5), ra=(-10, 0, 6), rf=-22), IO)], hold=True, blendIn=140)
+# The ring, out of a pocket, turned over once more; and held out, and you look anywhere but at her until you do.
+ring_out = dict(stand, chest=(6, 8, 0), ra=(-62, -12, 2), rf=-22, rh=(-10, 80, 0), z=0.4)
+clip('mile_give', 5400, [
+    (0, pose(**stand), LIN), (350, mix(stand, head=(18, -8, 0), chest=(4, -6, 0), ra=(14, 4, 14), rf=-38), IO), (750, mix(stand, head=(20, -6, 0), chest=(6, -2, 0), ra=(-26, -16, 6), rf=-74, rh=(0, 30, 0)), IO),
+    (1300, mix(stand, head=(22, -4, 4), chest=(7, -2, 0), ra=(-28, -18, 6), rf=-76, rh=(0, 60, 0)), IO), (1700, mix(ring_out, head=(-2, 26, 0)), OE), (2100, mix(ring_out, head=(4, 14, 0), ra=(-60, -12, 2), rf=-24), IO),
+    (2500, mix(ring_out, head=(0, -4, 5)), IO), (3000, mix(stand, head=(0, 0, 6), chest=(3, 4, 0), ra=(-30, -8, 6), rf=-36), IO), (3600, mix(stand, head=(-2, 0, 7), chest=(0, 0, 0), ra=(-120, -30, 18), rf=-112), IO),
+    (4300, mix(stand, head=(2, 4, 6), chest=(1, 0, 0), ra=(-116, -30, 18), rf=-114), IO), (4900, mix(stand, head=(4, 0, 4)), IO), (5400, mix(stand, head=(7, 0, 3), chest=(4, 0, 0)), IO)], hold=True, blendIn=140)
+# She has run off across the road again. You watch her go.
+clip('mile_watch', 3700, [
+    (0, mix(stand, head=(4, 0, 3)), LIN), (300, mix(stand, head=(-4, 0, 4), chest=(-3, 0, 0), ra=(-20, 0, 10), rf=-30), OE), (800, mix(stand, head=(0, 0, 6), chest=(0, 2, 0), x=0.4, hips=(0, 0, 2)), IO),
+    (2000, mix(stand, head=(-2, 4, 5), chest=(0, 3, 0), x=0.4, hips=(0, 0, 2)), IO), (2500, mix(stand, head=(-2, -34, 0), chest=(0, -6, 0)), OE), (3700, mix(stand, head=(-3, -38, 0), chest=(1, -10, 0), z=0.3), IO)], hold=True)
+# Off the kerb with a hand out, as far as it goes; and then the light, and the arm up before it.
+reach_ = dict(chest=(18, 10, 0), hips=(6, 0, 0), head=(-8, 0, 0), ra=(-92, -4, 6), rf=-6, rh=(-20, 60, 0), la=(24, 0, -14), lf=-34, rl=(-34, 0, 4), rs=22, ll=(26, 0, -4), ls=18)
+clip('mile_shout', 3200, [
+    (0, mix(stand, head=(-3, -38, 0), chest=(1, -10, 0)), LIN), (180, mix(stand, chest=(-6, 0, 0), head=(-6, 0, 0), ra=(-30, 0, 14), rf=-50, la=(-20, 0, -14), lf=-50), OE), (420, mix(reach_, ra=(-60, -4, 6), rf=-30, rl=(-20, 0, 4), ll=(18, 0, -4)), IO),
+    (700, pose(**reach_), OE), (1250, mix(reach_, chest=(20, 12, 0), ra=(-95, -4, 5)), IO), (1700, mix(reach_, chest=(4, 0, 0), head=(-2, 20, 0), ra=(-108, -34, 8), rf=-72, rh=(0, 0, 0), la=(-10, 0, -14), lf=-40, rl=(-12, 0, 4), rs=12, ll=(16, 0, -4), ls=12), IO),
+    (3200, mix(reach_, chest=(-4, 0, 0), head=(6, 24, 0), ra=(-112, -38, 8), rf=-84, la=(-14, 0, -14), lf=-46, rl=(-10, 0, 4), rs=12, ll=(18, 0, -4), ls=14), IO)], hold=True, blendIn=60)
+# Nothing moves but the ring; the head goes after it.
+clip('mile_still', 8000, [
+    (0, mix(stand, chest=(3, 0, 0), head=(2, 10, 0), ra=(-8, 0, 10), rf=-24, la=(-8, 0, -10), lf=-24), LIN), (1600, mix(stand, chest=(4, 0, 0), head=(12, 8, 0), ra=(-6, 0, 9), rf=-20, la=(-6, 0, -9), lf=-20), IO),
+    (4000, mix(stand, chest=(5, 2, 0), head=(20, 0, 0), ra=(-4, 0, 7), rf=-14, la=(-4, 0, -7), lf=-14), IO), (5600, mix(stand, chest=(6, -2, 0), head=(22, -6, 0)), IO), (7000, mix(stand, chest=(8, 0, 0), head=(24, 0, 0)), IO), (8000, mix(stand, chest=(9, 0, 0), head=(24, 0, 3)), IO)], hold=True, blendIn=20)
+walk('mile_run', 440, reach=1.25, lean=14, swing=34, head=6)
+# Down on both knees; it is only a little way to reach, and it takes a long time. Then the hand shuts, and comes in to the chest.
+knees = dict(chest=(24, 0, 0), hips=(6, 0, 0), head=(20, 0, 0), ra=(-20, -6, 6), rf=-18, la=(-16, 6, -8), lf=-18, rl=(-34, 0, 7), rs=116, ll=(-34, 0, -7), ls=116)
+pick = dict(knees, chest=(44, 8, 0), head=(6, 0, 0), ra=(-66, -8, 2), rf=-6, rh=(-20, 0, 0), la=(-54, 8, -10), lf=-10)
+shut = dict(knees, chest=(30, 0, 0), head=(30, 0, 0), ra=(-46, -36, 2), rf=-98, rh=(0, 0, 0), la=(-46, 36, -2), lf=-98)
+clip('mile_kneel', 8100, [
+    (0, mix(stand, chest=(14, 0, 0), rl=(-30, 0, 4), rs=24, ll=(20, 0, -4), ls=30), LIN), (260, mix(knees, chest=(12, 0, 0), rl=(-50, 0, 6), rs=80, ll=(-10, 0, -6), ls=84), IE), (420, mix(knees, chest=(34, 0, 0), head=(4, 0, 0), ra=(-40, 0, 14), la=(-40, 0, -14)), OE), (900, pose(**knees), IO),
+    (2300, mix(knees, chest=(27, 0, 0), head=(23, 0, 0)), IO), (3300, mix(knees, chest=(34, 4, 0), head=(16, 0, 0), ra=(-44, -8, 4), rf=-22), IO), (3900, mix(knees, chest=(34, 4, 0), head=(16, 0, 0), ra=(-42, -8, 4), rf=-34), IO),
+    (5000, mix(pick, ra=(-62, -8, 2), rf=-10), IO), (5800, pose(**pick), IO), (6300, mix(pick, chest=(36, 4, 0), head=(18, 0, 0), ra=(-52, -20, 2), rf=-50), IO), (7100, pose(**shut), IO), (8100, mix(shut, chest=(34, 0, 0), head=(32, 0, 0)), IO)], hold=True, blendIn=80)
+# You don't let go of it. (The shoulders give it away.) And something is there: the head comes up; it does not turn round.
+clip('mile_hold', 6000, [
+    (0, mix(shut, chest=(34, 0, 0), head=(32, 0, 0)), LIN), (500, mix(shut, chest=(37, 0, 0), head=(33, 0, 0)), IO), (800, mix(shut, chest=(34, 1, 0), head=(32, 0, 0)), IO), (1200, mix(shut, chest=(38, 0, 0), head=(34, 0, 0)), IO), (1900, mix(shut, chest=(35, 0, 0), head=(33, 0, 0)), IO),
+    (3100, mix(shut, chest=(32, 0, 0), head=(20, 0, 0)), IO), (3900, mix(shut, chest=(26, 0, 0), head=(2, -6, 0)), IO), (6000, mix(shut, chest=(24, 0, 0), head=(0, -9, 0)), IO)], hold=True, blendIn=160)
+# The other hand still has the ring. This one is empty, and open, and out.
+# (Its left. The ring is in the right.)
+out_ = dict(knees, chest=(14, 10, -2), head=(4, 24, 0), la=(-30, 0, -78), lf=-10, lh=(-10, -90, 0), ra=(-46, -36, 2), rf=-98)
+clip('mile_reach', 4200, [
+    (0, mix(shut, chest=(24, 0, 0), head=(0, -9, 0)), LIN), (700, mix(shut, chest=(22, 0, 0), head=(14, -4, 0)), IO), (1500, mix(out_, la=(-50, 0, -10), lf=-60, chest=(18, 4, 0), head=(10, 14, 0)), IO), (2400, pose(**out_), IO),
+    (3400, mix(out_, la=(-30, 0, -76), chest=(15, 10, -2)), IO), (4200, mix(out_, la=(-31, 0, -80), head=(2, 26, 0)), IO)], hold=True, blendIn=160)
+# It has been taken. The breath goes out; the head goes up, to look at all those lights.
+clip('mile_taken', 5400, [
+    (0, mix(out_, la=(-31, 0, -80), head=(2, 26, 0)), LIN), (180, mix(out_, la=(-32, 0, -84), chest=(10, 10, -2), head=(-4, 28, 0)), OE), (900, mix(out_, chest=(20, 8, -2), head=(16, 18, 0)), IO), (2000, mix(out_, chest=(8, 8, 0), head=(-14, 10, 0)), IO),
+    (3400, mix(out_, chest=(4, 6, 0), head=(-20, -14, 0)), IO), (4600, mix(knees, chest=(8, 0, 0), head=(-14, 0, 0), la=(-40, -20, -14), lf=-20, ra=(-46, -30, 4), rf=-86), IO), (5400, mix(knees, chest=(12, 0, 0), head=(10, 0, 0), ra=(-46, -20, 6), rf=-70), IO)], hold=True, blendIn=80)
+# Up again; the ring, in an open hand; and then only standing there. There are two shadows.
+clip('mile_rise', 6600, [
+    (0, mix(knees, chest=(12, 0, 0), head=(10, 0, 0), ra=(-46, -20, 6), rf=-70), LIN), (600, mix(stand, chest=(26, 0, 0), hips=(8, 0, 0), head=(4, 0, 0), ra=(-30, -10, 6), rf=-50, rl=(-70, 0, 5), rs=80, ll=(6, 0, -5), ls=96), IO), (1300, mix(read_, chest=(9, 0, 0), la=(-4, 0, -9), lf=-12), IO),
+    (3000, mix(read_, head=(18, 0, 3), la=(-4, 0, -9), lf=-12), IO), (3900, mix(read_, head=(6, 22, 4), ra=(-20, -14, 4), rf=-54, la=(-6, 0, -14), lf=-8), IO), (6600, mix(read_, head=(4, 26, 7), ra=(-18, -14, 4), rf=-52, la=(-6, 0, -14), lf=-8), IO)], hold=True, blendIn=120)
+
+# ------------------------------------------------------------------ "Lamps for the Bend": her
+# Both hands to her mouth; then she has it, and on it goes, and up it goes for you to see.
+clip('mile_take', 5400, [
+    (0, pose(**stand), LIN), (1000, mix(stand, head=(4, 0, 6)), IO), (1750, mix(stand, head=(14, 6, 0), chest=(5, 0, 0)), IO), (2150, mix(stand, chest=(-5, 0, 0), head=(8, 0, 0), ra=(-70, -34, 4), rf=-108, la=(-70, 34, -4), lf=-108), OE),
+    (2700, mix(stand, chest=(6, 0, 0), head=(16, 0, 0), ra=(-54, -10, 4), rf=-24), IO), (3200, mix(stand, chest=(5, 0, 0), head=(24, 0, 3), ra=(-44, -26, 2), rf=-64, la=(-44, 24, -2), lf=-62), IO), (3700, mix(stand, chest=(5, 0, 0), head=(24, 0, 5), ra=(-44, -32, 2), rf=-68, la=(-44, 28, -2), lf=-64), IO),
+    (4100, mix(stand, chest=(-4, 0, 0), head=(-6, 0, 8), ra=(-58, 4, 16), rf=-86, rh=(-20, 30, 0), la=(-10, 0, -8), lf=-20, up=0.3), OE), (4700, mix(stand, chest=(-2, 0, 0), head=(-2, 0, 10), ra=(-56, 2, 18), rf=-88, rh=(-20, -20, 0), la=(-10, 0, -8), lf=-20), IO), (5400, mix(stand, head=(0, 0, 6), ra=(-30, -4, 10), rf=-60), IO)], hold=True, blendIn=140)
+walk('mile_skip', 430, reach=1.12, lean=8, swing=30, head=-4)
+clip('mile_turned', 2400, [(0, mix(stand, chest=(6, 0, 0), rl=(-22, 0, 4), rs=14, ll=(18, 0, -4), ls=16), LIN), (220, mix(stand, chest=(-4, 0, 0), head=(-2, 0, 0), ra=(-14, 0, 14), rf=-34, la=(-14, 0, -14), lf=-34), OE), (600, mix(stand, chest=(-6, 0, 0), head=(4, 10, 0), ra=(-100, -30, 8), rf=-76, la=(-20, 0, -14), lf=-40), IO), (2400, mix(stand, chest=(-7, 0, 0), head=(6, 12, 0), ra=(-104, -34, 8), rf=-82, la=(-20, 0, -14), lf=-44), IO)], hold=True, blendIn=60)
+
+
+# ------------------------------------------------------------------ "Lamps for the Bend": Rika, on her own rig
+def rika_bones():
+    """Each bone of models/bb/rika.bbmodel: its pivot, and what it hangs from."""
+    with open(os.path.join(OUT, '../../models/bb/rika.bbmodel')) as f:
+        d = json.load(f)
+    groups, bones = {g['uuid']: g for g in d.get('groups', [])}, {}
+
+    def walk_(n, up):
+        g = groups.get(n['uuid'], n)
+        bones[g['name']] = (np.array(g['origin'], float), up)
+        for c in n['children']:
+            if not isinstance(c, str):
+                walk_(c, g['name'])
+    for n in d['outliner']:
+        walk_(n, None)
+    return bones
+
+
+RIKA = rika_bones()
+
+
+def rika_at(p, bone, point):
+    """Where a point of one of her bones is in pose p (pixels; as BbModel.apply does it), and which way that bone is turned."""
+    at, turn = np.array(point, float), np.eye(3)
+    while bone:
+        o, up = RIKA[bone]
+        q = p.get(bone, {})
+        x, y, z = (math.radians(a) for a in q.get('rot', (0, 0, 0)))
+        x, y = -x, -y
+        rx = np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]])
+        ry = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
+        rz = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
+        r, m = rz @ ry @ rx, q.get('pos', (0, 0, 0))
+        at, turn = r @ (at - o) + o + np.array([-m[0], m[1], m[2]]), r @ turn
+        bone = up
+    return at, turn
+
+
+def rika_hand(p, to, droop=0.0):
+    """Pose p with the hollow of her right hand at `to`, the fingers hanging over whatever is in it."""
+    names = ('right_upper_arm', 'right_forearm', 'right_hand')
+
+    def miss(v):
+        q = dict(p, **{n: {'rot': v[3 * i:3 * i + 3]} for i, n in enumerate(names)})
+        at, turn = rika_at(q, 'right_hand', (-18, 13.5, -12.5))
+        want = np.array([[1, 0, 0], [0, math.cos(droop), -math.sin(droop)], [0, math.sin(droop), math.cos(droop)]])
+        return np.concatenate([(at - to) * 1.0, (turn - want).ravel() * 5, v * 0.022, v[4:6] * 0.2])
+    v = np.array([-30.0, 0, 0, -20, 0, 0, 0, 0, 0])
+    damp = 1.0
+    for _ in range(300):
+        e = miss(v)
+        j = np.stack([(miss(v + d) - e) / 0.01 for d in np.eye(9) * 0.01], 1)
+        step = np.linalg.solve(j.T @ j + damp * np.eye(9) * 0.01, -j.T @ e)
+        if (miss(v + step) ** 2).sum() < (e ** 2).sum():
+            v, damp = v + step, damp * 0.5
+        else:
+            damp *= 3
+    out = dict(p, **{n: {'rot': [round(float(a), 2) for a in v[3 * i:3 * i + 3]]} for i, n in enumerate(names)})
+    print('her hand is', np.round(rika_at(out, 'right_hand', (-18, 13.5, -12.5))[0] - to, 1), 'px off')
+    return out
+
+
+def rika(name, ms, keys, **more):
+    clip(name, ms, [(t, {b: {k: [round(float(a), 2) for a in v] for k, v in ch.items()} for b, ch in p.items()}, e) for t, p, e in keys], rig='rika', **more)
+
+
+def her_pose(bend=0.0, head=(18, 0, 0), jaw=0.0, down=0.0, sway=0.0, side=0.0, arm=None, droop=0.0, left=(4, 0, 0), fore=(-20, 0, 0)):
+    """Bent forward at the waist, the back and the shoulders together; the head is turned from the way the back points."""
+    p = {'body': {'rot': (bend * 0.45, 0, sway), 'pos': (0, -down, 0)}, 'spine': {'rot': (bend * 0.3, side * 0.5, 0)}, 'chest': {'rot': (bend * 0.25, side * 0.5, 0)},
+         'head': {'rot': head}, 'jaw': {'rot': (jaw, 0, 0)}, 'right_upper_arm': {'rot': (6, 0, 4)}, 'right_forearm': {'rot': (6, 0, 0)}, 'right_hand': {'rot': (0, 0, 0)},
+         'left_upper_arm': {'rot': left}, 'left_forearm': {'rot': fore}, 'left_hand': {'rot': (0, 0, 0)}, 'tail_1': {'rot': (0, 0, sway * 2)}, 'tail_4': {'rot': (0, sway * 3, 0)}}
+    return rika_hand(p, np.array(arm, float), droop) if arm is not None else p
+
+
+# Straight up out of the road, looking down at whoever kneels there, her head on one side.
+rika('mile_rika_loom', 4000, [(0, her_pose(6, (30, 0, 6)), LIN), (1300, her_pose(9, (32, 0, 9), 2, 0, 1.5), IO), (2700, her_pose(7, (31, 0, 4), 1, 0, -1.5), IO), (4000, her_pose(6, (30, 0, 6)), IO)], loop=True, loopStart=0, loopEnd=4000)
+# She bends down, and down; her hand stops short of theirs; and closes over it. When she goes, it is the last to let go.
+def their_hand(p):
+    """Where the hero's left hand is in pose p, on her rig: both stand where BrokenMile.KNEES and BrokenMile.RIKA have them, facing -x."""
+    grip = to_author(hand_frame(fk(p), 'left')[0]) * 0.9375 / 16
+    x, y, z = -5.1 - grip[2], grip[1], 3.1 - grip[0]
+    size = 0.85 / 16
+    return np.array([-(z - 3.9) / size, y / size, (x + 3.8) / size])
+
+
+# (Every key from the moment it closes is one of mile_taken's, 4000 ms on: the two hands go together.)
+taken = {4000: mix(out_, la=(-31, 0, -80), head=(2, 26, 0)), 4180: mix(out_, la=(-32, 0, -84), chest=(10, 10, -2)), 4900: mix(out_, chest=(20, 8, -2)), 6000: mix(out_, chest=(8, 8, 0)), 7400: mix(out_, chest=(4, 6, 0))}
+HAND = {t: their_hand(p) + np.array([0, 1, 0]) for t, p in taken.items()}
+near = HAND[4000] + np.array([-1, 8, 6])
+print('their hand, on her rig:', {t: np.round(h, 1).tolist() for t, h in HAND.items()})
+rika('mile_rika_bend', 8600, [
+    (0, her_pose(6, (30, 0, 6)), LIN), (1500, her_pose(28, (24, 0, 8), 2, 1), IO), (2700, her_pose(50, (8, 6, 10), 3, 3, arm=near + np.array([-4, 7, 4])), IO),
+    (3300, her_pose(54, (6, 8, 12), 2, 3.5, arm=near), IO), (3700, her_pose(53, (6, 8, 13), 2, 3.5, arm=near + np.array([0, 1, 1])), IO),
+    (4000, her_pose(56, (6, 8, 13), 0, 4, arm=HAND[4000]), IO), (4180, her_pose(56, (6, 8, 13), 0, 4, arm=HAND[4180]), OE), (4900, her_pose(57, (2, 10, 16), 0, 4.5, arm=HAND[4900]), IO),
+    (6000, her_pose(56, (2, 8, 14), 0, 4, arm=HAND[6000]), IO), (7400, her_pose(54, (2, 8, 12), 0, 4, arm=HAND[7400]), IO), (8600, her_pose(30, (20, 0, 6), 0, 2), IO)], hold=True, blendIn=300)
 print('sanctum clips written:', len(os.listdir(OUT)))
