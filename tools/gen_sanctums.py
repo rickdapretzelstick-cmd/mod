@@ -1280,7 +1280,7 @@ def last_crossing():
 
     RUBBLE = lambda: R.choice(['cobblestone', 'andesite', 'stone', 'gravel', 'light_gray_concrete', 'cobbled_deepslate', slab('smooth_stone'), slab('cobblestone'), slab('andesite')])
     ROAD = lambda: R.choices([CC('gray'), 'cyan_terracotta', 'gray_concrete_powder', 'cobbled_deepslate'], [16, 4, 2, 1])[0]
-    fill(-X, -5, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, 20, Z1, 'air')
+    fill(-X, -5, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, 30, Z1, 'air')
     for x in range(-X, X + 1):
         for z in range(Z0, Z1 + 1):
             walk = abs(x) > 5 and not (-4 <= z <= 4)

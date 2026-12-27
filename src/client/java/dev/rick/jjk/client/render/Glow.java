@@ -1036,24 +1036,46 @@ public final class Glow {
     public static void strip(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float r, float g, float b, float a, Vector3f cam) {
         if (pts.length < 2 || a <= 0.003f) return;
         submit(c, ps, (pose, buf) -> {
+            // One edge direction for each point, shared by the two pieces that meet there: with one for each piece, every bend was a crack.
+            Vector3f[] sides = new Vector3f[pts.length];
+            Vector3f last = null;
+            for (int i = 0; i < pts.length; i++) {
+                Vector3f p = pts[i], toCam = new Vector3f(cam).sub(p);
+                Vector3f in = i == 0 ? null : edge(pts[i - 1], p, toCam), out = i + 1 == pts.length ? null : edge(p, pts[i + 1], toCam);
+                Vector3f one = in == null ? out : in;
+                if (one == null) {
+                    sides[i] = last == null ? new Vector3f() : new Vector3f(last);
+                    continue;
+                }
+                Vector3f side = new Vector3f(one);
+                if (in != null && out != null) {
+                    side.add(in.dot(out) < 0 ? new Vector3f(out).negate() : out).normalize();
+                    // (As wide across each piece as it was, but no long spikes.)
+                    side.mul(1 / Math.max(0.6f, side.dot(in)));
+                }
+                side.mul(width);
+                if (last != null && last.dot(side) < 0) side.negate();
+                sides[i] = last = side;
+            }
             for (int i = 0; i + 1 < pts.length; i++) {
-                Vector3f p0 = pts[i], p1 = pts[i + 1];
-                Vector3f seg = new Vector3f(p1).sub(p0);
-                Vector3f toCam = new Vector3f(cam).sub(p0);
-                Vector3f side = seg.cross(toCam, new Vector3f());
-                if (side.lengthSquared() < 1e-8f) continue;
-                side.normalize(width);
+                Vector3f p0 = pts[i], p1 = pts[i + 1], s0 = sides[i], s1 = sides[i + 1];
                 float a0 = a * (float) Math.sin(Math.PI * i / (pts.length - 1)), a1 = a * (float) Math.sin(Math.PI * (i + 1) / (pts.length - 1));
-                buf.addVertex(pose, p0.x - side.x, p0.y - side.y, p0.z - side.z).setColor(r, g, b, 0f);
+                buf.addVertex(pose, p0.x - s0.x, p0.y - s0.y, p0.z - s0.z).setColor(r, g, b, 0f);
                 buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0);
                 buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1);
-                buf.addVertex(pose, p1.x - side.x, p1.y - side.y, p1.z - side.z).setColor(r, g, b, 0f);
+                buf.addVertex(pose, p1.x - s1.x, p1.y - s1.y, p1.z - s1.z).setColor(r, g, b, 0f);
                 buf.addVertex(pose, p0.x, p0.y, p0.z).setColor(r, g, b, a0);
-                buf.addVertex(pose, p0.x + side.x, p0.y + side.y, p0.z + side.z).setColor(r, g, b, 0f);
-                buf.addVertex(pose, p1.x + side.x, p1.y + side.y, p1.z + side.z).setColor(r, g, b, 0f);
+                buf.addVertex(pose, p0.x + s0.x, p0.y + s0.y, p0.z + s0.z).setColor(r, g, b, 0f);
+                buf.addVertex(pose, p1.x + s1.x, p1.y + s1.y, p1.z + s1.z).setColor(r, g, b, 0f);
                 buf.addVertex(pose, p1.x, p1.y, p1.z).setColor(r, g, b, a1);
             }
         });
+    }
+
+    /** Which way is across, for a piece of a strip seen from {@code toCam}; null: it is seen end on, or is no length at all. */
+    private static Vector3f edge(Vector3f from, Vector3f to, Vector3f toCam) {
+        Vector3f side = new Vector3f(to).sub(from).cross(toCam);
+        return side.lengthSquared() < 1e-8f ? null : side.normalize();
     }
 
     /** Brightness along a beam, 0..1+, at a distance along it (for {@link #prism}). */
