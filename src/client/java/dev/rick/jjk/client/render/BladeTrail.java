@@ -2,6 +2,7 @@ package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.anim.HandPos;
+import dev.rick.jjk.client.sanctum.SanctumClient;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import net.minecraft.client.Minecraft;
@@ -61,7 +62,7 @@ public final class BladeTrail {
         float time = now + partial;
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof LivingEntity le) || e.distanceToSqr(cam) > 64 * 64) continue;
-            if (!Combat.has(le, CombatStatus.NEW_SHADOW) || !Combat.has(le, CombatStatus.KATANA)) {
+            if (!SanctumClient.sword(le) || !Combat.has(le, CombatStatus.KATANA) && !SanctumClient.cast(le.getId())) {
                 TRAILS.remove(e.getId());
                 continue;
             }
@@ -114,13 +115,13 @@ public final class BladeTrail {
     /** Whether her clip has the sword back in its scabbard right now (hand on the hilt, or sliding along it). */
     public static boolean sheathedPose(int id) {
         dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
-        return top != null && within(top.clip.sheathedSpans, top.time);
+        return top != null && within(top.clip.sheathedSpans, Math.min(top.time, top.clip.duration));
     }
 
     /** Whether only the handle shows in her hand (the blade is passing the scabbard's mouth). */
     public static boolean bladeBare(int id) {
         dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
-        return top != null && within(top.clip.bareSpans, top.time);
+        return top != null && within(top.clip.bareSpans, Math.min(top.time, top.clip.duration));
     }
 
     /** How far her sheathed sword is slid out of the scabbard, 0..1 (only means something in {@link #sheathedPose}). */
@@ -152,7 +153,7 @@ public final class BladeTrail {
     public static boolean sheathInHand(int id) {
         dev.rick.jjk.client.anim.AnimPlayer.Instance top = topOf(id);
         if (top == null || top.stopping || top.clip.name.startsWith("miwa_never") || top.clip.name.equals("miwa_unseal")) return false;
-        return top.clip.name.startsWith("miwa_guard") || !top.clip.cuts.isEmpty() && !within(top.clip.sheathedSpans, top.time);
+        return top.clip.name.startsWith("miwa_guard") || !top.clip.cuts.isEmpty() && !within(top.clip.sheathedSpans, Math.min(top.time, top.clip.duration));
     }
 
     /** Whether her drawn sword is mid-cut on this entity (too fast to see: not drawn, only its slash). */
@@ -171,7 +172,7 @@ public final class BladeTrail {
      */
     private static void emitSlashes(Minecraft mc, float time, float partial) {
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (!(e instanceof LivingEntity le) || !Combat.has(le, CombatStatus.NEW_SHADOW) && !Combat.has(le, CombatStatus.CURSED_PARTNERS)) continue;
+            if (!(e instanceof LivingEntity le) || !SanctumClient.sword(le) && !Combat.has(le, CombatStatus.CURSED_PARTNERS)) continue;
             dev.rick.jjk.client.anim.AnimPlayer p = dev.rick.jjk.client.anim.ClientAnimations.player(le.getId());
             if (p == null || Combat.has(le, CombatStatus.SWORD_SEALED)) continue;
             for (dev.rick.jjk.client.anim.AnimPlayer.Instance i : p.ordered()) {

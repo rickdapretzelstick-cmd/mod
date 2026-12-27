@@ -107,7 +107,8 @@ public final class HushBuilds {
         }
     }
 
-    record Change(BlockPos at, BlockState state) {}
+    /** ({@code down}: and on down through whatever isn't ground.) */
+    record Change(BlockPos at, BlockState state, boolean down) {}
 
     private static final Long2ObjectLinkedOpenHashMap<CompletableFuture<Raw>> RAW = new Long2ObjectLinkedOpenHashMap<>();
     /** What the seed makes of a chunk, copied while there was no time left for the rest. */
@@ -147,19 +148,19 @@ public final class HushBuilds {
 
     /** Whether the chunk is as it is meant to be seen. (Always, in any other world.) */
     public static boolean ready(ServerLevel l, int cx, int cz) {
-        return !Hush.is(l) || !on() || done(l).at.containsKey(ChunkPos.pack(cx, cz));
+        return !Hush.is(l) || done(l).at.containsKey(ChunkPos.pack(cx, cz));
     }
 
     /** Somebody is about to arrive round there. */
     static void want(ServerLevel hush, ChunkPos c) {
-        if (!Hush.is(hush) || !on()) return;
+        if (!Hush.is(hush)) return;
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) WANTED.put(ChunkPos.pack(c.x() + x, c.z() + z), hush.getServer().getTickCount() + 300L);
     }
 
     /** Has the nine chunks round {@code c} done now, however long it takes (an operator's crossing, or a test). */
     public static void now(ServerLevel hush, ChunkPos c) {
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) hush.getChunk(c.x() + x, c.z() + z);
-        if (!Hush.is(hush) || !on()) return;
+        if (!Hush.is(hush)) return;
         long until = System.nanoTime() + 15_000_000_000L;
         want(hush, c);
         hush.getServer().managedBlock(() -> {
@@ -177,7 +178,6 @@ public final class HushBuilds {
         int t = server.getTickCount();
         if (t % 100 == 0) seen(hush);
         if (t % 1200 == 0) sweep(hush);
-        if (!on()) return;
         WANTED.long2LongEntrySet().removeIf(e -> e.getLongValue() < t);
         if (!hush.players().isEmpty() || !WANTED.isEmpty() || !JOBS.isEmpty()) work(hush);
         // (What was read is not kept once nobody is there: the world goes on being built.)
@@ -234,8 +234,18 @@ public final class HushBuilds {
         Job j = new Job(c);
         // (A gate stands in the middle of its square: no other square's can reach in here.)
         CompletableFuture<HushGates.Gate> gate = HushGates.find(hush, c.getMiddleBlockX(), c.getMiddleBlockZ());
-        j.plan = CompletableFuture.allOf(nine.toArray(CompletableFuture[]::new)).thenCombineAsync(gate, (v, g) ->
-                plan(c, nine.stream().map(CompletableFuture::join).toList(), List.of(new BoundingBox(g.at()).inflatedBy(5, 11, 5))), Util.backgroundExecutor());
+        CompletableFuture<List<HushPlaces.Place>> places = HushPlaces.all(hush);
+        List<CompletableFuture<?>> all = new ArrayList<>(nine);
+        all.add(gate);
+        all.add(places);
+        MinecraftServer server = hush.getServer();
+        j.plan = CompletableFuture.allOf(all.toArray(CompletableFuture[]::new)).thenApplyAsync(v -> {
+            List<BoundingBox> taken = new ArrayList<>(List.of(new BoundingBox(gate.join().at()).inflatedBy(5, 11, 5)));
+            for (HushPlaces.Place p : places.join()) taken.add(HushPlaces.box(server, p));
+            List<Change> what = new ArrayList<>(plan(c, nine.stream().map(CompletableFuture::join).toList(), taken));
+            for (HushPlaces.Place p : places.join()) what.addAll(HushPlaces.in(hush, p, c));
+            return what;
+        }, Util.backgroundExecutor());
         JOBS.put(k, j);
     }
 
@@ -254,6 +264,11 @@ public final class HushBuilds {
             if ((j.next & 7) == 0 && System.nanoTime() > until) return false;
             Change c = all.get(j.next);
             hush.setBlock(c.at, c.state, PUT);
+            if (c.down) for (BlockPos.MutableBlockPos d = c.at.mutable().move(Direction.DOWN); d.getY() > c.at.getY() - 40; d.move(Direction.DOWN)) {
+                BlockState under = hush.getBlockState(d);
+                if (!under.canBeReplaced() && under.isSolid()) break;
+                hush.setBlock(d, c.state, PUT);
+            }
             put++;
             if (counted != null) counted.merge((counted.size() < 3 ? c.at.toShortString() + " " : "") + c.state.getBlock() + " for " + hush.getServer().overworld().getBlockState(c.at).getBlock(), 1, Integer::sum);
         }
@@ -293,6 +308,7 @@ public final class HushBuilds {
     private static @Nullable CompletableFuture<Raw> raw(ServerLevel hush, ChunkPos c, long until) {
         CompletableFuture<Raw> known = RAW.getAndMoveToLast(c.pack());
         if (known != null) return known;
+        if (!on()) return CompletableFuture.completedFuture(Raw.none(c));
         ServerLevel over = hush.getServer().overworld();
         LevelChunk seed = hush.getChunkSource().getChunkNow(c.x(), c.z());
         // (One that is done already no longer shows what the seed makes; then only what is plainly somebody's counts.)
@@ -464,7 +480,7 @@ public final class HushBuilds {
         }
         webs(nine, c, theirs, left, put);
         List<Change> out = new ArrayList<>(put.size());
-        put.forEach((p, s) -> out.add(new Change(p, s)));
+        put.forEach((p, s) -> out.add(new Change(p, s, false)));
         // (From the ground up, so that what stands on something finds it there.)
         out.sort(Comparator.<Change>comparingInt(o -> o.at.getY()).thenComparingLong(o -> o.at.asLong()));
         return out;

@@ -1,6 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.fx.ClientFx;
 import dev.rick.jjk.firstdeath.Keepsakes;
 import dev.rick.jjk.firstdeath.Thought;
@@ -9,21 +10,23 @@ import dev.rick.jjk.sanctum.Stage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import dev.rick.jjk.client.cinematic.CinematicPanels;
 import dev.rick.jjk.sanctum.Script;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +34,7 @@ import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntUnaryOperator;
 
 import static dev.rick.jjk.sanctum.EveningLine.*;
 
@@ -41,45 +45,14 @@ import static dev.rick.jjk.sanctum.EveningLine.*;
 final class EveningLineScene extends Scene {
     static final Scene IT = new EveningLineScene();
 
-    /** One block of the carriage, by its place in it. Doors (which: -1 or 1 to the side it slides) stand apart. */
-    private record Part(int x, int y, int z, BlockState state, int door) {}
-
-    private static final int HALF = 10;
-    private static List<Part> car;
+    /** The train (tools/gen_bullet_train.py): its paint, what of it shines, its glass. */
+    private static final RenderType PAINT = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/bullet_train.png")),
+            SHINE = RenderTypes.entityTranslucentEmissive(JJK.id("textures/entity/sanctum/bullet_train_glow.png")),
+            GLASS = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/bullet_train.png"));
+    /** Half a doorway, and how far into the tunnels anything is drawn (their ends are black walls). */
+    private static final float LEAF = 0.95f, REACH = 26;
 
     private EveningLineScene() {}
-
-    private static BlockState turned(BlockState b, Direction d) {
-        return b.setValue(StairBlock.FACING, d);
-    }
-
-    private static List<Part> car() {
-        if (car != null) return car;
-        List<Part> c = new ArrayList<>();
-        BlockState cream = Blocks.SMOOTH_QUARTZ.defaultBlockState(), teal = Blocks.WARPED_PLANKS.defaultBlockState(), floor = Blocks.SPRUCE_PLANKS.defaultBlockState(),
-                glass = Blocks.GLASS.defaultBlockState(), roof = Blocks.CONCRETE.lightGray().defaultBlockState(), seat = turned(Blocks.MANGROVE_STAIRS.defaultBlockState(), Direction.SOUTH),
-                lamp = Blocks.SEA_LANTERN.defaultBlockState(), frame = Blocks.POLISHED_ANDESITE.defaultBlockState();
-        for (int x = -HALF; x <= HALF; x++) {
-            boolean end = Math.abs(x) == HALF, door = x >= -5 && x <= -3 || x >= 2 && x <= 4;
-            for (int z = 3; z <= 8; z++) {
-                c.add(new Part(x, -1, z, z == 3 || z == 8 || end ? frame : floor, 0));
-                if (z > 3 && z < 8) c.add(new Part(x, 4, z, !end && x % 4 == 0 && (z == 5 || z == 6) ? lamp : roof, 0));
-            }
-            for (int y = 0; y <= 3; y++) {
-                BlockState wall = y == 0 ? teal : y == 3 ? cream : x % 3 == 0 ? cream : glass;
-                if (!door || y == 3) c.add(new Part(x, y, 3, door ? teal : wall, 0));
-                else if (x != -4 && x != 3) c.add(new Part(x, y, 3, y == 0 ? teal : glass, x == -5 || x == 2 ? -1 : 1));
-                else c.add(new Part(x, y, 3, y == 0 ? teal : glass, x == -4 ? -1 : 1));
-                c.add(new Part(x, y, 8, wall, 0));
-                if (end) for (int z = 4; z <= 7; z++) c.add(new Part(x, y, z, y == 0 ? teal : y == 3 ? cream : z == 4 || z == 7 ? cream : glass, 0));
-            }
-            if (Math.abs(x) <= 8 && x != -6 && x != 6) c.add(new Part(x, 0, 7, seat, 0));
-        }
-        // Rails to hold on to.
-        for (int x : new int[] {-6, 6}) for (int y = 0; y <= 3; y++) c.add(new Part(x, y, 7, Blocks.IRON_BARS.defaultBlockState(), 0));
-        car = List.copyOf(c);
-        return car;
-    }
 
     // ---------------------------------------------------------------- drawn
 
@@ -87,22 +60,68 @@ final class EveningLineScene extends Scene {
     void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, float t) {
         double train = train(t);
         if (!Double.isNaN(train)) {
-            float open = doors(t) * 1.45f;
-            BlockPos lit = BlockPos.containing(s.at(0, 1.5, 5));
-            for (Part p : car()) {
-                double x = p.x + train ;
-                double z = p.z;
-                if (p.door != 0) {
-                    x += p.door * open;
-                    if (open > 0.01) z -= 0.14;
-                }
-                ScenePieces.block(c, ps, cam, level, s, p.state, x, p.y, z, lit);
-            }
+            drawTrain(c, ps, cam, level, s, (float) train, doors(t));
+        }
+        // What one holds on to on a train.
+        if (t >= RIDE && t < COURAGE + 40) {
+            strap(c, ps, cam, s, EveningLine.hero(RIDE), -90);
+            for (int i = 0; i < EveningLine.crowd(); i++) strap(c, ps, cam, s, EveningLine.passer(i, RIDE), EveningLine.passerYaw(i, RIDE));
         }
         if (t >= RIDE && t < COURAGE + 28) country(c, ps, cam, level, s, t);
         if (t >= NIGHT && t < s.sanctum().given) {
             ScenePieces.item(c, ps, cam, level, s, new ItemStack(Keepsakes.of(Thought.HAKARI)), FOUND.add(0, 0.03, 0), new Quaternionf().rotationY(0.5f).rotateX((float) Math.PI / 2), 0.62f);
         }
+    }
+
+    /** All of it, its middle {@code x} along the line and its doors so far open: one car between two long noses. */
+    private static void drawTrain(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, float x, float open) {
+        SceneMesh m = SceneMesh.get("bullet_train");
+        // The day on its sides, stretch by stretch (none in the tunnels); its own lamps within.
+        int[] day = new int[61];
+        for (int i = 0; i < day.length; i++) {
+            BlockPos at = BlockPos.containing(s.at(i - 30, 3, 5));
+            day[i] = LightCoordsUtil.pack(Math.min(6, level.getBrightness(LightLayer.BLOCK, at)), level.getBrightness(LightLayer.SKY, at));
+        }
+        IntUnaryOperator out = i -> day[Mth.clamp(i + 30, 0, 60)], in = i -> LightCoordsUtil.pack(14, 6);
+        // They step out of the wall, then slide along it.
+        float step = Mth.clamp(open * 6, 0, 1) * 0.05f, slide = open * open * (3 - 2 * open) * 0.93f;
+        Vec3 o = s.at(0, 0, 0);
+        ps.pushPose();
+        ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
+        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
+        c.submitCustomGeometry(ps, PAINT, (p, b) -> {
+            m.put(p, b, "car", SceneMesh.OUT, x, false, REACH, out);
+            m.put(p, b, "car", SceneMesh.IN, x, false, REACH, in);
+            for (int e = 0; e < 2; e++) m.put(p, b, "nose", SceneMesh.OUT, x, e == 1, REACH, out);
+        });
+        c.submitCustomGeometry(ps, SHINE, (p, b) -> {
+            m.put(p, b, "car", SceneMesh.LIT, x, false, REACH, in);
+            m.put(p, b, "nose", SceneMesh.LIT, x, false, REACH, in);
+        });
+        c.submitCustomGeometry(ps, GLASS, (p, b) -> m.put(p, b, "glass", SceneMesh.IN, x, false, REACH, in));
+        ps.translate(0, 0, 0.045f - step);
+        c.submitCustomGeometry(ps, PAINT, (p, b) -> {
+            for (float d : new float[] {(float) DOOR, (float) DOOR2}) for (int e = 0; e < 2; e++) {
+                float at = x + d + (e == 0 ? -1 : 1) * (LEAF + slide);
+                m.put(p, b, "leaf", SceneMesh.OUT, at, e == 1, REACH, out);
+                m.put(p, b, "leaf", SceneMesh.IN, at, e == 1, REACH, in);
+            }
+        });
+        c.submitCustomGeometry(ps, GLASS, (p, b) -> {
+            for (float d : new float[] {(float) DOOR, (float) DOOR2}) for (int e = 0; e < 2; e++) m.put(p, b, "leaf_glass", SceneMesh.OUT, x + d + (e == 0 ? -1 : 1) * (LEAF + slide), e == 1, REACH, out);
+        });
+        ps.popPose();
+    }
+
+    /** In the right hand of somebody who stands at {@code at} with that arm up. */
+    private static void strap(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, Vec3 at, float yaw) {
+        double a = Math.toRadians(yaw), x = at.x - Math.cos(a) * 0.36 - Math.sin(a) * 0.12, z = at.z - Math.sin(a) * 0.36 + Math.cos(a) * 0.12;
+        Vec3 o = s.at(x, 1.89, z);
+        ps.pushPose();
+        ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
+        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
+        c.submitCustomGeometry(ps, PAINT, (p, b) -> SceneMesh.get("bullet_train").put(p, b, "strap", SceneMesh.IN, 0, false, REACH, i -> LightCoordsUtil.pack(14, 6)));
+        ps.popPose();
     }
 
     /** How far the train has come since the last station. */
@@ -116,7 +135,19 @@ final class EveningLineScene extends Scene {
     }
 
     private static void country(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, float t) {
-        double gone = gone(t);
+        double gone = gone(t), last = gone(COURAGE + 28);
+        // On the platform's side a cutting, right by the glass (the station is behind it, until they are there).
+        BlockState[] bank = {Blocks.STONE_BRICKS.defaultBlockState(), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState()};
+        BlockPos near = BlockPos.containing(s.at(0, 1.5, 5));
+        for (int i = -14; i <= 14; i++) {
+            long n = (long) Math.floor(gone) + i;
+            if (n > last - 12) continue;
+            boolean pier = Math.floorMod(n, 9L) == 0;
+            for (int y = 0; y <= 4; y++) {
+                int r = (int) Math.floorMod(n * 5171L + y * 977L, 13L);
+                ScenePieces.block(c, ps, cam, level, s, y == 4 ? Blocks.OAK_LEAVES.defaultBlockState() : bank[pier ? 0 : r < 6 ? 0 : r < 9 ? 1 : r < 12 ? 2 : 3], n - gone, y, pier ? 2.0 : 1.55, near);
+            }
+        }
         BlockPos lit = BlockPos.containing(s.at(0, 3, 12));
         BlockState hedge = Blocks.OAK_LEAVES.defaultBlockState(), post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), fence = Blocks.SPRUCE_PLANKS.defaultBlockState(),
                 trunk = Blocks.OAK_LOG.defaultBlockState(), flowers = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState();
@@ -151,7 +182,7 @@ final class EveningLineScene extends Scene {
     void tick(ClientLevel level, Stage s, int was, int t) {
         // Light in the carriage for as long as there is one, and the bench's strip of country cleared while it runs.
         boolean train = !Double.isNaN(train(t));
-        for (int x = -8; x <= 8; x += 4) for (int z = 5; z <= 6; z++) SanctumClient.set(level, s, x, 2, z, train ? Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 13) : null);
+        for (int x = -8; x <= 8; x += 4) for (int z = 5; z <= 6; z++) SanctumClient.set(level, s, x, 2, z, train ? Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15) : null);
         if (at(was, t, RIDE)) for (int x = -22; x <= 22; x++) for (int z = 9; z <= 13; z++) for (int y = 5; y >= -1; y--) {
             if (!SanctumClient.there(level, s, x, y, z).isAir() && !(Math.abs(x) >= 22)) SanctumClient.set(level, s, x, y, z, Blocks.AIR.defaultBlockState());
         }
@@ -207,7 +238,7 @@ final class EveningLineScene extends Scene {
             ScenePieces.play(level, s, -3, 1, 3, SoundEvents.IRON_DOOR_CLOSE, 0.8f, 0.8f);
         }
         // Pages.
-        for (int b : new int[] {RIDE + 40, RIDE + 78, MORNING + 20, MORNING + 44}) if (at(was, t, b)) ScenePieces.play(level, s, 2.6, 1, 6, SoundEvents.BOOK_PAGE_TURN, 0.9f, 1);
+        for (int b : new int[] {RIDE + 40, RIDE + 78, MORNING + 20, MORNING + 44}) if (at(was, t, b)) ScenePieces.play(level, s, 3.3, 1, 7.5, SoundEvents.BOOK_PAGE_TURN, 0.9f, 1);
         // A small tune that grows up with them: bare at first, whole when she takes his hand; and quicker for the win.
         if (t < WIN) tune(level, s, t);
         for (int i = 0; i < 6; i++) if (at(was, t, match(i))) ScenePieces.play(level, s, 6.2, 1.5, -2.3, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.5f, 0.8f + i * 0.12f);
@@ -245,7 +276,7 @@ final class EveningLineScene extends Scene {
             new Script.Cue(MORNING + 42, "line_notice"), new Script.Cue(DAYS, "line_wave"), new Script.Cue(DAYS + 40, "line_talk"),
             new Script.Cue(DAYS + 80, "line_wait"), new Script.Cue(RAIN, "line_sit_talk"), new Script.Cue(RAIN + 62, "line_sit"),
             new Script.Cue(RAIN + 118, "line_sit_talk"), new Script.Cue(HAND, "line_wait"), new Script.Cue(HAND + 58, "line_take"),
-            new Script.Cue(AWAY - 26, "line_stroll"), new Script.Cue(AWAY, "line_window_her"));
+            new Script.Cue(AWAY - 26, "line_led"), new Script.Cue(AWAY, "line_window_her"));
     private static final String[] LOOKS = {"commuter_a", "commuter_b", "commuter_c", "commuter_a", "commuter_b"};
 
     @Override
@@ -278,8 +309,18 @@ final class EveningLineScene extends Scene {
     }
 
     @Override
+    Sky sky(float t) {
+        if (t < RIDE) return new Sky(0xE8935A, 0x4B5A8C, 0xFFC79A, 0.66f);
+        if (t < MORNING) return new Sky(0xD97B55, 0x3E4878, 0xFFB58A, 0.55f);
+        if (t < DAYS) return new Sky(0xF4D9B8, 0x7FB0E0, 0xFFE9CC, 0.92f);
+        if (t < DAYS + 80) return new Sky(0xC4DDF2, t < DAYS + 40 ? 0x6FA6E6 : 0x5E9AE6, 0xFFFFFF, 1);
+        if (t < RAIN) return new Sky(0xF0A060, 0x5668A0, 0xFFC48C, 0.78f);
+        return t < NIGHT ? new Sky(0x465060, 0x2E3642, 0xC4D0E4, 0.62f) : new Sky(0x18203A, 0x080B1A, 0x7C8CC8, 0.3f);
+    }
+
+    @Override
     float rain(float t) {
-        return t >= RAIN && t < NIGHT ? 1 : 0;
+        return t >= RAIN && t < NIGHT ? 0.55f : 0;
     }
 
     @Override
@@ -297,13 +338,13 @@ final class EveningLineScene extends Scene {
         cut.to(60, 50, k -> cut.f(v(cut.me().x + 3.5 - 0.4 * k, 1.35, 1.75), v(cut.me().x, 1.3, cut.me().z)));
         cut.to(RIDE, 58, k -> cut.f(v(-1.0, 1.75, 6.7), v(-3.4, 1.35, Math.min(5, cut.me().z + 0.6))));
         // Past his shoulder to her; the book; him, not looking.
-        cut.to(RIDE + 58, 48, k -> cut.f(v(-3.9 + 0.35 * k, 1.85, 4.75), v(2.6, 1.05, 6.7)));
-        cut.to(RIDE + 98, 42, k -> cut.f(v(2.1 + 0.2 * k, 1.5 - 0.05 * k, 5.35 + 0.15 * k), v(3.6, 1.0, 7.1)));
-        cut.to(COURAGE, 40, k -> cut.f(v(-0.35 - 0.2 * k, 1.5, 6.1), v(-2.2, 1.5, 5.2)));
+        cut.to(RIDE + 58, 48, k -> cut.f(v(-3.9 + 0.35 * k, 1.85, 4.75), v(3.4, 1.05, 7.0)));
+        cut.to(RIDE + 98, 42, k -> cut.f(v(1.8 + 0.2 * k, 1.32, 7.25), v(3.7, 1.13, 7.8)));
+        cut.to(COURAGE, 40, k -> cut.f(v(-0.35 - 0.2 * k, 1.5, 6.5), v(-2.2, 1.5, 5.65)));
         // He walks over; and there are people everywhere; and nobody by the window.
-        cut.to(COURAGE + 28, 50, k -> cut.f(v(cut.me().x - 1.9, 1.75, 4.65), v(3.2, 1.15, 6.7)));
+        cut.to(COURAGE + 28, 50, k -> cut.f(v(cut.me().x - 1.9, 1.75, 4.65), v(3.6, 1.15, 7.4)));
         cut.to(COURAGE + 74, 60, k -> cut.f(v(-1.9 + 0.3 * k, 1.75, 6.2), v(3.0, 1.15, 5.0)));
-        cut.to(MORNING, 46, k -> cut.f(v(1.9 + 0.35 * k, 1.45, 5.4), v(3.65, 0.75, 7.3)));
+        cut.to(MORNING, 46, k -> cut.f(v(1.75 + 0.35 * k, 1.5, 6.3), v(3.8, 0.7, 7.8)));
         // The next morning.
         cut.to(MORNING + 42, 52, k -> cut.f(v(-6.3 + 0.4 * k, 1.75, 1.7), v(0.2, 1.2, 0.2)));
         cut.to(DAYS, 40, k -> cut.f(v(-1.35 + 0.35 * k, 1.5, 0.75), v(0.9, 1.4, 0.3)));
@@ -322,24 +363,30 @@ final class EveningLineScene extends Scene {
         // Away together.
         cut.to(NIGHT, 50, k -> {
             double x = Math.min(16, train(SanctumClient.now()));
-            return cut.f(v(1.6 + 0.15 * x, 1.75, 0.6), v(x, 1.5, 4.6));
+            return cut.f(v(-0.7 + 0.3 * x, 1.75, 1.0), v(x - 1.62, 1.5, 3.7));
         });
         // Home alone, on air; the ground by the machine.
         cut.to(TICKET - 12, 52, k -> cut.f(v(cut.me().x + 3.1, 1.45, -2.6), v(cut.me().x, 1.2, cut.me().z)));
         cut.to(NUMBERS, 56, k -> cut.f(v(8.0 - 0.15 * k, 0.32 + 0.35 * k, -1.35), v(6.45, 0.75 + 0.25 * k, -2.45)));
         // The numbers: closer, and closer.
         cut.to(WIN, 44, k -> cut.f(v(8.0 - 0.75 * k, 1.5, -1.55 - 0.3 * k), v(6.15, 1.38, -2.35)));
-        cut.to(WIN + 30, 56, k -> cut.f(v(8.3, 1.2, -1.3), v(6.15, 1.2, -2.35)));
+        cut.to(WIN + 30, 56, k -> cut.f(v(8.3 + 0.3 * k, 1.2, -1.3), v(6.15, 1.2, -2.35)));
         // Every lamp in the place.
         cut.to(END, 66, k -> {
             double e = k * k * (3 - 2 * k);
-            return cut.f(v(6.6 + 2.4 * e, 1.7 + 6.6 * e, 1.9 + 16 * e), v(6.1 - 5 * e, 1.3 + 5.2 * e, -2.4 - 2 * e));
+            // (Between the posts, over the wall, past the sign.)
+            return cut.f(v(9.3 - 0.9 * e, 1.3 + 3.2 * e, 1.5 + 12.5 * e), v(7.8 - 0.6 * e, 1.5 + 0.9 * e, -2.0));
         });
     }
 
     // ---------------------------------------------------------------- over it
 
     private static final int HERS = 0xFFF2C35A;
+
+    @Override
+    Voice voice(int color) {
+        return color == HERS ? new Voice("bright", 1.36f, 0.16f) : super.voice(color);
+    }
     private static final int[] DRAWN = {4, 13, 21, 28, 36, 42};
 
     @Override

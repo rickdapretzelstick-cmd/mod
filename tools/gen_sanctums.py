@@ -66,9 +66,9 @@ class Build:
         palette = []
         for s in pal:
             n, _, props = s.partition('[')
-            e = {'Name': 'minecraft:' + n}
+            e = {'id': 'minecraft:' + n}
             if props:
-                e['Properties'] = dict(q.split('=') for q in props[:-1].split(','))
+                e['properties'] = dict(q.split('=') for q in props[:-1].split(','))
             palette.append(e)
         at = [0.5 - lo[0], float(-lo[1]), 0.5 - lo[2]]
         marker = {'pos': Doubles(at), 'blockPos': [-lo[0], -lo[1], -lo[2]],
@@ -292,5 +292,980 @@ def evening_line():
     # (No worldgen: it is to stand in the Hush, never in the normal world. docs/THE_HUSH.md)
 
 
+# ------------------------------------------------------------------ The Old Collection: a school nobody has been to for years
+def old_collection():
+    """The table in the old store room is the heart. One walks in from -z: the gate (z -51), the yard, the front doors (z -30), the
+    hall of shoe lockers, the corridor along x (z -18..-15), the passage at its back (z -13..-8) and the old timber wing round the
+    store room (z -7..8). Classrooms on both sides, more of them up the stairs at the east end."""
+    b, R = Build(), random.Random(1911)
+    X = 28
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    stair = lambda m, f, h='bottom', sh='straight': f'{m}_stairs[facing={f},half={h},shape={sh},waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    BRICK = lambda: R.choices(['bricks', 'terracotta', 'granite'], [22, 1, 1])[0]
+    STONE = lambda: R.choices(['stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks'], [8, 1, 1])[0]
+    LAMP = 'lantern[hanging=true,waterlogged=false]'
+    pane = lambda a: 'glass_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % ((('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false')))
+    fence = lambda m, *d: f'{m}_fence[' + ','.join(f'{k}={"true" if k in d else "false"}' for k in ('east', 'north', 'south')) + f',waterlogged=false,west={"true" if "west" in d else "false"}]'
+    leaves = lambda m: f'{m}_leaves[distance=1,persistent=true,waterlogged=false]'
+
+    def door(x, y, z, m, side):
+        """Standing open, flat against the post on its ``side`` (-1: west, 1: east). (Facing north, the left hinge is the west one.)"""
+        for i, h in enumerate(('lower', 'upper')):
+            b.set(x, y + i, z, '%s_door[facing=north,half=%s,hinge=%s,open=true,powered=false]' % (m, h, 'left' if side < 0 else 'right'))
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -5, -52, X, -2, 12, 'dirt')
+    fill(-X, -1, -52, X, -1, 12, 'grass_block[snowy=false]')
+    fill(-X, 0, -52, X, 21, 12, 'air')
+
+    # ---- the yard: a wall and a gate, the walk up to the doors, old trees, somewhere to leave a bicycle
+    for x in range(-X, X + 1):
+        if abs(x) > 3:
+            b.set(x, 0, -51, BRICK())
+            b.set(x, 1, -51, BRICK() if x % 5 == 0 else fence('dark_oak', 'east', 'west'))
+            if x % 5 == 0:
+                b.set(x, 2, -51, slab('stone_brick'))
+    for s in (-1, 1):
+        for z in range(-50, 11):
+            b.set(s * X, 0, z, BRICK())
+            b.set(s * X, 1, z, slab('stone_brick'))
+        fill(s * 4, 0, -51, s * 4, 3, -51, BRICK)
+        b.set(s * 4, 4, -51, STONE())
+        b.set(s * 4, 5, -51, 'lantern[hanging=false,waterlogged=false]')
+    fill(-3, -1, -52, 3, -1, -31, lambda: R.choices(['stone_bricks', 'andesite', 'gravel', 'mossy_stone_bricks'], [8, 3, 2, 2])[0])
+    fill(4, -1, -34, 24, -1, -32, lambda: R.choice(['gravel', 'gravel', 'andesite']))
+    fill(-24, -1, -34, -4, -1, -32, lambda: R.choice(['gravel', 'gravel', 'andesite']))
+    for tx, tz, m in ((-11, -43, 'cherry'), (-21, -38, 'oak'), (10, -46, 'cherry'), (-20, -48, 'cherry'), (22, -47, 'oak')):
+        h = R.randint(4, 6)
+        for x in range(tx - 4, tx + 5):
+            for z in range(tz - 3, tz + 4):
+                for y in range(h - 1, h + 4):
+                    d = math.sqrt(((x - tx) / 1.05) ** 2 + (z - tz) ** 2 + ((y - h - 0.6) * 1.35) ** 2)
+                    if d < 3.3 - R.random() * 0.8 and -X < x < X and z > -51:
+                        b.set(x, y, z, leaves(m))
+        fill(tx, 0, tz, tx, h + 1, tz, log(m + '_log'))
+        for _ in range(16):
+            x, z = tx + R.randint(-4, 4), tz + R.randint(-3, 3)
+            if b.get(x, 0, z) == 'air' and b.get(x, -1, z).startswith('grass') and m == 'cherry':
+                b.set(x, 0, z, 'pink_petals[facing=%s,flower_amount=%d]' % (R.choice(['north', 'east', 'south', 'west']), R.randint(2, 4)))
+    for z in (-46, -38):  # benches along the walk
+        for s, f in ((-1, 'west'), (1, 'east')):
+            for d in (0, 1):
+                b.set(s * 5, 0, z + d, stair('spruce', f))
+    # (The flag is long gone.)
+    fill(7, -1, -38, 7, -1, -38, STONE)
+    for y in range(0, 9):
+        b.set(7, y, -38, fence('spruce'))
+    # The bicycle shed.
+    for x in (14, 18, 22):
+        fill(x, 0, -40, x, 2, -40, fence('dark_oak'))
+        fill(x, 0, -37, x, 1, -37, fence('dark_oak'))
+    for x in range(13, 24):
+        for z in range(-41, -35):
+            b.set(x, 3 if z < -38 else 2, z, slab('waxed_weathered_cut_copper', 'bottom' if z < -38 else 'top'))
+    for x in range(15, 22, 2):
+        b.set(x, 0, -39, 'iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]')
+        b.set(x, 0, -38, 'iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]')
+
+    # ---- the main building: two floors, a corridor along the back of both
+    x0, x1, z0, z1 = -24, 24, -30, -14
+    fill(x0, -3, z0, x1, -2, z1, STONE)
+    fill(x0, -1, z0, x1, -1, z1, 'spruce_planks')
+    fill(x0, 5, z0, x1, 5, z1, 'spruce_planks')
+    fill(x0, 11, z0, x1, 11, z1, 'spruce_planks')
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            ex, ez = x in (x0, x1), z in (z0, z1)
+            if not (ex or ez):
+                continue
+            pier = ex and ez or ez and x % 5 == 0 or ex and z in (-25, -19)
+            for y in range(0, 12):
+                f = y - (6 if y >= 6 else 0)
+                m = STONE() if y == 0 or y == 5 and not pier else 'smooth_stone' if y == 11 else BRICK()
+                if not pier and 1 <= f <= 3 and y not in (5, 11):
+                    m = pane('x' if ez else 'z')
+                b.set(x, y, z, m)
+    # Walls within: the corridor's (doorways and a strip of windows to it), and between the rooms.
+    WALL = lambda y: 'spruce_planks' if y % 6 == 0 else 'white_terracotta' if y % 6 > 1 else 'stripped_spruce_wood[axis=y]'
+    for fl in (0, 6):
+        for x in range(x0 + 1, x1):
+            for y in range(5):
+                b.set(x, fl + y, -19, WALL(fl + y))
+            if x % 5 and not -5 <= x <= 5:
+                b.set(x, fl + 2, -19, pane('x'))
+        for x in (-15, -5, 5, 15):
+            for z in range(-29, -19):
+                for y in range(5):
+                    b.set(x, fl + y, z, WALL(fl + y))
+        doors = (-20, -10, 10, 19) if fl == 0 else (-20, -10, 0, 10, 19)
+        for x in doors:
+            for y in range(3):
+                b.set(x, fl + y, -19, 'air')
+                if fl == 0 and x == 19 or x == 0:
+                    b.set(x + 1, fl + y, -19, 'air')
+                    b.set(x - 1, fl + y, -19, 'air')
+            if not (fl == 0 and x == 19 or x == 0):
+                door(x, fl, -19, 'spruce', 1 if x > 0 else -1)
+                b.set(x, fl + 2, -19, pane('x'))
+        # Its lamps: not many still burn.
+        for i, x in enumerate(range(-20, 21, 5)):
+            if i % 2 == 0:
+                b.set(x, fl + 4, -17, LAMP)
+    # Along the corridor: lockers under the windows, a runner worn through, notice boards.
+    for fl in (0, 6):
+        for x in range(x0 + 2, x1 - 1):
+            if fl == 0 and -4 <= x <= 4:
+                continue
+            if x % 5 in (1, 2) and x % 10 < 5:
+                b.set(x, fl, -15, 'barrel[facing=north,open=false]')
+                if R.random() < 0.4:
+                    b.set(x, fl + 1, -15, R.choice(['potted_fern', 'candle[candles=2,lit=false,waterlogged=false]', 'potted_dead_bush', 'flower_pot']))
+    # The hall: open to the corridor, front doors standing open, the shoe lockers in rows.
+    fill(-4, 0, -19, 4, 3, -19, 'air')
+    for x in (-4, 4):
+        b.set(x, 3, -19, stair('spruce', 'west' if x < 0 else 'east', 'top'))
+    fill(-4, -1, -29, 4, -1, -25, lambda: R.choice(['polished_andesite', 'polished_andesite', 'andesite']))
+    fill(-2, 0, -30, 2, 1, -30, 'air')
+    fill(-2, 2, -30, 2, 3, -30, pane('x'))
+    for s in (-1, 1):
+        fill(s * 2, 0, -30, s * 2, 3, -30, 'stripped_spruce_wood[axis=y]')
+        door(s, 0, -30, 'spruce', s)
+        for z in range(-27, -21):
+            for y in range(3):
+                b.set(s * 4, y, z, 'chiseled_bookshelf[facing=%s,%s]' % ('west' if s > 0 else 'east', ','.join(f'slot_{i}_occupied={"true" if R.random() < 0.18 else "false"}' for i in range(6))))
+            b.set(s * 4, 3, z, slab('spruce'))
+    b.set(0, 4, -24, LAMP)
+    b.set(3, 0, -29, 'decorated_pot[cracked=false,facing=north,waterlogged=false]')
+    # The porch.
+    fill(-4, -1, -33, 4, -1, -31, 'smooth_stone')
+    for s in (-1, 1):
+        fill(s * 4, 0, -33, s * 4, 3, -33, log('stripped_dark_oak_log'))
+    fill(-5, 4, -34, 5, 4, -31, slab('deepslate_tile'))
+    fill(-4, 4, -33, 4, 4, -31, 'dark_oak_planks')
+    fill(-5, 5, -34, 5, 5, -31, slab('deepslate_tile'))
+    b.set(0, 3, -32, LAMP)
+
+    # The rooms.
+    def classroom(xa, xb, y, board):
+        """Desks in rows facing the board at the end wall x = {board}."""
+        d = 1 if board == xb + 1 else -1
+        for z in range(-28, -21):
+            for h in (1, 2, 3):
+                b.set(board, y + h, z, 'green_terracotta' if -27 <= z <= -23 and h < 3 else log('stripped_spruce_log', 'z') if h == 3 else 'spruce_planks')
+        b.set(board - d * 2, y, -25, 'lectern[facing=%s,has_book=false,powered=false]' % ('west' if d > 0 else 'east'))
+        for x in range(xa + 1, xb - 2) if d > 0 else range(xa + 3, xb):
+            if (x - xa) % 3 == (1 if d > 0 else 0):
+                for z in (-28, -26, -24, -22):
+                    if R.random() < 0.1:
+                        continue
+                    b.set(x + (1 if d > 0 else -1), y, z, slab('birch', 'top'))
+                    b.set(x, y, z, stair('oak', 'west' if d > 0 else 'east'))
+        b.set((xa + xb) // 2, y + 4, -25, LAMP)
+    classroom(6, 14, 0, 15)
+    classroom(-14, -6, 0, -15)
+    classroom(6, 14, 6, 15)
+    classroom(-14, -6, 6, -15)
+    # Downstairs west: the art room.
+    for x, z in ((-21, -27), (-18, -27), (-21, -23), (-18, -23)):
+        fill(x, 0, z, x + 1, 0, z, slab('dark_oak', 'top'))
+        b.set(x, 1, z, R.choice(['flower_pot', 'potted_red_tulip', 'decorated_pot[cracked=false,facing=north,waterlogged=false]']))
+        b.set(x + 1, 0, z + 1, stair('oak', 'south'))
+    fill(-23, 0, -29, -23, 0, -21, 'loom[facing=east]')
+    for z in (-28, -26, -24, -22):
+        b.set(-23, 1, z, R.choice(['white_wool', 'light_gray_wool', 'orange_wool', 'light_blue_wool']))
+    b.set(-20, 4, -25, LAMP)
+    # Upstairs west: the music room, a piano that is mostly there.
+    fill(-22, 6, -28, -19, 6, -28, 'dark_oak_planks')
+    fill(-22, 7, -28, -19, 7, -28, 'polished_blackstone_slab[type=bottom,waterlogged=false]')
+    fill(-22, 6, -27, -19, 6, -27, 'smooth_quartz_slab[type=top,waterlogged=false]')
+    b.set(-20, 6, -26, stair('spruce', 'south'))
+    for x, z in ((-22, -22), (-20, -22), (-18, -22), (-21, -24), (-19, -24)):
+        b.set(x, 6, z, stair('oak', 'south'))
+    b.set(-17, 6, -28, 'note_block[instrument=harp,note=0,powered=false]')
+    b.set(-20, 10, -25, LAMP)
+    # Upstairs in the middle: the library.
+    for x in (-4, 4):
+        for z in range(-28, -20):
+            for y in range(3):
+                b.set(x, 6 + y, z, 'bookshelf' if R.random() < 0.8 else 'chiseled_bookshelf[facing=%s,%s]' % ('west' if x > 0 else 'east', ','.join(f'slot_{i}_occupied=false' for i in range(6))))
+    for z in (-27, -24):
+        fill(-1, 6, z, 1, 6, z, slab('dark_oak', 'top'))
+        b.set(0, 6, z + 1, stair('oak', 'south'))
+        b.set(1, 7, z, 'candle[candles=1,lit=false,waterlogged=false]')
+    b.set(0, 10, -25, LAMP)
+    # The stairs, at the east end.
+    fill(18, 5, -27, 20, 5, -20, 'air')
+    for i in range(6):
+        for x in (18, 19, 20):
+            b.set(x, i, -22 - i, stair('spruce', 'north'))
+            for y in range(0, i):
+                b.set(x, y, -22 - i, 'spruce_planks')
+    for z in range(-27, -19):
+        b.set(17, 6, z, fence('spruce', 'north', 'south'))
+        b.set(21, 6, z, fence('spruce', 'north', 'south'))
+    for x in (18, 19, 20):
+        b.set(x, 6, -20, fence('spruce', 'east', 'west'))
+    for z in range(-21, -19):  # (what one ducks under, coming up)
+        for x in (18, 19, 20):
+            b.set(x, 5, z, 'spruce_planks')
+    b.set(22, 4, -24, LAMP)
+    b.set(22, 10, -24, LAMP)
+    for x, z in ((23, -28), (16, -28)):
+        b.set(x, 0, z, 'barrel[facing=up,open=false]')
+
+    # The roof: hipped, dark tiles; and over the doors a gable with the clock, stopped.
+    for i in range(9):
+        xa, xb, za, zb, y = x0 - 1 + i, x1 + 1 - i, z0 - 1 + i, z1 + 1 - i, 12 + i
+        T = 'deepslate_tile'
+        if za == zb:
+            fill(xa, y, za, xb, y, zb, slab(T))
+            continue
+        for x in range(xa + 1, xb):
+            b.set(x, y, za, stair(T, 'south'))
+            b.set(x, y, zb, stair(T, 'north'))
+        for z in range(za + 1, zb):
+            b.set(xa, y, z, stair(T, 'east'))
+            b.set(xb, y, z, stair(T, 'west'))
+        b.set(xa, y, za, stair(T, 'south', sh='outer_left'))
+        b.set(xb, y, za, stair(T, 'south', sh='outer_right'))
+        b.set(xa, y, zb, stair(T, 'north', sh='outer_right'))
+        b.set(xb, y, zb, stair(T, 'north', sh='outer_left'))
+        fill(xa + 1, y, za + 1, xb - 1, y, zb - 1, 'air')
+    for i in range(7):
+        w = 6 - i
+        for z in range(-32, -30 + i + 2):
+            for s in (-1, 1):
+                if w:
+                    b.set(s * w, 12 + i, z, stair('deepslate_tile', 'west' if s > 0 else 'east'))
+                else:
+                    b.set(0, 12 + i, z, slab('deepslate_tile'))
+            for x in range(-w + 1, w):
+                b.set(x, 12 + i, z, BRICK() if z == -31 else 'air')
+    fill(-5, 11, -31, 5, 11, -31, 'smooth_stone')
+    for x in range(-5, 6):
+        b.set(x, 10, -31, stair('stone_brick', 'south', 'top'))
+    for x in range(-2, 3):
+        for y in range(12, 17):
+            r = math.hypot(x, y - 14)
+            if r < 2.4:
+                b.set(x, y, -31, 'black_concrete' if (x, y) in ((0, 14), (0, 15), (-1, 14)) else 'smooth_quartz')
+
+    # ---- the passage at the back: glass to both sides, the lamp at the end out
+    fill(-2, 0, -14, 2, 3, -14, 'air')
+    fill(-3, -3, -13, 3, -2, -8, STONE)
+    fill(-3, -1, -13, 3, -1, -8, 'spruce_planks')
+    for z in range(-13, -7):
+        for s in (-1, 1):
+            b.set(s * 3, 0, z, 'dark_oak_planks')
+            for y in (1, 2):
+                b.set(s * 3, y, z, log('dark_oak_log') if z in (-13, -8) else pane('z'))
+            b.set(s * 3, 3, z, 'dark_oak_planks')
+            b.set(s * 4, 4, z, slab('deepslate_tile'))
+            b.set(s * 3, 4, z, slab('deepslate_tile', 'top'))
+        fill(-2, 4, z, 2, 4, z, 'dark_oak_planks')
+        fill(-2, 5, z, 2, 5, z, slab('deepslate_tile'))
+    b.set(0, 3, -12, LAMP)
+
+    # ---- the old wing: timber, older than the rest. The store room is all of it
+    fill(-9, -3, -7, 9, -2, 8, STONE)
+    fill(-9, -1, -7, 9, -1, 8, lambda: R.choices(['dark_oak_planks', 'spruce_planks'], [9, 2])[0])
+    for x in range(-9, 10):
+        for z in range(-7, 9):
+            ex, ez = x in (-9, 9), z in (-7, 8)
+            if not (ex or ez):
+                continue
+            post = ex and ez or ez and x % 3 == 0 and abs(x) != 0 or ex and z in (-3, 0, 4)
+            for y in range(0, 5):
+                b.set(x, y, z, log('dark_oak_log') if post else STONE() if y == 0 else 'dark_oak_planks' if y == 4 else 'white_terracotta' if y > 1 else 'dark_oak_planks')
+    for x in (-5, 5):  # two small windows, high up at the back
+        b.set(x, 3, 8, pane('x'))
+        b.set(x - 1 if x > 0 else x + 1, 3, 8, pane('x'))
+    fill(-1, 0, -7, 1, 2, -7, 'air')
+    fill(-2, 3, -7, 2, 3, -7, log('dark_oak_log', 'x'))
+    for s in (-1, 1):
+        fill(s * 2, 0, -7, s * 2, 2, -7, log('dark_oak_log'))
+        door(s, 0, -7, 'dark_oak', s)
+    for x in (-1, 0, 1):
+        b.set(x, 2, -7, pane('x'))
+    # Beams, and the tiles over them.
+    for x in range(-8, 9):
+        for z in range(-6, 8):
+            b.set(x, 4, z, log('dark_oak_log', 'z') if x % 4 == 0 else 'air')
+            b.set(x, 5, z, 'dark_oak_planks')
+    for i in range(9):
+        for z in (-8 + i, 9 - i):
+            y, t = 5 + i // 2, 'top' if i % 2 else 'bottom'
+            for x in range(-10, 11):
+                if b.get(x, y, z) in (None, 'air') or i == 0:
+                    b.set(x, y, z, slab('deepslate_tile', t))
+                elif y == 5:
+                    b.set(x, y, z, 'dark_oak_planks')
+            for s in (-9, 9):
+                fill(s, 5, z, s, y - 1, z, 'dark_oak_planks') if y > 5 else None
+    # Shelves and glass cabinets, and what a teaching collection keeps in them.
+    CURIO = ['skeleton_skull[powered=false,rotation=8]', 'decorated_pot[cracked=false,facing=north,waterlogged=false]', 'amethyst_cluster[facing=up,waterlogged=false]',
+             'brewing_stand[has_bottle_0=true,has_bottle_1=false,has_bottle_2=true]', 'potted_dead_bush', 'candle[candles=3,lit=false,waterlogged=false]',
+             'turtle_egg[eggs=3,hatch=0]', 'bone_block[axis=y]', 'pointed_dripstone[thickness=tip,vertical_direction=up,waterlogged=false]', 'dead_brain_coral[waterlogged=false]',
+             'dead_tube_coral_fan[waterlogged=false]', 'lightning_rod[facing=up,powered=false,waterlogged=false]', 'potted_cactus', 'sculk_vein[down=true,east=false,north=false,south=false,up=false,waterlogged=false,west=false]']
+    for s in (-1, 1):
+        for z in range(-5, 7):
+            if z in (-3, 0, 4):
+                fill(s * 8, 0, z, s * 8, 3, z, log('stripped_dark_oak_log'))
+                continue
+            b.set(s * 8, 0, z, 'barrel[facing=%s,open=false]' % ('east' if s < 0 else 'west'))
+            b.set(s * 8, 1, z, R.choice(CURIO))
+            b.set(s * 8, 2, z, slab('dark_oak', 'top') if z % 2 else R.choice(['bookshelf', 'bookshelf', 'chiseled_bookshelf[facing=%s,%s]' % ('east' if s < 0 else 'west', ','.join(f'slot_{i}_occupied={"true" if i % 2 else "false"}' for i in range(6)))]))
+            if z % 2:
+                b.set(s * 8, 3, z, R.choice(['candle[candles=2,lit=false,waterlogged=false]', 'flower_pot', 'potted_fern', 'skeleton_skull[powered=false,rotation=4]']))
+            b.set(s * 7, 1, z, pane('z'))
+            b.set(s * 7, 0, z, slab('dark_oak', 'top'))
+    for x in range(-7, 8):
+        if abs(x) in (3, 6):
+            fill(x, 0, 7, x, 3, 7, log('stripped_dark_oak_log'))
+        elif abs(x) < 3:
+            fill(x, 0, 7, x, 2, 7, lambda: R.choice(['bookshelf', 'bookshelf', 'barrel[facing=north,open=false]']))
+        else:
+            b.set(x, 0, 7, 'barrel[facing=north,open=false]')
+            b.set(x, 1, 7, R.choice(CURIO))
+    # Crates that were never opened, by the door and in the corners.
+    for x, y, z in ((-6, 0, -6), (-5, 0, -6), (-6, 1, -6), (-7, 0, -6), (5, 0, -6), (6, 0, -6), (6, 1, -6), (7, 0, -6), (-6, 0, 5), (-5, 0, 6), (6, 0, 5), (5, 0, 6), (6, 1, 5), (4, 0, 6)):
+        b.set(x, y, z, R.choice(['barrel[facing=up,open=false]', 'barrel[facing=north,open=false]', 'spruce_planks', 'stripped_spruce_wood[axis=x]']))
+    for x, y, z in ((-7, 3, 6), (7, 3, -5), (-7, 3, -5), (6, 3, 6), (2, 3, 6), (-23, 4, -29), (14, 4, -29), (-14, 10, -20), (23, 10, -15), (-23, 4, -15), (4, 10, -29)):
+        if b.get(x, y, z) == 'air':
+            b.set(x, y, z, 'cobweb')
+    # The table under its one lamp.
+    for x in (-1, 0, 1):
+        b.set(x, 0, 0, slab('spruce', 'top') if x == 0 else 'spruce_planks')
+    b.set(0, 4, 0, log('dark_oak_log', 'x'))
+    b.set(0, 3, 0, 'waxed_copper_bulb[lit=true,powered=false]')
+    # What has grown since.
+    for x in range(-X + 1, X):
+        for z in range(-50, 12):
+            if b.get(x, -1, z) == 'grass_block[snowy=false]' and b.get(x, 0, z) == 'air' and R.random() < 0.2:
+                b.set(x, 0, z, R.choice(['short_grass', 'short_grass', 'short_grass', 'fern', 'oxeye_daisy', 'azure_bluet']))
+    lo = b.save('old_collection')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+# ------------------------------------------------------------------ The Broken Mile: a bend in an old mountain road, and what is left there
+def broken_mile():
+    """The road along x (its middle at z 4.5, bending away to +z from x 8 on), the lanterns on its near kerb, a bank with cherry
+    trees inside the bend, a flower stall, and the van that never left. (sanctum/BrokenMile.java has the same road.)"""
+    b, R = Build(), random.Random(911)
+    X, Z0, Z1 = 27, -14, 25
+    middle = [(x / 4, 4.5 + max(0, x / 4 - 8) ** 2 / 22) for x in range(-140, 141)]
+    centre = lambda x: 4.5 + max(0, x - 8) ** 2 / 22
+    far = lambda x, z: min(math.hypot(x - a, z - c) for a, c in middle)
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    plate = lambda f, h='bottom': f'iron_trapdoor[facing={f},half={h},open=true,powered=false,waterlogged=false]'
+    GRASS = 'grass_block[snowy=false]'
+    TAR = lambda: R.choices(['gray_concrete', 'cyan_terracotta', 'coarse_dirt', 'moss_block', 'cracked_deepslate_tiles'], [40, 4, 1, 1, 3])[0]
+    fill(-X, -5, Z0, X, -3, Z1, 'dirt')
+    fill(-X, -2, Z0, X, -2, Z1, 'dirt')
+    fill(-X, 0, Z0, X, 14, Z1, 'air')
+    high = {}
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            d, inner = far(x, z), z > centre(x)
+            edge = min(X - abs(x), Z1 - z)
+            h = 0
+            if d < 3.6:
+                b.set(x, -1, z, TAR())
+                if d < 0.5 and x % 5 in (0, 1, 2) and R.random() < 0.85:
+                    b.set(x, -1, z, 'white_concrete' if R.random() < 0.7 else 'light_gray_concrete')
+                elif 3.0 < d and R.random() < 0.5:
+                    b.set(x, -1, z, 'andesite')
+            elif d < 4.6:
+                b.set(x, -1, z, R.choices(['stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks'], [6, 2, 3])[0])
+            elif not inner and d < 7.4 and -11 <= x:
+                b.set(x, -1, z, R.choices(['stone_bricks', 'andesite', 'mossy_cobblestone', GRASS], [5, 4, 3, 2])[0])
+            else:
+                b.set(x, -1, z, GRASS)
+                if inner:
+                    # The bank: a wall of old stone, then up in steps under the trees.
+                    h = int(max(0, min(5, 1.6 + (d - 5.6) * 0.62, edge * 0.7)))
+                    for y in range(h):
+                        b.set(x, y, z, (R.choices(['stone_bricks', 'mossy_stone_bricks', 'mossy_cobblestone', 'stone'], [4, 4, 2, 2])[0] if d < 6.6 else 'dirt') if y < h - 1 or d < 6.0 else GRASS)
+            high[x, z] = h
+
+    # Lanterns: a post, a light that may or may not burn, a small roof. Along the near kerb, round the outside of the bend, and one across.
+    lamps = [(-9, 0), (-3, 0), (3, 0), (9, 0), (15, 1), (20, 5), (25, 12), (-3, 9)]
+    for x, z in lamps:
+        for y in range(5):
+            b.set(x, y, z, 'air')
+        b.set(x, -1, z, 'chiseled_stone_bricks')
+        b.set(x, 0, z, 'stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]')
+        b.set(x, 1, z, 'waxed_exposed_copper_bulb[lit=false,powered=false]')
+        b.set(x, 2, z, slab('stone_brick'))
+    print('lamps', lamps)
+
+    # The guard rail: on the kerb west of the lanterns, and between those round the bend. Something went into it.
+    for x in range(-X, -10):
+        if not -17 <= x <= -12:
+            b.set(x, 0, 0, plate('north') if x % 4 else 'polished_andesite')
+            if x % 4 == 0:
+                b.set(x, 1, 0, slab('polished_andesite'))
+    for x, y, z, m in ((-17, 0, -1, plate('east')), (-16, 0, -2, plate('north', 'top')), (-14, 0, -3, 'iron_trapdoor[facing=east,half=bottom,open=false,powered=false,waterlogged=false]'),
+                       (-12, 0, -1, plate('west')), (-13, 0, -2, 'polished_andesite'), (-11, 0, 0, 'cracked_stone_bricks')):
+        b.set(x, y, z, m)
+    done = set()
+    for x in range(11, X + 1):
+        for z in range(Z0, Z1 + 1):
+            if 4.6 <= far(x, z) < 5.7 and z < centre(x) and (x, z) not in [l for l in lamps] and high[x, z] == 0:
+                if far(x - 1, z) < 4.6 or far(x, z + 1) < 4.6:
+                    b.set(x, 0, z, 'polished_andesite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]' if (x + z) % 3 == 0 else plate('north' if far(x, z + 1) < 4.6 else 'east'))
+
+    # The van: on its rims, its back in the rail, grass up through where the engine was.
+    W = lambda: R.choices(['white_concrete', 'light_gray_concrete', 'white_terracotta'], [6, 3, 1])[0]
+    fill(-16, 0, 1, -12, 0, 3, 'black_concrete')
+    for z in (1, 2, 3):
+        for x in (-16, -15, -14, -13):
+            b.set(x, 1, z, W())
+            b.set(x, 2, z, slab('smooth_quartz'))
+        b.set(-12, 1, z, slab('smooth_quartz'))
+        b.set(-12, 0, z, W() if z != 2 else 'iron_block')
+    for x in (-15, -14):
+        b.set(x, 0, 2, 'air'), b.set(x, 0, 1, W()), b.set(x, 0, 3, W())
+    for x in (-15, -13):
+        b.set(x, 1, 3, 'gray_stained_glass')
+        b.set(x, 1, 1, 'gray_stained_glass')
+    b.set(-14, 1, 2, 'cobweb'), b.set(-14, 0, 2, 'cobweb')
+    b.set(-13, 1, 2, 'light_gray_stained_glass')
+    b.set(-16, 1, 1, 'air'), b.set(-16, 2, 1, 'air'), b.set(-16, 2, 2, 'air')
+    b.set(-16, 0, 1, 'moss_block'), b.set(-16, 1, 1, 'fern')
+    b.set(-12, 1, 1, 'moss_carpet[]'.replace('[]', '')), b.set(-13, 2, 4, 'air'), b.set(-17, 0, 3, 'pink_petals[facing=east,flower_amount=3]')
+    b.set(-12, 0, 0, 'air')
+    for x, z in ((-11, 2), (-11, 1), (-17, 2), (-14, 4), (-12, 4)):
+        b.set(x, 0, z, R.choice(['short_grass', 'fern']))
+        b.set(x, -1, z, 'moss_block')
+    # What the tyres left.
+    for i in range(10):
+        b.set(-10 + i, -1, 3 + (i > 5), 'black_terracotta'), b.set(-10 + i, -1, 5 + (i > 5), 'black_terracotta') if i % 4 else None
+
+    # The flower stall, shut.
+    for x in range(4, 10):
+        for z in range(-9, -5):
+            b.set(x, -1, z, 'spruce_planks')
+            for y in range(4):
+                wall = x in (4, 9) or z in (-9, -6)
+                b.set(x, y, z, 'air')
+                if (x in (4, 9)) and z in (-9, -6):
+                    b.set(x, y, z, log('stripped_dark_oak_log'))
+                elif wall and z == -6:
+                    b.set(x, y, z, ['spruce_planks', 'barrel[facing=south,open=false]', 'spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]', 'dark_oak_planks'][0 if y == 0 else 2 if y in (1, 2) else 3])
+                elif wall:
+                    b.set(x, y, z, 'spruce_planks' if y < 3 else 'dark_oak_planks')
+    for x in range(3, 11):
+        for i, z in enumerate((-4, -5, -6)):
+            b.set(x, 3 if i == 0 else 4, z, slab('cherry' if x % 2 else 'smooth_quartz', 'top' if i == 0 else 'bottom'))
+        for z in (-7, -8, -9, -10):
+            b.set(x, 4, z, slab('dark_oak'))
+    for x, m in ((4, 'potted_poppy'), (5, 'potted_pink_tulip'), (7, 'potted_cherry_sapling'), (8, 'potted_lily_of_the_valley'), (9, 'potted_dead_bush')):
+        b.set(x, 0, -5, slab('spruce', 'top') if x != 7 else 'barrel[facing=up,open=false]')
+        b.set(x, 1, -5, m)
+    b.set(3, 0, -6, 'water_cauldron[level=2]'), b.set(10, 0, -6, 'composter[level=7]'), b.set(10, 1, -6, 'flowering_azalea')
+    b.set(5, 0, -4, 'pink_petals[facing=north,flower_amount=4]')
+
+    # Cherry trees, on the bank and behind the kerb.
+    LEAF = 'cherry_leaves[distance=1,persistent=true,waterlogged=false]'
+    for x, z, t in ((-20, 13, 4), (-12, 16, 5), (-6, 14, 4), (1, 17, 5), (7, 14, 4), (12, 21, 3), (-22, -8, 5), (-13, -9, 5), (-3, -10, 5), (15, -8, 5), (22, -4, 4)):
+        y0 = high[x, z]
+        r = 3.1
+        for a in range(-4, 5):
+            for c in range(-4, 5):
+                for y in range(-1, 4):
+                    if math.sqrt(a * a + c * c + (y * 1.5) ** 2) < r + R.uniform(-0.6, 0.5) and b.get(x + a, y0 + t + y, z + c) == 'air' and far(x + a, z + c) > 2.2:
+                        b.set(x + a, y0 + t + y, z + c, LEAF)
+        fill(x, y0, z, x, y0 + t, z, log('cherry_log'))
+        for a in range(-4, 5):
+            for c in range(-4, 5):
+                p = (x + a, z + c)
+                if p in high and high[p] >= 0 and b.get(x + a, high[p], z + c) == 'air' and b.get(x + a, high[p] - 1, z + c) == GRASS and R.random() < 0.45:
+                    b.set(x + a, high[p], z + c, f'pink_petals[facing={R.choice(["north", "east", "south", "west"])},flower_amount={R.randint(1, 4)}]')
+    for (x, z), h in high.items():
+        under = b.get(x, h - 1, z)
+        if b.get(x, h, z) == 'air':
+            if under == GRASS and R.random() < 0.3:
+                b.set(x, h, z, R.choice(['short_grass', 'short_grass', 'fern', 'pink_tulip', 'azure_bluet']))
+            elif under in ('moss_block', 'coarse_dirt') and h == 0 and under == 'moss_block':
+                b.set(x, 0, z, 'short_grass')
+    lo = b.save('broken_mile')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+def last_lesson():
+    """A clearing among old cedars, and the scar that something left going out of it along +x; past the clearing, on +z, a small
+    wooden schoolhouse that nobody has used for years. (sanctum/LastLesson.java has the same scar.)"""
+    b, R = Build(), random.Random(77)
+    X0, X1, Z0, Z1 = -20, 31, -18, 30
+    GRASS, PODZOL = 'grass_block[snowy=false]', 'podzol[snowy=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    stair = lambda m, f, h='bottom': f'{m}_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
+    pane = lambda a: 'glass_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    LEAF = 'spruce_leaves[distance=1,persistent=true,waterlogged=false]'
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    def scar(x, z):
+        wide = 2.2 + 0.07 * x
+        return 0 if x < 4 or abs(z) > wide else math.ceil(min(3, (x - 2) / 3) * (1 - (abs(z) / (wide + 0.5)) ** 2))
+
+    school = lambda x, z, m=0: abs(x) <= 8 + m and 13 - m <= z <= 27 + m
+    fill(X0, -7, Z0, X1, -2, Z1, 'dirt')
+    fill(X0, 0, Z0, X1, 17, Z1, 'air')
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            d = math.hypot(x, z)
+            open_ = d < 9 or abs(z) < 5 and x > 0
+            b.set(x, -1, z, R.choices([GRASS, PODZOL, 'moss_block', 'coarse_dirt'], [10, 2, 1, 1] if open_ else [4, 8, 2, 1])[0])
+            if not open_ and not school(x, z, 1) and not (abs(x) < 2 and 0 < z < 14) and R.random() < 0.34:
+                b.set(x, 0, z, R.choice(['fern', 'fern', 'short_grass', 'brown_mushroom', 'moss_carpet']))
+            elif d < 9 and R.random() < 0.10 and abs(z) > 1:
+                b.set(x, 0, z, 'short_grass')
+
+    # The way to the school's door.
+    for z in range(7, 14):
+        for x in (-1, 0, 1):
+            if R.random() < 0.75:
+                b.set(x, -1, z, R.choice(['cobblestone', 'mossy_cobblestone', 'andesite', 'gravel']))
+                b.set(x, 0, z, 'air')
+
+    # Old cedars, close together, their first branches far up.
+    trees = []
+    for _ in range(4000):
+        x, z = R.randint(X0 + 2, X1 - 2), R.randint(Z0 + 2, Z1 - 2)
+        if math.hypot(x, z) < 10 or x > 0 and abs(z) < 6.5 or school(x, z, 3) or abs(x) < 4 and 0 < z < 14 or any(math.hypot(x - a, z - c) < 4.2 for a, c in trees):
+            continue
+        trees.append((x, z))
+    for x, z in trees:
+        h = R.randint(12, 16)
+        thick = R.random() < 0.3
+        for a, c in ((0, 0), (1, 0), (0, 1), (1, 1)) if thick else ((0, 0),):
+            fill(x + a, 0, z + c, x + a, h - 2 if thick else h - 1, z + c, log('spruce_log'))
+        for y in range(5 + R.randint(0, 2), h + 1):
+            r = (h + 1 - y) * 0.33 + (0.9 if y % 2 else 0.1)
+            for a in range(-4, 6):
+                for c in range(-4, 6):
+                    if math.hypot(a - thick / 2, c - thick / 2) < min(3.6, r + thick / 2) + R.uniform(-0.3, 0.2) and X0 <= x + a <= X1 and Z0 <= z + c <= Z1 and b.get(x + a, y, z + c) == 'air' and not school(x + a, z + c):
+                        b.set(x + a, y, z + c, LEAF)
+        for a, c in ((-1, 0), (0, -1), (2 if thick else 1, 0), (0, 2 if thick else 1)):
+            if R.random() < 0.5 and b.get(x + a, 0, z + c) != log('spruce_log'):
+                b.set(x + a, 0, z + c, log('spruce_log', 'x' if a else 'z'))
+
+    # The scar: cut clean out of the ground, what is left of it glazed, the trees on its edge gone at the root.
+    DEEP = lambda: R.choices(['deepslate', 'cobbled_deepslate', 'blackstone', 'tuff', 'amethyst_block', 'crying_obsidian'], [7, 4, 4, 2, 1.2, 0.5])[0]
+    for x in range(4, X1 + 1):
+        for z in range(-7, 8):
+            n = scar(x, z)
+            for y in range(n):
+                b.set(x, -1 - y, z, 'air')
+            if n:
+                b.set(x, -1 - n, z, DEEP()), b.set(x, -2 - n, z, DEEP()), b.set(x, 0, z, 'air')
+            elif any(scar(x + a, z + c) for a, c in ((0, 1), (0, -1), (1, 0))):
+                b.set(x, -1, z, DEEP()), b.set(x, -2, z, DEEP()), b.set(x, -3, z, DEEP()), b.set(x, 0, z, 'air')
+    for x, z, a in ((12, 6, 'z'), (19, -6, 'z'), (26, 6, 'z')):
+        b.set(x, 0, z, log('spruce_log'))
+        for i in range(2, 6):
+            zz = z + (i if z > 0 else -i)
+            if b.get(x, 0, zz) != log('spruce_log'):
+                b.set(x, 0, zz, log('spruce_log', a))
+
+    # ---- the schoolhouse: dark posts, white plaster, tall windows down both sides, a slate roof
+    POST, BEAM = log('stripped_dark_oak_log'), 'dark_oak_planks'
+    fill(-8, 0, 13, 8, 12, 27, 'air')
+    fill(-7, -1, 14, 7, -1, 26, 'spruce_planks')
+    fill(-8, -1, 13, 8, -1, 13, 'stone_bricks'), fill(-8, -1, 27, 8, -1, 27, 'stone_bricks')
+    for x in range(-7, 8):
+        for z in range(14, 27):
+            side, end = abs(x) == 7, z in (14, 26)
+            if not side and not end:
+                b.set(x, 5, z, BEAM if z % 4 == 2 or x == 0 else 'spruce_planks')
+                continue
+            post = side and end or side and z in (17, 20, 23) or end and abs(x) == 3
+            for y in range(6):
+                m = POST if post else BEAM if y == 5 else 'white_terracotta'
+                if not post and side and 1 <= y <= 3:
+                    m = pane('z')
+                elif not post and z == 14 and 4 <= abs(x) <= 6 and 1 <= y <= 2:
+                    m = pane('x')
+                elif not post and y == 0:
+                    m = 'spruce_planks'
+                b.set(x, y, z, m)
+    for i, h in enumerate(('lower', 'upper')):
+        b.set(0, i, 14, f'dark_oak_door[facing=south,half={h},hinge=left,open=false,powered=false]')
+    b.set(-1, 1, 14, 'white_terracotta'), b.set(1, 1, 14, 'white_terracotta')
+    # The roof, its ridge along z, and the white triangles under it.
+    for x in range(-9, 10):
+        up, half = divmod(9 - abs(x), 2)
+        for z in range(12, 29):
+            y = 5 + up
+            m = slab('deepslate_tile', 'top' if half else 'bottom')
+            if x == 0:
+                m = 'deepslate_tiles'
+            b.set(x, y, z, m)
+            if half and up and x:
+                pass
+            if z in (14, 26) and abs(x) < 7:
+                for yy in range(6, y):
+                    b.set(x, yy, z, 'white_terracotta')
+    for z in range(12, 29):
+        b.set(0, 10, z, slab('deepslate_tile'))
+    # Its porch, a bell, and a swing nobody took down.
+    for x in (-2, 2):
+        fill(x, 0, 12, x, 3, 12, log('stripped_dark_oak_log'))
+    for x in range(-3, 4):
+        b.set(x, 4, 12, slab('dark_oak')), b.set(x, 4, 13, slab('dark_oak')), b.set(x, 4, 11, slab('dark_oak'))
+    b.set(2, 3, 11, 'air'), b.set(1, 3, 12, 'bell[attachment=ceiling,facing=north,powered=false]')
+    b.set(-5, 0, 13, slab('spruce')), b.set(-6, 0, 13, slab('spruce'))
+
+    # Inside: a blackboard, the teacher's desk, a few desks pushed to the walls, flowers still in their pot. The floor is clear.
+    for x in range(-2, 3):
+        for y in (1, 2, 3):
+            b.set(x, y, 26, 'green_terracotta' if y < 3 else BEAM)
+    b.set(0, 0, 24, 'spruce_planks'), b.set(-1, 0, 24, slab('spruce', 'top')), b.set(1, 0, 24, slab('spruce', 'top')), b.set(1, 1, 24, 'potted_cornflower')
+    for x, z, f in ((-5, 16, 'west'), (-5, 18, 'west'), (-5, 21, 'west'), (5, 24, 'east'), (5, 16, 'east')):
+        b.set(x + (1 if f == 'east' else -1), 0, z, slab('spruce', 'top'))
+        b.set(x, 0, z, stair('spruce', 'west' if f == 'east' else 'east'))
+    b.set(-6, 1, 21, 'potted_fern'), b.set(6, 0, 25, 'bookshelf'), b.set(5, 0, 25, 'bookshelf'), b.set(6, 1, 25, slab('spruce')), b.set(-6, 0, 25, 'barrel[facing=up,open=false]')
+    for z in (18, 23):
+        b.set(3, 4, z, 'lantern[hanging=true,waterlogged=false]'), b.set(-3, 4, z, 'lantern[hanging=true,waterlogged=false]')
+    lo = b.save('last_lesson')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+def seven_palms():
+    """A small seaside hotel and the walk along the shore before it: the walk along x, beach and sea on -z, on +z a garden, the
+    hotel, and in it the room with a table by its long window. (sanctum/SevenPalms.java is staged on it.)"""
+    b, R = Build(), random.Random(707)
+    X, Z0, Z1 = 28, -22, 23
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    stair = lambda m, f, h='bottom': f'{m}_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
+    pane = lambda a: 'glass_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    trap = lambda m, f, h='bottom', o='true': f'{m}_trapdoor[facing={f},half={h},open={o},powered=false,waterlogged=false]'
+    LEAF = 'jungle_leaves[distance=1,persistent=true,waterlogged=false]'
+    GRASS = 'grass_block[snowy=false]'
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -7, Z0, X, -2, Z1, 'sandstone'), fill(-X, 0, Z0, X, 14, Z1, 'air')
+    # The sea, inside a rim of rock and sand; the beach comes up out of it.
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            shore = -9.5 + 1.1 * math.sin(x * 0.21) + 0.5 * math.sin(x * 0.53 + 1)
+            if z >= -3:
+                b.set(x, -1, z, GRASS)
+            elif z > shore:
+                b.set(x, -1, z, 'sand')
+            elif abs(x) == X or z == Z0:
+                b.set(x, -1, z, R.choice(['sand', 'sandstone', 'stone', 'andesite']))
+                if R.random() < 0.45:
+                    b.set(x, 0, z, R.choice(['stone', 'andesite', slab('andesite'), slab('stone')]))
+            else:
+                deep = min(4, 1 + int((shore - z) * 0.55), X - abs(x) + 1, z - Z0 + 1)
+                for y in range(1, deep + 1):
+                    b.set(x, -y, z, 'water[level=0]')
+                b.set(x, -deep - 1, z, 'sand')
+                if deep > 2 and R.random() < 0.10:
+                    b.set(x, -deep, z, 'seagrass')
+    # The walk: pale stone, a low wall on the sea side with gaps for the steps down.
+    for x in range(-X, X + 1):
+        for z in range(-2, 3):
+            b.set(x, -1, z, 'smooth_sandstone' if abs(z) == 2 or x % 6 == 0 else R.choice(['cut_sandstone', 'smooth_quartz', 'smooth_quartz', 'diorite']) if (x + z) % 2 else 'smooth_quartz')
+        if not (-3 <= x <= 1 or 12 <= x <= 14 or -16 <= x <= -14):
+            b.set(x, 0, -3, slab('smooth_quartz') if x % 4 else 'smooth_quartz')
+        b.set(x, -1, -3, 'smooth_sandstone')
+        if x % 8 == 4:
+            b.set(x, 0, 3, 'smooth_quartz'), b.set(x, 1, 3, 'lantern[hanging=false,waterlogged=false]')
+    # Loungers and parasols on the sand.
+    for x, col in ((-21, 'light_blue'), (-11, 'yellow'), (5, 'light_blue'), (18, 'yellow'), (24, 'light_blue')):
+        for y in range(3):
+            b.set(x, y, -6, 'birch_fence[east=false,north=false,south=false,waterlogged=false,west=false]')
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                b.set(x + a, 3, -6 + c, f'{col}_carpet' if a or c else f'{col}_wool')
+                if a or c:
+                    b.set(x + a, 3, -6 + c, f'{col if (a + c) % 2 else "white"}_carpet')
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                if a or c:
+                    # (carpets need something under them: birch trapdoors, shut)
+                    b.set(x + a, 2, -6 + c, trap('birch', 'north', 'top', 'false'))
+        for dx in (-1, 1):
+            b.set(x + dx, 0, -7, stair('birch', 'south')), b.set(x + dx, 0, -8, slab('birch'))
+    # Seven palms: along the garden, and two on the beach.
+    for x, z, h, dx, dz in ((-22, 5, 7, 1, -1), (-13, 5, 6, -1, -1), (-7, 5, 8, 1, 0), (9, 5, 7, 0, -1), (17, 5, 8, 1, -1), (-26, -7, 7, 1, -1), (-17, -7, 6, 1, -1)):
+        y, px, pz = 0, x, z
+        for i in range(h):
+            b.set(px, i, pz, log('jungle_log'))
+            if i in (2, h - 3):
+                px, pz = px + (dx if i == 2 else 0), pz + (dz if i != 2 else 0)
+                b.set(px, i, pz, log('jungle_log'))
+        top = h
+        b.set(px, top, pz, LEAF)
+        for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            reach_ = 4 if not (a and c) else 3
+            for i in range(1, reach_):
+                yy = top + (0 if i < 2 else -1 if i < 3 else -2)
+                q = (px + a * i, yy, pz + c * i)
+                if abs(q[0]) <= X and Z0 <= q[2] <= Z1:
+                    b.set(*q, LEAF)
+        b.set(px + 1, top - 1, pz, 'cocoa[age=2,facing=west]') if b.get(px + 1, top - 1, pz) == 'air' else None
+    # The garden.
+    for x in range(-X, X + 1):
+        for z in range(3, 8):
+            if b.get(x, 0, z) == 'air' and abs(x) > 1 and R.random() < 0.42:
+                b.set(x, 0, z, R.choice(['fern', 'short_grass', 'orange_tulip', 'pink_tulip', 'azure_bluet', 'flowering_azalea', 'fern']))
+    for z in range(3, 9):
+        for x in (-1, 0, 1):
+            b.set(x, -1, z, 'smooth_sandstone'), b.set(x, 0, z, 'air')
+
+    # ---- the hotel: white, three floors, balconies, a flat roof with plants on it
+    W, F = 'white_concrete', 'smooth_quartz'
+    fill(-14, -1, 9, 14, -1, 21, 'birch_planks')
+    fill(-15, -1, 8, 15, -1, 8, 'smooth_sandstone')
+    for level in range(3):
+        y0 = level * 4
+        for x in range(-14, 15):
+            for z in range(10, 22):
+                side, end = abs(x) == 14, z in (10, 21)
+                for y in range(y0, y0 + 4):
+                    m = 'air'
+                    if y == y0 + 3:
+                        m = F
+                    elif side or end:
+                        m = W
+                        if side and z % 4 in (0, 1) and y > y0:
+                            m = pane('z')
+                    b.set(x, y, z, m)
+        if level:
+            # The rooms up there: a door on to each balcony, shutters, washing.
+            for x in range(-13, 14):
+                k = (x + 14) % 7
+                if k in (2, 3, 4):
+                    for y in (y0, y0 + 1):
+                        b.set(x, y, 10, pane('x'))
+                b.set(x, y0 - 1, 9, slab('smooth_quartz', 'top')), b.set(x, y0 - 1, 8, slab('smooth_quartz', 'top'))
+                b.set(x, y0, 8, 'white_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]' if k else 'birch_fence[east=true,north=false,south=false,waterlogged=false,west=true]')
+                if k == 0:
+                    b.set(x, y0, 9, 'birch_planks'), b.set(x, y0 + 1, 9, R.choice(['potted_fern', 'potted_azalea_bush', 'potted_pink_tulip']))
+    fill(-14, 12, 10, 14, 12, 21, F)
+    for x in range(-14, 15):
+        for z in (10, 21):
+            b.set(x, 13, z, slab('smooth_quartz'))
+    for x, z in ((-12, 12), (-6, 12), (5, 12), (12, 12)):
+        b.set(x, 13, z, 'flowering_azalea')
+    for x in (-13, -7, 7, 13):
+        for y in range(3):
+            b.set(x, y, 8, 'quartz_pillar[axis=y]')
+
+    # The room: x -5..5, z 11..18. A long window on the sea, a door beside it, a table, a chair, a bed made up, a picture.
+    for y in range(3):
+        for z in range(11, 20):
+            b.set(-6, y, z, W), b.set(6, y, z, W)
+        for x in range(-5, 6):
+            b.set(x, y, 19, 'birch_planks' if y == 0 else W)
+    fill(-5, 0, 11, 5, 2, 18, 'air')
+    fill(-5, -1, 11, 5, -1, 18, 'stripped_birch_log[axis=x]')
+    for x in range(-4, 3):
+        for y in range(3):
+            b.set(x, y, 10, pane('x'))
+    for i, h in enumerate(('lower', 'upper')):
+        b.set(4, i, 10, f'birch_door[facing=south,half={h},hinge=right,open=false,powered=false]')
+    b.set(4, 2, 10, W)
+    b.set(1, 0, 13, slab('smooth_quartz', 'top')), b.set(2, 0, 13, slab('smooth_quartz', 'top'))
+    b.set(2, 1, 13, 'potted_blue_orchid')
+    b.set(-4, 0, 12, stair('birch', 'west'))
+    for x, half in ((-5, 'head'), (-4, 'foot')):
+        b.set(x, 0, 16, f'light_blue_bed[facing=west,occupied=false,part={half}]')
+    b.set(-5, 0, 15, 'birch_planks'), b.set(-5, 1, 15, 'lantern[hanging=false,waterlogged=false]')
+    b.set(5, 0, 18, 'bookshelf'), b.set(5, 1, 18, 'bookshelf'), b.set(4, 0, 18, 'chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]')
+    b.set(5, 0, 14, 'barrel[facing=up,open=false]'), b.set(5, 1, 14, 'potted_bamboo')
+    for x in (-2, -1, 0, 1):
+        b.set(x, 0, 16, 'light_blue_carpet' if x % 2 else 'white_carpet'), b.set(x, 0, 17, 'white_carpet' if x % 2 else 'light_blue_carpet')
+    b.set(0, 2, 18, 'air')
+    # What is behind the rest of the ground floor's front: a lobby one side, shut shutters on the other.
+    for x in list(range(-12, -7)) + list(range(8, 13)):
+        for y in (0, 1, 2):
+            b.set(x, y, 10, pane('x'))
+    lo = b.save('seven_palms')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+def still_yard():
+    """A training yard among trees, a gate at its near end, a dojo at its far one, straw dummies between, and a log hung on a frame.
+    (sanctum/StillYard.java is staged on it.)"""
+    b, R = Build(), random.Random(424)
+    X, Z0, Z1 = 17, -14, 29
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    fence = lambda m, *on: f'{m}_fence[' + ','.join(f'{d}={"true" if d in on else "false"}' for d in ('east', 'north', 'south')) + f',waterlogged=false,west={"true" if "west" in on else "false"}]'
+    stair = lambda m, f, h='bottom': f'{m}_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
+    lamp = lambda h: f'lantern[hanging={h},waterlogged=false]'
+    leaf = lambda m: f'{m}_leaves[distance=1,persistent=true,waterlogged=false]'
+    GRASS, POST, BEAM, PAPER = 'grass_block[snowy=false]', log('stripped_dark_oak_log'), 'dark_oak_planks', 'white_stained_glass_pane'
+    pane = lambda a: PAPER + '[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -6, Z0, X, -2, Z1, 'dirt'), fill(-X, 0, Z0, X, 15, Z1, 'air')
+    yard = lambda x, z: abs(x) <= 8 and -8 <= z <= 12
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            if yard(x, z):
+                edge = abs(x) == 8 or z == -8
+                b.set(x, -1, z, 'stone_bricks' if edge else R.choices(['packed_mud', 'coarse_dirt', 'gravel', 'rooted_dirt'], [9, 3, 1, 1])[0])
+                continue
+            b.set(x, -1, z, R.choices([GRASS, 'moss_block', 'podzol[snowy=false]'], [8, 3, 1])[0])
+            if R.random() < 0.3 and not (abs(x) < 3 and z < -7) and z < 13:
+                b.set(x, 0, z, R.choice(['short_grass', 'fern', 'short_grass', 'moss_carpet', 'pink_petals[facing=north,flower_amount=3]', 'azure_bluet']))
+    # Stepping stones up to the dojo's step, and in through the gate.
+    for z in list(range(Z0, -8)):
+        for x in (-1, 0, 1):
+            b.set(x, -1, z, R.choice(['stone', 'andesite', 'polished_andesite', 'stone_bricks'])), b.set(x, 0, z, 'air')
+
+    # The wall across the front, white under tiles, and the gate in it.
+    for x in range(-X, X + 1):
+        if abs(x) <= 2:
+            continue
+        b.set(x, 0, -10, 'stone_bricks'), b.set(x, 1, -10, 'white_terracotta' if x % 4 else POST), b.set(x, 2, -10, slab('deepslate_tile'))
+    for x in (-2, 2):
+        fill(x, 0, -10, x, 3, -10, POST), fill(x, 0, -8, x, 2, -8, fence('dark_oak'))
+        b.set(x, 3, -9, log('stripped_dark_oak_log', 'z')), b.set(x, 3, -8, log('stripped_dark_oak_log', 'z')), b.set(x, 3, -11, log('stripped_dark_oak_log', 'z'))
+    fill(-3, 3, -10, 3, 3, -10, log('stripped_dark_oak_log', 'x'))
+    for x in range(-4, 5):
+        for z, y, h in ((-12, 4, 'bottom'), (-11, 4, 'top'), (-10, 5, 'bottom'), (-9, 4, 'top'), (-8, 4, 'bottom')):
+            b.set(x, y, z, slab('deepslate_tile', h))
+    b.set(0, 4, -10, 'dark_oak_planks'), b.set(-1, 2, -10, lamp('true')), b.set(1, 2, -10, lamp('true'))
+
+    # ---- the dojo: raised a step, dark posts, paper screens drawn aside in the middle, a deep tiled roof
+    W, A, B_ = 9, 16, 25
+    fill(-W - 1, -1, 13, W + 1, -1, B_ + 1, 'stone_bricks')
+    for x in range(-W, W + 1):
+        for z in range(14, B_ + 1):
+            inside = z >= A
+            b.set(x, 0, z, 'bamboo_mosaic' if inside and (x // 3 + z // 2) % 2 else 'bamboo_planks' if inside else 'spruce_planks')
+            side, front, end = abs(x) == W, z == A, z == B_
+            if z < A:
+                continue
+            post = (side and z in (A, 19, 22, B_)) or ((front or end) and abs(x) in (W, 6, 3))
+            for y in range(1, 6):
+                if not (side or front or end):
+                    break
+                m = POST if post else BEAM if y >= 4 else 'white_terracotta'
+                if not post and y < 4:
+                    if front:
+                        m = 'air' if abs(x) < 3 else pane('x')
+                    elif side:
+                        m = pane('z') if y > 1 else 'spruce_planks'
+                    elif y == 1:
+                        m = 'spruce_planks'
+                b.set(x, y, z, m)
+    # (The screens that belong in the middle stand behind their neighbours.)
+    for x in (-4, -5, 4, 5):
+        for y in (1, 2, 3):
+            b.set(x, y, A + 1, pane('x'))
+    for x in range(-W, W + 1, 6):
+        fill(x, 1, 14, x, 4, 14, POST)
+    fill(-W, 5, 14, W, 5, 14, log('stripped_dark_oak_log', 'x'))
+    for x in (-1, 0, 1):
+        b.set(x, 0, 13, slab('stone_brick'))
+    for x in (-6, 6):
+        b.set(x, 4, 14, lamp('true'))
+    b.set(-9, 5, 15, BEAM), b.set(9, 5, 15, BEAM)
+    for k in range(9):
+        y, h = 6 + k // 2, 'top' if k % 2 else 'bottom'
+        x1, z0, z1 = W + 3 - k, 12 + k, B_ + 3 - k
+        for x in range(-x1, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if abs(x) == x1 or z in (z0, z1):
+                    b.set(x, y, z, slab('deepslate_tile', h))
+                    if k % 2 == 0 and k and b.get(x, y - 1, z) == 'air':
+                        b.set(x, y - 1, z, 'air')
+    fill(-3, 10, 20, 3, 10, 20, slab('polished_deepslate'))
+    # A ceiling, so nobody looks up into the roof.
+    for x in range(-W + 1, W):
+        for z in range(A + 1, B_):
+            b.set(x, 5, z, log('stripped_dark_oak_log', 'z') if x % 4 == 0 else 'spruce_planks')
+    # Inside: a scroll, a stand for swords, cushions, a low table. Nothing on the floor in the middle.
+    for y in (2, 3):
+        b.set(0, y, B_, 'white_wool')
+    b.set(0, 1, B_ - 1, slab('dark_oak')), b.set(-1, 1, B_ - 1, 'potted_bamboo'), b.set(1, 1, B_ - 1, 'candle[candles=2,lit=true,waterlogged=false]')
+    for x in (-8, 8):
+        for z in (18, 20, 23):
+            b.set(x, 1, z, 'red_carpet' if x < 0 else 'blue_carpet')
+    for z in (20, 21, 22):
+        b.set(8, 2, z, 'air')
+    b.set(-7, 1, 24, 'barrel[facing=up,open=false]'), b.set(-8, 1, 24, 'barrel[facing=up,open=false]'), b.set(7, 1, 24, 'chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]')
+    for x in (-4, 4):
+        b.set(x, 4, 21, lamp('true'))
+
+    # Trees round it: cedars, and cherries by the yard.
+    trees = []
+    for _ in range(5000):
+        x, z = R.randint(-X + 2, X - 2), R.randint(Z0 + 2, Z1 - 2)
+        if abs(x) < 11 and z > -7 or abs(x) < 5 or abs(z + 10) < 2 or abs(x) < 14 and z > 11 or any(math.hypot(x - a, z - c) < 4.6 for a, c in trees):
+            continue
+        trees.append((x, z))
+    for i, (x, z) in enumerate(trees):
+        cherry = i % 3 == 0 or (abs(x), z) in ((12, 0),)
+        m = 'cherry' if cherry else 'spruce'
+        h = R.randint(5, 7) if cherry else R.randint(10, 13)
+        fill(x, 0, z, x, h - 1, z, log(m + '_log'))
+        for y in range(3 if cherry else 4, h + 2):
+            r = (3.3 - 1.05 * abs(y - h + 0.6) if cherry else (h + 1 - y) * 0.36 + (0.9 if y % 2 else 0.2))
+            for a in range(-4, 5):
+                for c in range(-4, 5):
+                    if math.hypot(a, c) < min(3.6, r) + R.uniform(-0.3, 0.3) and abs(x + a) <= X and Z0 <= z + c <= Z1 and b.get(x + a, y, z + c) == 'air' and not (abs(x + a) <= 12 and 11 <= z + c):
+                        b.set(x + a, y, z + c, leaf(m))
+        if cherry:
+            for _ in range(9):
+                a, c = R.randint(-3, 3), R.randint(-3, 3)
+                if abs(x + a) <= X and Z0 <= z + c <= Z1 and b.get(x + a, 0, z + c) == 'air' and not yard(x + a, z + c) and z + c < 13:
+                    b.set(x + a, 0, z + c, f'pink_petals[facing=north,flower_amount={R.randint(1, 4)}]')
+
+    # The dummies, in straw; and the log on its frame. (The scene has its own, that can be cut.)
+    for x, z in ((0, 3), (-2, 5), (1, 6), (-1, 8), (1, 10), (-6, 9), (6, 8), (5, 2)):
+        b.set(x, 0, z, fence('spruce')), b.set(x, 1, z, log('hay_block'))
+    for x in (-1, 1):
+        fill(x, 0, 12, x, 1, 12, fence('spruce')), b.set(x, 2, 12, log('stripped_spruce_log', 'x'))
+    b.set(0, 2, 12, log('stripped_spruce_log', 'x')), b.set(0, 1, 12, log('stripped_oak_log', 'z'))
+    b.set(-7, 0, 11, 'barrel[facing=up,open=false]'), b.set(-7, 1, 11, slab('spruce')), b.set(7, 0, 11, log('hay_block', 'x')), b.set(7, 0, 10, log('hay_block', 'z'))
+    lo = b.save('still_yard')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
+    old_collection()
+    broken_mile()
+    last_lesson()
+    seven_palms()
+    still_yard()

@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class HushAirMixin {
     @Inject(method = "addDefaultLayers", at = @At("TAIL"))
     private void jjk$air(Level level, CallbackInfoReturnable<EnvironmentAttributeSystem.Builder> cir) {
-        if (Hush.is(level)) Hush.air((EnvironmentAttributeSystem.Builder) (Object) this);
+        if (!Hush.is(level)) return;
+        Hush.air((EnvironmentAttributeSystem.Builder) (Object) this);
+        if (level.isClientSide()) Hush.story((EnvironmentAttributeSystem.Builder) (Object) this);
     }
 }

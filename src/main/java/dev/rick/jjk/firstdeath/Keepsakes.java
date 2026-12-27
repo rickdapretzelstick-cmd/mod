@@ -85,6 +85,11 @@ public final class Keepsakes {
         return data != null && data.copyTag().contains(FREE);
     }
 
+    /** Whether {@code s} is the one that {@code t}'s place kept. */
+    public static boolean kept(ItemStack s, Thought t) {
+        return s.is(of(t)) && free(s);
+    }
+
     /** Uses {@code s} up and makes {@code p} its fighter, if they are nobody yet and it can be had. */
     private static boolean become(ServerPlayer p, Thought t, ItemStack s) {
         String why = !FirstDeath.isNobody(p) ? "You are already a fighter." : FirstDeath.takenByAnother(p, t) ? "Somebody already is." : null;

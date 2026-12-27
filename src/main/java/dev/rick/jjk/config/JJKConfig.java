@@ -87,6 +87,14 @@ public final class JJKConfig {
     public static class Sanctums {
         /** Whether walking into one starts its scene (off, they are only buildings). */
         public boolean enabled = true;
+        /** Whether what each keeps can be had once in a world. (One that burns or is lost goes back to its place.) */
+        public boolean oneItemEach = true;
+        /**
+         * Whether what Gojo, Miwa, Yuta and Yuji have on their Awakening key has to be learned in its scene first (The Last Lesson,
+         * The Final Draw, Pure Love, The King Takes Over; Survival; off: a full meter is enough). Off until there is a way to earn
+         * those scenes: their places don't stand anywhere by themselves (/jjk sanctum last_lesson play).
+         */
+        public boolean awakeningLearned = false;
     }
 
     public static class FirstDeath {

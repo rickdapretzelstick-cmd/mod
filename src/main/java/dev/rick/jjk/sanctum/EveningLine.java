@@ -14,36 +14,38 @@ public final class EveningLine {
     /** Its scenes: boarding; on the train; the courage; next morning; days pass (three); rain; the hand; away; the walk back; the numbers; all of them. */
     public static final int RIDE = 100, COURAGE = 236, MORNING = 340, DAYS = 440, RAIN = 560, HAND = 748, AWAY = 862, NIGHT = 940, TICKET = 1000,
             NUMBERS = 1040, WIN = 1118, END = 1200;
-    /** The first carriage door's middle, and the bench. */
-    public static final double DOOR = -3.5, BENCH = -4.9;
+    /** The middles of the train's two doors, and of the bench. */
+    public static final double DOOR = -3.5, DOOR2 = 3.4, BENCH = -4.9;
     /** Where the ticket lies. */
     public static final Vec3 FOUND = new Vec3(6.9, 0, -2.6);
 
     /** Where hips go on the carriage's bench and the platform's. */
-    private static final double SEAT = 6.85, SAT = -3.72, WALK = 0.3;
+    private static final double SEAT = 7.78, SAT = -3.72, WALK = 0.3;
 
     private static final Track HERO = new Track()
-            .mark(0, -14, WALK, -90).mark(64, DOOR, WALK, 0).mark(96, DOOR, 5, 0)
-            .mark(RIDE, -2.2, 5.2, -90).mark(COURAGE, -2.2, 5.2, -90).mark(COURAGE + 30, 0.2, 5.2, -90).mark(MORNING, 0.2, 5.2, -90)
+            .mark(0, -6.6, WALK, -90).mark(50, DOOR, WALK, 0).mark(RIDE, DOOR, 3.7, 0)
+            .mark(RIDE, -2.2, 5.65, -90).mark(COURAGE, -2.2, 5.65, -90).mark(COURAGE + 30, 0.2, 5.65, -90).mark(MORNING, 0.2, 5.65, -90)
             .mark(MORNING, -4.2, WALK, -90).mark(DAYS, -4.2, WALK, -90)
             .mark(DAYS, -5.5, WALK, -90).mark(DAYS + 40, -5.5, WALK, -90)
             .mark(DAYS + 40, -0.85, WALK, -90).mark(DAYS + 80, -0.85, WALK, -90)
-            .mark(DAYS + 80, -13, WALK, -90).mark(RAIN, -6.6, WALK, -90)
+            .mark(DAYS + 80, -10.4, WALK, -90).mark(RAIN, -6.6, WALK, -90)
             .mark(RAIN, BENCH, SAT, 0).mark(HAND, BENCH, SAT, 0)
-            .mark(HAND, -4.15, WALK, -90).mark(AWAY - 26, -4.15, WALK, -90).mark(AWAY - 4, -4.0, 4.6, 0)
-            .mark(AWAY, -0.42, 4.6, 180).mark(NIGHT, -0.42, 4.6, 180)
-            .mark(NIGHT, -5.5, -2.0, -90).mark(TICKET - 8, FOUND.x - 0.75, -2.35, -75).mark(END, FOUND.x - 0.75, -2.35, -75);
+            .mark(HAND, -4.15, WALK, -90).mark(AWAY - 26, -4.15, WALK, 0).mark(AWAY - 18, -4.0, 1.4, 0).mark(AWAY, -4.0, 3.9, 0)
+            .mark(AWAY, -1.74, 3.7, 180).mark(NIGHT, -1.74, 3.7, 180)
+            .mark(NIGHT, 0.9, -2.0, -90).mark(TICKET - 8, FOUND.x - 0.75, -2.35, -75).mark(WIN + 30, FOUND.x - 0.75, -2.35, -75)
+            // (Off the ground, and out from behind the post.)
+            .mark(WIN + 40, 7.9, -1.9, -15).mark(END, 7.9, -1.9, -15);
 
     private static final Track HER = new Track()
-            .mark(0, 3.6, SEAT, 180).mark(COURAGE + 38, 3.6, SEAT, 180)
-            .mark(COURAGE + 46, 3.6, 5.6, 180).mark(COURAGE + 64, 3.5, 1.0, 180).mark(MORNING, 16, WALK, -90)
+            .mark(0, 3.62, SEAT, 90).mark(COURAGE + 38, 3.62, SEAT, 90)
+            .mark(COURAGE + 46, 2.95, 7.1, 150).mark(COURAGE + 54, 3.4, 4.6, 180).mark(COURAGE + 68, 3.4, 1.0, 180).mark(MORNING, 16, WALK, -90)
             .mark(MORNING, 0.9, WALK, 0).mark(MORNING + 46, 0.9, WALK, 80).mark(DAYS, 0.9, WALK, 80)
             .mark(DAYS, 2.5, WALK, 90).mark(DAYS + 40, 2.5, WALK, 90)
             .mark(DAYS + 40, 0.85, WALK, 90).mark(DAYS + 80, 0.85, WALK, 90)
             .mark(DAYS + 80, -4.6, WALK, 90).mark(RAIN, -4.6, WALK, 90)
             .mark(RAIN, BENCH + 1.05, SAT, 0).mark(HAND, BENCH + 1.05, SAT, 0)
-            .mark(HAND, -2.95, WALK, 90).mark(AWAY - 26, -2.95, WALK, 90).mark(AWAY - 4, -3.1, 4.6, 0)
-            .mark(AWAY, 0.42, 4.6, 180).mark(NIGHT, 0.42, 4.6, 180)
+            .mark(HAND, -2.95, WALK, 90).mark(AWAY - 26, -2.95, WALK, 0).mark(AWAY - 18, -3.05, 1.4, 0).mark(AWAY, -3.05, 3.9, 0)
+            .mark(AWAY, -0.86, 3.7, 180).mark(NIGHT, -0.86, 3.7, 180)
             .mark(NIGHT, 0, -40, 0, 0);
 
     /** How long after the first each gets up. */
@@ -51,15 +53,15 @@ public final class EveningLine {
 
     /** Everybody else on their way somewhere, in the way for just long enough. */
     private static final Track[] CROWD = {
-            passer(LATE[0], 1.7, 6.2, 3.2, 9), passer(LATE[1], 1.6, 4.9, 3.7, -6), passer(LATE[2], 5.4, 4.8, 3.3, 11),
-            passer(LATE[3], 1.4, 5.6, 3.6, -9), passer(LATE[4], 5.8, 6.0, 3.5, 14)};
+            passer(LATE[0], 6.5, 5.11, 1.7, 6.2, 3.2, 9), passer(LATE[1], 7.4, 6.35, 1.6, 4.9, 3.7, -6), passer(LATE[2], 8.4, 5.11, 5.4, 4.8, 3.3, 11),
+            passer(LATE[3], -6.6, 5.69, 1.4, 5.6, 3.6, -9), passer(LATE[4], -7.7, 4.5, 5.8, 6.0, 3.5, 14)};
 
     public static final Script SCRIPT = new Script() {
         private final List<Cue> cues = List.of(new Cue(0, "line_trudge"), new Cue(RIDE, "line_strap"), new Cue(COURAGE, "line_brave"),
             new Cue(COURAGE + 30, "line_lost"), new Cue(MORNING, "line_wait"), new Cue(MORNING + 62, "line_bow"),
             new Cue(DAYS, "line_wave"), new Cue(DAYS + 40, "line_talk"), new Cue(DAYS + 80, "line_stroll"),
             new Cue(RAIN, "line_sit"), new Cue(RAIN + 62, "line_sit_talk"), new Cue(RAIN + 128, "line_sit"),
-            new Cue(HAND, "line_wait"), new Cue(HAND + 28, "line_offer"), new Cue(AWAY - 26, "line_stroll"),
+            new Cue(HAND, "line_wait"), new Cue(HAND + 28, "line_offer"), new Cue(AWAY - 26, "line_lead"),
             new Cue(AWAY, "line_window"), new Cue(NIGHT, "line_stroll"), new Cue(TICKET - 8, "line_pick"),
             new Cue(NUMBERS, "line_check"), new Cue(WIN, "line_laugh"));
 
@@ -92,11 +94,11 @@ public final class EveningLine {
 
     private EveningLine() {}
 
-    private static Track passer(int late, double x, double z, double door, double to) {
+    private static Track passer(int late, double from, double side, double x, double z, double door, double to) {
         int t = COURAGE + 40 + late;
         // (Riding along quietly until then, further down the car.)
-        return new Track().mark(0, x + 1, -40, 0, 0).mark(RIDE, x + 1, -40, 0, 0).mark(RIDE, late < 20 ? 6.4 : -6.6, 4.4 + late * 0.055, late < 20 ? 90 : -90)
-                .mark(COURAGE, late < 20 ? 6.4 : -6.6, 4.4 + late * 0.055, late < 20 ? 90 : -90).mark(COURAGE, x, z, to > 0 ? -90 : 90)
+        return new Track().mark(0, x + 1, -40, 0, 0).mark(RIDE, x + 1, -40, 0, 0).mark(RIDE, from, side, from > 0 ? 90 : -90)
+                .mark(COURAGE, from, side, from > 0 ? 90 : -90).mark(COURAGE, x, z, to > 0 ? -90 : 90)
                 .mark(t, x, z, 180).mark(t + 9, door, 4.2, 180).mark(t + 22, door, 0.2, to > 0 ? -90 : 90)
                 .mark(t + 58, to, 0.2 + late * 0.03, to > 0 ? -90 : 90).mark(MORNING, to, 0.6, 0).mark(MORNING, 0, -40, 0, 0);
     }

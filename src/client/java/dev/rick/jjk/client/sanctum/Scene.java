@@ -25,7 +25,33 @@ abstract class Scene {
     }
 
     /** Something said, and who says it (the color it is written in). */
-    record Line(int from, int to, String text, int color) {}
+    /** Who is saying it is told by the colour. */
+    record Line(int from, int to, String text, int color) {
+        /** How many letters of it are out by {@code t}: a letter a tick or so, and all of them in time to be read. */
+        int said(float t) {
+            float whole = Math.min(0.6f * (to - from), text.length() * 0.95f);
+            return Math.clamp((int) Math.ceil((t - from) / whole * text.length()), 0, text.length());
+        }
+    }
+
+    /** What somebody sounds like: a {@code make} of voice (bright, soft, rough), how high, and how much it goes up and down. */
+    record Voice(String make, float pitch, float lively) {}
+
+    /** The voice behind a colour. (You sound like the one whose story it is; whoever has none given gets one of their own all the same.) */
+    Voice voice(int color) {
+        if (color != YOU) {
+            int n = Math.floorMod(color * 0x9E3779B1 >>> 8, 97);
+            return new Voice(new String[] {"bright", "soft", "rough"}[n % 3], 0.8f + 0.6f * n / 97f, 0.12f);
+        }
+        return switch (SanctumClient.stage().sanctum().gives) {
+            case GOJO -> new Voice("bright", 1.02f, 0.2f);
+            case YUJI -> new Voice("soft", 0.98f, 0.14f);
+            case HAKARI -> new Voice("rough", 1.12f, 0.18f);
+            case YUTA -> new Voice("soft", 1.1f, 0.08f);
+            case RYU -> new Voice("rough", 0.94f, 0.1f);
+            case MIWA -> new Voice("bright", 1.24f, 0.12f);
+        };
+    }
 
     static final int YOU = 0xFFFFFFFF;
 
@@ -36,10 +62,38 @@ abstract class Scene {
         return 0;
     }
 
+    /** The sky over it, if it is not the Hush's: its color low down and high up, the light's color, how strong that is. */
+    record Sky(int low, int high, int light, float strength) {}
+
+    @org.jspecify.annotations.Nullable
+    Sky sky(float t) {
+        return null;
+    }
+
     abstract List<Person> people();
 
     /** What the hero holds. */
     abstract ItemStack holding(float t);
+
+    /** What the hero wears on their face ({@code PoseKeys}' BLINDFOLD, AWAKENED), whatever they really do. */
+    int worn(float t) {
+        return 0;
+    }
+
+    /** 0..1: how far the blindfold is pulled down. */
+    float off(float t) {
+        return 0;
+    }
+
+    /** How far Sukuna's marks are over them, and how wide he smiles (0..1). */
+    float[] possessed(float t) {
+        return new float[2];
+    }
+
+    /** What the scene has put on them. */
+    dev.rick.jjk.client.render.LessonLayer.@org.jspecify.annotations.Nullable Marks marks(float t) {
+        return null;
+    }
 
     abstract void shots(SanctumCamera.Cut cut);
 
@@ -68,7 +122,12 @@ abstract class Scene {
 
     static Scene of(Sanctum s) {
         return switch (s) {
+            case STILL_YARD -> StillYardScene.IT;
+            case SEVEN_PALMS -> SevenPalmsScene.IT;
+            case LAST_LESSON -> LastLessonScene.IT;
+            case BROKEN_MILE -> BrokenMileScene.IT;
             case EVENING_LINE -> EveningLineScene.IT;
+            case OLD_COLLECTION -> OldCollectionScene.IT;
         };
     }
 }

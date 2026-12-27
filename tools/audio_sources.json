@@ -4753,6 +4753,96 @@
     "mob/hoglin/attack1",
     0.749
    ]
+  },
+  "talk_bright_a.ogg": {
+   "event": "talk_bright_a",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_bright_e.ogg": {
+   "event": "talk_bright_e",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_bright_i.ogg": {
+   "event": "talk_bright_i",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_bright_o.ogg": {
+   "event": "talk_bright_o",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_bright_u.ogg": {
+   "event": "talk_bright_u",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_soft_a.ogg": {
+   "event": "talk_soft_a",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_soft_e.ogg": {
+   "event": "talk_soft_e",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_soft_i.ogg": {
+   "event": "talk_soft_i",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_soft_o.ogg": {
+   "event": "talk_soft_o",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_soft_u.ogg": {
+   "event": "talk_soft_u",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_rough_a.ogg": {
+   "event": "talk_rough_a",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_rough_e.ogg": {
+   "event": "talk_rough_e",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_rough_i.ogg": {
+   "event": "talk_rough_i",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_rough_o.ogg": {
+   "event": "talk_rough_o",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
+  },
+  "talk_rough_u.ogg": {
+   "event": "talk_rough_u",
+   "built_by": "tools/gen_talk_sounds.py",
+   "from": [],
+   "processing": "synthesised"
   }
  }
 }

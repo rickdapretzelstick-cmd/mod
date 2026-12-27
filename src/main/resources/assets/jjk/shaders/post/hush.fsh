@@ -28,6 +28,8 @@ layout(std140) uniform HushLens {
     vec4 Air;
     // The lights over the nearest standing gates, from the camera; w: 0 for none
     vec4 Lamps[4];
+    // rgb: the top of a story's own sky, w: how much of that there is in place of the Hush's
+    vec4 High;
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -57,13 +59,15 @@ float grain() {
 }
 
 vec3 sky(vec3 dir) {
+    vec3 open = mix(Charcoal.rgb, High.rgb, smoothstep(0.02, 0.62, dir.y));
+    if (High.w > 0.995) return open;
     float a = degrees(acos(clamp(dot(dir, Ring.xyz), -1.0, 1.0)));
     float line = smoothstep(0.42, 0.10, abs(a - 5.4));
     // Not quite whole: one side of it is nearly gone.
     vec3 side = normalize(cross(Ring.xyz, vec3(0.0, 1.0, 0.0)));
     float round = dot(normalize(dir - Ring.xyz * dot(dir, Ring.xyz) + vec3(1e-5)), normalize(side + vec3(0.0, 0.55, 0.0)));
     float glow = exp(-abs(a - 5.4) * 0.85) * 0.055 + exp(-a * 0.10) * 0.03;
-    return Charcoal.rgb + vec3(0.80, 0.85, 0.92) * (line * (0.42 + 0.34 * round) + glow);
+    return open + vec3(0.80, 0.85, 0.92) * (line * (0.42 + 0.34 * round) + glow) * (1.0 - High.w);
 }
 
 // A thread of light standing over each gate, seen through any fog but not through a hill: how one finds the way home. It keeps
@@ -87,7 +91,7 @@ vec3 lamps(vec3 dir, float far) {
         float ball = exp(-(side * side + up * up) / max(1.2, d * d * 0.00006));
         sum += vec3(1.0, 0.86, 0.62) * ball * 0.35 * away;
     }
-    return sum;
+    return sum * (1.0 - High.w);
 }
 
 void main() {
@@ -104,7 +108,7 @@ void main() {
 
     // The water has no light of its own at all: under its fog it is exactly black, and nothing else is.
     vec3 bare = c - Charcoal.rgb * fog;
-    if (Charcoal.w > 0.5 && dir.y < -0.004 && fog < 0.995 && max(abs(bare.r), max(abs(bare.g), abs(bare.b))) < 0.0085) {
+    if (High.w < 0.5 && Charcoal.w > 0.5 && dir.y < -0.004 && fog < 0.995 && max(abs(bare.r), max(abs(bare.g), abs(bare.b))) < 0.0085) {
         vec3 at = dir * far, up = vec3(dir.x, -dir.y, dir.z);
         vec3 seen = sky(up) + lamps(up, 1e6);
         float s = 0.25, last = 0.0;

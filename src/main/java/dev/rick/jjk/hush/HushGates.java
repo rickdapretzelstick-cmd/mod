@@ -88,7 +88,7 @@ public final class HushGates {
     }
 
     /** The same, without waiting for it: finding one asks a lot of the generator (20 ms), so that is done beside the tick. */
-    static CompletableFuture<Gate> find(ServerLevel hush, int x, int z) {
+    public static CompletableFuture<Gate> find(ServerLevel hush, int x, int z) {
         int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
         return FOUND.computeIfAbsent(ChunkPos.pack(cx, cz), k -> CompletableFuture.supplyAsync(() -> place(hush, cx, cz), Util.backgroundExecutor()));
     }
@@ -115,7 +115,7 @@ public final class HushGates {
         return new Gate(best, rnd.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z);
     }
 
-    private static int height(ServerLevel l, int x, int z, Heightmap.Types t) {
+    static int height(ServerLevel l, int x, int z, Heightmap.Types t) {
         return l.getChunkSource().getGenerator().getBaseHeight(x, z, t, l, l.getChunkSource().randomState());
     }
 

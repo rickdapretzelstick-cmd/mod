@@ -17,17 +17,20 @@ public final class HushRules {
         HushItems.init();
         Talisman.init();
         HushGates.init();
+        HushPlaces.init();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Talisman.tick(server);
             Curtain.tick(server);
             HushGates.tick(server);
             HushBuilds.tick(server);
+            HushPlaces.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Talisman.clear();
             Curtain.clear();
             HushGates.clear();
             HushBuilds.clear();
+            HushPlaces.clear();
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!Hush.is(level) || player.isSpectator() || player.isSecondaryUseActive() && !player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;

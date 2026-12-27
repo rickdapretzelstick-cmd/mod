@@ -59,6 +59,7 @@ public class JJKClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
                 helper.register(new dev.rick.jjk.client.render.BlindfoldLayer(renderer));
+                helper.register(new dev.rick.jjk.client.render.LessonLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
                 helper.register(new dev.rick.jjk.client.gear.CursedGearLayer(renderer));
             }
@@ -161,6 +162,7 @@ public class JJKClient implements ClientModInitializer {
             ClientState.reset();
             dev.rick.jjk.client.hud.YutaHud.reset();
             ClientAnimations.clear();
+            dev.rick.jjk.client.render.SukunaMarks.clear();
             ScreenEffects.reset();
             dev.rick.jjk.client.fx.CameraWork.reset();
             dev.rick.jjk.client.fx.MoveCamera.stop();

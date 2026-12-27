@@ -42,6 +42,7 @@ public final class Anim {
             "yuta_jacobs_ladder",
             // Everyone's own guard, and the parries that settle back into it
             "guard_yuji", "guard_sukuna", "guard_hakari", "guard_ryu", "guard_yuta", "miwa_guard",
+            "yard_ready", "yard_cut_1", "yard_cut_2", "yard_cut_3", "yard_cut_4", "yard_cut_5", "yard_spent", "yard_noto", "yard_sink", "yard_draw", "yard_again", "yard_last",
             "guard_parry_l", "guard_parry_r", "guard_yuji_parry_l", "guard_yuji_parry_r", "guard_sukuna_parry_l", "guard_sukuna_parry_r",
             "guard_hakari_parry_l", "guard_hakari_parry_r", "guard_ryu_parry_l", "guard_ryu_parry_r", "guard_yuta_parry_l", "guard_yuta_parry_r",
             "guard_gojo_parry_l", "guard_gojo_parry_r", "yuta_guard_katana_parry_l", "yuta_guard_katana_parry_r", "miwa_guard_parry_l", "miwa_guard_parry_r",
@@ -57,6 +58,14 @@ public final class Anim {
             "miwa_never", "miwa_abs_heavy", "miwa_rush_prep", "miwa_rush_1", "miwa_rush_2", "miwa_rush_3", "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3",
             // The first-death scenes
             "fd_gojo_stand", "fd_gojo_walk", "fd_gojo_press", "fd_yuji_slip", "fd_hakari_hit", "fd_hakari_regrow", "fd_hakari_after", "fd_yuji_drive", "fd_yuji_through", "fd_ryu_comb", "fd_yuta_curl", "fd_ryu_catch", "fd_miwa_after", "miwa_batto_idle",
+            // The sanctums' scenes: Yuji's school
+            "room_walk", "room_lean", "room_unwrap", "room_start", "room_pick", "room_turn_it", "room_no", "room_hold", "room_alone",
+            "mile_light", "mile_give", "mile_watch", "mile_shout", "mile_still", "mile_run", "mile_kneel", "mile_hold", "mile_reach", "mile_taken", "mile_rise",
+            "shore_walk", "shore_walk_tilt", "shore_still", "shore_draw", "shore_glasses", "shore_bored", "shore_room", "shore_unshade", "shore_blindfold",
+            "thug_run", "thug_swing", "thug_yanked", "thug_down", "thug_net", "thug_dragged", "thug_flung", "thug_ready", "thug_back", "shore_amused",
+            "lesson_down", "lesson_sit", "lesson_rise", "lesson_say", "lesson_cast", "lesson_room", "lesson_bare", "lesson_turn", "lesson_rival", "lesson_brace",
+            "line_trudge", "line_stroll", "line_lead", "line_walk", "line_strap", "line_brave", "line_lost", "line_wait", "line_bow", "line_wave", "line_talk", "line_sit", "line_sit_talk",
+            "line_offer", "line_window", "line_pick", "line_check", "line_laugh",
             // The cursed tools' kits
             "cb_guard", "cb_ult_raise", "cb_wave_charge", "cl_charge", "cl_exec_leap", "cl_heavy_charge", "cl_wall", "sd_parry_stance",
             "sd_sever_windup");

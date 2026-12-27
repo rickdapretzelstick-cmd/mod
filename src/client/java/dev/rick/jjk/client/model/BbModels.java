@@ -43,6 +43,7 @@ public final class BbModels {
             @Override
             protected void apply(Map<String, BbModel> loaded, PreparableReloadListener.SharedState state) {
                 models = Map.copyOf(loaded);
+                dev.rick.jjk.client.sanctum.SanctumClient.reread();
                 JJK.LOGGER.info("[models] {} Blockbench model(s): {}", loaded.size(), loaded.keySet());
             }
         });
