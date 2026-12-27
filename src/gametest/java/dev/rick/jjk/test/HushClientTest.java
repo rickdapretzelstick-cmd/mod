@@ -132,6 +132,22 @@ public class HushClientTest implements FabricClientGameTest {
                 }
                 case "wait" -> ctx.waitTicks(Integer.parseInt(w[1]));
                 case "shot" -> ctx.takeScreenshot(w[1]);
+                // One of the mod's keys, pressed, held down or let go of ("key skill_5", "hold guard", "drop guard"); a burst of
+                // pictures so many ticks apart ("burst name count every").
+                case "key", "hold", "drop" -> {
+                    java.util.function.Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping> k =
+                            o -> java.util.Arrays.stream(o.keyMappings).filter(m -> m.getName().equals("key.jjk." + w[1])).findFirst().orElseThrow();
+                    if (w[0].equals("key")) ctx.getInput().pressKey(k);
+                    else if (w[0].equals("hold")) ctx.getInput().holdKey(k);
+                    else ctx.getInput().releaseKey(k);
+                }
+                case "burst" -> {
+                    String[] b = w[1].split(" ");
+                    for (int i = 0; i < Integer.parseInt(b[1]); i++) {
+                        ctx.takeScreenshot(b[0] + String.format("%02d", i));
+                        ctx.waitTicks(Integer.parseInt(b[2]));
+                    }
+                }
                 // Holds the use key down, or lets go of it.
                 case "use" -> {
                     if (w[1].equals("on")) ctx.getInput().holdKey(o -> o.keyUse);
