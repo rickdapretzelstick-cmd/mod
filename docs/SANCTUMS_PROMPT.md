@@ -45,32 +45,36 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 39-49 | You hit the weight as it lands. One beat of nothing, then it cracks from your fist up and bursts | Side-on, then wide |
 | 49-60 | Every chain falls dead. The coffer gives up its lid; the item is in your hand | From the top ring, fires going out |
 
-### 3. The Counting House (Hakari's kit) · holds the scratch-off ticket
-- **Why it is here:** luck goes mad around it. So they locked it in a house where every game is fixed to lose.
-- **Place:** plains and desert. A sinking hall, coin drawers up every wall, a scale three storeys high. Dark oak, gold,
-  emerald, copper bulbs. **Container:** a brass strongbox with six dials, on one pan of the scale.
+### 3. The Sunken Ace (Hakari's kit) · holds the scratch-off ticket
+- **Why it is here:** luck goes mad around it. So they locked it in the vault of a casino where every game is fixed to lose.
+- **Place:** desert and badlands. A grand casino half sunk in the sand, its sign still flickering: a domed hall, card tables,
+  rows of machines, a balcony all round, and a roulette wheel twenty blocks wide set into the floor. Dark oak, red and green
+  carpet, gold, copper bulbs, tinted glass. **Container:** a brass strongbox with six dials, on the hub of the wheel.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | Lamps light row by row. Every wheel and drawer in the hall starts to twitch | Gliding down the aisle |
-| 10-24 | The house plays you: the floor tips, stairs fold, every way you pick is the wrong one | Racing beside you |
-| 24-39 | You hang over the drop. One safe ledge, and one long jump to the empty pan. You laugh. Silence | Your face, then the pan far below |
-| 39-50 | You jump. The pan slams down, the scale throws the strongbox up, every drawer bursts | Under the pan, then a storm of gold |
-| 50-60 | Six dials spin, and all stop on the same face. It opens as you catch it; the item is in your hand | One full orbit |
+| 0-10 | Sand on the tables, no one inside. You pass the first machine and the whole hall lights up, row by row | Gliding down the aisle, lights chasing past |
+| 10-24 | The house plays you. Doors deal themselves shut like cards, the floor starts to turn, chips pour off the balcony | Racing beside you, round the hall |
+| 24-39 | You are on the great wheel as it spins up, its pockets dropping open one by one. One safe step off, or one jump to the hub. You laugh. Silence | Your face; then the wheel from straight above |
+| 39-50 | You jump. The wheel stops dead under you, and every machine in the hall pays out at once | Low across the wheel, then wide, a storm of gold |
+| 50-60 | Six dials spin and all stop on the same face. The strongbox opens; the item is in your hand | One full orbit |
 
-### 4. The Twin Bells (Yuta's kit) · holds the cursed ring
-- **Why it is here:** something in it can't bear to be left. So they hung it between two bells, rung day and night to keep it
-  company. Then the ringers went.
-- **Place:** cherry grove. Two towers pulled toward each other, a rope bridge, white terracotta, cherry wood, pink glass,
-  candles. **Container:** a small paper lantern on the rope between them, tied shut.
+### 4. The Broken Mile (Yuta's kit) · holds the cursed ring
+- **Why it is here:** there was a car accident on this road, and the ring was left behind. Something in it can't bear to be
+  left, so nobody has been able to clear the wreck, or go past it.
+- **Place:** forest and cherry grove. A stretch of old mountain road that begins and ends in the trees: a bent guard rail, skid
+  marks, one car on its side with grass growing through it, a crossing signal, street lamps, flowers and candles left along
+  the kerb by strangers. Concrete, gravel, iron, glass, moss, pink petals. **Container:** a small paper lantern tied to the
+  guard rail.
+- **Care:** it is years later. The crash is never shown, nor anybody who was in it; no bodies, no blood. Quiet, not grisly.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | You climb and pull the rope. No sound; something is holding it still | Rising outside the tower |
-| 12-25 | The candles go out floor by floor. The dark isn't chasing you; it is keeping you | Down the stairwell |
-| 25-40 | On the bridge the ropes let go one by one. You reach the lantern. You could cut it loose. You hold out an open hand. Silence | Level, both towers; then very close |
-| 40-51 | The dark takes your hand. Both bells swing in time and sound; petals roll over the forest, every candle lights | Pulling back, farther and farther |
-| 51-60 | The knot on the lantern undoes itself; the item is in your hand | Long, still |
+| 0-12 | Dusk, light rain. You walk up the white line past the flowers. The signal is still blinking for nobody | Low along the road; then the car, from a distance |
+| 12-25 | You go past the wreck, and come up the same road to it again. And again. The street lamps go out behind you | The same shot three times, darker each time |
+| 25-40 | The dark stands up round the car and closes in. It isn't hunting you; it is keeping you. You stop walking away. You sit down on the kerb by the lantern, and hold out an open hand. Silence | Wide and still; then very close |
+| 40-51 | The dark takes your hand. Every lamp and candle on the road comes on, one after another, into the distance; petals lift off the wreck | Rising, the lit road running out through the trees |
+| 51-60 | The rain stops. The knot on the lantern undoes itself; the item is in your hand, and two shadows lie on the road | Long, still |
 
 ### 5. The Last Light (Ryu's kit) · holds the comb
 - **Why it is here:** it never stops giving off power. So they set it behind a lens and burned the power off out to sea.
@@ -113,7 +117,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 - Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each container opens in its own way. Anticipation, contact,
   follow-through and settle in each; weight in the hips; feet planted (docs/ANIMATION.md).
 - The hand meets the container on the contact tick, exactly. The existing item is given to the player as it opens.
-- Moving set pieces (stone, chains and weight, scale, bells, lens, water) are drawn for the scene only. The real blocks never change,
+- Moving set pieces (stone, chains and weight, wheel, lamps and petals, lens, water) are drawn for the scene only. The real blocks never change,
   so nothing can be left broken.
 - Cameras come from the shot kit (`client/camera/Shots`), stay out of walls, and obey Reduced Camera Motion.
 - Sound: a bed that builds act by act, one great hit, one full silence before it, from sounds already in the mod or vanilla.
