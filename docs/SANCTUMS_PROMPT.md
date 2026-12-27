@@ -1,20 +1,35 @@
-# Sanctums: six places in the world, each ending with a relic and a kit
+# Sanctums: six places in the world, each ending with a fighter's item and their kit
 
-The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that place's relic
-and using it, and you have that fighter's kit. Status: **design, nothing built yet.**
+The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
+and using it, and you have their kit. Status: **design, nothing built yet.**
 
 ## The rule for all six
 
-These are **original places with original scenes and original relics**. No location, shot, line, event or prop is taken from
+These are **original places with original scenes**. No location, shot, line, event or prop is taken from
 the show or manga, and none of its characters appear. Each place grows out of one idea: *how that kit fights*. The only
-person in a scene is the player. Each place has its own new relic, and using it gives the kit; the older keepsakes
-(`firstdeath/Keepsakes.java`) stay as they are, for first deaths only.
+person in a scene is the player. The reward is **the item already in
+the mod** (`firstdeath/Keepsakes.java`), with its existing model: no second set of items. What the tables call the relic is a
+part of the building (a spool, a hammer's core), never an inventory item. It carries the scene, and at the end it opens and
+leaves the fighter's item in the player's hand. Using that item gives the kit.
+
+| Place | What opens at the end | Item you get and use | Kit |
+|---|---|---|---|
+| The Long Span | The Far Thread | `blindfold` | Gojo |
+| The Drop Forge | The Anvil Heart | `cursed_finger` | Yuji |
+| The Counting House | The Edge Coin | `scratch_off_ticket` | Hakari |
+| The Twin Bells | The Second Tongue | `cursed_ring` | Yuta |
+| The Last Light | The Burning Glass | `comb` | Ryu |
+| The Quiet Weir | The Weir Blade | `worn_katana` | Miwa |
+
+In the relic act (the last ten seconds or so) the light of the relic gathers in the hand and the item is there. The cameras
+give the view back with it held, and the player uses it themselves with a right click: that is the moment the kit arrives.
+Used anywhere else, or carried into a first death, the items do what they do today.
 
 Every scene is **60 seconds (1200 ticks)** in five acts: **arrive** (wide, slow) → **test** (the place turns on you) → **low
-point** (it is winning) → **answer** (the one thing the kit is about, the biggest picture in the scene) → **relic** (taken,
-used, the kit is yours, control returns). A minute only holds if it changes: no shot over 6 seconds unless the stillness is
+point** (it is winning) → **answer** (the one thing the kit is about, the biggest picture in the scene) → **relic** (it
+opens, the item is in your hand, control returns, you use it). A minute only holds if it changes: no shot over 6 seconds unless the stillness is
 the point, one full silence before each answer, and nothing as loud as the answer before it. Escape skips to the end and
-still gives the kit.
+still gives the item.
 
 **The scene is about its relic.** Each one is seen in the first act (before you know what it is), matters in the middle,
 is what makes the answer possible, and is used in a way that shows what the kit does. Test: take the relic out, and the
@@ -139,7 +154,7 @@ scene must stop making sense.
 - Only for somebody who is nobody yet. Walk in as a fighter and it is a building; a line of text says so.
 - Each player gets their own scene. Others nearby see them stand and take the relic. For that whole minute nothing can hurt or move
   the player, mobs forget them, and Escape ends it at any time.
-- Logging out, dying or leaving in the middle: still nobody, and walking in again starts it over. The kit is given once.
+- Logging out, dying or leaving in the middle: still nobody, and walking in again starts it over. The item is given once; an unused one stays in the inventory.
 - `oneOfEach` is respected. A `sanctums` config section turns it off or changes the spacing.
 - First deaths stay as they are: a second way in, now with somewhere to go looking.
 - For testing: `/jjk sanctum <name>` builds one where you stand and `/jjk sanctum <name> play` runs its scene.
