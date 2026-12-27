@@ -5,7 +5,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** The places that hold a fighter's item (docs/SANCTUMS_PROMPT.md): what each is called, whose item it keeps and its scene. */
 public enum Sanctum {
-    EVENING_LINE("evening_line", "Evening Line Station", Thought.HAKARI, EveningLine.SCRIPT, EveningLine.END, 1012);
+    EVENING_LINE("evening_line", "Evening Line Station", Thought.HAKARI, EveningLine.SCRIPT, EveningLine.END, 1012),
+    OLD_COLLECTION("old_collection", "The Old Collection", Thought.YUJI, OldCollection.SCRIPT, OldCollection.END, OldCollection.LIGHT);
 
     /** The template, the structure and the marker's tag. */
     public final String id;

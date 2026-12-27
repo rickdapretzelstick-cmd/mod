@@ -87,6 +87,8 @@ public final class JJKConfig {
     public static class Sanctums {
         /** Whether walking into one starts its scene (off, they are only buildings). */
         public boolean enabled = true;
+        /** Whether what each keeps can be had once in a world. (One that burns or is lost goes back to its place.) */
+        public boolean oneItemEach = true;
     }
 
     public static class FirstDeath {

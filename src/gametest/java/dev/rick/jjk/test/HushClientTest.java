@@ -105,6 +105,10 @@ public class HushClientTest implements FabricClientGameTest {
         return new int[] {at.getY(), water};
     }
 
+    private static long begun(TestServerContext server) {
+        return server.computeOnServer(srv -> dev.rick.jjk.sanctum.Sanctums.begun(srv.getPlayerList().getPlayers().getFirst()));
+    }
+
     private static void live(ClientGameTestContext ctx, TestServerContext server, Path file) throws java.io.IOException {
         ctx.getInput().resizeWindow(1280, 720);
         ctx.runOnClient(mc -> {
@@ -148,6 +152,28 @@ public class HushClientTest implements FabricClientGameTest {
                 case "took" -> {
                     System.out.println(String.format("[hush] longest tick %.2f ms, %d put down", HushBuilds.longest / 1e6, HushBuilds.put));
                     HushBuilds.longest = HushBuilds.put = 0;
+                }
+                // To a spot of the fighter's place that stands near, in its own terms: "x y z yaw pitch".
+                case "at" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    String[] a = w[1].split(" ");
+                    var place = dev.rick.jjk.hush.HushPlaces.nearest(srv.getLevel(Hush.KEY), p.position(), false);
+                    var to = place.stage().at(Double.parseDouble(a[0]), Double.parseDouble(a[1]) - 1.62, Double.parseDouble(a[2]));
+                    p.teleportTo(srv.getLevel(Hush.KEY), to.x, to.y, to.z, java.util.Set.of(), Float.parseFloat(a[3]), Float.parseFloat(a[4]), true);
+                });
+                // Plays the scene of the place one is at up to a tick of it, and holds the world there: "until 262". "until go" lets it go.
+                case "until" -> {
+                    if (w[1].equals("go")) server.runCommand("tick unfreeze");
+                    else {
+                        long to = begun(server) + Long.parseLong(w[1]);
+                        server.runCommand("tick unfreeze");
+                        while (server.computeOnServer(srv -> {
+                            boolean there = srv.overworld().getGameTime() >= to;
+                            if (there) srv.tickRateManager().setFrozen(true);
+                            return !there;
+                        })) ctx.waitTick();
+                        ctx.waitTicks(3);
+                    }
                 }
                 case "reload" -> {
                     ctx.runOnClient(mc -> mc.reloadResourcePacks());

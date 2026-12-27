@@ -69,6 +69,7 @@ abstract class Scene {
     static Scene of(Sanctum s) {
         return switch (s) {
             case EVENING_LINE -> EveningLineScene.IT;
+            case OLD_COLLECTION -> OldCollectionScene.IT;
         };
     }
 }

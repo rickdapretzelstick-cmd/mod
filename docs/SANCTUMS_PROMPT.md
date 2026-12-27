@@ -46,6 +46,8 @@ and still gives the item. Test: swap in another item, and the story must stop ma
   the show's.
 - **Place:** forest and plains. A quiet brick college building: a corridor, a store room of crates and glass cabinets, one
   long table under one lamp. (Our own school: not one from the show.) **Container:** layer on layer of old paper and seals.
+- **Built:** `tools/gen_sanctums.py` (yard, shoe lockers, corridor, classrooms, library, music room, the old wing), `OldCollection`,
+  `OldCollectionScene`, clips in `tools/gen_sanctum_anims.py`, people and props in `tools/gen_sanctum_assets.py`.
 - **Story, "What's In It" (the user's beats, with our own people):** you and three other college students, all grown, none
   named, none from the show.
 

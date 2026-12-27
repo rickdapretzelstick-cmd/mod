@@ -7,6 +7,8 @@ import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.firstdeath.FirstDeath;
 import dev.rick.jjk.firstdeath.Keepsakes;
+import dev.rick.jjk.hush.Hush;
+import dev.rick.jjk.hush.HushPlaces;
 import dev.rick.jjk.util.Motion;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -92,11 +94,21 @@ public final class Sanctums {
         return !PLAYS.isEmpty() && PLAYS.containsKey(e.getUUID());
     }
 
+    /** The game time {@code e}'s scene began at; 0 if they are in none. */
+    public static long begun(Entity e) {
+        Play p = PLAYS.get(e.getUUID());
+        return p == null ? 0 : p.start;
+    }
+
     // ---------------------------------------------------------------- walking in
 
     /** The sanctum whose heart is within {@code range} of {@code at}, or null. */
     @Nullable
     public static Stage near(ServerLevel level, Vec3 at, double range) {
+        if (Hush.is(level)) {
+            HushPlaces.Place p = HushPlaces.near(level, at, range);
+            if (p != null) return p.stage();
+        }
         for (Entity m : level.getEntities(EntityTypes.MARKER, new AABB(at, at).inflate(range), e -> e.entityTags().contains(TAG))) {
             for (Sanctum s : Sanctum.values()) if (m.entityTags().contains(s.id)) return new Stage(s, m.position(), m.getYRot());
         }
@@ -118,7 +130,11 @@ public final class Sanctums {
         } else if (Keepsakes.has(p, s.sanctum().gives)) {
             INSIDE.put(p.getUUID(), s.heart());
             say(p, s.sanctum().title + " has nothing more for you. You are carrying it.");
-        } else play(p, s);
+        } else if (HushPlaces.given(p.level().getServer(), s.sanctum())) {
+            INSIDE.put(p.getUUID(), s.heart());
+            say(p, s.sanctum().title + ". Whatever it kept, somebody has taken it.");
+        } else if (PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
+        // (Somebody is in there now: it may yet be left behind.)
     }
 
     private static void say(ServerPlayer p, String line) {
@@ -185,7 +201,7 @@ public final class Sanctums {
     private static void give(Play p) {
         if (p.given) return;
         p.given = true;
-        if (!Keepsakes.has(p.hero, p.stage.sanctum().gives)) Keepsakes.hand(p.hero, p.stage.sanctum().gives);
+        if (!Keepsakes.has(p.hero, p.stage.sanctum().gives) && HushPlaces.give(p.level.getServer(), p.stage.sanctum())) Keepsakes.hand(p.hero, p.stage.sanctum().gives);
     }
 
     /** The one watching wants to get on with it: they still get what they came for. */
@@ -210,7 +226,7 @@ public final class Sanctums {
             p.hero.teleportTo(p.level, at.x, at.y, at.z, Set.of(), p.stage.heroYaw(last), 20, true);
             p.hero.resetFallDistance();
             Anim.stop(p.hero);
-            say(p.hero, "Use it.");
+            if (Keepsakes.has(p.hero, p.stage.sanctum().gives)) say(p.hero, "Use it.");
         } else if (!p.hero.isRemoved() && p.hero.level() == p.level) {
             Vec3 at = p.stage.hero(0);
             p.hero.setPos(at);
