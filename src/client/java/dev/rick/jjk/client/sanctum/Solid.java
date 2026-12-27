@@ -14,7 +14,7 @@ import java.util.List;
  * tools/gen_sanctum_assets.py: solids()).
  */
 final class Solid {
-    static final int WOOD = 0, STRAW = 1, ROPE = 2, FRESH = 3;
+    static final int WOOD = 0, STAVES = 1, ROPE = 2, FRESH = 3;
     private static final float E = 1e-5f;
 
     private record Face(Vector3f[] at, Vector3f n, float[] uv) {}

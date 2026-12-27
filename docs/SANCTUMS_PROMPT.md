@@ -5,7 +5,7 @@ and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
 unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). "The Final Draw" is the same
 for Miwa's vow, and "Pure Love" for Yuta's True Love (Rika's own model, 2.6 times her size in a fight). "The King Takes Over" is for Yuji's
-King of Curses (curse, texture and clips: `tools/gen_cell_giant.py`).
+King of Curses (curse, texture and clips: `tools/gen_npc_models.py`).
 
 **No drawn-on expressions.** Never paint a smile or any other mouth on a character. They act with the body, the way masked heroes do
 in films: head tilts, shoulders, a pause, a lean, larger than life. Ryu's is being built by another session, from docs/RYU_SCENE_PROMPT.md. Everybody who talks does it in blips of their own pitch
@@ -24,7 +24,7 @@ somebody built a place to **contain** it. The containment is failing, and the pl
 You walk in, survive it by doing the one thing that kit is about, and it lets you take it.
 
 The places, their dangers and their stories are **our own**. No location, shot, line or event from the show or manga is
-restaged and none of its characters appear. Other people in a scene are our own, grown up and unnamed. Through the scene the object stays
+restaged. Who plays the other people is in [NPC_SKINS.md](NPC_SKINS.md); anyone not listed there is our own, grown up and unnamed. Through the scene the object stays
 shut in its container, which is our own design. At the end the container opens and the mod's existing item is in your hand.
 
 Every scene is **60 seconds (1200 ticks)**: **arrive** → **it wakes** → **low point** → **answer** (after one full silence)

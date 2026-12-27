@@ -478,3 +478,26 @@ The sorcerer closes the distance. The curse reshapes his limbs mid-combination, 
 The curse steps away, his arm returning to its normal shape. He looks toward the camera with an amused smile. His hand opens, and the flesh of his palm briefly ripples.
 
 The screen cuts to black.
+
+# Hakari's awakening: The Fever (the user's script, verbatim; not built yet)
+
+*Unlocks his awakening. Gives no item, does not spawn naturally. The player is the young man; Kashimo (`kashimo`) is the opponent;
+the panda-like creature is Minecraft's own panda. Injuries are shown with energy and light, no gore; every grin is acted with the body.*
+
+**Duration:** Exactly 1:00. **Location:** Tokyo No. 2 Colony, industrial shipping yard and surrounding waterfront.
+
+**0:00–0:07 — The Arrival.** A young man with messy pale hair drops into the shipping yard, interrupting a powerful opponent about to finish a battered, panda-like creature. He immediately attacks, sending the opponent crashing through several shipping containers.
+
+**0:07–0:15 — The Jackpot.** A strange musical theme plays. The young man is surrounded by an enormous surge of energy. His opponent strikes him repeatedly, but he barely reacts. He grins and launches a devastating counterattack.
+
+**0:15–0:24 — First Injuries.** The opponent grabs his leg and counters with a powerful elbow. They exchange blows around the shipping containers. A metal container door is used to split open the young man's head, but the wound immediately regenerates. A lightning attack follows, damaging his brain, which heals almost instantly. He even expels the opponent's electrical energy through his nose.
+
+**0:24–0:32 — The Missing Arm.** A concentrated lightning strike tears off his left arm. The opponent rushes forward, expecting him to be helpless. Instead, the missing arm regenerates, and the young man strikes back.
+
+**0:32–0:40 — The Fatal Wound.** The music stops. His opponent uses a hidden electrical charge to tear away the left side of his lower abdomen. The young man collapses, severely injured, but forces himself to expand his domain again.
+
+**0:40–0:47 — Another Jackpot.** The symbols align once more. The music returns. His body restores itself completely. The battlefield shifts toward the water, where the opponent's electrical advantage is weakened.
+
+**0:47–0:53 — Poison.** The opponent generates poisonous chlorine gas. The young man begins choking, loses his ability to breathe, and sinks underwater. Just as it seems he has lost, his automatic healing neutralizes the poison. He resurfaces and attacks again.
+
+**0:53–1:00 — The Final Gamble.** The opponent grabs his arm and unleashes a massive steam explosion. The young man makes a binding vow, sacrificing his left arm to protect the rest of his body. The explosion engulfs the water. Silence. He emerges missing his arm, battered but alive. He grins and lands one final punch.

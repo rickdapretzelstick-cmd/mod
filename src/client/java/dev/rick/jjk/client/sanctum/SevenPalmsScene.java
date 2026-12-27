@@ -71,8 +71,9 @@ final class SevenPalmsScene extends Scene {
     }
 
     private static final List<Person> PEOPLE = List.of(
-            someone("palm_one", false, ONE, List.of(cue(0, "line_stroll_slow"), cue(SWING - 4, "line_wait"), cue(SWING + 22, "line_stroll_slow"), cue(SWING + 50, "shore_amused"))),
-            someone("palm_two", true, TWO, List.of(cue(0, "line_stroll_slow"), cue(SWING - 4, "line_talk"), cue(SWING + 20, "line_stroll_slow"), cue(SWING + 46, "line_wait"), cue(BACK, "line_wave"))),
+            someone("geto_young", false, ONE, List.of(cue(0, "line_stroll_slow"), cue(SWING - 4, "line_wait"), cue(SWING + 22, "line_stroll_slow"), cue(SWING + 50, "shore_amused"))),
+            someone("riko", true, TWO, List.of(cue(0, "line_stroll_slow"), cue(SWING - 4, "line_talk"), cue(SWING + 20, "line_stroll_slow"), cue(SWING + 46, "line_wait"), cue(BACK, "line_wave"))),
+            someone("kuroi", true, THIRD, List.of(cue(0, "line_stroll_slow"), cue(SWING - 4, "line_wait"))),
             new Person("palm_oar", false, OAR::at, OAR::yaw, List.of(cue(0, "thug_ready"), cue(CHASE, "thug_run"), cue(SWING - 4, "thug_swing"), cue(PULL, "thug_yanked"), cue(LANDS + 6, "thug_down"),
                     cue(LANDS + 90, "thug_ready"), cue(WALK + 10, "thug_back"), cue(FLEE, "thug_run")), t -> t < PULL + 6 ? ScenePieces.prop("oar") : ItemStack.EMPTY),
             someone("palm_net", false, NET, List.of(cue(0, "thug_run"), cue(NEXT + 36, "thug_ready"), cue(DRAW + 8, "thug_dragged"), cue(SHUT, "thug_flung"))),

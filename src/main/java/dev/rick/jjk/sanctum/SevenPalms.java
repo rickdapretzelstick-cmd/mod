@@ -25,6 +25,8 @@ public final class SevenPalms {
             .mark(CUT + 6, -1.2, 2.7, -100).mark(CUT + 6, -1.2, -40, 2.7, -100);
     public static final Track TWO = new Track().mark(0, -10.2, -1.5, -90).mark(150, -2.85, -1.5, -90).mark(SWING - 8, -1.7, -2.5, -90).mark(SWING + 6, -1.7, -2.5, -40).mark(BACK, -1.7, -2.5, -75)
             .mark(CUT + 6, -1.7, -2.5, -75).mark(CUT + 6, -1.7, -40, -2.5, -75);
+    /** And the one who looks after TWO, a step behind her. */
+    public static final Track THIRD = new Track().mark(0, -11.7, -2.3, -90).mark(150, -4.35, -2.3, -90).mark(SWING - 8, -3.1, -3.1, -90).mark(SWING + 6, -3.1, -3.1, -60).mark(CUT + 6, -3.1, -3.1, -75).mark(CUT + 6, -3.1, -40, -3.1, -75);
     /** From behind, with an oar. Past them, on to their face, and off to where the rest are. */
     public static final Track OAR = new Track().mark(0, -34, 0.4, -90).mark(CHASE, -24, 0.4, -90).mark(SWING - 2, -2.5, 0.25, -90).mark(PULL, -2.5, 0.25, -90)
             .mark(PULL + 5, -0.6, 0.9, 1.25, -90).mark(PULL + 11, 2.4, 1.0, 1.7, -90).mark(LANDS, 5.4, 0, 1.9, -90).mark(LANDS + 90, 5.4, 1.9, -90).mark(LANDS + 90, 10.2, 2.6, 90).mark(FLEE, 10.6, 2.6, -90).mark(CUT, 26, 3, -90);

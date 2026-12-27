@@ -1,6 +1,6 @@
 {
- "name": "cell_giant_swipe",
- "rig": "cell_giant",
+ "name": "finger_bearer_swipe",
+ "rig": "finger_bearer",
  "reference": "tools/gen_curse_models.py",
  "duration": 1600,
  "priority": "SPECIAL",

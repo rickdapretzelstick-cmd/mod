@@ -48,7 +48,7 @@ import static dev.rick.jjk.sanctum.PureLove.*;
 /** What moves in "Pure Love": what hangs over the other one; a ring; Rika, at her full height; the light between them, and where it goes. */
 final class PureLoveScene extends Scene {
     static final Scene IT = new PureLoveScene();
-    private static final RenderType WHOLE_HER = RenderTypes.entityCutout(RikaRenderer.TEXTURE), THIN_HER = RenderTypes.entityTranslucent(RikaRenderer.TEXTURE);
+    private static final RenderType WHOLE_HER = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/rika_dark.png")), THIN_HER = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/rika_dark.png"));
     private static final float[] PINK = {1f, 0.4f, 1f}, INK = {0.02f, 0.10f, 0.08f}, SICK = {0.25f, 1f, 0.62f};
     private static final int HERS = 0xFFFF8A80;
     private static final BlockState[] BITS = {Blocks.STONE_BRICKS.defaultBlockState(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(), Blocks.DEEPSLATE_TILES.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState()};
@@ -80,7 +80,7 @@ final class PureLoveScene extends Scene {
 
     @Override
     List<Person> people() {
-        return List.of(new Person("court_foe", false, dev.rick.jjk.sanctum.PureLove::foe, t -> 180f,
+        return List.of(new Person("geto_zero", false, dev.rick.jjk.sanctum.PureLove::foe, t -> 180f,
                 List.of(new Script.Cue(0, "court_hold"), new Script.Cue(BRACE + 60, "court_brace"), new Script.Cue(MET, "court_strain")), t -> ItemStack.EMPTY));
     }
 

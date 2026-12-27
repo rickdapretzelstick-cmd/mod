@@ -44,7 +44,7 @@ import static dev.rick.jjk.sanctum.KingTakesOver.*;
 
 /** What moves in "The King Takes Over": lamps that can't make up their minds; the curse of the place, there and then in slices; two walls. */
 final class KingTakesOverScene extends Scene {
-    private static final RenderType WHOLE = RenderTypes.entityCutout(JJK.id("textures/entity/cell_giant.png")), THIN = RenderTypes.entityTranslucent(JJK.id("textures/entity/cell_giant.png"));
+    private static final RenderType WHOLE = RenderTypes.entityCutout(JJK.id("textures/entity/finger_bearer.png")), THIN = RenderTypes.entityTranslucent(JJK.id("textures/entity/finger_bearer.png"));
     /** Its model's pixels to blocks: it only just fits. */
     private static final float SIZE = 2.75f / 16;
     private static final int KING = 0xFFFF5A48;
@@ -174,7 +174,7 @@ final class KingTakesOverScene extends Scene {
         float now = t < QUIET ? t : t < WAKES + 20 ? QUIET : t;
         now = Math.min(now, CUT);
         for (int i = 0; i < ACTS.length && now >= (int) ACTS[i][0]; i++) {
-            Clip clip = AnimLibrary.get("cell_giant_" + ACTS[i][1]);
+            Clip clip = AnimLibrary.get("finger_bearer_" + ACTS[i][1]);
             if (clip == null) return null;
             clips.play(clip, 1);
             float to = i + 1 < ACTS.length ? Math.min(now, (int) ACTS[i + 1][0]) : now;
@@ -185,7 +185,7 @@ final class KingTakesOverScene extends Scene {
     }
 
     private static void curse(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, float t) {
-        BbModel model = BbModels.get("cell_giant");
+        BbModel model = BbModels.get("finger_bearer");
         BbModel.Posing pose = model == null ? null : pose(t);
         if (pose == null) return;
         Vec3 where = dev.rick.jjk.sanctum.KingTakesOver.curse(t);

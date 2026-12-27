@@ -152,43 +152,9 @@ def mile_her():
 
 # ------------------------------------------------------------------ Seven Palms: two friends, four who wish they had stayed home
 def palm_people():
-    """All grown. A tall easy man in a flowered shirt; a woman in a white sundress and a straw hat; and the hired help: dark caps
+    """The hired help, all grown: dark caps
     and scarves over the face, short sleeves, tattooed in plain bands."""
     made = []
-    s = Skin('palm_one')
-    s.face(0xB87E58, 0x3A2A1E, 0x1E1614), s.hair(0x2A1E1A, (2, 1, 1, 1, 1, 1, 1, 2), 3, 4)
-    shirt = 0xE0683C
-    s.fill('body', 0xF2EEE4), s.fill('jacket', shirt, 'right left front back', fold=0.05), s.arms(0xB87E58), s.legs(0xD8CDB0, fold=0.05)
-    for a in ('rsleeve', 'lsleeve'):
-        s.fill(a, shirt, 'top right front left back', rows=(0, 5), fold=0.05)
-    for part in ('jacket', 'rsleeve', 'lsleeve'):
-        for face in 'front back right left'.split():
-            for i in range(7):
-                x, y = s.rnd.randrange(8), s.rnd.randrange(12 if part == 'jacket' else 5)
-                s.px(part, face, x, y, 0xF8E6B0), s.px(part, face, x + 1, y, 0x3E8E6A)
-    for y in range(12):
-        s.px('jacket', 'front', 3, y, 0xF2EEE4), s.px('jacket', 'front', 4, y, 0xE4DECF)
-    for l in ('rleg', 'lleg'):
-        s.fill(l, 0xB87E58, 'right front left back', rows=(7, 12))
-    s.shoes(0x5A3E28)
-    made.append(s.save())
-    s = Skin('palm_two', slim=True)
-    s.face(0xF0CDB2, 0x3E6A5A, 0x5A3A22, lash=0x3A2418), s.hair(0x6E4426, (0, 1, 1, 1, 1, 1, 1, 0), 8, 9)
-    straw = 0xE4C67C
-    s.fill('hat', straw, 'top', noise=0.1)
-    for f in 'front back right left'.split():
-        for x in range(8):
-            s.px('hat', f, x, 0, straw), s.px('hat', f, x, 1, 0x3C6EA8), s.px('hat', f, x, 2, straw, 0.88)
-    s.fill('body', 0xF6F4EE, fold=0.04), s.fill('jacket', 0xF6F4EE, 'right left front back', fold=0.06), s.arms(0xF0CDB2), s.legs(0xF0CDB2)
-    for l in ('rpants', 'lpants'):
-        s.fill(l, 0xF6F4EE, 'right front left back', rows=(0, 7), fold=0.1)
-        for f in 'right front left back'.split():
-            for x in range(4):
-                s.px(l, f, x, 6, 0x8FB8DC)
-    for x in (3, 4):
-        s.px('jacket', 'front', x, 0, 0xF0CDB2)
-    s.shoes(0xC49A62)
-    made.append(s.save())
     for name, skin, vest, cap, scarf in (('palm_oar', 0xC99468, 0x32363E, 0x1C1E24, 0x8E2C2C), ('palm_net', 0x8E6242, 0x4A3A34, 0x2A2018, 0x2E4A56), ('palm_three', 0xE2BA98, 0x2C3A34, 0x16201C, 0x5A5A60), ('palm_four', 0x74503A, 0x5A5648, 0x22201A, 0x6A4A20)):
         s = Skin(name)
         s.face(skin, 0x1E1814, 0x1A1410), s.hair(0x1A1614, (1, 1, 1, 1, 1, 1, 1, 1), 3, 4)
@@ -235,69 +201,6 @@ def palm_things():
             d = json.load(f)
         d['display'] = shown
         save(d, 'models/item/sanctum', name + '.json')
-
-
-def lesson_rival():
-    """The one across the clearing: a tall figure in a long ash-grey coat, hood up, a plain white mask with one dark slit."""
-    s = Skin('lesson_rival')
-    s.fill('head', 0x2A2A30, noise=0.04), s.fill('hat', 0x5A5D66, 'top right left back', fold=0.08)
-    for y in range(1, 8):
-        for x in range(1, 7):
-            s.px('head', 'front', x, y, 0xE9E6DE, 1.04 - 0.03 * y)
-    for x in range(1, 7):
-        s.px('head', 'front', x, 4, 0x16141A)
-    for x in range(8):
-        s.px('hat', 'front', x, 0, 0x4C4F58)
-    for y in range(8):
-        s.px('hat', 'front', 0, y, 0x4C4F58), s.px('hat', 'front', 7, y, 0x4C4F58)
-    coat, dark = 0x646872, 0x3C3F48
-    s.fill('body', dark, fold=0.05), s.fill('jacket', coat, 'right left front back', fold=0.1), s.arms(coat, fold=0.1), s.legs(0x26272E, fold=0.05)
-    for y in range(12):
-        s.px('jacket', 'front', 3, y, dark), s.px('jacket', 'front', 4, y, dark, 0.8)
-    for l in ('rpants', 'lpants'):
-        s.fill(l, coat, 'right front left back', rows=(0, 9), fold=0.12)
-    s.hands(0x1E1E24), s.shoes(0x1B1B20)
-    return s.save()
-
-
-def crossing_foe():
-    """The one at the crossing: tall, unhurried; ash hair swept straight back, a long wine-red coat open over
-    black. Grown; nobody's likeness."""
-    s = Skin('crossing_foe')
-    s.face(0xCFA184, 0xB8862E, 0x8A8782, mouth=0x8C5A4A)
-    s.hair(0xA9A6A0, (1, 0, 0, 1, 1, 0, 0, 1), 4, 7, dark=0x7E7B76)
-    coat, black = 0x5A1E28, 0x1C1B20
-    s.fill('body', black, fold=0.06), s.fill('jacket', coat, 'right left back', fold=0.12), s.arms(coat, fold=0.12), s.legs(black, fold=0.06)
-    for y in range(12):
-        for x in (0, 1, 6, 7):
-            s.px('jacket', 'front', x, y, coat, 1.0 - 0.02 * y)
-        s.px('jacket', 'front', 2, y, 0xB08A4A, 0.95)
-        s.px('jacket', 'front', 5, y, 0xB08A4A, 0.95)
-    for l in ('rpants', 'lpants'):
-        s.fill(l, coat, 'right left back', rows=(0, 9), fold=0.12)
-    s.hands(0xCFA184), s.shoes(0x121216)
-    return s.save()
-
-
-def court_foe():
-    """The one in the court: long black hair, a high-collared coat the green of old bronze, bone buttons, pale eyes. Grown;
-    nobody's likeness."""
-    s = Skin('court_foe')
-    s.face(0xD8BCA4, 0x6FE0B0, 0x1A1C20, mouth=0x8A5A58)
-    s.hair(0x17191E, (4, 2, 1, 1, 0, 1, 3, 5), 8, 8, dark=0x0C0D10)
-    coat, dark = 0x2C4A40, 0x14201D
-    s.fill('body', dark, fold=0.06), s.fill('jacket', coat, fold=0.12), s.arms(coat, fold=0.12), s.legs(dark, fold=0.08)
-    s.fill('jacket', 0x0E0F13, 'back', rows=(0, 7), fold=0.15)
-    for y in range(12):
-        s.px('jacket', 'front', 4, y, dark, 1.0)
-        if y % 3 == 1:
-            s.px('jacket', 'front', 3, y, 0xE4DAC2)
-    for x in range(8):
-        s.px('jacket', 'front', x, 0, 0x3E6A5A), s.px('jacket', 'front', x, 8, 0x5A3A22)
-    for l in ('rpants', 'lpants'):
-        s.fill(l, coat, 'right left back', rows=(0, 8), fold=0.14)
-    s.hands(0xD8BCA4), s.shoes(0x0E1012)
-    return s.save()
 
 
 def lesson_wounds():
@@ -429,14 +332,23 @@ def bundle():
 
 
 def solids():
-    """What the scenes' cut things are made of (client/sanctum/Solid): bark-stripped wood, straw, rope, a fresh cut; each 32 x 128."""
+    """What the scenes' cut things are made of (client/sanctum/Solid): bark-stripped wood, the dummies' painted staves, rope, a fresh cut; each 32 x 128."""
     r = np.random.default_rng(12)
     im = np.zeros((128, 128, 3))
     y, x = np.mgrid[0:128, 0:32]
     lines = np.repeat(r.random((1, 32)), 128, 0) * 0.5 + 0.5 * np.repeat(np.repeat(r.random((16, 32)), 8, 0), 1, 1)
     im[:, :32] = np.array([150, 112, 70]) * (0.74 + 0.42 * lines)[..., None] * (1 - 0.35 * ((x + (y // 40) * 7) % 19 == 0))[..., None]
-    straw = np.repeat(r.random((32, 32)), 4, 0)
-    im[:, 32:64] = np.array([212, 178, 92]) * (0.66 + 0.5 * straw)[..., None] * (1 - 0.3 * (y % 32 < 1))[..., None]
+    # The dummies: pale staves of wood, grown dark at the edges, hacked at for years; a red ring painted round to aim at.
+    grain = np.repeat(r.random((1, 32)), 128, 0) * 0.4 + 0.6 * np.repeat(r.random((32, 32)), 4, 0)
+    wood = np.array([196, 152, 96]) * (0.74 + 0.36 * grain)[..., None] * (1 - 0.45 * (x % 8 == 0))[..., None]
+    ring = (y % 64 > 24) & (y % 64 < 40)
+    wood[ring] = wood[ring] * [0.95, 0.36, 0.3]
+    for _ in range(26):
+        x0, y0, n, d = r.integers(0, 32), r.integers(0, 128), r.integers(4, 13), r.choice([-1, 1])
+        for i in range(n):
+            wood[(y0 + i * d // 2) % 128, (x0 + i) % 32] *= 0.5
+            wood[(y0 + i * d // 2 + 1) % 128, (x0 + i) % 32] = np.minimum(255, wood[(y0 + i * d // 2 + 1) % 128, (x0 + i) % 32] * 1.25)
+    im[:, 32:64] = wood
     im[:, 64:96] = np.array([128, 92, 54]) * (0.7 + 0.4 * (((x + y * 2) % 6) / 5))[..., None]
     d = np.hypot(x - 15.5, (y % 32) - 15.5)
     im[:, 96:] = np.array([226, 194, 140]) * (0.86 + 0.14 * np.sin(d * 1.7 + 0.6 * np.sin(np.arctan2(y % 32 - 15.5, x - 15.5) * 3)))[..., None] * (1 - 0.3 * (d < 1.4))[..., None]
@@ -455,7 +367,7 @@ def finger_held():
 
 
 if __name__ == '__main__':
-    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her(), lesson_rival(), *palm_people()]
+    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her(), *palm_people()]
     palm_things()
     lesson_wounds()
     paper('paper_a', 0xC9B07E, 0x4A3A2A, 3)
@@ -465,7 +377,7 @@ if __name__ == '__main__':
     cord()
     bundle()
     finger_held()
-    solids(), crossing_foe(), court_foe()
+    solids()
     if len(sys.argv) > 1:
         films.preview(made, sys.argv[1])
     print('sanctum assets written')

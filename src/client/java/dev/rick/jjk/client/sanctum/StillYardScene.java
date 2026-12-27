@@ -26,7 +26,7 @@ import java.util.Random;
 
 import static dev.rick.jjk.sanctum.StillYard.*;
 
-/** What moves in "The Simple Swordswoman": straw dummies and what they are cut into, the log, the circle and the leaves about it. */
+/** What moves in "The Simple Swordswoman": wooden dummies and what they are cut into, the log, the circle and the leaves about it. */
 final class StillYardScene extends Scene {
     static final Scene IT = new StillYardScene();
     private static final float[] PALE = {0.62f, 0.84f, 1f};
@@ -55,8 +55,8 @@ final class StillYardScene extends Scene {
     }
 
     private static Solid dummy() {
-        Solid s = new Solid().post(Solid.WOOD, 8, 0.085f, 0, 0, 0, 1.0f).post(Solid.STRAW, 10, 0.235f, 0, 0, 0.72f, 1.46f).post(Solid.WOOD, 8, 0.075f, 0, 0, 1.46f, 1.56f)
-                .post(Solid.STRAW, 10, 0.165f, 0, 0, 1.56f, 1.88f).bar(Solid.WOOD, 8, 0.055f, 1.3f, 0, -0.62f, 0.62f);
+        Solid s = new Solid().post(Solid.WOOD, 8, 0.085f, 0, 0, 0, 1.0f).post(Solid.STAVES, 10, 0.235f, 0, 0, 0.72f, 1.46f).post(Solid.WOOD, 8, 0.075f, 0, 0, 1.46f, 1.56f)
+                .post(Solid.STAVES, 10, 0.165f, 0, 0, 1.56f, 1.88f).bar(Solid.WOOD, 8, 0.055f, 1.3f, 0, -0.62f, 0.62f);
         for (float y : new float[] {0.80f, 1.08f, 1.36f}) s.post(Solid.ROPE, 10, 0.25f, 0, 0, y, y + 0.05f);
         s.post(Solid.ROPE, 10, 0.178f, 0, 0, 1.6f, 1.64f);
         return s.bar(Solid.WOOD, 6, 0.06f, 0.05f, 0, -0.3f, 0.3f);
@@ -307,7 +307,7 @@ final class StillYardScene extends Scene {
     private static void chips(ClientLevel level, Stage s, Vec3 at, int n, double speed) {
         var r = level.getRandom();
         Vec3 p = s.at(at);
-        for (int i = 0; i < n; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, (i % 3 == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.HAY_BLOCK).defaultBlockState()),
+        for (int i = 0; i < n; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, (i % 3 == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.STRIPPED_OAK_LOG).defaultBlockState()),
                 p.x + (r.nextDouble() - 0.5) * 0.5, p.y + (r.nextDouble() - 0.5) * 0.6, p.z + (r.nextDouble() - 0.5) * 0.5,
                 (r.nextDouble() - 0.5) * speed * 8, r.nextDouble() * speed * 6, (r.nextDouble() - 0.5) * speed * 8);
     }

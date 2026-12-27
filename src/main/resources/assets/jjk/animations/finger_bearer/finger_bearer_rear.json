@@ -1,6 +1,6 @@
 {
- "name": "cell_giant_rear",
- "rig": "cell_giant",
+ "name": "finger_bearer_rear",
+ "rig": "finger_bearer",
  "reference": "tools/gen_curse_models.py",
  "duration": 3000,
  "priority": "SPECIAL",

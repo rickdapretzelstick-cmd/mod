@@ -88,7 +88,7 @@ final class LastLessonScene extends Scene {
 
     @Override
     List<Person> people() {
-        return List.of(new Person("lesson_rival", false, t -> t < WHITE ? RIVAL : new Vec3(0, -40, 0), t -> 90f,
+        return List.of(new Person("toji", false, t -> t < WHITE ? RIVAL : new Vec3(0, -40, 0), t -> 90f,
                 List.of(new Script.Cue(0, "lesson_rival"), new Script.Cue(SPEAK + 40, "lesson_brace")), t -> ItemStack.EMPTY));
     }
 

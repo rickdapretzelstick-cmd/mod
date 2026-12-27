@@ -75,7 +75,7 @@ final class LastCrossingScene extends Scene {
 
     @Override
     List<Person> people() {
-        return List.of(new Person("crossing_foe", false, t -> hall(t) ? new Vec3(0, -40, 0) : foe(t), dev.rick.jjk.sanctum.LastCrossing::foeYaw,
+        return List.of(new Person("kenjaku", false, t -> hall(t) ? new Vec3(0, -40, 0) : foe(t), dev.rick.jjk.sanctum.LastCrossing::foeYaw,
                 List.of(new Script.Cue(0, "foe_stroll"), new Script.Cue(THERE, "foe_stand"), new Script.Cue(MEET - 1, "foe_catch"), new Script.Cue(FLUNG - 1, "foe_shove"), new Script.Cue(1012, "foe_stroll")),
                 t -> ItemStack.EMPTY));
     }
