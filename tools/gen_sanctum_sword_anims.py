@@ -133,5 +133,56 @@ def yard():
     chain('yard_last', 'yard_again')
 
 
+def crossing():
+    """The Final Draw: hurt, and up against far too much; the vow; one cut; and the hand that lets go."""
+    # Breath that doesn't come right, the point that won't quite stay up.
+    keys = []
+    for i in range(21):
+        up = (0, 0.7, 1, 0.45, 0.1, 0.55, 0.9)[i % 7]
+        w = (0.05, -0.04, 0.02, -0.06, 0.03)[i % 5]
+        keys.append(K(i * 520, guard_body(-8 + 2 * w * 20, 1.8 - 0.8 * up), ((1.0, 13.0 + 0.7 * up, 8.8), (w, 0.24 + 0.1 * up, 1.0), (0.0, -1.0, 0.25 + 0.1 * up)), 'two', 'inout'))
+    build('cross_ready', 10400, keys, hold=True, blend_in=0)
+    last = keys[-1]
+    # It is brought across, flat, to be looked at.
+    flat = ((3.6, 14.6, 8.6), (-0.9, 0.12, 0.42), (0.0, -0.96, 0.28))
+    build('cross_look', 4000, [at_rest(0, (*last.sword, last.body), further=0.1), K(900, two(4, 3, 1.0, 22, 8), flat, 'saya', 'inout'), K(2400, two(4, 5, 1.2, 24, 12), ((3.6, 14.4, 8.6), flat[1], flat[2]), 'saya', 'inout'),
+                               K(4000, two(4, 4, 1.1, 22, 8), flat, 'saya', 'inout')], hold=True, blend_in=0)
+    # Years of the same cut.
+    mid = ((1.0, 14.0, 9.0), (0.0, 0.42, 1.0), (0.0, -1.0, 0.3))
+    top = ((0.8, 24.0, 5.0), (0.0, 0.8, -0.6), (0.0, 0.6, 0.8), _wind(4))
+    down = ((0.5, 16.0, 11.5), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0), cut_body(0, lean=10, crouch=2.4, lunge=1.0))
+    under = ((0.5, 12.0, 10.5), (0.0, -0.3, 0.95), (0.0, -0.95, -0.3), cut_body(0, lean=13, crouch=3.0, lunge=1.1))
+    cut('cross_swing', 1300, 620, [K(0, guard_body(-4, 1.6), mid, 'two'), K(420, top[3], top[:3], 'two', 'inout'), K(540, top[3], top[:3], 'two', 'linear')], down, under)
+    # The fingers shut on it; the head comes up; and it is not the same face.
+    low = ((1.0, 12.2, 8.4), (0.0, -0.1, 1.0), (0.0, -1.0, -0.1))
+    build('cross_grip', 4200, [K(0, two(-4, 5, 1.4, 24), low, 'two'), K(500, two(-4, 6, 1.5, 26), ((1.0, 12.0, 8.2), (0.06, -0.06, 1.0), (0.07, -1.0, -0.06)), 'two', 'inout'), K(900, two(-4, 6, 1.5, 26), low, 'two', 'inout'),
+                               K(2200, two(-4, 1, 0.9, 0), ((1.0, 12.8, 8.4), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)), 'two', 'inout'), K(4200, two(-4, 0, 0.8, 0), ((1.0, 12.9, 8.4), (0.0, 0.02, 1.0), (0.0, -1.0, 0.02)), 'two', 'inout')], hold=True, blend_in=0)
+    chain('cross_raise', 'cross_grip')
+    up = lambda y, w=0.0: ((0.9, 16.5 + y, 8.2), (w, 1.0, 0.04), (0.0, -0.04, 1.0))
+    stand = lambda c, h=0: two(-2, -1, c, h)
+    build('cross_raise', 12000, [K(0, two(-4, 0, 0.8, 0), ((1.0, 12.9, 8.4), (0.0, 0.02, 1.0), (0.0, -1.0, 0.02)), 'two'), K(2600, stand(0.6), up(0), 'two', 'inout'), K(3400, stand(0.6, 3), up(0.2), 'two', 'inout')]
+          + [K(4000 + 400 * i, stand(0.7 + 0.1 * (i % 2), 3 if i < 14 else 0), up(0.2 + 0.12 * (i % 2), 0.012 * (-1) ** i), 'two', 'inout') for i in range(21)], hold=True, blend_in=0)
+    chain('cross_noto', 'cross_raise')
+    swept = (ext((0.8, -0.45, 0.45), 8.0), (0.85, -0.32, 0.42), _edge_to((0.85, -0.32, 0.42), (0.2, -0.6, -1)), two(18, 6, 2.0, 6))
+    calm = pose(body(twist=12, lean=2, crouch=0.9, head_down=3), leg('right', -12, 13, 5, 0), leg('left', 10, 12, 6, 2))
+    build('cross_noto', 7200, [K(0, stand(0.7), up(0.2), 'two'), K(500, swept[3], swept[:3], 'saya', 'inout'), K(1300, cut_body(-18, crouch=2.0), ((7.5, 13.2, 7.0), (0.36, -0.42, 0.83), (0.0, -0.8, -0.5)), 'saya', 'inout'),
+                               K(1450, cut_body(-8, crouch=1.6), Saya(1.0), 'saya', 'inout'), K(2000, calm, Saya(0.3), 'saya', 'inout'), K(2070, calm, None, 'saya', 'in'), K(2500, calm, None, 'saya', 'inout'),
+                               K(4300, stance_body(1.16, twist=28), None, 'saya', 'inout'), K(6000, stance_body(1.2, twist=29), None, 'saya', 'inout'), K(7200, stance_body(1.24, twist=32), None, 'saya', 'inout')], hold=True, blend_in=0)
+    chain('cross_go', 'cross_noto')
+    # Everything there is, once. And it stops: against a hand.
+    front = ((1.2, 17.0, 11.0), (0.25, 0.04, 0.96), _edge_to((0.25, 0.04, 0.96), (-1, 0, 0.2)), cut_body(6, lean=14, crouch=4.6, lunge=1.8))
+    met = ((0.4, 17.2, 11.6), (-0.1, 0.05, 1.0), _edge_to((-0.1, 0.05, 1.0), (-1, 0, 0.0)), cut_body(-4, lean=16, crouch=5.0, lunge=1.9))
+    push = [K(760 + 110 * i, cut_body(-4 - 0.6 * (i % 2), lean=17 + 0.5 * (i % 3), crouch=5.0 + 0.1 * (i % 2), lunge=1.9), ((0.4 + 0.12 * (-1) ** i, 17.2 + 0.08 * (i % 3), 11.6), (-0.1 - 0.012 * (i % 2), 0.05, 1.0), met[2]), 'two', 'linear') for i in range(56)]
+    cut('cross_go', 6950, 500, [K(0, stance_body(1.24, twist=32), None, 'saya'), K(260, stance_body(1.36, twist=44), Saya(0.5), 'saya', 'inout'), K(440, stance_body(1.36, twist=44), Saya(1.0), 'saya', 'in')], front, met, push, slash0=476, left='saya')
+    # Put back, as one puts somebody back. Down on a knee, up; and it is looked at.
+    air = pose(body(twist=14, lean=-14, crouch=0.0, head_down=10), leg('right', -40, 40, 6, -4), leg('left', -12, 34, 8, 6))
+    land = cut_body(10, lean=20, crouch=6.6, lunge=1.5)
+    out = (ext((0.75, -0.55, 0.4), 8.6), (0.7, -0.3, 0.6), _edge_to((0.7, -0.3, 0.6), (0.1, -1, 0)))
+    look = ((2.6, 13.4, 8.8), (-0.62, 0.16, 0.76), (0.0, -0.97, 0.2))
+    build('cross_flung', 12000, [K(0, met[3], met[:3], 'two'), K(130, air, out, 'saya', 'out'), K(460, air, out, 'saya', 'inout'), K(640, land, out, 'saya', 'in'), K(1000, cut_body(8, lean=17, crouch=6.0, lunge=1.4), out, 'saya', 'out'),
+                                 K(2000, two(6, 8, 2.0, 6), ((5.4, 11.4, 7.6), (0.3, -0.3, 0.9), (0.0, -0.95, -0.3)), 'saya', 'inout'), K(3100, two(4, 4, 1.2, 20, 4), look, 'saya', 'inout'), K(5200, two(4, 5, 1.3, 23, 4), ((2.6, 13.2, 8.8), look[1], look[2]), 'saya', 'inout')]
+          + [K(5320 + 120 * i, two(4, 5, 1.3, 23, 4), ((2.6 + 0.16 * (-1) ** i, 13.2 + 0.12 * (i % 3 - 1), 8.8), look[1], look[2]), 'saya', 'linear') for i in range(54)], hold=True, blend_in=0)
+
+
 if __name__ == '__main__':
-    yard()
+    yard(), crossing()

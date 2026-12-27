@@ -260,6 +260,25 @@ def lesson_rival():
     return s.save()
 
 
+def crossing_foe():
+    """The one at the crossing: tall, unhurried; ash hair swept straight back, a long wine-red coat open over
+    black. Grown; nobody's likeness."""
+    s = Skin('crossing_foe')
+    s.face(0xCFA184, 0xB8862E, 0x8A8782, mouth=0x8C5A4A)
+    s.hair(0xA9A6A0, (1, 0, 0, 1, 1, 0, 0, 1), 4, 7, dark=0x7E7B76)
+    coat, black = 0x5A1E28, 0x1C1B20
+    s.fill('body', black, fold=0.06), s.fill('jacket', coat, 'right left back', fold=0.12), s.arms(coat, fold=0.12), s.legs(black, fold=0.06)
+    for y in range(12):
+        for x in (0, 1, 6, 7):
+            s.px('jacket', 'front', x, y, coat, 1.0 - 0.02 * y)
+        s.px('jacket', 'front', 2, y, 0xB08A4A, 0.95)
+        s.px('jacket', 'front', 5, y, 0xB08A4A, 0.95)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, coat, 'right left back', rows=(0, 9), fold=0.12)
+    s.hands(0xCFA184), s.shoes(0x121216)
+    return s.save()
+
+
 def lesson_wounds():
     """What the fight did to whoever wears it, over any skin: cloth torn open, dirt, dried blood round the tears. And the same as
     light, for when it mends."""
@@ -425,7 +444,7 @@ if __name__ == '__main__':
     cord()
     bundle()
     finger_held()
-    solids()
+    solids(), crossing_foe()
     if len(sys.argv) > 1:
         films.preview(made, sys.argv[1])
     print('sanctum assets written')

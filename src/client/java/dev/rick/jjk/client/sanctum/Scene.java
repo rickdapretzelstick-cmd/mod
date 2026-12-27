@@ -122,6 +122,7 @@ abstract class Scene {
 
     static Scene of(Sanctum s) {
         return switch (s) {
+            case LAST_CROSSING -> LastCrossingScene.IT;
             case STILL_YARD -> StillYardScene.IT;
             case SEVEN_PALMS -> SevenPalmsScene.IT;
             case LAST_LESSON -> LastLessonScene.IT;

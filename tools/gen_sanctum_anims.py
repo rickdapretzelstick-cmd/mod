@@ -625,3 +625,12 @@ loop('thug_ready', 1500, [(0, pose(**ready), LIN), (750, mix(ready, chest=(11, 1
 loop('thug_back', 1100, [(0, mix(ready, rl=(16, 0, 7), rs=10, ll=(-18, 0, -7), ls=18, ra=(-70, -10, 14), la=(-74, 18, -12), chest=(-4, 6, 0)), LIN), (550, mix(ready, rl=(-14, 0, 7), rs=22, ll=(10, 0, -7), ls=12, ra=(-72, -10, 14), la=(-70, 18, -12), chest=(-6, -4, 0)), IO),
     (1100, mix(ready, rl=(16, 0, 7), rs=10, ll=(-18, 0, -7), ls=18, ra=(-70, -10, 14), la=(-74, 18, -12), chest=(-4, 6, 0)), IO)])
 print('sanctum clips written:', len(os.listdir(OUT)))
+
+# ------------------------------------------------------------------ "The Final Draw": the other one, in no hurry at all
+walk('foe_stroll', 1500, reach=0.72, lean=-3, swing=9, head=3)
+calm = dict(head=(5, 0, 0), chest=(-3, 0, 0), ra=(3, 0, 8), rf=-10, la=(3, 0, -8), lf=-10, rl=(-4, 0, 6), rs=4, ll=(4, 0, -6), ls=4)
+loop('foe_stand', 4400, [(0, pose(**calm), LIN), (2200, mix(calm, chest=(-1.5, 0, 0), head=(6, 0, 4)), IO), (4400, pose(**calm), IO)])
+caught = reach(mix(calm, chest=(-2, -22, 0), hips=(0, -8, 0), head=(9, 14, 0), rl=(-10, 0, 7), rs=6, ll=(9, 0, -7), ls=6), 'left', (-0.6, 15.2, 11.2))
+clip('foe_catch', 6400, [(0, pose(**calm), LIN), (90, caught, OE), (6400, caught, IO)], hold=True, blendIn=0)
+shoved = reach(mix(calm, chest=(6, -34, 0), hips=(0, -14, 0), head=(6, 24, 0), rl=(12, 0, 7), rs=8, ll=(-20, 0, -7), ls=16), 'left', (-0.6, 15.6, 13.0))
+clip('foe_shove', 3000, [(0, caught, LIN), (90, shoved, OE), (700, shoved, IO), (1500, mix(calm, head=(9, 0, 0)), IO), (3000, mix(calm, head=(7, 0, 5)), IO)], hold=True, blendIn=0)

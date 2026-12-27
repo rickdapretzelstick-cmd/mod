@@ -1262,6 +1262,131 @@ def still_yard():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def last_crossing():
+    """A crossing in a city that was fought over: broken buildings down both sides of the avenue, a signal down across it, rubble; and,
+    past its far end, one room of a training hall with its walls still up. (sanctum/LastCrossing.java is staged on both.)"""
+    b, R = Build(), random.Random(911)
+    X, Z0, Z1 = 19, -20, 54
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    CC = lambda c: f'{c}_concrete'
+    bars = lambda *on: 'iron_bars[' + ','.join(f'{d}={"true" if d in on else "false"}' for d in ('east', 'north', 'south')) + f',waterlogged=false,west={"true" if "west" in on else "false"}]'
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    RUBBLE = lambda: R.choice(['cobblestone', 'andesite', 'stone', 'gravel', 'light_gray_concrete', 'cobbled_deepslate', slab('smooth_stone'), slab('cobblestone'), slab('andesite')])
+    ROAD = lambda: R.choices([CC('gray'), 'cyan_terracotta', 'gray_concrete_powder', 'cobbled_deepslate'], [16, 4, 2, 1])[0]
+    fill(-X, -5, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, 20, Z1, 'air')
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            walk = abs(x) > 5 and not (-4 <= z <= 4)
+            b.set(x, -1, z, 'smooth_stone' if walk and R.random() < 0.8 else 'andesite' if walk else ROAD())
+    # The painted lines: a dashed one down the middle, and the crossings round the junction.
+    for z in range(Z0, 34):
+        if abs(z) > 7 and z % 4 < 2:
+            b.set(0, -1, z, CC('white') if R.random() < 0.85 else ROAD())
+    for x in range(-5, 6, 2):
+        for z in (-7, -6, 6, 7):
+            if R.random() < 0.88:
+                b.set(x, -1, z, CC('white'))
+    for z in range(-4, 5, 2):
+        for x in (-8, -7, 7, 8):
+            b.set(x, -1, z, CC('white'))
+
+    # The buildings: frames of concrete with floors every four, windows mostly out, tops broken off, a corner gone.
+    def tower(x0, x1, z0, z1, high, wall, face, seed):
+        r = random.Random(seed)
+        cx, cz = r.choice((x0, x1)), r.choice((z0, z1))
+        top = {}
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                gone = max(0, 7 - math.hypot(x - cx, z - cz)) * 1.5
+                top[x, z] = max(1, round(high - gone - 1.6 * abs(math.sin(x * 1.3 + seed) + math.cos(z * 1.7))))
+        for (x, z), h in top.items():
+            side, end = x in (x0, x1), z in (z0, z1)
+            for y in range(h + 1):
+                floor = y % 4 == 3
+                if not (side or end):
+                    if floor and r.random() < 0.93:
+                        b.set(x, y, z, 'smooth_stone')
+                    continue
+                pillar = side and end or (side and (z - z0) % 4 == 0) or (end and (x - x0) % 4 == 0)
+                if floor or pillar:
+                    b.set(x, y, z, wall if r.random() < 0.9 else 'cobblestone')
+                elif y == h or r.random() < 0.16:
+                    b.set(x, y, z, 'air')
+                elif y % 4 == 0 and y:
+                    b.set(x, y, z, wall)
+                elif r.random() < 0.34:
+                    b.set(x, y, z, 'gray_stained_glass_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('false', 'true', 'true', 'false') if side else ('true', 'false', 'false', 'true')))
+                elif r.random() < 0.2:
+                    b.set(x, y, z, bars('north', 'south') if side else bars('east', 'west'))
+            if h > 3 and r.random() < 0.13:
+                b.set(x, h + 1, z, bars())
+        # What came off it lies at its foot, highest against the wall.
+        for _ in range(70):
+            k = abs(r.gauss(0, 1.5))
+            x, z = round(face * (6.6 + -k * 0.9)) if r.random() < 0.7 else r.randint(x0, x1), r.randint(z0, z1)
+            if abs(x) < 3.5 or abs(z) < 5 and abs(x) < 9:
+                continue
+            y = 0
+            while y < 3 and b.get(x, y, z) not in ('air', None):
+                y += 1
+            if y == 0 or r.random() < 0.4 and 'slab' not in str(b.get(x, y - 1, z)) and y < 3:
+                b.set(x, y, z, RUBBLE())
+
+    for i, (z0, z1, hl, hr) in enumerate(((-19, -11, 12, 15), (6, 15, 16, 11), (18, 27, 10, 17), (29, 36, 14, 12))):
+        tower(-18, -8, z0, z1, hl, ['light_gray_concrete', 'white_terracotta', 'bricks', 'light_gray_terracotta'][i], -1, 40 + i)
+        tower(8, 18, z0, z1, hr, ['brown_terracotta', 'light_gray_concrete', 'cyan_terracotta', 'white_concrete'][i], 1, 60 + i)
+    # The way out at the back, blocked by what fell across it.
+    for x in range(-X, X + 1):
+        for y in range(0, max(1, round(5 - abs(x) * 0.12 + R.uniform(-1.3, 1.3)))):
+            b.set(x, y, 33, RUBBLE() if y == 0 or R.random() < 0.9 else 'air')
+            if y < 3:
+                b.set(x, y, 32, 'cobblestone' if y == 0 else RUBBLE())
+    # A signal down over the kerb, and one still up; cracks in the road; a hoarding.
+    for z in range(-3, 3):
+        b.set(6, 0, z, log('polished_basalt', 'z'))
+    b.set(6, 0, 3, 'black_concrete'), b.set(6, 0, 4, 'redstone_lamp[lit=false]')
+    fill(-6, 0, 5, -6, 4, 5, 'polished_basalt[axis=y]'), b.set(-5, 4, 5, 'black_concrete'), b.set(-4, 4, 5, 'black_concrete'), b.set(-5, 3, 5, 'red_stained_glass')
+    x = -5
+    for z in range(8, 28):
+        x += R.choice((0, 0, 1))
+        if abs(x) < 6 and z % 7:
+            b.set(x, -1, z, 'cobbled_deepslate')
+    for x, z in ((-4, -9), (4, -11), (-3, 24), (4, 20), (5, 12), (-5, 17), (4, 26)):
+        b.set(x, 0, z, RUBBLE())
+    # Whatever was parked there: two cars, on their rims, roofs in.
+    for x, z, c in ((-4, -14, 'white'), (4, 27, 'blue')):
+        fill(x, 0, z, x + 1, 0, z + 3, CC(c)), fill(x, 1, z + 1, x + 1, 1, z + 2, slab('smooth_stone')), b.set(x, 0, z, 'black_concrete'), b.set(x + 1, 0, z + 3, 'black_concrete')
+
+    # ---- the hall: polished boards, white walls, one side of paper; nothing in it but the floor
+    fill(-7, -1, 39, 7, -1, 51, 'spruce_planks'), fill(-7, 0, 39, 7, 6, 51, 'white_terracotta'), fill(-6, 0, 40, 6, 4, 50, 'air')
+    for x in range(-6, 7):
+        for z in range(40, 51):
+            b.set(x, -1, z, 'stripped_oak_log[axis=z]' if x % 2 else 'oak_planks'), b.set(x, 5, z, log('stripped_dark_oak_log', 'x') if z % 3 == 0 else 'spruce_planks')
+    for z in range(39, 52, 3):
+        for x in (-7, 7):
+            fill(x, 0, z, x, 5, z, log('stripped_dark_oak_log'))
+    for x in range(-6, 7, 3):
+        fill(x, 0, 51, x, 5, 51, log('stripped_dark_oak_log')), fill(x, 0, 39, x, 5, 39, log('stripped_dark_oak_log'))
+    for z in range(40, 51):
+        if z % 3:
+            for y in (1, 2, 3):
+                b.set(7, y, z, 'white_stained_glass')
+            b.set(8, 2, z, 'light[level=15,waterlogged=false]')
+            b.set(-7, 0, z, 'spruce_planks'), b.set(7, 0, z, 'spruce_planks')
+    for x, y, z in ((-4, 4, 42), (4, 4, 42), (-4, 4, 48), (4, 4, 48)):
+        b.set(x, y, z, 'light[level=12,waterlogged=false]')
+    b.set(0, 2, 51, 'white_wool'), b.set(0, 3, 51, 'white_wool')
+    lo = b.save('last_crossing')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
     old_collection()
@@ -1269,3 +1394,4 @@ if __name__ == '__main__':
     last_lesson()
     seven_palms()
     still_yard()
+    last_crossing()

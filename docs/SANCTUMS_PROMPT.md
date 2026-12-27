@@ -3,7 +3,8 @@
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
 and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms") and Miwa's (the dojo, "The Still Yard") are built.
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
-unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). Everybody who talks does it in blips of their own pitch
+unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). "The Final Draw" is the same
+for Miwa's vow. Ryu's is being built by another session, from docs/RYU_SCENE_PROMPT.md. Everybody who talks does it in blips of their own pitch
 (`Scene.voice`, client/sanctum/Voices.java, tools/gen_talk_sounds.py).
 Hakari's station, its bullet train and its scene are built and seen in game, and its gametests pass.
 
