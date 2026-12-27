@@ -39,9 +39,11 @@ public final class Ink {
         draw(g, DABS[Math.floorMod(which, DABS.length)], cx - size / 2, cy - size / 2, size, size, 72, 72, 1, color);
     }
 
-    /** A button's shape: skill_1 to skill_5, ultimate, guard or dash. */
+    private static final java.util.Map<String, Identifier> MARKS = new java.util.HashMap<>();
+
+    /** A move's symbol by its ability id, or a button's plain shape (skill_1 to skill_5, ultimate). */
     public static void mark(GuiGraphicsExtractor g, String name, float cx, float cy, float size, int color) {
-        draw(g, tex(name), cx - size / 2, cy - size / 2, size, size, 48, 48, 1, color);
+        draw(g, MARKS.computeIfAbsent(name, n -> JJK.id("textures/gui/mark/" + n + ".png")), cx - size / 2, cy - size / 2, size, size, 48, 48, 1, color);
     }
 
     /** A stroke across, corner to corner, about the origin. */
