@@ -19,3 +19,5 @@ The user's list. Skins: `tools/gen_npc_skins.py` → `textures/entity/sanctum/<l
 | Mahito, ultimate | Yuji Itadori | `yuji_itadori` | no scene yet |
 | Hakari, awakening | Hajime Kashimo | `kashimo` | The Fever |
 | | Panda | **Minecraft's own panda** (`EntityTypes.PANDA`), by the user's wish | The Fever |
+| Ryu, awakening | Yuta Okkotsu | `yuta_okkotsu` (his kit's own katana, sheath and ring) | The Sweetest Satisfaction |
+| | Rika | her own model, `rika_dark` texture | The Sweetest Satisfaction |

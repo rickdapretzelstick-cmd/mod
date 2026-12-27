@@ -389,6 +389,50 @@ def kashimo():
     return s.save()
 
 
+def yuta_okkotsu():
+    """Yuta: messy black hair down over the brow, eyes that have not slept; the white jacket buttoned to a high collar, dark trousers.
+    (His sword, its sheath and the ring on its chain are his kit's own: YutaGearLayer.)"""
+    s = Skin('yuta_okkotsu')
+    skin, hair, white, dark = 0xF2D9C8, 0x1A1B24, 0xEDF0F6, 0x1D1F2B
+    s.face(skin, 0x27345A, 0x20222C, mouth=0xC49A8C)
+    for x in (1, 2, 5, 6):
+        s.px('head', 'front', x, 5, 0xC29CA0)
+    s.hair(hair, (5, 3, 4, 2, 3, 4, 3, 5), 6, 8, dark=0x12131A)
+    # Uncombed: tufts lighter and darker all over it, and ends that stick out past the ears and the collar.
+    for f in ('top', 'back', 'right', 'left'):
+        for x in range(8):
+            for y in range(8 if f == 'top' else 5):
+                k = (x * 5 + y * 3 + len(f)) % 7
+                if k in (0, 3):
+                    s.px('hat', f, x, y, 0x343746 if k else 0x0D0E14)
+    for x, y in ((1, 3), (3, 2), (5, 3), (6, 2)):
+        s.px('hat', 'front', x, y, 0x2E3140)
+    for x in (0, 2, 5, 7):
+        s.px('hat', 'back', x, 7, hair)
+    s.fill('body', white, fold=0.08), s.arms(white, fold=0.1), s.legs(dark, fold=0.14)
+    s.fill('jacket', white, 'right front left back', rows=(0, 12), fold=0.09)
+    for f, w in (('front', 8), ('back', 8), ('right', 4), ('left', 4)):
+        for x in range(w):
+            # The collar stands up; the hem has a shadow under it.
+            s.px('jacket', f, x, 0, white, 1.02), s.px('jacket', f, x, 1, 0xC3C9D8), s.px('jacket', f, x, 11, 0xC9CEDB)
+    for y in range(1, 12):
+        s.px('jacket', 'front', 4, y, 0xB7BECE)
+    for y in (3, 6, 9):
+        s.px('jacket', 'front', 3, y, 0xD9B45A)                      # the swirl of the school's button
+    for y in range(2, 11):
+        s.px('jacket', 'back', 3 if y % 2 else 4, y, 0xD6DBE6)       # a crease down the back
+    s.px('jacket', 'front', 1, 3, 0xCBD0DD), s.px('jacket', 'front', 6, 3, 0xCBD0DD)
+    for a in ('rsleeve', 'lsleeve'):
+        s.fill(a, white, ROUND, rows=(0, 9), fold=0.12)
+        for f in ROUND.split():
+            for x in range(4):
+                s.px(a, f, x, 8, 0xC3C9D8)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, dark, ROUND, rows=(0, 9), fold=0.2)
+    s.hands(skin), s.shoes(0xD8DBE2, sole=0x8A8F9C)
+    return s.save()
+
+
 # ------------------------------------------------------------------ Rika
 def rika_dark():
     """Her own model and texture, but the long strands that sweep back off her head are black. (They share no pixel with the rest.)"""
@@ -424,7 +468,7 @@ def rika_dark():
 
 
 if __name__ == '__main__':
-    made = [geto_young(), riko(), kuroi(), toji(), kenjaku(), geto_zero(), nanami(), yuji_itadori(), kashimo()]
+    made = [geto_young(), riko(), kuroi(), toji(), kenjaku(), geto_zero(), nanami(), yuji_itadori(), kashimo(), yuta_okkotsu()]
     rika_dark()
     if len(sys.argv) > 1:
         films.preview(made, sys.argv[1])

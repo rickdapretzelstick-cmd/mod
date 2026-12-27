@@ -107,10 +107,17 @@ public final class LoveBeams {
     }
 
     private static final int SCENE = -7700;
+    /** The same with nothing standing round where it leaves. */
+    private static final int BARE = -7701;
 
     /** One that a cutscene draws for itself, with nobody's clash in it and its own end to it: {@code t} ticks into it, {@code scale} of its width. */
     public static void scene(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, ClientBeam b, float t, float time, float scale) {
         Glow.over(() -> draw(c, ps, cam, camRot, SCENE, b, t, time, scale, PINK));
+    }
+
+    /** Either one's (Ryu's blue; hers), with nothing standing round where it leaves. */
+    public static void sceneBare(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, ClientBeam b, float t, float time, float scale, boolean love) {
+        Glow.over(() -> draw(c, ps, cam, camRot, BARE, b, t, time, scale, love ? PINK : BLUE));
     }
 
     /**
@@ -204,9 +211,9 @@ public final class LoveBeams {
         ps.translate(b.origin.x - cam.x, b.origin.y - cam.y, b.origin.z - cam.z);
 
         if (dev.rick.jjk.client.fx.Voxels.on() && (P == PINK || P == BLUE)) {
-            float hit = capped || key == SCENE ? -1 : (float) Mth.clamp(b.strike.subtract(b.origin).dot(b.dir), 1, front);
+            float hit = capped || key <= SCENE ? -1 : (float) Mth.clamp(b.strike.subtract(b.origin).dot(b.dir), 1, front);
             dev.rick.jjk.client.fx.VoxelBeams.torrent(c, ps, n, u, w, len, b.half, at::at, curve == null ? null : curve::at, t, P == PINK, wave, p, dist, camRel,
-                    !b.quick && (neck == null || !neck.leaving), hit);
+                    !b.quick && key != BARE && (neck == null || !neck.leaving), hit);
             // Its light: a glow at either end.
             if (neck == null || !neck.leaving) Glow.halo(c, ps, camRot, (float) (b.half * 1.7 * scale) * bright, P.r(0.1f), P.g(0.1f), P.b(0.1f), 0.4f * fade);
             if (hit > 0) {
@@ -318,7 +325,7 @@ public final class LoveBeams {
         // 7. The impact: where it strikes now (unless a clash has it, which draws its own collision).
         if (!capped) {
             double sImp = Mth.clamp(b.strike.subtract(b.origin).dot(b.dir), 1, front);
-            if (key != SCENE) impact(c, ps, camRot, n, u, w, (float) sImp, (float) H, t, since, fade * bright, b.quick, near, P);
+            if (key > SCENE || key < BARE) impact(c, ps, camRot, n, u, w, (float) sImp, (float) H, t, since, fade * bright, b.quick, near, P);
         }
         ps.popPose();
     }

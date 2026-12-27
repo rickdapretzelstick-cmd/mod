@@ -503,3 +503,41 @@ kit's own Idle Death Gamble. Every grin is acted with the body.*
 **0:47–0:53 — Poison.** The opponent generates poisonous chlorine gas. The young man begins choking, loses his ability to breathe, and sinks underwater. Just as it seems he has lost, his automatic healing neutralizes the poison. He resurfaces and attacks again.
 
 **0:53–1:00 — The Final Gamble.** The opponent grabs his arm and unleashes a massive steam explosion. The young man makes a binding vow, sacrificing his left arm to protect the rest of his body. The explosion engulfs the water. Silence. He emerges missing his arm, battered but alive. He grins and lands one final punch.
+
+# Ryu's awakening: The Sweetest Satisfaction (the user's script, verbatim)
+
+*Unlocks his awakening. Gives no item, does not spawn naturally. The player is the one with the pompadour; the swordsman is Yuta
+(`yuta_okkotsu`, with his kit's own katana), the spirit is the kit's Rika model. Everything he fires comes out of the end of the
+pompadour, the sphere included, and the last blast is a clash with Yuta and Rika's own beam, both by the user's wish. The grin is acted with the body.*
+
+**Duration: Exactly 1:00**
+
+**Location:** Sendai Colony, ruined city streets.
+
+**0:00–0:10 — The Encounter**
+
+A muscular man with a massive pompadour stands in the middle of a ruined city street. Across from him stands a young swordsman with messy black hair, wearing a white Jujutsu High uniform and carrying a katana. The swordsman is accompanied by an enormous, pale, monstrous cursed spirit with a gigantic mouth and long dark hair.
+
+**0:10–0:20 — The Queen Appears**
+
+The pompadour-haired fighter fires a powerful blast of cursed energy toward the swordsman. The enormous cursed spirit immediately moves between them, shielding the swordsman from the attack. The blast explodes against her body, sending debris across the street.
+
+**0:20–0:30 — Two Against One**
+
+The swordsman charges with his katana while the enormous spirit attacks from the opposite direction. The fighter blocks the sword strike and dodges the spirit's massive arm. He laughs, clearly thrilled by the challenge.
+
+**0:30–0:40 — Full Output**
+
+The fighter leaps backward, plants his feet, and gathers cursed energy. His entire body begins radiating an immense amount of power. He forms a concentrated sphere of energy in front of himself.
+
+**0:40–0:50 — Granite Blast**
+
+He fires an enormous beam of cursed energy. The swordsman raises his katana while the monstrous spirit moves alongside him. The blast tears through the surrounding buildings, filling the battlefield with dust and debris.
+
+**0:50–1:00 — The Satisfaction**
+
+The dust clears. The swordsman stands beside the enormous cursed spirit, both still ready to fight. Across from them, the pompadour-haired fighter stands with his hands on his hips, wearing an enormous satisfied grin.
+
+He looks directly at the swordsman and his companion, eager to continue the battle.
+
+The camera pulls back to reveal all three fighters before cutting to black.

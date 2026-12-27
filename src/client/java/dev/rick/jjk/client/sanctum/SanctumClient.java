@@ -151,6 +151,8 @@ public final class SanctumClient {
     /** What the one in a scene wears and carries: the scene says, not their kit. */
     public static int worn(int id, int visual, float partial) {
         SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
+        Actor a = ACTORS.isEmpty() ? null : ACTORS.get(id);
+        if (a != null && mine()) return visual & ~GEAR | scene().gear(a.who.look(), t(partial));
         if (p == null) return visual;
         int has = Scene.of(p.stage().sanctum()).worn(t(p, partial));
         if ((has & PoseKeys.NEW_SHADOW) != 0) {

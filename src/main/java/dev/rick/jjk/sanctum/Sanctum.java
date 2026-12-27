@@ -13,6 +13,7 @@ public enum Sanctum {
     PURE_LOVE("pure_love", "Pure Love", Thought.YUTA, PureLove.SCRIPT, PureLove.END, PureLove.LIT, true),
     LAST_LESSON("last_lesson", "The Last Lesson", Thought.GOJO, LastLesson.SCRIPT, LastLesson.END, LastLesson.BARE, true),
     THE_FEVER("the_fever", "The Fever", Thought.HAKARI, TheFever.SCRIPT, TheFever.END, TheFever.ALIGNS, true),
+    SWEETEST_SATISFACTION("sweetest_satisfaction", "The Sweetest Satisfaction", Thought.RYU, SweetestSatisfaction.SCRIPT, SweetestSatisfaction.END, SweetestSatisfaction.POWER, true),
     LAST_COURSE("last_course", "The Last Course", Thought.RYU, LastCourse.SCRIPT, LastCourse.END, LastCourse.HELD),
     EVENING_LINE("evening_line", "Evening Line Station", Thought.HAKARI, EveningLine.SCRIPT, EveningLine.END, 1012),
     OLD_COLLECTION("old_collection", "The Old Collection", Thought.YUJI, OldCollection.SCRIPT, OldCollection.END, OldCollection.LIGHT);

@@ -474,6 +474,11 @@ public final class Voxels {
         add(b);
     }
 
+    /** A mass of it in Ryu's blue (or her pink), {@code radius} big, round the pose's origin: a white core under a shell that keeps cracking. */
+    public static void mass(SubmitNodeCollector c, PoseStack ps, float radius, float t, boolean love) {
+        c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> ball(pose, buf, radius * (1 + 0.04f * Mth.sin(t * 2.3f)), 8, t * 1.3f, 5, love ? VoxelBeams.LOVE : VoxelBeams.DROP, 0.35f, 0.74f, 0.12f));
+    }
+
     static Vec3 way(Random r) {
         double y = r.nextDouble() * 2 - 1, a = r.nextDouble() * Mth.TWO_PI, q = Math.sqrt(1 - y * y);
         return new Vec3(Math.cos(a) * q, y, Math.sin(a) * q);

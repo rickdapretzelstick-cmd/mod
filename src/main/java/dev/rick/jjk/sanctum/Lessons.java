@@ -66,7 +66,7 @@ public final class Lessons {
             case YUTA -> "whoever has the ring.";
             case YUJI -> "whoever swallowed the finger.";
             case HAKARI -> "whoever holds the winning ticket.";
-            default -> "somebody else.";
+            case RYU -> "whoever carries the comb.";
         };
     }
 
@@ -77,6 +77,7 @@ public final class Lessons {
             case YUTA -> "You can give her everything now.";
             case YUJI -> "He can take over now.";
             case HAKARI -> "You can open the parlour now.";
+            case RYU -> "You can serve every last drop now.";
             default -> "You can awaken now.";
         };
     }

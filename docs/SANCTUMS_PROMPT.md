@@ -5,7 +5,7 @@ and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
 unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). "The Final Draw" is the same
 for Miwa's vow, and "Pure Love" for Yuta's True Love (Rika's own model, 2.6 times her size in a fight). "The King Takes Over" is for Yuji's
-King of Curses (curse, texture and clips: `tools/gen_npc_models.py`), "The Fever" for Hakari's (his own domain; the one gory scene, by the user's wish: `client/firstdeath/Gore.java`).
+King of Curses (curse, texture and clips: `tools/gen_npc_models.py`), "The Fever" for Hakari's (his own domain; the one gory scene, by the user's wish: `client/firstdeath/Gore.java`), "The Sweetest Satisfaction" for Ryu's (clips: `tools/gen_sweetest_anims.py`; what he fires leaves from the end of the hair).
 
 **No drawn-on expressions.** Never paint a smile or any other mouth on a character. They act with the body, the way masked heroes do
 in films: head tilts, shoulders, a pause, a lean, larger than life. Ryu's is being built by another session, from docs/RYU_SCENE_PROMPT.md. Everybody who talks does it in blips of their own pitch

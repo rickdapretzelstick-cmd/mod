@@ -1926,6 +1926,202 @@ def the_fever():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def sweetest_satisfaction():
+    """A wide avenue in the middle of a city nobody lives in any more (Sendai, whose streets are lined with trees): four lanes down +z,
+    office blocks and shops shoulder to shoulder on both sides, every one of them hit already, and one across the far end.
+    (sanctum/SweetestSatisfaction.java is staged down the middle of it; what the beam does to it is done on the screen.)"""
+    b, R = Build(), random.Random(1959)
+    X, Z0, Z1, H = 22, -36, 52, 27
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    pane = lambda a, m='gray_stained_glass': f'{m}_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    ROAD = lambda: R.choices(['gray_concrete', 'gray_concrete_powder', 'cobbled_deepslate', 'gravel'], [30, 7, 1, 1])[0]
+    WALK = lambda: R.choices(['smooth_stone', 'polished_andesite', 'andesite', 'stone_bricks'], [9, 6, 2, 1])[0]
+    RUBBLE = lambda: R.choice(['cobblestone', 'andesite', 'light_gray_concrete', 'stone', 'gray_concrete', slab('smooth_stone'), slab('cobblestone'), slab('andesite'), slab('stone_brick'), 'gravel'])
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -4, Z0, X, -2, Z1, 'stone'), fill(-X, 0, Z0, X, H, Z1, 'air')
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            a = abs(x)
+            m = ROAD() if a <= 6 else 'polished_andesite' if a == 7 else WALK()
+            if a == 0 and z % 6 < 3 and z not in range(-17, -10):
+                m = 'white_concrete' if R.random() < 0.85 else 'light_gray_concrete'
+            if a == 3 and z % 8 < 3:
+                m = 'white_concrete' if R.random() < 0.6 else 'light_gray_concrete'
+            # A crossing at each end of the first block.
+            if a <= 6 and (-27 <= z <= -24 or 22 <= z <= 25) and x % 2 == 0:
+                m = 'white_concrete' if R.random() < 0.85 else ROAD()
+            b.set(x, -1, z, m)
+
+    # ---- the buildings: (side, z0, z1, floors, wall, band, kind); four blocks to a floor
+    def block(side, z0, z1, floors, wall, band, kind, gone):
+        """A street front with its rooms behind it. ``gone(z, y)``: how much of it is missing there (over 1: all of it)."""
+        xf, xb = side * 10, side * X
+        x0, x1 = sorted((xf, xb))
+        top = floors * 4
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                for y in range(0, top + 1):
+                    hole = gone(z, y) + 0.05 * (abs(x) - 10) * (-1 if y < 6 else 0.4) + R.uniform(-0.22, 0.22)
+                    if hole > 1:
+                        continue
+                    front, end, k = x == xf, z in (z0, z1), y % 4
+                    m = None
+                    if k == 0 and y > 0:
+                        m = band() if front or end else 'smooth_stone'
+                    elif front:
+                        bay = (z - z0) % 4
+                        if y < 4:
+                            m = wall() if bay == 0 or end else (pane('z') if y < 3 else 'black_concrete') if R.random() < 0.55 else None
+                        elif kind == 'glass':
+                            m = 'gray_concrete' if bay == 0 else 'light_blue_stained_glass' if R.random() < 0.62 else 'cyan_stained_glass' if R.random() < 0.3 else None
+                        elif kind == 'flats':
+                            m = wall() if bay in (0, 1) else pane('z') if R.random() < 0.5 else None
+                        else:
+                            m = wall() if bay == 0 or k == 1 else pane('z') if R.random() < 0.5 else None
+                    elif end or x == xb:
+                        m = wall()
+                    elif abs(x) == 16 and (z - z0) % 5 == 2:
+                        m = 'light_gray_concrete'
+                    if m:
+                        b.set(x, y, z, m)
+        # Balconies on the flats; a parapet, tanks and vents on whatever roof is left.
+        if kind == 'flats':
+            for y in range(4, top, 4):
+                for z in range(z0 + 1, z1):
+                    if gone(z, y) < 0.8:
+                        b.set(side * 9, y, z, slab('smooth_stone')), b.set(side * 9, y + 1, z, pane('z', 'light_gray_stained_glass') if R.random() < 0.8 else 'air')
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if b.get(x, top, z) not in ('air', None):
+                    if x in (x0, x1) or z in (z0, z1):
+                        b.set(x, top + 1, z, slab('smooth_stone'))
+                    elif R.random() < 0.05 and top + 2 < H:
+                        b.set(x, top + 1, z, R.choice(['iron_block', 'light_gray_concrete', 'cauldron']))
+
+    CON = lambda: R.choices(['light_gray_concrete', 'stone', 'andesite'], [14, 2, 1])[0]
+    TILE = lambda: R.choices(['white_terracotta', 'light_gray_terracotta', 'white_concrete'], [10, 2, 2])[0]
+    BRICK = lambda: R.choices(['bricks', 'brown_terracotta', 'granite'], [12, 2, 1])[0]
+    DARK = lambda: R.choices(['gray_concrete', 'polished_deepslate', 'deepslate_tiles'], [10, 2, 2])[0]
+    WHITE = lambda: R.choices(['smooth_quartz', 'white_concrete', 'diorite'], [8, 5, 1])[0]
+    bite = lambda cz, cy, r: (lambda z, y: 1.75 - math.hypot(z - cz, (y - cy) * 0.9) / r)
+    slope = lambda a, m, h: (lambda z, y: 0.5 + (y - h - a * (z - m)) / 5)
+    both = lambda *f: (lambda z, y: max(g(z, y) for g in f))
+    block(-1, -36, -25, 5, TILE, lambda: 'light_gray_concrete', 'flats', slope(0.8, -28, 16))
+    block(-1, -24, -9, 6, DARK, lambda: 'gray_concrete', 'glass', bite(-12, 20, 7))
+    block(-1, -8, 3, 4, BRICK, lambda: 'stone_bricks', 'office', slope(-0.9, -2, 14))
+    block(-1, 4, 19, 6, CON, lambda: 'white_concrete', 'office', both(bite(18, 25, 6), bite(7, 6, 3)))
+    block(-1, 20, 33, 5, WHITE, lambda: 'light_gray_concrete', 'flats', slope(0.5, 26, 19))
+    block(-1, 34, 44, 6, DARK, lambda: 'gray_concrete', 'glass', bite(40, 26, 5))
+    block(1, -36, -22, 6, CON, lambda: 'white_concrete', 'office', bite(-24, 24, 7))
+    block(1, -21, -10, 4, WHITE, lambda: 'smooth_quartz', 'flats', slope(1.0, -14, 13))
+    block(1, -9, 6, 5, TILE, lambda: 'light_gray_concrete', 'office', both(bite(-7, 18, 6), bite(3, 7, 3)))
+    block(1, 7, 18, 6, DARK, lambda: 'gray_concrete', 'glass', slope(-0.8, 14, 23))
+    block(1, 19, 32, 4, BRICK, lambda: 'stone_bricks', 'office', bite(31, 15, 5))
+    block(1, 33, 44, 6, CON, lambda: 'white_concrete', 'flats', slope(0.9, 38, 22))
+    # Across the end of it, a department store, a hole already through its middle.
+    for x in range(-X, X + 1):
+        for z in range(46, Z1 + 1):
+            for y in range(0, 23):
+                hole = 1.5 - math.hypot(x - 3, (y - 21)) / 7 + R.uniform(-0.2, 0.2)
+                if hole > 1:
+                    continue
+                k, front = y % 5, z == 46
+                m = 'white_concrete' if front and (k == 0 or x % 6 == 0) else ('light_blue_stained_glass' if R.random() < 0.7 else None) if front else 'smooth_stone' if k == 0 else 'light_gray_concrete' if z == Z1 or abs(x) == X else None
+                if m:
+                    b.set(x, y, z, m)
+    fill(-6, 11, 45, 6, 13, 45, 'red_concrete'), fill(-5, 12, 45, 5, 12, 45, lambda: R.choice(['white_concrete', 'white_concrete', 'red_concrete']))
+
+    # ---- signs: hung out from the fronts, one over the other, the way they are; some hanging by a corner
+    for side, z, y0, y1, m, l in ((-1, -20, 4, 9, 'red_concrete', 'white_concrete'), (-1, -5, 4, 8, 'yellow_concrete', 'black_concrete'), (-1, 9, 5, 11, 'blue_concrete', 'white_concrete'), (-1, 24, 4, 9, 'white_concrete', 'red_concrete'),
+                                  (1, -30, 5, 11, 'green_concrete', 'white_concrete'), (1, -17, 4, 8, 'white_concrete', 'blue_concrete'), (1, 2, 4, 10, 'orange_concrete', 'black_concrete'), (1, 13, 6, 12, 'magenta_concrete', 'white_concrete'), (1, 27, 4, 8, 'red_concrete', 'yellow_concrete')):
+        for y in range(y0, y1 + 1):
+            for x in (8, 9):
+                b.set(side * x, y, z, l if y0 < y < y1 and (x + y) % 2 else m)
+    # Awnings over the shops.
+    for side, z0, z1, m in ((-1, -7, -1, 'red_wool'), (-1, 10, 15, 'green_wool'), (1, -19, -13, 'blue_wool'), (1, 21, 27, 'orange_wool')):
+        for z in range(z0, z1 + 1):
+            if R.random() < 0.8:
+                b.set(side * 9, 3, z, m if z % 2 else 'white_wool')
+
+    # ---- the street's own things: trees, lights, wires, machines, cars
+    LEAF = 'azalea_leaves[distance=1,persistent=true,waterlogged=false]'
+    for i, (x, z) in enumerate(((-8, -31), (8, -28), (-8, -15), (8, -6), (-8, 6), (8, 9), (-8, 21), (8, 29), (-8, 38), (8, 40))):
+        if i in (3, 6):                                       # snapped off
+            fill(x, 0, z, x, 1, z, log('oak_log')), fill(x + (1 if x < 0 else -1) * 1, 0, z + 1, x + (1 if x < 0 else -1) * 1, 0, z + 4, log('oak_log', 'z'))
+            continue
+        fill(x, 0, z, x, 6, z, log('oak_log'))
+        for y in range(5, 10):
+            r = (1.6, 2.6, 2.7, 2.2, 1.2)[y - 5]
+            for p in range(-3, 4):
+                for q in range(-3, 4):
+                    if math.hypot(p, q) < r and R.random() < 0.62 and b.get(x + p, y, z + q) == 'air' and abs(x + p) <= 9:
+                        b.set(x + p, y, z + q, LEAF)
+    for x, z in ((-7, -22), (7, -13), (-7, -1), (7, 17), (-7, 30)):
+        fill(x, 0, z, x, 7, z, 'iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]')
+        s = 1 if x < 0 else -1
+        b.set(x, 8, z, 'gray_concrete'), b.set(x + s, 8, z, slab('polished_deepslate')), b.set(x + 2 * s, 8, z, slab('smooth_quartz'))
+    # Traffic lights over the first crossing: one still up, one down in the road.
+    fill(7, 0, -22, 7, 6, -22, 'gray_concrete'), fill(3, 6, -22, 6, 6, -22, 'gray_concrete')
+    for x, m in ((3, 'red_concrete'), (4, 'yellow_concrete'), (5, 'green_concrete')):
+        b.set(x, 6, -22, m)
+    for x, z, m in ((-9, -10, 'red_concrete'), (-9, -11, 'white_concrete'), (9, 0, 'blue_concrete'), (9, 18, 'red_concrete'), (-9, 17, 'white_concrete')):
+        b.set(x, 0, z, m), b.set(x, 1, z, 'glass'), b.set(x, 2, z, slab('smooth_quartz'))
+
+    def car(x, z, along, m, wreck=0):
+        """Four and a half long, two wide: cabin set back, wheels under it."""
+        for i in range(5):
+            for w in range(2):
+                p, q = (x + w, z + i) if along == 'z' else (x + i, z + w)
+                b.set(p, 0, q, 'black_concrete' if i in (0, 4) and R.random() < 0.3 * wreck else m)
+                if i in (1, 2, 3):
+                    b.set(p, 1, q, slab('smooth_stone') if wreck > 1 else 'black_stained_glass' if i != 2 else 'gray_stained_glass')
+                    if wreck < 1:
+                        b.set(p, 2, q, slab('smooth_quartz' if m == 'white_concrete' else 'polished_deepslate'))
+    car(4, -33, 'z', 'white_concrete'), car(-6, -20, 'z', 'red_concrete', 1), car(5, 1, 'z', 'white_concrete', 2), car(-6, 12, 'z', 'blue_concrete', 1), car(2, 19, 'x', 'yellow_concrete', 1), car(4, 30, 'z', 'black_concrete'), car(-5, 35, 'z', 'white_concrete', 2)
+    # A bus on its side against the left-hand shops.
+    fill(-9, 0, 25, -7, 2, 33, lambda: R.choices(['green_concrete', 'white_concrete'], [3, 2])[0])
+    for z in (26, 28, 30, 32):
+        b.set(-8, 2, z, 'black_stained_glass'), b.set(-7, 1, z, 'black_stained_glass')
+
+    # ---- what has come down already; craters; reinforcing rods. The middle of the road stays clear: they need it.
+    for cx, cz, r in ((-4, -15, 2.0), (4, 12, 2.4), (-3, 27, 2.6), (5, -10, 1.6)):
+        for x in range(cx - 4, cx + 5):
+            for z in range(cz - 4, cz + 5):
+                d = math.hypot(x - cx, z - cz) + R.uniform(-0.3, 0.3)
+                if d < r and abs(x) > 1:
+                    b.set(x, -1, z, 'air' if d < r * 0.7 else 'cobbled_deepslate'), b.set(x, -2, z, R.choice(['cobbled_deepslate', 'gravel', 'coarse_dirt']))
+                elif d < r + 0.9 and abs(x) > 2 and b.get(x, 0, z) == 'air' and R.random() < 0.5:
+                    b.set(x, 0, z, slab(R.choice(['smooth_stone', 'andesite', 'cobblestone'])))
+    for _ in range(420):
+        side, z = R.choice((-1, 1)), R.randint(Z0 + 1, 44)
+        x = side * round(10 - abs(R.gauss(0, 2.1)))
+        if abs(x) < 4 or b.get(x, -1, z) == 'air':
+            continue
+        y = 0
+        while y < 3 and b.get(x, y, z) not in ('air', None):
+            y += 1
+        if y == 0 or y < 3 and R.random() < 0.3 and b.get(x, y - 1, z) in ('cobblestone', 'andesite', 'light_gray_concrete', 'stone', 'gray_concrete', 'gravel'):
+            b.set(x, y, z, RUBBLE())
+    for _ in range(26):
+        x, z = R.choice((-1, 1)) * R.randint(4, 9), R.randint(-30, 40)
+        if b.get(x, 0, z) == 'air' and b.get(x, -1, z) != 'air':
+            b.set(x, 0, z, 'iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]')
+    # (Shade under the fronts is deep: enough light to see faces by.)
+    for z in range(-32, 44, 8):
+        for x in (-5, 5):
+            if b.get(x, 5, z) == 'air':
+                b.set(x, 5, z, 'light[level=8,waterlogged=false]')
+    lo = b.save('sweetest_satisfaction')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
     old_collection()
@@ -1938,3 +2134,4 @@ if __name__ == '__main__':
     king_takes_over()
     last_course()
     the_fever()
+    sweetest_satisfaction()

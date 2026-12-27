@@ -438,4 +438,31 @@ public class HushPlaceTests {
             h.succeed();
         });
     }
+
+    /** The scene Ryu's Every Last Drop is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    @GameTest(maxTicks = 1500)
+    public void theSweetestSatisfactionTeachesIt(GameTestHelper h) {
+        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
+        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        Stage s = new Stage(Sanctum.SWEETEST_SATISFACTION, new Vec3(40.5, 300, 40.5), 0);
+        ServerPlayer p = visitor(h, s);
+        dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("ryu"));
+        var c = dev.rick.jjk.core.ability.Casters.get(p);
+        c.setNoCost(false);
+        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
+        cfg.awakeningLearned = true;
+        boolean before = c.awakeningUnlocked();
+        cfg.awakeningLearned = false;
+        h.assertTrue(!before, "Not before the lesson");
+        Sanctums.play(p, s);
+        h.runAfterDelay(Sanctum.SWEETEST_SATISFACTION.length + 40, () -> {
+            cfg.awakeningLearned = true;
+            boolean after = c.awakeningUnlocked();
+            cfg.awakeningLearned = false;
+            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(count(p, Sanctum.SWEETEST_SATISFACTION) == 0, "It keeps nothing to give");
+            p.discard();
+            h.succeed();
+        });
+    }
 }

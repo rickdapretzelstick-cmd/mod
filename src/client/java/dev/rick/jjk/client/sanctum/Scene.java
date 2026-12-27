@@ -89,6 +89,11 @@ abstract class Scene {
         return 0;
     }
 
+    /** What one of the others wears and carries of a kit's own gear ({@code PoseKeys}; {@code look}: whose). */
+    int gear(String look, float t) {
+        return 0;
+    }
+
     /** 0..1: how far the blindfold is pulled down. */
     float off(float t) {
         return 0;
@@ -152,6 +157,7 @@ abstract class Scene {
             case KING_TAKES_OVER -> KingTakesOverScene.IT;
             case PURE_LOVE -> PureLoveScene.IT;
             case THE_FEVER -> TheFeverScene.IT;
+            case SWEETEST_SATISFACTION -> SweetestSatisfactionScene.IT;
             case LAST_CROSSING -> LastCrossingScene.IT;
             case LAST_COURSE -> LastCourseScene.IT;
             case STILL_YARD -> StillYardScene.IT;
