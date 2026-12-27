@@ -541,14 +541,11 @@ public final class JJKConfig {
         public boolean overloadOverlay = true;
         public float soundVolume = 1.0f;
         public boolean showHud = true;
-        public boolean showComboCounter = true;
         /**
          * Combat mode (true) or Vanilla Minecraft mode (false). In vanilla mode every custom HUD element is hidden and
          * none of this mod's ability keys, melee or clash inputs do anything, so ordinary play can't trigger techniques.
          */
         public boolean combatMode = true;
-        /** The small "current / max CE" readout beside the CE bar. */
-        public boolean showCeNumbers = true;
         /** Reduced Camera Motion: cinematic cameras (strength contests) hold a still shot, without orbit, push-in or FOV change. */
         public boolean reducedCameraMotion = false;
         /** Anime impact frames (inked silhouettes, inverted frames) and the slowed-time look on big moments. */

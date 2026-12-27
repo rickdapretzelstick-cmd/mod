@@ -52,11 +52,10 @@ public final class RifleHud {
         float a = RifleScope.overlay();
         if (a > 0.001f) optic(g, mc, w, h, a, s, time);
         // The reserve.
-        int bw = 82, x = w / 2 + 96, y = h - 22;
+        int bw = 82, x = w - 5 - bw, y = dev.rick.jjk.client.hud.CombatHud.movesTop - 9;
         float e = s.capacity <= 0 ? 0 : Mth.clamp(s.energy / s.capacity, 0, 1);
-        g.fill(x - 1, y - 1, x + bw + 1, y + 4, 0xA0000000);
-        g.fill(x, y, x + Math.round(bw * e), y + 3, 0xFF8C7BFF);
-        g.text(font, "RESERVE", x, y - 10, 0xFFB8B0E0, false);
+        dev.rick.jjk.client.hud.Ink.bar(g, x, y, bw, 6, e, 0xFF8C7BFF);
+        dev.rick.jjk.client.hud.Ink.text(g, font, "Reserve", x + 2, y - 9, 0.85f, 0xFFD0C8F4, -1);
         String beam = switch (s.phase) {
             case DEPLOY -> "ARRAY OPENING";
             case CHARGE -> "CHARGING " + Math.round(100 * s.progress(time)) + "%";
