@@ -168,6 +168,31 @@ public class HushPlaceTests {
         });
     }
 
+    /** Yuta's crash site: it stands, its scene ends with the ring in hand, and the ring makes them Yuta. */
+    @GameTest(maxTicks = 1500)
+    public void theCrashSiteGivesTheRing(GameTestHelper h) {
+        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.BROKEN_MILE);
+        var server = h.getLevel().getServer();
+        HushPlaces.giveBack(server, at.sanctum());
+        for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
+        h.assertTrue(hush(h).getBlockState(at.heart().offset(3, -1, 4)).is(Blocks.CONCRETE.gray()) || hush(h).getBlockState(at.heart().offset(4, -1, 4)).is(Blocks.CONCRETE.gray()), "The road runs by it");
+        ServerPlayer p = visitor(h, at.stage());
+        Sanctums.play(p, at.stage());
+        h.runAfterDelay(Sanctum.BROKEN_MILE.given - 40, () -> h.assertTrue(Sanctums.playing(p) && count(p, Sanctum.BROKEN_MILE) == 0, "Not found yet"));
+        h.runAfterDelay(Sanctum.BROKEN_MILE.length + 40, () -> {
+            h.assertTrue(!Sanctums.playing(p) && count(p, Sanctum.BROKEN_MILE) == 1, "Over, with one ring: " + count(p, Sanctum.BROKEN_MILE));
+            h.assertTrue(at.stage().sanctum().script.inside(at.stage().local(p.position())), "Left by the road, at " + at.stage().local(p.position()));
+            var held = p.getMainHandItem();
+            h.assertTrue(Keepsakes.kept(held, Sanctum.BROKEN_MILE.gives), "In their hand: " + held);
+            held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var c = dev.rick.jjk.core.ability.Casters.get(p);
+            var who = c == null ? null : c.character();
+            h.assertTrue(who != null && who.id.equals("yuta"), "Used, it makes them Yuta: " + who);
+            p.discard();
+            h.succeed();
+        });
+    }
+
     /** Its train never moves with a door open, and nobody walks through a wall of it. */
     @GameTest
     public void theTrainKeepsItsDoors(GameTestHelper h) {

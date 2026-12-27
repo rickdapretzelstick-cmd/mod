@@ -1,7 +1,7 @@
 # Sanctums: six places in the Hush, each ending with a fighter's item and their kit
 
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
-and using it, and you have their kit. Status: **paused until the Hush's steps are approved (docs/THE_HUSH.md).**
+and using it, and you have their kit. Status: Yuji's, Hakari's and Yuta's are built.
 Hakari's station, its bullet train and its scene are built and seen in game, and its gametests pass.
 
 ## The rules for all six
@@ -84,6 +84,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 - **Why it is here:** there was a car accident on this road, and something here has never let go since.
 - **Place:** forest and cherry grove. A stretch of old mountain road: a bend with a bent guard rail, a shuttered flower
   stall, an old van with grass growing through it, a row of kerb lanterns. **Container:** the last lantern in the row.
+- **Rika** is the mod's own model (`models/bb/rika.bbmodel`), on her own clips `mile_rika_loom` and `mile_rika_bend`.
 - **Story, "Lamps for the Bend" (ours, not the show's):** two people only: you, and a grown woman of our own in a red raincoat.
   She has no name and is not from the show. You light the lanterns along the bend together every evening.
 - **Care:** the accident is in the scene, but the hit itself is a cut to black. No bodies, no blood, nobody shown hurt.
@@ -95,8 +96,8 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 17-21 | Tyres scream. The light fills everything. Black. One sound | Your face, white with light; then nothing |
 | 21-29 | Silence. The ring rolls out of the dark across the road, circles, and falls over at your feet | On the ground, following the ring |
 | 29-38 | You run, and drop to your knees at the edge of the headlights. You pick up the ring and shut your hand on it | From behind you; we see only you |
-| 38-48 | You won't let go. Behind you the dark stands up, tall, in the shape of someone waiting. You hold out an open hand. Silence | Very close, the dark bending down |
-| 48-55 | It takes your hand. It all goes up at once: every lantern on the road, down the bend and out of sight | Rising, the lit road |
+| 38-48 | You won't let go. Behind you Rika rises out of the road. You hold out an open hand. She bends down to you. Silence | Low, then very close |
+| 48-55 | She takes your hand. It all goes up at once: every lantern on the road, down the bend and out of sight | Rising, the lit road |
 | 55-60 | The ring is in your hand, and two shadows lie on the road | Long, still |
 
 ### 5. The Last Course (Ryu's kit) · holds the comb

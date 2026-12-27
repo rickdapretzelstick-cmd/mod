@@ -143,7 +143,9 @@ final class BrokenMileScene extends Scene {
                 for (int side = -1; side <= 1; side += 2) fade(p, b, lamp, 0.10f, lamp.add(out.scale(0.14 * side)), end.add(out.x, out.y * 1.1 * side, out.z * 1.7 * side), end, 0);
             }
             for (int side = -1; side <= 1; side += 2) {
-                Vec3 near = new Vec3(2.7, 0.03, e * 0.6), mid = new Vec3(6, 0.03, e * 0.8), far = new Vec3(12.5, 0.03, e);
+                // (One pool a hair above the other: level with each other they would flicker where they cross.)
+                double y = e < 0 ? 0.025 : 0.04;
+                Vec3 near = new Vec3(2.7, y, e * 0.6), mid = new Vec3(6, y, e * 0.8), far = new Vec3(12.5, y, e);
                 pool(p, b, side, near, 0.10f, near.add(0, 0, side * 0.7), mid.add(0, 0, side * 1.7), mid, 0.34f);
                 pool(p, b, side, mid, 0.34f, mid.add(0, 0, side * 1.7), far.add(0, 0, side * 2.3), far, 0);
             }
