@@ -28,7 +28,7 @@ public final class SweetestSatisfaction {
             .mark(MEETS, 0, 2, 180).mark(DUST - 5, 0, 3.4, 180);
     private static final Track RIKA = new Track().mark(0, -0.3, 11.2, 180).mark(230, -0.3, 11.2, 180).mark(235, -1.9, 8.4, 180).mark(SHIELD, 0.2, 5.4, 180).mark(CHARGE, 0.2, 5.4, 180)
             .mark(414, -3.6, 2, 180).mark(430, -5.4, -6, 180).mark(446, -4.2, -14.2, 180).mark(456, -0.6, -14.8, 60).mark(464, -0.2, -14.6, 0).mark(484, 0, -11.5, 0).mark(546, 0, -11.4, 0)
-            .mark(558, 1.9, -6, 0).mark(574, 2.5, 4.2, 0).mark(576, 2.5, 4.2, 180).mark(788, 2.5, 4.2, 180).mark(803, 1.5, 4.4, 180).mark(MEETS, 1.5, 4.4, 180).mark(DUST - 5, 1.5, 5.8, 180).mark(DUST + 12, 1.5, 5.8, 180).mark(CLEARS - 6, 2.3, 4.6, 180);
+            .mark(558, 1.9, -6, 0).mark(574, 2.5, 4.2, 0).mark(576, 2.5, 4.2, 180).mark(788, 2.5, 4.2, 180).mark(801, 0.3, 3.7, 180).mark(MEETS, 0.3, 3.7, 180).mark(DUST - 5, 0.3, 5.1, 180).mark(DUST + 12, 0.3, 5.1, 180).mark(CLEARS - 6, 2.3, 4.6, 180);
 
     public static final Script SCRIPT = new Script() {
         private final List<Cue> cues = List.of(new Cue(0, "sws_meet"), new Cue(DRAWS, "sws_shot"), new Cue(CHARGE, "sws_two"), new Cue(LAUGH, "sws_laugh"), new Cue(606, "sws_leap"), new Cue(636, "sws_full"),
@@ -67,7 +67,7 @@ public final class SweetestSatisfaction {
 
     /** Where his and theirs are up against each other: up the street and down it, as one shoves and the other does. */
     public static Vec3 meeting(float t) {
-        return MEETING.at(t).add(0, 1.55, 0);
+        return MEETING.at(t).add(0, 1.9, 0);
     }
 
     public static Vec3 yuta(float t) {

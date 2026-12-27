@@ -508,7 +508,7 @@ kit's own Idle Death Gamble. Every grin is acted with the body.*
 
 *Unlocks his awakening. Gives no item, does not spawn naturally. The player is the one with the pompadour; the swordsman is Yuta
 (`yuta_okkotsu`, with his kit's own katana), the spirit is the kit's Rika model. Everything he fires comes out of the end of the
-pompadour, the sphere included, and the last blast is a clash with Yuta and Rika's own beam, both by the user's wish. The grin is acted with the body.*
+pompadour, the sphere included, and the last blast is a clash with Rika's own beam, out of her mouth over Yuta's shoulder, both by the user's wish. The grin is acted with the body.*
 
 **Duration: Exactly 1:00**
 

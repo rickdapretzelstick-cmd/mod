@@ -196,6 +196,15 @@ final class SweetestSatisfactionScene extends Scene {
             up(c, ps, cam, level, s, t);
             Glow.over(() -> power(c, ps, cam, s, face, t));
         }
+        if (t >= LOOSE - 6 && t <= MEETS - 4) Glow.over(() -> {
+            // (She takes a breath of it.)
+            Vec3 in = point(t);
+            float g = step(t, LOOSE - 6, MEETS - 4);
+            at(ps, cam, s, in);
+            Glow.halo(c, ps, face, 0.6f + 2.2f * g, ROSE[0], ROSE[1], ROSE[2], 0.8f * g);
+            if (Voxels.on()) Voxels.mass(c, ps, 0.1f + 0.45f * g, t, true);
+            ps.popPose();
+        });
         if (t >= LOOSE && t < DUST) beam(c, ps, cam, s, face, t);
         if (t >= BURSTS && t < ROARS + 40) cloud(c, ps, cam, s, face, t);
         if (dust(t) > 0.01f) haze(c, ps, cam, s, face, t);
@@ -436,9 +445,9 @@ final class SweetestSatisfactionScene extends Scene {
         }
     }
 
-    /** The end of his sword, held out at it: theirs leaves from there. */
+    /** Her mouth, over his shoulder: theirs leaves from there. (Where sws_rika_brace has it.) */
     private static Vec3 point(float t) {
-        return yuta(t).add(0, 1.2, -1.95);
+        return rika(t).add(0, 3.12, -1.95);
     }
 
     /** Where the two of them go once it gives: his to the one side and on, theirs to the other and back. */
@@ -816,7 +825,7 @@ final class SweetestSatisfactionScene extends Scene {
         cut.to(LOOSE + 5, 58, k -> cut.f(shook(v(4.0, 1.35, -19.6), k, 0.08), v(0, 1.55, -18.9 + 1.0 * k)));
         // His from the right, theirs from the left; behind the sword; behind the hair; in the middle of it; from up where the birds were.
         cut.to(MEETS + 24, 76, k -> cut.f(shook(v(9.2, 3.4 - 0.5 * k, -8.6), k, k > 0.1 ? 0.07 : 0), v(0, 2.1, -8.6)));
-        cut.to(MEETS + 38, 62, k -> cut.f(shook(v(-1.3, 2.0, 5.3 + 0.2 * k), k, 0.05), v(0.2, 1.75, -3)));
+        cut.to(MEETS + 38, 62, k -> cut.f(shook(v(4.0 - 0.3 * k, 1.1, -2.6), k, 0.05), v(0.1, 2.35, 2.6)));
         cut.to(MEETS + 53, 54, k -> cut.f(shook(v(3.3 - 0.3 * k, 1.75, -22.6), k, 0.05), v(0, 1.5, -17.5)));
         cut.to(BREAKS + 5, 66, k -> cut.f(shook(v(7.4, 3.3, -4.4 - 0.6 * k), k, 0.06 + 0.10 * k), v(0, 2.0, -7.6)));
         cut.to(BREAKS + 27, 66, k -> cut.f(shook(v(5 + 1.5 * k, 25 + 2 * k, -31 - 2 * k), k, 0.06), v(0, 1, -6)));

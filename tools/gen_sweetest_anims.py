@@ -243,7 +243,7 @@ BIG = 1.7 * 0.85 / 16
 
 def she(bend, head, jaw, near_, far_, name='', sway=0.0, curl=0.0, side=0.0, down=0.0):
     here = lambda v: np.array([-v[0] / BIG, v[1] / BIG, -v[2] / BIG])
-    p = both_hands(her_pose(bend, head, jaw, down, sway, side), here(near_), here(far_), name) if not ONLY or 'rika' in ONLY else her_pose()
+    p = both_hands(her_pose(bend, head, jaw, down, sway, side), here(near_), here(far_), name) if not ONLY or 'rika' in ONLY or 'sws_rika'.startswith(ONLY) else her_pose()
     for s in ('right', 'left'):
         for f in (1, 2, 3, 4):
             p[f'{s}_finger_{f}'] = {'rot': (curl, 0, 0)}
@@ -267,9 +267,13 @@ W0, W1, W2, W3 = (she(20, (4, 0, 0), 20, (2.6, 2.6, -1.2), (-1.4, 2.2, 1.2), 'ba
 rika('sws_rika_sweep', 1500, [(0, F0, LIN), (700, W0, IO), (900, W0, LIN), (980, W1, IE), (1050, W2, LIN), (1140, W3, OE), (1500, W3, LIN)], hold=True, blendIn=100)
 H0, H1 = she(-10, (10, 0, 0), 40, (0.9, 5.4, 0.2), (-0.9, 5.4, 0.2), 'high', 0, 30), she(58, (-14, 0, 0), 30, (0.6, 0.35, 2.5), (-0.6, 0.35, 2.5), 'slam', 0, 34)
 rika('sws_rika_slam', 2000, [(0, W3, LIN), (900, H0, IO), (1100, H0, LIN), (1260, H1, IE), (1700, H1, LIN), (2000, F0, IO)], hold=True, blendIn=60)
-# Beside him: both hands flat against it, with his sword between them.
-hold_ = lambda s=0.0: she(40, (6 + s, 0, 0), 30 + 2 * s, (1.9, 1.5 + 0.04 * s, 1.75), (-0.3, 2.9 - 0.04 * s, 1.7), 'hold', s, -18)
-B0, B1, B2 = hold_(), hold_(2), hold_(-2)
-rika('sws_rika_brace', 480, [(0, B0, LIN), (120, B1, LIN), (240, B0, LIN), (360, B2, LIN), (480, B0, LIN)], loop=True, loopStart=0, loopEnd=480, blendIn=240)
+# Over his shoulder, a hand planted in the road on either side of him and her jaw as wide as it goes: it is she who fires.
+fire = lambda s=0.0: she(46, (-34 + s, 0, 0), 54 + 2 * s, (1.8, 0.75, 1.5), (-1.8, 0.75, 1.5), 'fire', s, -6)
+B0, B1, B2 = fire(), fire(2), fire(-2)
+G0 = she(20, (-14, 0, 0), 26, (2.0, 1.5, 0.6), (-2.0, 1.5, 0.6), 'breath', 0, 6)
+rika('sws_rika_brace', 7000, [(0, L0, LIN), (500, G0, IO), (700, G0, LIN), (850, B0, OE)] + [(850 + 100 * i, (B0, B1, B0, B2)[i % 4], LIN) for i in range(1, 61)] + [(7000, B0, LIN)], hold=True, blendIn=160)
+for w, q in (('fires', B0),):
+    m = rika_at(q, 'head', (0, 45, -13))[0] * BIG
+    print('her mouth, when she', w, [round(float(v), 2) for v in (-m[0], m[1], -m[2])])
 D0 = she(50, (22, 0, 4), 4, (1.5, 0.9, 1.5), (-1.3, 0.9, 1.5), 'spent', 0, 20)
 rika('sws_rika_after', 6000, [(0, B0, LIN), (900, D0, IO), (2600, D0, IO), (3400, she(20, (-8, 0, 0), 26, (1.9, 1.5, 0.9), (-1.9, 1.4, 0.9), 'again', 0, 4), OE), (4400, L1, IO), (6000, L0, IO)], hold=True, blendIn=120)
