@@ -60,7 +60,11 @@ test { useJUnitPlatform() }
 // restoration file left behind by earlier runs (hundreds of thousands of records in far-off test areas) would otherwise
 // load at startup and flood the restore queue while the restoration tests run.
 tasks.matching { it.name == 'runGameTest' }.configureEach {
-    doFirst { delete layout.buildDirectory.dir('run/gameTest/world/jjk_restoration') }
+    doFirst {
+        delete layout.buildDirectory.dir('run/gameTest/world/jjk_restoration')
+        // Nor with the fighters' places where another run's spawn had them.
+        delete layout.buildDirectory.file('run/gameTest/world/dimensions/jjk/hush/data/jjk/hush_places.dat')
+    }
 }
 
 processResources {

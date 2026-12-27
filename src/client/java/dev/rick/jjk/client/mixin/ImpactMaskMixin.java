@@ -31,6 +31,10 @@ public final class ImpactMaskMixin {
                 cir.setReturnValue(dev.rick.jjk.client.render.NeverStill.keeps(entity));
                 return;
             }
+            if (dev.rick.jjk.client.hush.HushLook.on() && !dev.rick.jjk.client.fx.ImpactFrames.inking()) {
+                cir.setReturnValue(dev.rick.jjk.client.hush.HushLook.keeps(entity));
+                return;
+            }
             if (!(entity instanceof LivingEntity) || entity.isInvisible() || !dev.rick.jjk.client.fx.ImpactFrames.inking()) return;
             var cam = ((Minecraft) (Object) this).gameRenderer.mainCamera().position();
             double r = dev.rick.jjk.client.fx.ImpactFrames.FIGURE_RANGE;
@@ -47,6 +51,7 @@ public final class ImpactMaskMixin {
             Identifier ink = dev.rick.jjk.client.fx.ImpactFrames.maskChain();
             if (ink == null) ink = dev.rick.jjk.client.render.BattoDark.mark();
             if (ink == null) ink = dev.rick.jjk.client.render.NeverStill.mask();
+            if (ink == null) ink = dev.rick.jjk.client.hush.HushLook.chain();
             return ink != null ? ink : id;
         }
     }

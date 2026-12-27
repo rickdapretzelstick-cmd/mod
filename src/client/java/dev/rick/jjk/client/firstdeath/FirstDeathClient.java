@@ -118,12 +118,14 @@ public final class FirstDeathClient {
 
     /** Whether {@code id} is the one whose scene is playing (its poses are the scene's). */
     public static boolean playing(int id) {
+        if (dev.rick.jjk.client.sanctum.SanctumClient.cast(id)) return true;
         View v = VIEWS.isEmpty() ? null : VIEWS.get(id);
         return v != null && v.scene();
     }
 
     /** What {@code id} has in their right hand at this instant of their scene, or nothing. */
     public static net.minecraft.world.item.ItemStack holding(int id, float partial) {
+        if (dev.rick.jjk.client.sanctum.SanctumClient.cast(id)) return dev.rick.jjk.client.sanctum.SanctumClient.holding(id, partial);
         View v = VIEWS.isEmpty() ? null : VIEWS.get(id);
         if (v == null || !v.scene() || !v.p.staging().thought().holding(v.t(partial))) return net.minecraft.world.item.ItemStack.EMPTY;
         return new net.minecraft.world.item.ItemStack(dev.rick.jjk.firstdeath.Keepsakes.of(v.p.staging().thought()));
@@ -157,7 +159,7 @@ public final class FirstDeathClient {
 
     /** Whether this player is in the middle of their own. */
     public static boolean mine() {
-        return own() != null;
+        return own() != null || dev.rick.jjk.client.sanctum.SanctumClient.mine();
     }
 
     static boolean choosing() {
@@ -168,7 +170,7 @@ public final class FirstDeathClient {
     /** Whether the scene's cameras have this player's view. */
     public static boolean filming() {
         View v = own();
-        return v != null && v.scene();
+        return v != null && v.scene() || dev.rick.jjk.client.sanctum.SanctumClient.mine();
     }
 
     /** The one whose blow this player is held in the middle of, or null. */
@@ -182,7 +184,7 @@ public final class FirstDeathClient {
     /** A left click: the thought being looked at is picked. Taken (and nothing struck) for as long as the moment lasts. */
     public static boolean click() {
         if (!mine()) return false;
-        if (choosing()) {
+        if (own() != null && choosing()) {
             Thought t = FirstDeathHud.looking();
             if (t != null && (own().p.taken() & 1 << t.ordinal()) == 0 && (own().p.open() & 1 << t.ordinal()) != 0) ClientPlayNetworking.send(new FirstDeathAnswerPayload(t.ordinal()));
         }
@@ -191,6 +193,7 @@ public final class FirstDeathClient {
 
     /** Escape in the middle of the scene. */
     public static boolean skip() {
+        if (dev.rick.jjk.client.sanctum.SanctumClient.skip()) return true;
         if (!filming()) return false;
         ClientPlayNetworking.send(new FirstDeathAnswerPayload(FirstDeathAnswerPayload.SKIP));
         return true;
@@ -202,6 +205,7 @@ public final class FirstDeathClient {
      * Puts a body of the pair where the script has it at this instant, and says how it is held. */
     public static void extract(LivingEntity e, EntityRenderState state, float partial) {
         state.setData(Bodies.ARM, null);
+        if (dev.rick.jjk.client.sanctum.SanctumClient.extract(e, state, partial)) return;
         if (VIEWS.isEmpty()) {
             state.setData(Bodies.HELD, null);
             return;

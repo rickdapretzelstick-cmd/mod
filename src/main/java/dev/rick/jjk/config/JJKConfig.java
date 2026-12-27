@@ -65,12 +65,33 @@ public final class JJKConfig {
     public Curses curses = new Curses();
     public Encounters encounters = new Encounters();
     public FirstDeath firstDeath = new FirstDeath();
+    public Sanctums sanctums = new Sanctums();
+    public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
         return instance;
     }
 
     /** Survival: you join as nobody, and the first attack that should kill you is when you find out who you are. */
+    /** The Hush (docs/THE_HUSH.md). */
+    public static class TheHush {
+        /** Whether anybody can go there (the place itself changes nothing in any other world). The ways out always work. */
+        public boolean enabled = true;
+        /** How many talismans one crossing uses up. */
+        public int talismanCost = 1;
+        /** Whether what players built in the world stands there too, in ruins. */
+        public boolean copyBuilds = true;
+        /** After how many (real) days without anybody there a chunk is made anew. */
+        public double refreshDays = 7;
+    }
+
+    public static class Sanctums {
+        /** Whether walking into one starts its scene (off, they are only buildings). */
+        public boolean enabled = true;
+        /** Whether what each keeps can be had once in a world. (One that burns or is lost goes back to its place.) */
+        public boolean oneItemEach = true;
+    }
+
     public static class FirstDeath {
         /** Off: everyone picks a fighter from the menu, as ever. On: nobody has one until their first death (/jjk firstdeath). */
         public boolean enabled = true;

@@ -1,0 +1,79 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "wood": "jjk:block/hush_gate_wood",
+    "particle": "jjk:block/hush_gate_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        5
+      ],
+      "to": [
+        16,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            12,
+            16
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            12,
+            16
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            11,
+            12
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            11,
+            12
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

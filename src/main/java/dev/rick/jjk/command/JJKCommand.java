@@ -49,6 +49,11 @@ import java.util.Locale;
  * /jjk arena                           build a flat test arena with dummies around you
  * /jjk domain cancel                   collapse your domain (or all domains with "all")
  * /jjk status [target]                 print combat statuses
+ * /jjk hush [gate]                   to the same spot in the Hush, or back; in it, to the nearest standing gate
+ * /jjk hush refresh <blocks>         what is copied there within so many blocks is made anew
+ * /jjk place                          to the fighter's place that stands nearest in the Hush
+ * /jjk sanctum <name> return           what it keeps (one to a world) is there again
+ * /jjk sanctum <name> [play]         builds one to the south of you / plays its scene
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
  * /jjk config reload                   reload config/jjk.json
@@ -173,11 +178,94 @@ public final class JJKCommand {
                                 .executes(c -> firstDeathAgain(c, List.of(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .executes(c -> firstDeathAgain(c, EntityArgument.getPlayers(c, "players"))))))
+                .then(Commands.literal("hush").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    if (!JJKConfig.get().hush.enabled || dev.rick.jjk.hush.Hush.cross(p) == null) {
+                        c.getSource().sendFailure(Component.literal("There is no Hush in this world"));
+                        return 0;
+                    }
+                    return 1;
+                }).then(Commands.literal("refresh").then(Commands.argument("blocks", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 5000)).executes(c -> {
+                    var hush = c.getSource().getServer().getLevel(dev.rick.jjk.hush.Hush.KEY);
+                    if (hush == null) return 0;
+                    int n = dev.rick.jjk.hush.HushBuilds.forget(hush, BlockPos.containing(c.getSource().getPosition()), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "blocks"));
+                    c.getSource().sendSuccess(() -> Component.literal(n + " chunks of the Hush will be made anew once nobody has been near for two minutes"), true);
+                    return n;
+                }))).then(Commands.literal("gate").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    if (!dev.rick.jjk.hush.Hush.is(p.level())) {
+                        c.getSource().sendFailure(Component.literal("There are gates only in the Hush"));
+                        return 0;
+                    }
+                    var g = dev.rick.jjk.hush.HushGates.near(p.level(), p.position()).getFirst();
+                    boolean x = g.axis() == net.minecraft.core.Direction.Axis.X;
+                    p.teleportTo(p.level(), g.at().getX() + (x ? 0.5 : 3.5), g.at().getY(), g.at().getZ() + (x ? 3.5 : 0.5), java.util.Set.of(), x ? 180 : 90, -20, true);
+                    return 1;
+                })))
+                .then(Commands.literal("sanctum")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(s -> s.id), b))
+                                .executes(c -> sanctum(c, false))
+                                .then(Commands.literal("play").executes(c -> sanctum(c, true)))
+                                .then(Commands.literal("return").executes(c -> {
+                                    var s = dev.rick.jjk.sanctum.Sanctum.byId(StringArgumentType.getString(c, "name"));
+                                    if (s == null) return 0;
+                                    dev.rick.jjk.hush.HushPlaces.giveBack(c.getSource().getServer(), s);
+                                    c.getSource().sendSuccess(() -> Component.literal(s.title + " has its " + s.gives.id + " item again"), true);
+                                    return 1;
+                                }))))
+                .then(Commands.literal("place").executes(c -> place(c, null))
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(v -> v.id), b))
+                                .executes(c -> place(c, StringArgumentType.getString(c, "name")))))
                 .then(Commands.literal("config").then(Commands.literal("reload").executes(c -> {
                     JJKConfig.load();
                     c.getSource().sendSuccess(() -> Component.literal("Reloaded config/jjk.json"), true);
                     return 1;
                 }))));
+    }
+
+    /** To the gate of a fighter's place in the Hush: the one called {@code name}, or the nearest to where they are. */
+    private static int place(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        ServerLevel hush = p.level().getServer().getLevel(dev.rick.jjk.hush.Hush.KEY);
+        dev.rick.jjk.hush.HushPlaces.Place at = null;
+        if (hush != null) for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
+            if (name != null ? o.sanctum().id.equals(name) : at == null || o.heart().distToCenterSqr(p.position()) < at.heart().distToCenterSqr(p.position())) at = o;
+        }
+        if (at == null) {
+            c.getSource().sendFailure(Component.literal(name == null ? "Nothing stands in the Hush" : "No " + name + " stands in the Hush"));
+            return 0;
+        }
+        BlockPos in = at.heart().offset(0, 0, -at.sanctum().script.heart()[2] - 3);
+        dev.rick.jjk.hush.HushBuilds.now(hush, net.minecraft.world.level.ChunkPos.containing(in));
+        int y = hush.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, in.getX(), in.getZ());
+        p.teleportTo(hush, in.getX() + 0.5, y, in.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+        return 1;
+    }
+
+    private static int sanctum(CommandContext<CommandSourceStack> c, boolean play) throws CommandSyntaxException {
+        var s = dev.rick.jjk.sanctum.Sanctum.byId(StringArgumentType.getString(c, "name"));
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        if (s == null) {
+            c.getSource().sendFailure(Component.literal("Unknown sanctum"));
+            return 0;
+        }
+        if (!play) {
+            // Its door a little way in front of whoever asks (it always faces north), its ground at their feet.
+            BlockPos heart = p.blockPosition().offset(0, 1, s.script.heart()[2] + 3);
+            var built = dev.rick.jjk.sanctum.Sanctums.build(p.level(), s, heart);
+            if (built == null) c.getSource().sendFailure(Component.literal("Its template is missing"));
+            else c.getSource().sendSuccess(() -> Component.literal("Built " + s.title + " to the south of you. Walk in, or /jjk sanctum " + s.id + " play"), true);
+            return built == null ? 0 : 1;
+        }
+        var stage = dev.rick.jjk.sanctum.Sanctums.near(p.level(), p.position(), 64);
+        if (stage == null || stage.sanctum() != s) {
+            c.getSource().sendFailure(Component.literal("None within 64 blocks: /jjk sanctum " + s.id + " builds one"));
+            return 0;
+        }
+        dev.rick.jjk.sanctum.Sanctums.play(p, stage);
+        return 1;
     }
 
     private static int firstDeath(CommandContext<CommandSourceStack> c, boolean on) {

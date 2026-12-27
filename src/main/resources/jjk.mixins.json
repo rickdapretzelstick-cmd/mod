@@ -19,7 +19,20 @@
     "ServerLevelTickMixin",
     "AbstractContainerMenuAccessor",
     "InventoryMenuMixin",
-    "CreativeCursedSlotSyncMixin"
+    "CreativeCursedSlotSyncMixin",
+    "hush.HushGeneratorMixin",
+    "hush.HushStructuresMixin",
+    "hush.HushFeaturesMixin",
+    "hush.HushAirMixin",
+    "hush.HushWeatherMixin",
+    "hush.HushPortalMixin",
+    "hush.HushCraftingMixin",
+    "hush.HushFilledMixin",
+    "hush.HushDropsMixin",
+    "hush.ChunkMapAccess",
+    "hush.ChunkSourceAccess",
+    "hush.HushSendMixin",
+    "hush.HushUnseenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

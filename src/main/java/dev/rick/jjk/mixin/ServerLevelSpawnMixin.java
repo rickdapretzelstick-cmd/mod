@@ -16,6 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ServerLevelSpawnMixin {
     @Inject(method = "addFreshEntity", at = @At("HEAD"), cancellable = true)
     private void jjk$cancelDamageSpill(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (WorldRestoration.cancelSpawn((ServerLevel) (Object) this, entity)) cir.setReturnValue(false);
+        if (dev.rick.jjk.hush.Hush.refuses((ServerLevel) (Object) this, entity)) cir.setReturnValue(false);
+        else if (WorldRestoration.cancelSpawn((ServerLevel) (Object) this, entity)) cir.setReturnValue(false);
+    }
+
+    /** The creatures a new chunk comes with: none of the game's own in the Hush. */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "addWorldGenChunkEntities", at = @At("HEAD"), argsOnly = true)
+    private java.util.stream.Stream<Entity> jjk$noneBorn(java.util.stream.Stream<Entity> loaded) {
+        return loaded.filter(e -> !dev.rick.jjk.hush.Hush.refuses((ServerLevel) (Object) this, e));
     }
 }

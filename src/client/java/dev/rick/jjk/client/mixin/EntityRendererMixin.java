@@ -27,6 +27,9 @@ public abstract class EntityRendererMixin {
         else if (dev.rick.jjk.client.render.NeverStill.on() && !dev.rick.jjk.client.fx.ImpactFrames.inking()) {
             state.outlineColor = dev.rick.jjk.client.render.NeverStill.keeps(entity) ? 0xFFFFFFFF : 0;
         }
+        else if (dev.rick.jjk.client.hush.HushLook.on() && !dev.rick.jjk.client.fx.ImpactFrames.inking()) {
+            state.outlineColor = dev.rick.jjk.client.hush.HushLook.mark(entity, partialTicks);
+        }
         if (entity instanceof LivingEntity le) {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(le, state, partialTicks);
             dev.rick.jjk.client.render.NeverStill.extract(le, state, partialTicks);

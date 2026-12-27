@@ -160,5 +160,17 @@
   "subtitles.jjk.miwa_through": "Blade cuts through",
   "subtitles.jjk.miwa_yank": "Blade ripped out",
   "subtitles.jjk.miwa_m1_draw": "Katana drawn",
-  "subtitles.jjk.miwa_m1_sheath": "Katana sheathed"
+  "subtitles.jjk.miwa_m1_sheath": "Katana sheathed",
+  "message.jjk.hush.bed": "There is no morning here to sleep until",
+  "item.jjk.hush_talisman": "Hush Talisman",
+  "block.jjk.hush_gate": "Standing Gate",
+  "message.jjk.hush.closed": "Nothing answers",
+  "message.jjk.hush.nothing": "Nothing answers from here",
+  "message.jjk.hush.moved": "Stand still",
+  "message.jjk.hush.still": "Stand on your own feet",
+  "message.jjk.hush.hit": "It goes out",
+  "message.jjk.hush.more": "It takes %s talismans",
+  "message.jjk.hush.stays": "What is from the Hush is gone",
+  "tooltip.jjk.hush.stays": "Won't leave the Hush",
+  "message.jjk.hush.dead": "It is only the shape of one"
 }

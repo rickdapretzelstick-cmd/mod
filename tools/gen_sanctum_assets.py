@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""The people and things of the sanctums' scenes (docs/SANCTUMS_PROMPT.md): the looks of our own unnamed people, and the props
+only a scene has. Run: python3 tools/gen_sanctum_assets.py [preview.png]"""
+import json
+import os
+import random
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_film_skins as films  # noqa: E402
+from gen_film_skins import Skin  # noqa: E402
+
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/main/resources/assets/jjk')
+films.OUT = os.path.join(ASSETS, 'textures/entity/sanctum')
+
+
+# ------------------------------------------------------------------ The Old Collection: three students, all grown
+def student_a():
+    """She found it: a long dark plait of hair, a cream cardigan over a dark green dress."""
+    s = Skin('student_a', slim=True)
+    s.face(0xE9C3A2, 0x4A3222, 0x2C1E1A)
+    s.hair(0x33211D, (5, 3, 2, 1, 2, 2, 3, 5), 8, 8)
+    for y in range(0, 9):
+        for x in (3, 4, 5):
+            s.px('jacket', 'back', x, y, 0x33211D, 0.95 - 0.03 * y)
+    green, cream = 0x2F4A3E, 0xE6D8BC
+    s.fill('body', green, fold=0.1), s.fill('jacket', cream, 'right left back', fold=0.1), s.arms(cream, fold=0.12)
+    for y in range(12):
+        for x in (0, 1, 6, 7):
+            s.px('jacket', 'front', x, y, cream, 1.0 - 0.02 * y)
+    s.legs(0x26242C, fold=0.08)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, green, 'right front left back', rows=(0, 5), fold=0.12)
+    s.hands(0xE9C3A2), s.shoes(0x5A3626)
+    return s.save()
+
+
+def student_b():
+    """He laughs when he is nervous: curly fair hair, round glasses, a rust-red jumper."""
+    s = Skin('student_b')
+    s.face(0xF2CFB4, 0x3F6A8C, 0xA9783E)
+    # (Thin wire: beside the eyes, and over the nose.)
+    for x in (0, 3, 4, 7):
+        s.px('hat', 'front', x, 4, 0x6E5A3C)
+    s.hair(0xC99A55, (3, 3, 2, 3, 2, 3, 2, 3), 5, 6, dark=0xA87A3C)
+    red = 0x9C4A2C
+    s.fill('body', red, noise=0.1, fold=0.06), s.arms(red, noise=0.1, fold=0.06), s.legs(0x3C4458, fold=0.1)
+    for x in range(8):
+        s.px('body', 'front', x, 10, 0x7C3820), s.px('body', 'front', x, 11, 0x7C3820)
+    for x in (2, 3, 4, 5):
+        s.px('body', 'front', x, 0, 0xF1EEE6)
+    s.hands(0xF2CFB4), s.shoes(0xD8D2C4, 0x6A665C)
+    return s.save()
+
+
+def student_c():
+    """He wants it gone: dark skin, close-cropped hair, a grey coat buttoned to the neck."""
+    s = Skin('student_c')
+    s.face(0x8A5A3C, 0x2A1A14, 0x1C1412, mouth=0x7A4A32)
+    s.hair(0x1C1614, (1, 1, 1, 1, 1, 1, 1, 1), 3, 4)
+    coat = 0x5A5F68
+    s.fill('body', coat, fold=0.1), s.arms(coat, fold=0.1), s.legs(0x24262E, fold=0.08)
+    for part in ('jacket',):
+        s.fill(part, coat, 'right front left back', fold=0.1)
+        for y in range(12):
+            s.px(part, 'front', 4, y, 0x3E424A)
+            if y % 3 == 1:
+                s.px(part, 'front', 3, y, 0xC8B070)
+        for x in range(8):
+            s.px(part, 'front', x, 0, 0x7A2E36), s.px(part, 'front', x, 1, 0x8C3640)
+            s.px(part, 'back', x, 0, 0x7A2E36)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, coat, 'right front left back', rows=(0, 4), fold=0.1)
+    s.hands(0x8A5A3C), s.shoes(0x17161A)
+    return s.save()
+
+
+# ------------------------------------------------------------------ Evening Line Station: her, and the rest of the train
+def commuter_her():
+    """Always a book: a mustard coat to the knee, a teal scarf, dark red hair to the shoulder."""
+    s = Skin('commuter_her', slim=True)
+    s.face(0xF0CDB2, 0x3E6B58, 0x5A2A20, lash=0x3A1C18)
+    s.hair(0x7A3426, (5, 3, 2, 2, 1, 2, 4, 6), 8, 8, dark=0x5E2619)
+    coat, teal = 0xD49A2C, 0x1F7A78
+    s.fill('body', coat, fold=0.08), s.fill('jacket', coat, 'right left front back', fold=0.1), s.arms(coat, fold=0.1), s.legs(0x2A2A36, fold=0.06)
+    for y in range(3, 12):
+        s.px('jacket', 'front', 4, y, 0xA87418)
+        if y % 3 == 1:
+            s.px('jacket', 'front', 5, y, 0x4A3010)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, coat, 'right front left back', rows=(0, 6), fold=0.12)
+    for face, w in (('front', 8), ('back', 8), ('right', 4), ('left', 4)):
+        for x in range(w):
+            for y in (0, 1):
+                s.px('jacket', face, x, y, teal, 1.0 - 0.12 * ((x + y) % 3 == 0) - 0.08 * y)
+    for y in range(2, 7):
+        s.px('jacket', 'front', 2, y, teal, 0.92), s.px('jacket', 'front', 1, y, teal, 1.04 if y % 2 else 0.86)
+    s.hands(0xF0CDB2), s.shoes(0x6A3A22)
+    return s.save()
+
+
+def commuter(name, slim, skin, eye, brow, hair, fringe, sides, coat, legs, shirt, shoes, long=False, tie=None):
+    s = Skin(name, slim=slim)
+    s.face(skin, eye, brow)
+    s.hair(hair, fringe, *sides)
+    s.fill('body', coat, fold=0.1), s.fill('jacket', coat, 'right left back', fold=0.1), s.arms(coat, fold=0.1), s.legs(legs, fold=0.08)
+    for y in range(6):
+        for x in range(3 - (y < 2), 5 + (y < 2)):
+            s.px('body', 'front', x, y, shirt)
+        if tie:
+            s.px('body', 'front', 4, y, tie)
+    if long:
+        for l in ('rpants', 'lpants'):
+            s.fill(l, coat, 'right front left back', rows=(0, 5), fold=0.12)
+    s.hands(skin), s.shoes(shoes)
+    return s.save()
+
+
+def commuters():
+    """Three grown people on their way home, who want off this train."""
+    return [commuter('commuter_a', False, 0xD9A67E, 0x3A2A1E, 0x2A2420, 0x8A8780, (2, 1, 1, 1, 1, 1, 2, 2), (4, 5), 0x2E3440, 0x2A2E38, 0xE8E6DE, 0x1C1A1A, tie=0x7A2A2E),
+            commuter('commuter_b', True, 0x9A6A48, 0x2A1C14, 0x1E1612, 0x201816, (2, 2, 1, 1, 1, 1, 2, 3), (6, 7), 0x6E2F3C, 0x33303A, 0xD8CFC0, 0x2A2022, long=True),
+            commuter('commuter_c', False, 0xEFCDB4, 0x4A5A3A, 0x6A4A2A, 0x6A4626, (3, 3, 2, 2, 2, 3, 3, 3), (5, 6), 0x4A5E46, 0x4C4438, 0xC8B48A, 0x4A3626)]
+
+
+# ------------------------------------------------------------------ The Broken Mile: her, and what waits there
+def mile_her():
+    """She lights the lanterns: a grown woman in a red raincoat to the knee, its hood down, short black hair, yellow boots."""
+    s = Skin('mile_her', slim=True)
+    s.face(0xE2B48E, 0x5A3A22, 0x1E1614, lash=0x1A1210)
+    s.hair(0x1D1A20, (3, 2, 1, 1, 2, 3, 4, 5), 6, 7, dark=0x141218)
+    red, dark = 0xC4262E, 0x8E1820
+    s.fill('body', red, fold=0.05), s.fill('jacket', red, 'right left front back', fold=0.07), s.arms(red, fold=0.07), s.legs(0x2C3444, fold=0.06)
+    for y in range(12):
+        s.px('jacket', 'front', 4, y, dark)
+        if y % 3 == 1:
+            s.px('jacket', 'front', 3, y, 0xF0E2C0)
+    # (The hood, folded down between the shoulders.)
+    for x in range(1, 7):
+        for y in range(4):
+            s.px('jacket', 'back', x, y, dark, 1.12 - 0.09 * y)
+    for x in (0, 1, 2, 5, 6, 7):
+        s.px('jacket', 'front', x, 0, dark, 1.1)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, red, 'right front left back', rows=(0, 6), fold=0.1)
+    s.hands(0xE2B48E), s.shoes(0xE0B030, 0x9A7418)
+    return s.save()
+
+
+def save(data, *path):
+    path = os.path.join(ASSETS, *path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(data, f, separators=(',', ':'))
+        f.write('\n')
+
+
+def texture(name, im):
+    path = os.path.join(ASSETS, 'textures/item/sanctum', name + '.png')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path)
+
+
+def paper(name, base, ink, seed, seal=False):
+    """Old paper, stained and creased, with columns of writing nobody could read: strokes, not letters."""
+    r, im = random.Random(seed), Image.new('RGBA', (32, 32))
+    for x in range(32):
+        for y in range(32):
+            k = 1 + r.uniform(-0.05, 0.05) - 0.10 * ((x * 5 + y * 3) % 23 == 0) - 0.08 * (y % 11 == 0)
+            if (x - 23) ** 2 + (y - 9) ** 2 < 30 + r.randint(-6, 6):
+                k -= 0.12
+            im.putpixel((x, y), tuple(max(0, min(255, int((base >> c & 255) * k))) for c in (16, 8, 0)) + (255,))
+    for col in (4, 11, 18, 25):
+        for y in range(3, 29):
+            for x in range(col, col + 4):
+                if r.random() < (0.42 if (y // 4 + x) % 3 else 0.12):
+                    im.putpixel((x, y), (ink >> 16, ink >> 8 & 255, ink & 255, 255))
+    if seal:
+        for x in range(9, 23):
+            for y in range(9, 23):
+                d = max(abs(x - 15.5), abs(y - 15.5))
+                if d > 5 or r.random() < 0.55:
+                    im.putpixel((x, y), (168, 32, 30, 255))
+    texture(name, im)
+
+
+def cord():
+    im = Image.new('RGBA', (32, 32))
+    for x in range(32):
+        for y in range(32):
+            k = 0.75 + 0.25 * ((x + y) % 4 < 2)
+            im.putpixel((x, y), (int(122 * k), int(30 * k), int(34 * k), 255))
+    texture('cord', im)
+
+
+def cube(lo, hi, tex, turn=None):
+    e = {'from': lo, 'to': hi, 'faces': {f: {'uv': [0, 0, 16, 16], 'texture': '#' + tex} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    if turn:
+        e['rotation'] = {'origin': [8, 8, 8], 'axis': turn[0], 'angle': turn[1]}
+    return e
+
+
+def model(name, elements, **tex):
+    t = {k: 'jjk:item/sanctum/' + v for k, v in tex.items()}
+    save({'textures': dict(t, particle=t['a']), 'elements': elements}, 'models/item/sanctum', name + '.json')
+    save({'model': {'type': 'minecraft:model', 'model': 'jjk:item/sanctum/' + name}}, 'items', name + '.json')
+
+
+def bundle():
+    """Five wrappings, one inside the other: each thinner, turned a little against the one over it, tied its own way."""
+    papers = ('paper_a', 'paper_b', 'paper_c', 'paper_b', 'paper_seal')
+    for i, p in enumerate(papers):
+        w, h, l = 3.9 - 0.62 * i, 3.0 - 0.45 * i, 7.2 - 0.75 * i
+        a = (22.5, 0, -22.5, 0, 22.5)[i] / 3
+        lo, hi = [8 - w, 8 - h, 8 - l], [8 + w, 8 + h, 8 + l]
+        parts = [cube(lo, hi, 'a'), cube([8 - w * 0.72, 8 - h - 0.35, 8 - l * 0.96], [8 + w * 0.72, 8 + h + 0.35, 8 + l * 0.96], 'a')]
+        for z in ((-0.5, 0.45) if i % 2 == 0 else (0.0,)):
+            parts.append(cube([8 - w - 0.25, 8 - h - 0.5, 8 + z * l - 0.35], [8 + w + 0.25, 8 + h + 0.5, 8 + z * l + 0.35], 'c'))
+        if i < 4:
+            parts.append(cube([7.65, 8 - h - 0.5, 8 - l - 0.25], [8.35, 8 + h + 0.5, 8 + l + 0.25], 'c'))
+        if i in (0, 2, 4):
+            parts.append(cube([8 - w * 0.55, 8 + h + 0.36, 8 - w * 0.55], [8 + w * 0.55, 8 + h + 0.62, 8 + w * 0.55], 's'))
+        for e in parts:
+            e['rotation'] = {'origin': [8, 8, 8], 'axis': 'y', 'angle': round(a, 2)}
+        model(f'bundle_{i}', parts, a=p, c='cord', s='paper_seal')
+    # A sheet once it is off: three folds of it, never flat.
+    for n, p in (('a', 'paper_a'), ('b', 'paper_b'), ('c', 'paper_c')):
+        model('sheet_' + n, [dict(cube([1, 7.9, 0], [6.2, 8.1, 16], 'a'), rotation={'origin': [6.2, 8, 8], 'axis': 'z', 'angle': -16}),
+                             cube([6.2, 7.9, 0.5], [10.4, 8.1, 15.5], 'a'),
+                             dict(cube([10.4, 7.9, 0], [15, 8.1, 16], 'a'), rotation={'origin': [10.4, 8, 8], 'axis': 'z', 'angle': 24})], a=p)
+
+
+def finger_held():
+    """The finger as the scene shows it in the hand: between the fingertips, its face to whoever looks at them."""
+    import json
+    A = 'src/main/resources/assets/jjk/'
+    json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'jjk:item/cursed_finger'}, 'display': {
+        'thirdperson_righthand': {'rotation': [0, 0, 45], 'translation': [0, 0, 0.6], 'scale': [0.42, 0.42, 0.42]}}},
+        open(A + 'models/item/sanctum/finger_held.json', 'w'), indent=2)
+    json.dump({'model': {'type': 'minecraft:model', 'model': 'jjk:item/sanctum/finger_held'}}, open(A + 'items/finger_held.json', 'w'), indent=2)
+
+
+if __name__ == '__main__':
+    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her()]
+    paper('paper_a', 0xC9B07E, 0x4A3A2A, 3)
+    paper('paper_b', 0xB89A68, 0x3A2C22, 5)
+    paper('paper_c', 0xD6C498, 0x5A2A24, 8)
+    paper('paper_seal', 0xD9CBA2, 0x6A1C1C, 13, seal=True)
+    cord()
+    bundle()
+    finger_held()
+    if len(sys.argv) > 1:
+        films.preview(made, sys.argv[1])
+    print('sanctum assets written')

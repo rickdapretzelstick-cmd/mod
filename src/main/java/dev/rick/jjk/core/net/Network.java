@@ -29,8 +29,12 @@ public final class Network {
         c2s.register(dev.rick.jjk.firstdeath.FirstDeathAnswerPayload.TYPE, dev.rick.jjk.firstdeath.FirstDeathAnswerPayload.CODEC);
 
         c2s.register(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, dev.rick.jjk.mahito.SoulWheelPayload.CODEC);
+        c2s.register(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, dev.rick.jjk.sanctum.SanctumPayload.Skip.CODEC);
 
         var s2c = PayloadTypeRegistry.clientboundPlay();
+        s2c.register(dev.rick.jjk.hush.HushPayload.TYPE, dev.rick.jjk.hush.HushPayload.CODEC);
+        s2c.register(dev.rick.jjk.hush.HushPayload.Gates.TYPE, dev.rick.jjk.hush.HushPayload.Gates.CODEC);
+        s2c.register(dev.rick.jjk.sanctum.SanctumPayload.TYPE, dev.rick.jjk.sanctum.SanctumPayload.CODEC);
         s2c.register(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, dev.rick.jjk.firstdeath.FirstDeathPayload.CODEC);
         s2c.register(dev.rick.jjk.mahito.TransfigurePayload.TYPE, dev.rick.jjk.mahito.TransfigurePayload.CODEC);
         s2c.register(ScopeViewPayload.TYPE, ScopeViewPayload.CODEC);
@@ -60,6 +64,8 @@ public final class Network {
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.firstdeath.FirstDeathAnswerPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.firstdeath.FirstDeath.answer(ctx.player(), p.thought()));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, (p, ctx) -> dev.rick.jjk.mahito.Shapes.handle(ctx.player(), p));
+        ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, (p, ctx) ->
+                dev.rick.jjk.sanctum.Sanctums.skip(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(MovesetSwitchPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.progression.tool.kit.CursedKits.switchMoveset(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (p, ctx) ->
