@@ -533,12 +533,11 @@ live by its stance (below). Whether a tool is drawn is synced, so other players 
 
 ## HUD and Vanilla Minecraft mode
 
-CE is a slim vertical bar on the left edge. It eases between values, what you just spent lingers as a pale ghost, it
-turns red and pulses when low, and it reads EMPTY when nothing is left. The current moveset is shown on the right as
-16x16 pixel-art icons with each one's bound key beside it, following your Controls settings. The icons show when a move
-is on cooldown (a receding shade and the time left) and when there isn't enough CE or Awakening meter. When Awakening
-starts, the icons flip over to the MAX moves and are named for a moment. The Awakening meter stays its own bar above the
-hotbar.
+The HUD is painted in ink. The moves sit right of the hotbar, each a brushed symbol of its own on a dab of ink with the
+bound key under it (following your Controls settings); block and dash are in the opposite corner. On cooldown the symbol
+fades under the seconds left, and a move you lack the CE for says "low" (there is no CE bar). When Awakening starts, the
+dabs flip over to the new moves, which are named for a moment. The Awakening meter is one stroke over the hearts: red as it
+fills, white when it is ready, when the ultimate's ink turns red.
 
 **Vanilla Minecraft mode** (pause menu → *JJK Settings* → *Combat Mode: VANILLA*, or bind *Toggle Combat / Vanilla
 Minecraft mode* in Controls) hides every JJK HUD element and switches off the mod's combat moves, melee and clash inputs,

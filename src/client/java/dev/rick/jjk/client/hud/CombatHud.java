@@ -19,7 +19,7 @@ import net.minecraft.util.RandomSource;
 
 /** Heads-up display for combat, in ink: the moves, the ultimate's meter, casts, statuses and full-screen feedback. */
 public final class CombatHud {
-    /** How each ability is presented: its display name and colour (which its shape takes while it is being cast). */
+    /** How each ability is presented: its display name and colour (which its symbol takes while it is being cast). */
     private record Meta(String name, int color) {}
 
     private static Meta meta(String name, int color) {
@@ -150,7 +150,7 @@ public final class CombatHud {
         RyuHud.render(g, font, mc, w, h, partial);
     }
 
-    // --- Abilities: one ink dab each, with the button's shape on it ---
+    // --- Abilities: one ink dab each, with the move's symbol on it ---
 
     private static final long[] readyFlash = new long[AbilitySlot.values().length];
     private static final int[] lastCooldown = new int[AbilitySlot.values().length];
@@ -201,7 +201,7 @@ public final class CombatHud {
     }
 
     /**
-     * One ability: its button's shape on a dab of ink. On cooldown the shape sinks into the ink under the seconds left;
+     * One ability: its symbol on a dab of ink. On cooldown the symbol sinks into the ink under the seconds left;
      * short of energy it says "low"; locked it is struck through; the ultimate's ink turns red when it can be used.
      *
      * @param flip ticks into this slot's awakening transition (it flips over as its move changes), or negative
@@ -250,7 +250,7 @@ public final class CombatHud {
         float shape = ultimate ? 14 : 11.5f;
         float show = cooling || locked || !waiting && lackCe ? 0.2f : waiting ? 0.42f : 1;
         int color = casting ? pulse(0xFF000000 | Ink.PAPER, m == null ? 0xFFFFFFFF : m.color, time, 0.4f) & 0xFFFFFF : Ink.PAPER;
-        Ink.mark(g, slot.name().toLowerCase(java.util.Locale.ROOT), 0, 0, shape * (1 + 0.16f * pop), Math.round(show * 255) << 24 | color);
+        Ink.mark(g, m != null ? id : slot.name().toLowerCase(java.util.Locale.ROOT), 0, 0, shape * (1 + 0.16f * pop), Math.round(show * 255) << 24 | color);
         if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
         if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
         else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
