@@ -8,6 +8,7 @@ code volume x sounds.json volume at 1, and these are played at up to 4, so a low
 
     python3 tools/gen_gojo_sounds.py [name ...]"""
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -44,9 +45,11 @@ BANG = '25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/bang_03.ogg'
 CRACK = '25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg'
 FAR = 'muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav'
 
+SCRIPT = 'tools/gen_gojo_sounds.py'
 cache = {}
 
 
+@functools.lru_cache(None)
 def find(path):
     """The archives keep their own folder names: fall back to the file's name inside its entry."""
     if os.path.exists(os.path.join(RAW, path)):
@@ -278,17 +281,22 @@ def main(only):
         name = fn.__name__
         if only and name not in only:
             continue
-        names = []
-        for v in range(VARIANTS.get(name, 1)):
+        # Recorded variants another script made stay as they are; this one fills up the rest.
+        names = [x for x in sj[name]['sounds'] if (x if isinstance(x, str) else x['name']).startswith('jjk:')
+                 and led['files'].get((x if isinstance(x, str) else x['name'])[4:] + '.ogg', {}).get('built_by') != SCRIPT]
+        taken = {(x if isinstance(x, str) else x['name'])[4:] for x in names}
+        free = [f for f in ([name] if VARIANTS.get(name, 1) == 1 else [f'{name}_{i + 1}' for i in range(9)]) if f not in taken]
+        for v in range(max(1, VARIANTS.get(name, 1) - len(names))):
             m = fn(v)
             y = master(m.x, name)
-            f = name + (f'_{v + 1}' if name in VARIANTS else '')
+            f = free[v]
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libvorbis', '-q:a', '6',
                             os.path.join(SND, f + '.ogg')], input=y.astype(np.float32).tobytes(), check=True)
             for p in m.used:
                 recording(led, idx, p)
-            led['files'].pop(name + '.ogg', None)
-            led['files'][f + '.ogg'] = {'event': name, 'built_by': 'tools/gen_gojo_sounds.py', 'from': [{'recording': p, 'start_s': s} for p, s in m.used.items()],
+            if name not in taken:
+                led['files'].pop(name + '.ogg', None)
+            led['files'][f + '.ogg'] = {'event': name, 'built_by': SCRIPT, 'from': [{'recording': p, 'start_s': s} for p, s in m.used.items()],
                                         'processing': 'layered, pitched, some reversed, filtered, faded, levelled'}
             names.append('jjk:' + f)
             print(f'{f:26s} {len(y) / SR:.2f} s  level {audio_levels.level(y, SR):.1f} dB  peak {20 * np.log10(np.abs(y).max()):.1f} dB')

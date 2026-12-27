@@ -61,7 +61,15 @@ EVENT_DB = {"parry": -15, "guard_break": -14, "clash_hit": -16, "block": -19,
             # Gojo (tools/gen_gojo_sounds.py): the name says charge or boom, the moment says otherwise.
             "blue_cast": -20, "blue_spawn": -18, "blue_collapse": -16, "blue_hum": -25, "red_charge": -19, "red_compress": -18,
             "max_blue_wind": -18, "max_blue_absorb": -15, "max_blue_hum": -21, "max_blue_collapse": -13, "max_red_charge": -17,
-            "purple_form": -18, "purple_fusion": -14, "max_charge": -17}
+            "purple_form": -18, "purple_fusion": -14, "max_charge": -17,
+            # The rest of the fight (tools/gen_combat_sounds.py).
+            "clash_start": -14, "clash_win": -15, "clash_perfect": -15, "clash_beat": -20, "clash_countdown": -19, "ball_throw": -20,
+            "face_grater_throw": -17, "gamble_spin": -21, "gamble_riichi": -17, "gamble_stop": -19, "gamble_miss": -19, "jackpot": -15,
+            "awaken_grab": -14, "rhythm_beat": -18, "zero_two_barrage": -17, "elbow_barrage": -16, "overwhelm_swing": -18,
+            "crushing_charge": -19, "open_arrow": -18, "open_clap": -17, "open_idle": -23, "rush_start": -17, "rough_air": -16,
+            "rika_summon": -15, "rika_move": -20, "rika_launch": -16, "rika_throw_start": -18, "rika_throw_finish": -16,
+            "true_love_arm": -18, "fakeout_burst": -14, "aml_glass": -14, "jacobs_ladder": -14, "ryu_comb": -24, "ryu_sweet_comb": -23,
+            "ryu_recovery": -22, "ryu_dessert_long_hit": -15, "ryu_invited_full_charge": -17, "surge_dash": -18}
 
 
 def role(event):
