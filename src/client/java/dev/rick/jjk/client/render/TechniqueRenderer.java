@@ -146,6 +146,10 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
         float k = grow * collapseScale(s) * (1f + 0.04f * Mth.sin(s.age * 0.6f));
         float bright = s.collapse >= 0 ? 1.6f : 1f;
         float r = 0.5f * s.scale * k;
+        if (dev.rick.jjk.client.fx.Voxels.on()) {
+            dev.rick.jjk.client.fx.Voxels.hole(c, ps, cam.orientation, s.scale, s.age, k);
+            return;
+        }
         // Event horizon: a hole in the world with the void visible through it.
         c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> WorldEffectsRenderer.shell(pose, buf, r * 0.55f));
         // Photon ring hugging the horizon, always facing the viewer.
@@ -185,6 +189,11 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
 
     private static void red(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam, Vector3f toCam) {
         ps.translate(0, 0.3f, 0);
+        if (dev.rick.jjk.client.fx.Voxels.on()) {
+            dev.rick.jjk.client.fx.Voxels.redShot(c, ps, cam.orientation, s.velocity, s.scale, s.age,
+                    cam.pos.distanceTo(new Vec3(s.x, s.y + 0.3, s.z)));
+            return;
+        }
         // Unstable: the core jitters and flickers every frame.
         java.util.Random j = new java.util.Random(s.tick * 31);
         float jit = 0.05f * s.scale;
@@ -199,6 +208,11 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
 
     private static void maxRed(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam, Vector3f toCam) {
         ps.translate(0, 0.3f, 0);
+        if (dev.rick.jjk.client.fx.Voxels.on()) {
+            dev.rick.jjk.client.fx.Voxels.redShot(c, ps, cam.orientation, s.velocity, s.scale, s.age,
+                    cam.pos.distanceTo(new Vec3(s.x, s.y + 0.3, s.z)));
+            return;
+        }
         java.util.Random j = new java.util.Random(s.tick * 31);
         float r = 0.35f * s.scale * (0.9f + 0.2f * j.nextFloat());
         // Catastrophic outward force: a searing core, dense spikes, an angry corona.
@@ -230,8 +244,8 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
     private static void purple(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam, Vector3f toCam) {
         ps.translate(0, 0.75f, 0);
         float r = s.scale;
-        if (dev.rick.jjk.client.fx.VoxelPurple.on()) {
-            dev.rick.jjk.client.fx.VoxelPurple.flight(c, ps, cam.orientation, s.velocity, r, s.age);
+        if (dev.rick.jjk.client.fx.Voxels.on()) {
+            dev.rick.jjk.client.fx.Voxels.flight(c, ps, cam.orientation, s.velocity, r, s.age);
             return;
         }
         float[] p = ClientFx.PURPLE;

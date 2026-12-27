@@ -57,7 +57,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.anim.AnimLibrary.init();
         dev.rick.jjk.client.model.BbModels.init();
         dev.rick.jjk.client.anim.AnimDebug.init();
-        dev.rick.jjk.client.fx.VoxelPurple.init();
+        dev.rick.jjk.client.fx.Voxels.init();
         dev.rick.jjk.client.render.DummyRenderer.registerLayer();
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
@@ -297,14 +297,15 @@ public class JJKClient implements ClientModInitializer {
     /** Max Blue owns the battlefield: a wide field of light and dust pouring in, a sub-bass drone, the ground trembling. */
     private static void maxBlueAmbient(Minecraft mc, BlueEntity blue, Vec3 core) {
         var rnd = mc.level.getRandom();
-        for (int i = 0; i < ClientFx.q(10); i++) {
+        boolean cubes = dev.rick.jjk.client.fx.Voxels.on();
+        for (int i = 0; i < ClientFx.q(10) && !cubes; i++) {
             Vec3 from = core.add(ClientFx.randomUnit().multiply(1, 0.5, 1).scale(8 + rnd.nextDouble() * 10));
             Vec3 tangent = from.subtract(core).cross(new Vec3(0, 1, 0)).normalize().scale(0.25);
             float[] c = i % 4 == 0 ? ClientFx.WHITE : i % 2 == 0 ? ClientFx.BLUE_LIGHT : ClientFx.BLUE;
             ClientFx.add(mc.level, from, tangent, EnergyParticle.Sprite.GLOW, c, 0.8f, 0.3f, 0.05f, 30).attract(core, 0.035).fadeIn();
         }
         // Grit torn off the ground and dragged toward the core.
-        if (blue.tickCount % 2 == 0) {
+        if (blue.tickCount % 2 == 0 && !cubes) {
             double a = rnd.nextDouble() * Math.PI * 2, r = 5 + rnd.nextDouble() * 12;
             net.minecraft.core.BlockPos ground = net.minecraft.core.BlockPos.containing(core.x + Math.cos(a) * r, core.y - 1, core.z + Math.sin(a) * r);
             var st = mc.level.getBlockState(ground);
@@ -347,7 +348,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.clash.ClashClient.tick(mc);
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
-        dev.rick.jjk.client.fx.VoxelPurple.tick(mc);
+        dev.rick.jjk.client.fx.Voxels.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
             dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
             dev.rick.jjk.client.mahito.Flesh.tick(mc.level);

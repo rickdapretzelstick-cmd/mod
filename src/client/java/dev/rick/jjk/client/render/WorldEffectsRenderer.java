@@ -38,7 +38,7 @@ public final class WorldEffectsRenderer {
         long now = mc.level.getGameTime();
 
         FlungBlocks.render(c, ps, cam, partial);
-        dev.rick.jjk.client.fx.VoxelPurple.render(c, ps, cam, partial);
+        dev.rick.jjk.client.fx.Voxels.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.Flesh.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.LooseSoul.render(c, ps, cam, partial);
         dev.rick.jjk.client.sanctum.SanctumClient.render(c, ps, cam, partial);
@@ -74,6 +74,12 @@ public final class WorldEffectsRenderer {
         return dev.rick.jjk.client.anim.HandPos.of(e, partial, !left, (float) Math.max(0, reach) * 0.4f + 0.05f);
     }
 
+    /** Seen through their own eyes. */
+    private static boolean ownEyes(LivingEntity e) {
+        Minecraft mc = Minecraft.getInstance();
+        return e == mc.player && mc.options.getCameraType().isFirstPerson();
+    }
+
     private static Vec3 fingertip(LivingEntity e, float partial) {
         return dev.rick.jjk.client.anim.HandPos.of(e, partial, true, 0.15f);
     }
@@ -84,12 +90,22 @@ public final class WorldEffectsRenderer {
         float totalAge = now - cast.startTick() + partial;
         switch (cast.ability()) {
             case "blue" -> {
+                if (dev.rick.jjk.client.fx.Voxels.on()) {
+                    float yaw = user.getViewYRot(partial) * Mth.DEG_TO_RAD;
+                    Vec3 hold = user.getPosition(partial).add(-Mth.sin(yaw) * 1.7, 1.1, Mth.cos(yaw) * 1.7);
+                    dev.rick.jjk.client.fx.Voxels.blueHeld(c, ps, cam, camRot, fingertip(user, partial), hold, cast.phase(), phaseAge, totalAge, ownEyes(user));
+                    return;
+                }
                 if (cast.phase() == 0) orbAt(c, ps, cam, camRot, fingertip(user, partial), 0.08f + 0.04f * Math.min(1, totalAge / 5), ClientFx.BLUE, 1f);
             }
             case "max_blue" -> {
                 if (cast.phase() == 0) {
                     float g = Math.min(1f, totalAge / Math.max(1, JJKConfig.get().maxBlue.startup));
                     Vec3 between = hand(user, partial, true, 0.9).lerp(hand(user, partial, false, 0.9), 0.5);
+                    if (dev.rick.jjk.client.fx.Voxels.on()) {
+                        dev.rick.jjk.client.fx.Voxels.maxHeld(c, ps, cam, camRot, between, user.getViewVector(partial), g, totalAge, true, ownEyes(user));
+                        return;
+                    }
                     orbAt(c, ps, cam, camRot, between, 0.15f + 0.55f * g, ClientFx.BLUE, 1.3f);
                     push(ps, cam, between);
                     ps.rotate(com.mojang.math.Axis.YP.rotationDegrees(totalAge * 30));
@@ -102,6 +118,10 @@ public final class WorldEffectsRenderer {
                 float charge = Math.min(1f, totalAge / Math.max(1, JJKConfig.get().maxRed.charge));
                 float flicker = 0.85f + 0.3f * Mth.sin(totalAge * 2.9f);
                 Vec3 tip = fingertip(user, partial);
+                if (dev.rick.jjk.client.fx.Voxels.on()) {
+                    dev.rick.jjk.client.fx.Voxels.maxHeld(c, ps, cam, camRot, tip, user.getViewVector(partial), charge, totalAge, false, ownEyes(user));
+                    return;
+                }
                 orbAt(c, ps, cam, camRot, tip, (0.15f + 0.4f * charge) * flicker, ClientFx.RED, cast.phase() == 1 ? 1.8f : 1.3f);
                 push(ps, cam, tip);
                 ps.rotate(camRot);
@@ -130,6 +150,10 @@ public final class WorldEffectsRenderer {
                 float charge = Math.min(1f, totalAge / Math.max(1, JJKConfig.get().red.windup));
                 float flicker = 0.85f + 0.3f * Mth.sin(totalAge * 2.3f);
                 Vec3 tip = fingertip(user, partial);
+                if (dev.rick.jjk.client.fx.Voxels.on()) {
+                    dev.rick.jjk.client.fx.Voxels.redHeld(c, ps, cam, camRot, tip, charge, totalAge, ownEyes(user));
+                    return;
+                }
                 orbAt(c, ps, cam, camRot, tip, (0.07f + 0.16f * charge) * flicker, ClientFx.RED, cast.phase() == 1 ? 1.5f : 1f);
                 windSwirls(c, ps, cam, tip, 0.35f + 0.3f * charge, totalAge, charge, 2);
             }
@@ -244,8 +268,8 @@ public final class WorldEffectsRenderer {
         Vec3 left = hand(user, partial, true, 0.5);
         Vec3 right = hand(user, partial, false, 0.5);
         Vec3 front = user.getEyePosition(partial).add(user.getViewVector(partial).scale(1.3));
-        if (dev.rick.jjk.client.fx.VoxelPurple.on()) {
-            dev.rick.jjk.client.fx.VoxelPurple.held(c, ps, cam, camRot, cast.phase(), phaseAge, totalAge, left, right, front, user.getViewVector(partial));
+        if (dev.rick.jjk.client.fx.Voxels.on()) {
+            dev.rick.jjk.client.fx.Voxels.held(c, ps, cam, camRot, cast.phase(), phaseAge, totalAge, left, right, front, user.getViewVector(partial));
             return;
         }
         switch (cast.phase()) {

@@ -51,16 +51,18 @@ public final class UnlimitedPurpleFx {
         Minecraft mc = Minecraft.getInstance();
         double ground = ClientFx.groundBelow(level, center).y;
         ACTIVE.add(new Nuke(center, ground, Math.max(4f, radius), Math.max(10, fuse), clock, ClientFx.RNG.nextLong()));
+        boolean cubes = Voxels.on();
+        if (cubes) Voxels.nukeStart(center, radius, new java.util.Random());
         // Red striking blue: a white crack of light, the blue torn open, a shock racing out.
         Flashes.flash(center, 2f, 9f, ClientFx.WHITE, 1f, 8, now);
-        Flashes.ring(center, 0.5f, radius * 0.7f, MAGENTA, 0.9f, 12, now);
-        Flashes.ring(center, 0.5f, radius * 0.45f, ClientFx.WHITE, 0.8f, 9, now + 1);
-        for (int i = 0; i < 6; i++) {
+        if (!cubes) Flashes.ring(center, 0.5f, radius * 0.7f, MAGENTA, 0.9f, 12, now);
+        if (!cubes) Flashes.ring(center, 0.5f, radius * 0.45f, ClientFx.WHITE, 0.8f, 9, now + 1);
+        for (int i = 0; i < 6 && !cubes; i++) {
             Vec3 d = ClientFx.randomUnit();
             Flashes.bolt(center, center.add(d.scale(radius * (0.4 + ClientFx.RNG.nextDouble() * 0.4))), 0.45f, i % 2 == 0 ? ClientFx.ORANGE : MAGENTA,
                     1f, 6, now + i / 2);
         }
-        if (ClientFx.lod > 0) {
+        if (ClientFx.lod > 0 && !cubes) {
             ClientFx.sparks(level, center, Vec3.ZERO, ClientFx.q(40), 1.2, ClientFx.PURPLE_LIGHT, 0.24f, 12);
             ClientFx.sparks(level, center, Vec3.ZERO, ClientFx.q(16), 0.9, ClientFx.ORANGE, 0.2f, 10);
         }
@@ -80,6 +82,18 @@ public final class UnlimitedPurpleFx {
         ACTIVE.removeIf(n -> n.center.distanceTo(center) < 3);
         float r = Math.max(4f, radius);
         Vec3 ground = ClientFx.groundBelow(level, center);
+        if (Voxels.on()) Voxels.nukeEnd(level, center, r, mc.player == null ? 999 : mc.player.position().distanceTo(center));
+        else light(level, center, ground, r, now);
+        if (mc.player != null) {
+            double d = mc.player.getEyePosition().distanceTo(center);
+            // Swallowed by the light: a white-out that slowly gives the world back.
+            if (d < r * 2.2) ScreenEffects.flash(0xF8FFFFFF, 36);
+            else if (d < r * 6) ScreenEffects.flash(0x90FFFFFF, 16);
+            ClientFx.distanceShake(center, r * 6, 1.2f);
+        }
+    }
+
+    private static void light(ClientLevel level, Vec3 center, Vec3 ground, float r, long now) {
         Flashes.flash(center, r * 0.4f, r * 1.5f, ClientFx.WHITE, 1f, 20, now);
         Flashes.lens(center, r * 0.15f, r * 1.2f, ClientFx.WHITE, 1f, 12, now);
         Flashes.lens(center, r * 0.4f, r * 1.5f, ClientFx.PURPLE_LIGHT, 0.9f, 22, now + 3);
@@ -99,13 +113,6 @@ public final class UnlimitedPurpleFx {
             ClientFx.debris(level, center, ClientFx.q(70), 1.2);
         }
         AFTER.add(new Aftermath(center, ground.y, r, clock));
-        if (mc.player != null) {
-            double d = mc.player.getEyePosition().distanceTo(center);
-            // Swallowed by the light: a white-out that slowly gives the world back.
-            if (d < r * 2.2) ScreenEffects.flash(0xF8FFFFFF, 36);
-            else if (d < r * 6) ScreenEffects.flash(0x90FFFFFF, 16);
-            ClientFx.distanceShake(center, r * 6, 1.2f);
-        }
     }
 
     public static void tick(Minecraft mc) {
@@ -121,22 +128,26 @@ public final class UnlimitedPurpleFx {
             }
             float end = Mth.clamp((t - (n.fuse - 12)) / 12f, 0, 1);
             float core = core(n, t, end);
+            boolean cubes = Voxels.on();
+            if (cubes) Voxels.nukeTick(level, n.center, n.radius, core, t, Math.min(1, (float) t / n.fuse), end);
             // Sparkles in the core, magenta energy dragged in, the ground coming apart under it.
-            for (int i = 0; i < ClientFx.q(4); i++) {
+            for (int i = 0; i < ClientFx.q(4) && !cubes; i++) {
                 Vec3 at = n.center.add(ClientFx.randomUnit().scale(core * (0.4 + ClientFx.RNG.nextDouble())));
                 ClientFx.add(level, at, ClientFx.randomUnit().scale(0.02), Sprite.STAR, i % 2 == 0 ? ClientFx.WHITE : ClientFx.PURPLE_LIGHT, 0.95f,
                         0.12f + ClientFx.RNG.nextFloat() * 0.15f, 0.02f, 6 + ClientFx.RNG.nextInt(5));
             }
-            for (int i = 0; i < ClientFx.q(end > 0 ? 7 : 3); i++) {
+            for (int i = 0; i < ClientFx.q(end > 0 ? 7 : 3) && !cubes; i++) {
                 Vec3 from = n.center.add(ClientFx.randomUnit().scale(n.radius * (0.4 + ClientFx.RNG.nextDouble() * 0.5)));
                 ClientFx.add(level, from, Vec3.ZERO, Sprite.GLOW, i % 3 == 0 ? ClientFx.WHITE : MAGENTA, 0.8f, 0.3f, 0.05f, 18)
                         .attract(n.center, 0.05 + 0.1 * end).fadeIn();
             }
-            if (t % 3 == 0 && ClientFx.lod > 0) {
+            if (t % 3 == 0 && ClientFx.lod > 0 && !cubes) {
                 double a = ClientFx.RNG.nextDouble() * Mth.TWO_PI, rr = ClientFx.RNG.nextDouble() * n.radius * 0.8;
                 ClientFx.debris(level, new Vec3(n.center.x + Math.cos(a) * rr, n.ground + 0.2, n.center.z + Math.sin(a) * rr), ClientFx.q(4), 0.25);
             }
-            if (t % 12 == 0) ClientFx.sound("infinity_hold", n.center, 2.5f, 0.4f + 0.3f * end);
+            // Its hum; in cubes it is losing hold of itself, and that quickens.
+            float u = cubes ? Math.min(1, (float) t / n.fuse) : 0;
+            if (t % Math.max(4, Math.round(12 - 8 * u)) == 0) ClientFx.sound("infinity_hold", n.center, 2.5f, 0.4f + 0.3f * end + 0.5f * u);
             // Everyone near it sees the world lit magenta, darkening as the shell closes in.
             if (mc.player != null) {
                 double d = mc.player.getEyePosition().distanceTo(n.center);
@@ -184,6 +195,11 @@ public final class UnlimitedPurpleFx {
             float core = core(n, t, end);
             ps.pushPose();
             ps.translate(n.center.x - cam.x, n.center.y - cam.y, n.center.z - cam.z);
+            if (Voxels.on()) {
+                Voxels.nuke(c, ps, camRot, core, R, (float) (n.ground - n.center.y), t, t / n.fuse, end, n.seed, cam.subtract(n.center));
+                ps.popPose();
+                continue;
+            }
             Vector3f toCam = new Vector3f((float) (cam.x - n.center.x), (float) (cam.y - n.center.y), (float) (cam.z - n.center.z));
             // The mass: dark ink churning round a white-hot, sparkling core (the Max Blue orb's ink, turning magenta).
             PurpleMass.draw(c, ps, camRot, toCam, core, t, n.seed, ink, hot, 0, 0);

@@ -198,7 +198,13 @@ public class HushClientTest implements FabricClientGameTest {
                 }
                 // The player's kit awakens, meter or no meter (Yuji's: Sukuna has him).
                 case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
-                // Hollow Purple in cubes, or as it is.
+                // Unlimited Purple, so far ahead.
+                case "nuke" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var there = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(Double.parseDouble(w[1]))).add(0, 4, 0);
+                    dev.rick.jjk.gojo.UnlimitedPurple.start(p.level(), p, dev.rick.jjk.entity.BlueEntity.spawn(p.level(), p, there, dev.rick.jjk.entity.BlueEntity.Params.max()));
+                });
+                // Gojo's Blue, Red and Purple in cubes, or as they are.
                 case "voxel" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.voxelPurple = w[1].equals("on"));
                 case "fov" -> ctx.runOnClient(mc -> mc.options.fov().set(Integer.parseInt(w[1])));
                 case "hud" -> ctx.runOnClient(mc -> mc.gui.hud.toggle());
