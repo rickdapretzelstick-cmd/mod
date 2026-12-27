@@ -81,6 +81,32 @@ public class HushRuinTests {
         h.succeed();
     }
 
+    /**
+     * Beams two blocks long, stuck out from a wall as far as the edge of a chunk, with untouched land beyond it: where the inner
+     * block is gone the outer one holds on to nothing, and is gone too.
+     */
+    @GameTest(padding = 64, maxTicks = 100)
+    public void nothingHangsInTheAirAtTheEdgeOfAChunk(GameTestHelper h) {
+        TestArea.keepTicking(h, 0, 0, 64, 48);
+        ServerLevel w = h.getLevel(), hush = hush(h);
+        ChunkPos c = ChunkPos.containing(h.absolutePos(new BlockPos(28, 0, 24)));
+        BlockPos o = c.getWorldPosition();
+        o = o.atY(ground(h, o.offset(13, 0, 8)));
+        BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(12, 0, 0), o.offset(13, 31, 15))) w.setBlock(p, brick, 2);
+        for (int y = 6; y < 30; y += 2) for (int z = 0; z < 16; z += 2) for (int x = 14; x < 16; x++) w.setBlock(o.offset(x, y, z), brick, 2);
+        HushBuilds.now(hush, c);
+        int broken = 0, hanging = 0;
+        for (int y = 6; y < 30; y += 2) for (int z = 0; z < 16; z += 2) {
+            if (!hush.getBlockState(o.offset(14, y, z)).isAir()) continue;
+            broken++;
+            if (!hush.getBlockState(o.offset(15, y, z)).isAir()) hanging++;
+        }
+        h.assertTrue(broken > 0, "Some of the beams are broken");
+        h.assertTrue(hanging == 0, "Nothing hangs in the air: " + hanging + " ends of " + broken + " broken beams");
+        h.succeed();
+    }
+
     /** Full of diamonds here, empty there; and nothing broken there drops, or does anything to the real one. */
     @GameTest(padding = 64, maxTicks = 100)
     public void theChestIsEmptyAndTheRealHouseIsLeftAlone(GameTestHelper h) {

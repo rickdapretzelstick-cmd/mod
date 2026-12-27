@@ -81,10 +81,15 @@ public final class HushBuilds {
         }
     }
 
-    /** One chunk of the world, and how it differs. {@code now} is null if nobody did anything there. */
+    /** One chunk of the world, and how it differs. {@code now} is null if it couldn't be read, or was never finished. */
     private record Raw(ChunkPos at, int minY, PalettedContainerRO<BlockState> @Nullable [] now, LongOpenHashSet made, LongOpenHashSet earth, LongOpenHashSet maybe, List<BoundingBox> rooms) {
         static Raw none(ChunkPos at) {
             return new Raw(at, 0, null, new LongOpenHashSet(0), new LongOpenHashSet(0), new LongOpenHashSet(0), List.of());
+        }
+
+        /** Nobody did anything there, that is known of. */
+        boolean untouched() {
+            return made.isEmpty() && earth.isEmpty() && maybe.isEmpty();
         }
 
         BlockState state(int x, int y, int z) {
@@ -441,7 +446,8 @@ public final class HushBuilds {
             r.maybe.addAll(r.earth);
             r.earth.clear();
         }
-        return r.made.isEmpty() && r.earth.isEmpty() && r.maybe.isEmpty() && r.rooms.isEmpty() ? Raw.none(c) : r;
+        // (Its blocks are kept even if nobody did anything there: what was built beside it may lean on them, or on nothing.)
+        return r;
     }
 
     // ---------------------------------------------------------------- what is left of it
@@ -449,7 +455,7 @@ public final class HushBuilds {
     /** What to put down in {@code c}, from it and the eight chunks round it. */
     private static List<Change> plan(ChunkPos c, List<Raw> nine, List<BoundingBox> gates) {
         Raw mid = nine.get(4);
-        if (mid.now == null && nine.stream().allMatch(r -> r.made.isEmpty())) return List.of();
+        if (mid.untouched() && nine.stream().allMatch(r -> r.made.isEmpty())) return List.of();
         // Trees and water count only close to something made.
         LongOpenHashSet close = new LongOpenHashSet();
         for (Raw r : nine) for (long k : r.made) {
@@ -539,7 +545,7 @@ public final class HushBuilds {
                     }
                     int x = BlockPos.getX(o), z = BlockPos.getZ(o);
                     Raw r = raw(nine, c, x, z);
-                    // (Beyond what is looked at here, it is taken to go on.)
+                    // (Beyond what is looked at here, or could be read, it is taken to go on.)
                     if (r == null || r.now == null && d.getAxis().isHorizontal()) held = true;
                     else {
                         BlockState s = r.state(x, BlockPos.getY(o), z);
