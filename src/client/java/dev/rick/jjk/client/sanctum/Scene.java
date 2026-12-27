@@ -85,6 +85,11 @@ abstract class Scene {
         return 0;
     }
 
+    /** How far Sukuna's marks are over them, and how wide he smiles (0..1). */
+    float[] possessed(float t) {
+        return new float[2];
+    }
+
     /** What the scene has put on them. */
     dev.rick.jjk.client.render.LessonLayer.@org.jspecify.annotations.Nullable Marks marks(float t) {
         return null;
@@ -117,6 +122,7 @@ abstract class Scene {
 
     static Scene of(Sanctum s) {
         return switch (s) {
+            case STILL_YARD -> StillYardScene.IT;
             case SEVEN_PALMS -> SevenPalmsScene.IT;
             case LAST_LESSON -> LastLessonScene.IT;
             case BROKEN_MILE -> BrokenMileScene.IT;

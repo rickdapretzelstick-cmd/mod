@@ -10,6 +10,8 @@ public final class PoseKeys {
     public static final RenderStateDataKey<Float> BLINDFOLD_OFF = RenderStateDataKey.create(() -> "jjk:blindfold_off");
     /** The entity a humanoid render state was extracted from (so the model can record where its hands ended up). */
     public static final RenderStateDataKey<Integer> ENTITY = RenderStateDataKey.create(() -> "jjk:entity");
+    /** How far Sukuna's marks are over them, and how wide they smile (0..1). */
+    public static final RenderStateDataKey<Float> MARKED = RenderStateDataKey.create(() -> "jjk:marked"), GRIN = RenderStateDataKey.create(() -> "jjk:grin");
     public static final int BLINDFOLD = 1, AWAKENED = 2, SUKUNA = 4, CURSED_PARTNERS = 8, KATANA = 16, STEEL_ARM = 32, NEW_SHADOW = 64, SCABBARD_OUT = 128, BLADE_HIDDEN = 256, SHEATHED_POSE = 512;
     /** Her hand has only the handle for a frame or two: the blade is going into the scabbard's mouth, or just out of it. */
     public static final int BLADE_BARE = 1024;

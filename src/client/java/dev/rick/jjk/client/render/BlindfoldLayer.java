@@ -16,12 +16,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Gojo's blindfold (a cloth band around the head) while in his base state, and the Six Eyes glowing once it's off.
+ * Gojo's blindfold (a cloth band around the head) while in his base state, and the Six Eyes glowing once it's off;
+ * and Sukuna's marks ({@link SukunaMarks}).
  * Driven by the BLINDFOLD / AWAKENED statuses, so everyone sees it.
  */
 public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
     private static final RenderType CLOTH = RenderTypes.entityCutout(JJK.id("textures/entity/blindfold.png"));
-    private static final RenderType MARKS = RenderTypes.entityCutout(JJK.id("textures/entity/sukuna_marks.png"));
 
     public BlindfoldLayer(RenderLayerParent<S, M> parent) {
         super(parent);
@@ -29,8 +29,10 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
 
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
+        if (state.isInvisible) return;
+        SukunaMarks.draw(c, ps, getParentModel(), state, light, state.getDataOrDefault(PoseKeys.MARKED, 0f), state.getDataOrDefault(PoseKeys.GRIN, 0f));
         Integer flags = state.getData(PoseKeys.VISUAL);
-        if (flags == null || flags == 0 || state.isInvisible) return;
+        if (flags == null || flags == 0) return;
         ps.pushPose();
         getParentModel().head.translateAndRotate(ps);
         if ((flags & PoseKeys.BLINDFOLD) != 0) {
@@ -48,31 +50,7 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
                 eye(pose, buf, 1.5f, pulse);
             });
         }
-        if ((flags & PoseKeys.SUKUNA) != 0) {
-            // Sukuna has taken over: his marks on the face and the second pair of eyes, glowing faintly red.
-            c.submitCustomGeometry(ps, MARKS, (pose, buf) -> face(pose, buf, light));
-            float pulse = 0.7f + 0.3f * Mth.sin(state.ageInTicks * 0.25f);
-            c.submitCustomGeometry(ps, Glow.ADDITIVE, (pose, buf) -> {
-                redEye(pose, buf, -3f, -3.0f, pulse);
-                redEye(pose, buf, 2f, -3.0f, pulse);
-                redEye(pose, buf, -2.5f, -4.4f, pulse * 0.8f);
-                redEye(pose, buf, 1.5f, -4.4f, pulse * 0.8f);
-            });
-        }
         ps.popPose();
-    }
-
-    /** The marks, one texture pixel per model pixel over the whole face (the face is at z = -4 px). */
-    private static void face(PoseStack.Pose pose, VertexConsumer buf, int light) {
-        float z = -4.04f / 16f, x0 = -4f / 16f, x1 = 4f / 16f, y0 = -8f / 16f, y1 = 0f;
-        v(buf, pose, x0, y1, z, 0, 1, 0, -1, light);
-        v(buf, pose, x1, y1, z, 1, 1, 0, -1, light);
-        v(buf, pose, x1, y0, z, 1, 0, 0, -1, light);
-        v(buf, pose, x0, y0, z, 0, 0, 0, -1, light);
-    }
-
-    private static void redEye(PoseStack.Pose pose, VertexConsumer buf, float x, float y, float pulse) {
-        light(pose, buf, x, y, x + 1, y + 0.8f, 1f, 0.1f, 0.12f, 0.8f * pulse);
     }
 
     /** A patch of light on the face, wound to be seen from in front. */

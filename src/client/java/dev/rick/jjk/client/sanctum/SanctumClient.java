@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.anim.PoseKeys;
+import dev.rick.jjk.client.render.BladeTrail;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.JsonOps;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -138,11 +141,34 @@ public final class SanctumClient {
         return p == null ? ItemStack.EMPTY : Scene.of(p.stage().sanctum()).holding(t(p, partial));
     }
 
-    /** What the one in a scene has over their eyes: the scene says, not their kit. */
+    /** All of a kit's gear that is drawn on a body: in a scene, what the scene says and nothing else. */
+    private static final int GEAR = PoseKeys.BLINDFOLD | PoseKeys.AWAKENED | PoseKeys.SUKUNA | PoseKeys.CURSED_PARTNERS | PoseKeys.KATANA | PoseKeys.STEEL_ARM
+            | PoseKeys.NEW_SHADOW | PoseKeys.SCABBARD_OUT | PoseKeys.BLADE_HIDDEN | PoseKeys.SHEATHED_POSE | PoseKeys.BLADE_BARE | PoseKeys.SHEATH_HAND | 255 << PoseKeys.SLIDE_SHIFT;
+
+    /** What the one in a scene wears and carries: the scene says, not their kit. */
     public static int worn(int id, int visual, float partial) {
         SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
         if (p == null) return visual;
-        return visual & ~(dev.rick.jjk.client.anim.PoseKeys.BLINDFOLD | dev.rick.jjk.client.anim.PoseKeys.AWAKENED) | Scene.of(p.stage().sanctum()).worn(t(p, partial));
+        int has = Scene.of(p.stage().sanctum()).worn(t(p, partial));
+        if ((has & PoseKeys.NEW_SHADOW) != 0) {
+            // (Where the sword is just now is told by the clip, as in a fight.)
+            if (BladeTrail.bladeHidden(id)) has |= PoseKeys.BLADE_HIDDEN;
+            if (BladeTrail.sheathedPose(id)) has |= PoseKeys.SHEATHED_POSE | Math.round(255 * Mth.clamp(BladeTrail.slide(id), 0f, 1f)) << PoseKeys.SLIDE_SHIFT;
+            else if (BladeTrail.bladeBare(id)) has |= PoseKeys.BLADE_BARE;
+        }
+        return visual & ~GEAR | has;
+    }
+
+    /** Whether they have a sword of the New Shadow Style: theirs, or the scene's. */
+    public static boolean sword(LivingEntity e) {
+        SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(e.getId());
+        return p == null ? dev.rick.jjk.core.combat.Combat.has(e, dev.rick.jjk.core.combat.CombatStatus.NEW_SHADOW) : (Scene.of(p.stage().sanctum()).worn(t(p, 0)) & PoseKeys.NEW_SHADOW) != 0;
+    }
+
+    /** How far Sukuna has them and how wide he smiles, in a scene; null: in none. */
+    public static float @Nullable [] possessed(int id, float partial) {
+        SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
+        return p == null ? null : Scene.of(p.stage().sanctum()).possessed(t(p, partial));
     }
 
     /** How far down their blindfold is; -1 if they are in no scene. */

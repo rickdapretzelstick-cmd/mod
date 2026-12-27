@@ -180,6 +180,9 @@ public class HushClientTest implements FabricClientGameTest {
                     ctx.waitTicks(20);
                     ctx.waitFor(mc -> mc.gui.overlay() == null, 1200);
                 }
+                // The player's kit awakens, meter or no meter (Yuji's: Sukuna has him).
+                case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
+                case "fov" -> ctx.runOnClient(mc -> mc.options.fov().set(Integer.parseInt(w[1])));
                 case "hud" -> ctx.runOnClient(mc -> mc.gui.hud.toggle());
                 case "view" -> ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(w[1])]));
                 case "render" -> ctx.runOnClient(mc -> mc.options.renderDistance().set(Integer.parseInt(w[1])));

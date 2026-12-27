@@ -162,6 +162,7 @@ public class JJKClient implements ClientModInitializer {
             ClientState.reset();
             dev.rick.jjk.client.hud.YutaHud.reset();
             ClientAnimations.clear();
+            dev.rick.jjk.client.render.SukunaMarks.clear();
             ScreenEffects.reset();
             dev.rick.jjk.client.fx.CameraWork.reset();
             dev.rick.jjk.client.fx.MoveCamera.stop();

@@ -130,7 +130,7 @@ public final class Sanctums {
                 return;
             }
             INSIDE.put(p.getUUID(), s.heart());
-            say(p, s.sanctum().title + (Lessons.pupil(p, s.sanctum()) ? " has nothing left to teach you." : ". It is for whoever wears the blindfold."));
+            say(p, s.sanctum().title + (Lessons.pupil(p, s.sanctum()) ? " has nothing left to teach you." : ". " + Lessons.whose(s.sanctum())));
         } else if (!FirstDeath.isNobody(p)) {
             INSIDE.put(p.getUUID(), s.heart());
             say(p, s.sanctum().title + ". Whatever it keeps, it isn't for someone who is already a fighter.");
@@ -235,7 +235,7 @@ public final class Sanctums {
             p.hero.resetFallDistance();
             Anim.stop(p.hero);
             Lessons.learn(p.hero, p.stage.sanctum());
-            if (p.stage.sanctum().teaches) say(p.hero, "You can awaken now.");
+            if (p.stage.sanctum().teaches) say(p.hero, Lessons.now(p.stage.sanctum()));
             else if (Keepsakes.has(p.hero, p.stage.sanctum().gives)) say(p.hero, "Use it.");
         } else if (!p.hero.isRemoved() && p.hero.level() == p.level) {
             Vec3 at = p.stage.hero(0);

@@ -12,9 +12,9 @@ public final class ModAttachments {
     /** Set once a player has started out as nobody (first deaths on): whatever they are after that, they came by it. */
     public static final AttachmentType<Boolean> STARTED = AttachmentRegistry.create(JJK.id("started_as_nobody"),
             b -> b.persistent(Codec.BOOL).copyOnDeath());
-    /** Set once they have been through the scene that teaches Gojo's awakening ({@link dev.rick.jjk.sanctum.Lessons}). */
-    public static final AttachmentType<Boolean> LAST_LESSON = AttachmentRegistry.create(JJK.id("last_lesson"),
-            b -> b.persistent(Codec.BOOL).copyOnDeath());
+    /** Set once they have been through the scene that teaches what is on a kit's Awakening key, by the scene ({@link dev.rick.jjk.sanctum.Lessons}). */
+    public static final AttachmentType<java.util.List<String>> LESSONS = AttachmentRegistry.create(JJK.id("lessons"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
     /** The Cursed Rifle's own reserve of cursed energy (it never needs a technique): kept per player, not on the item. */
     public static final AttachmentType<Float> RIFLE_ENERGY = AttachmentRegistry.create(JJK.id("rifle_energy"),
             b -> b.persistent(com.mojang.serialization.Codec.FLOAT).copyOnDeath());
