@@ -109,6 +109,7 @@ public final class CharacterService {
 
     public static void sync(ServerPlayer player) {
         ServerPlayNetworking.send(player, Casters.get(player).buildSync());
+        dev.rick.jjk.progression.level.Levels.sync(player);
     }
 
     private static void cleanup(LivingEntity entity, DomainInstance.EndReason reason) {

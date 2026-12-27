@@ -51,6 +51,7 @@ import java.util.Locale;
  * /jjk status [target]                 print combat statuses
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
+ * /jjk level <1-6> [players]           sets a fighter's level (survival; 6 opens everything)
  * /jjk config reload                   reload config/jjk.json
  * </pre>
  */
@@ -173,6 +174,11 @@ public final class JJKCommand {
                                 .executes(c -> firstDeathAgain(c, List.of(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .executes(c -> firstDeathAgain(c, EntityArgument.getPlayers(c, "players"))))))
+                .then(Commands.literal("level")
+                        .then(Commands.argument("level", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 6))
+                                .executes(c -> level(c, List.of(c.getSource().getPlayerOrException())))
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(c -> level(c, EntityArgument.getPlayers(c, "players"))))))
                 .then(Commands.literal("config").then(Commands.literal("reload").executes(c -> {
                     JJKConfig.load();
                     c.getSource().sendSuccess(() -> Component.literal("Reloaded config/jjk.json"), true);
@@ -193,6 +199,14 @@ public final class JJKCommand {
         c.getSource().sendSuccess(() -> Component.literal("The next blow that would kill " + (players.size() == 1 ? players.iterator().next().getName().getString() : players.size()
                 + " players") + " is a first death." + (on ? "" : " (It is off: /jjk firstdeath on)")), true);
         return players.size();
+    }
+
+    private static int level(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> players) {
+        int level = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "level"), done = 0;
+        for (ServerPlayer p : players) if (dev.rick.jjk.progression.level.Levels.set(p, level)) done++;
+        int n = done;
+        c.getSource().sendSuccess(() -> Component.literal(n == 0 ? "Nobody there has a fighter." : "Level " + level + " for " + n + (n == 1 ? " player." : " players.")), true);
+        return done;
     }
 
     private static List<String> concat(Iterable<String> ids, String extra) {

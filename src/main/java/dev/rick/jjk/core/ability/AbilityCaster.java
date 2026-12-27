@@ -72,6 +72,7 @@ public final class AbilityCaster {
     /** Last refusal reason, for tests and feedback. */
     @Nullable public String lastRefusal;
 
+    private boolean levelled;
     private float castSpeedCarry;
     /** The ability activated last and when (what a hit landing afterwards is credited to, for Mastery's damage). */
     @Nullable private String lastAbility;
@@ -322,7 +323,7 @@ public final class AbilityCaster {
      * for a governed Survival player, and always open for everyone else.
      */
     public boolean awakeningUnlocked() {
-        return character == null || dev.rick.jjk.progression.mastery.Mastery.unlocked(owner, character.id + ".awakening");
+        return character == null || !dev.rick.jjk.progression.level.Levels.locked(owner, AbilitySlot.ULTIMATE);
     }
 
     /** Switches to the awakened moveset. The meter becomes the timer. */
@@ -526,6 +527,8 @@ public final class AbilityCaster {
     /** Result of an input; also stored in {@link #lastRefusal} when refused. */
     public boolean input(AbilitySlot slot, boolean pressed, float forward, float strafe, @Nullable Entity targetHint) {
         if (!(owner.level() instanceof ServerLevel level)) return false;
+        // Not reached yet (a survival fighter's levels): the key does nothing at all, not even as an answer to something.
+        if (pressed && !usingTool() && dev.rick.jjk.progression.level.Levels.locked(owner, slot)) return refuse("level");
         // The Ultimate key answers an incoming ultimate beam first (a beam clash), whatever it is bound to.
         if (pressed && slot == AbilitySlot.ULTIMATE && owner.isAlive() && dev.rick.jjk.core.clash.BeamClashManager.tryCounter(this)) {
             lastRefusal = null;
@@ -808,7 +811,14 @@ public final class AbilityCaster {
         if (toolKit != null) slow = Math.min(slow, toolKit.movementMultiplier(this));
         applySlow(slow);
 
-        if (owner instanceof ServerPlayer sp) sync(sp, cfg);
+        if (owner instanceof ServerPlayer sp) {
+            // (Survival or creative decides whether levels are theirs at all.)
+            if (sp.gameMode.isSurvival() != levelled) {
+                levelled = !levelled;
+                dev.rick.jjk.progression.level.Levels.sync(sp);
+            }
+            sync(sp, cfg);
+        }
     }
 
     private void applySlow(float multiplier) {

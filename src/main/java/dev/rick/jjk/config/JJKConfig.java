@@ -64,6 +64,7 @@ public final class JJKConfig {
     public Curses curses = new Curses();
     public Encounters encounters = new Encounters();
     public FirstDeath firstDeath = new FirstDeath();
+    public Levels levels = new Levels();
 
     public static JJKConfig get() {
         return instance;
@@ -91,6 +92,21 @@ public final class JJKConfig {
         public float sparedShare = 0.4f;
         /** Anything with more health than this counts as a boss. */
         public float bossHealth = 150;
+    }
+
+    /** Survival: a fighter come by in a first death starts with move 1, and fighting with it opens the others. */
+    public static class Levels {
+        /** Off: everyone has their whole kit from the start. */
+        public boolean enabled = true;
+        /** What it takes, in all, to reach levels 2 to 6 (a zombie killed is worth 30). */
+        public int[] at = {300, 1000, 2500, 5000, 9000};
+        /** The ultimate also takes one big fight won: a boss, or another player with a technique. */
+        public boolean ultimateNeedsBigFight = true;
+        /** What a point of health taken is worth: tough monsters, bosses, players, and things that don't fight back. */
+        public float tough = 1.5f, boss = 2f, player = 0.5f, harmless = 0.1f;
+        public float toughHealth = 35, bigFightHealth = 150;
+        /** Finishing something is worth this share of its full health on top. */
+        public float killShare = 0.5f;
     }
 
     public static class General {

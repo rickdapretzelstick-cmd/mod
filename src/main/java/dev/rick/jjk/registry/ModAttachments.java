@@ -12,6 +12,9 @@ public final class ModAttachments {
     /** Set once a player has started out as nobody (first deaths on): whatever they are after that, they came by it. */
     public static final AttachmentType<Boolean> STARTED = AttachmentRegistry.create(JJK.id("started_as_nobody"),
             b -> b.persistent(Codec.BOOL).copyOnDeath());
+    /** Progress with each fighter come by in survival (progression/level/Levels); a fighter not in it was never levelled. */
+    public static final AttachmentType<java.util.Map<String, Float>> LEVELS = AttachmentRegistry.create(JJK.id("levels"),
+            b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT)).copyOnDeath());
     /** The Cursed Rifle's own reserve of cursed energy (it never needs a technique): kept per player, not on the item. */
     public static final AttachmentType<Float> RIFLE_ENERGY = AttachmentRegistry.create(JJK.id("rifle_energy"),
             b -> b.persistent(com.mojang.serialization.Codec.FLOAT).copyOnDeath());

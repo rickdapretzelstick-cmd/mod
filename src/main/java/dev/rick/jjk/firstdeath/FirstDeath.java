@@ -477,6 +477,8 @@ public final class FirstDeath {
                 p.hero.teleportTo(p.level, at.x, at.y, at.z, Set.of(), p.staging.heroYaw(p.age()), 0, true);
                 p.hero.setHealth(Math.max(p.hero.getHealth(), p.hero.getMaxHealth() / 2));
                 Anim.stop(p.hero);
+                // From here on they are levelled: the first move, and the rest to be fought for.
+                dev.rick.jjk.progression.level.Levels.begin(p.hero, p.staging.thought().id);
             }
         }
         tell(p, new FirstDeathPayload(FirstDeathPayload.END, p.hero.getId(), p.foe == null ? -1 : p.foe.getId(), p.level.getGameTime(), 0, 0, 0, false, null));
