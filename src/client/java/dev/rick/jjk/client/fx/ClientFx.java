@@ -544,6 +544,12 @@ public final class ClientFx {
                 }
             }
             case "domain_expand" -> {
+                // (Miwa's opens on her circle racing outward, nothing else: StillMoonRenderer.)
+                if (level.getEntity(p.entityId()) instanceof net.minecraft.world.entity.LivingEntity miwa
+                        && dev.rick.jjk.core.combat.Combat.has(miwa, dev.rick.jjk.core.combat.CombatStatus.ABSOLUTE_BATTO)) {
+                    sound("miwa_abs_pulse", pos, 2f, 0.7f);
+                    return;
+                }
                 // The domain starts at the sorcerer's feet: a burst of energy into the ground that the structure grows from.
                 // (Authentic Mutual Love's own opening, aml_start, is already playing for Yuta.)
                 if (!(level.getEntity(p.entityId()) instanceof net.minecraft.world.entity.LivingEntity owner
@@ -586,6 +592,12 @@ public final class ClientFx {
                 boolean idg = sealed != null && dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(sealed.definition);
                 boolean shrine = sealed != null && dev.rick.jjk.yuji.MalevolentShrine.ID.equals(sealed.definition);
                 boolean aml = sealed != null && dev.rick.jjk.yuta.AuthenticMutualLove.ID.equals(sealed.definition);
+                if (sealed != null && dev.rick.jjk.miwa.StillMoon.ID.equals(sealed.definition)) {
+                    // No music, no flash: it goes quiet.
+                    sound("miwa_abs_boom", pos, 3f, 0.6f);
+                    sound("miwa_sheath", pos, 2f, 0.8f);
+                    return;
+                }
                 // Authentic Mutual Love's opening already carries its expansion (aml_start); here its OST begins.
                 if (!aml) sound(idg ? "idg_sealed" : shrine ? "shrine_expand" : "domain_expand", pos, 6f, 1f);
                 sound(idg ? "idg_music" : shrine ? "shrine_music" : aml ? "aml_music" : "uv_music", pos, 4f, 1f);
@@ -612,6 +624,8 @@ public final class ClientFx {
                 if (ending != null) stopSound(dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(ending.definition) ? "idg_music"
                         : dev.rick.jjk.yuji.MalevolentShrine.ID.equals(ending.definition) ? "shrine_music"
                         : dev.rick.jjk.yuta.AuthenticMutualLove.ID.equals(ending.definition) ? "aml_music" : "uv_music");
+                // (The dark of Moon on Still Water comes down in pieces instead: StillMoonRenderer.)
+                if (ending != null && dev.rick.jjk.miwa.StillMoon.ID.equals(ending.definition)) return;
                 Flashes.lens(pos, s, 1f, WHITE, 0.7f, 20, now);
                 if (drawn) sphereShell(level, pos, s * 0.9, q(60), WHITE, 0.3f, 20, -0.08).forEach(x -> x.gravity(0.3f));
             }

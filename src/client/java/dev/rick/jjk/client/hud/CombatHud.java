@@ -122,7 +122,8 @@ public final class CombatHud {
             java.util.Map.entry("batto_rush", meta("Batto Rush", 0xFFFFFFFF, false, "batto_rush")),
             java.util.Map.entry("batto_parry", meta("Parry", 0xFF9DB8F0, false, "batto_parry")),
             java.util.Map.entry("absolute_batto", meta("Never Again", 0xFFFFD98A, true, "absolute_batto")),
-            java.util.Map.entry("evening_moon", meta("Evening Moon", 0xFFFFF2CF, false, "evening_moon")));
+            java.util.Map.entry("evening_moon", meta("Evening Moon", 0xFFFFF2CF, false, "evening_moon")),
+            java.util.Map.entry("still_moon", meta("Moon on Still Water", 0xFFD6E4FF, true, "still_moon")));
     /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,
             AbilitySlot.SKILL_5, AbilitySlot.ULTIMATE};
@@ -624,6 +625,13 @@ public final class CombatHud {
                 frac = Mth.clamp(t / cfg.yuji.shrineStartup, 0, 1);
                 label = "DOMAIN EXPANSION: MALEVOLENT SHRINE";
                 color = 0xFFFF3040;
+            }
+            case "still_moon" -> {
+                // (The same id is the sheathing at its end, which needs no bar.)
+                if (dev.rick.jjk.client.ClientState.domainOwnedBy(Minecraft.getInstance().player.getId()) != null) return;
+                frac = Mth.clamp(t / cfg.miwa.stillStartup, 0, 1);
+                label = "DOMAIN EXPANSION: MOON ON STILL WATER";
+                color = 0xFFD6E4FF;
             }
             case "open" -> {
                 frac = Mth.clamp(t / cfg.yuji.openWindup, 0, 1);

@@ -1134,3 +1134,16 @@ i.line(7, 13, 9, 13, 0xFFFFFF)
 i.line(10, 13, 14, 13, 0x2A3A78)
 i.outline()
 i.save('evening_moon')
+
+# Moon on Still Water: the moon over the waterline, and itself in the water, broken into bands.
+i = Icon()
+for y in range(1, 9):
+    for x in range(16):
+        if math.hypot(x - 7.5, y - 4.5) < 3.9:
+            i.set(x, y, 0xF4F7FF if (x + 2 * y) % 7 else 0xC9D4EC)
+i.line(1, 10, 14, 10, 0x5A6C9C)
+i.line(4, 11, 11, 11, 0xC9D4EC)
+i.line(5, 13, 10, 13, 0x93A5D0)
+i.line(6, 15, 9, 15, 0x5A6C9C)
+i.outline()
+i.save('still_moon')

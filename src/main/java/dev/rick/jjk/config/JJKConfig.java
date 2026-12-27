@@ -1699,6 +1699,13 @@ public final class JJKConfig {
         public int neverStill = 9, neverKnockdown = 40, neverLook = 34;
         /** The price: this long with the sword shut in its sheath. */
         public int neverSealTicks = 300;
+        // R in the ultimate, her domain (Moon on Still Water): opening, size, how long it stands.
+        public int stillStartup = 24, stillFormationTicks = 36, stillDuration = 260;
+        public double stillRadius = 18;
+        // Move in it and you are cut: ticks before the rule applies, before a cut answers a step, and between cuts.
+        public int stillGrace = 30, stillReact = 3, stillEvery = 10;
+        // One cut, and the last one on the click (only on whoever is moving then).
+        public float stillCut = 7f, stillLast = 22f;
         public float sealedDamage = 0.5f, sealedReach = 0.8f;
 
         /** Another ultimate, taken whole and sent back: this share of its damage, on a slash that homes this fast and long. */

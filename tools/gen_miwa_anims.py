@@ -1125,6 +1125,16 @@ def absolute_clips():
     build('miwa_never_look', 1300, [at_rest(0, past, 'linear', further=0.7), K(330, stood, look, 'saya', 'inout'), K(620, stood, turned, 'saya', 'inout'),
                                     K(800, cut_body(-20, crouch=1.8), ((7.5, 13.5, 7.0), (0.36, -0.42, 0.83), (0.0, -0.8, -0.5)), 'saya', 'inout'), K(850, cut_body(-8, crouch=1.6), Saya(1.0), 'saya', 'in'),
                                     K(1000, shut, None, 'saya', 'in'), K(1300, shut, None, 'saya', 'linear')], blend_in=0, blend_out=220, step=20)
+    # Her domain. She straightens out of the wait, the thumb breaks the seal (a hand's width of steel, held while the circle
+    # runs out), and it clicks shut as the world closes (1150 ms).
+    risen = pose(body(twist=16, lean=2, crouch=1.6, head_down=-2), leg('right', -20, 20, 6, 0), leg('left', 16, 16, 7, 4))
+    build('miwa_still_open', 1300, [K(0, wait, None, 'saya'), K(240, stance_body(1.0, twist=30), None, 'saya', 'inout'), K(330, stance_body(1.0, twist=30), Saya(1.0), 'saya', 'snap'),
+                                    K(760, risen, Saya(1.0), 'saya', 'inout'), K(1090, risen, Saya(1.0), 'saya', 'linear'), K(1150, risen, None, 'saya', 'in'),
+                                    K(1300, risen, None, 'saya', 'linear')], blend_in=0, blend_out=260, step=20)
+    # And its end: drawn slowly, held up in the moonlight, turned, and home on the click (1200 ms) the moon comes apart on.
+    build('miwa_still_shut', 1900, [K(0, stood, Saya(1.0), 'saya'), K(420, stood, look, 'saya', 'inout'), K(700, stood, look, 'saya', 'linear'), K(860, stood, turned, 'saya', 'inout'),
+                                    K(1040, cut_body(-20, crouch=1.8), ((7.5, 13.5, 7.0), (0.36, -0.42, 0.83), (0.0, -0.8, -0.5)), 'saya', 'inout'), K(1090, cut_body(-8, crouch=1.6), Saya(1.0), 'saya', 'in'),
+                                    K(1200, shut, None, 'saya', 'in'), K(1900, shut, None, 'saya', 'linear')], blend_in=160, blend_out=260, step=20)
     # Hers again (the price is paid): the thumb breaks the seal, a hand's width of steel, and home.
     stand_ = pose(body(twist=12, lean=3, crouch=1.0, head_down=10), leg('right', -12, 13, 5, 0), leg('left', 10, 12, 6, 2))
     build('miwa_unseal', 560, [K(0, stand_, None, 'saya'), K(150, stand_, Saya(1.0), 'saya', 'snap'), K(330, stand_, Saya(1.0), 'saya', 'linear'), K(400, stand_, None, 'saya', 'in'),

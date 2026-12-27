@@ -31,9 +31,10 @@ import java.util.Set;
  *       ({@link AbsoluteDefense}); an ultimate is sent back ({@link AbsoluteDeflect}, {@link AbsoluteReturn}) and the wait
  *       goes on. The longer she waits, the farther and the harder the swing.</li>
  *   <li>The swing (G again, or when the wait is over): {@link NeverAgain}.</li>
- *   <li>The price: her sword stays shut in its sheath for {@code neverSealTicks}.</li>
+ *   <li>Or R while she waits: her domain in place of the swing ({@link StillMoonAbility}).</li>
+ *   <li>The price of the swing: her sword stays shut in its sheath for {@code neverSealTicks}.</li>
  * </ol>
- * A grab during the wait breaks the vow. It is not a domain: it starts no clash, though it wards one off like her circle.
+ * A grab during the wait breaks the vow. The wait is not a domain: it starts no clash, though it wards one off like her circle.
  */
 public final class AbsoluteBattoAbility extends Ability {
     public static final String ID = "absolute_batto";

@@ -63,12 +63,13 @@ public final class DomainCounter {
     @Nullable
     public static Ability domainAbility(AbilityCaster c) {
         if (c.character() == null) return null;
-        // Awakened kit first (Gojo's Infinite Void is its fourth move), then the base kit (Hakari's domain).
-        for (boolean awakened : new boolean[] {true, false}) {
-            Ability a = c.character().ability(AbilitySlot.ULTIMATE, awakened);
+        // Awakened kit first (Gojo's Infinite Void is its fourth move), then the base kit (Hakari's domain),
+        // then the character's own modes (Miwa's, on her vow).
+        for (int mode : new int[] {1, 0, 2, 3}) {
+            Ability a = c.character().ability(AbilitySlot.ULTIMATE, mode);
             if (a instanceof DomainAbility) return a;
             for (AbilitySlot s : AbilitySlot.values()) {
-                a = c.character().ability(s, awakened);
+                a = c.character().ability(s, mode);
                 if (a instanceof DomainAbility) return a;
             }
         }

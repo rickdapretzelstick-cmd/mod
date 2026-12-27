@@ -179,4 +179,12 @@ public class DomainClashRulesTests {
         winClash(h, GojoCharacter.ID, UnlimitedVoid.INSTANCE, false, (won, owner, loser) ->
                 h.assertTrue(Combat.has(loser, CombatStatus.IN_DOMAIN) || Combat.has(loser, CombatStatus.OVERLOAD), "the Void's sure-hit takes them"));
     }
+
+    @GameTest(maxTicks = 900, padding = 40, environment = "jjk-test:clash_rules_g")
+    public void moonOnStillWaterCutsWhoeverMovesAfterWinning(GameTestHelper h) {
+        winClash(h, dev.rick.jjk.miwa.MiwaCharacter.ID, dev.rick.jjk.miwa.StillMoon.INSTANCE, false, (won, owner, loser) -> {
+            h.assertTrue(won.contains(loser) && Combat.has(loser, CombatStatus.IN_DOMAIN), "the loser is standing in her water");
+            h.assertTrue(won.activeAge() > 0, "and it runs");
+        });
+    }
 }

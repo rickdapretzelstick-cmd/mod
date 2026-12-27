@@ -48,7 +48,8 @@ public final class DomainCinematic {
         if (kind == DomainCinematicPayload.OBSERVE && show != null && show.kind != DomainCinematicPayload.OBSERVE && active()) return;
         // Malevolent Shrine's caster keeps the shot until its colour has flooded in.
         int duration = kind == DomainCinematicPayload.SOLO && shrine(p.domains())
-                ? Math.max(p.duration(), p.titleAt() + dev.rick.jjk.client.render.ShrineDomainRenderer.REVEAL) : p.duration();
+                ? Math.max(p.duration(), p.titleAt() + dev.rick.jjk.client.render.ShrineDomainRenderer.REVEAL)
+                : kind == DomainCinematicPayload.SOLO && moon(p.domains()) ? Math.max(p.duration(), p.titleAt() + 28) : p.duration();
         show = new Show(kind, p.entities(), p.names(), p.domains(), p.colors(), mc.level.getGameTime(), p.titleAt(), duration, local,
                 opponentSide(mc, p.entities(), local));
         if (kind != DomainCinematicPayload.OBSERVE) {
@@ -79,7 +80,7 @@ public final class DomainCinematic {
     public static void tick(Minecraft mc) {
         if (show != null && !active()) end(mc);
         // As Malevolent Shrine seals the camera turns to face the caster: the shrine rises behind them (JJS GIF).
-        if (show != null && show.kind == DomainCinematicPayload.SOLO && show.local == 0 && turnedFrom == null && shrine(show.domains)
+        if (show != null && show.kind == DomainCinematicPayload.SOLO && show.local == 0 && turnedFrom == null && (shrine(show.domains) || moon(show.domains))
                 && mc.level.getGameTime() - show.start >= show.titleAt && !ClashClient.playing()
                 && !dev.rick.jjk.client.clash.BeamClashCamera.active()) {
             turnedFrom = mc.options.getCameraType();
@@ -115,6 +116,11 @@ public final class DomainCinematic {
 
     private static boolean shrine(List<String> domains) {
         return !domains.isEmpty() && dev.rick.jjk.yuji.MalevolentShrine.INSTANCE.displayName().equals(domains.get(0));
+    }
+
+    /** Miwa's: she too stands in front of what she has opened. */
+    private static boolean moon(List<String> domains) {
+        return !domains.isEmpty() && dev.rick.jjk.miwa.StillMoon.INSTANCE.displayName().equals(domains.get(0));
     }
 
     public static void render(GuiGraphicsExtractor g, float partial) {
@@ -164,7 +170,8 @@ public final class DomainCinematic {
         }
         // Shot 5: the domain has sealed (Malevolent Shrine has no title card: the shrine itself appears).
         float tt = t - s.titleAt;
-        if (tt >= 0 && !dev.rick.jjk.yuji.MalevolentShrine.INSTANCE.displayName().equals(s.domains.get(0))) title(g, font, "DOMAIN EXPANSION", s.domains.get(0).toUpperCase(java.util.Locale.ROOT), w / 2, h / 2 - 8, tt, out, color);
+        if (tt >= 0 && !dev.rick.jjk.yuji.MalevolentShrine.INSTANCE.displayName().equals(s.domains.get(0))) title(g, font, "DOMAIN EXPANSION", s.domains.get(0).toUpperCase(java.util.Locale.ROOT), w / 2,
+                moon(s.domains) ? Math.round(h * 0.8f) : h / 2 - 8, tt, out, color);
     }
 
     /**

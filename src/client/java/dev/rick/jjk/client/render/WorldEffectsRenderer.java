@@ -533,6 +533,7 @@ public final class WorldEffectsRenderer {
             // Idle Death Gamble floods the ground white instead (and the sky with it as it seals).
             if (dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(d.definition)) GambleDomainRenderer.formation(d, progress, now);
             else if (dev.rick.jjk.yuji.MalevolentShrine.ID.equals(d.definition)) ShrineDomainRenderer.formation(d, progress, now);
+            else if (dev.rick.jjk.miwa.StillMoon.ID.equals(d.definition)) StillMoonRenderer.formation(c, ps, d, progress);
             else formationEdge(c, ps, d, progress, now + partial);
         }
         // Until the ceiling has closed the sky is still visible: the void only replaces it once it is sealed over.
@@ -544,6 +545,12 @@ public final class WorldEffectsRenderer {
         if (dev.rick.jjk.yuji.MalevolentShrine.ID.equals(d.definition)) {
             boolean sealed = progress >= DomainFormation.SEALED;
             ShrineDomainRenderer.render(c, ps, cam, camRot, d, r, shared ? 0 : edgeGlow, inside && sealed, now, partial);
+            ps.popPose();
+            return;
+        }
+        if (dev.rick.jjk.miwa.StillMoon.ID.equals(d.definition)) {
+            boolean within = shared ? inside : cam.distanceTo(d.center) < d.radius;
+            StillMoonRenderer.render(c, ps, cam, camRot, d, r, shared ? 0 : edgeGlow, within && progress >= DomainFormation.SEALED, now, partial);
             ps.popPose();
             return;
         }

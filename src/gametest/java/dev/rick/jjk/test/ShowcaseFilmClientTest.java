@@ -851,6 +851,57 @@ public class ShowcaseFilmClientTest extends DomainCinematicClientTest {
             act((p, d) -> dev.rick.jjk.miwa.MiwaState.of(p).sealedUntil = p.level().getGameTime() + 2);
             film(18);
         }
+        if (wanted("domain")) {
+            // Her domain in place of the swing: it opens, someone moves, and the moon comes apart.
+            field(5);
+            ctx.waitTicks(30);
+            var cfg = dev.rick.jjk.config.JJKConfig.get();
+            int stands = cfg.miwa.stillDuration;
+            cfg.miwa.stillDuration = 150;
+            cmd("execute as @a at @s rotated ~ 0 run summon jjk:training_dummy ^2.2 ^ ^6");
+            ctx.waitTicks(5);
+            fullMeter();
+            freeze();
+            caption("MOON_OPEN", "DOMAIN EXPANSION", "MOON ON STILL WATER", MIWA);
+            cam(new float[] {160, 3.6f, 1.2f, 0.8f});
+            tap(AbilitySlot.ULTIMATE);
+            film(34);
+            tap(AbilitySlot.SKILL_5);
+            film(26);
+            cam(new float[] {165, 8f, 2.2f, 0.8f});
+            film(38);
+            caption("MOON_SEALED", "", "", MIWA);
+            cam(new float[] {172, 7.5f, 0.4f, 1.6f});
+            film(40);
+            caption("MOON_MOVE", "MOVE", "AND YOU ARE CUT", MIWA);
+            cam(new float[] {130, 6f, 1.4f, 1.0f});
+            for (int i = 0; i < 40; i++) {
+                double by = i / 10 % 2 == 0 ? 0.14 : -0.14;
+                act((p, d) -> d.setPos(d.getX() + by, d.getY(), d.getZ()));
+                film(1);
+            }
+            caption("MOON_SHUT", "", "", MIWA);
+            cam(new float[] {172, 6.5f, 0.6f, 1.6f});
+            film(100);
+            cfg.miwa.stillDuration = stands;
+        }
+        if (wanted("domainfp")) {
+            // What whoever she has caught in it sees.
+            field(8);
+            ctx.waitTicks(20);
+            hud(true);
+            ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+            ShowcaseCamera.enabled = false;
+            freeze();
+            caption("MOON_FP", "", "", MIWA);
+            cmd("execute as @a at @s run jjk dummy domain moon");
+            for (int i = 0; i < 200 && dev.rick.jjk.client.ClientState.DOMAINS.values().stream().noneMatch(x -> x.phase == 1); i++) film(1);
+            film(50);
+            cmd("execute as @a run jjk domain cancel all");
+            ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            ShowcaseCamera.enabled = true;
+            hud(false);
+        }
         if (wanted("neverfp")) {
             // The same from her own eyes.
             field(5);

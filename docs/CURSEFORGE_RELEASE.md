@@ -45,7 +45,7 @@ Paste the whole of `release/curseforge/description.md` into the description box,
 
 ```
 First public beta.
-- Six fighters: Gojo, Yuji (with the King of Curses), Hakari, Yuta (with Rika), Ryu and Miwa.
+- Six fighters: Gojo, Yuji (with the King of Curses), Hakari, Yuta (with Rika), Ryu and Miwa. (Miwa's domain, Moon on Still Water, is original to this mod.)
 - Domain expansions, domain clashes, beam clashes and Black Flash.
 - Hold left click to run the full combo; launch and follow into air combos.
 - Battle damage that repairs itself.

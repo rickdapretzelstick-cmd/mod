@@ -71,7 +71,7 @@ public final class ShrineOverlay {
     }
 
     /** A soft ring of {@code color} closing in from the edges ({@code depth} is how far in it reaches, 0-1). */
-    private static void vignette(GuiGraphicsExtractor g, int w, int h, int color, float strength, float depth) {
+    static void vignette(GuiGraphicsExtractor g, int w, int h, int color, float strength, float depth) {
         int steps = 16;
         float dx = w * 0.5f * depth, dy = h * 0.5f * depth;
         for (int i = 0; i < steps; i++) {

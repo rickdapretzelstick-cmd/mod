@@ -188,7 +188,8 @@ public class MiwaUltimateTests {
         float hp = t.getHealth();
         Vec3 stood = m.position();
         h.runAfterDelay(40, () -> {
-            for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.SKILL_5, AbilitySlot.DASH}) press(m, slot);
+            // (R is her domain: MiwaDomainTests.)
+            for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4, AbilitySlot.DASH}) press(m, slot);
             h.assertTrue(MiwaState.of(m).absolute && Casters.get(m).cast() == null, "no other key does anything");
             h.assertFalse(c.character().canMelee(c), "nor does her sword come out for a swing");
             c.gainAwakening(30);

@@ -587,6 +587,48 @@ public final class MiwaFx {
                 sound("miwa_through", pos.add(0, 1, 0), 1f, 0.7f);
                 if (drawn) MiwaSpectacle.shower(pos.add(0, 1, 0), d.add(0, 0.3, 0), 30, 0.7, 0.6, now);
             }
+            // --- Her domain (render/StillMoonRenderer draws the place; these are its moments) ---
+            case "miwa_still_open" -> {
+                BattoCircleRenderer.letGo(p.entityId());
+                sound("miwa_stance", pos, 1f, 0.6f);
+                later(now + 6, () -> {
+                    sound("miwa_m1_draw", pos, 1.1f, 1.1f);
+                    sound("miwa_abs_start", pos, 1.2f, 0.7f);
+                    if (drawn) glint(pos.add(d.scale(0.4)).add(0, 0.05, 0), 1.1f, now + 6);
+                });
+            }
+            case "miwa_still_ripple" -> {
+                dev.rick.jjk.client.render.StillMoonRenderer.ripple(pos, 1.3f, now);
+                if (mine) sound("miwa_line", pos, 0.35f, 1.5f);
+            }
+            case "miwa_still_cut" -> {
+                sound("miwa_cut", pos, 0.9f * s, (s > 1.5f ? 0.75f : 1.05f) + RNG.nextFloat() * 0.1f);
+                if (drawn) {
+                    double half = 2.4 * s;
+                    MiwaSpectacle.streak(pos.subtract(d.scale(half)), pos.add(d.scale(half)), 0.07f * s, now, 6);
+                    Flashes.flash(pos, 0.7f * s, 0.15f, STEEL, 0.9f, 3, now);
+                    MiwaSpectacle.shower(pos, d, Math.round(12 * s), 0.6, 0.5, now);
+                    dev.rick.jjk.client.render.StillMoonRenderer.ripple(new Vec3(pos.x, 0, pos.z), 2f * s, now);
+                }
+                victimFeedback(p, 0.35f * s);
+            }
+            // The click. (s: the domain's id.)
+            case "miwa_still_split" -> {
+                dev.rick.jjk.client.render.StillMoonRenderer.split(Math.round(s), now);
+                var dom = dev.rick.jjk.client.ClientState.DOMAINS.get(Math.round(s));
+                boolean here = mc.player != null && dom != null && dom.center != null && mc.player.position().distanceTo(dom.center) < dom.radius + 2;
+                Vec3 ear = here ? mc.player.getEyePosition() : pos;
+                sound("miwa_sheath", ear, 1.6f, 0.8f);
+                later(now + 3, () -> {
+                    sound("miwa_through", ear, 1.2f, 0.6f);
+                    sound("miwa_abs_release", ear, 1.1f, 0.7f);
+                    sound("miwa_abs_boom", ear, 1.3f, 0.7f);
+                    if (here) {
+                        ScreenEffects.shake(0.8f, 16);
+                        ScreenEffects.fovPunch(-0.05f);
+                    }
+                });
+            }
             // The price is paid: a hand's width of steel, a glint, and home.
             case "miwa_unseal" -> {
                 sound("miwa_m1_draw", pos, 0.8f, 1.25f);

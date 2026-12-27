@@ -98,6 +98,19 @@ A vow: one more cut, and then no sword. She has no awakened form; G spends the w
 
 A grab gets through and breaks the vow; then there is no price.
 
+## R in the ultimate · Moon on Still Water (`StillMoonAbility`, `StillMoon`)
+Her domain in place of the swing. Original: she has none in the story, and the mod's page should say so.
+
+- Opens in `stillStartup` 24 + `stillFormationTicks` 36 ticks, radius 18, stands for `stillDuration` 260. Once it seals the vow
+  and the circle are over and she walks freely with her whole kit.
+- **The rule:** after `stillGrace` 30 ticks, whoever moves of their own will is cut every `stillEvery` 10 ticks for `stillCut` 7, no
+  stun, unblockable. A player's movement keys, a swing or a move count; being thrown, stunned or guarding doesn't
+  (`StillMoon#moving`). A Simple Domain turns the cuts aside.
+- **The end:** she draws, looks, and sheathes. On the click the moon is cut and whoever is moving takes `stillLast` 22.
+- A clash like any other's. With a full meter, G in the counter window opens it at once.
+- Drawn by `StillMoonRenderer` (moon, its light on the water, ripples from whoever moves, the split), textures from
+  `tools/gen_still_moon.py`. No music: it goes quiet. `/jjk dummy domain moon` opens one on you.
+
 Code: `AbsoluteBattoAbility` (vow and wait), `NeverAgain` (swing, price), `AbsoluteDefense` (what it turns aside), `AbsoluteDeflect`, `AbsoluteReturn`. Shared: `core/clash/BeamStops` cuts a beam off at her blade.
 
 ## Balance

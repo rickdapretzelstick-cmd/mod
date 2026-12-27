@@ -46,6 +46,8 @@ public final class MiwaCharacter extends JJKCharacter {
     public static final String ID = "miwa";
     /** The Batto Circle moveset. */
     public static final int BATTO = 2;
+    /** While she waits on the vow: the swing (G) or her domain (R). */
+    public static final int VOW = 3;
     private static final Identifier HEALTH_ID = JJK.id("new_shadow_health");
     private static final Identifier ROOT_ID = JJK.id("miwa_root");
 
@@ -71,12 +73,15 @@ public final class MiwaCharacter extends JJKCharacter {
         bindMode(BATTO, AbilitySlot.SKILL_4, BattoRushAbility.create());
         bindMode(BATTO, AbilitySlot.SKILL_5, batto);
         bindMode(BATTO, AbilitySlot.ULTIMATE, absolute);
+        bindMode(VOW, AbilitySlot.ULTIMATE, absolute);
+        bindMode(VOW, AbilitySlot.SKILL_5, new StillMoonAbility());
         MiwaCombat.hook();
     }
 
     @Override
     public int mode(AbilityCaster caster) {
-        return MiwaState.of(caster.owner).batto ? BATTO : BASE;
+        MiwaState s = MiwaState.of(caster.owner);
+        return s.absolute ? VOW : s.batto ? BATTO : BASE;
     }
 
     @Override
@@ -91,7 +96,7 @@ public final class MiwaCharacter extends JJKCharacter {
 
     @Override
     public String description() {
-        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press R to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G is Never Again: she vows the rest of her sword away for one swing. Nothing touches her while she waits, the longer she waits the farther and harder it cuts, and afterwards the sword stays in its sheath.";
+        return "No technique: a sheathed katana and Batto Circle, her Simple Domain. Off the stance she presses in with Three-Beat Form, Piercing Advance and Crosscut Pursuit; press R to plant the circle and her keys become draw-cuts: Perfect Draw, Rising Moon, Batto Rush and a parry. No cursed energy. Fill the Awakening meter and G is Never Again: she vows the rest of her sword away for one swing. Nothing touches her while she waits, the longer she waits the farther and harder it cuts, and afterwards the sword stays in its sheath. Or press R while she waits: Domain Expansion, Moon on Still Water. Move in it and you are cut.";
     }
 
     @Override
@@ -123,11 +128,11 @@ public final class MiwaCharacter extends JJKCharacter {
         return !MiwaState.of(caster.owner).absolute;
     }
 
-    /** Not while the meter is paying to hold a domain off, nor while the ultimate it bought is up. */
+    /** Not while the meter is paying to hold a domain off, nor while the ultimate it bought (or her domain) is up. */
     @Override
     public boolean gainsAwakening(AbilityCaster caster) {
         MiwaState s = MiwaState.of(caster.owner);
-        return !s.absolute && caster.owner.level().getGameTime() - s.meterPaidAt > 1;
+        return !s.absolute && dev.rick.jjk.core.domain.DomainManager.ownedBy(caster.owner) == null && caster.owner.level().getGameTime() - s.meterPaidAt > 1;
     }
 
     @Override
@@ -136,6 +141,8 @@ public final class MiwaCharacter extends JJKCharacter {
         if (!(user.level() instanceof ServerLevel level)) return false;
         MiwaState s = MiwaState.of(user);
         if (s.absolute) {
+            // R is her domain instead of the swing.
+            if (slot == AbilitySlot.SKILL_5 && !s.spending && (caster.cast() == null || caster.cast().isFinished())) return false;
             // G again is the swing (or lets go of what the blade is holding); nothing else moves her until it is over.
             if (slot == AbilitySlot.ULTIMATE) {
                 AbilityInstance cur = caster.cast();
@@ -144,6 +151,8 @@ public final class MiwaCharacter extends JJKCharacter {
             }
             return true;
         }
+        // Someone is opening a domain: hers answers (before the vow would spend the meter it needs).
+        if (slot == AbilitySlot.ULTIMATE && dev.rick.jjk.core.domain.DomainCounter.tryCounter(caster)) return true;
         // Her sword is shut in its sheath.
         if (s.sealed(level.getGameTime()) && slot != AbilitySlot.GUARD && slot != AbilitySlot.DASH) return true;
         // She is rooted while a circle is up: a dash leaves the ordinary one; the ultimate she stands in until it is over.
@@ -204,6 +213,12 @@ public final class MiwaCharacter extends JJKCharacter {
         attr.removeModifier(HEALTH_ID);
         if (want < 0) attr.addTransientModifier(new AttributeModifier(HEALTH_ID, want, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         if (caster.owner.getHealth() > caster.owner.getMaxHealth()) caster.owner.setHealth(caster.owner.getMaxHealth());
+    }
+
+    /** Her answer to a domain is her own domain, straight from the meter. */
+    @Override
+    public boolean awakensOnCounter() {
+        return false;
     }
 
     @Override

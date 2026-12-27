@@ -114,7 +114,7 @@ public final class CameraWork {
         on(cue().zoom(-0.06f, 14).held(), "purple_fusion");
         on(cue().kick(0.06f, 0), "purple_release");
         on(cue().kick(-0.02f, 0), "teleport", "teleport_strike", "limitless_raise");
-        on(cue().zoom(-0.05f, 16).held(), "domain_sign", "shrine_sign", "idg_sign", "yuta_domain_sign");
+        on(cue().zoom(-0.05f, 16).held(), "domain_sign", "shrine_sign", "idg_sign", "yuta_domain_sign", "miwa_still_open");
         on(cue().kick(0.05f, 0), "domain_release");
 
         // Hakari.
