@@ -114,8 +114,10 @@ public final class VoxelJackpot {
             // In his own eyes they stand further off and stay low, along the bottom of the view.
             boolean own = own(mc, e);
             Vec3 at = e.getPosition(partial);
-            float t = e.tickCount + partial, k = e.getBbWidth() / 0.6f, wide = (own ? 1.7f : 1.0f) * k, tall = own ? 0.95f : e.getBbHeight() * 1.3f, step = tall / CELLS, half = Math.min(step, wide * Mth.TWO_PI / BARS) * 0.42f;
-            float turn = own ? e.getViewYRot(partial) : ((LivingEntity) e).yBodyRotO + Mth.wrapDegrees(((LivingEntity) e).yBodyRot - ((LivingEntity) e).yBodyRotO) * partial;
+            float t = e.tickCount + partial, k = e.getBbWidth() / 0.6f, wide = (own ? 1.7f : 1.0f) * k, tall = own ? 0.6f : e.getBbHeight() * 1.3f, step = tall / CELLS, half = Math.min(step, wide * Mth.TWO_PI / BARS) * 0.42f;
+            // Seen over his own shoulder: only the bars at his sides may stand up, and none past his chest.
+            boolean mine = e == mc.player && !own;
+            float turn = own || mine ? e.getViewYRot(partial) : ((LivingEntity) e).yBodyRotO + Mth.wrapDegrees(((LivingEntity) e).yBodyRot - ((LivingEntity) e).yBodyRotO) * partial;
             ps.pushPose();
             ps.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
             ps.rotate(new org.joml.Quaternionf().rotationY(-turn * Mth.DEG_TO_RAD));
@@ -126,13 +128,13 @@ public final class VoxelJackpot {
                     // Down each quarter from the side: the two sides take turns at the bands, so no two bars beside each other are the same.
                     int q = i % (BARS / 2) < BARS / 4 ? i % (BARS / 4) : BARS / 4 - 1 - i % (BARS / 4);
                     int band = Math.min(bands - 1, q * 2 + (Mth.cos(a) > 0 ? 0 : 1));
-                    float now = Mth.clamp(level(band, t), 0.04f, 1), top = peak(band, now), r = wide * (1 + 0.1f * bass), x = Mth.cos(a) * r, z = Mth.sin(a) * r, high = now * CELLS;
+                    float room = mine ? 0.18f + 0.37f * Mth.cos(a) * Mth.cos(a) : 1, now = Mth.clamp(level(band, t), 0.04f, 1), top = peak(band, now) * room, r = wide * (1 + 0.1f * bass), x = Mth.cos(a) * r, z = Mth.sin(a) * r, high = now * room * CELLS;
                     for (int j = 0; j < CELLS && j < high; j++) {
-                        float full = Math.min(1, high - j), up = j / (float) CELLS;
+                        float full = Math.min(1, high - j), up = j / (CELLS * room);
                         int col = up < 0.25f ? JADE.mid() : up < 0.55f ? JADE.edge() : up < 0.8f ? JADE.core2() : GOLD;
                         Voxels.cube(pose, buf, x, (j + 0.5f) * step, z, half * full, col, 63);
                     }
-                    Voxels.cube(pose, buf, x, (top * CELLS + 0.9f) * step, z, half * 0.7f, top > 0.8f ? GOLD : JADE.core(), 63);
+                    Voxels.cube(pose, buf, x, (top * CELLS + 0.9f) * step, z, half * 0.7f, top > 0.8f * room ? GOLD : JADE.core(), 63);
                 }
                 // On the ground, a ring that jumps out with the bass, with money in it.
                 for (int i = 0; i < 40; i++) {
@@ -149,19 +151,20 @@ public final class VoxelJackpot {
         Minecraft mc = Minecraft.getInstance();
         for (Entity e : level.entitiesForRendering()) {
             if (!has(e)) continue;
-            boolean own = own(mc, e);
+            // (Low and off to the sides for whoever is him.)
+            boolean own = e == mc.player;
             Vec3 at = e.position();
             float loud = (level(0, e.tickCount) + level(1, e.tickCount) + level(6, e.tickCount)) / 3;
             double moving = e.getDeltaMovement().horizontalDistance();
             for (int i = 0; i < (own ? 1 : 2) + (int) (4 * loud) + (moving > 0.12 ? 3 : 0); i++) {
                 double a = R.nextDouble() * Mth.TWO_PI, d = (own ? 1.5 + 1.5 * R.nextDouble() : 0.9 + 0.3 * R.nextDouble()) * e.getBbWidth() / 0.6;
                 Voxels.Bit b = new Voxels.Bit(at.add(Math.cos(a) * d, own ? 0.1 : R.nextDouble() * e.getBbHeight(), Math.sin(a) * d),
-                        new Vec3(-Math.sin(a) * 0.025, 0.06 + (0.08 + 0.2 * loud) * R.nextDouble(), Math.cos(a) * 0.025), 0.06f + 0.12f * R.nextFloat() * R.nextFloat(),
+                        new Vec3(-Math.sin(a) * 0.025, 0.06 + (0.08 + (own ? 0.04 : 0.2) * loud) * R.nextDouble(), Math.cos(a) * 0.025), 0.06f + 0.12f * R.nextFloat() * R.nextFloat(),
                         i == 0 ? JADE.core2() : JADE.edge(), JADE.thick(), 12 + R.nextInt(12), 0);
                 b.drag = 0.98f;
                 Voxels.add(b);
             }
-            if (R.nextInt(4) == 0) coin(at.add(0, own ? 0.3 : 1.1, 0), 0.12, 0);
+            if (!own && R.nextInt(4) == 0) coin(at.add(0, 1.1, 0), 0.12, 0);
             if (R.nextInt(3) == 0) {
                 Voxels.Bit b = Voxels.clod(level, at.add(0, 1, 0), 0.8 + 1.6 * R.nextDouble(), R, JADE.edge(), 22, 0);
                 if (b != null) {
