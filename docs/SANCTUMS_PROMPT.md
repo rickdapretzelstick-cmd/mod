@@ -16,89 +16,99 @@ used, the kit is yours, control returns). A minute only holds if it changes: no 
 the point, one full silence before each answer, and nothing as loud as the answer before it. Escape skips to the end and
 still gives the kit.
 
+**The scene is about its relic.** Each one is seen in the first act (before you know what it is), matters in the middle,
+is what makes the answer possible, and is used in a way that shows what the kit does. Test: take the relic out, and the
+scene must stop making sense.
+
 ## The six
 
 ### 1. The Long Span (Gojo's kit: nothing reaches you) · relic: the Far Thread
 - **Place:** mountains. A pale bridge over a dry gorge to a round tower, seven arches each smaller than the last, so the
   tower looks farther than it is. Calcite, smooth quartz, prismarine, blue glass. **Relic:** a spool of pale thread that
   never runs out.
+- **Why this relic:** the thread measures the distance between you and everything else, and it never runs out. So nothing arrives.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | You start across. Wind. The tower gets no closer | From the gorge floor, tiny figure; then level, tracking |
-| 10-22 | The bridge begins to fall away behind you, arch by arch. You run | Low behind your heels, stone dropping out of frame |
+| 0-10 | A pale thread runs along the rail, out of sight toward the tower. You follow it across. The tower gets no closer | From the gorge floor, tiny figure; then level, tracking |
+| 10-22 | The bridge falls away behind you, arch by arch. You run. Only the thread doesn't fall: it hangs in the air where the rail was | Low behind your heels, stone dropping out of frame |
 | 22-34 | The tower breaks too. Its whole top comes down at you, and there is nowhere left to go | Up past your shoulder; then straight down on you, the shadow growing |
-| 34-38 | You stop running and turn. One palm up. Silence | Slow push in on the hand |
-| 38-48 | Everything halts a hand's width away: hundreds of blocks, hanging. You walk through, and they lean aside | One long orbit through the frozen fall |
-| 48-56 | The spool hangs turning in the open tower. You take the loose end and wind it once round your wrist; it sinks in as blue light | Close on the wrist, then your face lit from below |
+| 34-38 | You stop. You take hold of the thread, and raise the other palm. Silence | Slow push in on the hand |
+| 38-48 | The thread pulls taut and everything halts a hand's width away: hundreds of blocks, hanging, a line of thread between each and you. You follow it through them to the tower | One long orbit through the frozen fall |
+| 48-56 | The spool it all came from hangs turning in the open tower, still full. You wind the thread once round your wrist; it sinks in as blue light | Close on the wrist, then your face lit from below |
 | 56-60 | You lower your hand. All of it drops at once behind you | Held wide; you don't look back |
 
 ### 2. The Drop Forge (Yuji's kit: hit it back) · relic: the Anvil Heart
 - **Place:** badlands and savanna. A sunken pit with stepped seats and a cracked iron floor under a giant chained hammer.
   Blackstone, iron, red terracotta, green copper. **Relic:** a fist-sized knot of iron, still glowing.
+- **Why this relic:** it is what makes the hammer hit. You take the blow's own strength out of it, and keep it.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-9 | Down the steps. The gate falls shut and the forges light one by one | Behind your shoulder, then up the length of the chain |
-| 9-22 | First drop: you dive clear. Second: closer. The floor buckles in rings | Whip-fast side shots; one from the hammer's face, falling |
+| 0-9 | Down the steps. High in the hammer's head something glows, and beats like a pulse. The gate falls shut | Behind your shoulder, then up the length of the chain |
+| 9-22 | First drop: you dive clear. Second: closer. The glow flares just before each one; you see it, and start to count | Whip-fast side shots; one from the hammer's face, falling |
 | 22-34 | Third drop: you catch it on both arms. It drives you to one knee, and it does not stop pressing | Close and low, arms shaking, sparks |
-| 34-40 | It lifts for the last time, higher than before. You stand. You set your feet. Silence | Straight down from the hammer; cut to your feet |
-| 40-48 | It falls, and you go up to meet it. One beat of nothing at contact. Then the crack climbs the hammer and it bursts | Side-on, level with the fist; then wide, two halves passing you |
-| 48-56 | The glowing heart drops into your palm. You close your fist; red light runs up the arm in the veins of the iron | From inside the closing hand, then up the arm |
+| 34-40 | It lifts for the last time. Through a crack you see the heart itself. You stand, and set your feet to its beat. Silence | Straight down from the hammer; cut to your feet |
+| 40-48 | The heart flares, it falls, and you go up to meet it on the beat. One moment of nothing at contact. Then the crack climbs the hammer and it bursts | Side-on, level with the fist; then wide, two halves passing you |
+| 48-56 | The heart drops into your palm, still beating, now in time with you. You close your fist; red light runs up the arm in the veins of the iron | From inside the closing hand, then up the arm |
 | 56-60 | You shake the hand out once. The halves are still ringing | From the top seats, you alone on the floor |
 
 ### 3. The Counting House (Hakari's kit: bet everything) · relic: the Edge Coin
 - **Place:** plains and desert. A tall sinking hall, coin drawers up every wall, a balance scale three storeys high. Dark
   oak, gold, emerald, copper bulbs. **Relic:** a thick six-sided coin, blank on both faces.
+- **Why this relic:** it is the only thing you have. It pays out only when you put everything on it.
 
 | Seconds | What happens | Camera |
 |---|---|---|
 | 0-10 | Lamps light row by row ahead of you. A coin lies on the counter. You take it | Gliding down the aisle, ahead of you |
-| 10-22 | You put it on the scale. The scale answers with a ton of gold, and the hall starts to tip | Up the scale's arm; the floor line tilting |
+| 10-22 | You bet it on the scale. The scale answers with a ton of gold, throws your coin back, and the hall starts to tip | Up the scale's arm; the floor line tilting |
 | 22-34 | You slide, leap from drawer to drawer, and lose the coin; it rolls for the drop | Racing beside the coin; you behind it, out of focus |
 | 34-40 | You catch it at the edge. You look at it. You grin, and flip it. Silence | Riding up with the coin, over the top |
-| 40-49 | You jump onto the empty pan yourself. It slams down; the gold goes up; every drawer in the hall bursts | Under the pan as it lands; then wide, a storm of gold |
-| 49-56 | The coin is still in the air. You snatch it without looking and press it to your chest; green light rings out | Close on the hand; one full orbit |
-| 56-60 | The hall settles, level at last. One last coin lands on its edge | On the floor, the coin sharp, you beyond it |
+| 40-49 | While it spins you jump onto the empty pan: the bet is you. It slams down; the gold goes up; every drawer in the hall bursts | Under the pan as it lands; then wide, a storm of gold |
+| 49-56 | The coin is still in the air, and both its faces are now struck with light. You snatch it without looking and press it to your chest; green light rings out | Close on the hand; one full orbit |
+| 56-60 | The hall settles, level at last. One plain coin from the heap lands on its edge | On the floor, the coin sharp, you beyond it |
 
 ### 4. The Twin Bells (Yuta's kit: never fighting alone) · relic: the Second Tongue
 - **Place:** cherry grove and flower forest. Two slim towers leaning together, joined by a rope bridge, one bell whole and
   one cracked. White terracotta, cherry wood, pink glass, candles. **Relic:** a small silver bell with two clappers.
+- **Why this relic:** a bell can't sound without its tongue. The big bell's is missing, and the other tower has had it all along.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | Petals, no sound. You climb, and ring the whole bell. Nothing | Rising outside the tower as you climb inside it |
-| 12-24 | The candles go out below you, floor by floor. The dark climbs. You ring harder; still nothing | Down the stairwell; back to your hands on the rope |
+| 0-12 | Petals, no sound. You climb, and ring the whole bell. Nothing: there is no tongue in it, only a cut cord | Rising outside the tower as you climb inside it |
+| 12-24 | The candles go out below you, floor by floor. The dark climbs. From the other tower comes a faint silver tap. Somebody else's bell, or the rest of this one | Down the stairwell; then across the gap, to a glint |
 | 24-35 | You run the bridge to the other tower while the ropes let go behind you. You fall the last stretch and catch the sill | Level with the bridge, both towers in frame |
-| 35-41 | The bell here is cracked. You don't ring it. You rest your palm on it. Silence | Very close: hand, crack, breath |
-| 41-50 | Far behind you the first bell moves by itself. Both swing in time, and it sounds. A ring of petals rolls out over the forest and every candle lights | Pulling back between the towers, farther and farther |
-| 50-56 | The small bell slides down the rope into your hand. You ring it once and it breaks into two lights, one to each hand | Close, two lights in your eyes |
+| 35-41 | The bell here is cracked, and hung inside it on the same cut cord is the small silver one. You rest your palm on the crack. Silence | Very close: hand, crack, breath |
+| 41-50 | The small bell stirs; both its clappers move, and far behind you the first bell answers. Both swing in time, and it sounds. A ring of petals rolls out over the forest and every candle lights | Pulling back between the towers, farther and farther |
+| 50-56 | The cord lets the small bell down into your hand. You ring it once and it parts into two lights, one to each hand | Close, two lights in your eyes |
 | 56-60 | You start back across. The bridge is whole | Long, still, from the trees |
 
 ### 5. The Last Light (Ryu's kit: one enormous shot) · relic: the Burning Glass
 - **Place:** beach and stony shore. A squat lighthouse on a rock battery with a lens far too big for it, dead, aimed out to
-  sea. Deepslate, copper, cyan glass, sea lanterns. **Relic:** a round shard of the lens, hot to the touch.
+  sea. Deepslate, copper, cyan glass, sea lanterns. **Relic:** the round eye from the middle of the lens, hot to the touch.
+- **Why this relic:** it turns everything you put in into one line. Without it the lamp is only a lamp.
 
 | Seconds | What happens | Camera |
 |---|---|---|
 | 0-10 | Storm. Waves over the rocks. You shoulder the door open | From the sea, low, lightning behind the tower |
-| 10-21 | You throw the lever. A flicker, then it dies. A wave takes out the seaward wall | Inside, water coming at the camera |
-| 21-33 | A wave higher than the tower stands up on the horizon. The lens is dark | Over your shoulder; the wave keeps rising |
-| 33-41 | You put both hands on the housing. Light creeps up the seams, pane by pane. Your boots slide back. Silence | Macro on the seams, the hands, the feet |
-| 41-50 | It fires. The recoil cracks the floor. The beam goes through the wave, the storm and the clouds, and keeps going | From far out at sea: a thread, then the whole sky white |
-| 50-56 | One shard is left glowing in the frame. You take it bare-handed and close both hands on it; cyan shines between the fingers | Close; steam off your hands |
+| 10-21 | You throw the lever. Weak light scatters everywhere: the middle of the lens is an empty socket. A wave breaks in, and washes the glass eye across the floor | Inside, water coming at the camera |
+| 21-33 | A wave higher than the tower stands up on the horizon. You go under after the glass, and come up holding it | Over your shoulder; the wave keeps rising |
+| 33-41 | You set it in the socket and hold it there with both hands. Light creeps up the seams, pane by pane. Your boots slide back. Silence | Macro on the seams, the hands, the feet |
+| 41-50 | Every scrap of it goes through the glass, and it fires. The recoil cracks the floor. The beam goes through the wave, the storm and the clouds, and keeps going | From far out at sea: a thread, then the whole sky white |
+| 50-56 | The lens is spent; only the eye still glows. You take it out bare-handed and close both hands on it; cyan shines between the fingers | Close; steam off your hands |
 | 56-60 | Clear sky in one straight strip. Warm rain | Behind you, looking out |
 
 ### 6. The Quiet Weir (Miwa's kit: one clean draw) · relic: the Weir Blade
 - **Place:** snowy taiga and river country. A low hall over a black pool, one sheet of water falling before a stone stand.
   Spruce, dark prismarine, packed ice, blue lanterns. **Relic:** a straight, guardless blade the colour of deep ice.
+- **Why this relic:** it is what keeps the water still. It can be drawn once, so it has to be the right moment.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | Snow outside. You step in, and the sound of it stops. You cross the pool on stepping stones | One long, level side view |
-| 12-24 | The lanterns go out from the door inward. Shapes of water stand up in the pool behind you | Still; only the dark moves |
-| 24-34 | They close in. One cuts your sleeve, one your cheek. You keep walking. You kneel at the stand | Close, slow, their edges passing the lens |
-| 34-42 | All of them raise their arms. Your hand finds the grip through the falling water. Silence. One drop leaves the beam | Extreme close on the drop |
+| 0-12 | Snow outside. You step in, and the sound of it stops. Past the falling water a blade stands sheathed in the stone. You cross the pool toward it | One long, level side view |
+| 12-24 | The lanterns go out from the door inward. With each one, a ripple runs from the stand, and a shape of water stands up in the pool behind you | Still; only the dark moves |
+| 24-34 | They close in. One cuts your sleeve, one your cheek. You keep walking, and look only at the blade. You kneel at the stand | Close, slow, their edges passing the lens |
+| 34-42 | All of them raise their arms. Your hand closes on the grip through the falling water, and doesn't draw. Not yet. Silence. One drop leaves the beam | Extreme close on the drop |
 | 42-49 | The draw. One white line across the whole picture. Everything stops; the falling water is in two halves, and stays so | Flat and wide, a single frame of line, then held |
 | 49-56 | The shapes fall as rain. You slide the blade home, slowly. At the click it turns to pale light along your side | On the hands; the click on the cut |
 | 56-60 | The water closes. Every lantern comes back | The opening view again, now lit |
@@ -114,6 +124,7 @@ still gives the kit.
 
 ## The bar for the animation
 
+- The relic, or a sign of it (a glow, a glint), is on screen in the first third of every scene.
 - Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each relic is taken and used in its own way. Anticipation, contact,
   follow-through and settle in each; weight in the hips; feet planted (docs/ANIMATION.md).
 - The hand meets the relic: the relic is drawn in the world until the contact tick and in the fist from that tick, same place,
