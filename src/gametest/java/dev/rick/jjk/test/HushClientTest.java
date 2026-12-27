@@ -141,6 +141,9 @@ public class HushClientTest implements FabricClientGameTest {
                     else if (w[0].equals("hold")) ctx.getInput().holdKey(k);
                     else ctx.getInput().releaseKey(k);
                 }
+                // Why the last key did nothing.
+                case "why" -> server.runOnServer(srv -> System.out.println("[hush] refused: "
+                        + dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).lastRefusal));
                 case "burst" -> {
                     String[] b = w[1].split(" ");
                     for (int i = 0; i < Integer.parseInt(b[1]); i++) {

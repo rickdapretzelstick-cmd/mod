@@ -199,7 +199,8 @@ public final class Voxels {
                 ClientFx.sound("blue_spawn", pos, 1.2f, 1f);
                 if (mine && s > 0.65f && s < 0.75f) ScreenEffects.flash(0x7070D0FF, 7);
                 Flashes.flash(pos, 2.6f * k, 0.6f * k, ClientFx.BLUE, 0.7f, 14, now);
-                BLASTS.add(new Blast(pos, 0.75f * k, 15, 9, BLUE, BLUE, true, 0));
+                // It opens within arm's reach: small enough in Gojo's own eyes to see who is in it.
+                BLASTS.add(new Blast(pos, (mine && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 0.42f : 0.75f) * k, 15, 9, BLUE, BLUE, true, 0));
                 // From all round, winding in; and the ground under it with them.
                 for (int i = 0; i < 130 * Math.min(1, k); i++) {
                     Vec3 d = way(r);
