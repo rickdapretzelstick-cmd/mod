@@ -9,6 +9,7 @@ import dev.rick.jjk.client.anim.Clip;
 import dev.rick.jjk.client.anim.PoseFrame;
 import dev.rick.jjk.client.model.BbModel;
 import dev.rick.jjk.client.model.BbModels;
+import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.client.render.RikaRenderer;
 import dev.rick.jjk.firstdeath.Keepsakes;
 import dev.rick.jjk.firstdeath.Thought;
@@ -60,6 +61,8 @@ final class BrokenMileScene extends Scene {
             SHADOW = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/two_shadows.png"));
     /** The lanterns, from the nearest to where they kneel outward; the third is the last one, across the road. */
     private static final int[][] LAMPS = {{-3, 0}, {-9, 0}, {-3, 9}, {3, 0}, {9, 0}, {15, 1}, {20, 5}, {25, 12}};
+    /** How far over the stopped van leans (radians). */
+    private static final float LEAN = 0.03f;
     /** Where the headlights' light has been put. */
     private final List<int[]> lit = new ArrayList<>();
 
@@ -114,7 +117,7 @@ final class BrokenMileScene extends Scene {
         float rock = t >= ROLL ? 0 : 0.012f * Mth.sin(t * 0.9f), spun = t >= ROLL ? 0 : t * 0.375f / 0.36f;
         ps.pushPose();
         ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
-        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw() - turn)).rotateX(t >= ROLL ? 0.03f : 0).rotateZ(rock));
+        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw() - turn)).rotateX(t >= ROLL ? LEAN : 0).rotateZ(rock));
         c.submitCustomGeometry(ps, PAINT, (pose, b) -> m.put(pose, b, "van", SceneMesh.OUT, 0, false, 99, i -> light));
         c.submitCustomGeometry(ps, SHINE, (pose, b) -> {
             m.put(pose, b, "van", SceneMesh.LIT, 0, false, 99, i -> light);
@@ -122,7 +125,8 @@ final class BrokenMileScene extends Scene {
         // (Where one looks from, as the van has it.)
         double a = Math.toRadians(s.yaw() + turn), dx = cam.x - o.x, dz = cam.z - o.z;
         Vec3 eye = new Vec3(dx * Math.cos(a) + dz * Math.sin(a), cam.y - o.y, -dx * Math.sin(a) + dz * Math.cos(a));
-        c.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, b) -> beams(pose, b, eye));
+        // (Not the game's lightning: that hides whatever light or shadow is drawn behind it later.)
+        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (pose, b) -> beams(pose, b, eye, t >= ROLL ? LEAN : 0));
         for (float x : new float[] {-1.45f, 1.5f}) for (int e = -1; e <= 1; e += 2) {
             ps.pushPose();
             ps.translate(x, 0.36f, e * 0.96f);
@@ -134,7 +138,7 @@ final class BrokenMileScene extends Scene {
     }
 
     /** What its lamps throw: a pool on the wet road, a cone from each, a glare for whoever looks into them. All of it fades to nothing. */
-    private static void beams(PoseStack.Pose p, VertexConsumer b, Vec3 eye) {
+    private static void beams(PoseStack.Pose p, VertexConsumer b, Vec3 eye, float lean) {
         for (int e = -1; e <= 1; e += 2) {
             Vec3 lamp = new Vec3(2.4, 0.78, e * 0.66), end = new Vec3(11, 0.35, e * 1.2);
             for (int i = 0; i < 9; i++) {
@@ -145,9 +149,9 @@ final class BrokenMileScene extends Scene {
             for (int side = -1; side <= 1; side += 2) {
                 // (One pool a hair above the other: level with each other they would flicker where they cross.)
                 double y = e < 0 ? 0.025 : 0.04;
-                Vec3 near = new Vec3(2.7, y, e * 0.6), mid = new Vec3(6, y, e * 0.8), far = new Vec3(12.5, y, e);
-                pool(p, b, side, near, 0.10f, near.add(0, 0, side * 0.7), mid.add(0, 0, side * 1.7), mid, 0.34f);
-                pool(p, b, side, mid, 0.34f, mid.add(0, 0, side * 1.7), far.add(0, 0, side * 2.3), far, 0);
+                Vec3 near = flatly(2.7, y, e * 0.6, lean), mid = flatly(6, y, e * 0.8, lean), far = flatly(12.5, y, e, lean);
+                pool(p, b, side, near, 0.10f, flatly(2.7, y, e * 0.6 + side * 0.7, lean), flatly(6, y, e * 0.8 + side * 1.7, lean), mid, 0.34f);
+                pool(p, b, side, mid, 0.34f, flatly(6, y, e * 0.8 + side * 1.7, lean), flatly(12.5, y, e + side * 2.3, lean), far, 0);
             }
             Vec3 to = eye.subtract(lamp).normalize(), right = to.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(to);
             // (Full on from in front, gone from the side.)
@@ -158,6 +162,11 @@ final class BrokenMileScene extends Scene {
                 fade(p, b, at, ring[1] * on, at.add(right.scale(Math.cos(a0) * ring[0])).add(up.scale(Math.sin(a0) * ring[0])), at.add(right.scale(Math.cos(a1) * ring[0])).add(up.scale(Math.sin(a1) * ring[0])), at, ring[1] * on);
             }
         }
+    }
+
+    /** A point {@code y} over the road, as the van has it: the road doesn't lean when the van does. */
+    private static Vec3 flatly(double x, double y, double z, float lean) {
+        return new Vec3(x, y + z * Math.tan(lean), z);
     }
 
     /** The same lying on the road, seen from above only (its two sides would flicker through each other). */
@@ -182,13 +191,13 @@ final class BrokenMileScene extends Scene {
 
     /** On the road before them, long: theirs, and the one hand in hand with it. */
     private static void shadows(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float in) {
-        Vec3 o = s.at(KNEES.x, 0.05, KNEES.z);
+        Vec3 o = s.at(KNEES.x, 0.07, KNEES.z);
         float wide = 2.3f, x0 = -0.352f * wide, x1 = x0 + wide, z0 = -0.06f, z1 = z0 + 4.3f * (0.5f + 0.5f * in);
         int color = Math.round(235 * in) << 24 | 0xFFFFFF;
         ps.pushPose();
         ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-        c.submitCustomGeometry(ps, SHADOW, (p, b) -> {
+        c.order(1).submitCustomGeometry(ps, SHADOW, (p, b) -> {
             float[][] q = {{x0, z0, 0, 1}, {x0, z1, 0, 0}, {x1, z1, 1, 0}, {x1, z0, 1, 1}};
             for (float[] v : q) b.addVertex(p, v[0], 0, v[1]).setColor(color).setUv(v[2], v[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 1, 0);
         });
