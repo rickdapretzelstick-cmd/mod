@@ -1361,6 +1361,314 @@
    "download_sha256": "81fba6009d1b3e48c258b122eef735ed27e86a2dcace9b6a2c93d05b80c83515",
    "downloaded": "2026-12-18",
    "member": "8-wet-squish-slurp-impacts/independent_nu_ljudbank-wet_squish_slurp_impacts.7z.d/impsplat/impactsplat01.mp3.flac"
+  },
+  "air-whoosh/whoosh2_0.wav": {
+   "entry": "https://opengameart.org/content/air-whoosh",
+   "title": "air-whoosh",
+   "author": "pyranostudios",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "whoosh2_0.wav",
+   "download_sha256": "d3fbff5bb78b289af16b2dfa29083f07ef83b0cbaff4514c48dfda16d082b468",
+   "downloaded": "2026-12-27",
+   "member": "air-whoosh/whoosh2_0.wav"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg"
+  },
+  "underwater-or-space-engine-rumble/deep_rumble.ogg": {
+   "entry": "https://opengameart.org/content/underwater-or-space-engine-rumble",
+   "title": "underwater-or-space-engine-rumble",
+   "author": "gmason",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "deep_rumble.ogg",
+   "download_sha256": "fd107cd69bb2204e07325a2505ef2be74d7ba2432b0f3a8763f46c0c1cee4e12",
+   "downloaded": "2026-12-27",
+   "member": "underwater-or-space-engine-rumble/deep_rumble.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg"
+  },
+  "battle-at-sea/cannon_hit_wall_no_splash.ogg": {
+   "entry": "https://opengameart.org/content/battle-at-sea",
+   "title": "battle-at-sea",
+   "author": "thimras",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "cannon_hit_wall_no_splash.ogg",
+   "download_sha256": "7ae0a35447ca22ec446db9a6aa3e96be51c32814da1bf11fc6ce718367d7f4dd",
+   "downloaded": "2026-12-27",
+   "member": "battle-at-sea/cannon_hit_wall_no_splash.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75-cc0-breaking-falling-hit-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2026-12-27",
+   "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg"
+  },
+  "various-sound-effects-0/break_stone.wav": {
+   "entry": "https://opengameart.org/content/various-sound-effects-0",
+   "title": "various-sound-effects-0",
+   "author": "spring-spring",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "break_stone.wav",
+   "download_sha256": "8e3ed312e12791be6d6bbcf02a1889fb3913e420b85c796e4236319e23414df2",
+   "downloaded": "2026-12-27",
+   "member": "various-sound-effects-0/break_stone.wav"
+  },
+  "earthquake-and-open-sesame/shake.flac": {
+   "entry": "https://opengameart.org/content/earthquake-and-open-sesame",
+   "title": "earthquake-and-open-sesame",
+   "author": "mieki256",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "shake.flac",
+   "download_sha256": "344a5703ac9ee0b7cf28e007f522d6ec24426447c4ff3cae8e57dec48eda1ba9",
+   "downloaded": "2026-12-27",
+   "member": "earthquake-and-open-sesame/shake.flac"
+  },
+  "electricity-game-sound-pack/snaploop.wav": {
+   "entry": "https://opengameart.org/content/electricity-game-sound-pack",
+   "title": "electricity-game-sound-pack",
+   "author": "faxcorp",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "snaploop.wav",
+   "download_sha256": "350f26e58c47d2f061b0aa6681c245357258cb3084bcb0c48d34ddc8fca28cde",
+   "downloaded": "2026-12-27",
+   "member": "electricity-game-sound-pack/snaploop.wav"
+  },
+  "battle-at-sea/ship_ram_ship_1.ogg": {
+   "entry": "https://opengameart.org/content/battle-at-sea",
+   "title": "battle-at-sea",
+   "author": "thimras",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "ship_ram_ship_1.ogg",
+   "download_sha256": "77f185e2210bb5ad0dcaba8f0e7f7b0b31b9110f152f033363c6981f6e2cb841",
+   "downloaded": "2026-12-27",
+   "member": "battle-at-sea/ship_ram_ship_1.ogg"
+  },
+  "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg": {
+   "entry": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "title": "25-cc0-bang-firework-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "25-CC0-bang-sfx.zip",
+   "download_sha256": "c0c9ecc11e2dc0d190f0cced755569858234b8528286bc83becb6314c663407f",
+   "downloaded": "2026-12-27",
+   "member": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg"
+  },
+  "battle-at-sea/cannon_fire_1.ogg": {
+   "entry": "https://opengameart.org/content/battle-at-sea",
+   "title": "battle-at-sea",
+   "author": "thimras",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "cannon_fire_1.ogg",
+   "download_sha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d",
+   "downloaded": "2026-12-27",
+   "member": "battle-at-sea/cannon_fire_1.ogg"
+  },
+  "storm-arwen-2022/storm_arwen_2022.flac": {
+   "entry": "https://opengameart.org/content/storm-arwen-2022",
+   "title": "storm-arwen-2022",
+   "author": "tsorthan-grove",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "storm_arwen_2022.flac",
+   "download_sha256": "ca24175b6ee7e180d64f393988d07c7d48e89714072cd1ffde6af768bbbab1df",
+   "downloaded": "2026-12-27",
+   "member": "storm-arwen-2022/storm_arwen_2022.flac"
+  },
+  "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/bang_03.ogg": {
+   "entry": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "title": "25-cc0-bang-firework-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "25-CC0-bang-sfx.zip",
+   "download_sha256": "c0c9ecc11e2dc0d190f0cced755569858234b8528286bc83becb6314c663407f",
+   "downloaded": "2026-12-27",
+   "member": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/bang_03.ogg"
+  },
+  "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/fw_loop.ogg": {
+   "entry": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "title": "25-cc0-bang-firework-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "25-CC0-bang-sfx.zip",
+   "download_sha256": "c0c9ecc11e2dc0d190f0cced755569858234b8528286bc83becb6314c663407f",
+   "downloaded": "2026-12-27",
+   "member": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/fw_loop.ogg"
   }
  },
  "files": {
@@ -2024,48 +2332,6 @@
    },
    "tier": "recording (decent)"
   },
-  "blue_cast.ogg": {
-   "event": "blue_cast",
-   "vanilla": [
-    "item/crossbow/loading_middle3",
-    1.587
-   ]
-  },
-  "blue_spawn.ogg": {
-   "event": "blue_spawn",
-   "vanilla": [
-    "mob/enderdragon/wings5",
-    2.0
-   ]
-  },
-  "blue_hum.ogg": {
-   "event": "blue_hum",
-   "vanilla": [
-    "block/respawn_anchor/set_spawn2",
-    2.0
-   ]
-  },
-  "blue_collapse.ogg": {
-   "event": "blue_collapse",
-   "vanilla": [
-    "item/crossbow/loading_start",
-    1.888
-   ]
-  },
-  "red_charge.ogg": {
-   "event": "red_charge",
-   "vanilla": [
-    "mob/illusion_illager/prepare_mirror",
-    1.888
-   ]
-  },
-  "red_fire.ogg": {
-   "event": "red_fire",
-   "vanilla": [
-    "entity/shulker/shoot4",
-    0.749
-   ]
-  },
   "red_explosion.ogg": {
    "event": "red_explosion",
    "built_by": "tools/build_sounds.py",
@@ -2082,27 +2348,6 @@
     "total": 2.007,
     "bar": 1.943
    }
-  },
-  "red_amplified.ogg": {
-   "event": "red_amplified",
-   "vanilla": [
-    "entity/shulker/shoot4",
-    0.5
-   ]
-  },
-  "purple_form.ogg": {
-   "event": "purple_form",
-   "vanilla": [
-    "mob/enderdragon/growl3",
-    0.841
-   ]
-  },
-  "purple_fusion.ogg": {
-   "event": "purple_fusion",
-   "vanilla": [
-    "mob/enderdragon/growl1",
-    0.794
-   ]
   },
   "purple_fire.ogg": {
    "event": "purple_fire",
@@ -2185,20 +2430,6 @@
     0.595
    ]
   },
-  "max_charge.ogg": {
-   "event": "max_charge",
-   "vanilla": [
-    "item/totem/use_totem",
-    0.749
-   ]
-  },
-  "red_compress.ogg": {
-   "event": "red_compress",
-   "vanilla": [
-    "block/respawn_anchor/set_spawn1",
-    2.0
-   ]
-  },
   "teleport_out.ogg": {
    "event": "teleport_out",
    "built_by": "tools/build_sounds.py",
@@ -2222,20 +2453,6 @@
    "vanilla": [
     "enchant/soulspeed/soulspeed7",
     1.414
-   ]
-  },
-  "max_blue_hum.ogg": {
-   "event": "max_blue_hum",
-   "vanilla": [
-    "ambient/nether/crimson_forest/addition1",
-    1.0
-   ]
-  },
-  "max_blue_collapse.ogg": {
-   "event": "max_blue_collapse",
-   "vanilla": [
-    "mob/enderdragon/wings3",
-    1.122
    ]
   },
   "max_red_explosion.ogg": {
@@ -2625,34 +2842,6 @@
     2.0
    ]
   },
-  "max_blue_wind.ogg": {
-   "event": "max_blue_wind",
-   "vanilla": [
-    "ambient/nether/soulsand_valley/wind1",
-    1.0
-   ]
-  },
-  "max_blue_absorb.ogg": {
-   "event": "max_blue_absorb",
-   "vanilla": [
-    "mob/illusion_illager/prepare_blind",
-    0.5
-   ]
-  },
-  "max_red_charge.ogg": {
-   "event": "max_red_charge",
-   "vanilla": [
-    "mob/enderdragon/growl1",
-    1.498
-   ]
-  },
-  "max_red_fire.ogg": {
-   "event": "max_red_fire",
-   "vanilla": [
-    "mob/warden/sonic_boom2",
-    1.335
-   ]
-  },
   "twofold_swing1.ogg": {
    "event": "twofold_swing1",
    "built_by": "tools/build_sounds.py",
@@ -2746,20 +2935,6 @@
    "vanilla": [
     "mob/ghast/fireball4",
     0.944
-   ]
-  },
-  "red_max_blackflash.ogg": {
-   "event": "red_max_blackflash",
-   "vanilla": [
-    "block/respawn_anchor/deplete1",
-    0.63
-   ]
-  },
-  "unlimited_purple_start.ogg": {
-   "event": "unlimited_purple_start",
-   "vanilla": [
-    "ambient/nether/soulsand_valley/ambience",
-    1.059
    ]
   },
   "unlimited_purple_explode.ogg": {
@@ -5433,6 +5608,1042 @@
    "built_by": "tools/gen_talk_sounds.py",
    "from": [],
    "processing": "synthesised"
+  },
+  "blue_cast_1.ogg": {
+   "event": "blue_cast",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.6
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 6
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "blue_cast_2.ogg": {
+   "event": "blue_cast",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.6
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 6
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "blue_spawn_1.ogg": {
+   "event": "blue_spawn",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0
+    },
+    {
+     "recording": "various-sound-effects-0/break_stone.wav",
+     "start_s": 0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "blue_spawn_2.ogg": {
+   "event": "blue_spawn",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0
+    },
+    {
+     "recording": "various-sound-effects-0/break_stone.wav",
+     "start_s": 0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "blue_hum_1.ogg": {
+   "event": "blue_hum",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 3
+    },
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.6
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "blue_hum_2.ogg": {
+   "event": "blue_hum",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 10
+    },
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 1.6
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "red_fire_1.ogg": {
+   "event": "red_fire",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 4.35
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "red_fire_2.ogg": {
+   "event": "red_fire",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 4.35
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_blue_hum_1.ogg": {
+   "event": "max_blue_hum",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 4
+    },
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.5
+    },
+    {
+     "recording": "storm-arwen-2022/storm_arwen_2022.flac",
+     "start_s": 12
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_blue_hum_2.ogg": {
+   "event": "max_blue_hum",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 12
+    },
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 1.1
+    },
+    {
+     "recording": "storm-arwen-2022/storm_arwen_2022.flac",
+     "start_s": 16
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "blue_collapse.ogg": {
+   "event": "blue_collapse",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "red_charge.ogg": {
+   "event": "red_charge",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 1.6
+    },
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "red_compress.ogg": {
+   "event": "red_compress",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/ship_ram_ship_1.ogg",
+     "start_s": 2.6
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 2.4
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "red_amplified.ogg": {
+   "event": "red_amplified",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "various-sound-effects-0/break_stone.wav",
+     "start_s": 0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_blue_wind.ogg": {
+   "event": "max_blue_wind",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "storm-arwen-2022/storm_arwen_2022.flac",
+     "start_s": 14
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 0.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_blue_absorb.ogg": {
+   "event": "max_blue_absorb",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.2
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "various-sound-effects-0/break_stone.wav",
+     "start_s": 0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_blue_collapse.ogg": {
+   "event": "max_blue_collapse",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.4
+    },
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_red_charge.ogg": {
+   "event": "max_red_charge",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.4
+    },
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 1.4
+    },
+    {
+     "recording": "storm-arwen-2022/storm_arwen_2022.flac",
+     "start_s": 15
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_red_fire.ogg": {
+   "event": "max_red_fire",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/bang_03.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 4.2
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "red_max_blackflash.ogg": {
+   "event": "red_max_blackflash",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_hit_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 2.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "purple_form.ogg": {
+   "event": "purple_form",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.4
+    },
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 5
+    },
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 0.8
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "purple_fusion.ogg": {
+   "event": "purple_fusion",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "battle-at-sea/cannon_hit_wall_no_splash.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 1.8
+    },
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/fw_loop.ogg",
+     "start_s": 6.5
+    },
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.4
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "unlimited_purple_start.ogg": {
+   "event": "unlimited_purple_start",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.3
+    },
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 5
+    },
+    {
+     "recording": "electricity-game-sound-pack/snaploop.wav",
+     "start_s": 0.2
+    },
+    {
+     "recording": "battle-at-sea/ship_destroyed_1.ogg",
+     "start_s": 3
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "25-cc0-bang-firework-sfx/25-CC0-bang-sfx.zip.d/cannon_01.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "various-sound-effects-0/break_stone.wav",
+     "start_s": 0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "max_charge.ogg": {
+   "event": "max_charge",
+   "built_by": "tools/gen_gojo_sounds.py",
+   "from": [
+    {
+     "recording": "earthquake-and-open-sesame/shake.flac",
+     "start_s": 0.4
+    },
+    {
+     "recording": "air-whoosh/whoosh2_0.wav",
+     "start_s": 3.4
+    },
+    {
+     "recording": "battle-at-sea/cannon_fire_1.ogg",
+     "start_s": 0
+    },
+    {
+     "recording": "various-sound-effects-0/break_stone.wav",
+     "start_s": 0
+    }
+   ],
+   "processing": "layered, pitched, some reversed, filtered, faded, levelled"
   }
  }
 }

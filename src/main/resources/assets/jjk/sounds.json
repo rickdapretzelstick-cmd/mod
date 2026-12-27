@@ -177,60 +177,41 @@
   },
   "blue_cast": {
     "sounds": [
-      {
-        "name": "minecraft:item/crossbow/loading_middle3",
-        "pitch": 1.587,
-        "volume": 1.25
-      }
+      "jjk:blue_cast_1",
+      "jjk:blue_cast_2"
     ],
     "subtitle": "subtitles.jjk.blue_cast"
   },
   "blue_spawn": {
     "sounds": [
-      {
-        "name": "minecraft:mob/enderdragon/wings5",
-        "pitch": 2.0,
-        "volume": 0.69
-      }
+      "jjk:blue_spawn_1",
+      "jjk:blue_spawn_2"
     ],
     "subtitle": "subtitles.jjk.blue_spawn"
   },
   "blue_hum": {
     "sounds": [
-      {
-        "name": "minecraft:block/respawn_anchor/set_spawn2",
-        "pitch": 2.0,
-        "volume": 0.33
-      }
+      "jjk:blue_hum_1",
+      "jjk:blue_hum_2"
     ],
     "subtitle": "subtitles.jjk.blue_hum"
   },
   "blue_collapse": {
     "sounds": [
-      {
-        "name": "minecraft:item/crossbow/loading_start",
-        "pitch": 1.888
-      }
+      "jjk:blue_collapse"
     ],
     "subtitle": "subtitles.jjk.blue_collapse"
   },
   "red_charge": {
     "sounds": [
-      {
-        "name": "minecraft:mob/illusion_illager/prepare_mirror",
-        "pitch": 1.888,
-        "volume": 1.11
-      }
+      "jjk:red_charge"
     ],
     "subtitle": "subtitles.jjk.red_charge"
   },
   "red_fire": {
     "sounds": [
-      {
-        "name": "minecraft:entity/shulker/shoot4",
-        "pitch": 0.749,
-        "volume": 0.89
-      }
+      "jjk:red_fire_1",
+      "jjk:red_fire_2"
     ],
     "subtitle": "subtitles.jjk.red_fire"
   },
@@ -245,31 +226,19 @@
   },
   "red_amplified": {
     "sounds": [
-      {
-        "name": "minecraft:entity/shulker/shoot4",
-        "pitch": 0.5,
-        "volume": 0.98
-      }
+      "jjk:red_amplified"
     ],
     "subtitle": "subtitles.jjk.red_amplified"
   },
   "purple_form": {
     "sounds": [
-      {
-        "name": "minecraft:mob/enderdragon/growl3",
-        "pitch": 0.841,
-        "volume": 0.5
-      }
+      "jjk:purple_form"
     ],
     "subtitle": "subtitles.jjk.purple_form"
   },
   "purple_fusion": {
     "sounds": [
-      {
-        "name": "minecraft:mob/enderdragon/growl1",
-        "pitch": 0.794,
-        "volume": 0.6
-      }
+      "jjk:purple_fusion"
     ],
     "subtitle": "subtitles.jjk.purple_fusion"
   },
@@ -399,21 +368,13 @@
   },
   "max_charge": {
     "sounds": [
-      {
-        "name": "minecraft:item/totem/use_totem",
-        "pitch": 0.749,
-        "volume": 0.21
-      }
+      "jjk:max_charge"
     ],
     "subtitle": "subtitles.jjk.max_charge"
   },
   "red_compress": {
     "sounds": [
-      {
-        "name": "minecraft:block/respawn_anchor/set_spawn1",
-        "pitch": 2.0,
-        "volume": 0.68
-      }
+      "jjk:red_compress"
     ],
     "subtitle": "subtitles.jjk.red_compress"
   },
@@ -438,17 +399,14 @@
   },
   "max_blue_hum": {
     "sounds": [
-      "minecraft:ambient/nether/crimson_forest/addition1"
+      "jjk:max_blue_hum_1",
+      "jjk:max_blue_hum_2"
     ],
     "subtitle": "subtitles.jjk.max_blue_hum"
   },
   "max_blue_collapse": {
     "sounds": [
-      {
-        "name": "minecraft:mob/enderdragon/wings3",
-        "pitch": 1.122,
-        "volume": 0.42
-      }
+      "jjk:max_blue_collapse"
     ],
     "subtitle": "subtitles.jjk.max_blue_collapse"
   },
@@ -841,33 +799,22 @@
   },
   "max_blue_wind": {
     "sounds": [
-      "minecraft:ambient/nether/soulsand_valley/wind1"
+      "jjk:max_blue_wind"
     ]
   },
   "max_blue_absorb": {
     "sounds": [
-      {
-        "name": "minecraft:mob/illusion_illager/prepare_blind",
-        "pitch": 0.5
-      }
+      "jjk:max_blue_absorb"
     ]
   },
   "max_red_charge": {
     "sounds": [
-      {
-        "name": "minecraft:mob/enderdragon/growl1",
-        "pitch": 1.498,
-        "volume": 0.61
-      }
+      "jjk:max_red_charge"
     ]
   },
   "max_red_fire": {
     "sounds": [
-      {
-        "name": "minecraft:mob/warden/sonic_boom2",
-        "pitch": 1.335,
-        "volume": 0.73
-      }
+      "jjk:max_red_fire"
     ]
   },
   "clash_music": {
@@ -914,18 +861,12 @@
   },
   "red_max_blackflash": {
     "sounds": [
-      {
-        "name": "minecraft:block/respawn_anchor/deplete1",
-        "pitch": 0.63
-      }
+      "jjk:red_max_blackflash"
     ]
   },
   "unlimited_purple_start": {
     "sounds": [
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/ambience",
-        "pitch": 1.059
-      }
+      "jjk:unlimited_purple_start"
     ]
   },
   "unlimited_purple_explode": {

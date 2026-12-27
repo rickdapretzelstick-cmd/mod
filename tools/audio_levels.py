@@ -57,7 +57,11 @@ ROLE_DB = {
 }
 # Feedback that has to cut through a fight a little more (or less) than its kind.
 EVENT_DB = {"parry": -15, "guard_break": -14, "clash_hit": -16, "block": -19,
-            "miwa_deflect_loop": -20}
+            "miwa_deflect_loop": -20,
+            # Gojo (tools/gen_gojo_sounds.py): the name says charge or boom, the moment says otherwise.
+            "blue_cast": -20, "blue_spawn": -18, "blue_collapse": -16, "blue_hum": -25, "red_charge": -19, "red_compress": -18,
+            "max_blue_wind": -18, "max_blue_absorb": -15, "max_blue_hum": -21, "max_blue_collapse": -13, "max_red_charge": -17,
+            "purple_form": -18, "purple_fusion": -14, "max_charge": -17}
 
 
 def role(event):

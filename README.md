@@ -32,8 +32,9 @@ second, each swing another, the last a downslam; any move ends it; otherwise air
 Tuned after the [Jujutsu Shenanigans wiki](https://jujutsu-shenanigans.fandom.com/wiki/Honored_One) (the `gojo`,
 `red`, `maxBlue`, `maxRed` and `purple` config sections).
 
-- **Lapse Blue** (13s): aimed at someone within 35 studs, a vacuum pulls them in (5), suspends them in front of Gojo —
-  who gains melee i-frames — and he follows with an unblockable kick (7.5). Blocking stops the pull.
+- **Lapse Blue** (13s): only usable with someone in the crosshair within 35 studs who isn't blocking. The vacuum always
+  opens at the same spot, right in front of Gojo at kick distance, pulls them into it (5) and holds them there — he gains
+  melee i-frames — and he follows with an unblockable kick (7.5). Blocking during the wind-up stops the pull.
 - **Reversal Red** (20s): a short wind-up, then an orb that flies 40 studs and bursts in a 15-stud blast (12.5; half,
   with no knockback and never fatal, through a guard). Limitless during the wind-up: he teleports behind the target and
   fires it point-blank while upside down.

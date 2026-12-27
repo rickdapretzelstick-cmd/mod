@@ -122,8 +122,8 @@ public class GojoGameTests {
         Casters.get(e).enterAwakening();
     }
 
-    private static void press(LivingEntity e, AbilitySlot slot) {
-        Casters.get(e).input(slot, true, 0, 0, null);
+    private static boolean press(LivingEntity e, AbilitySlot slot) {
+        return Casters.get(e).input(slot, true, 0, 0, null);
     }
 
     private static void release(LivingEntity e, AbilitySlot slot) {
@@ -374,13 +374,36 @@ public class GojoGameTests {
     }
 
     @GameTest(maxTicks = 40, padding = 16, skyAccess = true)
-    public void lapseBlueAtNobodyWhiffs(GameTestHelper h) {
+    public void lapseBlueNeedsSomeoneOpenInTheCrosshair(GameTestHelper h) {
         floor(h, 6);
-        TrainingDummy g = gojo(h, 1, 4, null);
-        face(g, h.absoluteVec(new Vec3(8, 1.6, 4)));
+        TrainingDummy target = dummy(h, 6, 4);
+        TrainingDummy g = gojo(h, 1, 4, target);
+        AbilityCaster c = Casters.get(g);
+        // Looking away from them.
+        face(g, h.absoluteVec(new Vec3(1, 1.6, 12)));
+        h.assertTrue(!press(g, AbilitySlot.SKILL_1), "nobody in the crosshair: not used");
+        h.assertValueEqual(c.lastRefusal, "no_target", "why");
+        h.assertTrue(!c.isBusy() && c.isReady(AbilitySlot.SKILL_1), "and it costs nothing");
+        // Looking at them while they block.
+        face(g, target.getEyePosition());
+        Combat.state(target).startGuard(h.getLevel().getGameTime() - 40);
+        h.assertTrue(!press(g, AbilitySlot.SKILL_1), "they are blocking: not used");
+        h.assertValueEqual(c.lastRefusal, "guarding", "why");
+        Combat.state(target).stopGuard();
+        h.assertTrue(press(g, AbilitySlot.SKILL_1), "open and in range: used (" + c.lastRefusal + ")");
+        h.succeed();
+    }
+
+    @GameTest(maxTicks = 60, padding = 16, skyAccess = true)
+    public void lapseBlueWhiffsWhenTheyGetAway(GameTestHelper h) {
+        floor(h, 6);
+        TrainingDummy target = dummy(h, 6, 4);
+        TrainingDummy g = gojo(h, 1, 4, target);
         h.startSequence()
                 .thenExecute(() -> press(g, AbilitySlot.SKILL_1))
-                .thenIdle(JJKConfig.get().gojo.blueWindup + 2)
+                .thenIdle(3)
+                .thenExecute(target::discard)
+                .thenIdle(JJKConfig.get().gojo.blueWindup)
                 .thenExecute(() -> h.assertTrue(Casters.get(g).isCasting(BlueAbility.ID), "stuck in the whiff's endlag"))
                 .thenWaitUntil(() -> h.assertTrue(!Casters.get(g).isBusy(), "then free again"))
                 .thenSucceed();

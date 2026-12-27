@@ -15,9 +15,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Lapse Blue (JJS). Aimed at an opponent within 35 studs, a vacuum pulls them in (360-blockable); caught, they hang
- * suspended in front of Gojo, who gains melee i-frames and follows with an unblockable kick. A target low enough is
- * finished instead: kicked up and crushed by the pulled rubble. Aimed at nobody, it's a whiff with endlag.
+ * Lapse Blue (JJS). Needs an opponent in the crosshair within 35 studs who isn't blocking; without one it isn't used at all
+ * (no cost, no cooldown). Blue always opens at the same spot, right in front of Gojo at kick distance, and pulls them into
+ * it (guarding during the wind-up still blocks it); caught, they hang suspended there while Gojo has melee i-frames, and
+ * an unblockable kick follows. A target low enough is finished instead: kicked up and crushed by the pulled rubble.
  *
  * Lapse Blue MAX (the awakened version) is the steerable vortex: it appears where you aim and follows your crosshair
  * while the key is held; Gojo can walk (or hang in the air) while guiding it.
@@ -54,6 +55,20 @@ public final class BlueAbility extends Ability {
     @Override
     public int cooldown(AbilityCaster caster) {
         return max ? JJKConfig.get().maxBlue.cooldown : JJKConfig.get().gojo.blueCooldown;
+    }
+
+    /** Whoever Lapse Blue would take: in the crosshair, in range and in sight. */
+    @Nullable
+    private static net.minecraft.world.entity.LivingEntity aimedAt(net.minecraft.world.entity.LivingEntity user, @Nullable Entity hint) {
+        return Aim.target(user, JJKConfig.get().gojo.blueRange * dev.rick.jjk.progression.mastery.Mastery.param(user, "blue.range"), 12, hint);
+    }
+
+    @Override
+    public @Nullable String checkActivation(AbilityContext ctx) {
+        if (max) return null;
+        net.minecraft.world.entity.LivingEntity t = aimedAt(ctx.user(), ctx.targetHint());
+        if (t == null) return "no_target";
+        return dev.rick.jjk.core.combat.Combat.isGuarding(t) ? "guarding" : null;
     }
 
     @Override
@@ -102,15 +117,14 @@ public final class BlueAbility extends Ability {
                 return;
             }
             if (age == cfg.blueWindup) {
-                target = Aim.target(user, cfg.blueRange * dev.rick.jjk.progression.mastery.Mastery.param(user, "blue.range"), 12, hint);
+                target = aimedAt(user, hint);
+                // Always the same spot: where they will hang for the kick.
+                Fx.play(level, "blue_spawn", holdPoint().add(0, 0.9, 0), Vec3.ZERO, target == null ? 0.6f : 0.7f, user.getId());
                 if (target == null) {
-                    // A vacuum over nothing: a whiff with a little endlag.
-                    Aim.Target t = Aim.point(user, cfg.blueRange * dev.rick.jjk.progression.mastery.Mastery.param(user, "blue.range"), 6, null);
-                    Fx.play(level, "blue_spawn", t.point(), Vec3.ZERO, 0.6f, user.getId());
+                    // They got away during the wind-up: a vacuum over nothing, with a little endlag.
                     endAt = age + 10;
                     return;
                 }
-                Fx.play(level, "blue_spawn", target.getBoundingBox().getCenter(), Vec3.ZERO, 0.7f, user.getId());
                 dev.rick.jjk.core.combat.Hit pull = dev.rick.jjk.core.combat.Hit.builder(user, ID).type(dev.rick.jjk.registry.ModDamageTypes.BLUE)
                         .damage(cfg.bluePullDamage).tag(dev.rick.jjk.core.combat.AttackTag.TECHNIQUE, dev.rick.jjk.core.combat.AttackTag.LIMITLESS,
                                 dev.rick.jjk.core.combat.AttackTag.PROJECTILE)
