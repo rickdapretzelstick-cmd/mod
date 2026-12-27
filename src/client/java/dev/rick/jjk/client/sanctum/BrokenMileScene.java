@@ -413,6 +413,11 @@ final class BrokenMileScene extends Scene {
     private static final int HERS = 0xFFFF8A80;
 
     @Override
+    Voice voice(int color) {
+        return color == HERS ? new Voice("soft", 1.4f, 0.16f) : super.voice(color);
+    }
+
+    @Override
     List<Line> lines() {
         return List.of(
                 new Line(58, GIVE - 2, "That's the whole row. Nearly.", HERS),

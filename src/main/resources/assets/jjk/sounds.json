@@ -2962,5 +2962,125 @@
       }
     ],
     "subtitle": "subtitles.jjk.miwa_m1_sheath"
+  },
+  "talk_bright_a": {
+    "sounds": [
+      {
+        "name": "jjk:talk_bright_a",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_bright_e": {
+    "sounds": [
+      {
+        "name": "jjk:talk_bright_e",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_bright_i": {
+    "sounds": [
+      {
+        "name": "jjk:talk_bright_i",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_bright_o": {
+    "sounds": [
+      {
+        "name": "jjk:talk_bright_o",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_bright_u": {
+    "sounds": [
+      {
+        "name": "jjk:talk_bright_u",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_soft_a": {
+    "sounds": [
+      {
+        "name": "jjk:talk_soft_a",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_soft_e": {
+    "sounds": [
+      {
+        "name": "jjk:talk_soft_e",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_soft_i": {
+    "sounds": [
+      {
+        "name": "jjk:talk_soft_i",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_soft_o": {
+    "sounds": [
+      {
+        "name": "jjk:talk_soft_o",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_soft_u": {
+    "sounds": [
+      {
+        "name": "jjk:talk_soft_u",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_rough_a": {
+    "sounds": [
+      {
+        "name": "jjk:talk_rough_a",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_rough_e": {
+    "sounds": [
+      {
+        "name": "jjk:talk_rough_e",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_rough_i": {
+    "sounds": [
+      {
+        "name": "jjk:talk_rough_i",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_rough_o": {
+    "sounds": [
+      {
+        "name": "jjk:talk_rough_o",
+        "volume": 0.5
+      }
+    ]
+  },
+  "talk_rough_u": {
+    "sounds": [
+      {
+        "name": "jjk:talk_rough_u",
+        "volume": 0.5
+      }
+    ]
   }
 }

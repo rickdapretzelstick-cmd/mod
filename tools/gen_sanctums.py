@@ -952,8 +952,172 @@ def last_lesson():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def seven_palms():
+    """A small seaside hotel and the walk along the shore before it: the walk along x, beach and sea on -z, on +z a garden, the
+    hotel, and in it the room with a table by its long window. (sanctum/SevenPalms.java is staged on it.)"""
+    b, R = Build(), random.Random(707)
+    X, Z0, Z1 = 28, -22, 23
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    stair = lambda m, f, h='bottom': f'{m}_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
+    pane = lambda a: 'glass_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    trap = lambda m, f, h='bottom', o='true': f'{m}_trapdoor[facing={f},half={h},open={o},powered=false,waterlogged=false]'
+    LEAF = 'jungle_leaves[distance=1,persistent=true,waterlogged=false]'
+    GRASS = 'grass_block[snowy=false]'
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -7, Z0, X, -2, Z1, 'sandstone'), fill(-X, 0, Z0, X, 14, Z1, 'air')
+    # The sea, inside a rim of rock and sand; the beach comes up out of it.
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            shore = -9.5 + 1.1 * math.sin(x * 0.21) + 0.5 * math.sin(x * 0.53 + 1)
+            if z >= -3:
+                b.set(x, -1, z, GRASS)
+            elif z > shore:
+                b.set(x, -1, z, 'sand')
+            elif abs(x) == X or z == Z0:
+                b.set(x, -1, z, R.choice(['sand', 'sandstone', 'stone', 'andesite']))
+                if R.random() < 0.45:
+                    b.set(x, 0, z, R.choice(['stone', 'andesite', slab('andesite'), slab('stone')]))
+            else:
+                deep = min(4, 1 + int((shore - z) * 0.55), X - abs(x) + 1, z - Z0 + 1)
+                for y in range(1, deep + 1):
+                    b.set(x, -y, z, 'water[level=0]')
+                b.set(x, -deep - 1, z, 'sand')
+                if deep > 2 and R.random() < 0.10:
+                    b.set(x, -deep, z, 'seagrass')
+    # The walk: pale stone, a low wall on the sea side with gaps for the steps down.
+    for x in range(-X, X + 1):
+        for z in range(-2, 3):
+            b.set(x, -1, z, 'smooth_sandstone' if abs(z) == 2 or x % 6 == 0 else R.choice(['cut_sandstone', 'smooth_quartz', 'smooth_quartz', 'diorite']) if (x + z) % 2 else 'smooth_quartz')
+        if not (-3 <= x <= 1 or 12 <= x <= 14 or -16 <= x <= -14):
+            b.set(x, 0, -3, slab('smooth_quartz') if x % 4 else 'smooth_quartz')
+        b.set(x, -1, -3, 'smooth_sandstone')
+        if x % 8 == 4:
+            b.set(x, 0, 3, 'smooth_quartz'), b.set(x, 1, 3, 'lantern[hanging=false,waterlogged=false]')
+    # Loungers and parasols on the sand.
+    for x, col in ((-21, 'light_blue'), (-11, 'yellow'), (5, 'light_blue'), (18, 'yellow'), (24, 'light_blue')):
+        for y in range(3):
+            b.set(x, y, -6, 'birch_fence[east=false,north=false,south=false,waterlogged=false,west=false]')
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                b.set(x + a, 3, -6 + c, f'{col}_carpet' if a or c else f'{col}_wool')
+                if a or c:
+                    b.set(x + a, 3, -6 + c, f'{col if (a + c) % 2 else "white"}_carpet')
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                if a or c:
+                    # (carpets need something under them: birch trapdoors, shut)
+                    b.set(x + a, 2, -6 + c, trap('birch', 'north', 'top', 'false'))
+        for dx in (-1, 1):
+            b.set(x + dx, 0, -7, stair('birch', 'south')), b.set(x + dx, 0, -8, slab('birch'))
+    # Seven palms: along the garden, and two on the beach.
+    for x, z, h, dx, dz in ((-22, 5, 7, 1, -1), (-13, 5, 6, -1, -1), (-7, 5, 8, 1, 0), (9, 5, 7, 0, -1), (17, 5, 8, 1, -1), (-26, -7, 7, 1, -1), (-17, -7, 6, 1, -1)):
+        y, px, pz = 0, x, z
+        for i in range(h):
+            b.set(px, i, pz, log('jungle_log'))
+            if i in (2, h - 3):
+                px, pz = px + (dx if i == 2 else 0), pz + (dz if i != 2 else 0)
+                b.set(px, i, pz, log('jungle_log'))
+        top = h
+        b.set(px, top, pz, LEAF)
+        for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            reach_ = 4 if not (a and c) else 3
+            for i in range(1, reach_):
+                yy = top + (0 if i < 2 else -1 if i < 3 else -2)
+                q = (px + a * i, yy, pz + c * i)
+                if abs(q[0]) <= X and Z0 <= q[2] <= Z1:
+                    b.set(*q, LEAF)
+        b.set(px + 1, top - 1, pz, 'cocoa[age=2,facing=west]') if b.get(px + 1, top - 1, pz) == 'air' else None
+    # The garden.
+    for x in range(-X, X + 1):
+        for z in range(3, 8):
+            if b.get(x, 0, z) == 'air' and abs(x) > 1 and R.random() < 0.42:
+                b.set(x, 0, z, R.choice(['fern', 'short_grass', 'orange_tulip', 'pink_tulip', 'azure_bluet', 'flowering_azalea', 'fern']))
+    for z in range(3, 9):
+        for x in (-1, 0, 1):
+            b.set(x, -1, z, 'smooth_sandstone'), b.set(x, 0, z, 'air')
+
+    # ---- the hotel: white, three floors, balconies, a flat roof with plants on it
+    W, F = 'white_concrete', 'smooth_quartz'
+    fill(-14, -1, 9, 14, -1, 21, 'birch_planks')
+    fill(-15, -1, 8, 15, -1, 8, 'smooth_sandstone')
+    for level in range(3):
+        y0 = level * 4
+        for x in range(-14, 15):
+            for z in range(10, 22):
+                side, end = abs(x) == 14, z in (10, 21)
+                for y in range(y0, y0 + 4):
+                    m = 'air'
+                    if y == y0 + 3:
+                        m = F
+                    elif side or end:
+                        m = W
+                        if side and z % 4 in (0, 1) and y > y0:
+                            m = pane('z')
+                    b.set(x, y, z, m)
+        if level:
+            # The rooms up there: a door on to each balcony, shutters, washing.
+            for x in range(-13, 14):
+                k = (x + 14) % 7
+                if k in (2, 3, 4):
+                    for y in (y0, y0 + 1):
+                        b.set(x, y, 10, pane('x'))
+                b.set(x, y0 - 1, 9, slab('smooth_quartz', 'top')), b.set(x, y0 - 1, 8, slab('smooth_quartz', 'top'))
+                b.set(x, y0, 8, 'white_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]' if k else 'birch_fence[east=true,north=false,south=false,waterlogged=false,west=true]')
+                if k == 0:
+                    b.set(x, y0, 9, 'birch_planks'), b.set(x, y0 + 1, 9, R.choice(['potted_fern', 'potted_azalea_bush', 'potted_pink_tulip']))
+    fill(-14, 12, 10, 14, 12, 21, F)
+    for x in range(-14, 15):
+        for z in (10, 21):
+            b.set(x, 13, z, slab('smooth_quartz'))
+    for x, z in ((-12, 12), (-6, 12), (5, 12), (12, 12)):
+        b.set(x, 13, z, 'flowering_azalea')
+    for x in (-13, -7, 7, 13):
+        for y in range(3):
+            b.set(x, y, 8, 'quartz_pillar[axis=y]')
+
+    # The room: x -5..5, z 11..18. A long window on the sea, a door beside it, a table, a chair, a bed made up, a picture.
+    for y in range(3):
+        for z in range(11, 20):
+            b.set(-6, y, z, W), b.set(6, y, z, W)
+        for x in range(-5, 6):
+            b.set(x, y, 19, 'birch_planks' if y == 0 else W)
+    fill(-5, 0, 11, 5, 2, 18, 'air')
+    fill(-5, -1, 11, 5, -1, 18, 'stripped_birch_log[axis=x]')
+    for x in range(-4, 3):
+        for y in range(3):
+            b.set(x, y, 10, pane('x'))
+    for i, h in enumerate(('lower', 'upper')):
+        b.set(4, i, 10, f'birch_door[facing=south,half={h},hinge=right,open=false,powered=false]')
+    b.set(4, 2, 10, W)
+    b.set(1, 0, 13, slab('smooth_quartz', 'top')), b.set(2, 0, 13, slab('smooth_quartz', 'top'))
+    b.set(2, 1, 13, 'potted_blue_orchid')
+    b.set(-4, 0, 12, stair('birch', 'west'))
+    for x, half in ((-5, 'head'), (-4, 'foot')):
+        b.set(x, 0, 16, f'light_blue_bed[facing=west,occupied=false,part={half}]')
+    b.set(-5, 0, 15, 'birch_planks'), b.set(-5, 1, 15, 'lantern[hanging=false,waterlogged=false]')
+    b.set(5, 0, 18, 'bookshelf'), b.set(5, 1, 18, 'bookshelf'), b.set(4, 0, 18, 'chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]')
+    b.set(5, 0, 14, 'barrel[facing=up,open=false]'), b.set(5, 1, 14, 'potted_bamboo')
+    for x in (-2, -1, 0, 1):
+        b.set(x, 0, 16, 'light_blue_carpet' if x % 2 else 'white_carpet'), b.set(x, 0, 17, 'white_carpet' if x % 2 else 'light_blue_carpet')
+    b.set(0, 2, 18, 'air')
+    # What is behind the rest of the ground floor's front: a lobby one side, shut shutters on the other.
+    for x in list(range(-12, -7)) + list(range(8, 13)):
+        for y in (0, 1, 2):
+            b.set(x, y, 10, pane('x'))
+    lo = b.save('seven_palms')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
     old_collection()
     broken_mile()
     last_lesson()
+    seven_palms()

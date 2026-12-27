@@ -193,6 +193,31 @@ public class HushPlaceTests {
         });
     }
 
+    /** The resort, where it stands: over, and the blindfold is in their hand. */
+    @GameTest(maxTicks = 1500)
+    public void sevenPalmsEndsWithTheBlindfold(GameTestHelper h) {
+        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.SEVEN_PALMS);
+        var server = h.getLevel().getServer();
+        HushPlaces.giveBack(server, at.sanctum());
+        for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
+        h.assertTrue(hush(h).getBlockState(BlockPos.containing(at.stage().at(0, -0.5, 2))).is(Blocks.SMOOTH_SANDSTONE), "The walk by the sea is there");
+        ServerPlayer p = visitor(h, at.stage());
+        Sanctums.play(p, at.stage());
+        h.runAfterDelay(Sanctum.SEVEN_PALMS.given - 40, () -> h.assertTrue(Sanctums.playing(p) && count(p, Sanctum.SEVEN_PALMS) == 0, "Not found yet"));
+        h.runAfterDelay(Sanctum.SEVEN_PALMS.length + 40, () -> {
+            h.assertTrue(!Sanctums.playing(p) && count(p, Sanctum.SEVEN_PALMS) == 1, "Over, with one blindfold: " + count(p, Sanctum.SEVEN_PALMS));
+            h.assertTrue(at.stage().sanctum().script.inside(at.stage().local(p.position())), "Left at the resort, at " + at.stage().local(p.position()));
+            var held = p.getMainHandItem();
+            h.assertTrue(Keepsakes.kept(held, Sanctum.SEVEN_PALMS.gives), "In their hand: " + held);
+            held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var c = dev.rick.jjk.core.ability.Casters.get(p);
+            var who = c == null ? null : c.character();
+            h.assertTrue(who != null && who.id.equals("gojo"), "Used, it makes them Gojo: " + who);
+            p.discard();
+            h.succeed();
+        });
+    }
+
     /** Its train never moves with a door open, and nobody walks through a wall of it. */
     @GameTest
     public void theTrainKeepsItsDoors(GameTestHelper h) {

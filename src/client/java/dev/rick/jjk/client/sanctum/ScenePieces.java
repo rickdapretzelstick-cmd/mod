@@ -1,6 +1,9 @@
 package dev.rick.jjk.client.sanctum;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.rick.jjk.client.fx.ClientFx;
+import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.sanctum.Stage;
 import net.minecraft.client.Minecraft;
@@ -42,6 +45,39 @@ final class ScenePieces {
         ps.translate(-0.5, -0.5, -0.5);
         c.submitMovingBlock(ps, m, 0);
         ps.popPose();
+    }
+
+    /** A bit of {@code state}, {@code size} blocks across, turned every way: what comes loose and flies about. */
+    static void bit(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, BlockState state, Vec3 where, Quaternionfc turn, float size, BlockPos lit) {
+        Vec3 at = s.at(where);
+        MovingBlockRenderState m = new MovingBlockRenderState();
+        m.randomSeedPos = BlockPos.ZERO;
+        m.blockPos = lit;
+        m.blockState = state;
+        m.biome = level.getBiome(lit);
+        m.cardinalLighting = level.cardinalLighting();
+        m.lightEngine = level.getLightEngine();
+        ps.pushPose();
+        ps.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+        ps.rotate(turn);
+        ps.scale(size, size, size);
+        ps.translate(-0.5, -0.5, -0.5);
+        c.submitMovingBlock(ps, m, 0);
+        ps.popPose();
+    }
+
+    /** The point everything goes to (Gojo's Blue), {@code r} big, {@code in} grown so far, round the pose's origin. */
+    static void blue(SubmitNodeCollector c, PoseStack ps, Quaternionf face, org.joml.Vector3f toCam, float r, float in, float t) {
+        Glow.orb(c, ps, face, toCam, r, ClientFx.BLUE, 1.1f);
+        Glow.sphere(c, ps, r * 0.35f, 0.05f, 0.1f, 0.35f, 0.7f, toCam, false);
+        Glow.sphere(c, ps, r * 1.9f, 0.45f, 0.7f, 1f, 0.3f, toCam, true);
+        for (int i = 0; i < 2; i++) {
+            ps.pushPose();
+            ps.rotate(Axis.XP.rotationDegrees(i == 0 ? 70 : -35));
+            ps.rotate(Axis.ZP.rotationDegrees(i * 50));
+            Glow.spiral(c, ps, 3, r * 6.5f * (2 - in), r * 0.6f, 0.9f, r * 0.3f, 0.5f, 0.75f, 1f, 0.5f, t * 0.35f + i);
+            ps.popPose();
+        }
     }
 
     /** A thing lying, standing or flying there, turned by {@code turn} (within the place), {@code size} blocks across. */

@@ -382,6 +382,11 @@ final class EveningLineScene extends Scene {
     // ---------------------------------------------------------------- over it
 
     private static final int HERS = 0xFFF2C35A;
+
+    @Override
+    Voice voice(int color) {
+        return color == HERS ? new Voice("bright", 1.36f, 0.16f) : super.voice(color);
+    }
     private static final int[] DRAWN = {4, 13, 21, 28, 36, 42};
 
     @Override

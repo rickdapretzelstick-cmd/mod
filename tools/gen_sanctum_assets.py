@@ -149,6 +149,93 @@ def mile_her():
     return s.save()
 
 
+# ------------------------------------------------------------------ Seven Palms: two friends, four who wish they had stayed home
+def palm_people():
+    """All grown. A tall easy man in a flowered shirt; a woman in a white sundress and a straw hat; and the hired help: dark caps
+    and scarves over the face, short sleeves, tattooed in plain bands."""
+    made = []
+    s = Skin('palm_one')
+    s.face(0xB87E58, 0x3A2A1E, 0x1E1614), s.hair(0x2A1E1A, (2, 1, 1, 1, 1, 1, 1, 2), 3, 4)
+    shirt = 0xE0683C
+    s.fill('body', 0xF2EEE4), s.fill('jacket', shirt, 'right left front back', fold=0.05), s.arms(0xB87E58), s.legs(0xD8CDB0, fold=0.05)
+    for a in ('rsleeve', 'lsleeve'):
+        s.fill(a, shirt, 'top right front left back', rows=(0, 5), fold=0.05)
+    for part in ('jacket', 'rsleeve', 'lsleeve'):
+        for face in 'front back right left'.split():
+            for i in range(7):
+                x, y = s.rnd.randrange(8), s.rnd.randrange(12 if part == 'jacket' else 5)
+                s.px(part, face, x, y, 0xF8E6B0), s.px(part, face, x + 1, y, 0x3E8E6A)
+    for y in range(12):
+        s.px('jacket', 'front', 3, y, 0xF2EEE4), s.px('jacket', 'front', 4, y, 0xE4DECF)
+    for l in ('rleg', 'lleg'):
+        s.fill(l, 0xB87E58, 'right front left back', rows=(7, 12))
+    s.shoes(0x5A3E28)
+    made.append(s.save())
+    s = Skin('palm_two', slim=True)
+    s.face(0xF0CDB2, 0x3E6A5A, 0x5A3A22, lash=0x3A2418), s.hair(0x6E4426, (0, 1, 1, 1, 1, 1, 1, 0), 8, 9)
+    straw = 0xE4C67C
+    s.fill('hat', straw, 'top', noise=0.1)
+    for f in 'front back right left'.split():
+        for x in range(8):
+            s.px('hat', f, x, 0, straw), s.px('hat', f, x, 1, 0x3C6EA8), s.px('hat', f, x, 2, straw, 0.88)
+    s.fill('body', 0xF6F4EE, fold=0.04), s.fill('jacket', 0xF6F4EE, 'right left front back', fold=0.06), s.arms(0xF0CDB2), s.legs(0xF0CDB2)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, 0xF6F4EE, 'right front left back', rows=(0, 7), fold=0.1)
+        for f in 'right front left back'.split():
+            for x in range(4):
+                s.px(l, f, x, 6, 0x8FB8DC)
+    for x in (3, 4):
+        s.px('jacket', 'front', x, 0, 0xF0CDB2)
+    s.shoes(0xC49A62)
+    made.append(s.save())
+    for name, skin, vest, cap, scarf in (('palm_oar', 0xC99468, 0x32363E, 0x1C1E24, 0x8E2C2C), ('palm_net', 0x8E6242, 0x4A3A34, 0x2A2018, 0x2E4A56), ('palm_three', 0xE2BA98, 0x2C3A34, 0x16201C, 0x5A5A60), ('palm_four', 0x74503A, 0x5A5648, 0x22201A, 0x6A4A20)):
+        s = Skin(name)
+        s.face(skin, 0x1E1814, 0x1A1410), s.hair(0x1A1614, (1, 1, 1, 1, 1, 1, 1, 1), 3, 4)
+        s.fill('hat', cap, 'top', noise=0.05)
+        for f in 'front back right left'.split():
+            for x in range(8):
+                for y in range(2 if f == 'front' else 3):
+                    s.px('hat', f, x, y, cap, 1.05 - 0.05 * y)
+                for y in (5, 6, 7):
+                    s.px('hat', f, x, y, scarf, 1.05 - 0.07 * (y - 5) - 0.12 * ((x + y) % 3 == 0))
+        s.fill('body', vest, fold=0.08), s.fill('jacket', vest, 'right left front back', fold=0.1), s.arms(skin), s.legs(0x2A2C32, fold=0.07)
+        for a in ('rarm', 'larm'):
+            s.fill(a, vest, 'top right front left back', rows=(0, 3), fold=0.06)
+            for f in 'right front left back'.split():
+                for x in range(4):
+                    s.px(a, f, x, 6, 0x2A3A44), s.px(a, f, x, 8, 0x2A3A44)
+        s.shoes(0x18181C)
+        made.append(s.save())
+    return made
+
+
+def plain(name, base, grain=0.06, line=None):
+    r, im = random.Random(name), Image.new('RGBA', (16, 16))
+    for x in range(16):
+        for y in range(16):
+            k = 1 + r.uniform(-grain, grain) - (0.12 if line and x % line == 0 else 0)
+            im.putpixel((x, y), tuple(max(0, min(255, int((base >> c & 255) * k))) for c in (16, 8, 0)) + (255,))
+    texture(name, im)
+
+
+def palm_things():
+    """An oar (as it is swung), the dark glasses in the hand, and the blindfold folded on a table."""
+    A = 'src/main/resources/assets/jjk/'
+    plain('oar_wood', 0xB98A54, 0.08, 4), plain('oar_blue', 0x3E7FB4, 0.06), plain('shade_glass', 0x14161E, 0.1), plain('shade_wire', 0x2C2E36, 0.05), plain('cloth_black', 0x17181D, 0.14, 5)
+    # (Held by its end, the blade up: along the item's own y.)
+    model('oar', [cube([7.3, -4, 7.3], [8.7, 20, 8.7], 'a'), cube([5.4, 18, 7.6], [10.6, 30, 8.4], 'b'), cube([6.2, 29.9, 7.65], [9.8, 31.4, 8.35], 'b'), cube([6.6, -5, 7], [9.4, -4, 9], 'a')], a='oar_wood', b='oar_blue')
+    model('shades', [cube([2.6, 6.6, 7.7], [7, 10, 8.1], 'a'), cube([9, 6.6, 7.7], [13.4, 10, 8.1], 'a'), cube([7, 9, 7.6], [9, 9.6, 8.1], 'b'),
+                     cube([2.3, 9, 8.1], [2.8, 9.6, 15], 'b'), cube([13.2, 9, 8.1], [13.7, 9.6, 15], 'b')], a='shade_glass', b='shade_wire')
+    model('folded_cloth', [cube([3.5, 0, 5], [12.5, 1.1, 11], 'a'), cube([3.8, 1.1, 5.2], [12.3, 2.1, 10.7], 'a'), cube([3.6, 2.1, 5.1], [12.0, 2.9, 10.9], 'a'), cube([12.0, 0.4, 6.2], [14.6, 0.9, 7.6], 'a')], a='cloth_black')
+    for name, shown in (('oar', {'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 5, 1], 'scale': [1.1, 1.1, 1.1]}}),
+                        ('shades', {'thirdperson_righthand': {'rotation': [70, 0, 0], 'translation': [0, 1.5, 0.5], 'scale': [0.55, 0.55, 0.55]}})):
+        p = A + f'models/item/sanctum/{name}.json'
+        with open(p) as f:
+            d = json.load(f)
+        d['display'] = shown
+        save(d, 'models/item/sanctum', name + '.json')
+
+
 def lesson_rival():
     """The one across the clearing: a tall figure in a long ash-grey coat, hood up, a plain white mask with one dark slit."""
     s = Skin('lesson_rival')
@@ -311,7 +398,8 @@ def finger_held():
 
 
 if __name__ == '__main__':
-    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her(), lesson_rival()]
+    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her(), lesson_rival(), *palm_people()]
+    palm_things()
     lesson_wounds()
     paper('paper_a', 0xC9B07E, 0x4A3A2A, 3)
     paper('paper_b', 0xB89A68, 0x3A2C22, 5)

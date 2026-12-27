@@ -25,7 +25,33 @@ abstract class Scene {
     }
 
     /** Something said, and who says it (the color it is written in). */
-    record Line(int from, int to, String text, int color) {}
+    /** Who is saying it is told by the colour. */
+    record Line(int from, int to, String text, int color) {
+        /** How many letters of it are out by {@code t}: a letter a tick or so, and all of them in time to be read. */
+        int said(float t) {
+            float whole = Math.min(0.6f * (to - from), text.length() * 0.95f);
+            return Math.clamp((int) Math.ceil((t - from) / whole * text.length()), 0, text.length());
+        }
+    }
+
+    /** What somebody sounds like: a {@code make} of voice (bright, soft, rough), how high, and how much it goes up and down. */
+    record Voice(String make, float pitch, float lively) {}
+
+    /** The voice behind a colour. (You sound like the one whose story it is; whoever has none given gets one of their own all the same.) */
+    Voice voice(int color) {
+        if (color != YOU) {
+            int n = Math.floorMod(color * 0x9E3779B1 >>> 8, 97);
+            return new Voice(new String[] {"bright", "soft", "rough"}[n % 3], 0.8f + 0.6f * n / 97f, 0.12f);
+        }
+        return switch (SanctumClient.stage().sanctum().gives) {
+            case GOJO -> new Voice("bright", 1.02f, 0.2f);
+            case YUJI -> new Voice("soft", 0.98f, 0.14f);
+            case HAKARI -> new Voice("rough", 1.12f, 0.18f);
+            case YUTA -> new Voice("soft", 1.1f, 0.08f);
+            case RYU -> new Voice("rough", 0.94f, 0.1f);
+            case MIWA -> new Voice("bright", 1.24f, 0.12f);
+        };
+    }
 
     static final int YOU = 0xFFFFFFFF;
 
@@ -91,6 +117,7 @@ abstract class Scene {
 
     static Scene of(Sanctum s) {
         return switch (s) {
+            case SEVEN_PALMS -> SevenPalmsScene.IT;
             case LAST_LESSON -> LastLessonScene.IT;
             case BROKEN_MILE -> BrokenMileScene.IT;
             case EVENING_LINE -> EveningLineScene.IT;

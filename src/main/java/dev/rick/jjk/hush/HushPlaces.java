@@ -59,7 +59,7 @@ public final class HushPlaces {
     /** How far out the land round it is brought to its height. */
     private static final int SLOPE = 18;
     /** Those that are finished. */
-    private static final Sanctum[] KINDS = {Sanctum.OLD_COLLECTION, Sanctum.EVENING_LINE, Sanctum.BROKEN_MILE};
+    private static final Sanctum[] KINDS = {Sanctum.OLD_COLLECTION, Sanctum.EVENING_LINE, Sanctum.BROKEN_MILE, Sanctum.SEVEN_PALMS};
     /** How often its bell goes (ticks), and how often when it is a long way off. */
     private static final int TOLL = 500, SELDOM = 1200, LONG_WAY = 600;
 

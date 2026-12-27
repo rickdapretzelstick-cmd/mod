@@ -60,6 +60,8 @@ public final class Anim {
             // The sanctums' scenes: Yuji's school
             "room_walk", "room_lean", "room_unwrap", "room_start", "room_pick", "room_turn_it", "room_no", "room_hold", "room_alone",
             "mile_light", "mile_give", "mile_watch", "mile_shout", "mile_still", "mile_run", "mile_kneel", "mile_hold", "mile_reach", "mile_taken", "mile_rise",
+            "shore_walk", "shore_walk_tilt", "shore_still", "shore_draw", "shore_glasses", "shore_bored", "shore_room", "shore_unshade", "shore_blindfold",
+            "thug_run", "thug_swing", "thug_yanked", "thug_down", "thug_net", "thug_dragged", "thug_flung", "thug_ready", "thug_back", "shore_amused",
             "lesson_down", "lesson_sit", "lesson_rise", "lesson_say", "lesson_cast", "lesson_room", "lesson_bare", "lesson_turn", "lesson_rival", "lesson_brace",
             "line_trudge", "line_stroll", "line_lead", "line_walk", "line_strap", "line_brave", "line_lost", "line_wait", "line_bow", "line_wave", "line_talk", "line_sit", "line_sit_talk",
             "line_offer", "line_window", "line_pick", "line_check", "line_laugh",

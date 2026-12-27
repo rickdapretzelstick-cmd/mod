@@ -1,7 +1,10 @@
 # Sanctums: six places in the Hush, each ending with a fighter's item and their kit
 
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
-and using it, and you have their kit. Status: Yuji's, Hakari's and Yuta's are built.
+and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's and Gojo's (the resort, "Seven Palms") are built.
+Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
+unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). Everybody who talks does it in blips of their own pitch
+(`Scene.voice`, client/sanctum/Voices.java, tools/gen_talk_sounds.py).
 Hakari's station, its bullet train and its scene are built and seen in game, and its gametests pass.
 
 ## The rules for all six

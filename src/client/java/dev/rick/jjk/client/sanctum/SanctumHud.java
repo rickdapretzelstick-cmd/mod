@@ -1,9 +1,11 @@
 package dev.rick.jjk.client.sanctum;
 
 import dev.rick.jjk.client.cinematic.CinematicPanels;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import java.util.Locale;
@@ -33,7 +35,11 @@ public final class SanctumHud {
         g.fill(0, 0, w, bar, 0xFF000000);
         g.fill(0, h - bar, w, h, 0xFF000000);
         CinematicPanels.labelCentered(g, font, sanctum.title.toUpperCase(Locale.ROOT), w / 2f, h * 0.76f, 1.4f, 0xFFF4E6C0, window(t, 12, 62, 10, 12));
-        for (Scene.Line l : scene.lines()) CinematicPanels.labelCentered(g, font, l.text(), w / 2f, h - bar - 18, 1f, l.color(), window(t, l.from(), l.to(), 5, 5));
+        for (Scene.Line l : scene.lines()) {
+            // (Written out as it is said, from where the whole of it will begin.)
+            float x = w / 2f - font.width(Component.literal(l.text()).withStyle(ChatFormatting.BOLD)) / 2f;
+            CinematicPanels.label(g, font, l.text().substring(0, l.said(t)), x, h - bar - 18, 1f, l.color(), window(t, l.from(), l.to(), 1, 5), false);
+        }
         g.text(font, "Esc", w - 8 - font.width("Esc"), h - bar + (bar - 8) / 2, tint(0.45f * window(t, 20, end, 20, 20) + 0.02f, 0xFFFFFF));
     }
 }

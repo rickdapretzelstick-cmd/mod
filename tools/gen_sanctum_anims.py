@@ -57,7 +57,7 @@ def stride(k, reach=1.0):
     return (21 - 46 * e) * reach, 13 * (1 - u) + 42 * math.sin(math.pi * min(1, u * 1.05)) * (1 - 0.25 * u) + 4 * u
 
 
-def walk(name, ms, reach=1.0, lean=2.0, swing=18.0, head=-2.0, look=0.0, **arms):
+def walk(name, ms, reach=1.0, lean=2.0, swing=18.0, head=-2.0, look=0.0, tilt=0.0, **arms):
     keys = []
     for i in range(17):
         k = i / 16
@@ -65,7 +65,7 @@ def walk(name, ms, reach=1.0, lean=2.0, swing=18.0, head=-2.0, look=0.0, **arms)
         sway, turn = math.sin(2 * math.pi * k), math.cos(2 * math.pi * k)
         a = dict(ra=(swing * turn, 0, 6), rf=-14 - 6 * max(0, -turn), la=(-swing * turn, 0, -6), lf=-14 - 6 * max(0, turn))
         a.update(arms)
-        keys.append((round(ms * k), pose(head=(head - 0.8 * math.cos(4 * math.pi * k), look + 3 * turn, 0), chest=(lean + math.cos(4 * math.pi * k), -5 * turn, 1.1 * sway),
+        keys.append((round(ms * k), pose(head=(head - 0.8 * math.cos(4 * math.pi * k), look + 3 * turn, tilt), chest=(lean + math.cos(4 * math.pi * k), -5 * turn, 1.1 * sway),
                                          hips=(0, 4 * turn, -1.4 * sway), rl=(rt, 0, 3), rs=rs, ll=(lt, 0, -3), ls=ls, x=0.5 * sway, **a), LIN))
     loop(name, ms, keys, blendIn=160)
 
@@ -556,4 +556,72 @@ loop('lesson_rival', 4000, [(0, pose(**won), LIN), (2000, mix(won, chest=(-2, 0,
 clip('lesson_brace', 6000, [
     (0, pose(**won), LIN), (500, mix(won, head=(-12, 0, 0), chest=(-8, 0, 0), ra=(10, 0, 18), la=(10, 0, -18)), OE), (2400, mix(won, head=(-10, 0, 0), chest=(-6, 0, 0), rl=(14, 0, 8), rs=10, ra=(-10, 0, 20), rf=-30, la=(-6, 0, -18), lf=-26), IO),
     (4200, mix(won, head=(-4, 0, 0), chest=(12, 0, 0), rl=(18, 0, 9), rs=14, ll=(-24, 0, -9), ls=34, ra=(-88, -34, 0), rf=-70, la=(-84, 34, 0), lf=-74), OE), (6000, mix(won, head=(6, 0, 0), chest=(16, 0, 0), rl=(20, 0, 9), rs=16, ll=(-28, 0, -9), ls=40, ra=(-92, -36, 0), rf=-76, la=(-90, 36, 0), lf=-78), IO)], hold=True)
+# ------------------------------------------------------------------ "Seven Palms": you, hands in your pockets
+pocket = dict(ra=(14, 0, 15), rf=-34, la=(14, 0, -15), lf=-34)
+walk('shore_walk', 900, reach=0.86, lean=-3, head=-3, **pocket)
+walk('shore_walk_tilt', 900, reach=0.86, lean=-3, head=-2, tilt=15, **pocket)
+idle = dict(easy, head=(-2, 0, 13), chest=(-4, 0, 0), hips=(0, 0, -1))
+over = dict(idle, head=(-3, 62, 6), chest=(-5, 22, 0), hips=(0, 6, 0))
+beck = dict(over, ra=(-24, 10, 34), rf=-108, rh=(0, 30, 0))
+clip('shore_still', 13000, [
+    (0, pose(**idle), LIN), (1000, mix(idle, head=(-3, 0, 12)), IO), (2500, mix(idle, head=(-4, 4, 10)), IO), (3300, pose(**over), IO), (4700, mix(over, head=(-6, 60, 10)), IO), (5700, mix(over, head=(-2, 60, 4)), IO),
+    (6300, pose(**beck), IO), (6850, mix(beck, ra=(-24, 10, 40), rf=-122, rh=(-20, 30, 0)), IO), (7050, mix(idle, chest=(0, -14, 0), hips=(0, -4, 0), head=(0, 10, 0), ra=(-70, -30, 6), rf=-24, rh=(20, 0, 0)), OE),
+    (7600, mix(idle, chest=(-1, -14, 0), head=(4, -6, 4), ra=(-62, -30, 6), rf=-28, rh=(20, 0, 0)), IO), (8800, mix(idle, head=(6, -8, 6)), IO), (11000, mix(idle, head=(-1, 0, 4)), IO), (13000, mix(idle, head=(-3, 0, 2)), IO)], hold=True, blendIn=160)
+# A hand out, lazily; what is in front of it leans in. Then it shuts.
+hold_ = dict(easy, head=(0, -14, 3), chest=(-1, 14, 0), hips=(0, 5, 0), ra=(-78, -14, 4), rf=-14, rh=(-34, 0, 0))
+clip('shore_draw', 11600, [
+    (0, mix(idle, head=(-3, 0, 2)), LIN), (560, pose(**hold_), OE), (1700, mix(hold_, ra=(-80, -14, 4), head=(1, -14, 5)), IO), (3000, mix(hold_, ra=(-77, -13, 4), rh=(-30, 0, 6)), IO), (4600, mix(hold_, ra=(-80, -15, 4), head=(-1, -15, 7)), IO),
+    (6500, mix(hold_, ra=(-78, -14, 4), rf=-18), IO), (7700, mix(hold_, ra=(-74, -14, 4), rf=-30, rh=(-10, 0, 0)), IO), (7900, mix(hold_, ra=(-78, -14, 4), rf=-20, rh=(34, 0, 0), chest=(0, 18, 0)), OE),
+    (8200, mix(hold_, ra=(-84, -20, 10), rf=-22, rh=(10, 0, 0), chest=(-5, 20, 0), head=(-6, -16, 6)), IO), (9400, mix(easy, head=(-8, 24, 4), chest=(-4, 0, 0)), IO), (11600, mix(easy, head=(-2, 0, 0), chest=(-4, 0, 0)), IO)], hold=True, blendIn=160)
+# The glasses, up the nose a little, with one finger.
+push, pushed = reach(mix(easy, head=(6, 0, 0), chest=(-3, 0, 0)), 'right', (0.8, 26.4, 6.8)), reach(mix(easy, head=(-2, 0, 0), chest=(-4, 0, 0)), 'right', (0.6, 27.8, 6.6))
+clip('shore_glasses', 2300, [(0, mix(easy, head=(-2, 0, 0), chest=(-4, 0, 0)), LIN), (620, push, IO), (900, push, LIN), (1200, pushed, OE), (1550, pushed, LIN), (2300, mix(easy, head=(-3, 0, 0), chest=(-4, 0, 0)), IO)], hold=True, blendIn=160)
+clip('shore_bored', 1200, [(0, mix(easy, head=(-3, 0, 0), chest=(-4, 0, 0)), LIN), (500, mix(easy, head=(-8, 6, 9), chest=(-6, 0, 0)), IO), (1200, mix(easy, head=(4, -14, 5), chest=(-3, 0, 0)), IO)], hold=True, blendIn=160)
+# Years on, at the window. One hand to the glasses; off; and a look at them.
+clip('shore_room', 3000, [(0, mix(easy, head=(-2, 0, 0)), LIN), (3000, mix(easy, head=(1, 0, 0), chest=(-4, -3, 1)), IO)], hold=True, blendIn=0)
+take, away = reach(mix(easy, head=(2, 0, 0)), 'right', (3.6, 27.6, 5.6)), reach(mix(easy, head=(6, 0, 0)), 'right', (4.2, 25.2, 9.4))
+low = reach(mix(easy, head=(26, -8, 2), chest=(3, -2, 0)), 'right', (2.4, 19.5, 8.6))
+up_ = dict(easy, head=(-5, 0, 2), chest=(-4, 0, 0), ra=(-14, -8, 9), rf=-40)
+clip('shore_unshade', 5000, [(0, mix(easy, head=(1, 0, 0), chest=(-4, -3, 1)), LIN), (560, take, IO), (760, take, LIN), (1150, away, IO), (1700, low, IO), (2700, low, LIN), (3150, pose(**up_), IO), (5000, mix(up_, head=(-6, 0, 3)), IO)], hold=True, blendIn=120)
+# The cloth: off the table; both hands to it; up over the eyes, round, knotted behind. And then the look of them.
+on_table = reach(mix(easy, head=(24, 16, 0), chest=(16, 6, 0), hips=(4, 0, 0)), 'right', (10.0, 18.2, 12.6))
+wear, tie = dict(easy, chest=(-1, 0, 0), hips=(0, 0, 0), head=(8, 0, 0)), dict(easy, chest=(2, 0, 0), hips=(0, 0, 0), head=(16, 0, 0))
+both = lambda p, r: reach(reach(p, 'right', r), 'left', (-r[0], r[1], r[2]))
+front, eyes = both(mix(wear, head=(18, 0, 0)), (2.6, 20, 8)), both(mix(wear, head=(6, 0, 0)), (3.4, 27.5, 6.2))
+round_, knot, knot2 = both(mix(tie), (6.2, 27.8, 0.5)), both(mix(tie), (3.6, 27.5, -3.5)), both(mix(tie, head=(17, 0, 2)), (4.6, 28.2, -3.0))
+sure = dict(easy, head=(-5, 0, 7), chest=(-5, 0, 0))
+clip('shore_blindfold', 8300, [
+    (0, mix(up_, head=(-6, 0, 3)), LIN), (620, on_table, IO), (900, on_table, LIN), (1500, front, IO), (1900, front, LIN), (2300, eyes, IO), (2450, eyes, LIN), (2750, round_, IO), (3050, knot, IO), (3230, knot2, IO), (3400, knot, IO), (3560, knot2, OE),
+    (4200, mix(easy, head=(2, 0, 0), chest=(-3, 0, 0), ra=(-10, 0, 14), rf=-36, la=(-10, 0, -14), lf=-36), IO), (4900, mix(easy, head=(-3, 0, 2), chest=(-4, 0, 0)), IO), (5600, pose(**sure), IO), (8300, mix(sure, head=(-6, 0, 9)), IO)], hold=True, blendIn=140)
+# The two with you; they have seen it before.
+walk('line_stroll_slow', 900, reach=0.86, lean=0, swing=14, head=-3)
+loop('shore_amused', 3600, [(0, mix(stand, chest=(-4, 0, 0), ra=(-46, -44, 4), rf=-94, la=(-42, 46, -4), lf=-98), LIN),
+    (1800, mix(stand, chest=(-6, 2, 0), head=(-6, 0, 5), ra=(-46, -44, 4), rf=-94, la=(-42, 46, -4), lf=-98), IO), (3600, mix(stand, chest=(-4, 0, 0), ra=(-46, -44, 4), rf=-94, la=(-42, 46, -4), lf=-98), IO)])
+# And the others. Run at you with an oar; it will not go the last hand's width; it goes on not going.
+walk('thug_run', 460, reach=1.45, lean=13, swing=34, head=-8, ra=(-70, -20, 14), rf=-80, la=(-64, 26, -10), lf=-84)
+up2 = dict(chest=(-12, 16, 0), hips=(-4, 6, 0), head=(6, -10, 0), ra=(-160, -8, 10), rf=-52, la=(-150, 22, -4), lf=-62, rl=(-22, 0, 5), rs=26, ll=(18, 0, -5), ls=10)
+hit = dict(rh=(72, 0, 0), chest=(12, -8, 0), hips=(6, -4, 0), head=(-6, 4, 0), ra=(-104, -16, 6), rf=-16, la=(-100, 26, -4), lf=-26, rl=(-30, 0, 5), rs=30, ll=(22, 0, -5), ls=12)
+push_ = [(560 + 260 * i, mix(hit, chest=(12 + 5 * (i % 2), -8, 2 * (-1) ** i), ra=(-104 + 3 * (i % 2), -16, 6), head=(-6 + 6 * (i % 2), 4, 0)), IO) for i in range(1, 24)]
+clip('thug_swing', 7200, [(0, pose(**up2), LIN), (300, mix(up2, chest=(-15, 20, 0)), IO), (500, pose(**hit), IE), (560, mix(hit, chest=(11, -8, 0), ra=(-108, -16, 6)), OE)] + push_ + [(7200, pose(**hit), IO)], hold=True, blendIn=60)
+def tipped(pitch, y=0.0, **k):
+    p = pose(**k)
+    p['root'] = {'rot': [pitch, 0, 0], 'pos': [0, y, 0]}
+    return p
+
+
+loose = dict(ra=(-140, 0, 24), rf=-20, la=(-134, 0, -28), lf=-24, rl=(20, 0, 8), rs=24, ll=(8, 0, -8), ls=40, head=(-22, 0, 0), chest=(-14, 0, 0))
+flat = dict(ra=(-150, 0, 34), rf=-46, la=(-160, 0, -26), lf=-30, rl=(0, 0, 9), rs=6, ll=(0, 0, -10), ls=16, head=(-4, 40, 0), chest=(0, 0, 0))
+clip('thug_yanked', 1200, [(0, pose(**hit), LIN), (200, tipped(38, 1, **loose), OE), (620, tipped(74, 1, **loose), IO), (900, tipped(86, 2.4, **flat), IE), (1200, tipped(86, 2.2, **dict(flat, chest=(2, 0, 0))), OE)], hold=True, blendIn=40)
+clip('thug_down', 6000, [(0, tipped(86, 2.2, **flat), LIN), (1800, tipped(86, 2.2, **flat), LIN), (2600, tipped(80, 2.4, **dict(flat, head=(-26, 10, 0), chest=(-10, 0, 0), ra=(-120, 0, 30), rf=-80)), IO), (3600, tipped(86, 2.2, **flat), IE), (6000, tipped(86, 2.2, **flat), LIN)], hold=True, blendIn=40)
+# The next: arms wide, coming on; then the heels dug in, and it does no good.
+clip('thug_dragged', 5400, [
+    (0, pose(ra=(-60, 0, 40), rf=-40, la=(-60, 0, -40), lf=-40, rl=(-14, 0, 9), rs=16, ll=(14, 0, -9), ls=14, chest=(10, 0, 0)), LIN), (420, pose(ra=(-74, 0, 30), rf=-20, la=(-70, 0, -32), lf=-24, rl=(-34, 0, 10), rs=12, ll=(-20, 0, -10), ls=10, chest=(-10, 0, 0), head=(10, 0, 0), z=-3), OE),
+    (1500, pose(ra=(-96, 0, 18), rf=-8, la=(-88, 0, -22), lf=-12, rl=(-44, 0, 10), rs=8, ll=(-32, 0, -10), ls=6, chest=(-16, 0, 0), head=(14, 0, 0), z=-5), IO), (3000, pose(ra=(-104, 0, 12), rf=-4, la=(-96, 0, -16), lf=-8, rl=(-52, 0, 10), rs=6, ll=(-40, 0, -10), ls=6, chest=(-20, 0, 4), head=(16, 0, 0), z=-6), IO),
+    (3700, tipped(40, 2, **dict(loose, ra=(-170, 0, 10), la=(-164, 0, -12), rl=(26, 0, 8), ll=(34, 0, -8))), IO), (5400, tipped(52, 2, **dict(loose, ra=(-176, 0, 8), la=(-168, 0, -10), rl=(36, 0, 10), ll=(28, 0, -12), rs=30, ls=16)), IO)], hold=True, blendIn=100)
+clip('thug_flung', 2100, [(0, tipped(52, 2, **loose), LIN), (100, tipped(10, 0, **dict(loose, chest=(30, 0, 0), rl=(-60, 0, 8), ll=(-50, 0, -8))), OE), (500, tipped(-120, 0, **dict(loose, chest=(20, 0, 0), rl=(-40, 0, 12), ll=(-20, 0, -12))), IO),
+    (1100, tipped(-300, 0, **loose), LIN), (2100, tipped(-520, 0, **loose), LIN)], hold=True, blendIn=0)
+ready = dict(chest=(9, 14, 0), hips=(0, 6, 0), head=(-4, -14, 0), ra=(-52, -10, 12), rf=-66, la=(-58, 18, -10), lf=-72, rl=(12, 0, 7), rs=14, ll=(-20, 0, -7), ls=26)
+loop('thug_ready', 1500, [(0, pose(**ready), LIN), (750, mix(ready, chest=(11, 15, 0), ls=30, rs=18, head=(-5, -12, 0)), IO), (1500, pose(**ready), IO)])
+loop('thug_back', 1100, [(0, mix(ready, rl=(16, 0, 7), rs=10, ll=(-18, 0, -7), ls=18, ra=(-70, -10, 14), la=(-74, 18, -12), chest=(-4, 6, 0)), LIN), (550, mix(ready, rl=(-14, 0, 7), rs=22, ll=(10, 0, -7), ls=12, ra=(-72, -10, 14), la=(-70, 18, -12), chest=(-6, -4, 0)), IO),
+    (1100, mix(ready, rl=(16, 0, 7), rs=10, ll=(-18, 0, -7), ls=18, ra=(-70, -10, 14), la=(-74, 18, -12), chest=(-4, 6, 0)), IO)])
 print('sanctum clips written:', len(os.listdir(OUT)))

@@ -297,7 +297,10 @@ public final class SanctumClient {
             }
             a.body.setItemSlot(EquipmentSlot.MAINHAND, a.who.holds().apply((float) t));
         }
-        if (t != last) scene().tick(mc.level, s, last, t);
+        if (t != last) {
+            scene().tick(mc.level, s, last, t);
+            Voices.tick(mc.level, scene(), last, t);
+        }
         last = t;
     }
 }

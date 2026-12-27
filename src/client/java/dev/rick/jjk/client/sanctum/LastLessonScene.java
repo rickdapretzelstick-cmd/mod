@@ -189,21 +189,7 @@ final class LastLessonScene extends Scene {
             p = p.lerp(blue(t), pull * pull);
             size *= 1 - 0.8f * pull;
             BlockState st = of[i % 3];
-            Vec3 w = s.at(p);
-            var m = new net.minecraft.client.renderer.block.MovingBlockRenderState();
-            m.randomSeedPos = BlockPos.ZERO;
-            m.blockPos = lit;
-            m.blockState = st;
-            m.biome = level.getBiome(lit);
-            m.cardinalLighting = level.cardinalLighting();
-            m.lightEngine = level.getLightEngine();
-            ps.pushPose();
-            ps.translate(w.x - cam.x, w.y - cam.y, w.z - cam.z);
-            ps.rotate(new Quaternionf().rotationXYZ(spin, (float) a + spin, spin * 0.6f));
-            ps.scale(size, size, size);
-            ps.translate(-0.5, -0.5, -0.5);
-            c.submitMovingBlock(ps, m, 0);
-            ps.popPose();
+            ScenePieces.bit(c, ps, cam, level, s, st, p, new Quaternionf().rotationXYZ(spin, (float) a + spin, spin * 0.6f), size, lit);
         }
     }
 
@@ -255,16 +241,7 @@ final class LastLessonScene extends Scene {
             float k = Mth.clamp((t - BLUE) / 14, 0, 1), r = 0.3f * k * shrink * (1 + 0.05f * Mth.sin(t * 1.1f));
             Vector3f to = toCam(cam, s, p);
             at(ps, cam, s, p);
-            Glow.orb(c, ps, face, to, r, ClientFx.BLUE, 1.1f);
-            Glow.sphere(c, ps, r * 0.35f, 0.05f, 0.1f, 0.35f, 0.7f, to, false);
-            Glow.sphere(c, ps, r * 1.9f, 0.45f, 0.7f, 1f, 0.3f, to, true);
-            for (int i = 0; i < 2; i++) {
-                ps.pushPose();
-                ps.rotate(Axis.XP.rotationDegrees(i == 0 ? 70 : -35));
-                ps.rotate(Axis.ZP.rotationDegrees(i * 50));
-                Glow.spiral(c, ps, 3, r * 6.5f * (2 - k), r * 0.6f, 0.9f, r * 0.3f, 0.5f, 0.75f, 1f, 0.5f, t * 0.35f + i);
-                ps.popPose();
-            }
+            ScenePieces.blue(c, ps, face, to, r, k, t);
             ps.popPose();
         }
         if (t >= RED && t < MERGE + 38) {

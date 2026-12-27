@@ -233,6 +233,16 @@ final class OldCollectionScene extends Scene {
     private static final int HERS = 0xFFE9DDB8, HIS = 0xFFF0A080, COAT = 0xFFB9C4D6;
 
     @Override
+    Voice voice(int color) {
+        return switch (color) {
+            case HERS -> new Voice("bright", 1.44f, 0.18f);
+            case HIS -> new Voice("soft", 0.8f, 0.16f);
+            case COAT -> new Voice("rough", 0.82f, 0.06f);
+            default -> super.voice(color);
+        };
+    }
+
+    @Override
     List<Line> lines() {
         return List.of(
                 new Line(THERE + 6, THERE + 58, "It was right at the bottom of the last crate. Under everything.", HERS),

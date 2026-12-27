@@ -86,7 +86,7 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
 
     /** A cloth band around the head at eye level, slightly larger than the head. */
     private static void band(PoseStack.Pose pose, VertexConsumer buf, int light) {
-        float s = 4.35f / 16f, y0 = -5.3f / 16f, y1 = -3.3f / 16f;
+        float s = 4.35f / 16f, y0 = -5.2f / 16f, y1 = -2.75f / 16f;
         float[][] sides = {{-s, -s, s, -s}, {s, -s, s, s}, {s, s, -s, s}, {-s, s, -s, -s}};
         for (float[] side : sides) {
             float nx = side[1] == side[3] ? 0 : Math.signum(side[0]);
