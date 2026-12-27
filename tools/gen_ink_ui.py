@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Brush marks for the ink HUD: white, with the ink in the alpha, so the game can tint them. Four texels to a GUI pixel.
+"""Everything the ink HUD is drawn with: white, with the ink in the alpha, so the game can tint it.
 
-    python3 tools/gen_ink_ui.py            -> assets/jjk/textures/gui/ink/*.png
+    python3 tools/gen_ink_ui.py     -> assets/jjk/textures/gui/ink/*.png 
 """
 import os
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'src/main/resources/assets/jjk/textures/gui/ink')
 
@@ -66,24 +66,79 @@ def blot(s, seed, ragged=0.07):
     return a
 
 
-def save(name, a):
-    h, w = a.shape
-    im = Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(0.4))
-    out = Image.new('RGBA', (w, h), (255, 255, 255, 0))
+def save(name, a, size):
+    """Drawn large, kept at about three texels to a GUI pixel, and drawn smoothed (the .mcmeta)."""
+    im = Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(0.4)).resize(size, Image.LANCZOS)
+    out = Image.new('RGBA', size, (255, 255, 255, 0))
     out.putalpha(im)
-    out.save(os.path.join(OUT, name + '.png'), optimize=True)
+    path = os.path.join(OUT, name + '.png')
+    out.save(path, optimize=True)
+    with open(path + '.mcmeta', 'w') as f:
+        f.write('{"texture": {"blur": true, "clamp": true}}\n')
+
+
+# --- One plain shape per button, the same for every fighter (a picture of a move would mislead on the next one). ---
+# In a 16 by 16 box: (points, width at the start, middle and end).
+
+def L(x0, y0, x1, y1, a=.4, b=2.0, c=.3, bend=0.):
+    t = np.linspace(0, 1, 90)
+    k = np.sin(np.pi * t) * bend
+    return np.stack([x0 + (x1 - x0) * t - (y1 - y0) * k, y0 + (y1 - y0) * t + (x1 - x0) * k], 1), a, b, c
+
+
+def A(cx, cy, r, d0, d1, a, b, c):
+    d = np.radians(d0 + (d1 - d0) * np.linspace(0, 1, 260))
+    return np.stack([cx + r * np.cos(d), cy + r * np.sin(d)], 1), a, b, c
+
+
+def path(*p, w=1.9):
+    """A closed outline, one pull to a side."""
+    return [L(*p[i], *p[(i + 1) % len(p)], w * 1.05, w, w * .9) for i in range(len(p))]
+
+
+def star(n, r0, r1):
+    return [(8 + r * np.cos(d), 8.5 + r * np.sin(d)) for k in range(n * 2) for r, d in [((r1, r0)[k % 2], np.pi * k / n - np.pi / 2)]]
+
+
+MARKS = {
+    'skill_1': [A(8, 8, 5.4, -80, 275, 2.2, 1.9, 1.5)],
+    'skill_2': path((8, 2.2), (13.8, 12.8), (2.2, 12.8)),
+    'skill_3': path((3, 3), (13, 3), (13, 13), (3, 13)),
+    'skill_4': path((8, 1.6), (14.2, 8), (8, 14.4), (1.8, 8)),
+    'skill_5': [L(3, 3, 13, 13, 2.2, 2.2, 1.5), L(13, 3, 3, 13, 2.2, 2.2, 1.5)],
+    'ultimate': path(*star(5, 3.1, 7.2), w=1.3) + [L(8, y, 8.01, y, 5.4, 5.4, 5.4) for y in (8.5,)],
+    # These two do the same for everyone.
+    'guard': [L(3.2, 3.2, 12.8, 3.2, 1.6, 1.6, 1.4), L(3.2, 3.2, 3.4, 8.4, 1.6, 1.6, 1.5), L(3.4, 8.4, 8, 14, 1.5, 1.5, 1.2, -.12),
+              L(12.8, 3.2, 12.6, 8.4, 1.6, 1.5, 1.4), L(12.6, 8.4, 8, 14, 1.4, 1.4, 1.1, .12), L(8, 5.8, 8, 10.6, 1.6, 1.5, .4)],
+    'dash': [L(14.4, 4, 4, 4, 2, 1.4, .2), L(13, 8, 1.4, 8, 2.2, 1.5, .2), L(14.4, 12, 5.4, 12, 2, 1.3, .2)],
+}
+
+
+def mark(strokes, seed):
+    """Each pull of the brush laid down in order, its width swelling and wavering a little."""
+    r = np.random.default_rng(seed)
+    n = 384
+    q = n / 16
+    im = Image.new('L', (n, n))
+    d = ImageDraw.Draw(im)
+    for s in strokes:
+        pts, a, b, c = s
+        t = np.linspace(0, 1, len(pts))
+        w = np.where(t < .5, a + (b - a) * t * 2, b + (c - b) * (t - .5) * 2) * (1 + .07 * np.sin(t * 19 + r.random() * 6))
+        for (x, y), k in zip(pts, w / 2):
+            d.ellipse([(x - k) * q, (y - k) * q, (x + k) * q, (y + k) * q], fill=255)
+    return np.asarray(im) / 255.
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     for i in range(6):
-        save(f'dab_{i}', blot(112, 40 + i))
-    save('bar', stroke(768, 40, 3, dry=0.45))
-    save('fill', stroke(768, 40, 8, dry=0.25, pad=0.27))
-    save('splash', stroke(400, 176, 21, dry=1.0, bow=0.05))
-    save('line', stroke(512, 24, 14, dry=0.8))
-    save('panel', stroke(800, 880, 33, dry=0.9, bow=0.01, pad=0.03))
-    save('tab', stroke(168, 200, 12, dry=0.3, bow=0.02, pad=0.05))
+        save(f'dab_{i}', blot(192, 40 + i), (72, 72))
+    save('bar', stroke(1104, 56, 3, dry=0.45), (552, 28))
+    save('fill', stroke(1104, 56, 8, dry=0.25, pad=0.27), (552, 28))
+    save('line', stroke(512, 48, 14, dry=0.8), (128, 12))
+    for i, (name, strokes) in enumerate(MARKS.items()):
+        save(name, mark(strokes, i), (48, 48))
 
 
 if __name__ == '__main__':

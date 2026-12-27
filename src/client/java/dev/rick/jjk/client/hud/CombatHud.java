@@ -14,117 +14,114 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
-import dev.rick.jjk.JJK;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/** Heads-up display for combat: energy, abilities, casts, combos, statuses and full-screen feedback. */
+/** Heads-up display for combat, in ink: the moves, the ultimate's meter, casts, statuses and full-screen feedback. */
 public final class CombatHud {
-    /** How each ability is presented: its pixel-art icon, display name and colour. Awakened moves get gold frames. */
-    private record Meta(String name, int color, boolean ultimate, Identifier icon) {}
+    /** How each ability is presented: its display name and colour (which its shape takes while it is being cast). */
+    private record Meta(String name, int color) {}
 
-    private static Meta meta(String name, int color, boolean ultimate, String icon) {
-        return new Meta(dev.rick.jjk.core.Names.of(name), color, ultimate, JJK.id("textures/gui/ability/" + icon + ".png"));
+    private static Meta meta(String name, int color) {
+        return new Meta(dev.rick.jjk.core.Names.of(name), color);
     }
 
     /** Presentation per ability id. Infinity keeps its entry for when it returns to the moveset. */
     private static final java.util.Map<String, Meta> META = java.util.Map.ofEntries(
             // The Cursed Blade (a cursed tool's moveset, from the Cursed Item slot).
-            java.util.Map.entry("cb_heavy_slash", meta("Heavy Slash", 0xFFE0304A, false, "cb_heavy_slash")),
-            java.util.Map.entry("cb_cursed_wave", meta("Cursed Wave", 0xFFFF4A5C, false, "cb_cursed_wave")),
-            java.util.Map.entry("cb_thorn_lunge", meta("Thorn Lunge", 0xFFD02840, false, "cb_thorn_lunge")),
-            java.util.Map.entry("cb_thorn_guard", meta("Thorn Guard", 0xFFB8BEC8, false, "cb_thorn_guard")),
-            java.util.Map.entry("cb_rising_cut", meta("Rising Cut", 0xFFFF6A78, false, "cb_rising_cut")),
-            java.util.Map.entry("cb_black_thorn", meta("Black Thorn", 0xFFFF2040, true, "cb_black_thorn")),
-            java.util.Map.entry("blue", meta("Lapse Blue", 0xFF4F9BFF, false, "blue")),
+            java.util.Map.entry("cb_heavy_slash", meta("Heavy Slash", 0xFFE0304A)),
+            java.util.Map.entry("cb_cursed_wave", meta("Cursed Wave", 0xFFFF4A5C)),
+            java.util.Map.entry("cb_thorn_lunge", meta("Thorn Lunge", 0xFFD02840)),
+            java.util.Map.entry("cb_thorn_guard", meta("Thorn Guard", 0xFFB8BEC8)),
+            java.util.Map.entry("cb_rising_cut", meta("Rising Cut", 0xFFFF6A78)),
+            java.util.Map.entry("cb_black_thorn", meta("Black Thorn", 0xFFFF2040)),
+            java.util.Map.entry("blue", meta("Lapse Blue", 0xFF4F9BFF)),
             // The Cursed Rifle's moveset (drawn from the Cursed Item slot).
-            java.util.Map.entry("rf_snap", meta("Snap Shot", 0xFFE6ECFF, false, "rf_snap")),
-            java.util.Map.entry("rf_aimed", meta("Aimed Shot", 0xFF3FA3AD, false, "rf_aimed")),
-            java.util.Map.entry("rf_volley", meta("Suppressing Volley", 0xFF9A7BFF, false, "rf_volley")),
-            java.util.Map.entry("rf_flare", meta("Lens Flare", 0xFFE6ECFF, false, "rf_flare")),
-            java.util.Map.entry("rf_bash", meta("Stock Bash", 0xFFB07A4A, false, "rf_bash")),
-            java.util.Map.entry("rf_array", meta("Unfolding Array", 0xFFFF8A24, true, "rf_array")),
-            java.util.Map.entry("red", meta("Reversal Red", 0xFFFF3B30, false, "red")),
-            java.util.Map.entry("rapid_punches", meta("Rapid Punches", 0xFFCFE8FF, false, "rapid_punches")),
-            java.util.Map.entry("twofold_kick", meta("Twofold Kick", 0xFF8FC8FF, false, "twofold_kick")),
-            java.util.Map.entry("infinity", meta("Infinity", 0xFFCFE8FF, false, "infinity")),
-            java.util.Map.entry("teleport", meta("Limitless", 0xFF9FE7FF, false, "teleport")),
-            java.util.Map.entry("awaken", meta("Six Eyes", 0xFFFFE08A, false, "awaken")),
-            java.util.Map.entry("max_blue", meta("Lapse Blue MAX", 0xFF4F9BFF, true, "max_blue")),
-            java.util.Map.entry("max_red", meta("Reversal Red MAX", 0xFFFF3B30, true, "max_red")),
-            java.util.Map.entry("hollow_purple", meta("Hollow Purple", 0xFFA24DFF, true, "hollow_purple")),
-            java.util.Map.entry("unlimited_void", meta("Infinite Void", 0xFFE8F0FF, true, "unlimited_void")),
-            java.util.Map.entry("dash", meta("Dash", 0xFFB0B8C8, false, "dash")),
-            java.util.Map.entry("guard", meta("Guard", 0xFFB0B8C8, false, "guard")),
+            java.util.Map.entry("rf_snap", meta("Snap Shot", 0xFFE6ECFF)),
+            java.util.Map.entry("rf_aimed", meta("Aimed Shot", 0xFF3FA3AD)),
+            java.util.Map.entry("rf_volley", meta("Suppressing Volley", 0xFF9A7BFF)),
+            java.util.Map.entry("rf_flare", meta("Lens Flare", 0xFFE6ECFF)),
+            java.util.Map.entry("rf_bash", meta("Stock Bash", 0xFFB07A4A)),
+            java.util.Map.entry("rf_array", meta("Unfolding Array", 0xFFFF8A24)),
+            java.util.Map.entry("red", meta("Reversal Red", 0xFFFF3B30)),
+            java.util.Map.entry("rapid_punches", meta("Rapid Punches", 0xFFCFE8FF)),
+            java.util.Map.entry("twofold_kick", meta("Twofold Kick", 0xFF8FC8FF)),
+            java.util.Map.entry("infinity", meta("Infinity", 0xFFCFE8FF)),
+            java.util.Map.entry("teleport", meta("Limitless", 0xFF9FE7FF)),
+            java.util.Map.entry("awaken", meta("Six Eyes", 0xFFFFE08A)),
+            java.util.Map.entry("max_blue", meta("Lapse Blue MAX", 0xFF4F9BFF)),
+            java.util.Map.entry("max_red", meta("Reversal Red MAX", 0xFFFF3B30)),
+            java.util.Map.entry("hollow_purple", meta("Hollow Purple", 0xFFA24DFF)),
+            java.util.Map.entry("unlimited_void", meta("Infinite Void", 0xFFE8F0FF)),
+            java.util.Map.entry("dash", meta("Dash", 0xFFB0B8C8)),
+            java.util.Map.entry("guard", meta("Guard", 0xFFB0B8C8)),
             // Hakari: base kit, domain, and the Jackpot kit (gold frames like other awakened moves).
-            java.util.Map.entry("reserve_balls", meta("Reserve Balls", 0xFFD8DEE8, false, "reserve_balls")),
-            java.util.Map.entry("shutter_doors", meta("Shutter Doors", 0xFFB8C0CC, false, "shutter_doors")),
-            java.util.Map.entry("rough_energy", meta("Rough Energy", 0xFF5CFFA8, false, "rough_energy")),
-            java.util.Map.entry("fever_breaker", meta("Fever Breaker", 0xFFFF3FA0, false, "fever_breaker")),
-            java.util.Map.entry("door_guard", meta("Door Guard", 0xFFE8B840, false, "door_guard")),
-            java.util.Map.entry("idle_death_gamble", meta("Idle Death Gamble", 0xFFFF3FA0, false, "idle_death_gamble")),
-            java.util.Map.entry("lucky_volley", meta("Lucky Volley", 0xFF5CFFA8, true, "lucky_volley")),
-            java.util.Map.entry("lucky_rushdown", meta("Lucky Rushdown", 0xFF5CFFA8, true, "lucky_rushdown")),
-            java.util.Map.entry("overwhelming_luck", meta("Overwhelming Luck", 0xFF5CFFA8, true, "overwhelming_luck")),
-            java.util.Map.entry("energy_surge", meta("Energy Surge", 0xFF5CFFA8, true, "energy_surge")),
-            java.util.Map.entry("rhythm", meta("Rhythm", 0xFFF0C040, true, "rhythm")),
+            java.util.Map.entry("reserve_balls", meta("Reserve Balls", 0xFFD8DEE8)),
+            java.util.Map.entry("shutter_doors", meta("Shutter Doors", 0xFFB8C0CC)),
+            java.util.Map.entry("rough_energy", meta("Rough Energy", 0xFF5CFFA8)),
+            java.util.Map.entry("fever_breaker", meta("Fever Breaker", 0xFFFF3FA0)),
+            java.util.Map.entry("door_guard", meta("Door Guard", 0xFFE8B840)),
+            java.util.Map.entry("idle_death_gamble", meta("Idle Death Gamble", 0xFFFF3FA0)),
+            java.util.Map.entry("lucky_volley", meta("Lucky Volley", 0xFF5CFFA8)),
+            java.util.Map.entry("lucky_rushdown", meta("Lucky Rushdown", 0xFF5CFFA8)),
+            java.util.Map.entry("overwhelming_luck", meta("Overwhelming Luck", 0xFF5CFFA8)),
+            java.util.Map.entry("energy_surge", meta("Energy Surge", 0xFF5CFFA8)),
+            java.util.Map.entry("rhythm", meta("Rhythm", 0xFFF0C040)),
             // Yuji: Vessel's base kit, and the King of Curses (awakened frames).
-            java.util.Map.entry("cursed_strikes", meta("Cursed Strikes", 0xFFFF4A4A, false, "cursed_strikes")),
-            java.util.Map.entry("crushing_blow", meta("Crushing Blow", 0xFF5CE6FF, false, "crushing_blow")),
-            java.util.Map.entry("divergent_fist", meta("Divergent Fist", 0xFF5CE6FF, false, "divergent_fist")),
-            java.util.Map.entry("manji_kick", meta("Manji Kick", 0xFFE8ECF4, false, "manji_kick")),
-            java.util.Map.entry("combat_instincts", meta("Combat Instincts", 0xFFE8ECF4, false, "combat_instincts")),
-            java.util.Map.entry("king_of_curses", meta("King of Curses", 0xFFE01020, false, "king_of_curses")),
-            java.util.Map.entry("dismantle", meta("Dismantle", 0xFFF4F4FA, true, "dismantle")),
-            java.util.Map.entry("open", meta("Open", 0xFFFF8A20, true, "open")),
-            java.util.Map.entry("rush", meta("Rush", 0xFFE01020, true, "rush")),
-            java.util.Map.entry("malevolent_shrine", meta("Malevolent Shrine", 0xFFE01020, true, "malevolent_shrine")),
-            java.util.Map.entry("cleave", meta("Cleave", 0xFFE01020, true, "cleave")),
+            java.util.Map.entry("cursed_strikes", meta("Cursed Strikes", 0xFFFF4A4A)),
+            java.util.Map.entry("crushing_blow", meta("Crushing Blow", 0xFF5CE6FF)),
+            java.util.Map.entry("divergent_fist", meta("Divergent Fist", 0xFF5CE6FF)),
+            java.util.Map.entry("manji_kick", meta("Manji Kick", 0xFFE8ECF4)),
+            java.util.Map.entry("combat_instincts", meta("Combat Instincts", 0xFFE8ECF4)),
+            java.util.Map.entry("king_of_curses", meta("King of Curses", 0xFFE01020)),
+            java.util.Map.entry("dismantle", meta("Dismantle", 0xFFF4F4FA)),
+            java.util.Map.entry("open", meta("Open", 0xFFFF8A20)),
+            java.util.Map.entry("rush", meta("Rush", 0xFFE01020)),
+            java.util.Map.entry("malevolent_shrine", meta("Malevolent Shrine", 0xFFE01020)),
+            java.util.Map.entry("cleave", meta("Cleave", 0xFFE01020)),
             // Yuta: Cursed Partners' base kit, Rika's movesets, and True Love (awakened frames).
-            java.util.Map.entry("severing_path", meta("Severing Path", 0xFFF76BFF, false, "severing_path")),
-            java.util.Map.entry("resolute_slash", meta("Resolute Slash", 0xFFF76BFF, false, "resolute_slash")),
-            java.util.Map.entry("outburst", meta("Outburst", 0xFFF76BFF, false, "outburst")),
-            java.util.Map.entry("second_wind", meta("Second Wind", 0xFFFFC8F4, false, "second_wind")),
-            java.util.Map.entry("rika", meta("Rika", 0xFFE8E8F0, false, "rika")),
-            java.util.Map.entry("true_love", meta("True Love", 0xFFF76BFF, false, "true_love")),
-            java.util.Map.entry("rika_smash", meta("Rika Smash", 0xFFE8E8F0, false, "rika_smash")),
-            java.util.Map.entry("rika_launch", meta("Rika Launch", 0xFFE8E8F0, false, "rika_launch")),
-            java.util.Map.entry("rika_haymaker", meta("Rika Haymaker", 0xFFE8E8F0, false, "rika_haymaker")),
-            java.util.Map.entry("elbow_rush", meta("Elbow Rush", 0xFFF76BFF, true, "elbow_rush")),
-            java.util.Map.entry("copy", meta("Copy", 0xFFFFFFFF, true, "copy")),
-            java.util.Map.entry("energy_ripple", meta("Energy Ripple", 0xFFF76BFF, true, "energy_ripple")),
-            java.util.Map.entry("authentic_mutual_love", meta("Authentic Mutual Love", 0xFFF76BFF, true, "authentic_mutual_love")),
-            java.util.Map.entry("copy_wheel", meta("Copy Wheel", 0xFFE8E8F0, true, "copy_wheel")),
-            java.util.Map.entry("rika_downslam", meta("Rika Downslam", 0xFFE8E8F0, true, "rika_downslam")),
-            java.util.Map.entry("rika_slam", meta("Rika Slam", 0xFFE8E8F0, true, "rika_slam")),
-            java.util.Map.entry("true_love_beam", meta("True Love Beam", 0xFFF76BFF, true, "true_love_beam")),
-            java.util.Map.entry("rika_throw", meta("Rika Throw", 0xFFE8E8F0, true, "rika_throw")),
+            java.util.Map.entry("severing_path", meta("Severing Path", 0xFFF76BFF)),
+            java.util.Map.entry("resolute_slash", meta("Resolute Slash", 0xFFF76BFF)),
+            java.util.Map.entry("outburst", meta("Outburst", 0xFFF76BFF)),
+            java.util.Map.entry("second_wind", meta("Second Wind", 0xFFFFC8F4)),
+            java.util.Map.entry("rika", meta("Rika", 0xFFE8E8F0)),
+            java.util.Map.entry("true_love", meta("True Love", 0xFFF76BFF)),
+            java.util.Map.entry("rika_smash", meta("Rika Smash", 0xFFE8E8F0)),
+            java.util.Map.entry("rika_launch", meta("Rika Launch", 0xFFE8E8F0)),
+            java.util.Map.entry("rika_haymaker", meta("Rika Haymaker", 0xFFE8E8F0)),
+            java.util.Map.entry("elbow_rush", meta("Elbow Rush", 0xFFF76BFF)),
+            java.util.Map.entry("copy", meta("Copy", 0xFFFFFFFF)),
+            java.util.Map.entry("energy_ripple", meta("Energy Ripple", 0xFFF76BFF)),
+            java.util.Map.entry("authentic_mutual_love", meta("Authentic Mutual Love", 0xFFF76BFF)),
+            java.util.Map.entry("copy_wheel", meta("Copy Wheel", 0xFFE8E8F0)),
+            java.util.Map.entry("rika_downslam", meta("Rika Downslam", 0xFFE8E8F0)),
+            java.util.Map.entry("rika_slam", meta("Rika Slam", 0xFFE8E8F0)),
+            java.util.Map.entry("true_love_beam", meta("True Love Beam", 0xFFF76BFF)),
+            java.util.Map.entry("rika_throw", meta("Rika Throw", 0xFFE8E8F0)),
             // Ryu (True Cannon)
-            java.util.Map.entry("granite_blast", meta("Granite Blast", 0xFF5AB4FF, false, "granite_blast")),
-            java.util.Map.entry("unsatisfied", meta("Unsatisfied", 0xFF8AC8FF, false, "unsatisfied")),
-            java.util.Map.entry("second_helping", meta("Second Helping", 0xFF8AC8FF, false, "second_helping")),
-            java.util.Map.entry("appetizer", meta("Appetizer", 0xFF5AB4FF, false, "appetizer")),
-            java.util.Map.entry("restyle", meta("Restyle", 0xFFD8ECFF, false, "restyle")),
-            java.util.Map.entry("every_last_drop", meta("Every Last Drop", 0xFF5AB4FF, true, "every_last_drop")),
-            java.util.Map.entry("what_are_you_after", meta("What are you after?", 0xFFFFC04A, true, "what_are_you_after")),
-            java.util.Map.entry("no_idea", meta("I had no idea...", 0xFFFFC04A, true, "no_idea")),
-            java.util.Map.entry("dessert", meta("This is what dessert is like!", 0xFFFFC04A, true, "dessert")),
-            java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A, true, "not_invited")),
+            java.util.Map.entry("granite_blast", meta("Granite Blast", 0xFF5AB4FF)),
+            java.util.Map.entry("unsatisfied", meta("Unsatisfied", 0xFF8AC8FF)),
+            java.util.Map.entry("second_helping", meta("Second Helping", 0xFF8AC8FF)),
+            java.util.Map.entry("appetizer", meta("Appetizer", 0xFF5AB4FF)),
+            java.util.Map.entry("restyle", meta("Restyle", 0xFFD8ECFF)),
+            java.util.Map.entry("every_last_drop", meta("Every Last Drop", 0xFF5AB4FF)),
+            java.util.Map.entry("what_are_you_after", meta("What are you after?", 0xFFFFC04A)),
+            java.util.Map.entry("no_idea", meta("I had no idea...", 0xFFFFC04A)),
+            java.util.Map.entry("dessert", meta("This is what dessert is like!", 0xFFFFC04A)),
+            java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A)),
             // Miwa (New Shadow Style)
-            java.util.Map.entry("three_beat", meta("Three-Beat Form", 0xFFE6F0FF, false, "three_beat")),
-            java.util.Map.entry("batto_circle", meta("Batto Circle", 0xFF9DB8F0, false, "batto_circle")),
-            java.util.Map.entry("piercing_advance", meta("Piercing Advance", 0xFFE6F0FF, false, "piercing_advance")),
-            java.util.Map.entry("crosscut_pursuit", meta("Crosscut Pursuit", 0xFFE6F0FF, false, "crosscut_pursuit")),
-            java.util.Map.entry("perfect_draw", meta("Perfect Draw", 0xFFFFFFFF, false, "perfect_draw")),
-            java.util.Map.entry("rising_moon", meta("Rising Moon", 0xFFE6F0FF, false, "rising_moon")),
-            java.util.Map.entry("batto_rush", meta("Batto Rush", 0xFFFFFFFF, false, "batto_rush")),
-            java.util.Map.entry("batto_parry", meta("Parry", 0xFF9DB8F0, false, "batto_parry")),
-            java.util.Map.entry("absolute_batto", meta("Never Again", 0xFFFFD98A, true, "absolute_batto")),
-            java.util.Map.entry("evening_moon", meta("Evening Moon", 0xFFFFF2CF, false, "evening_moon")),
-            java.util.Map.entry("still_moon", meta("Moon on Still Water", 0xFFD6E4FF, true, "still_moon")));
-    /** The technique column (empty slots are skipped), then the movement/defence pair under it. */
+            java.util.Map.entry("three_beat", meta("Three-Beat Form", 0xFFE6F0FF)),
+            java.util.Map.entry("batto_circle", meta("Batto Circle", 0xFF9DB8F0)),
+            java.util.Map.entry("piercing_advance", meta("Piercing Advance", 0xFFE6F0FF)),
+            java.util.Map.entry("crosscut_pursuit", meta("Crosscut Pursuit", 0xFFE6F0FF)),
+            java.util.Map.entry("perfect_draw", meta("Perfect Draw", 0xFFFFFFFF)),
+            java.util.Map.entry("rising_moon", meta("Rising Moon", 0xFFE6F0FF)),
+            java.util.Map.entry("batto_rush", meta("Batto Rush", 0xFFFFFFFF)),
+            java.util.Map.entry("batto_parry", meta("Parry", 0xFF9DB8F0)),
+            java.util.Map.entry("absolute_batto", meta("Never Again", 0xFFFFD98A)),
+            java.util.Map.entry("evening_moon", meta("Evening Moon", 0xFFFFF2CF)),
+            java.util.Map.entry("still_moon", meta("Moon on Still Water", 0xFFD6E4FF)));
+    /** The moves, right of the hotbar (empty slots are skipped), and the pair everyone has, in the opposite corner. */
     private static final AbilitySlot[] TECHNIQUES = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4,
             AbilitySlot.SKILL_5, AbilitySlot.ULTIMATE};
     private static final AbilitySlot[] UTILITY = {AbilitySlot.GUARD, AbilitySlot.DASH};
@@ -144,151 +141,84 @@ public final class CombatHud {
         if (dev.rick.jjk.client.clash.ClashClient.playing() || dev.rick.jjk.client.cinematic.DomainCinematic.fullscreen()) return;
         if (!JJKConfig.get().client.showHud || !ClientState.hasCharacter()) return;
         Font font = mc.font;
-        ceBar(g, font, mc, w, h);
         abilityHud(g, font, mc, state, w, h, partial);
         awakeningBar(g, font, mc, w, h);
         awakeningBanner(g, font, mc, w, h, partial);
         castBar(g, font, w, h, partial);
-        if (JJKConfig.get().client.showComboCounter) comboCounter(g, font, mc, w, h);
         statusBanner(g, font, state, w, h);
         YutaHud.render(g, font, mc, w, h, partial);
         RyuHud.render(g, font, mc, w, h, partial);
     }
 
-    // --- CE: a slim vertical bar hugging the left edge ---
-
-    /** CE as drawn (eases toward the real value), the "just spent" ghost that trails behind it, and regen detection. */
-    private static float shownCe = -1, trailCe = -1, lastEnergy = -1;
-    private static long lastFrameNanos, regenUntilNanos;
-
-    private static void ceBar(GuiGraphicsExtractor g, Font font, Minecraft mc, int w, int h) {
-        // (Miwa has no cursed energy to show.)
-        if (ClientState.maxEnergy <= 0) return;
-        float max = Math.max(1, ClientState.maxEnergy);
-        float target = Mth.clamp(ClientState.energy / max, 0, 1);
-        long nanos = System.nanoTime();
-        float dt = lastFrameNanos == 0 ? 0 : Math.min(0.1f, (nanos - lastFrameNanos) / 1e9f);
-        lastFrameNanos = nanos;
-        if (shownCe < 0) shownCe = trailCe = target;
-        shownCe += (target - shownCe) * (1 - (float) Math.exp(-dt * 14));
-        // What was just spent lingers as a pale ghost, then drains away.
-        if (shownCe >= trailCe) trailCe = shownCe;
-        else trailCe += (shownCe - trailCe) * (1 - (float) Math.exp(-dt * 3.5f));
-        if (lastEnergy >= 0 && ClientState.energy > lastEnergy + 0.001f) regenUntilNanos = nanos + 600_000_000L;
-        lastEnergy = ClientState.energy;
-        boolean regenerating = nanos < regenUntilNanos && target < 1;
-        boolean noCost = ClientState.flag(CasterSyncPayload.FLAG_NO_COST);
-        boolean empty = !noCost && ClientState.energy < 1;
-        boolean low = !empty && target < 0.25f;
-        boolean full = target >= 0.999f;
-        float time = (mc.level.getGameTime() % 100000) + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-
-        // Anchored to the left edge and centred vertically; its length follows the screen height.
-        int bw = 5, bh = Mth.clamp(Math.round(h * 0.4f), 60, 160);
-        int x = 7, y0 = h / 2 - bh / 2 - 8, y1 = y0 + bh;
-        // Frame: a dark shell with a thin coloured rim (red and pulsing when empty).
-        CharacterTheme theme = CharacterTheme.of(ClientState.character);
-        int rim = empty ? pulse(0xFFFF4040, 0xFF501010, time, 0.25f) : low ? 0xFF803030 : full ? theme.accent() : theme.ceRim();
-        g.fill(x - 2, y0 - 2, x + bw + 2, y1 + 2, 0xB0000000);
-        outlineRect(g, x - 1, y0 - 1, x + bw + 1, y1 + 1, rim);
-        g.fill(x, y0, x + bw, y1, 0xFF090C12);
-        int top = y1 - Math.round(bh * shownCe);
-        int ghostTop = y1 - Math.round(bh * trailCe);
-        if (ghostTop < top) g.fill(x, ghostTop, x + bw, top, 0x90E8F0FF);
-        if (top < y1) {
-            int hi = low ? pulse(0xFFFF8A7A, 0xFFE05050, time, 0.18f) : theme.ceTop();
-            int lo = low ? 0xFFA01818 : theme.ceBottom();
-            g.fillGradient(x, top, x + bw, y1, hi, lo);
-            // A soft inner highlight down the left edge gives the fill some depth.
-            g.fill(x, top, x + 1, y1, low ? 0x40FFFFFF : 0x50FFFFFF);
-            // The surface line.
-            g.fill(x, top, x + bw, top + 1, 0xFFFFFFFF);
-            if (regenerating) {
-                // Regenerating: a faint glint travelling up through the fill.
-                int span = y1 - top;
-                if (span > 4) {
-                    int gy = y1 - Math.round(((time * 2.2f) % span));
-                    g.fill(x, gy - 1, x + bw, gy + 1, 0x60FFFFFF);
-                }
-            }
-        }
-        // Quarter marks.
-        for (int i = 1; i < 4; i++) g.fill(x, y0 + bh * i / 4, x + bw, y0 + bh * i / 4 + 1, 0x70000000);
-        if (full) g.fill(x - 1, y0 - 3, x + bw + 1, y0 - 2, (theme.accent() & 0xFFFFFF) | 0x80000000);
-
-        // Label above, a small readout below.
-        smallText(g, font, "CE", x + bw / 2f, y0 - 11, 0.75f, empty ? 0xFFFF6A6A : ClientState.awakened() && theme.bigTimer() ? 0xFFB8FFD8 : 0xFFB8D8FF, true);
-        // Jackpot: cursed energy is unlimited.
-        if (ClientState.awakened() && theme.bigTimer()) smallText(g, font, "∞", x + bw / 2f, y0 + bh / 2f - 3, 0.9f, 0xFF0A2A18, true);
-        int ty = y1 + 5;
-        boolean unlimited = ClientState.awakened() && theme.bigTimer();
-        if (JJKConfig.get().client.showCeNumbers && !unlimited) {
-            smallText(g, font, String.format(java.util.Locale.ROOT, "%,d", Math.round(ClientState.energy)), x - 2, ty, 0.6f,
-                    empty ? 0xFFFF6A6A : low ? 0xFFFFA090 : 0xFFE0F0FF, false);
-            smallText(g, font, String.format(java.util.Locale.ROOT, "/%,d", Math.round(ClientState.maxEnergy)), x - 2, ty + 7, 0.6f, 0xFF7888A0, false);
-            ty += 16;
-        }
-        if (empty) {
-            smallText(g, font, "EMPTY", x - 2, ty, 0.6f, pulse(0xFFFF5050, 0xFF803030, time, 0.25f), false);
-            ty += 8;
-        }
-        if (noCost) {
-            smallText(g, font, "NO COST", x - 2, ty, 0.6f, 0xFFFFD060, false);
-            ty += 8;
-        }
-    }
-
-    // --- Abilities: pixel-art icons down the right edge ---
+    // --- Abilities: one ink dab each, with the button's shape on it ---
 
     private static final long[] readyFlash = new long[AbilitySlot.values().length];
     private static final int[] lastCooldown = new int[AbilitySlot.values().length];
+    /** Where the moves begin, from the top of the screen (the rifle's reserve sits above them). */
+    public static int movesTop;
 
     private static void abilityHud(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, int w, int h, float partial) {
-        java.util.List<AbilitySlot> techniques = new java.util.ArrayList<>();
-        for (AbilitySlot s : TECHNIQUES) if (!ClientState.abilityIn(s).isEmpty()) techniques.add(s);
-        int size = 22, small = 18, gap = 5, split = 9;
-        int total = techniques.size() * (size + gap) - gap + split + UTILITY.length * (small + 3) - 3;
-        if (total > h - 90) gap = 2;
-        total = techniques.size() * (size + gap) - gap + split + UTILITY.length * (small + 3) - 3;
-        int right = w - 6;
-        int y = Math.max(20, h / 2 - total / 2 - 8);
+        java.util.List<AbilitySlot> moves = new java.util.ArrayList<>();
+        for (AbilitySlot s : TECHNIQUES) if (!ClientState.abilityIn(s).isEmpty()) moves.add(s);
         long now = mc.level.getGameTime();
         float since = now - ClientState.awakenedChangedTick + partial;
-        boolean justChanged = ClientState.awakenedChangedTick != 0 && since < 70;
-        for (int i = 0; i < techniques.size(); i++) {
-            slot(g, font, mc, state, techniques.get(i), right - size, y, size, now, partial, justChanged ? since - i * 2.5f : -1, justChanged ? since : -1);
-            y += size + gap;
+        boolean justChanged = ClientState.awakenedChangedTick != 0 && since >= 0 && since < 70;
+
+        // What vanilla draws beside the hotbar: the off hand's slot, and the attack indicator if it is kept there.
+        boolean lefty = mc.options.mainHand().get() == net.minecraft.world.entity.HumanoidArm.LEFT;
+        boolean offhand = !mc.player.getOffhandItem().isEmpty();
+        int indicator = mc.options.attackIndicator().get() == net.minecraft.client.AttackIndicatorStatus.HOTBAR ? 24 : 0;
+        int fromRight = w / 2 + 93 + (lefty ? offhand ? 29 : 0 : indicator);
+        int toLeft = w / 2 - 93 - (lefty ? indicator : offhand ? 29 : 0);
+
+        // The moves: one row, or two where the window is too narrow for it.
+        int space = w - 5 - fromRight, rows = space < moves.size() * 18 ? 2 : 1;
+        int perRow = Math.max(1, (moves.size() + rows - 1) / rows);
+        float pitch = Mth.clamp(space / (float) perRow, 17, 22), left = w - 5 - pitch * perRow;
+        movesTop = h - 37 - (rows - 1) * 31;
+        for (int i = 0; i < moves.size(); i++) {
+            float cx = left + pitch * (i % perRow + 0.5f), cy = h - 25 - (rows - 1 - i / perRow) * 31;
+            slot(g, font, mc, state, moves.get(i), i, cx, cy, pitch, now, partial, justChanged ? since - i * 2.5f : -1);
         }
-        y += split - gap;
-        g.fill(right - size + 3, y - split / 2 - 1, right - 3, y - split / 2, 0x40FFFFFF);
+        // Block and dash: side by side, or one over the other.
+        boolean stack = toLeft < 50;
+        int n = 0;
         for (AbilitySlot s : UTILITY) {
             if (ClientState.abilityIn(s).isEmpty()) continue;
-            slot(g, font, mc, state, s, right - small, y, small, now, partial, -1, -1);
-            y += small + 3;
+            slot(g, font, mc, state, s, n + 3, stack ? 14 : 16 + n * 22, h - 25 - (stack ? (1 - n) * 31 : 0), 20, now, partial, -1);
+            n++;
+        }
+        // Right after Awakening starts or ends, the new moves by name, so the changed kit is obvious.
+        if (justChanged) {
+            float a = since < 6 ? since / 6f : since > 55 ? 1 - (since - 55) / 15f : 1f;
+            int al = Math.max(4, Math.round(Mth.clamp(a, 0, 1) * 255)) << 24;
+            for (int i = 0; i < moves.size(); i++) {
+                Meta m = META.get(ClientState.abilityIn(moves.get(i)));
+                if (m == null) continue;
+                Ink.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, movesTop - 6 - (moves.size() - i) * 10, 0.9f, al | Ink.PAPER, 1);
+            }
         }
     }
 
     /**
-     * One ability: its icon in a frame whose look carries the state (ready, cooldown with timer, not enough CE or
-     * Awakening, locked, casting, awakened), with the bound key in a badge beside it.
+     * One ability: its button's shape on a dab of ink. On cooldown the shape sinks into the ink under the seconds left;
+     * short of energy it says "low"; locked it is struck through; the ultimate's ink turns red when it can be used.
      *
-     * @param flip  ticks into this slot's awakening transition (flips in with the new icon), or negative
-     * @param named ticks since the moveset changed (names are shown briefly then), or negative
+     * @param flip ticks into this slot's awakening transition (it flips over as its move changes), or negative
      */
-    private static void slot(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, AbilitySlot slot, int x, int y, int size,
-                             long now, float partial, float flip, float named) {
+    private static void slot(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, AbilitySlot slot, int index, float cx, float cy,
+                             float pitch, long now, float partial, float flip) {
         String id = ClientState.abilityIn(slot);
-        Meta m = META.getOrDefault(id, meta(id, 0xFF808080, false, "dash"));
+        Meta m = META.get(id);
         JJKConfig cfg = JJKConfig.get();
         boolean noCost = ClientState.flag(CasterSyncPayload.FLAG_NO_COST);
-        int cd = ClientState.cooldown(slot), max = Math.max(1, ClientState.maxCooldown(slot));
+        int cd = ClientState.cooldown(slot);
         boolean cooling = cd > 0;
         if (lastCooldown[slot.ordinal()] > 0 && cd == 0) readyFlash[slot.ordinal()] = now;
         lastCooldown[slot.ordinal()] = cd;
         boolean lackCe = !noCost && ClientState.energy < ceCost(id, cfg);
         // (Pressed again while it is up, the ultimate only lets go.)
-        boolean up = id.equals("absolute_batto") && mc.player != null
-                && dev.rick.jjk.core.combat.Combat.has(mc.player, dev.rick.jjk.core.combat.CombatStatus.ABSOLUTE_BATTO);
+        boolean up = id.equals("absolute_batto") && Combat.has(mc.player, CombatStatus.ABSOLUTE_BATTO);
         boolean lackMeter = !up && meterCost(id) > 0 && ClientState.awakening < meterCost(id) - 0.01f;
         boolean technique = !id.equals("dash") && !id.equals("guard") && !id.equals("awaken") && !id.equals("door_guard")
                 && !id.equals("king_of_curses") && !id.equals("combat_instincts") && !id.equals("true_love") && !id.equals("copy_wheel")
@@ -296,84 +226,48 @@ public final class CombatHud {
         boolean locked = state != null && state.techniquesLocked() && technique;
         boolean casting = ClientState.activeCast.equals(id);
         boolean opensUp = id.equals("awaken") || id.equals("idle_death_gamble") || id.equals("king_of_curses") || id.equals("true_love");
-        boolean awakenReady = opensUp && !ClientState.awakened() && ClientState.awakening >= ClientState.awakeningMax;
-        boolean counter = awakenReady && now < ClientState.counterUntilTick;
-        boolean ready = !cooling && !lackCe && !lackMeter && !locked;
+        boolean full = ClientState.awakening >= ClientState.awakeningMax;
+        boolean waiting = lackMeter || opensUp && !ClientState.awakened() && !full;
+        boolean counter = opensUp && !ClientState.awakened() && full && now < ClientState.counterUntilTick;
+        boolean ready = !cooling && !lackCe && !waiting && !locked;
+        boolean ultimate = slot == AbilitySlot.ULTIMATE;
         float time = now + partial;
 
         var pose = g.pose();
         pose.pushMatrix();
-        if (flip >= 0 && flip < 8) {
-            // Awakening swapped the moveset: each icon flips over into its new form, one after another.
-            float t = Mth.clamp(flip / 8f, 0, 1);
-            pose.translate(x + size / 2f, y + size / 2f);
-            pose.scale(Math.max(0.05f, t), 1f);
-            pose.translate(-(x + size / 2f), -(y + size / 2f));
-        } else if (flip < 0 && named >= 0) {
-            pose.translate(0, 0);
-        }
-        int frame;
-        if (counter) frame = pulse(0xFFFF6A6A, 0xFFFFFFFF, time, 0.35f);
-        else if (casting) frame = pulse(0xFFFFFFFF, m.color, time, 0.4f);
-        else if (awakenReady) frame = pulse(0xFFFFE08A, 0xFFFFFFFF, time, 0.2f);
-        else if (locked) frame = 0xFF3A3A44;
-        else if (lackCe || lackMeter) frame = 0xFF8A2A2A;
-        else if (cooling) frame = 0xFF2A2F38;
-        else if (m.ultimate) frame = shimmer(now, slot.ordinal());
-        else frame = m.color;
-        // Shadowed tile, rim, inner bevel.
-        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xA0000000);
-        outlineRect(g, x - 1, y - 1, x + size + 1, y + size + 1, frame);
-        g.fillGradient(x, y, x + size, y + size, m.ultimate ? 0xE82A1A40 : 0xE81A2030, m.ultimate ? 0xE8120A20 : 0xE80A0E16);
-        g.fill(x, y, x + size, y + 1, 0x30FFFFFF);
-        int tint = locked ? 0xFF46464E : cooling ? 0xFF585E6A : lackCe || lackMeter ? 0xFF9A6060 : 0xFFFFFFFF;
-        int off = (size - 16) / 2;
-        g.blit(RenderPipelines.GUI_TEXTURED, m.icon, x + off, y + off, 0, 0, 16, 16, 16, 16, 16, 16, tint);
-        // Cooldown: a shade that recedes upward, with the time left.
-        if (cooling) {
-            int covered = Math.round(size * Math.min(1f, cd / (float) max));
-            g.fill(x, y, x + size, y + covered, 0x88000000);
-            smallText(g, font, String.format(cd >= 200 ? "%.0f" : "%.1f", cd / 20f), x + size / 2f, y + size / 2f - 3, 0.75f, 0xFFFFE08A, true);
-        }
-        // Not enough of a resource: a strip along the bottom in the colour of what's missing.
-        if (!cooling && (lackCe || lackMeter)) {
-            g.fill(x, y + size - 2, x + size, y + size, lackCe ? 0xFFFF4A4A : 0xFFB08AFF);
-            smallText(g, font, lackCe ? "CE" : "AWK", x + size / 2f, y + size - 8, 0.5f, lackCe ? 0xFFFF8A8A : 0xFFD8C8FF, true);
-        }
-        if (locked) padlock(g, x + size - 7, y + size - 8);
+        if (ultimate) pose.translate(0, -1);
+        pose.translate(cx, cy);
+        // Awakening swapped the moveset: each dab flips over into its new move, one after another.
+        if (flip >= 0 && flip < 8) pose.scale(Math.max(0.05f, flip / 8f), 1f);
+        // (A flash stamped in another world, whose clock ran further, is stale: never use a negative age.)
+        long flash = now - readyFlash[slot.ordinal()];
+        if (flash < 0) readyFlash[slot.ordinal()] = Long.MIN_VALUE / 2;
+        float pop = ready && flash >= 0 && flash < 6 ? 1 - (flash + partial) / 6f : 0;
+
+        float size = Math.min(ultimate ? 24 : 20.5f, pitch + (ultimate ? 4 : 1)) * (1 + 0.16f * pop) * (casting ? 1.1f : 1);
+        int ink = counter ? pulse(0xFF000000 | Ink.RED, 0xFFFF8A70, time, 0.5f) : 0xF4000000 | (ultimate && ready ? Ink.RED : Ink.BLACK);
+        Ink.dab(g, index, 0, 0, size, ink);
+        float shape = ultimate ? 14 : 11.5f;
+        float show = cooling || locked || !waiting && lackCe ? 0.2f : waiting ? 0.42f : 1;
+        int color = casting ? pulse(0xFF000000 | Ink.PAPER, m == null ? 0xFFFFFFFF : m.color, time, 0.4f) & 0xFFFFFF : Ink.PAPER;
+        Ink.mark(g, slot.name().toLowerCase(java.util.Locale.ROOT), 0, 0, shape * (1 + 0.16f * pop), Math.round(show * 255) << 24 | color);
+        if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
+        if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
+        else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
+        pose.popMatrix();
+
+        // The key it is bound to, under it.
+        String key = InputHandler.keyLabel(slot);
+        if (!key.isEmpty()) Ink.text(g, font, key, cx, cy + 13, Math.min(0.85f, pitch / Math.max(1, Ink.width(font, key))), ready ? 0xFF000000 | Ink.PAPER : 0xFFA8A296, 0);
         if (id.equals("authentic_mutual_love") && YutaHud.ladderHits > 0) {
             // Jacob's Ladder: direct katana hits toward it, gold once it's ready.
-            smallText(g, font, YutaHud.ladderReady() ? "LADDER" : YutaHud.ladderLabel(), x + size / 2f, y + 1, 0.5f,
-                    YutaHud.ladderReady() ? pulse(0xFFFDFA72, 0xFFFFFFFF, time, 0.4f) : 0xFFFDFA72, true);
+            Ink.text(g, font, YutaHud.ladderReady() ? "Ladder" : YutaHud.ladderLabel(), cx, cy - 20, 0.7f,
+                    YutaHud.ladderReady() ? pulse(0xFFFDFA72, 0xFFFFFFFF, time, 0.4f) : 0xFFFDFA72, 0);
         }
         if (id.equals("copy")) {
             // The technique Copy will use.
             dev.rick.jjk.yuta.Copies.Technique t = dev.rick.jjk.yuta.Copies.ALL.get(YutaHud.selected);
-            if (t != null) smallText(g, font, t.name().toUpperCase(java.util.Locale.ROOT), x + size / 2f, y + size + 1, 0.45f, 0xFFF7C8FF, true);
-        }
-        // Just came off cooldown: a quick white pop.
-        // (A flash stamped in another world, whose clock ran further, is stale: never draw a negative age.)
-        long flash = now - readyFlash[slot.ordinal()];
-        if (flash < 0) readyFlash[slot.ordinal()] = Long.MIN_VALUE / 2;
-        if (ready && flash >= 0 && flash < 6) g.fill(x, y, x + size, y + size, (Math.round((1 - (flash + partial) / 6f) * 150) << 24) | 0xFFFFFF);
-        pose.popMatrix();
-
-        // The key, in a badge to the left of the icon (whatever the player has bound it to).
-        String key = InputHandler.keyLabel(slot);
-        if (!key.isEmpty()) {
-            int kw = Math.round(font.width(key) * 0.75f) + 6;
-            int kx = x - kw - 3, ky = y + size / 2 - 5;
-            g.fill(kx, ky, kx + kw, ky + 10, 0xB0000000);
-            outlineRect(g, kx, ky, kx + kw, ky + 10, ready ? 0x60FFFFFF : 0x30FFFFFF);
-            smallText(g, font, key, kx + kw / 2f, ky + 2, 0.75f, ready ? 0xFFE8EEF8 : 0xFF8890A0, true);
-            // Right after Awakening starts or ends, name the new moves so the changed kit is obvious.
-            if (named >= 0 && named < 70) {
-                float a = named < 6 ? named / 6f : named > 55 ? 1 - (named - 55) / 15f : 1f;
-                int ac = Math.round(Mth.clamp(a, 0, 1) * 255) << 24;
-                String name = m.name.toUpperCase(java.util.Locale.ROOT);
-                int nw = Math.round(font.width(name) * 0.75f);
-                smallText(g, font, name, kx - 4 - nw / 2f, ky + 2, 0.75f, ac | (m.ultimate ? 0xFFE8A0 : 0xE8EEF8), true);
-            }
+            if (t != null) Ink.text(g, font, t.name(), Math.min(cx, g.guiWidth() - 4 - Ink.width(font, t.name()) * 0.35f), cy - 18, 0.7f, 0xFFF7C8FF, 0);
         }
     }
 
@@ -405,30 +299,11 @@ public final class CombatHud {
         };
     }
 
-    private static void padlock(GuiGraphicsExtractor g, int x, int y) {
-        g.fill(x + 1, y, x + 5, y + 1, 0xFFB8C0CC);
-        g.fill(x + 1, y, x + 2, y + 3, 0xFFB8C0CC);
-        g.fill(x + 4, y, x + 5, y + 3, 0xFFB8C0CC);
-        g.fill(x, y + 3, x + 6, y + 7, 0xFFD8DEE8);
-        g.fill(x + 2, y + 4, x + 4, y + 6, 0xFF404048);
-    }
-
     private static void outlineRect(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int c) {
         g.fill(x0, y0, x1, y0 + 1, c);
         g.fill(x0, y1 - 1, x1, y1, c);
         g.fill(x0, y0, x0 + 1, y1, c);
         g.fill(x1 - 1, y0, x1, y1, c);
-    }
-
-    /** Text at a smaller scale; centred on x or left-aligned. */
-    private static void smallText(GuiGraphicsExtractor g, Font font, String text, float x, float y, float scale, int color, boolean centered) {
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        pose.scale(scale, scale);
-        if (centered) g.centeredText(font, text, 0, 0, color);
-        else g.text(font, text, 0, 0, color, true);
-        pose.popMatrix();
     }
 
     /** Blends between two colours on a slow sine, for pulsing states. */
@@ -446,14 +321,6 @@ public final class CombatHud {
         };
     }
 
-    /** Gold/white frame that shimmers, marking awakened moves. */
-    private static int shimmer(long now, int i) {
-        float t = (float) Math.sin(now * 0.25 + i * 0.9) * 0.5f + 0.5f;
-        int r = 255, gC = (int) (190 + 60 * t), b = (int) (70 + 170 * t);
-        return 0xFF000000 | r << 16 | gC << 8 | b;
-    }
-
-    /** The Awakening meter: builds through combat, then becomes the timer once awakened. */
     /** Seconds of the awakened state left (the meter is its timer, drained at the character's own rate). */
     private static float awakenedSecondsLeft() {
         var ch = dev.rick.jjk.core.character.Characters.get(ClientState.character);
@@ -461,7 +328,7 @@ public final class CombatHud {
         return ClientState.awakening / Math.max(0.01f, drain);
     }
 
-    /** The Awakening meter: builds through combat, then becomes the timer once awakened. Worded and coloured per character. */
+    /** The Awakening meter: builds through combat, then becomes the timer once awakened. A brush stroke over the hearts, without words. */
     private static void awakeningBar(GuiGraphicsExtractor g, Font font, Minecraft mc, int w, int h) {
         CharacterTheme theme = CharacterTheme.of(ClientState.character);
         boolean awakened = ClientState.awakened();
@@ -473,41 +340,29 @@ public final class CombatHud {
         }
         // A kit with nothing on the Awakening key (Miwa, for now) shows no meter: there is nothing to fill it for.
         if (!awakened && ClientState.abilityIn(AbilitySlot.ULTIMATE).isEmpty() && !ClientState.usingTool()) return;
-        int bw = 182, bh = 5, x = w / 2 - bw / 2, y = h - 52;
         float frac = Mth.clamp(ClientState.awakening / ClientState.awakeningMax, 0, 1);
-        boolean ready = !awakened && frac >= 1f;
-        g.fill(x - 2, y - 2, x + bw + 2, y + bh + 2, ready || awakened ? shimmer(now, 0) : 0xFF101018);
-        g.fill(x - 1, y - 1, x + bw + 1, y + bh + 1, 0xFF05050A);
-        int fill = Math.round(bw * frac);
-        if (awakened) {
-            g.fillGradient(x, y, x + fill, y + bh, theme.timerFrom(), theme.timerTo());
-        } else {
-            g.fillGradient(x, y, x + fill, y + bh, theme.meterFrom(), theme.meterTo());
-        }
-        for (int i = 1; i < 4; i++) g.fill(x + bw * i / 4, y, x + bw * i / 4 + 1, y + bh, 0x50000000);
-        String label;
-        int color;
-        String key = "  [" + InputHandler.keyLabel(AbilitySlot.ULTIMATE) + "]";
-        if (awakened) {
-            label = String.format("%s  %.0fs", theme.awakenedName(), awakenedSecondsLeft());
-            color = 0xFFEAF8FF;
-        } else if (ready && now < ClientState.counterUntilTick) {
-            // Someone nearby is opening a domain: the same button answers it.
-            label = "COUNTER " + ClientState.counterDomain.toUpperCase(java.util.Locale.ROOT) + "!" + key;
-            color = (now / 3) % 2 == 0 ? 0xFFFF6A6A : 0xFFFFFFFF;
+        boolean ready = !awakened && frac >= 1f, counter = ready && now < ClientState.counterUntilTick;
+        float time = now + partial;
+        int color = counter ? pulse(0xFFFF6A5A, 0xFFFFFFFF, time, 0.5f) : ready ? 0xFF000000 | Ink.PAPER : awakened ? theme.timerFrom()
+                : ClientState.flag(CasterSyncPayload.FLAG_REFILL_LOCKED) ? 0xFF6E6862 : 0xFF000000 | Ink.RED;
+        float y = barTop(mc, h);
+        Ink.bar(g, w / 2f - 92, y, 184, 9, frac, color);
+        if (counter) {
+            // Someone nearby is opening a domain: the same button answers it, for as long as this lasts.
             float left = (ClientState.counterUntilTick - now) / (float) Math.max(1, ClientState.counterWindow);
-            g.fill(x, y + bh + 3, x + Math.round(bw * left), y + bh + 5, 0xFFFF6A6A);
-        } else if (ready) {
-            label = theme.readyText() + key;
-            color = (now / 6) % 2 == 0 ? 0xFFFFE08A : 0xFFFFFFFF;
-        } else if (ClientState.flag(CasterSyncPayload.FLAG_REFILL_LOCKED)) {
-            label = theme.meterName() + "  (recovering)";
-            color = 0xFF8088A0;
-        } else {
-            label = theme.meterName() + "  " + Math.round(frac * 100) + "%";
-            color = 0xFFC8B8FF;
+            Ink.bar(g, w / 2f - 46, y - 7, 92, 5, left, 0xFFFF6A5A);
+            Ink.text(g, font, "Counter " + ClientState.counterDomain + "   " + InputHandler.keyLabel(AbilitySlot.ULTIMATE), w / 2f, y - 18, 1.1f, color, 0);
         }
-        g.centeredText(font, label, w / 2, y - 10, color);
+    }
+
+    /** Just above whatever vanilla has over the hotbar: hearts (however many rows), armour, air. */
+    private static float barTop(Minecraft mc, int h) {
+        var p = mc.player;
+        if (p.isCreative() || p.isSpectator()) return h - 52.5f;
+        int rows = Math.max(1, Mth.ceil((p.getMaxHealth() + p.getAbsorptionAmount()) / 20f));
+        int left = 39 + (rows - 1) * Math.max(10 - (rows - 2), 3) + (p.getArmorValue() > 0 ? 10 : 0);
+        int right = p.getAirSupply() < p.getMaxAirSupply() || p.isUnderWater() ? 49 : 39;
+        return h - Math.max(left, right) - 13.5f;
     }
 
     /**
@@ -575,6 +430,7 @@ public final class CombatHud {
         pose.popMatrix();
     }
 
+    /** The cast under way, under the crosshair. */
     private static void castBar(GuiGraphicsExtractor g, Font font, int w, int h, float partial) {
         String cast = ClientState.activeCast;
         if (cast.isEmpty() || cast.equals("guard")) return;
@@ -671,29 +527,8 @@ public final class CombatHud {
                 return;
             }
         }
-        int bw = 90, x = w / 2 - bw / 2, y = h / 2 + 22;
-        g.fill(x - 1, y - 1, x + bw + 1, y + 4, 0xA0000000);
-        g.fill(x, y, x + Math.round(bw * frac), y + 3, color);
-        g.centeredText(font, label, w / 2, y + 7, color);
-    }
-
-    private static void comboCounter(GuiGraphicsExtractor g, Font font, Minecraft mc, int w, int h) {
-        if (ClientState.comboCount < 2) return;
-        long age = mc.level.getGameTime() - ClientState.comboTime;
-        int window = JJKConfig.get().general.comboWindow;
-        if (age > window + 20) return;
-        float alpha = age > window ? 1f - (age - window) / 20f : 1f;
-        int a = Math.round(alpha * 255) << 24;
-        int x = 26, y = h / 2 - 30;
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        float pop = Math.max(0, 1f - age / 4f) * 0.35f;
-        pose.scale(2.2f + pop, 2.2f + pop);
-        g.text(font, String.valueOf(ClientState.comboCount), 0, 0, a | 0xFFFFFF, true);
-        pose.popMatrix();
-        g.text(font, "HITS", x + 2 + font.width(String.valueOf(ClientState.comboCount)) * 2 + 6, y + 8, a | 0xFFD060, true);
-        g.text(font, String.format("%.1f dmg", ClientState.comboDamage), x, y + 22, a | 0xC0C8D0, true);
+        Ink.bar(g, w / 2f - 50, h / 2f + 20, 100, 6, frac, color);
+        Ink.text(g, font, label, w / 2f, h / 2f + 28, 0.9f, color, 0);
     }
 
     private static void statusBanner(GuiGraphicsExtractor g, Font font, CombatState state, int w, int h) {
@@ -715,7 +550,7 @@ public final class CombatHud {
             text = String.format("TECHNIQUE BURNOUT %.0fs", Math.ceil(state.get(CombatStatus.BURNOUT) / 20f));
             color = 0xFFFF9050;
         }
-        if (text != null) g.centeredText(font, text, w / 2, h / 2 - 40, color);
+        if (text != null) Ink.text(g, font, text, w / 2f, h / 2f - 41, 1.1f, color, 0);
     }
 
     private static void overlays(GuiGraphicsExtractor g, Minecraft mc, CombatState state, int w, int h, float partial) {
