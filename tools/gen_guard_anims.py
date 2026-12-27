@@ -238,35 +238,15 @@ def fists():
 
 
 def gojo():
-    # ---- Gojo: off the ground, one hand in his pocket, two fingers of the other in the blow's way. It never arrives.
-    def pose(d=None):
-        u = dict(root=(0, 3.0, 0), hips=(-6, -8, 0), chest=(-5, -12, 0), head=(-6, 18, 7), ra=(-76, -8, 14), rf=-62, rh=(-20, 0, 0), la=(16, 0, -13), lf=-36)
-        u.update(d or {})
-        return u
-
-    def legs(p, ph):
-        # One leg hangs, the other crossed a little in front of it, both drifting.
-        q = {'rightThigh': (-26 + 2.4 * sin(ph - .6), 0, -3), 'rightShin': (40 + 3 * sin(ph - 1.2), 0, 0), 'rightFoot': (22, 0, 0),
-             'leftThigh': (2 + 2.0 * sin(ph - .9), 0, -2), 'leftShin': (12 + 2 * sin(ph - 1.4), 0, 0), 'leftFoot': (24, 0, 0)}
-        p.update({k: {'rot': list(v)} for k, v in q.items()})
-        return p
-
-    def body(u, ph, k):
-        u = plus(u, root=(0.35 * sin(ph - 1) * k, 0.9 * sin(ph) * k, 0), chest=(1.6 * sin(ph - .6) * k, 0, 0), head=(1.2 * sin(ph - 1.2) * k, 0, 1.2 * sin(ph - .5) * k), ra=(2.4 * sin(ph - .9) * k, 0, 1.2 * sin(ph) * k))
-        p = {'root': {'pos': u['root']}, 'hips': {'rot': u['hips']}, 'chest': {'rot': u['chest']}, 'head': {'rot': u['head']}, 'rightArm': {'rot': u['ra']}, 'rightForearm': {'rot': (u['rf'], 0, 0)},
-             'rightHand': {'rot': u['rh']}, 'leftArm': {'rot': u['la']}, 'leftForearm': {'rot': (u['lf'], 0, 0)}, 'leftHand': {'rot': (0, 0, 0)}}
-        return legs(p, ph)
-    P = 2400
-    base = pose()
-    keys = [(260 + P * i / 32, body(base, 2 * math.pi * i / 32, 1)) for i in range(33)]
-    write('gojo', 'guard_gojo', keys, 260 + P, (260, 260 + P), 140, 200)
-    for tag, hit in (('_parry_l', dict(chest=(-4, -36, 0), head=(-6, 40, 10), ra=(-92, -48, 6), rf=-30, rh=(20, 0, 0))), ('_parry_r', dict(chest=(-4, 14, 0), head=(-6, -10, -6), ra=(-90, 38, 30), rf=-22, rh=(20, 0, 0)))):
-        h, ks = pose(hit), []
-        for t in [0, 15, 30, 45, 90, 150, 200, 260, 320, 390, 460]:
-            u = mix(base, h, ease('out', min(1, t / 45))) if t <= 150 else mix(h, base, ease('inout', (t - 150) / 310))
-            ks.append((t, body(u, 0, 0) if t < 460 else body(base, 0, 1)))
-        ks += [(460 + P * i / 32, body(base, 2 * math.pi * i / 32, 1)) for i in range(1, 33)]
-        write('gojo', 'guard_gojo' + tag, ks, 460 + P, (460, 460 + P), 20, 200)
+    # ---- Gojo: an ordinary guard, both feet on the ground. Easy in the shoulders, forearms up, chin level: he has done this for years.
+    up = dict(root=(0, -1.5, 0), hips=(4, 16, 0), chest=(6, 10, 0), head=(-4, -22, 2), ra=(-58, -22, 10), rf=-98, rh=(4, 0, 0), la=(-80, 6, -4), lf=-74, lh=(4, 0, 0))
+    feet = [(3.2, -3.4, 0.8), (-2.6, 3.2)]
+    l_ = dict(root=(0.5, -1.9, 0.6), hips=(5, 0, 0), chest=(6, -16, 3), head=(-4, 14, -3), ra=(-62, -16, 10), rf=-100, la=(-100, -30, -28), lf=-36)
+    r_ = dict(root=(-0.5, -1.9, 0.8), hips=(5, 26, 0), chest=(6, 28, -3), head=(-4, -46, 3), ra=(-100, 24, 30), rf=-40, la=(-68, 12, -8), lf=-96)
+    guard('gojo', 'guard_gojo', up, feet, lambda p: dict(chest=(1.8 * sin(p), 1.2 * sin(p - 1), 0), root=(0.3 * sin(p - .5), -0.3 * (1 - cos(p)) / 2, 0), head=(-1.2 * sin(p - .8), -0.8 * sin(p - 1), 0.8 * sin(p - .4)),
+                                                         ra=(2.0 * sin(p - .7), 0, 0), la=(2.2 * sin(p - 1), 0, 0)), 1500,
+          (dict(ra=(34, 12, 14), rf=30, la=(44, -6, -12), lf=26, chest=(-5, 6, 0), root=(0, 1.1, -0.2)), dict(ra=(-7, 0, 0), la=(-7, 0, 0), chest=(3, -2, 0), root=(0, -0.5, 0.2))),
+          (l_, [(3.2, -3.2, 1.4), (-2.9, 4.2)]), (r_, [(2.9, -3.0, 1.6), (-2.6, 4.0)]))
 
 
 def broken():

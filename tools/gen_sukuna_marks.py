@@ -131,7 +131,7 @@ def second_eyes(rgb, a, when):
     return glow
 
 
-def frame(when, head):
+def frame(when, head, eyes=True):
     k, n = (KH, SH) if head else (KA, SA)
     f = field(when, head)
     aa = k / 2
@@ -145,7 +145,7 @@ def frame(when, head):
     under = sore * (1 - a)
     rgb = np.where((a > under)[..., None], rgb, np.array([150, 30, 34.0]))
     a = np.maximum(a * 0.88, under)
-    eye = second_eyes(rgb, a, when) if head else a * 0
+    eye = second_eyes(rgb, a, when) if head and eyes else a * 0
     alpha = down(a[..., None], n)
     col = down(rgb * a[..., None], n) / np.maximum(1e-4, down(a[..., None], n))
     marks = np.concatenate([col, alpha * 255], 2)
@@ -163,6 +163,9 @@ if __name__ == '__main__':
         m, g = frame((i + 1) / FRAMES, True)
         m.save(os.path.join(OUT, f'marks_{i}.png'), optimize=True), g.save(os.path.join(OUT, f'glow_{i}.png'), optimize=True)
         all_.append((m, g))
+        # For the scenes, on whatever skin somebody has: the marks alone (every face has its eyes somewhere else).
+        m, g = frame((i + 1) / FRAMES, True, False)
+        m.save(os.path.join(OUT, f'marks_bare_{i}.png'), optimize=True), g.save(os.path.join(OUT, f'glow_bare_{i}.png'), optimize=True)
     frame(1, False)[0].save(os.path.join(OUT, 'arms.png'), optimize=True)
     if len(sys.argv) > 1:
         sheet = Image.new('RGBA', (3 * 650, 650), (40, 40, 46, 255))

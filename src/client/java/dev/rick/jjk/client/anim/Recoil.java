@@ -133,15 +133,13 @@ public final class Recoil {
         }
         String r = p.reactionName;
         boolean hit = r != null && (r.startsWith("reaction_hit") && !r.equals("reaction_hit_launched") || r.equals("reaction_guard_broken"));
-        // Gojo's Infinity takes it for him, and he is off the ground: he only drifts with it.
-        boolean floats = guard && clip.startsWith("guard_gojo");
         boolean sword = guard && (clip.startsWith("yuta_guard_katana") || clip.startsWith("miwa_guard"));
 
         float yaw = e.yBodyRot * DEG;
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         for (Blow w : b.blows) {
             float ahead = (float) (w.dir.x * fx + w.dir.z * fz), right = (float) (w.dir.x * -fz + w.dir.z * fx);
-            if (w.blocked) block(b, ahead, right, w.strength * (floats ? 0.4f : 1), id);
+            if (w.blocked) block(b, ahead, right, w.strength, id);
             else take(b, ahead, right, w.strength, id);
         }
         b.blows.clear();
@@ -151,8 +149,8 @@ public final class Recoil {
         for (float left = dt; left > 0; left -= 0.25f) for (Spring s : b.all) s.step(Math.min(0.25f, left));
         b.on = guard || hit ? 1 : Math.max(0, b.on - dt * 0.2f);
         b.wear = Math.max(0, b.wear - dt * MEND);
-        b.wearShown += ((guard && !floats ? b.wear : 0) - b.wearShown) * Math.min(1, dt * 0.35f);
-        walk(e, b, guard && !floats && e.onGround(), fx, fz, dt);
+        b.wearShown += ((guard ? b.wear : 0) - b.wearShown) * Math.min(1, dt * 0.35f);
+        walk(e, b, guard && e.onGround(), fx, fz, dt);
         if (b.on <= 0) {
             if (!guard && amount(id) < 0.5f && b.wear <= 0) BODIES.remove(id);
             return;
@@ -183,7 +181,7 @@ public final class Recoil {
             root[0] += dr;
             root[1] += du;
             root[2] += da;
-            if (!floats) {
+            {
                 Quaternionf hips1 = rot(f, Bone.HIPS);
                 // (Pixels from right/up/forward to the model's own axes: all three point the other way.)
                 Vector3f moved = new Vector3f(-dr, -du, -da);

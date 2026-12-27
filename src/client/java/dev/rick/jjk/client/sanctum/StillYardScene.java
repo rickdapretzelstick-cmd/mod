@@ -234,6 +234,12 @@ final class StillYardScene extends Scene {
     private static final int[] TUNE = {5, 12, 10, 17, 15, 12, 10, 5};
 
     @Override
+    List<Line> lines() {
+        return List.of(new Line(150, CUTS[0] - 14, "One more set.", YOU), new Line(SPENT + 24, BACK - 6, "Still too slow...", YOU), new Line(SINK + 6, LAUNCH - 78, "Breathe. Let it come to you.", YOU),
+                new Line(HOME + 10, FADE - 2, "...I felt that one.", YOU));
+    }
+
+    @Override
     void tick(ClientLevel level, Stage s, int was, int t) {
         if (was < 0) {
             for (int[][] all : new int[][][] {DUMMIES, REST}) for (int[] d : all) for (int y = 0; y < 2; y++) SanctumClient.set(level, s, d[0], y, d[1], Blocks.AIR.defaultBlockState());

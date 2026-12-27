@@ -62,15 +62,7 @@ final class KingTakesOverScene extends Scene {
 
     @Override
     LessonLayer.Marks marks(float t) {
-        float tired = t < LOOK ? 0.28f : 0.28f * (1 - Mth.clamp((t - LOOK) / 40, 0, 1));
-        float shut = Mth.clamp((t - SHUT) / 9, 0, 1) * (1 - Mth.clamp((t - MARKS + 6) / 16, 0, 1));
-        shut = Math.max(Math.max(tired, shut), blink(t));
-        return new LessonLayer.Marks(0.85f, 0, shut, shut, false);
-    }
-
-    private static float blink(float t) {
-        for (int b : new int[] {41, 104, 188, 232, 552, 846, 1106}) if (t >= b && t < b + 6) return 1 - Math.abs(t - b - 3) / 3;
-        return 0;
+        return new LessonLayer.Marks(0.85f, 0, false);
     }
 
     /** (His marks, and nothing drawn on for a face: what he thinks of it all is in how he stands, as it is under any mask.) */

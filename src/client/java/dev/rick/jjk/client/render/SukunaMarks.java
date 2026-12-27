@@ -24,7 +24,8 @@ public final class SukunaMarks {
     private static final int FRAMES = 8;
     /** Ticks they take to come, and to go. */
     private static final float COME = 26, GO = 12;
-    private static final RenderType[] MARKS = types("marks_"), GLOW = types("glow_");
+    private static final RenderType[] MARKS = types("marks_"), GLOW = types("glow_"),
+            BARE = types("marks_bare_"), BARE_GLOW = types("glow_bare_");
     private static final RenderType ARMS = RenderTypes.entityTranslucent(JJK.id("textures/entity/sukuna/arms.png"));
     /** How far they are on each, and when that was. */
     private static final Map<Integer, float[]> ON = new HashMap<>();
@@ -60,14 +61,17 @@ public final class SukunaMarks {
 
     static <S extends HumanoidRenderState, M extends HumanoidModel<S>> void draw(SubmitNodeCollector c, PoseStack ps, M model, S state, int light, float spread) {
         if (spread <= 0) return;
+        // (In a scene, no eyes: whoever is in it has their own, wherever their skin has them.)
+        Integer id = state.getData(dev.rick.jjk.client.anim.PoseKeys.ENTITY);
+        boolean bare = id != null && dev.rick.jjk.client.firstdeath.FirstDeathClient.playing(id);
         int k = Mth.clamp((int) (spread * FRAMES), 0, FRAMES - 1);
         float arms = Mth.clamp((spread - 0.55f) / 0.45f, 0, 1);
         if (arms > 0) c.order(1).submitModel(model, state, ps, ARMS, light, OverlayTexture.NO_OVERLAY, Math.round(255 * arms) << 24 | 0xFFFFFF, null, 0);
         float pulse = spread < 1 ? 1 : 0.72f + 0.28f * Mth.sin(state.ageInTicks * 0.16f);
         ps.pushPose();
         model.head.translateAndRotate(ps);
-        c.order(1).submitCustomGeometry(ps, MARKS[k], (p, b) -> head(p, b, 0.03f, light, -1));
-        c.order(2).submitCustomGeometry(ps, GLOW[k], (p, b) -> head(p, b, 0.06f, 0xF000F0, Math.round(255 * pulse) << 24 | 0xFFFFFF));
+        c.order(1).submitCustomGeometry(ps, (bare ? BARE : MARKS)[k], (p, b) -> head(p, b, 0.03f, light, -1));
+        c.order(2).submitCustomGeometry(ps, (bare ? BARE_GLOW : GLOW)[k], (p, b) -> head(p, b, 0.06f, 0xF000F0, Math.round(255 * pulse) << 24 | 0xFFFFFF));
         ps.popPose();
     }
 

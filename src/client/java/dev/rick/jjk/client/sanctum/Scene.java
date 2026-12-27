@@ -43,7 +43,11 @@ abstract class Scene {
             int n = Math.floorMod(color * 0x9E3779B1 >>> 8, 97);
             return new Voice(new String[] {"bright", "soft", "rough"}[n % 3], 0.8f + 0.6f * n / 97f, 0.12f);
         }
-        return switch (SanctumClient.stage().sanctum().gives) {
+        return voiceOf(SanctumClient.stage().sanctum().gives);
+    }
+
+    static Voice voiceOf(dev.rick.jjk.firstdeath.Thought who) {
+        return switch (who) {
             case GOJO -> new Voice("bright", 1.02f, 0.2f);
             case YUJI -> new Voice("soft", 0.98f, 0.14f);
             case HAKARI -> new Voice("rough", 1.12f, 0.18f);

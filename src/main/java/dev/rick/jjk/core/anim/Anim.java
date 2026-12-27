@@ -33,7 +33,7 @@ public final class Anim {
             "purple_fusion", "max_red_charge", "domain_sign", "rough_charge", "rough_stomp_rise", "rough_stomp_drop", "fever_rush", "door_guard", "idg_sign", "rushdown_run",
             "rushdown_drag", "surge_dash",
             // Vessel / King of Curses
-            "cursed_strikes_ready", "cursed_strikes_slide", "cursed_strikes_hop", "cursed_strikes_dropkick", "crushing_blow_charge",
+            "yuji_heavy_charge", "cursed_strikes_ready", "cursed_strikes_slide", "cursed_strikes_hop", "cursed_strikes_dropkick", "crushing_blow_charge",
             "crushing_blow_air", "crushing_blow_dash", "divergent_windup", "manji_stance", "manji_swoop", "sukuna_faint", "shrine_heavy_charge",
             "cleave_reach", "cleave_hold", "dismantle_windup", "dismantle_air", "wcs_chant_1", "wcs_chant_2", "wcs_chant_3", "open_flames",
             "open_clap", "open_draw", "open_aim", "rush_run", "rush_chase", "rush_leap", "shrine_sign",

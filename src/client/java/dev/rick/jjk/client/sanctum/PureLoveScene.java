@@ -61,15 +61,7 @@ final class PureLoveScene extends Scene {
 
     @Override
     LessonLayer.Marks marks(float t) {
-        float tired = t < LOOK ? 0.3f : 0.3f * (1 - Mth.clamp((t - LOOK) / 60, 0, 1));
-        float sag = Math.max(0, 1 - Math.abs(t - 76) / 14), end = Mth.clamp((t - END + 30) / 12, 0, 1);
-        float shut = Math.max(Math.max(tired, sag), Math.max(end, blink(t)));
-        return new LessonLayer.Marks(0.45f, 0, shut, shut, false);
-    }
-
-    private static float blink(float t) {
-        for (int b : new int[] {34, 118, 226, 288, 376, 590, 742, 1078, 1140}) if (t >= b && t < b + 6) return 1 - Math.abs(t - b - 3) / 3;
-        return 0;
+        return new LessonLayer.Marks(0.45f, 0, false);
     }
 
     /** (The ring is on their finger: {@link #ring}. This one teaches, and gives nothing.) */

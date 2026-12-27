@@ -1024,7 +1024,7 @@ public final class ClientFx {
         }
     }
 
-    static void debris(ClientLevel level, Vec3 pos, int n, double speed) {
+    public static void debris(ClientLevel level, Vec3 pos, int n, double speed) {
         BlockPos below = BlockPos.containing(pos).below();
         BlockState ground = level.getBlockState(below);
         for (int k = 0; k < 4 && ground.isAir(); k++) {
@@ -1142,7 +1142,7 @@ public final class ClientFx {
         }
     }
 
-    static void distanceShake(Vec3 pos, double radius, float max) {
+    public static void distanceShake(Vec3 pos, double radius, float max) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         double d = mc.player.position().distanceTo(pos);

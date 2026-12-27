@@ -14,13 +14,14 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
-/** What a sanctum's scene puts on its hero, over whatever skin they have: hurts, the light they mend in, shut eyes, sunglasses. */
+/** What a sanctum's scene puts on its hero, over whatever skin they have: hurts, the light they mend in, sunglasses. (Never
+ *  anything drawn as an eye: every skin has its own somewhere else.) */
 public class LessonLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
     private static final RenderType HURT = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/lesson_wounds.png")),
             LIGHT = RenderTypes.entityTranslucentEmissive(JJK.id("textures/entity/sanctum/lesson_mending.png"));
 
-    /** How much of each there is just now (0..1); {@code left} and {@code right} are how far shut that eye is. */
-    public record Marks(float hurt, float light, float left, float right, boolean shades) {}
+    /** How much of each there is just now (0..1). */
+    public record Marks(float hurt, float light, boolean shades) {}
 
     public LessonLayer(RenderLayerParent<S, M> parent) {
         super(parent);
@@ -33,27 +34,15 @@ public class LessonLayer<S extends HumanoidRenderState, M extends HumanoidModel<
         if (m == null) return;
         if (m.hurt > 0.01f) c.order(1).submitModel(getParentModel(), state, ps, HURT, light, OverlayTexture.NO_OVERLAY, tint(m.hurt), null, 0);
         if (m.light > 0.01f) c.order(2).submitModel(getParentModel(), state, ps, LIGHT, 0xF000F0, OverlayTexture.NO_OVERLAY, tint(m.light), null, 0);
-        if (m.left <= 0 && m.right <= 0 && !m.shades) return;
+        if (!m.shades) return;
         ps.pushPose();
         getParentModel().head.translateAndRotate(ps);
-        if (m.shades) c.order(1).submitCustomGeometry(ps, RenderTypes.debugQuads(), LessonLayer::shades);
-        else c.order(1).submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, b) -> {
-            lid(pose, b, -3, m.right);
-            lid(pose, b, 1, m.left);
-        });
+        c.order(1).submitCustomGeometry(ps, RenderTypes.debugQuads(), LessonLayer::shades);
         ps.popPose();
     }
 
     private static int tint(float a) {
         return Math.round(255 * Math.min(1, a)) << 24 | 0xFFFFFF;
-    }
-
-    /** An eye shut: the lid's shadow over it, a dark line of lashes under that. */
-    private static void lid(PoseStack.Pose p, VertexConsumer b, float x, float shut) {
-        if (shut <= 0) return;
-        float z = -4.62f, y1 = -4.1f + 1.15f * shut;
-        face(p, b, x, -4.1f, x + 2, y1, z, 0xD0483428);
-        face(p, b, x, y1 - 0.3f, x + 2, y1, z - 0.01f, 0xFF2A1A16);
     }
 
     /** Round dark glasses: two lenses, the bridge, the arms back over the ears. */

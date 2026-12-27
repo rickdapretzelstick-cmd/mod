@@ -146,6 +146,15 @@ def sample(clip, t):
                     b = nv if isinstance(nv, list) else [nv] * 3
                     v = [x + (y - x) * f for x, y in zip(a, b)]
         pose.setdefault(bone, {})[c] = v
+    # Rika's far joints follow the finger they are on where a clip doesn't say (client/render/RikaRenderer.joint).
+    for s in ('right', 'left'):
+        for f in [f'finger_{i}' for i in range(1, 5)] + ['thumb']:
+            r = pose.get(f'{s}_{f}', {}).get('rot')
+            if r is None:
+                continue
+            ends = [(f'{s}_thumb_claw', .6, -10)] if f == 'thumb' else [(f'{s}_knuckle_{f[-1]}', .8, -14), (f'{s}_claw_{f[-1]}', .45, -14)]
+            for b, k, least in ends:
+                pose.setdefault(b, {}).setdefault('rot', [max(least, r[0] * k), 0, 0])
     return pose
 
 
