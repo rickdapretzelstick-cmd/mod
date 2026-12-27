@@ -273,11 +273,11 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         boolean claw = i < 0 && bone.contains("_claw_");
         if (i >= 0 || claw) {
             float[] v = f.named(bone.substring(0, side) + "_finger_" + bone.charAt(bone.length() - 1), Clip.ROT);
-            return v == null ? null : new float[] {Math.max(-14, v[0] * (claw ? 0.45f : 0.8f)), 0, 0};
+            return v == null ? null : new float[] {Math.max(-0.24f, v[0] * (claw ? 0.45f : 0.8f)), 0, 0};
         }
         if (bone.endsWith("_thumb_claw")) {
             float[] v = f.named(bone.substring(0, side) + "_thumb", Clip.ROT);
-            return v == null ? null : new float[] {Math.max(-10, v[0] * 0.6f), 0, 0};
+            return v == null ? null : new float[] {Math.max(-0.17f, v[0] * 0.6f), 0, 0};
         }
         return null;
     }

@@ -112,7 +112,7 @@ final class RikaLife {
                 } else if (bone.contains("_strand_")) {
                     // The hair, length by length, each later than the one it hangs off.
                     int n = bone.length(), i = bone.charAt(n - 3) - '0', k = bone.charAt(n - 1) - '0', m = bone.startsWith("right") ? 1 : -1;
-                    x = 2.6f * Mth.sin(w * 0.62f - k * 0.75f - i * 0.5f) + hair[k] * (0.75f - i * 0.05f) + move * 5 * Mth.sin(w * 2.1f - k * 0.9f - i * 0.6f);
+                    x = 2.6f * Mth.sin(w * 0.62f - k * 0.75f - i * 0.5f) + hair[k] * (0.75f - i * 0.05f) + move * 4 * Mth.sin(w * 2.1f - k * 0.9f - i * 0.6f);
                     z = 1.8f * m * Mth.sin(w * 0.45f - k * 0.6f - i * 0.8f) + sway[k] * 0.6f;
                 } else if (move > 0 && bone.contains("_finger_")) {
                     int i = bone.charAt(bone.length() - 1) - '0';
@@ -152,6 +152,10 @@ final class RikaLife {
                         return base;
                     }
                 }
+                // (Worked out in degrees; a pose is in radians.)
+                x *= Mth.DEG_TO_RAD;
+                y *= Mth.DEG_TO_RAD;
+                z *= Mth.DEG_TO_RAD;
                 return base == null ? new float[] {x, y, z} : new float[] {base[0] + x, base[1] + y, base[2] + z};
             }
 
@@ -170,7 +174,7 @@ final class RikaLife {
     private void step(RikaEntity e, @Nullable PoseFrame f, String clip, float now, float partial) {
         float yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         float[] body = f == null ? null : f.named("body", Clip.ROT), spine = f == null ? null : f.named("spine", Clip.ROT), chest = f == null ? null : f.named("chest", Clip.ROT);
-        float twist = at(body, 1) + at(spine, 1) + at(chest, 1), bow = at(body, 0) + at(spine, 0) + at(chest, 0);
+        float twist = (at(body, 1) + at(spine, 1) + at(chest, 1)) * Mth.RAD_TO_DEG, bow = (at(body, 0) + at(spine, 0) + at(chest, 0)) * Mth.RAD_TO_DEG;
         if (Float.isNaN(last) || now - last > 20 || now < last) {
             last = now;
             yawWas = yaw;
@@ -203,11 +207,12 @@ final class RikaLife {
             chase.step(Mth.clamp(-turned * 1.5f, -30, 30), s);
             swing.step(Mth.clamp(-(turned + whip) * 2.4f - (float) right * 60, -60, 60), s);
             lift.step(Mth.clamp((float) ahead * 70 + nod * 1.6f - (float) v.y * 60, -50, 60), s);
-            crest.step(Mth.clamp((float) ahead * 46 + nod * 1.3f + (float) v.y * -40, -34, 44), s);
+            // (Hair, not horns: it lifts off her back and streams, and never stands on end.)
+            crest.step(Mth.clamp((float) ahead * 40 + nod * 0.9f + (float) v.y * -30, -14, 26), s);
             for (int n = 1; n < 5; n++) {
                 float q = Math.min(1, 0.5f * s);
-                hair[n] = Mth.clamp(hair[n] + ((n == 1 ? crest.x * 0.55f : hair[n - 1]) - hair[n]) * q, -20, 24);
-                sway[n] = Mth.clamp(sway[n] + ((n == 1 ? -swing.x * 0.35f : sway[n - 1]) - sway[n]) * q, -16, 16);
+                hair[n] = Mth.clamp(hair[n] + ((n == 1 ? crest.x * 0.4f : hair[n - 1] * 0.9f) - hair[n]) * q, -6, 10);
+                sway[n] = Mth.clamp(sway[n] + ((n == 1 ? -swing.x * 0.25f : sway[n - 1] * 0.9f) - sway[n]) * q, -10, 10);
             }
             for (int i = 0; i < 12; i++) {
                 // (A tail an arm's length behind the hips takes longer to hear of it.)
