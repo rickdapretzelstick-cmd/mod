@@ -1157,6 +1157,7 @@ public final class ClientFx {
     public static void follow(String name, int entityId, float volume) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        if (name.equals("jackpot_music")) VoxelJackpot.play();
         float v = volume * JJKConfig.get().client.soundVolume;
         if (v <= 0 || mc.getSoundManager().getSoundEvent(ModSounds.get(name).location()) == null) return;
         Entity e = mc.level.getEntity(entityId);
@@ -1168,6 +1169,7 @@ public final class ClientFx {
 
     /** Cuts a playing sound short (domain music when the domain ends). */
     public static void stopSound(String name) {
+        if (name.equals("jackpot_music")) VoxelJackpot.stop();
         Minecraft.getInstance().getSoundManager().stop(dev.rick.jjk.JJK.id(name), SoundSource.PLAYERS);
     }
 

@@ -204,6 +204,16 @@ public class HushClientTest implements FabricClientGameTest {
                 // The player's kit awakens, meter or no meter (Yuji's: Sukuna has him).
                 case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
                 // Unlimited Purple, so far ahead.
+                // His song from so many seconds in, a picture for each twentieth of a second ("song name count from").
+                case "song" -> {
+                    String[] b = w[1].split(" ");
+                    for (int i = 0; i < Integer.parseInt(b[1]); i++) {
+                        float to = Float.parseFloat(b[2]) + i / 20f;
+                        ctx.runOnClient(mc -> dev.rick.jjk.client.fx.VoxelJackpot.at(to));
+                        ctx.takeScreenshot(b[0] + String.format("%03d", i));
+                        ctx.waitTick();
+                    }
+                }
                 // Hakari's gamble pays out.
                 case "jackpot" -> server.runOnServer(srv -> {
                     try {

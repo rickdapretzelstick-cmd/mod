@@ -475,6 +475,7 @@ public final class Voxels {
         if (mc.level != in) {
             BITS.clear();
             BLASTS.clear();
+            VoxelJackpot.stop();
             in = mc.level;
         }
         if (mc.level == null) return;

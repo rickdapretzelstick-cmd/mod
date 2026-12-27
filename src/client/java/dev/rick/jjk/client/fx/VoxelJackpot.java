@@ -15,8 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Random;
 
 /**
- * Hakari's Jackpot out of cubes ({@link Voxels}): jade tongues of them streaming up off him for as long as it lasts, left
- * behind him as he moves, with gold among them. Only the look.
+ * Hakari's Jackpot out of cubes ({@link Voxels}): jade bars stood round him that jump to the song it plays, band for band,
+ * loose cubes thrown up off them as it gets loud and left behind as he moves, and gold among them. Only the look.
  */
 public final class VoxelJackpot {
     private static final Voxels.Look JADE = new Voxels.Look(0xF0FFF6, 0xA6FFCB, 0x4CF59A, 0x12CC6C, 0x088A48, 0x034E2A);
@@ -34,35 +34,110 @@ public final class VoxelJackpot {
         return e == mc.player && mc.options.getCameraType().isFirstPerson();
     }
 
-    /** The flame itself, which goes where he goes. */
+    // ---------------------------------------------------------------- the song
+
+    /** The song's levels (tools/gen_song_bars.py): one byte for each band at each moment. */
+    private static byte[] song;
+    private static int bands = 16, rate = 30;
+    /** Seconds into it, or less than nothing while it is not playing. */
+    private static float heard = -1;
+    private static long last;
+
+    /** The song has started. */
+    static void play() {
+        heard = 0;
+        last = System.nanoTime();
+        if (song == null) {
+            song = new byte[0];
+            try (java.io.InputStream f = VoxelJackpot.class.getResourceAsStream("/assets/jjk/bars/jackpot_music.bin")) {
+                if (f == null) return;
+                byte[] all = f.readAllBytes();
+                bands = all[32];
+                rate = all[33];
+                song = java.util.Arrays.copyOfRange(all, 34, all.length);
+            } catch (java.io.IOException x) {
+                dev.rick.jjk.JJK.LOGGER.warn("Jackpot's bars have no song to follow", x);
+            }
+        }
+    }
+
+    static void stop() {
+        heard = -1;
+    }
+
+    /** For filming, where time does not run as it should: so far into it, exactly. */
+    public static void at(float seconds) {
+        heard = seconds;
+        last = System.nanoTime();
+    }
+
+    /** The song goes by the clock, not by ticks, and waits while the game is paused. */
+    private static void listen() {
+        long now = System.nanoTime();
+        if (heard >= 0 && !Minecraft.getInstance().isPaused()) heard += (now - last) / 1e9f;
+        last = now;
+    }
+
+    private static float level(int band, int moment) {
+        int i = moment * bands + band;
+        return moment < 0 || i >= song.length ? 0 : (song[i] & 255) / 255f;
+    }
+
+    /** How high a band stands now, 0 to 1. With no song to hear (one came by late, or it is over) they only stir. */
+    private static float level(int band, float t) {
+        if (heard < 0 || song == null || heard * rate * bands >= song.length) return 0.22f + 0.12f * Mth.sin(t * 0.23f + band * 1.9f) + 0.08f * Mth.sin(t * 0.41f + band * 0.7f);
+        float m = heard * rate;
+        int i = (int) m;
+        return Mth.lerp(m - i, level(band, i), level(band, i + 1));
+    }
+
+    /** Where the highest it has lately been is still falling from. */
+    private static float peak(int band, float now) {
+        if (heard < 0 || song == null) return now;
+        float top = now;
+        int m = (int) (heard * rate);
+        for (int i = 0; i < rate; i++) top = Math.max(top, level(band, m - i) - 0.9f * (i / (float) rate) * (i / (float) rate) - 0.1f * i / rate);
+        return top;
+    }
+
+    // ---------------------------------------------------------------- the look
+
+    private static final int BARS = 32, CELLS = 13;
+
+    /** The bars, stood all round him: the bass at his sides, up to the treble before and behind him. */
     static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        listen();
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (!has(e) || own(mc, e) || e.distanceToSqr(cam) > 96 * 96) continue;
+            if (!has(e) || e.distanceToSqr(cam) > 96 * 96) continue;
+            // In his own eyes they stand further off and stay low, along the bottom of the view.
+            boolean own = own(mc, e);
             Vec3 at = e.getPosition(partial);
-            float t = e.tickCount + partial, tall = e.getBbHeight() * 1.75f, wide = e.getBbWidth();
+            float t = e.tickCount + partial, k = e.getBbWidth() / 0.6f, wide = (own ? 1.7f : 1.0f) * k, tall = own ? 0.95f : e.getBbHeight() * 1.3f, step = tall / CELLS, half = Math.min(step, wide * Mth.TWO_PI / BARS) * 0.42f;
+            float turn = own ? e.getViewYRot(partial) : ((LivingEntity) e).yBodyRotO + Mth.wrapDegrees(((LivingEntity) e).yBodyRot - ((LivingEntity) e).yBodyRotO) * partial;
             ps.pushPose();
             ps.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+            ps.rotate(new org.joml.Quaternionf().rotationY(-turn * Mth.DEG_TO_RAD));
             c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> {
-                // Tongues all round him, drawn together over his head, every one of them always climbing.
-                int tongues = 8, deep = 15;
-                for (int i = 0; i < tongues; i++) {
-                    float reach = 0.55f + 0.45f * Mth.sin(t * 0.21f + i * 2.4f) * Mth.sin(t * 0.13f + i), rise = t * (0.3f + 0.1f * Voxels.noise(i, 1, 31)) + i * 0.37f, part = rise % 1;
-                    for (int j = 0; j < deep; j++) {
-                        float q = (j + part) / deep, up = q * tall * (0.55f + 0.45f * reach);
-                        int id = j - Mth.floor(rise);
-                        float a = Mth.TWO_PI * i / tongues + 0.3f * Mth.sin(up * 1.9f - t * 0.3f + i) + t * 0.025f;
-                        float out = wide * (1.2f + 0.3f * Mth.sin(q * 3.1f)) * (1 - 0.72f * q * q) + 0.05f * Voxels.noise(id, i, 32);
-                        float h = (0.075f + 0.05f * Voxels.noise(id, i, 33)) * (1.2f - q) * Math.min(1, q * 7);
-                        int col = q < 0.2f ? JADE.edge() : q < 0.55f ? ((id + i) % 4 == 0 ? JADE.core2() : JADE.edge()) : q < 0.8f ? JADE.mid() : JADE.thick();
-                        Voxels.cube(pose, buf, Mth.cos(a) * out, up, Mth.sin(a) * out, h, col, 63);
+                float bass = Math.max(level(0, t), level(1, t));
+                for (int i = 0; i < BARS; i++) {
+                    float a = Mth.TWO_PI * (i + 0.5f) / BARS;
+                    // Down each quarter from the side: the two sides take turns at the bands, so no two bars beside each other are the same.
+                    int q = i % (BARS / 2) < BARS / 4 ? i % (BARS / 4) : BARS / 4 - 1 - i % (BARS / 4);
+                    int band = Math.min(bands - 1, q * 2 + (Mth.cos(a) > 0 ? 0 : 1));
+                    float now = Mth.clamp(level(band, t), 0.04f, 1), top = peak(band, now), r = wide * (1 + 0.1f * bass), x = Mth.cos(a) * r, z = Mth.sin(a) * r, high = now * CELLS;
+                    for (int j = 0; j < CELLS && j < high; j++) {
+                        float full = Math.min(1, high - j), up = j / (float) CELLS;
+                        int col = up < 0.25f ? JADE.mid() : up < 0.55f ? JADE.edge() : up < 0.8f ? JADE.core2() : GOLD;
+                        Voxels.cube(pose, buf, x, (j + 0.5f) * step, z, half * full, col, 63);
                     }
+                    Voxels.cube(pose, buf, x, (top * CELLS + 0.9f) * step, z, half * 0.7f, top > 0.8f ? GOLD : JADE.core(), 63);
                 }
-                // And a ring of them running round his feet, with money in it.
-                for (int i = 0; i < 28; i++) {
-                    float a = Mth.TWO_PI * i / 28 + t * 0.09f, beat = 0.6f + 0.4f * Mth.sin(i * 1.35f - t * 0.5f), d = wide * (1.75f + 0.12f * Mth.sin(i * 0.9f + t * 0.2f));
-                    Voxels.cube(pose, buf, Mth.cos(a) * d, 0.06f + 0.05f * beat, Mth.sin(a) * d, 0.055f * beat, i % 7 == 0 ? GOLD : i % 2 == 0 ? JADE.edge() : JADE.mid(), 63);
+                // On the ground, a ring that jumps out with the bass, with money in it.
+                for (int i = 0; i < 40; i++) {
+                    float a = Mth.TWO_PI * i / 40 + t * 0.03f, d = wide * (1.25f + 0.55f * bass);
+                    Voxels.cube(pose, buf, Mth.cos(a) * d, 0.06f, Mth.sin(a) * d, 0.03f + 0.045f * bass, i % 8 == 0 ? GOLD : i % 2 == 0 ? JADE.edge() : JADE.mid(), 63);
                 }
             });
             ps.popPose();
@@ -76,11 +151,12 @@ public final class VoxelJackpot {
             if (!has(e)) continue;
             boolean own = own(mc, e);
             Vec3 at = e.position();
+            float loud = (level(0, e.tickCount) + level(1, e.tickCount) + level(6, e.tickCount)) / 3;
             double moving = e.getDeltaMovement().horizontalDistance();
-            for (int i = 0; i < (own ? 3 : 5) + (moving > 0.12 ? 3 : 0); i++) {
-                double a = R.nextDouble() * Mth.TWO_PI, d = (own ? 1.5 + 1.5 * R.nextDouble() : 0.65 + 0.4 * R.nextDouble()) * e.getBbWidth() / 0.6;
+            for (int i = 0; i < (own ? 1 : 2) + (int) (4 * loud) + (moving > 0.12 ? 3 : 0); i++) {
+                double a = R.nextDouble() * Mth.TWO_PI, d = (own ? 1.5 + 1.5 * R.nextDouble() : 0.9 + 0.3 * R.nextDouble()) * e.getBbWidth() / 0.6;
                 Voxels.Bit b = new Voxels.Bit(at.add(Math.cos(a) * d, own ? 0.1 : R.nextDouble() * e.getBbHeight(), Math.sin(a) * d),
-                        new Vec3(-Math.sin(a) * 0.025, 0.09 + 0.12 * R.nextDouble(), Math.cos(a) * 0.025), 0.06f + 0.12f * R.nextFloat() * R.nextFloat(),
+                        new Vec3(-Math.sin(a) * 0.025, 0.06 + (0.08 + 0.2 * loud) * R.nextDouble(), Math.cos(a) * 0.025), 0.06f + 0.12f * R.nextFloat() * R.nextFloat(),
                         i == 0 ? JADE.core2() : JADE.edge(), JADE.thick(), 12 + R.nextInt(12), 0);
                 b.drag = 0.98f;
                 Voxels.add(b);

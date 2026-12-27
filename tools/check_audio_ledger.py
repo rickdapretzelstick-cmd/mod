@@ -71,6 +71,11 @@ def main():
                 n = s if isinstance(s, str) else s["name"]
                 if n.startswith("minecraft:") and f"minecraft/sounds/{n[10:]}.ogg" not in objs:
                     fails.append(f"{ev}: plays {n}, which this Minecraft version does not have")
+    # Hakari's bars move to this song.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gen_song_bars
+    if gen_song_bars.stale():
+        fails.append("jackpot_music.ogg: changed since its bars were measured (run tools/gen_song_bars.py)")
     print(f"audio ledger: {len(files)} files, {len(kept)} kept originals (not licence-cleared, owner's decision)")
     if fails:
         print("\n".join("  FAIL " + x for x in fails[:60]))
