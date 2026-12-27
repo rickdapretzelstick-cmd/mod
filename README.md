@@ -533,11 +533,23 @@ live by its stance (below). Whether a tool is drawn is synced, so other players 
 
 ## HUD and Vanilla Minecraft mode
 
-The HUD is painted in ink. The moves sit right of the hotbar, each a brushed symbol of its own on a dab of ink with the
-bound key under it (following your Controls settings); block and dash are in the opposite corner. On cooldown the symbol
-fades under the seconds left, and a move you lack the CE for says "low" (there is no CE bar). When Awakening starts, the
-dabs flip over to the new moves, which are named for a moment. The Awakening meter is one stroke over the hearts: red as it
-fills, white when it is ready, when the ultimate's ink turns red.
+The HUD is painted in ink, laid out the same for every character, in that character's colours. The moves sit right of the
+hotbar, each a plain round button with the key it is bound to (following your Controls settings); block and dash are in the
+opposite corner. On cooldown a button shows the seconds left, and for a move you lack the CE for, "low" (there is no CE bar). When Awakening starts, the buttons flip over to the new moves, which are named for a
+moment. The Awakening meter is one stroke over the hearts: in the character's colour as it fills, white when it is ready,
+when the ultimate's button lights up.
+
+Turning Combat Mode on or off (or changing character) plays the character's own entrance and exit, under a second each:
+
+| Character | On | Off |
+|---|---|---|
+| Gojo | everything spirals out of one blue point | drawn back into it, and it bursts purple |
+| Hakari | the buttons spin like reels and lock one by one | they drop off the screen like pachinko balls |
+| Yuji | each move is punched on to the screen | Sukuna's cut goes through all of it, and the halves fall |
+| Yuta | rises out of a pool of shadow, as Rika does | sinks back into it |
+| Ryu | a beam fires along the row and leaves the moves in its wake | overheats, and is shot off the screen |
+| Miwa | one white line is drawn, and everything opens from it | closes to the line, which is sheathed with a glint |
+| Mahito | squirms into shape | melts |
 
 **Vanilla Minecraft mode** (pause menu → *JJK Settings* → *Combat Mode: VANILLA*, or bind *Toggle Combat / Vanilla
 Minecraft mode* in Controls) hides every JJK HUD element and switches off the mod's combat moves, melee and clash inputs,
