@@ -38,14 +38,15 @@ enum HudStyle {
             around(g, cx, cy, 0, 0, e, 1, Math.min(1, e * 2), () -> body.accept(frac));
         }
     },
-    /** The house always wins: his moves turn over like reels and lock, one by one; they leave as pachinko balls. */
-    HAKARI(0x1E0A18, 0xFF5CB4, 0xC01874) {
+    /** The house always wins: a slot machine pops up, its reels stop one by one on his moves; they leave as pachinko balls. */
+    HAKARI(0x0A1A12, 0x3EE08C, 0x128A50) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             if (in) {
-                float q = Mth.clamp(p / (0.42f + 0.5f * share(s)), 0, 1), a = (1 - easeOut(q)) * Mth.PI * 6;
-                float since = p - (0.42f + 0.5f * share(s)), pop = since > 0 && since < 0.14f ? 1 - since / 0.14f : 0;
-                at(g, 0, Mth.sin(a) * 5, 1 + 0.18f * pop, Math.max(0.06f, Math.abs(Mth.cos(a))) * (1 + 0.18f * pop), Math.min(1, p * 6), body);
+                // The machine pops up, its reels already turning; and each button jumps as its own reel stops.
+                float up = overshoot(Mth.clamp((p - 0.1f * share(s)) / 0.2f, 0, 1));
+                float since = p - stop(s), pop = since > 0 && since < 0.12f ? 1 - since / 0.12f : 0;
+                at(g, 0, 26 * (1 - up), 1 + 0.22f * pop, 1 + 0.22f * pop, Math.min(1, p * 8), body);
                 if (pop > 0) spark(g, Light.RING, 0, 0, 44 - 14 * pop, 44 - 14 * pop, 0xFFD050, pop);
                 return;
             }
@@ -53,6 +54,31 @@ enum HudStyle {
             float t = Math.max(0, p * 1.35f - 0.35f * share(s)), y = -46 * t + 150 * t * t;
             float x = Mth.sin(t * 9 + s.index() * 2) * 7 * Math.min(1, t * 3), size = 1 - 0.5f * Math.min(1, t * 2.5f);
             spin(g, x, y, size, t * 7 * (s.index() % 2 == 0 ? 1 : -1), 1, body);
+        }
+
+        /** When this one's reel stops: left to right. */
+        private float stop(Spot s) {
+            return 0.45f + 0.4f * share(s);
+        }
+
+        @Override
+        void face(GuiGraphicsExtractor g, Spot s, float p, boolean in, float size, Runnable real, Consumer<String> other) {
+            if (!in || p >= stop(s)) {
+                real.run();
+                return;
+            }
+            // How many symbols are still to come by; a little too far at the end, and back.
+            float left = (7 + s.index() * 2) * (1 - overshoot(p / stop(s))), cell = size * 0.62f;
+            int half = Math.round(size / 2), window = Math.round(size * 0.4f), first = Mth.floor(left);
+            g.enableScissor(-half, -window, half, window);
+            for (int k = first - 1; k <= first + 2; k++) {
+                g.pose().pushMatrix();
+                g.pose().translate(0, (k - left) * cell);
+                if (k == 0) real.run();
+                else other.accept(String.valueOf(1 + Math.floorMod(k * 3 + s.index(), 7)));
+                g.pose().popMatrix();
+            }
+            g.disableScissor();
         }
 
         @Override
@@ -247,6 +273,16 @@ enum HudStyle {
 
     /** One move, about the origin: {@code p} from 0 to 1 is how far it has come (or gone). */
     abstract void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body);
+
+    /** What is written on a button ({@code size} across): {@code real}, or, on the way there, anything else. */
+    void face(GuiGraphicsExtractor g, Spot s, float p, boolean in, float size, Runnable real, Consumer<String> other) {
+        real.run();
+    }
+
+    /** How long the entrance takes, in seconds. */
+    float entrance() {
+        return this == HAKARI ? 1.2f : 0.8f;
+    }
 
     /** Over a whole row of moves. */
     void row(GuiGraphicsExtractor g, Spot s, float p, boolean in) {}

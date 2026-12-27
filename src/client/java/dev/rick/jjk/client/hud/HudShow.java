@@ -11,8 +11,8 @@ import org.jetbrains.annotations.Nullable;
  * settings is seen once they are closed).
  */
 public final class HudShow {
-    /** How long an entrance and an exit take, in seconds. */
-    private static final float IN = 0.8f, OUT = 0.55f;
+    /** How long an exit takes, in seconds. */
+    private static final float OUT = 0.55f;
     private static boolean shown;
     /** How far into the entrance or exit, 0 to 1 (1: over). */
     private static float at = 1;
@@ -41,7 +41,7 @@ public final class HudShow {
             shown = on;
         }
         who = ClientState.character;
-        if (!waiting && at < 1) at = Math.min(1, at + dt / (shown ? IN : OUT));
+        if (!waiting && at < 1) at = Math.min(1, at + dt / (shown ? style().entrance() : OUT));
         return shown || moving();
     }
 
@@ -86,6 +86,12 @@ public final class HudShow {
         if (!moving()) body.run();
         else style().slot(g, spot, progress(), shown, body);
         Ink.alpha = 1;
+    }
+
+    /** Draws what is written on a button: {@code real}, unless its reel is still turning. */
+    static void face(net.minecraft.client.gui.GuiGraphicsExtractor g, Spot spot, float size, Runnable real, java.util.function.Consumer<String> other) {
+        if (!moving()) real.run();
+        else style().face(g, spot, progress(), shown, size, real, other);
     }
 
     /** What the entrance or exit draws over a whole row. */

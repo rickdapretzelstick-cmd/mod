@@ -539,12 +539,12 @@ opposite corner. On cooldown a button shows the seconds left, and for a move you
 moment. The Awakening meter is one stroke over the hearts: in the character's colour as it fills, white when it is ready,
 when the ultimate's button lights up.
 
-Turning Combat Mode on or off (or changing character) plays the character's own entrance and exit, under a second each:
+Turning Combat Mode on or off (or changing character) plays the character's own entrance and exit, about a second at most:
 
 | Character | On | Off |
 |---|---|---|
 | Gojo | everything spirals out of one blue point | drawn back into it, and it bursts purple |
-| Hakari | the buttons spin like reels and lock one by one | they drop off the screen like pachinko balls |
+| Hakari | a slot machine pops up: the keys roll by like reels and stop one by one | they drop off the screen like pachinko balls |
 | Yuji | each move is punched on to the screen | Sukuna's cut goes through all of it, and the halves fall |
 | Yuta | rises out of a pool of shadow, as Rika does | sinks back into it |
 | Ryu | a beam fires along the row and leaves the moves in its wake | overheats, and is shot off the screen |

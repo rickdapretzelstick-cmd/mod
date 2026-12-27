@@ -266,13 +266,15 @@ public final class CombatHud {
         HudShow.slot(g, spot, () -> {
             Ink.dab(g, spot.index(), 0, 0, size, ink);
             Ink.rim(g, 0, 0, size * 1.04f, size * 1.04f, rim);
-            if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
-            if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
-            else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
-            else if (!key.isEmpty()) {
-                float fit = Math.min((ultimate ? 1.3f : 1.15f) * (1 + 0.16f * pop), room / Math.max(1, Ink.width(font, key)));
-                Ink.text(g, font, key, 0, -4.5f * fit, fit, Math.round(show * 255) << 24 | color, 0);
-            }
+            HudShow.face(g, spot, size, () -> {
+                if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
+                if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
+                else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
+                else if (!key.isEmpty()) {
+                    float fit = Math.min((ultimate ? 1.3f : 1.15f) * (1 + 0.16f * pop), room / Math.max(1, Ink.width(font, key)));
+                    Ink.text(g, font, key, 0, -4.5f * fit, fit, Math.round(show * 255) << 24 | color, 0);
+                }
+            }, symbol -> Ink.text(g, font, symbol, 0, -5, 1.15f, 0xFF000000 | Ink.PAPER, 0));
         });
         pose.popMatrix();
 
