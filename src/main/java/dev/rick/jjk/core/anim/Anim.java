@@ -43,6 +43,7 @@ public final class Anim {
             // Everyone's own guard, and the parries that settle back into it
             "guard_yuji", "guard_sukuna", "guard_hakari", "guard_ryu", "guard_yuta", "miwa_guard",
             "cross_ready", "cross_look", "cross_swing", "cross_grip", "cross_raise", "cross_noto", "cross_go", "cross_flung", "foe_catch", "foe_shove",
+            "course_walk", "course_shade", "course_hurry", "course_run", "course_wind", "course_look", "course_flinch", "course_seat", "course_round", "course_sill", "course_start", "course_plant", "course_shot", "course_spent", "course_open", "course_comb",
             "yard_ready", "yard_cut_1", "yard_cut_2", "yard_cut_3", "yard_cut_4", "yard_cut_5", "yard_spent", "yard_noto", "yard_sink", "yard_draw", "yard_again", "yard_last",
             "guard_parry_l", "guard_parry_r", "guard_yuji_parry_l", "guard_yuji_parry_r", "guard_sukuna_parry_l", "guard_sukuna_parry_r",
             "guard_hakari_parry_l", "guard_hakari_parry_r", "guard_ryu_parry_l", "guard_ryu_parry_r", "guard_yuta_parry_l", "guard_yuta_parry_r",

@@ -59,6 +59,7 @@ public class JJKClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
                 helper.register(new dev.rick.jjk.client.render.BlindfoldLayer(renderer));
+                helper.register(new dev.rick.jjk.client.render.PompadourLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.LessonLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
                 helper.register(new dev.rick.jjk.client.gear.CursedGearLayer(renderer));

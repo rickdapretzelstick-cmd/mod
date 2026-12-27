@@ -634,3 +634,115 @@ caught = reach(mix(calm, chest=(-2, -22, 0), hips=(0, -8, 0), head=(9, 14, 0), r
 clip('foe_catch', 6400, [(0, pose(**calm), LIN), (90, caught, OE), (6400, caught, IO)], hold=True, blendIn=0)
 shoved = reach(mix(calm, chest=(6, -34, 0), hips=(0, -14, 0), head=(6, 24, 0), rl=(12, 0, 7), rs=8, ll=(-20, 0, -7), ls=16), 'left', (-0.6, 15.6, 13.0))
 clip('foe_shove', 3000, [(0, caught, LIN), (90, shoved, OE), (700, shoved, IO), (1500, mix(calm, head=(9, 0, 0)), IO), (3000, mix(calm, head=(7, 0, 5)), IO)], hold=True, blendIn=0)
+
+# ------------------------------------------------------------------ "The Last Course": you, who only came to eat
+walk('course_walk', 900, reach=0.84, lean=1, swing=15, head=-2)
+walk('course_hurry', 640, reach=1.12, lean=8, swing=26, head=0)
+walk('course_run', 480, reach=1.5, lean=17, swing=40, head=-10)
+brow = reach(pose(head=(2, 0, 0), chest=(2, 0, 0)), 'right', (3.6, 32.6, 6.2))
+walk('course_shade', 900, reach=0.8, lean=2, head=3, ra=tuple(brow['rightArm']['rot']), rf=brow['rightForearm']['rot'][0], rh=(0, 0, 0))
+over_ = reach(pose(head=(22, 0, 0), chest=(24, 0, 0)), 'right', (1.0, 27.0, 5.6))
+gale = reach(pose(head=(16, 8, 0), chest=(16, -8, 0)), 'left', (0.6, 26.0, 8.0))
+walk('course_wind', 860, reach=0.92, lean=17, swing=10, head=12, look=6, la=tuple(gale['leftArm']['rot']), lf=gale['leftForearm']['rot'][0], ra=(22, 0, 14), rf=-20)
+# In out of it: up at the lights, and along the counter.
+stand_ = dict(rl=(-4, 0, 4), rs=5, ll=(7, 0, -4), ls=5)
+clip('course_look', 700, [(0, pose(chest=(1, 0, 0), ra=(4, 0, 7), rf=-14, la=(-4, 0, -7), lf=-14, **stand_), LIN), (320, pose(head=(-16, 22, 0), chest=(-3, 8, 0), ra=(2, 0, 9), rf=-18, la=(-6, 0, -8), lf=-16, **stand_), IO),
+                          (700, pose(head=(-14, 26, 3), chest=(-3, 9, 0), ra=(2, 0, 9), rf=-18, la=(-6, 0, -8), lf=-16, **stand_), IO)], hold=True)
+# The first one goes, right over their head.
+low_ = dict(chest=(26, -10, 0), hips=(8, 0, 0), head=(22, 14, -6), rl=(-52, 0, 7), rs=72, ll=(-12, 0, -8), ls=52)
+cower = reach(pose(**dict(low_, la=(-104, 40, -10), lf=-104)), 'right', (0.6, 21.5, 8.6))
+clip('course_flinch', 1300, [(0, pose(head=(-14, 26, 3), chest=(-3, 9, 0), ra=(2, 0, 9), rf=-18, la=(-6, 0, -8), lf=-16, **stand_), LIN), (130, cower, OE), (420, mix(low_, ra=tuple(cower['rightArm']['rot']), rf=cower['rightForearm']['rot'][0], la=(-104, 40, -10), lf=-104, head=(20, 16, -8)), IO),
+                             (900, mix(low_, chest=(18, -4, 0), head=(-6, -24, 0), ra=tuple(cower['rightArm']['rot']), rf=cower['rightForearm']['rot'][0], la=(-70, 30, -8), lf=-96, rl=(-34, 0, 6), rs=46, ll=(-2, 0, -7), ls=34), IO),
+                             (1300, mix(low_, chest=(22, 0, 0), head=(16, 0, 0), ra=tuple(over_['rightArm']['rot']), rf=over_['rightForearm']['rot'][0], la=(-70, 30, -8), lf=-96, rl=(-26, 0, 5), rs=30, ll=(12, 0, -5), ls=20), IO)], hold=True, blendIn=40)
+# The barber's chair has them. In at the knees, twice round with their feet out, held by both wrists, the dryer down over their
+# eyes; it has far too much; and then it is quiet, and there is something on their head.
+def seat(k=0.0, rise=0.0, legs=0.0, **more):
+    p = pose(**dict(dict(chest=(-6, 0, 0), hips=(0, 0, 0), head=(4, 0, 0), rl=(-86 - legs, 0, 8), rs=78 - legs * 0.7, ll=(-86 - legs, 0, -8), ls=78 - legs * 0.7), **more))
+    p['root'] = {'pos': [0, round(1.0 + rise, 2), -1.4]}
+    for side, m in (('right', 1), ('left', -1)):
+        reach(p, side, (m * 6.3, 16.2 + rise + k, 2.2), tries=2500)
+        p[side + 'Hand'] = {'rot': [-20, 0, 0]}
+    return p
+sat, flung, eyes = seat(), seat(legs=26, chest=(-16, 0, 6), head=(-14, 0, 14)), seat(chest=(-4, 0, 0), head=(-18, 0, 0))
+tug = lambda s: seat(chest=(6, 12 * s, 0), head=(-10, 22 * s, 6 * s), rise=0.5)
+buzz = [(1420 + 70 * i, seat(legs=16 + 5 * (-1) ** i, rise=0.5 * (i % 2), chest=(-9 + 2 * (-1) ** i, 0, 3 * (-1) ** i), head=(-3, 5 * (-1) ** i, 4 * (-1) ** (i // 2))), LIN) for i in range(14)]
+clip('course_seat', 3400, [(0, seat(legs=10, chest=(22, 0, 0), head=(26, 0, 0)), LIN), (140, flung, OE), (650, seat(legs=30, chest=(-12, 0, -8), head=(-8, 0, -14)), IO), (1050, tug(1), IO), (1240, tug(-1), IO), (1380, seat(chest=(-8, 0, 0), head=(-4, 0, 0)), OE)] + buzz +
+     [(2440, seat(rise=0.8, legs=22, chest=(-14, 0, 0), head=(-8, 0, 0)), OE), (2640, sat, IO), (2800, eyes, IO), (3050, eyes, LIN), (3180, seat(chest=(2, 0, 0), head=(6, 0, 0)), IO), (3400, seat(rise=2.5, chest=(16, 0, 0), head=(4, 0, 0)), IE)], hold=True, blendIn=60)
+# What was that. (They come round as they straighten.)
+clip('course_round', 700, [(0, pose(chest=(20, 0, 0), head=(14, 0, 0), ra=(-60, -16, 10), rf=-80, la=(-60, 20, -10), lf=-84, rl=(-20, 0, 5), rs=26, ll=(12, 0, -5), ls=18), LIN),
+                           (260, pose(chest=(4, 12, 0), head=(-4, 18, 0), ra=(-20, 0, 20), rf=-50, la=(-26, 0, -18), lf=-46, rl=(8, 0, 7), rs=10, ll=(-12, 0, -7), ls=12), OE), (700, pose(chest=(5, 0, 0), head=(0, 0, 0), ra=(-14, 0, 14), rf=-40, la=(-16, 0, -14), lf=-38, rl=(6, 0, 6), rs=8, ll=(-10, 0, -6), ls=10), IO)], hold=True, blendIn=60)
+# A hand on each side of the doorway, and out, and down. It is all going; each one that goes nearer, they draw in a little.
+sill = dict(chest=(12, 0, 0), hips=(5, 0, 0), head=(16, 0, 0), ra=(-58, 0, 52), rf=-46, la=(-58, 0, -52), lf=-46, rh=(-24, 0, 0), lh=(-24, 0, 0), rl=(-14, 0, 6), rs=16, ll=(12, 0, -6), ls=8)
+clip('course_sill', 3100, [(0, pose(chest=(8, 0, 0), ra=(-30, 0, 20), rf=-40, la=(-30, 0, -20), lf=-40, rl=(-16, 0, 4), rs=14, ll=(12, 0, -4), ls=10), LIN), (240, pose(**sill), OE), (900, mix(sill, head=(8, 0, 0), chest=(14, 0, 0)), IO),
+                           (1500, mix(sill, head=(14, -10, 0), chest=(13, -4, 0)), IO), (2100, mix(sill, head=(22, 6, 0), chest=(15, 3, 0)), IO), (2700, mix(sill, head=(30, 0, 0), chest=(15, 0, 0)), IO), (3100, mix(sill, head=(34, 0, 0), chest=(16, 0, 0)), IO)], hold=True, blendIn=100)
+# The one under their toes.
+clip('course_start', 800, [(0, mix(sill, head=(34, 0, 0), chest=(16, 0, 0)), LIN), (150, pose(chest=(-14, 0, 0), head=(26, 0, 0), ra=(-54, 0, 58), rf=-30, la=(-50, 0, -62), lf=-26, rl=(-34, 0, 6), rs=20, ll=(16, 0, -6), ls=22, z=-1), OE),
+                           (420, pose(chest=(-6, 0, 0), head=(18, 0, 0), ra=(-34, 0, 40), rf=-34, la=(-30, 0, -42), lf=-30, rl=(-18, 0, 6), rs=20, ll=(14, 0, -6), ls=20), IO), (800, pose(chest=(8, 0, 0), head=(4, 0, 0), ra=(-20, 0, 18), rf=-60, la=(-20, 0, -18), lf=-60, rl=(-20, 0, 5), rs=24, ll=(14, 0, -5), ls=20), IO)], hold=True, blendIn=40)
+# The end of the pier. One foot; the other; it comes up through them, and they look at the hand it goes to; the arm comes up; and
+# then not a hair moves. (0 is six ticks before the first foot is down.)
+foot1 = pose(chest=(14, 4, 0), head=(6, 0, 0), ra=(16, 0, 18), rf=-30, la=(-30, 0, -20), lf=-40, rl=(20, 0, 6), rs=16, ll=(-36, 0, -6), ls=18)
+foot1b = pose(chest=(16, 10, 0), hips=(4, 6, 0), head=(4, -8, 0), ra=(18, 0, 22), rf=-34, la=(-24, 0, -24), lf=-40, rl=(20, 0, 7), rs=30, ll=(-32, 0, -8), ls=36)
+wide = dict(hips=(0, 14, 0), rl=(24, 0, 14), rs=12, ll=(-28, 0, -12), ls=26)
+felt = mix(wide, chest=(6, 26, 0), head=(12, -22, 4), ra=(12, 0, 14), rf=-26, la=(-20, -6, -22), lf=-30)
+seen = reach(mix(wide, chest=(2, 24, 0), head=(13, -8, 6), ra=(12, 0, 16), rf=-24), 'left', (-3.4, 20.5, 10.2))
+seen['leftHand'] = {'rot': [-10, 0, 40]}
+shut = {k: dict(v) for k, v in seen.items()}
+shut['leftHand'], shut['head'] = {'rot': [26, 0, 20]}, {'rot': [14, -10, 4]}
+# (It leaves from the hair: fists drawn back, chin level, and all of them behind it.)
+aim = dict(wide, chest=(10, 14, 0), head=(-14, -27, 0), ra=(34, 0, 24), rf=-78, la=(30, 0, -26), lf=-82)
+sweep1 = reach(mix(wide, chest=(4, 18, 0), head=(10, -27, 6), ra=(12, 0, 16), rf=-24), 'left', (-4.4, 31.0, 9.0))
+sweep2 = reach(mix(wide, chest=(-2, 18, 0), head=(-6, -27, 4), ra=(12, 0, 16), rf=-24), 'left', (-6.0, 31.8, -1.0))
+clip('course_plant', 9300, [
+    (0, foot1, LIN), (300, foot1, IE), (400, foot1b, OE), (760, mix(wide, chest=(12, 18, 0), head=(4, -16, 0), ra=(8, 0, 30), rf=-20, la=(-14, 0, -34), lf=-26, rl=(-6, 0, 10), rs=30), IO), (900, mix(wide, chest=(13, 22, 0), hips=(4, 14, 0), head=(6, -18, 0), ra=(6, 0, 32), rf=-24, la=(-12, 0, -34), lf=-30, rs=22, ls=34), OE),
+    (1500, felt, IO), (2400, seen, IO), (3200, seen, LIN), (3700, shut, OE), (4400, shut, LIN), (4900, sweep1, IO), (5400, sweep2, IO), (6000, mix(aim, chest=(-2, 14, 0), head=(-6, -27, 0)), IO), (6600, pose(**aim), OE), (9300, mix(aim, chest=(11, 14, 0), head=(-15, -27, 0)), LIN)], hold=True, blendIn=120)
+# All of it. They are pushed, and do not go; and it goes on.
+shot = dict(aim, chest=(2, 14, 0), hips=(-6, 14, 0), head=(-19, -27, 0), ra=(46, 0, 30), rf=-60, la=(42, 0, -32), lf=-64, rl=(28, 0, 14), rs=6, ll=(-34, 0, -12), ls=34, z=-2.4)
+shake = [(300 + 90 * i, mix(shot, chest=(2 + 1.4 * (-1) ** i, 14 + (i % 3 - 1), 0), head=(-19 - 1.4 * (-1) ** i, -27, 0), la=(42 + 3 * (-1) ** i, 0, -32), z=-2.4 - 0.04 * i), IO) for i in range(50)]
+clip('course_shot', 4900, [(0, mix(aim, chest=(11, 14, 0), head=(-15, -27, 0)), LIN), (100, mix(aim, chest=(17, 14, 0), head=(-10, -27, 0), z=-1.0), IE), (170, pose(**shot), OE)] + shake + [(4900, mix(shot, z=-4.2), IO)], hold=True, blendIn=0)
+# Empty. The arm is the last to know.
+tired = dict(wide, chest=(10, 18, 0), hips=(2, 10, 0), head=(-8, -18, 4), ra=(6, 0, 12), rf=-14, la=(-6, 0, -16), lf=-20, rl=(18, 0, 10), rs=14, ll=(-20, 0, -9), ls=26)
+clip('course_spent', 5600, [(0, mix(shot, z=-4.2), LIN), (600, mix(shot, z=-3), IO), (1900, mix(aim, chest=(12, 14, 0), z=-2, head=(-12, -27, 0), ra=(20, 0, 20), rf=-50, la=(18, 0, -22), lf=-52), IO), (2800, pose(**tired), IO),
+                            (3700, mix(tired, chest=(14, 14, 0), head=(0, -12, 0), la=(-10, 0, -12), lf=-14), IO), (4600, pose(chest=(3, 4, 0), head=(-16, -8, 4), ra=(4, 0, 9), rf=-12, la=(2, 0, -9), lf=-12, rl=(8, 0, 6), rs=8, ll=(-10, 0, -6), ls=10), IO),
+                            (5600, pose(chest=(1, 0, 0), head=(-10, 30, 3), ra=(3, 0, 8), rf=-12, la=(2, 0, -8), lf=-12, rl=(4, 0, 5), rs=6, ll=(-6, 0, -5), ls=7), IO)], hold=True, blendIn=0)
+# At the table. The left hand on the lid, that nobody has got off in years; round; up, and laid by; and the right one goes in.
+S_ = 0.9375 / 16
+on_jar = lambda x, y, z: ((2 - x) / S_, y / S_, (z - 12.27) / S_)     # a spot in the place's terms, as they have it from where they stand
+at_t = dict(chest=(12, 0, 0), hips=(3, 0, 0), head=(6, 0, 0), rl=(-6, 0, 4), rs=8, ll=(9, 0, -4), ls=5, ra=(4, 0, 8), rf=-16, la=(4, 0, -8), lf=-16)
+lid = reach(mix(at_t), 'left', on_jar(2.02, 1.45, 12.95))
+turned = reach(mix(at_t, chest=(13, 9, 0), head=(6, -8, 3)), 'left', on_jar(2.02, 1.47, 12.95))
+lifted = reach(mix(at_t, chest=(8, 6, 0), head=(2, -4, 0)), 'left', on_jar(2.14, 1.66, 12.90))
+laid = reach(mix(at_t, chest=(15, -4, 0), head=(5, 6, 0)), 'left', on_jar(2.34, 1.05, 12.86))
+wrist = lambda p, y: dict(p, leftHand={'rot': [-8, y, 0]})
+def also_right(p, xyz):
+    return reach({k: dict(v) for k, v in p.items()}, 'right', on_jar(*xyz))
+near_ = also_right(laid, (1.94, 1.50, 12.90))
+into = also_right(laid, (1.98, 1.36, 12.97))
+out_of = reach(reach(mix(at_t, chest=(5, -4, 0), head=(2, 2, 0)), 'right', (3.0, 21.5, 9.2)), 'left', on_jar(2.34, 1.05, 12.86))
+keys = [(0, pose(**dict(at_t, chest=(2, 0, 0), head=(-2, 0, 0))), LIN), (450, mix(at_t, la=(-30, 8, -10), lf=-40), IO), (700, wrist(lid, 30), OE), (820, wrist(lid, 30), LIN), (1450, wrist(turned, -50), IO), (1580, wrist(turned, -50), LIN),
+        (1780, wrist(lifted, -40), IO), (2000, wrist(laid, -30), IO), (2060, wrist(laid, -30), LIN), (2280, near_, IO), (2500, into, OE), (2620, into, LIN), (3000, out_of, IO), (3800, mix(at_t, chest=(1, 0, 0), head=(0, 6, 0), ra=tuple(out_of['rightArm']['rot']), rf=out_of['rightForearm']['rot'][0]), IO)]
+clip('course_open', 3800, keys, hold=True, blendIn=140)
+def path(side, a, b, n=6):
+    """Where a hand is between two keys of a clip, in the place's terms: what it carries goes with it."""
+    (t0, p, _), (t1, q, e) = a, b
+    for i in range(n + 1):
+        k = i / n
+        k = k * k * (3 - 2 * k)
+        m = {bn: {c: [u + (v - u) * k for u, v in zip(p[bn].get(c, [0, 0, 0]), q[bn].get(c, [0, 0, 0]))] for c in ('rot', 'pos')} for bn in p}
+        g = to_author(hand_frame(fk(m), side)[0]) * S_
+        yield round(2 - g[0], 3), round(g[1], 3), round(12.27 + g[2], 3)
+print('the lid goes', list(path('left', keys[5], keys[6])), list(path('left', keys[6], keys[7])))
+print('the comb is met at', next(path('right', keys[10], keys[11])))
+g = to_author(hand_frame(fk(pose(**shot)), 'left')[0]) * S_
+print('it leaves the hand (it is the hair that fires) at', [round(float(v), 3) for v in (-g[0], g[1], 14.2 + g[2])])
+g = to_author(hand_frame(fk(pose(**aim)), 'left')[0]) * S_
+print('it gathers at', [round(float(v), 3) for v in (-g[0], g[1], 14.2 + g[2])], 'and is looked at in', [round(float(v), 3) for v in (lambda h: (-h[0], h[1], 14.2 + h[2]))(to_author(hand_frame(fk(seen), 'left')[0]) * S_)])
+for what, p in (('gathers', aim), ('leaves', shot)):
+    h = fk(pose(**p))['head']
+    g = to_author(h[:3, :3] @ np.array([0, -8.3, -11.9]) + h[:3, 3]) * S_
+    print('the tip of the hair, where it', what, [round(float(v), 3) for v in (-g[0], g[1], 14.2 + g[2])])
+# Through the hair, front to back, twice, the other hand after it; then the sea.
+ease_ = dict(chest=(-4, 0, 0), head=(-4, 0, 0), rl=(-3, 0, 5), rs=4, ll=(6, 0, -5), ls=4, ra=(4, 0, 8), rf=-14, la=(4, 0, -9), lf=-16)
+stroke = lambda r, l, **k: reach(reach(mix(ease_, **k), 'right', r), 'left', l)
+f1, m1, b1 = stroke((5.8, 32.0, 8.0), (-4.8, 28.6, 4.4), head=(4, 0, 0)), stroke((6.0, 33.4, 0.6), (-5.4, 31.0, 0.4), head=(2, 0, 0)), stroke((4.8, 31.2, -5.6), (-4.6, 29.8, -5.0), head=(-4, 0, 0))
+clip('course_comb', 3600, [(0, mix(ease_, chest=(1, 0, 0), head=(0, 6, 0), ra=tuple(out_of['rightArm']['rot']), rf=out_of['rightForearm']['rot'][0]), LIN), (420, f1, IO), (700, m1, IO), (950, b1, OE), (1250, f1, IO), (1530, m1, IO), (1800, b1, OE), (1950, b1, LIN),
+                           (2500, mix(ease_, head=(-9, 0, 5), chest=(-6, 0, 0), ra=(-22, -6, 14), rf=-64), IO), (3600, mix(ease_, head=(-8, 0, 7), chest=(-5, 0, 0), ra=(-20, -6, 14), rf=-60), IO)], hold=True, blendIn=120)

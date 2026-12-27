@@ -159,6 +159,13 @@ public final class SanctumClient {
         return visual & ~GEAR | has;
     }
 
+    /** How much of a pompadour somebody has: the one they were given and have to keep, or as far as the scene that gives it has got. */
+    public static float hair(LivingEntity e, float partial) {
+        SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(e.getId());
+        float in = p == null ? -1 : Scene.of(p.stage().sanctum()).hair(t(p, partial));
+        return in >= 0 ? in : e.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false) ? 1 : 0;
+    }
+
     /** Whether they have a sword of the New Shadow Style: theirs, or the scene's. */
     public static boolean sword(LivingEntity e) {
         SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(e.getId());

@@ -10,6 +10,7 @@ public enum Sanctum {
     STILL_YARD("still_yard", "The Still Yard", Thought.MIWA, StillYard.SCRIPT, StillYard.END, StillYard.STILL),
     LAST_CROSSING("last_crossing", "The Final Draw", Thought.MIWA, LastCrossing.SCRIPT, LastCrossing.END, LastCrossing.FALLS, true),
     LAST_LESSON("last_lesson", "The Last Lesson", Thought.GOJO, LastLesson.SCRIPT, LastLesson.END, LastLesson.BARE, true),
+    LAST_COURSE("last_course", "The Last Course", Thought.RYU, LastCourse.SCRIPT, LastCourse.END, LastCourse.HELD),
     EVENING_LINE("evening_line", "Evening Line Station", Thought.HAKARI, EveningLine.SCRIPT, EveningLine.END, 1012),
     OLD_COLLECTION("old_collection", "The Old Collection", Thought.YUJI, OldCollection.SCRIPT, OldCollection.END, OldCollection.LIGHT);
 

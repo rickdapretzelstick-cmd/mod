@@ -75,6 +75,11 @@ abstract class Scene {
     /** What the hero holds. */
     abstract ItemStack holding(float t);
 
+    /** How much of a pompadour they have by now; below 0: whatever they came with. */
+    float hair(float t) {
+        return -1;
+    }
+
     /** What the hero wears on their face ({@code PoseKeys}' BLINDFOLD, AWAKENED), whatever they really do. */
     int worn(float t) {
         return 0;
@@ -123,6 +128,7 @@ abstract class Scene {
     static Scene of(Sanctum s) {
         return switch (s) {
             case LAST_CROSSING -> LastCrossingScene.IT;
+            case LAST_COURSE -> LastCourseScene.IT;
             case STILL_YARD -> StillYardScene.IT;
             case SEVEN_PALMS -> SevenPalmsScene.IT;
             case LAST_LESSON -> LastLessonScene.IT;

@@ -33,11 +33,19 @@ public final class Glow {
             depthless(net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_PARTICLE, "thin_particle"),
             net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT.oitPipelineSet());
 
+    /** Position and colour, neither lit nor fogged, that hides what is behind it: a scene's own sea and sky. */
+    public static final RenderType SOLID = dev.rick.jjk.client.mixin.RenderTypeInvoker.jjk$create("jjk_solid",
+            net.minecraft.client.renderer.rendertype.RenderSetup.builder(depth(net.minecraft.client.renderer.RenderPipelines.DEBUG_QUADS, "solid", true)).createRenderSetup());
+
     private static com.mojang.renderpearl.api.pipeline.RenderPipeline depthless(com.mojang.renderpearl.api.pipeline.RenderPipeline base, String name) {
+        return depth(base, name, false);
+    }
+
+    private static com.mojang.renderpearl.api.pipeline.RenderPipeline depth(com.mojang.renderpearl.api.pipeline.RenderPipeline base, String name, boolean writes) {
         var snippet = new com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet(base.getShaders(), java.util.Optional.of(base.getShaderDefines()),
                 java.util.Optional.of(base.getBindGroupLayouts()), base.getColorTargetStates().toArray(new com.mojang.renderpearl.api.pipeline.ColorTargetState[0]),
                 base.getColorTargetStates().size(),
-                java.util.Optional.of(new com.mojang.renderpearl.api.pipeline.DepthStencilState(base.getDepthStencilState().depthTest(), false)),
+                java.util.Optional.of(new com.mojang.renderpearl.api.pipeline.DepthStencilState(base.getDepthStencilState().depthTest(), writes)),
                 java.util.Optional.of(base.getPolygonMode()), java.util.Optional.of(base.isCull()),
                 base.getVertexFormatBindings().toArray(new com.mojang.renderpearl.api.vertex.VertexFormat[0]), java.util.Optional.of(base.getPrimitiveTopology()),
                 base.pushConstantSize());

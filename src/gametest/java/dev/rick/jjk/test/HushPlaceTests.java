@@ -243,6 +243,34 @@ public class HushPlaceTests {
         });
     }
 
+    /** The diner, where it stands: over, and the comb is in their hand. */
+    @GameTest(maxTicks = 1500)
+    public void theLastCourseEndsWithTheComb(GameTestHelper h) {
+        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.LAST_COURSE);
+        var server = h.getLevel().getServer();
+        HushPlaces.giveBack(server, at.sanctum());
+        for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
+        h.assertTrue(hush(h).getBlockState(BlockPos.containing(at.stage().at(-4, 0.5, -4))).is(Blocks.JUKEBOX), "The diner is there");
+        ServerPlayer p = visitor(h, at.stage());
+        Sanctums.play(p, at.stage());
+        h.runAfterDelay(Sanctum.LAST_COURSE.given - 40, () -> h.assertTrue(Sanctums.playing(p) && count(p, Sanctum.LAST_COURSE) == 0, "Not found yet"));
+        h.runAfterDelay(Sanctum.LAST_COURSE.length + 40, () -> {
+            h.assertTrue(!Sanctums.playing(p) && count(p, Sanctum.LAST_COURSE) == 1, "Over, with one comb: " + count(p, Sanctum.LAST_COURSE));
+            h.assertTrue(at.stage().sanctum().script.inside(at.stage().local(p.position())), "Left on the terrace, at " + at.stage().local(p.position()));
+            var held = p.getMainHandItem();
+            h.assertTrue(Keepsakes.kept(held, Sanctum.LAST_COURSE.gives), "In their hand: " + held);
+            held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var c = dev.rick.jjk.core.ability.Casters.get(p);
+            var who = c == null ? null : c.character();
+            h.assertTrue(p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false), "And the hair, which they have to keep");
+            h.assertTrue(who != null && who.id.equals("ryu"), "Used, it makes them Ryu: " + who);
+            Vec3 way = new Vec3(0, 0, 1), from = dev.rick.jjk.ryu.RyuCombat.fingertip(p, way).subtract(p.getEyePosition());
+            h.assertTrue(from.y > 0.2 && from.z > 0.7 && Math.abs(from.x) < 0.01, "Everything they fire leaves from the end of the hair, not a hand: " + from);
+            p.discard();
+            h.succeed();
+        });
+    }
+
     /** Its train never moves with a door open, and nobody walks through a wall of it. */
     @GameTest
     public void theTrainKeepsItsDoors(GameTestHelper h) {

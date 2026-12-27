@@ -1387,6 +1387,174 @@ def last_crossing():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def last_course():
+    """A chrome and neon diner and barbershop at the end of a long pier, one table on its terrace still set: the shore and the pier
+    on -z, the diner round the heart, the terrace and the open sea on +z. (sanctum/LastCourse.java is staged on it.)"""
+    b, R = Build(), random.Random(1177)
+    X, Z0, Z1 = 27, -25, 31
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    stair = lambda m, f, h='bottom', s='straight': f'{m}_stairs[facing={f},half={h},shape={s},waterlogged=false]'
+    pane = lambda a, m='glass': f'{m}_pane[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    bars = lambda *on: 'iron_bars[' + ','.join(f'{d}={"true" if d in on else "false"}' for d in ('east', 'north', 'south')) + f',waterlogged=false,west={"true" if "west" in on else "false"}]'
+    light = lambda n: f'light[level={n},waterlogged=false]'
+    BLACK, WHITE, CHROME, PILE = 'black_concrete', 'white_concrete', 'iron_block', log('stripped_dark_oak_log')
+    COPPER = lambda: R.choices(['waxed_cut_copper', 'waxed_exposed_cut_copper', 'waxed_weathered_cut_copper'], [7, 3, 1])[0]
+    PLANK = lambda: R.choices(['spruce_planks', log('stripped_spruce_log', 'x'), 'dark_oak_planks', log('stripped_oak_log', 'x')], [8, 5, 2, 2])[0]
+    ROCK = lambda: R.choice(['stone', 'andesite', 'tuff', 'cobblestone', 'gravel'])
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -9, Z0, X, -8, Z1, ROCK), fill(-X, -7, Z0, X, 14, Z1, 'air')
+    # The sea in its rim of rock, and the shore one comes from.
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            edge = min(X - abs(x), Z1 - z, z - Z0)
+            top = -1 if edge == 0 or z <= -21 else -3 if edge == 1 or z == -20 else -5 if edge == 2 or z == -19 else -8
+            if top == -8 and z <= -16 and R.random() < 0.5:
+                top = R.choice([-6, -5, -7])
+            for y in range(-7, -5):
+                b.set(x, y, z, 'water[level=0]')
+            for y in range(-7, top + 1):
+                b.set(x, y, z, ROCK())
+            if top == -1:
+                b.set(x, -1, z, R.choices(['coarse_dirt', 'gravel', 'stone', 'grass_block[snowy=false]'], [2, 3, 2, 3])[0])
+                if edge and abs(x) > 4 and R.random() < 0.2:
+                    b.set(x, 0, z, R.choice(['short_grass', 'fern', slab('andesite'), slab('cobblestone')]))
+    # The pier: planks of every age on two long beams, a pile under them every fourth step, a chain along each side.
+    for z in range(Z0, -8):
+        for x in range(-2, 3):
+            b.set(x, -1, z, PLANK())
+            b.set(x, 0, z, 'air')
+        for x in (-2, 2):
+            if z > -21:
+                b.set(x, -2, z, log('dark_oak_log', 'z'))
+            if z % 4 == 1:
+                fill(x, -7, z, x, -1, z, PILE)
+                b.set(x, 0, z, PILE)
+            elif z > -23:
+                b.set(x, 0, z, 'iron_chain[axis=z,waterlogged=false]')
+    # What it says as one comes along it. Every board stands on a pile of its own.
+    fill(-3, -7, -20, -3, 5, -20, PILE), fill(3, -7, -20, 3, 5, -20, PILE), fill(-4, 4, -20, 4, 5, -20, BLACK), fill(-4, 6, -20, 4, 6, -20, lambda: COPPER() + "_slab[type=bottom,waterlogged=false]")
+    b.set(0, 3, -21, light(9))
+    for side, z in ((1, -16), (-1, -13), (1, -10)):
+        post = side * 4
+        fill(post, -7, z, post, 1, z, PILE)
+        for x in range(4, 7):
+            for y in range(2, 5):
+                b.set(side * x, y, z, BLACK)
+            b.set(side * x, 5, z, COPPER() + "_slab[type=bottom,waterlogged=false]")
+        b.set(side * 5, 3, z - 1, light(10))
+
+    # ---- what it all stands on
+    for x in range(-8, 9):
+        for z in range(-8, 8):
+            b.set(x, -1, z, COPPER() if abs(x) == 8 or z == -8 else BLACK if (x + z) % 2 else WHITE)
+            if x in (-8, -3, 3, 8) or z in (-8, 0, 7):
+                b.set(x, -2, z, log('dark_oak_log', 'z' if x in (-8, -3, 3, 8) else 'x'))
+    for x in range(-5, 6):
+        for z in range(8, 16):
+            b.set(x, -1, z, PLANK())
+            if x in (-5, 0, 5):
+                b.set(x, -2, z, log('dark_oak_log', 'z'))
+    for x, z in [(x, z) for x in (-8, -3, 3, 8) for z in (-8, 0, 7)] + [(x, z) for x in (-5, 0, 5) for z in (11, 15)]:
+        fill(x, -7, z, x, -2, z, PILE)
+    # The rail round the terrace, open where one could step off the end of it.
+    for z in range(8, 16):
+        for x in (-5, 5):
+            b.set(x, 0, z, bars('north', 'south'))
+    for x in (-4, -3, 3, 4):
+        b.set(x, 0, 15, bars('east', 'west'))
+    for x in (-5, 5):
+        b.set(x, 0, 15, CHROME)
+
+    # ---- the diner: black below, a band of glass all round, white over it, chrome between, its corners rounded in cyan glass
+    W, H = 7, 4
+    for x in range(-W, W + 1):
+        for z in range(-W, W + 1):
+            side, end = abs(x) == W, abs(z) == W
+            if not (side or end):
+                continue
+            if side and end:
+                fill(x, 0, z, x, H - 1, z, 'cyan_stained_glass')
+                continue
+            along = z if side else x
+            rib = along % 4 == 2 if side else abs(along) in (2, 6)
+            for y in range(H):
+                m = WHITE if y == 3 else BLACK if y == 0 else pane('z' if side else 'x')
+                b.set(x, y, z, CHROME if rib else m)
+    # (All glass toward the sea.)
+    for x in range(-5, 6):
+        if abs(x) != 2:
+            b.set(x, 0, W, pane('x'))
+    for z, f in ((-W, 'south'), (W, 'south')):
+        for i, h in enumerate(('lower', 'upper')):
+            b.set(0, i, z, f'waxed_copper_door[facing={f},half={h},hinge=left,open=false,powered=false]')
+        b.set(0, 2, z, pane('x'))
+    # Ribs, standing out from the walls.
+    for z in (-6, -2, 2, 6):
+        for x in (-8, 8):
+            fill(x, 0, z, x, 3, z, bars('east' if x < 0 else 'west'))
+    # The roof: an eave, a step back, another; and the boards at each end of it.
+    fill(-8, 4, -8, 8, 4, 8, WHITE)
+    for x in range(-8, 9):
+        for z in range(-8, 9):
+            if abs(x) == 8 or abs(z) == 8:
+                b.set(x, 4, z, 'air' if abs(x) == 8 and abs(z) == 8 else slab('smooth_quartz', 'top'))
+    for x in range(-6, 7):
+        for z in range(-6, 7):
+            e = abs(x) == 6 or abs(z) == 6
+            b.set(x, 5, z, COPPER() if e else BLACK)
+    for z in (-8, 8):
+        fill(-6, 4, z, 6, 5, z, BLACK), fill(-6, 6, z, 6, 6, z, slab('smooth_quartz'))
+        for x in (-6, 6):
+            fill(x, 5, z - (1 if z > 0 else -1), x, 5, z, BLACK)
+    # Over it all, a comb as long as the house, standing on its teeth.
+    fill(-6, 10, 0, 6, 11, 0, BLACK)
+    for x in (-6, -4, -2, 0, 2, 4, 6):
+        fill(x, 7, 0, x, 9, 0, BLACK)
+    for x in (-5, 5):
+        fill(x, 6, 0, x, 9, 0, bars()), fill(x, 6, 1, x, 6, 1, CHROME), fill(x, 6, -1, x, 6, -1, CHROME)
+    for x in (-3, 3):
+        b.set(x, 8, -1, light(9)), b.set(x, 8, 1, light(9))
+
+    # ---- inside: the counter and its stools on one hand, the barber's side on the other
+    fill(-6, 0, -6, 6, 3, 6, 'air')
+    for z in range(-4, 4):
+        b.set(3, 0, z, CHROME if z in (-4, 3) else WHITE if z % 2 else BLACK)
+        b.set(6, 0, z, CHROME if z % 3 else 'barrel[facing=west,open=false]')
+        b.set(7, 1, z, WHITE), b.set(7, 2, z, 'light_blue_stained_glass')
+        if z % 2 == 0:
+            b.set(6, 2, z, slab('smooth_quartz'))
+    for z in (-3, -1, 1, 3):
+        b.set(1, 0, z, slab('red_nether_brick'))
+    for z, m in ((-4, 'brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=false]'), (-2, 'cauldron'), (0, 'cake[bites=3]'), (2, 'white_candle[candles=3,lit=false,waterlogged=false]')):
+        b.set(6, 1, z, m)
+    b.set(3, 1, -3, 'flower_pot'), b.set(3, 1, 2, 'cyan_candle[candles=2,lit=false,waterlogged=false]')
+    for z in range(-3, 3):
+        b.set(-6, 0, z, slab('smooth_quartz', 'top')), b.set(-7, 1, z, WHITE), b.set(-7, 2, z, 'light_gray_stained_glass')
+    for z, m in ((-3, 'pink_candle[candles=2,lit=false,waterlogged=false]'), (-1, 'potted_fern'), (1, 'cyan_candle[candles=4,lit=false,waterlogged=false]')):
+        b.set(-6, 1, z, m)
+    b.set(-4, 0, 0, stair('red_nether_brick', 'east')), b.set(-4, 0, -4, 'jukebox[has_record=true]')
+    for z in (4, 6):
+        for x in (-6, -5):
+            b.set(x, 0, z, stair('red_nether_brick', 'north' if z == 4 else 'south'))
+            b.set(x, 0, 5, slab('smooth_quartz', 'top'))
+    for x in (-3, 3):
+        for z in (-5, -1, 3):
+            b.set(x, 3, z, light(13))
+    # The one table, out at the end of everything, and the sign beside it.
+    b.set(2, 0, 13, 'dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]'), b.set(2, 1, 13, 'white_carpet')
+    fill(-4, 0, 14, -4, 1, 14, PILE), fill(-5, 2, 14, -3, 3, 14, BLACK), fill(-5, 4, 14, -3, 4, 14, slab('waxed_cut_copper'))
+    b.set(-4, 2, 13, light(11)), b.set(1, 2, 12, light(9))
+    lo = b.save('last_course')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
     old_collection()
@@ -1395,3 +1563,4 @@ if __name__ == '__main__':
     seven_palms()
     still_yard()
     last_crossing()
+    last_course()

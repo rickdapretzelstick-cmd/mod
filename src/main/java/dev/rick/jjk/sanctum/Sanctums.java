@@ -208,6 +208,8 @@ public final class Sanctums {
     private static void give(Play p) {
         if (p.given) return;
         p.given = true;
+        // (Nobody asked them: skipping the scene does not get them out of the chair.)
+        if (p.stage.sanctum() == Sanctum.LAST_COURSE) p.hero.setAttached(dev.rick.jjk.registry.ModAttachments.POMPADOUR, true);
         if (p.stage.sanctum().teaches) return;
         if (!Keepsakes.has(p.hero, p.stage.sanctum().gives) && HushPlaces.give(p.level.getServer(), p.stage.sanctum())) Keepsakes.hand(p.hero, p.stage.sanctum().gives);
     }
