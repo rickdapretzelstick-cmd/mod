@@ -347,6 +347,11 @@ public final class FirstDeath {
         return taken(p.hero);
     }
 
+    /** One of each to a server, and {@code t} is somebody else already. */
+    static boolean takenByAnother(ServerPlayer hero, Thought t) {
+        return (taken(hero) & 1 << t.ordinal()) != 0;
+    }
+
     private static int taken(ServerPlayer hero) {
         if (!cfg().oneOfEach) return 0;
         int mask = 0;

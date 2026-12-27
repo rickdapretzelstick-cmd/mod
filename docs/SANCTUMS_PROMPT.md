@@ -1,16 +1,22 @@
-# Sanctums: six places in the world, each ending with a fighter's item and their kit
+# Sanctums: six places in the Hush, each ending with a fighter's item and their kit
 
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
-and using it, and you have their kit. Status: **design, nothing built yet.**
+and using it, and you have their kit. Status: **paused until the Hush's steps are approved (docs/THE_HUSH.md).**
+Hakari's station is built and its scene half written, neither seen in game yet.
 
-## The rule for all six
+## The rules for all six
+
+**The player is the lead in every scene**: on screen from start to finish, and theirs is the choice that everything turns on.
+
+**The places stand in the Hush**, never in the normal world. While a scene plays, the colour comes back into the world around
+it; when it ends, it drains away again (`HushLook`, already does this).
 
 Each item is a powerful object that is **exactly what the mod already says it is**. Nobody could destroy it or use it, so
 somebody built a place to **contain** it. The containment is failing, and the place has started to act like the thing inside.
 You walk in, survive it by doing the one thing that kit is about, and it lets you take it.
 
 The places, their dangers and their stories are **our own**. No location, shot, line or event from the show or manga is
-restaged and none of its characters appear; the only person in a scene is the player. Through the scene the object stays
+restaged and none of its characters appear. Other people in a scene are our own, grown up and unnamed. Through the scene the object stays
 shut in its container, which is our own design. At the end the container opens and the mod's existing item is in your hand.
 
 Every scene is **60 seconds (1200 ticks)**: **arrive** → **it wakes** → **low point** → **answer** (after one full silence)
@@ -34,49 +40,60 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 38-50 | It all stops a hand's width away. Now the distance is yours: one step, and you are in the room | One long orbit through hanging rock and desks |
 | 50-60 | The rings slow and open. The school is whole again; the bell rings; the item is in your hand | Close, then wide |
 
-### 2. The Sealed Pit (Yuji's kit) · holds the cursed finger
-- **Why it is here:** it can't be destroyed and it draws curses. So they buried it under a weight, behind hundreds of seals.
-- **Place:** badlands and savanna. A sunken pit in rings, paper seals on chains, a huge iron weight above. Blackstone, iron,
-  red terracotta, soul fire. **Container:** a squat iron coffer, riveted shut, wrapped in chain.
+### 2. The Old Collection (Yuji's kit) · holds the cursed finger
+- **Why it is here:** a teaching collection took it in with a crate of old curios, and nobody dared unwrap it.
+- **Place:** forest and plains. A quiet brick college building: a corridor, a store room of crates and glass cabinets, one
+  long table under one lamp. (Our own school: not one from the show.) **Container:** layer on layer of old paper and seals.
+- **Story, "What's In It" (the user's beats, with our own people):** you and three other college students, all grown, none
+  named, none from the show.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | Down the rings. The seals are black, and more curl up as you pass | Behind your shoulder |
-| 10-23 | The last seal burns. The fires turn red; the chains leave the coffer and come for you | Fast, low, chains crossing the lens |
-| 23-39 | They hold your arms while the weight comes down. They slacken: an offer. You wrap them round your fist instead. Silence | Its shadow closing; then the fist |
-| 39-49 | You hit the weight as it lands. One beat of nothing, then it cracks from your fist up and bursts | Side-on, then wide |
-| 49-60 | Every chain falls dead. The coffer gives up its lid; the item is in your hand | From the top ring, fires going out |
+| 0-10 | The four of you round the table. One tells how they found the bundle among some strange old things, and wants to see inside | Circling the table, slowly |
+| 10-20 | Closer. One starts to peel the paper, not sure about it. Another laughs, nervous: why so many layers? | Over shoulders, on the hands |
+| 20-35 | The last layers come undone. A shrivelled dark finger. They stare. You pick it up and turn it over | Straight down on the table; then the finger |
+| 35-48 | "That's disgusting." "Throw it away." "No, wait." The lamp dims a little; the cabinets tick | Face to face, each cut shorter |
+| 48-57 | Nobody speaks. Something is in the room. Uneasy looks. Silence | One long slow push in on the finger |
+| 57-60 | Close-up. The lamp goes out; when it comes back on, you are alone with it in your hand | Extreme close, then wide |
 
-### 3. The Sunken Ace (Hakari's kit) · holds the scratch-off ticket
-- **Why it is here:** luck goes mad around it. So they locked it in the vault of a casino where every game is fixed to lose.
-- **Place:** desert and badlands. A grand casino half sunk in the sand, its sign still flickering: a domed hall, card tables,
-  rows of machines, a balcony all round, and a roulette wheel twenty blocks wide set into the floor. Dark oak, red and green
-  carpet, gold, copper bulbs, tinted glass. **Container:** a brass strongbox with six dials, on the hub of the wheel.
+### 3. Evening Line Station (Hakari's kit) · holds the scratch-off ticket
+- **Why it is here:** the luckiest ticket there is, lying where anybody could have picked it up. Nobody ever looked down.
+- **Place:** plains, meadow, savanna. A small country station: brick house and clock tower, a covered platform, one line
+  running into a tunnel at each end, a bench under the lamps, a vending machine.
+- **Story, "The Evening Line" (the user's own, told with our own two people):** you are a tired commuter. She is another: a
+  grown woman with a mustard coat, a teal scarf and always a book. Neither has a name, and neither is from the show.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | Sand on the tables, no one inside. You pass the first machine and the whole hall lights up, row by row | Gliding down the aisle, lights chasing past |
-| 10-24 | The house plays you. Doors deal themselves shut like cards, the floor starts to turn, chips pour off the balcony | Racing beside you, round the hall |
-| 24-39 | You are on the great wheel as it spins up, its pockets dropping open one by one. One safe step off, or one jump to the hub. You laugh. Silence | Your face; then the wheel from straight above |
-| 39-50 | You jump. The wheel stops dead under you, and every machine in the hall pays out at once | Low across the wheel, then wide, a storm of gold |
-| 50-60 | Six dials spin and all stop on the same face. The strongbox opens; the item is in your hand | One full orbit |
+| 0-5 | Another long day. You trudge along the platform and board | Level, tracking with you |
+| 5-12 | On the train, moving. She sits by the window, reading, as every day | Past your shoulder to her; then the book |
+| 12-17 | You finally walk over. The train stops, the doors open, people pour between you. Her seat is empty | Through the crowd |
+| 17-22 | Next morning. She looks up from the book, sees you, and smiles | Close on her |
+| 22-28 | Days pass: a wave across the platform; a conversation; her, waiting for you | Three quick cuts |
+| 28-37 | Rain. The train is late. You sit under the lamps and talk about where you would go | Slow push in from across the track |
+| 37-43 | The train comes. You hold out your hand. Silence. She takes it | On the two hands |
+| 43-47 | The doors close, and the train takes you both | From the platform, the lit window sliding away |
+| 47-55 | Later, alone, walking on air. By the machine a ticket lies on the ground. You nearly throw it away. Then you check it, number by number. You freeze. Silence | Low by the ticket; then your face |
+| 55-60 | Every number. You burst out laughing, and every lamp in the station comes on. The ticket is in your hand | Rising out over the station |
 
 ### 4. The Broken Mile (Yuta's kit) · holds the cursed ring
-- **Why it is here:** there was a car accident on this road, and the ring was left behind. Something in it can't bear to be
-  left, so nobody has been able to clear the wreck, or go past it.
-- **Place:** forest and cherry grove. A stretch of old mountain road that begins and ends in the trees: a bent guard rail, skid
-  marks, one car on its side with grass growing through it, a crossing signal, street lamps, flowers and candles left along
-  the kerb by strangers. Concrete, gravel, iron, glass, moss, pink petals. **Container:** a small paper lantern tied to the
-  guard rail.
-- **Care:** it is years later. The crash is never shown, nor anybody who was in it; no bodies, no blood. Quiet, not grisly.
+- **Why it is here:** there was a car accident on this road, and something here has never let go since.
+- **Place:** forest and cherry grove. A stretch of old mountain road: a bend with a bent guard rail, a shuttered flower
+  stall, an old van with grass growing through it, a row of kerb lanterns. **Container:** the last lantern in the row.
+- **Story, "Lamps for the Bend" (ours, not the show's):** two people only: you, and a grown woman of our own in a red raincoat.
+  She has no name and is not from the show. You light the lanterns along the bend together every evening.
+- **Care:** the accident is in the scene, but the hit itself is a cut to black. No bodies, no blood, nobody shown hurt.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | Dusk, light rain. You walk up the white line past the flowers. The signal is still blinking for nobody | Low along the road; then the car, from a distance |
-| 12-25 | You go past the wreck, and come up the same road to it again. And again. The street lamps go out behind you | The same shot three times, darker each time |
-| 25-40 | The dark stands up round the car and closes in. It isn't hunting you; it is keeping you. You stop walking away. You sit down on the kerb by the lantern, and hold out an open hand. Silence | Wide and still; then very close |
-| 40-51 | The dark takes your hand. Every lamp and candle on the road comes on, one after another, into the distance; petals lift off the wreck | Rising, the lit road running out through the trees |
-| 51-60 | The rain stops. The knot on the lantern undoes itself; the item is in your hand, and two shadows lie on the road | Long, still |
+| 0-10 | Dusk, rain starting. You light the row together. You give her a ring on flower twine, and you both promise: always. She laughs and slips it on | Warm, close, easy |
+| 10-17 | She runs back across the road for the last lantern. Headlights swing round the bend | Along the wet road |
+| 17-21 | Tyres scream. The light fills everything. Black. One sound | Your face, white with light; then nothing |
+| 21-29 | Silence. The ring rolls out of the dark across the road, circles, and falls over at your feet | On the ground, following the ring |
+| 29-38 | You run, and drop to your knees at the edge of the headlights. You pick up the ring and shut your hand on it | From behind you; we see only you |
+| 38-48 | You won't let go. Behind you the dark stands up, tall, in the shape of someone waiting. You hold out an open hand. Silence | Very close, the dark bending down |
+| 48-55 | It takes your hand. It all goes up at once: every lantern on the road, down the bend and out of sight | Rising, the lit road |
+| 55-60 | The ring is in your hand, and two shadows lie on the road | Long, still |
 
 ### 5. The Last Course (Ryu's kit) · holds the comb
 - **Why it is here:** it never stops giving off power. So they wired it into the neon of a diner on a pier and burned it off.
@@ -121,7 +138,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 - Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each container opens in its own way. Anticipation, contact,
   follow-through and settle in each; weight in the hips; feet planted (docs/ANIMATION.md).
 - The hand meets the container on the contact tick, exactly. The existing item is given to the player as it opens.
-- Moving set pieces (rock and desks, chains and weight, wheel, lamps and petals, wave, walls) are drawn for the scene only. The real blocks never change,
+- Moving set pieces (rock and desks, chains and weight, the train, lamps and petals, wave, walls) are drawn for the scene only. The real blocks never change,
   so nothing can be left broken.
 - Cameras come from the shot kit (`client/camera/Shots`), stay out of walls, and obey Reduced Camera Motion.
 - Sound: a bed that builds act by act, one great hit, one full silence before it, from sounds already in the mod or vanilla.
@@ -138,7 +155,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 
 ## Order of work
 
-1. One whole one first, **The Sunken Ace**: structure, item, the full minute, kit. A rough cut first (cameras,
+1. One whole one first, **Evening Line Station**: structure, item, the full minute, kit. A rough cut first (cameras,
    timing, sound) to check that sixty seconds holds, then the finished animation. Server tests, then a client recording checked
    frame by frame. It sets the standard.
 2. The other five, one commit each, to the same checks.

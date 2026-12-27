@@ -49,6 +49,8 @@ import java.util.Locale;
  * /jjk arena                           build a flat test arena with dummies around you
  * /jjk domain cancel                   collapse your domain (or all domains with "all")
  * /jjk status [target]                 print combat statuses
+ * /jjk hush                          to the same spot in the Hush, or back
+ * /jjk sanctum <name> [play]         builds one to the south of you / plays its scene
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
  * /jjk config reload                   reload config/jjk.json
@@ -173,11 +175,48 @@ public final class JJKCommand {
                                 .executes(c -> firstDeathAgain(c, List.of(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .executes(c -> firstDeathAgain(c, EntityArgument.getPlayers(c, "players"))))))
+                .then(Commands.literal("hush").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    if (!JJKConfig.get().hush.enabled || dev.rick.jjk.hush.Hush.cross(p) == null) {
+                        c.getSource().sendFailure(Component.literal("There is no Hush in this world"));
+                        return 0;
+                    }
+                    return 1;
+                }))
+                .then(Commands.literal("sanctum")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(s -> s.id), b))
+                                .executes(c -> sanctum(c, false))
+                                .then(Commands.literal("play").executes(c -> sanctum(c, true)))))
                 .then(Commands.literal("config").then(Commands.literal("reload").executes(c -> {
                     JJKConfig.load();
                     c.getSource().sendSuccess(() -> Component.literal("Reloaded config/jjk.json"), true);
                     return 1;
                 }))));
+    }
+
+    private static int sanctum(CommandContext<CommandSourceStack> c, boolean play) throws CommandSyntaxException {
+        var s = dev.rick.jjk.sanctum.Sanctum.byId(StringArgumentType.getString(c, "name"));
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        if (s == null) {
+            c.getSource().sendFailure(Component.literal("Unknown sanctum"));
+            return 0;
+        }
+        if (!play) {
+            // Its door a little way in front of whoever asks (it always faces north), its ground at their feet.
+            BlockPos heart = p.blockPosition().offset(0, 1, 26);
+            var built = dev.rick.jjk.sanctum.Sanctums.build(p.level(), s, heart);
+            if (built == null) c.getSource().sendFailure(Component.literal("Its template is missing"));
+            else c.getSource().sendSuccess(() -> Component.literal("Built " + s.title + " to the south of you. Walk in, or /jjk sanctum " + s.id + " play"), true);
+            return built == null ? 0 : 1;
+        }
+        var stage = dev.rick.jjk.sanctum.Sanctums.near(p.level(), p.position(), 64);
+        if (stage == null || stage.sanctum() != s) {
+            c.getSource().sendFailure(Component.literal("None within 64 blocks: /jjk sanctum " + s.id + " builds one"));
+            return 0;
+        }
+        dev.rick.jjk.sanctum.Sanctums.play(p, stage);
+        return 1;
     }
 
     private static int firstDeath(CommandContext<CommandSourceStack> c, boolean on) {

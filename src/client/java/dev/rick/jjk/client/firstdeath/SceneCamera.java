@@ -292,7 +292,7 @@ public final class SceneCamera implements CameraDirector.Stage {
 
     @Override
     public double[] apply(Vec3 pos, float yaw, float pitch) {
-        if (!FirstDeathClient.filming() || seq == null) return null;
+        if (FirstDeathClient.own() == null || !FirstDeathClient.filming() || seq == null) return null;
         float t = now();
         Frame f = t < 0 && before != null ? before.at((t + s.thought().lead) * 50.0) : seq.at(t * 50.0);
         if (f == null) return null;
@@ -308,12 +308,12 @@ public final class SceneCamera implements CameraDirector.Stage {
 
     @Override
     public boolean last() {
-        return FirstDeathClient.filming();
+        return FirstDeathClient.own() != null && FirstDeathClient.filming();
     }
 
     @Override
     public float fov() {
-        return FirstDeathClient.filming() && seq != null ? fovNow() : Float.NaN;
+        return FirstDeathClient.own() != null && FirstDeathClient.filming() && seq != null ? fovNow() : Float.NaN;
     }
 
     private static float fovNow() {

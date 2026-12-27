@@ -64,12 +64,25 @@ public final class JJKConfig {
     public Curses curses = new Curses();
     public Encounters encounters = new Encounters();
     public FirstDeath firstDeath = new FirstDeath();
+    public Sanctums sanctums = new Sanctums();
+    public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
         return instance;
     }
 
     /** Survival: you join as nobody, and the first attack that should kill you is when you find out who you are. */
+    /** The Hush (docs/THE_HUSH.md). */
+    public static class TheHush {
+        /** Whether anybody can go there (the place itself changes nothing in any other world). */
+        public boolean enabled = true;
+    }
+
+    public static class Sanctums {
+        /** Whether walking into one starts its scene (off, they are only buildings). */
+        public boolean enabled = true;
+    }
+
     public static class FirstDeath {
         /** Off: everyone picks a fighter from the menu, as ever. On: nobody has one until their first death (/jjk firstdeath). */
         public boolean enabled = true;
