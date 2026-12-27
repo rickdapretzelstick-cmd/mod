@@ -1,0 +1,81 @@
+{
+  "variants": {
+    "axis=x,part=foot": {
+      "model": "jjk:block/hush_gate_foot"
+    },
+    "axis=z,part=foot": {
+      "model": "jjk:block/hush_gate_foot",
+      "y": 90
+    },
+    "axis=x,part=post": {
+      "model": "jjk:block/hush_gate_post"
+    },
+    "axis=z,part=post": {
+      "model": "jjk:block/hush_gate_post",
+      "y": 90
+    },
+    "axis=x,part=joint": {
+      "model": "jjk:block/hush_gate_joint"
+    },
+    "axis=z,part=joint": {
+      "model": "jjk:block/hush_gate_joint",
+      "y": 90
+    },
+    "axis=x,part=tie": {
+      "model": "jjk:block/hush_gate_tie"
+    },
+    "axis=z,part=tie": {
+      "model": "jjk:block/hush_gate_tie",
+      "y": 90
+    },
+    "axis=x,part=strut": {
+      "model": "jjk:block/hush_gate_strut"
+    },
+    "axis=z,part=strut": {
+      "model": "jjk:block/hush_gate_strut",
+      "y": 90
+    },
+    "axis=x,part=beam": {
+      "model": "jjk:block/hush_gate_beam"
+    },
+    "axis=z,part=beam": {
+      "model": "jjk:block/hush_gate_beam",
+      "y": 90
+    },
+    "axis=x,part=end_right": {
+      "model": "jjk:block/hush_gate_end_right"
+    },
+    "axis=z,part=end_right": {
+      "model": "jjk:block/hush_gate_end_right",
+      "y": 90
+    },
+    "axis=x,part=end_left": {
+      "model": "jjk:block/hush_gate_end_left"
+    },
+    "axis=z,part=end_left": {
+      "model": "jjk:block/hush_gate_end_left",
+      "y": 90
+    },
+    "axis=x,part=veil": {
+      "model": "jjk:block/hush_gate_veil"
+    },
+    "axis=z,part=veil": {
+      "model": "jjk:block/hush_gate_veil",
+      "y": 90
+    },
+    "axis=x,part=hem": {
+      "model": "jjk:block/hush_gate_hem"
+    },
+    "axis=z,part=hem": {
+      "model": "jjk:block/hush_gate_hem",
+      "y": 90
+    },
+    "axis=x,part=ring": {
+      "model": "jjk:block/hush_gate_ring"
+    },
+    "axis=z,part=ring": {
+      "model": "jjk:block/hush_gate_ring",
+      "y": 90
+    }
+  }
+}

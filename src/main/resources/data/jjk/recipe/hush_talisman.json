@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:ink_sac",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "jjk:hush_talisman",
+    "count": 2
+  }
+}

@@ -52,6 +52,10 @@ public final class Keepsakes {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> ITEMS.values().forEach(e::accept));
     }
 
+    public static boolean is(ItemStack s) {
+        return s.getItem() instanceof Keepsake;
+    }
+
     public static Item of(Thought t) {
         return ITEMS.get(t);
     }

@@ -45,6 +45,8 @@ public final class HushLook {
     @Nullable private static MappableRingBuffer lens;
     /** The Hush's own water, baked with the rest. */
     @Nullable public static volatile FluidModel water;
+    /** The lights over the nearest standing gates. */
+    public static volatile java.util.List<Vec3> lights = java.util.List.of();
     private static float asked, color, colorOld;
 
     private record Step(long at, Vec3 where, SoundType sound) {}
@@ -88,7 +90,7 @@ public final class HushLook {
 
     /** This frame's camera, for the shader's HushLens block. */
     public static GpuBuffer lens() {
-        if (lens == null) lens = new MappableRingBuffer(() -> "Hush lens", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 8 * 16);
+        if (lens == null) lens = new MappableRingBuffer(() -> "Hush lens", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 10 * 16);
         else lens.rotate();
         Minecraft mc = Minecraft.getInstance();
         Camera cam = mc.gameRenderer.mainCamera();
@@ -96,15 +98,20 @@ public final class HushLook {
         double tan = Math.tan(Math.toRadians(cam.getFov()) / 2), wide = (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
         Vector3fc f = cam.forwardVector(), u = cam.upVector(), l = cam.leftVector();
         float sight = Hush.sight(cam.position().y);
+        var near = lights;
         boolean dry = cam.getFluidInCamera() == FogType.NONE;
         try (GpuBufferSlice.MappedView view = lens.currentBuffer().map(false, true)) {
-            Std140Builder.intoBuffer(view.data())
+            Std140Builder b = Std140Builder.intoBuffer(view.data())
                     .putVec4(f.x(), f.y(), f.z(), 0)
                     .putVec4((float) (-l.x() * tan * wide), (float) (-l.y() * tan * wide), (float) (-l.z() * tan * wide), 0)
                     .putVec4((float) (u.x() * tan), (float) (u.y() * tan), (float) (u.z() * tan), 0)
                     .putVec4((float) RING.x, (float) RING.y, (float) RING.z, Mth.lerp(partial, colorOld, color))
                     .putVec4(Hush.CHARCOAL.x(), Hush.CHARCOAL.y(), Hush.CHARCOAL.z(), dry ? 1 : 0)
                     .putVec4(sight * Hush.CLEAR, sight, Math.max(mc.options.getEffectiveRenderDistance() * 16 * 4, mc.options.cloudRange().get() * 16), 0);
+            for (int i = 0; i < 4; i++) {
+                Vec3 at = i < near.size() ? near.get(i).subtract(cam.position()) : Vec3.ZERO;
+                b.putVec4((float) at.x, (float) at.y, (float) at.z, i < near.size() ? 1 : 0);
+            }
         }
         return lens.currentBuffer();
     }

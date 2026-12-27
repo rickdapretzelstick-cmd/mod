@@ -15,13 +15,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.MobSpawnSettings;
-import net.minecraft.world.level.levelgen.Heightmap;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.joml.Vector4f;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * The Hush (docs/THE_HUSH.md): the player's own world with the life gone out of it. Its land is the overworld's own
@@ -80,14 +78,13 @@ public final class Hush {
         return is(level) && e instanceof Mob && !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().startsWith("jjk");
     }
 
-    /** Operators, until there is a talisman: to the same spot in the other world, on top of the ground. Null if there is no Hush. */
+    /** Operators, without a talisman: to the same spot in the other world, on safe ground. Null if there is no Hush. */
     public static ServerLevel cross(ServerPlayer p) {
         ServerLevel to = p.level().getServer().getLevel(is(p.level()) ? Level.OVERWORLD : KEY);
         if (to == null) return null;
         BlockPos at = p.blockPosition();
-        to.getChunk(at);
-        int y = to.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
-        p.teleportTo(to, p.getX(), y, p.getZ(), Set.of(), p.getYRot(), p.getXRot(), true);
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) to.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
+        Curtain.take(p.level(), to, p.position(), List.of(p), 0);
         return to;
     }
 }

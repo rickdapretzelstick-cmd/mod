@@ -42,6 +42,8 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 
 ### 2. The Old Collection (Yuji's kit) · holds the cursed finger
 - **Why it is here:** a teaching collection took it in with a crate of old curios, and nobody dared unwrap it.
+- **It is a school** (the owner's word): a proper school building one walks through, the finger in its old store room. Our own school, not
+  the show's.
 - **Place:** forest and plains. A quiet brick college building: a corridor, a store room of crates and glass cabinets, one
   long table under one lamp. (Our own school: not one from the show.) **Container:** layer on layer of old paper and seals.
 - **Story, "What's In It" (the user's beats, with our own people):** you and three other college students, all grown, none

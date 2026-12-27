@@ -74,8 +74,10 @@ public final class JJKConfig {
     /** Survival: you join as nobody, and the first attack that should kill you is when you find out who you are. */
     /** The Hush (docs/THE_HUSH.md). */
     public static class TheHush {
-        /** Whether anybody can go there (the place itself changes nothing in any other world). */
+        /** Whether anybody can go there (the place itself changes nothing in any other world). The ways out always work. */
         public boolean enabled = true;
+        /** How many talismans one crossing uses up. */
+        public int talismanCost = 1;
     }
 
     public static class Sanctums {

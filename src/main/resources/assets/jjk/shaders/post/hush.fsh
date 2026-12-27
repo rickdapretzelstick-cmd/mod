@@ -26,6 +26,8 @@ layout(std140) uniform HushLens {
     vec4 Charcoal;
     // x, y: where the fog begins and closes, z: the camera's far plane
     vec4 Air;
+    // The lights over the nearest standing gates, from the camera; w: 0 for none
+    vec4 Lamps[4];
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -64,13 +66,37 @@ vec3 sky(vec3 dir) {
     return Charcoal.rgb + vec3(0.80, 0.85, 0.92) * (line * (0.42 + 0.34 * round) + glow);
 }
 
+// A thread of light standing over each gate, seen through any fog but not through a hill: how one finds the way home. It keeps
+// its colour.
+vec3 lamps(vec3 dir, float far) {
+    vec3 sum = vec3(0.0);
+    float flatness = length(dir.xz);
+    if (flatness < 0.02) return sum;
+    for (int i = 0; i < 4; i++) {
+        if (Lamps[i].w < 0.5) continue;
+        float d = length(Lamps[i].xz), t = d / flatness;
+        if (d < 1.0 || t > far + 1.0 || dot(dir.xz, Lamps[i].xz) <= 0.0) continue;
+        float side = abs(dir.x * Lamps[i].z - dir.z * Lamps[i].x) / flatness;
+        float up = dir.y * t - Lamps[i].y;
+        // Never thinner than a hair of the picture, however far.
+        float thin = max(0.10, d * 0.0016), soft = max(0.9, d * 0.012);
+        float rise = smoothstep(-0.2, 1.0, up) * exp(-max(up, 0.0) / 46.0);
+        float core = exp(-(side * side) / (thin * thin)), halo = exp(-(side * side) / (soft * soft));
+        float near = smoothstep(4.0, 22.0, d), away = 1.0 - smoothstep(260.0, 420.0, d);
+        sum += vec3(1.0, 0.84, 0.58) * rise * (core * 0.42 + halo * 0.10) * mix(0.35, 1.0, near) * mix(0.35, 1.0, away);
+        float ball = exp(-(side * side + up * up) / max(1.2, d * d * 0.00006));
+        sum += vec3(1.0, 0.86, 0.62) * ball * 0.35 * away;
+    }
+    return sum;
+}
+
 void main() {
     vec2 ndc = texCoord * 2.0 - 1.0;
     vec3 ray = Forward.xyz + Right.xyz * ndc.x + Up.xyz * ndc.y;
     float z = out_at(texCoord), len = length(ray);
     vec3 dir = ray / len, c = texture(InSampler, texCoord).rgb;
     if (z > 9e5) {
-        fragColor = vec4(Charcoal.w > 0.5 ? sky(dir) + grain() : grade(c, 0.0), 1.0);
+        fragColor = vec4(Charcoal.w > 0.5 ? sky(dir) + lamps(dir, 1e6) + grain() : grade(c, 0.0), 1.0);
         return;
     }
     float far = z * len, fog = clamp((far - Air.x) / (Air.y - Air.x), 0.0, 1.0);
@@ -80,7 +106,7 @@ void main() {
     vec3 bare = c - Charcoal.rgb * fog;
     if (Charcoal.w > 0.5 && dir.y < -0.004 && fog < 0.995 && max(abs(bare.r), max(abs(bare.g), abs(bare.b))) < 0.0085) {
         vec3 at = dir * far, up = vec3(dir.x, -dir.y, dir.z);
-        vec3 seen = sky(up);
+        vec3 seen = sky(up) + lamps(up, 1e6);
         float s = 0.25, last = 0.0;
         for (int i = 0; i < 44; i++) {
             vec3 p = at + up * s;
@@ -115,5 +141,6 @@ void main() {
         float graze = pow(1.0 - clamp(-dir.y, 0.0, 1.0), 3.0);
         r = mix(seen * (0.62 + 0.36 * graze), Charcoal.rgb, fog);
     }
+    if (Charcoal.w > 0.5) r += lamps(dir, far);
     fragColor = vec4(r + grain(), 1.0);
 }

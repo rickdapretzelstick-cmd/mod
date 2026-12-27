@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * The Hush in a real, normally generated world: the ground is at the same height in both worlds at 50 random places, and
  * nothing vanilla lives in it. Opt-in. With {@code JJK_LIVE=<file>} it then stays open and does the lines added to that file:
- * {@code shot <name>}, {@code wait <ticks>}, {@code reload}, {@code hud}, {@code view <0-2>}, {@code render <chunks>},
+ * {@code shot <name>}, {@code wait <ticks>}, {@code reload}, {@code hud}, {@code view <0-2>}, {@code render <chunks>}, {@code use <on|off>}, {@code curtain <blocks>},
  * {@code quit}, or any command (run as the player), which is how the side-by-side photos are taken.
  */
 public class HushClientTest implements FabricClientGameTest {
@@ -107,6 +107,18 @@ public class HushClientTest implements FabricClientGameTest {
                 }
                 case "wait" -> ctx.waitTicks(Integer.parseInt(w[1]));
                 case "shot" -> ctx.takeScreenshot(w[1]);
+                // Holds the use key down, or lets go of it.
+                case "use" -> {
+                    if (w[1].equals("on")) ctx.getInput().holdKey(o -> o.keyUse);
+                    else ctx.getInput().releaseKey(o -> o.keyUse);
+                }
+                // A curtain so many blocks ahead of the player.
+                case "curtain" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var way = p.getLookAngle().multiply(1, 0, 1).normalize().scale(Double.parseDouble(w[1]));
+                    BlockPos b = BlockPos.containing(p.position().add(way));
+                    dev.rick.jjk.hush.Curtain.fall(p.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(b.getX(), p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.getX(), b.getZ()), b.getZ())), 0);
+                });
                 case "reload" -> {
                     ctx.runOnClient(mc -> mc.reloadResourcePacks());
                     ctx.waitTicks(20);

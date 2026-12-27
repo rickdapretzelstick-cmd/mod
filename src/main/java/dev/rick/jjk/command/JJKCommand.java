@@ -49,7 +49,7 @@ import java.util.Locale;
  * /jjk arena                           build a flat test arena with dummies around you
  * /jjk domain cancel                   collapse your domain (or all domains with "all")
  * /jjk status [target]                 print combat statuses
- * /jjk hush                          to the same spot in the Hush, or back
+ * /jjk hush [gate]                   to the same spot in the Hush, or back; in it, to the nearest standing gate
  * /jjk sanctum <name> [play]         builds one to the south of you / plays its scene
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
@@ -182,7 +182,17 @@ public final class JJKCommand {
                         return 0;
                     }
                     return 1;
-                }))
+                }).then(Commands.literal("gate").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    if (!dev.rick.jjk.hush.Hush.is(p.level())) {
+                        c.getSource().sendFailure(Component.literal("There are gates only in the Hush"));
+                        return 0;
+                    }
+                    var g = dev.rick.jjk.hush.HushGates.near(p.level(), p.position()).getFirst();
+                    boolean x = g.axis() == net.minecraft.core.Direction.Axis.X;
+                    p.teleportTo(p.level(), g.at().getX() + (x ? 0.5 : 3.5), g.at().getY(), g.at().getZ() + (x ? 3.5 : 0.5), java.util.Set.of(), x ? 180 : 90, -20, true);
+                    return 1;
+                })))
                 .then(Commands.literal("sanctum")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(s -> s.id), b))

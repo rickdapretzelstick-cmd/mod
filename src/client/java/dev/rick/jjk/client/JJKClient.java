@@ -99,6 +99,7 @@ public class JJKClient implements ClientModInitializer {
                 if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) vanilla.extractRenderState(g, delta);
             });
         }
+        HudElementRegistry.addLast(JJK.id("hush"), (g, delta) -> dev.rick.jjk.client.hush.HushCurtains.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("sanctum"), (g, delta) -> dev.rick.jjk.client.sanctum.SanctumHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("first_death"), (g, delta) -> dev.rick.jjk.client.firstdeath.FirstDeathHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
@@ -140,6 +141,11 @@ public class JJKClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(JJKClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(InputHandler::beforeVanillaKeys);
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null && dev.rick.jjk.hush.Hush.is(level) && !dev.rick.jjk.hush.HushItems.comesHome(stack))
+                lines.add(net.minecraft.network.chat.Component.translatable("tooltip.jjk.hush.stays").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        });
         // The server holsters a drawn cursed tool while Combat Mode is off: tell it where this client stands.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             CombatMode.sync();
@@ -164,6 +170,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
+            dev.rick.jjk.client.hush.HushCurtains.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
             dev.rick.jjk.client.cinematic.DomainCinematic.reset();
@@ -181,6 +188,8 @@ public class JJKClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hush.HushCurtains.on(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.Gates.TYPE, (p, ctx) -> dev.rick.jjk.client.hush.HushLook.lights = p.lights());
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.YutaPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.YutaHud.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.RyuPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.RyuHud.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.RifleStatePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.rifle.RifleClient.apply(p));
@@ -329,6 +338,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);
+        dev.rick.jjk.client.hush.HushCurtains.tick(mc);
         dev.rick.jjk.client.fx.MiwaFx.tick(mc);
         dev.rick.jjk.client.clash.ClashCamera.tick(mc);
         dev.rick.jjk.client.clash.BeamClashClient.tick(mc);

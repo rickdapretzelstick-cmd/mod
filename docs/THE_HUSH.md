@@ -76,12 +76,19 @@ is the only place curses exist. All looks, sounds and creatures are original.
 ## Added since
 
 - The colour comes back into the world while a structure's scene plays, and drains away again when it ends.
+- Nothing can be duplicated, and nothing from the Hush comes home. Blocks there drop nothing, however they are broken. What somebody
+  carries in is marked as theirs (`hush/HushItems`), in their boxes and bundles too; crossing home, whatever has no mark is gone, not
+  dropped. Exceptions: a chest or box they brought and put down there is given back, and the fighters' own things from the scenes come home.
+- Step 3: every container in the copy is empty (chest, barrel, furnace, shulker box, and anything else that holds items), however full the
+  real one is.
 
 ## Status
 
-- Step 1 (dimension, land, sky, fog, colour): built, waiting for the owner's word. Operators cross with `/jjk hush` until there
-  is a talisman. `hush.enabled` turns that off. Ground height compared at 50 random places of a real world by `HushClientTest` (opt-in;
+- Step 1 (dimension, land, sky, fog, colour): built and approved. `hush.enabled` turns the way in off. Ground height compared at 50 random places of a real world by `HushClientTest` (opt-in;
   it also takes the photos), the rest by `HushTests`. Not yet heard with sound on: the quiet and the late echo of a step.
-- Steps 2 to 5: not started. Each waits for the owner's word on the photos of the one before.
+- Step 2 (talisman, curtain, gates, getting home): built, waiting for the owner's word. Paper, an ink sac and an amethyst shard make two
+  talismans; `hush.talismanCost` is how many a crossing takes. A gate stands near the middle of every 380-block square, so one is always
+  within 300 blocks; standing in its veil takes one home. Operators: `/jjk hush`, `/jjk hush gate`. Tests: `HushTravelTests`.
+- Steps 3 to 5: not started. Each waits for the owner's word on the photos of the one before.
 - The six fighters' places (docs/SANCTUMS_PROMPT.md) stand in the Hush, not in the normal world; their scenes are paused until these
   steps are approved.

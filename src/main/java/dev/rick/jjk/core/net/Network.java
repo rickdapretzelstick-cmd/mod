@@ -31,6 +31,8 @@ public final class Network {
         c2s.register(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, dev.rick.jjk.sanctum.SanctumPayload.Skip.CODEC);
 
         var s2c = PayloadTypeRegistry.clientboundPlay();
+        s2c.register(dev.rick.jjk.hush.HushPayload.TYPE, dev.rick.jjk.hush.HushPayload.CODEC);
+        s2c.register(dev.rick.jjk.hush.HushPayload.Gates.TYPE, dev.rick.jjk.hush.HushPayload.Gates.CODEC);
         s2c.register(dev.rick.jjk.sanctum.SanctumPayload.TYPE, dev.rick.jjk.sanctum.SanctumPayload.CODEC);
         s2c.register(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, dev.rick.jjk.firstdeath.FirstDeathPayload.CODEC);
         s2c.register(ScopeViewPayload.TYPE, ScopeViewPayload.CODEC);

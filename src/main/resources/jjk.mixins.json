@@ -19,7 +19,11 @@
     "hush.HushStructuresMixin",
     "hush.HushFeaturesMixin",
     "hush.HushAirMixin",
-    "hush.HushWeatherMixin"
+    "hush.HushWeatherMixin",
+    "hush.HushPortalMixin",
+    "hush.HushCraftingMixin",
+    "hush.HushFilledMixin",
+    "hush.HushDropsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
