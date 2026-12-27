@@ -303,7 +303,7 @@ public final class Flesh {
     private static final Body.Cell BIT = new Body.Cell();
 
     /** A cube at (x, y, z) facing n, {@code half} its half size; {@code look} its flesh, or -1 for its own pixel of skin. */
-    private static void cube(Body.Cell e, float x, float y, float z, float nx, float ny, float nz, float half, boolean faceOnly, int look, int light, PoseStack.Pose pose, VertexConsumer vc) {
+    static void cube(Body.Cell e, float x, float y, float z, float nx, float ny, float nz, float half, boolean faceOnly, int look, int light, PoseStack.Pose pose, VertexConsumer vc) {
         float nl = Mth.sqrt(nx * nx + ny * ny + nz * nz);
         if (nl < 1e-4f) return;
         nx /= nl;

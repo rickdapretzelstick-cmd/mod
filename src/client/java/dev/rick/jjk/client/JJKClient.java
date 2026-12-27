@@ -172,6 +172,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.render.Flashes.clear();
             dev.rick.jjk.client.render.FlungBlocks.clear();
             dev.rick.jjk.client.mahito.Flesh.clear();
+            dev.rick.jjk.client.mahito.LooseSoul.clear();
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
@@ -343,6 +344,7 @@ public class JJKClient implements ClientModInitializer {
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
             dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
             dev.rick.jjk.client.mahito.Flesh.tick(mc.level);
+            dev.rick.jjk.client.mahito.LooseSoul.tick(mc.level);
         }
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);

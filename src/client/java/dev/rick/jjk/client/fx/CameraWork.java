@@ -172,6 +172,9 @@ public final class CameraWork {
         on(cue().lead(), "miwa_advance");
         on(cue().zoom(0.03f, 8).hold(6), "miwa_rising_moon");
 
+        // Mahito: a slow lean in with the drawn hand, and out of it as the palm lands.
+        on(cue().zoom(-0.045f, 6).hold(3).lean(-1.2f).kick(0.05f, 8), "mahito_touch");
+
         // Cursed tools.
         on(cue().lean(-1), "cb_heavy_slash", "sd_drawcut", "sd_return_cut", "cl_haft");
         on(cue().lean(1), "cb_cross", "sd_sever", "sd_flicker", "cb_rising", "sd_rising");

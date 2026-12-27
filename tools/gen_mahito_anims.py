@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Mahito's body clips (docs/ANIMATION.md). Run: python3 tools/gen_mahito_anims.py
 
-mahito_touch: he sinks and draws the open hand back past his hip, head tilted at them; the step and the arm go together, palm
-first, at 400 ms (config touchTick 8); it stays on them, fingers spread, while the soul gives, and is taken away slowly."""
+mahito_touch: he shows them the open hand beside his face, head on one side; coils down and round until it is behind him; the
+lunge and the arm go together, palm first, at 400 ms (config touchTick 8). It drives through, the wrist turns as if on a
+handle while the soul gives, and the hand is flicked open and away."""
 import json
 import math
 import os
@@ -34,18 +35,23 @@ def clip(name, duration, keys, **more):
         f.write('\n')
 
 
-low = dict(head=(-14, -16, 12), chest=(16, 30, 0), hips=(0, 16, 0), ra=(38, 6, 26), rf=-96, rh=(-40, 0, 0), la=(-46, 14, -10), lf=-34, lh=(-20, 0, 0),
-           rl=(26, 0, 7), rs=38, ll=(-46, 0, -6), ls=56)
-deep = dict(low, chest=(20, 38, 0), ra=(48, 6, 30), rf=-108, head=(-18, -24, 16))
-hit = dict(head=(-6, 26, 10), chest=(14, -36, 0), hips=(6, -16, 0), ra=(-92, -14, 0), rf=-4, rh=(-72, 0, 0), la=(34, 0, -30), lf=-52,
-           rl=(34, 0, 5), rs=12, ll=(-52, 0, -5), ls=48, toe=(26, 0))
-press = dict(hit, chest=(18, -40, 0), ra=(-95, -18, 0), rf=0, rh=(-80, 0, 0), head=(-10, 30, 18))
-away = dict(head=(-4, 6, 8), chest=(4, -10, 0), ra=(-34, -4, 10), rf=-42, rh=(-24, 0, 0), la=(10, 0, -10), lf=-18, rl=(12, 0, 4), rs=8, ll=(-16, 0, -4), ls=16)
+show = dict(head=(-8, -10, 20), chest=(-4, 14, -4), hips=(0, 8, 0), ra=(-58, 22, 34), rf=-104, rh=(-34, 0, 0), la=(12, 0, -14), lf=-24,
+            rl=(10, 0, 5), rs=14, ll=(-18, 0, -4), ls=24)
+coil = dict(head=(-26, -34, 16), chest=(30, 46, 4), hips=(4, 24, 0), ra=(62, 10, 34), rf=-104, rh=(-46, 0, 0), la=(-74, 22, -4), lf=-26, lh=(-30, 0, 0),
+            rl=(36, 0, 9), rs=46, ll=(-62, 0, -8), ls=78)
+hit = dict(head=(-12, 34, 10), chest=(24, -46, 0), hips=(10, -22, 0), ra=(-98, -18, 0), rf=0, rh=(-78, 0, 0), la=(58, 0, -38), lf=-40, lh=(20, 0, 0),
+           rl=(52, 0, 5), rs=6, ll=(-70, 0, -5), ls=66, toe=(30, 0))
+press = dict(hit, chest=(29, -54, 0), ra=(-102, -26, 0), rh=(-88, 0, 0), head=(-18, 42, 18), la=(68, 0, -46))
+turn = dict(press, ra=(-100, -24, 46), rh=(-84, 0, 50), chest=(26, -50, 5), head=(-18, 40, 30))
+flick = dict(head=(-8, 6, 16), chest=(-4, 10, -3), ra=(-52, 30, 62), rf=-28, rh=(24, 0, 0), la=(14, 0, -16), lf=-26, rl=(18, 0, 5), rs=10, ll=(-24, 0, -4), ls=26)
+away = dict(head=(-4, 4, 10), chest=(4, -2, 0), ra=(-14, 4, 16), rf=-24, rh=(-6, 0, 0), la=(8, 0, -10), lf=-16, rl=(10, 0, 4), rs=8, ll=(-12, 0, -4), ls=14)
 clip('mahito_touch', 900, [
-    (0, pose(head=(-6, -4, 4), chest=(6, 10, 0), ra=(10, 0, 14), rf=-40, la=(-14, 0, -8), lf=-20, rl=(8, 0, 4), rs=14, ll=(-16, 0, -4), ls=22), 'EASE_OUT'),
-    (170, pose(**low), 'EASE_OUT'),
-    (290, pose(**deep), 'EASE_IN_OUT'),
+    (0, pose(head=(-6, -4, 6), chest=(2, 8, 0), ra=(-20, 8, 20), rf=-60, la=(6, 0, -10), lf=-20, rl=(8, 0, 4), rs=12, ll=(-14, 0, -4), ls=18), 'EASE_OUT'),
+    (120, pose(**show), 'EASE_OUT'),
+    (290, pose(**coil), 'EASE_IN_OUT'),
+    (335, pose(**dict(coil, chest=(32, 50, 4), ra=(68, 10, 36))), 'EASE_OUT'),
     (400, pose(**hit), 'EASE_IN'),
-    (470, pose(**press), 'EASE_OUT'),
-    (680, pose(**dict(press, head=(-12, 32, 22), chest=(17, -39, 1))), 'EASE_IN_OUT'),
+    (450, pose(**press), 'EASE_OUT'),
+    (590, pose(**turn), 'EASE_IN_OUT'),
+    (720, pose(**flick), 'EASE_OUT'),
     (900, pose(**away), 'EASE_IN_OUT')])

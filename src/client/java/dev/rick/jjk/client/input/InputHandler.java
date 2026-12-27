@@ -194,10 +194,10 @@ public final class InputHandler {
                 DOWN.put(slot, down);
                 continue;
             }
-            // Mahito's touch and his wheel share a key.
+            // Mahito's wheel.
             if (slot == AbilitySlot.SKILL_5 && dev.rick.jjk.client.mahito.SoulWheelKeys.active()) {
                 DOWN.put(slot, false);
-                dev.rick.jjk.client.mahito.SoulWheelKeys.tick(mc, player, down, clicked, canAct);
+                dev.rick.jjk.client.mahito.SoulWheelKeys.tick(mc, down);
                 continue;
             }
             if (down != was) {
@@ -284,11 +284,6 @@ public final class InputHandler {
         return best != null ? best.getId() : -1;
     }
 
-    /** A press and its release, at once. */
-    public static void tap(LocalPlayer player, AbilitySlot slot) {
-        sendAbility(player, slot, true);
-        sendAbility(player, slot, false);
-    }
 
     public static KeyMapping key(AbilitySlot slot) {
         return KEYS.get(slot);

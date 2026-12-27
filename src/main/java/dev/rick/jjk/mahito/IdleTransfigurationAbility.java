@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * R · Idle Transfiguration: a step in and an open palm on them. It spends the marks his hands have left, each worth more
+ * 2 · Idle Transfiguration: a step in and an open palm on them. It spends the marks his hands have left, each worth more
  * damage; at three, anything that isn't a player or a boss is finished whatever it had left. Whoever the touch kills is
  * remade as what he has picked on the wheel ({@link SoulWheel}, held R). Somebody it doesn't kill is only hurt and slowed.
  */
@@ -68,11 +68,6 @@ public final class IdleTransfigurationAbility extends Ability {
             dir = d.lengthSqr() < 1e-4 ? HakariCombat.flat(user) : d.normalize();
         }
 
-        /** Whether the hand hasn't landed yet (so the touch can still be taken back). */
-        public boolean reaching() {
-            return !touched;
-        }
-
         @Override
         public void start() {
             setPhase(0, JJKConfig.get().mahito.touchTick);
@@ -90,6 +85,7 @@ public final class IdleTransfigurationAbility extends Ability {
                 double gap = there ? target.distanceTo(user) - target.getBbWidth() / 2 - 1.1 : cfg.touchStep;
                 int left = cfg.touchTick - age;
                 // The step comes late, and all at once.
+                if (left == 3) Fx.play(level, "mahito_step", user.position().add(0, 1.1, 0), dir, 1f, user.getId());
                 if (left <= 3 && gap > 0.1) HakariCombat.drive(user, dir, Math.min(cfg.touchStep / 3, gap / left));
                 else plant();
                 return;
@@ -132,6 +128,7 @@ public final class IdleTransfigurationAbility extends Ability {
             if (ends) b.finisher().noComboScaling();
             HitResult r = Shapes.touching(user, () -> HakariCombat.hit(b.build(), hit));
             if (!r.connected()) return;
+            Fx.play(level, "mahito_soul", hit.position().add(0, hit.getBbHeight() * 0.6, 0), dir, marks, hit.getId());
             boolean lives = Shapes.remade(user, hit);
             if (lives || hit.isDeadOrDying()) {
                 if (!lives) Shapes.transfigure(user, hit);

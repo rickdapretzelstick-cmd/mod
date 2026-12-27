@@ -110,6 +110,7 @@ public final class CombatHud {
             java.util.Map.entry("dessert", meta("This is what dessert is like!", 0xFFFFC04A)),
             java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A)),
             // Mahito
+            java.util.Map.entry("soul_wheel", meta("Soul Wheel", 0xFF8FB4CC)),
             java.util.Map.entry("idle_transfiguration", meta("Idle Transfiguration", 0xFF8FB4CC)),
             // Miwa (New Shadow Style)
             java.util.Map.entry("three_beat", meta("Three-Beat Form", 0xFFE6F0FF)),
@@ -159,9 +160,14 @@ public final class CombatHud {
     /** Where the moves begin, from the top of the screen (the rifle's reserve sits above them). */
     public static int movesTop;
 
+    /** What a slot holds (Mahito's wheel is no move, but it has his R). */
+    private static String in(AbilitySlot s) {
+        return s == AbilitySlot.SKILL_5 && dev.rick.jjk.client.mahito.SoulWheelKeys.active() ? "soul_wheel" : ClientState.abilityIn(s);
+    }
+
     private static void abilityHud(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, int w, int h, float partial) {
         java.util.List<AbilitySlot> moves = new java.util.ArrayList<>();
-        for (AbilitySlot s : TECHNIQUES) if (!ClientState.abilityIn(s).isEmpty()) moves.add(s);
+        for (AbilitySlot s : TECHNIQUES) if (!in(s).isEmpty()) moves.add(s);
         long now = mc.level.getGameTime();
         float since = now - ClientState.awakenedChangedTick + partial;
         boolean justChanged = ClientState.awakenedChangedTick != 0 && since >= 0 && since < 70;
@@ -210,7 +216,7 @@ public final class CombatHud {
      */
     private static void slot(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, AbilitySlot slot, int index, float cx, float cy,
                              float pitch, long now, float partial, float flip) {
-        String id = ClientState.abilityIn(slot);
+        String id = in(slot);
         Meta m = META.get(id);
         JJKConfig cfg = JJKConfig.get();
         boolean noCost = ClientState.flag(CasterSyncPayload.FLAG_NO_COST);
@@ -224,7 +230,7 @@ public final class CombatHud {
         boolean lackMeter = !up && meterCost(id) > 0 && ClientState.awakening < meterCost(id) - 0.01f;
         boolean technique = !id.equals("dash") && !id.equals("guard") && !id.equals("awaken") && !id.equals("door_guard")
                 && !id.equals("king_of_curses") && !id.equals("combat_instincts") && !id.equals("true_love") && !id.equals("copy_wheel")
-                && !id.equals("rika_launch") && !id.equals("rika_throw");
+                && !id.equals("rika_launch") && !id.equals("soul_wheel") && !id.equals("rika_throw");
         boolean locked = state != null && state.techniquesLocked() && technique;
         boolean casting = ClientState.activeCast.equals(id);
         boolean opensUp = id.equals("awaken") || id.equals("idle_death_gamble") || id.equals("king_of_curses") || id.equals("true_love");

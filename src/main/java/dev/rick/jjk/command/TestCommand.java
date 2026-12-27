@@ -60,7 +60,7 @@ public final class TestCommand {
                 new Entry("Yuta", "/jjk character yuta @s", "Become Yuta Okkotsu (Cursed Partners): Resolute Black Flash."),
                 new Entry("Ryu", "/jjk character ryu @s", "Become Ryu Ishigori (True Cannon)."),
                 new Entry("Miwa", "/jjk character miwa @s", "Become Kasumi Miwa (New Shadow Style): 2 plants Batto Circle and turns 1, 3, 4 and R into draw-cuts."),
-                new Entry("Mahito", "/jjk character mahito @s", "Become Mahito (in progress): finish someone with R to remake them; hold R for the wheel, R twice keeps the last one.")));
+                new Entry("Mahito", "/jjk character mahito @s", "Become Mahito (in progress): finish someone with 2 to remake them; hold R for the wheel, pick a + on it to keep the last one.")));
         PAGES.put("blackflash", List.of(
                 new Entry("Become Yuji", "/jjk character yuji @s", "Divergent Fist, press again while his body flashes white."),
                 new Entry("Become Yuta", "/jjk character yuta @s", "Resolute Slash, press again as he reappears."),

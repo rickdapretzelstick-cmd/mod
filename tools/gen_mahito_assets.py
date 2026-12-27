@@ -32,6 +32,16 @@ def flesh():
     img.save(os.path.join(TEX, 'entity', 'flesh.png'))
 
 
+def soul():
+    """A soul knocked loose (client/mahito/LooseSoul): pale, and seen through."""
+    img = Image.new('RGBA', (8, 8))
+    for x in range(8):
+        for y in range(8):
+            c = mix((38, 104, 214), (150, 236, 255), ((x * 3 + y * 5) % 8) / 7) if (x + y) % 5 else (236, 252, 255)
+            img.putpixel((x, y), tuple(round(v) for v in c) + (175,))
+    img.save(os.path.join(TEX, 'entity', 'soul.png'))
+
+
 # ------------------------------------------------------------------ the beast: the boxes of SoulBeastRenderer.layer()
 # name: (u, v, width, height, depth)
 BOXES = {'hips': (0, 44, 10, 6, 8), 'chest': (0, 0, 16, 14, 11), 'hump': (54, 0, 10, 6, 9), 'head': (0, 25, 9, 9, 9), 'jaw': (36, 25, 8, 4, 8),
@@ -189,6 +199,7 @@ def emblem():
 
 
 flesh()
+soul()
 beast()
 emblem()
 if '--preview' in sys.argv:

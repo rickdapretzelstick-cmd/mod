@@ -117,7 +117,7 @@ public final class Shapes {
         e.setAttached(ModAttachments.SOUL_WHEEL, w);
     }
 
-    /** What the wheel screen and R twice ask for. */
+    /** What the wheel screen asks for. */
     public static void handle(ServerPlayer p, SoulWheelPayload ask) {
         if (ask.what() == SoulWheelPayload.POWER) {
             Powers.use(p);
@@ -130,21 +130,17 @@ public final class Shapes {
             case SoulWheelPayload.PICK -> setWheel(p, w.pick(ask.place()));
             case SoulWheelPayload.FORGET -> setWheel(p, w.forget(ask.place()));
             case SoulWheelPayload.MERCY -> setWheel(p, w.turn());
-            case SoulWheelPayload.KEEP -> keep(p, c);
+            case SoulWheelPayload.KEEP -> keep(p, ask.place());
             default -> { }
         }
     }
 
-    /** R twice: keeps the last creature he transfigured. (The first press may have begun a touch: it is taken back.) */
-    public static void keep(LivingEntity user, AbilityCaster c) {
+    /** Keeps the last creature he transfigured at a free place on the wheel. */
+    public static void keep(LivingEntity user, int place) {
         SoulWheel w = wheel(user);
-        if (!w.canKeep()) return;
-        if (c.cast() instanceof IdleTransfigurationAbility.Touch t && t.reaching() && !t.isFinished()) {
-            c.interrupt("kept");
-            c.resetSlot(AbilitySlot.SKILL_5);
-            dev.rick.jjk.core.anim.Anim.play(user, "");
-        }
-        setWheel(user, w.keep());
+        SoulWheel kept = w.keep(place);
+        if (kept.equals(w)) return;
+        setWheel(user, kept);
         if (user.level() instanceof ServerLevel level) Fx.play(level, "mahito_keep", user.position().add(0, 1.1, 0), Vec3.ZERO, 1f, user.getId());
         if (user instanceof ServerPlayer p) {
             EntityType<?> type = type(w.last());
@@ -220,7 +216,11 @@ public final class Shapes {
         CHANGING.put(m, level.getGameTime() + cfg().changeTicks);
         if (serves) dismissOver(level, by, cfg().maxServants - 1);
         level.addFreshEntity(m);
-        if (keepable(victim)) setWheel(by, w.met(BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString()));
+        if (keepable(victim)) {
+            SoulWheel met = w.met(BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString());
+            setWheel(by, met);
+            if (by instanceof ServerPlayer p && met.canKeep()) p.sendOverlayMessage(Component.translatable(victim.getType().getDescriptionId()).append(" can go on your wheel").withStyle(ChatFormatting.GRAY));
+        }
         send(level, victim, m, cfg().changeTicks);
         if (!(victim instanceof Player)) {
             victim.ejectPassengers();

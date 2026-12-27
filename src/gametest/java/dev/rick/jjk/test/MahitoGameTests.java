@@ -69,8 +69,8 @@ public class MahitoGameTests {
 
     private static void touch(LivingEntity user, Entity at) {
         AbilityCaster c = Casters.get(user);
-        c.input(AbilitySlot.SKILL_5, true, 0, 0, at);
-        c.input(AbilitySlot.SKILL_5, false, 0, 0, at);
+        c.input(AbilitySlot.SKILL_2, true, 0, 0, at);
+        c.input(AbilitySlot.SKILL_2, false, 0, 0, at);
     }
 
     private static void punch(LivingEntity user, LivingEntity at) {
@@ -186,7 +186,7 @@ public class MahitoGameTests {
         });
     }
 
-    /** R twice keeps the last creature, even if the first press had begun a touch; a fifth takes the oldest one's place. */
+    /** The last creature can be kept at any free place, never over another one. */
     @GameTest(maxTicks = 80)
     public void theWheelKeepsWhatHeHasMet(GameTestHelper h) {
         floor(h);
@@ -198,16 +198,16 @@ public class MahitoGameTests {
             AbilityCaster c = Casters.get(m);
             SoulWheel w = Shapes.wheel(m);
             if (!w.last().equals("minecraft:spider") || !w.canKeep()) h.fail("the spider should be waiting to be kept: " + w);
-            c.resetCooldowns();
-            c.input(AbilitySlot.SKILL_5, true, 0, 0, null);
-            if (!c.isCasting()) h.fail("the first press begins a touch");
-            Shapes.keep(m, c);
-            if (c.isCasting()) h.fail("the second takes it back");
-            if (!c.isReady(AbilitySlot.SKILL_5)) h.fail("and it costs him no wait");
+            if (c.character().ability(AbilitySlot.SKILL_5) != null) h.fail("R is only the wheel's");
+            Shapes.keep(m, 1);
+            if (!Shapes.wheel(m).canKeep()) h.fail("not where the cow is");
+            Shapes.keep(m, 6);
             w = Shapes.wheel(m);
             if (!w.form().equals("minecraft:spider") || w.canKeep()) h.fail("kept, and picked: " + w);
-            for (String s : new String[] {"a:1", "a:2", "a:3", "a:4"}) w = w.met(s).keep();
-            if (!w.saved().equals(List.of("a:1", "a:2", "a:3", "a:4")) || !w.form().equals("a:4")) h.fail("the oldest makes room: " + w);
+            if (w.chosen() != 6) h.fail("where he put it: " + w);
+            for (int i = 0; i < 3; i++) w = w.met("a:" + i).keep(w.free());
+            if (!w.saved().equals(List.of("a:0", "a:1", "minecraft:spider", "a:2")) || !w.form().equals("a:2")) h.fail("each in a free place: " + w);
+            if (w.free() != -1 || !w.met("a:9").keep(5).equals(w.met("a:9"))) h.fail("a full wheel takes no more: " + w);
             w = w.forget(7);
             if (!w.at(7).isEmpty() || w.chosen() != 0) h.fail("forgotten, and back to the beast: " + w);
             if (w.pick(7).chosen() != 0) h.fail("an empty place can't be picked");

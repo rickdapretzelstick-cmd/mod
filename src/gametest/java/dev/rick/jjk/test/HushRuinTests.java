@@ -158,7 +158,10 @@ public class HushRuinTests {
         });
         String[] wrong = {"It is never forgotten"};
         h.succeedWhen(() -> {
-            if (!HushBuilds.ready(hush, c.x(), c.z())) {
+            // (Chunks are let go one by one, and the house stands on more than one: only once all of it is forgotten is it asked for.)
+            boolean all = true;
+            for (BlockPos p : all(o)) all &= !HushBuilds.ready(hush, p.getX() >> 4, p.getZ() >> 4);
+            if (all) {
                 HushBuilds.now(hush, c);
                 int bricks = 0, planks = 0;
                 for (BlockPos p : BlockPos.betweenClosed(o.offset(0, 1, 0), o.offset(8, 39, 6))) {

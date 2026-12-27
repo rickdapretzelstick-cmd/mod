@@ -59,17 +59,19 @@ public record SoulWheel(int chosen, List<String> saved, String last, boolean kil
         return !last.isEmpty() && !ALWAYS.contains(last) && !saved.contains(last);
     }
 
-    /** Keeps the last one, and picks it: in a free place, or in place of the oldest (they move up). */
-    public SoulWheel keep() {
-        if (!canKeep()) return this;
+    /** Keeps the last one at a free place, and picks it. */
+    public SoulWheel keep(int i) {
+        int k = i - ALWAYS.size();
+        if (!canKeep() || k < 0 || k >= SAVED || !saved.get(k).isEmpty()) return this;
         List<String> s = new ArrayList<>(saved);
-        int free = s.indexOf("");
-        if (free < 0) {
-            s.removeFirst();
-            s.add(last);
-            free = SAVED - 1;
-        } else s.set(free, last);
-        return new SoulWheel(ALWAYS.size() + free, s, last, kills);
+        s.set(k, last);
+        return new SoulWheel(i, s, last, kills);
+    }
+
+    /** The first free place, where the last one waits to be kept, or -1. */
+    public int free() {
+        int k = saved.indexOf("");
+        return k < 0 ? -1 : ALWAYS.size() + k;
     }
 
     public SoulWheel forget(int i) {

@@ -9,7 +9,8 @@ import dev.rick.jjk.core.combat.melee.MeleeMoveset;
 
 /**
  * Mahito (Idle Transfiguration): he touches the soul, and the body follows. So far: his hands (each bare hit leaves a mark)
- * and the touch itself on R, which turns whoever it kills into something else of his choosing.
+ * the touch
+ * itself on 2, which turns whoever it kills into something else, and the wheel on R that says what.
  */
 public final class MahitoCharacter extends JJKCharacter {
     public static final String ID = "mahito";
@@ -19,7 +20,7 @@ public final class MahitoCharacter extends JJKCharacter {
         super(ID);
         bind(AbilitySlot.DASH, new DashAbility());
         bind(AbilitySlot.GUARD, new GuardAbility());
-        bind(AbilitySlot.SKILL_5, new IdleTransfigurationAbility());
+        bind(AbilitySlot.SKILL_2, new IdleTransfigurationAbility());
     }
 
     @Override
@@ -34,7 +35,7 @@ public final class MahitoCharacter extends JJKCharacter {
 
     @Override
     public String description() {
-        return dev.rick.jjk.core.Names.of("Bare-hand hits loosen the soul. Finish someone with R and they become whatever you picked: a cow, or a beast that fights for you. (In progress: 1 to 4 are not made yet.)");
+        return dev.rick.jjk.core.Names.of("Bare-hand hits loosen the soul. Finish someone with 2 and they become whatever you picked on R: a cow, or a beast that fights for you. (In progress: 1, 3 and 4 are not made yet.)");
     }
 
     @Override
