@@ -230,6 +230,10 @@ public class TechniqueRenderer<T extends TechniqueEntity> extends EntityRenderer
     private static void purple(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam, Vector3f toCam) {
         ps.translate(0, 0.75f, 0);
         float r = s.scale;
+        if (dev.rick.jjk.client.fx.VoxelPurple.on()) {
+            dev.rick.jjk.client.fx.VoxelPurple.flight(c, ps, cam.orientation, s.velocity, r, s.age);
+            return;
+        }
         float[] p = ClientFx.PURPLE;
         // The imaginary mass (JJS): a white-hot, sparkling core in a ragged ring of dark magenta, lightning crackling off it.
         PurpleMass.draw(c, ps, cam.orientation, toCam, r * 0.55f * PurpleMass.pulse(s.age), s.age, 0x5eedL, 5, 3.2f);

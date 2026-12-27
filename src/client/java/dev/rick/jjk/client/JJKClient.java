@@ -57,6 +57,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.anim.AnimLibrary.init();
         dev.rick.jjk.client.model.BbModels.init();
         dev.rick.jjk.client.anim.AnimDebug.init();
+        dev.rick.jjk.client.fx.VoxelPurple.init();
         dev.rick.jjk.client.render.DummyRenderer.registerLayer();
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
@@ -346,6 +347,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.clash.ClashClient.tick(mc);
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
+        dev.rick.jjk.client.fx.VoxelPurple.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
             dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
             dev.rick.jjk.client.mahito.Flesh.tick(mc.level);

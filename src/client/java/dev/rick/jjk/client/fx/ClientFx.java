@@ -85,6 +85,7 @@ public final class ClientFx {
 
     private static void play(FxPayload p, Minecraft mc, ClientLevel level, Vec3 pos, Vec3 dir, float s, boolean mine, long now) {
         boolean drawn = lod > 0;
+        if (p.id().startsWith("purple_") && VoxelPurple.on() && VoxelPurple.play(p.id(), level, pos, dir, s, mine, p.entityId())) return;
         // A plain JJS sound for a move step ("sfx:<sound>"), or music that follows its entity ("music:<sound>").
         if (p.id().startsWith("sfx:")) {
             sound(p.id().substring(4), pos, Math.max(0.6f, s), 1f);

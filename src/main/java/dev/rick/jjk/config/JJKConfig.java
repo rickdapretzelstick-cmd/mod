@@ -587,6 +587,8 @@ public final class JJKConfig {
         public int motionBlur = 2;
         /** The short directional screen blur on your own dashes, lunges, teleports and slams (off for motion sensitivity). */
         public boolean screenBlur = true;
+        /** A test: Hollow Purple drawn out of cubes ({@code /jjkpurple} swaps it). Looks only. */
+        public boolean voxelPurple = false;
     }
 
     /**

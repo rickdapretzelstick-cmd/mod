@@ -38,6 +38,7 @@ public final class WorldEffectsRenderer {
         long now = mc.level.getGameTime();
 
         FlungBlocks.render(c, ps, cam, partial);
+        dev.rick.jjk.client.fx.VoxelPurple.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.Flesh.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.LooseSoul.render(c, ps, cam, partial);
         dev.rick.jjk.client.sanctum.SanctumClient.render(c, ps, cam, partial);
@@ -243,6 +244,10 @@ public final class WorldEffectsRenderer {
         Vec3 left = hand(user, partial, true, 0.5);
         Vec3 right = hand(user, partial, false, 0.5);
         Vec3 front = user.getEyePosition(partial).add(user.getViewVector(partial).scale(1.3));
+        if (dev.rick.jjk.client.fx.VoxelPurple.on()) {
+            dev.rick.jjk.client.fx.VoxelPurple.held(c, ps, cam, camRot, cast.phase(), phaseAge, totalAge, left, right, front, user.getViewVector(partial));
+            return;
+        }
         switch (cast.phase()) {
             case HollowPurpleAbility.PHASE_BLUE -> {
                 float g = Math.min(1f, phaseAge / cfg.blueFormTicks);

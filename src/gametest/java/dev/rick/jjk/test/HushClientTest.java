@@ -198,6 +198,8 @@ public class HushClientTest implements FabricClientGameTest {
                 }
                 // The player's kit awakens, meter or no meter (Yuji's: Sukuna has him).
                 case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
+                // Hollow Purple in cubes, or as it is.
+                case "voxel" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.voxelPurple = w[1].equals("on"));
                 case "fov" -> ctx.runOnClient(mc -> mc.options.fov().set(Integer.parseInt(w[1])));
                 case "hud" -> ctx.runOnClient(mc -> mc.gui.hud.toggle());
                 case "view" -> ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(w[1])]));
