@@ -1,7 +1,7 @@
 # Sanctums: six places in the Hush, each ending with a fighter's item and their kit
 
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
-and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's and Gojo's (the resort, "Seven Palms") are built.
+and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms") and Miwa's (the dojo, "The Still Yard") are built.
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
 unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). Everybody who talks does it in blips of their own pitch
 (`Scene.voice`, client/sanctum/Voices.java, tools/gen_talk_sounds.py).
@@ -117,7 +117,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 39-50 | One shot, all of it. Through the wave, the storm and the clouds | From far out: a thread, then a white sky |
 | 50-60 | The last sign settles to a soft glow. The lid turns; the item is in your hand | Behind you, looking out |
 
-### 6. The Worn Floor (Miwa's kit) · holds the worn katana
+### 6. The Worn Floor (Miwa's kit; built instead as "The Still Yard", from the script in SANCTUM_SCRIPTS.md) · holds the worn katana
 - **Why it is here:** it answers any movement near it with a cut. So they kept it where people had learned to stand still.
 - **Place:** snowy plains and taiga. A small, poor dojo in the snow: patched paper walls, one floorboard worn hollow by
   thousands of the same step, a rack of cheap practice swords. Spruce, birch, white stained glass, mud brick, blue

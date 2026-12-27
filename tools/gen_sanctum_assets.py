@@ -6,6 +6,7 @@ import os
 import random
 import sys
 
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -387,6 +388,22 @@ def bundle():
                              dict(cube([10.4, 7.9, 0], [15, 8.1, 16], 'a'), rotation={'origin': [10.4, 8, 8], 'axis': 'z', 'angle': 24})], a=p)
 
 
+def solids():
+    """What the scenes' cut things are made of (client/sanctum/Solid): bark-stripped wood, straw, rope, a fresh cut; each 32 x 128."""
+    r = np.random.default_rng(12)
+    im = np.zeros((128, 128, 3))
+    y, x = np.mgrid[0:128, 0:32]
+    lines = np.repeat(r.random((1, 32)), 128, 0) * 0.5 + 0.5 * np.repeat(np.repeat(r.random((16, 32)), 8, 0), 1, 1)
+    im[:, :32] = np.array([150, 112, 70]) * (0.74 + 0.42 * lines)[..., None] * (1 - 0.35 * ((x + (y // 40) * 7) % 19 == 0))[..., None]
+    straw = np.repeat(r.random((32, 32)), 4, 0)
+    im[:, 32:64] = np.array([212, 178, 92]) * (0.66 + 0.5 * straw)[..., None] * (1 - 0.3 * (y % 32 < 1))[..., None]
+    im[:, 64:96] = np.array([128, 92, 54]) * (0.7 + 0.4 * (((x + y * 2) % 6) / 5))[..., None]
+    d = np.hypot(x - 15.5, (y % 32) - 15.5)
+    im[:, 96:] = np.array([226, 194, 140]) * (0.86 + 0.14 * np.sin(d * 1.7 + 0.6 * np.sin(np.arctan2(y % 32 - 15.5, x - 15.5) * 3)))[..., None] * (1 - 0.3 * (d < 1.4))[..., None]
+    im *= 0.94 + 0.12 * r.random((128, 128, 1))
+    Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).convert('RGBA').save(os.path.join(ASSETS, 'textures/entity/sanctum/solids.png'))
+
+
 def finger_held():
     """The finger as the scene shows it in the hand: between the fingertips, its face to whoever looks at them."""
     import json
@@ -408,6 +425,7 @@ if __name__ == '__main__':
     cord()
     bundle()
     finger_held()
+    solids()
     if len(sys.argv) > 1:
         films.preview(made, sys.argv[1])
     print('sanctum assets written')

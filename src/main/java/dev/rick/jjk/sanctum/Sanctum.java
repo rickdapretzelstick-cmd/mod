@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 public enum Sanctum {
     BROKEN_MILE("broken_mile", "The Broken Mile", Thought.YUTA, BrokenMile.SCRIPT, BrokenMile.END, BrokenMile.FOUND),
     SEVEN_PALMS("seven_palms", "Seven Palms", Thought.GOJO, SevenPalms.SCRIPT, SevenPalms.END, SevenPalms.HELD),
+    STILL_YARD("still_yard", "The Still Yard", Thought.MIWA, StillYard.SCRIPT, StillYard.END, StillYard.STILL),
     LAST_LESSON("last_lesson", "The Last Lesson", Thought.GOJO, LastLesson.SCRIPT, LastLesson.END, LastLesson.BARE, true),
     EVENING_LINE("evening_line", "Evening Line Station", Thought.HAKARI, EveningLine.SCRIPT, EveningLine.END, 1012),
     OLD_COLLECTION("old_collection", "The Old Collection", Thought.YUJI, OldCollection.SCRIPT, OldCollection.END, OldCollection.LIGHT);

@@ -1115,9 +1115,157 @@ def seven_palms():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def still_yard():
+    """A training yard among trees, a gate at its near end, a dojo at its far one, straw dummies between, and a log hung on a frame.
+    (sanctum/StillYard.java is staged on it.)"""
+    b, R = Build(), random.Random(424)
+    X, Z0, Z1 = 17, -14, 29
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    fence = lambda m, *on: f'{m}_fence[' + ','.join(f'{d}={"true" if d in on else "false"}' for d in ('east', 'north', 'south')) + f',waterlogged=false,west={"true" if "west" in on else "false"}]'
+    stair = lambda m, f, h='bottom': f'{m}_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
+    lamp = lambda h: f'lantern[hanging={h},waterlogged=false]'
+    leaf = lambda m: f'{m}_leaves[distance=1,persistent=true,waterlogged=false]'
+    GRASS, POST, BEAM, PAPER = 'grass_block[snowy=false]', log('stripped_dark_oak_log'), 'dark_oak_planks', 'white_stained_glass_pane'
+    pane = lambda a: PAPER + '[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -6, Z0, X, -2, Z1, 'dirt'), fill(-X, 0, Z0, X, 15, Z1, 'air')
+    yard = lambda x, z: abs(x) <= 8 and -8 <= z <= 12
+    for x in range(-X, X + 1):
+        for z in range(Z0, Z1 + 1):
+            if yard(x, z):
+                edge = abs(x) == 8 or z == -8
+                b.set(x, -1, z, 'stone_bricks' if edge else R.choices(['packed_mud', 'coarse_dirt', 'gravel', 'rooted_dirt'], [9, 3, 1, 1])[0])
+                continue
+            b.set(x, -1, z, R.choices([GRASS, 'moss_block', 'podzol[snowy=false]'], [8, 3, 1])[0])
+            if R.random() < 0.3 and not (abs(x) < 3 and z < -7) and z < 13:
+                b.set(x, 0, z, R.choice(['short_grass', 'fern', 'short_grass', 'moss_carpet', 'pink_petals[facing=north,flower_amount=3]', 'azure_bluet']))
+    # Stepping stones up to the dojo's step, and in through the gate.
+    for z in list(range(Z0, -8)):
+        for x in (-1, 0, 1):
+            b.set(x, -1, z, R.choice(['stone', 'andesite', 'polished_andesite', 'stone_bricks'])), b.set(x, 0, z, 'air')
+
+    # The wall across the front, white under tiles, and the gate in it.
+    for x in range(-X, X + 1):
+        if abs(x) <= 2:
+            continue
+        b.set(x, 0, -10, 'stone_bricks'), b.set(x, 1, -10, 'white_terracotta' if x % 4 else POST), b.set(x, 2, -10, slab('deepslate_tile'))
+    for x in (-2, 2):
+        fill(x, 0, -10, x, 3, -10, POST), fill(x, 0, -8, x, 2, -8, fence('dark_oak'))
+        b.set(x, 3, -9, log('stripped_dark_oak_log', 'z')), b.set(x, 3, -8, log('stripped_dark_oak_log', 'z')), b.set(x, 3, -11, log('stripped_dark_oak_log', 'z'))
+    fill(-3, 3, -10, 3, 3, -10, log('stripped_dark_oak_log', 'x'))
+    for x in range(-4, 5):
+        for z, y, h in ((-12, 4, 'bottom'), (-11, 4, 'top'), (-10, 5, 'bottom'), (-9, 4, 'top'), (-8, 4, 'bottom')):
+            b.set(x, y, z, slab('deepslate_tile', h))
+    b.set(0, 4, -10, 'dark_oak_planks'), b.set(-1, 2, -10, lamp('true')), b.set(1, 2, -10, lamp('true'))
+
+    # ---- the dojo: raised a step, dark posts, paper screens drawn aside in the middle, a deep tiled roof
+    W, A, B_ = 9, 16, 25
+    fill(-W - 1, -1, 13, W + 1, -1, B_ + 1, 'stone_bricks')
+    for x in range(-W, W + 1):
+        for z in range(14, B_ + 1):
+            inside = z >= A
+            b.set(x, 0, z, 'bamboo_mosaic' if inside and (x // 3 + z // 2) % 2 else 'bamboo_planks' if inside else 'spruce_planks')
+            side, front, end = abs(x) == W, z == A, z == B_
+            if z < A:
+                continue
+            post = (side and z in (A, 19, 22, B_)) or ((front or end) and abs(x) in (W, 6, 3))
+            for y in range(1, 6):
+                if not (side or front or end):
+                    break
+                m = POST if post else BEAM if y >= 4 else 'white_terracotta'
+                if not post and y < 4:
+                    if front:
+                        m = 'air' if abs(x) < 3 else pane('x')
+                    elif side:
+                        m = pane('z') if y > 1 else 'spruce_planks'
+                    elif y == 1:
+                        m = 'spruce_planks'
+                b.set(x, y, z, m)
+    # (The screens that belong in the middle stand behind their neighbours.)
+    for x in (-4, -5, 4, 5):
+        for y in (1, 2, 3):
+            b.set(x, y, A + 1, pane('x'))
+    for x in range(-W, W + 1, 6):
+        fill(x, 1, 14, x, 4, 14, POST)
+    fill(-W, 5, 14, W, 5, 14, log('stripped_dark_oak_log', 'x'))
+    for x in (-1, 0, 1):
+        b.set(x, 0, 13, slab('stone_brick'))
+    for x in (-6, 6):
+        b.set(x, 4, 14, lamp('true'))
+    b.set(-9, 5, 15, BEAM), b.set(9, 5, 15, BEAM)
+    for k in range(9):
+        y, h = 6 + k // 2, 'top' if k % 2 else 'bottom'
+        x1, z0, z1 = W + 3 - k, 12 + k, B_ + 3 - k
+        for x in range(-x1, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if abs(x) == x1 or z in (z0, z1):
+                    b.set(x, y, z, slab('deepslate_tile', h))
+                    if k % 2 == 0 and k and b.get(x, y - 1, z) == 'air':
+                        b.set(x, y - 1, z, 'air')
+    fill(-3, 10, 20, 3, 10, 20, slab('polished_deepslate'))
+    # A ceiling, so nobody looks up into the roof.
+    for x in range(-W + 1, W):
+        for z in range(A + 1, B_):
+            b.set(x, 5, z, log('stripped_dark_oak_log', 'z') if x % 4 == 0 else 'spruce_planks')
+    # Inside: a scroll, a stand for swords, cushions, a low table. Nothing on the floor in the middle.
+    for y in (2, 3):
+        b.set(0, y, B_, 'white_wool')
+    b.set(0, 1, B_ - 1, slab('dark_oak')), b.set(-1, 1, B_ - 1, 'potted_bamboo'), b.set(1, 1, B_ - 1, 'candle[candles=2,lit=true,waterlogged=false]')
+    for x in (-8, 8):
+        for z in (18, 20, 23):
+            b.set(x, 1, z, 'red_carpet' if x < 0 else 'blue_carpet')
+    for z in (20, 21, 22):
+        b.set(8, 2, z, 'air')
+    b.set(-7, 1, 24, 'barrel[facing=up,open=false]'), b.set(-8, 1, 24, 'barrel[facing=up,open=false]'), b.set(7, 1, 24, 'chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]')
+    for x in (-4, 4):
+        b.set(x, 4, 21, lamp('true'))
+
+    # Trees round it: cedars, and cherries by the yard.
+    trees = []
+    for _ in range(5000):
+        x, z = R.randint(-X + 2, X - 2), R.randint(Z0 + 2, Z1 - 2)
+        if abs(x) < 11 and z > -7 or abs(x) < 5 or abs(z + 10) < 2 or abs(x) < 14 and z > 11 or any(math.hypot(x - a, z - c) < 4.6 for a, c in trees):
+            continue
+        trees.append((x, z))
+    for i, (x, z) in enumerate(trees):
+        cherry = i % 3 == 0 or (abs(x), z) in ((12, 0),)
+        m = 'cherry' if cherry else 'spruce'
+        h = R.randint(5, 7) if cherry else R.randint(10, 13)
+        fill(x, 0, z, x, h - 1, z, log(m + '_log'))
+        for y in range(3 if cherry else 4, h + 2):
+            r = (3.3 - 1.05 * abs(y - h + 0.6) if cherry else (h + 1 - y) * 0.36 + (0.9 if y % 2 else 0.2))
+            for a in range(-4, 5):
+                for c in range(-4, 5):
+                    if math.hypot(a, c) < min(3.6, r) + R.uniform(-0.3, 0.3) and abs(x + a) <= X and Z0 <= z + c <= Z1 and b.get(x + a, y, z + c) == 'air' and not (abs(x + a) <= 12 and 11 <= z + c):
+                        b.set(x + a, y, z + c, leaf(m))
+        if cherry:
+            for _ in range(9):
+                a, c = R.randint(-3, 3), R.randint(-3, 3)
+                if abs(x + a) <= X and Z0 <= z + c <= Z1 and b.get(x + a, 0, z + c) == 'air' and not yard(x + a, z + c) and z + c < 13:
+                    b.set(x + a, 0, z + c, f'pink_petals[facing=north,flower_amount={R.randint(1, 4)}]')
+
+    # The dummies, in straw; and the log on its frame. (The scene has its own, that can be cut.)
+    for x, z in ((0, 3), (-2, 5), (1, 6), (-1, 8), (1, 10), (-6, 9), (6, 8), (5, 2)):
+        b.set(x, 0, z, fence('spruce')), b.set(x, 1, z, log('hay_block'))
+    for x in (-1, 1):
+        fill(x, 0, 12, x, 1, 12, fence('spruce')), b.set(x, 2, 12, log('stripped_spruce_log', 'x'))
+    b.set(0, 2, 12, log('stripped_spruce_log', 'x')), b.set(0, 1, 12, log('stripped_oak_log', 'z'))
+    b.set(-7, 0, 11, 'barrel[facing=up,open=false]'), b.set(-7, 1, 11, slab('spruce')), b.set(7, 0, 11, log('hay_block', 'x')), b.set(7, 0, 10, log('hay_block', 'z'))
+    lo = b.save('still_yard')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
     old_collection()
     broken_mile()
     last_lesson()
     seven_palms()
+    still_yard()

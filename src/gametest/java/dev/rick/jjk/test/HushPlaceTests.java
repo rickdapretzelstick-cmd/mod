@@ -218,6 +218,31 @@ public class HushPlaceTests {
         });
     }
 
+    /** The dojo, where it stands: over, and the worn sword is in their hand. */
+    @GameTest(maxTicks = 1500)
+    public void theStillYardEndsWithTheSword(GameTestHelper h) {
+        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.STILL_YARD);
+        var server = h.getLevel().getServer();
+        HushPlaces.giveBack(server, at.sanctum());
+        for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
+        h.assertTrue(hush(h).getBlockState(BlockPos.containing(at.stage().at(8, -0.5, 0))).is(Blocks.STONE_BRICKS), "The yard is there");
+        ServerPlayer p = visitor(h, at.stage());
+        Sanctums.play(p, at.stage());
+        h.runAfterDelay(Sanctum.STILL_YARD.given - 40, () -> h.assertTrue(Sanctums.playing(p) && count(p, Sanctum.STILL_YARD) == 0, "Not found yet"));
+        h.runAfterDelay(Sanctum.STILL_YARD.length + 40, () -> {
+            h.assertTrue(!Sanctums.playing(p) && count(p, Sanctum.STILL_YARD) == 1, "Over, with one sword: " + count(p, Sanctum.STILL_YARD));
+            h.assertTrue(at.stage().sanctum().script.inside(at.stage().local(p.position())), "Left in the yard, at " + at.stage().local(p.position()));
+            var held = p.getMainHandItem();
+            h.assertTrue(Keepsakes.kept(held, Sanctum.STILL_YARD.gives), "In their hand: " + held);
+            held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var c = dev.rick.jjk.core.ability.Casters.get(p);
+            var who = c == null ? null : c.character();
+            h.assertTrue(who != null && who.id.equals("miwa"), "Used, it makes them Miwa: " + who);
+            p.discard();
+            h.succeed();
+        });
+    }
+
     /** Its train never moves with a door open, and nobody walks through a wall of it. */
     @GameTest
     public void theTrainKeepsItsDoors(GameTestHelper h) {
