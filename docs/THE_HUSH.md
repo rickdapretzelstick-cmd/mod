@@ -95,7 +95,7 @@ is the only place curses exist. All looks, sounds and creatures are original.
 - Step 3 (what players built, in ruins): built. `hush/HushBuilds` compares each chunk of the world with what the seed makes and puts the
   difference down through `hush/Ruin`, which ages it the same way every time. `hush.copyBuilds` turns it off, `hush.refreshDays` (7, real
   days with nobody there) is when it is made anew; `/jjk hush refresh <blocks>` asks for that now, once everybody has left. Builds that
-  hang in the air stay up; only pieces broken off them go. The game's own structures are left out. Known: half of a buried monster room at
-  the very edge of explored land can come across. Tests: `HushRuinTests`; timed with `HushClientTest` (`base`, `took`).
+  hang in the air stay up; only pieces broken off them go. The game's own structures are left out, also a
+  buried monster room that reaches over from a chunk the game never finished, at the edge of explored land. Tests: `HushRuinTests`; timed with `HushClientTest` (`base`, `took`).
 - Steps 4 and 5: not started. The owner said to do the rest in order without stopping (Yuji's place comes before them).
 - The six fighters' places (docs/SANCTUMS_PROMPT.md) stand in the Hush, not in the normal world; Yuji's is next.
