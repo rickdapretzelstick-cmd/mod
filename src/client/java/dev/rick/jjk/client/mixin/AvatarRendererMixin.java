@@ -118,5 +118,14 @@ public abstract class AvatarRendererMixin {
         Rig.Parts parts = Rig.parts((PlayerModel) ((AvatarRenderer<?>) (Object) this).getModel());
         Rig.resetSegments(parts);
         Rig.syncOverlays(parts);
+        dev.rick.jjk.client.wounds.BodyDamage.hand(poseStack, collector, light, arm, arm == ((AvatarRenderer<?>) (Object) this).getModel().rightArm, parts);
+    }
+
+    /** What is on your arms, you see. */
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderHand", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entityTranslucent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+    private Identifier jjk$woundedArm(Identifier skin) {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        return p == null ? skin : dev.rick.jjk.client.wounds.BodyDamage.skin(p.getId(), skin, p.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM);
     }
 }

@@ -24,6 +24,13 @@ public abstract class LivingEntityRendererMixin {
         dev.rick.jjk.client.render.NeverStill.extract(e, state, partial);
     }
 
+    /** Whoever is hurt is drawn in their own skin with it on them. */
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "getRenderType", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Lnet/minecraft/resources/Identifier;"))
+    private net.minecraft.resources.Identifier jjk$wounded(LivingEntityRenderer<?, LivingEntityRenderState, ?> self, LivingEntityRenderState state) {
+        return dev.rick.jjk.client.wounds.BodyDamage.skin(state, self.getTextureLocation(state));
+    }
+
     /** What a body held in a first death has in its hand goes where the scene has put its arm. */
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))

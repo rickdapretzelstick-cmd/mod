@@ -17,7 +17,7 @@ public class DummyRenderer extends HumanoidMobRenderer<TrainingDummy, HumanoidRe
 
     public static void registerLayer() {
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(LAYER, () -> {
-            var mesh = HumanoidModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, 0f);
+            var mesh = net.minecraft.client.model.player.PlayerModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, false);
             dev.rick.jjk.client.anim.rig.MeshSplit.split(mesh);
             return net.minecraft.client.model.geom.builders.LayerDefinition.create(mesh, 64, 64);
         });

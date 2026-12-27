@@ -121,6 +121,22 @@ public final class Rig {
         }
     }
 
+    /** One limb's pieces from the top down, each hung off the one before: 0 head, 1 body, then right and left arm, right and left leg. */
+    public static List<ModelPart> chain(Parts p, int limb) {
+        ModelPart[] all = switch (limb) {
+            case 0 -> new ModelPart[] {p.head};
+            case 1 -> new ModelPart[] {p.body, p.bodyLower};
+            case 2, 3 -> new ModelPart[] {p.arm[limb - 2], p.fore[limb - 2], p.hand[limb - 2]};
+            default -> new ModelPart[] {p.leg[limb - 4], p.shin[limb - 4], p.foot[limb - 4]};
+        };
+        List<ModelPart> out = new ArrayList<>();
+        for (ModelPart m : all) {
+            if (m == null) break;
+            out.add(m);
+        }
+        return out;
+    }
+
     private static final Map<HumanoidModel<?>, Parts> PARTS = new WeakHashMap<>();
 
     private Rig() {}

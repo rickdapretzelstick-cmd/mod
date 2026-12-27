@@ -214,6 +214,22 @@ public class HushClientTest implements FabricClientGameTest {
                         ctx.waitTick();
                     }
                 }
+                // A mark on the player, or on the nearest dummy: "wound me|it KIND HUE x y z from angle size".
+                case "wound" -> server.runOnServer(srv -> {
+                    String[] a = w[1].split(" ");
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    net.minecraft.world.entity.LivingEntity e = a[0].equals("me") ? p
+                            : p.level().getEntitiesOfClass(dev.rick.jjk.entity.TrainingDummy.class, p.getBoundingBox().inflate(24)).getFirst();
+                    if (a.length < 9) {
+                        e.removeAttached(dev.rick.jjk.registry.ModAttachments.WOUNDS);
+                        return;
+                    }
+                    float size = Float.parseFloat(a[8]);
+                    var all = new java.util.ArrayList<>(dev.rick.jjk.core.wounds.Wounds.of(e).wounds());
+                    all.add(new dev.rick.jjk.core.wounds.Wound(dev.rick.jjk.core.wounds.Wound.Kind.valueOf(a[1]), dev.rick.jjk.core.wounds.Wound.Hue.valueOf(a[2]), Float.parseFloat(a[3]),
+                            Float.parseFloat(a[4]), Float.parseFloat(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]), size, size, all.size() * 17 + 5, p.level().getGameTime()));
+                    e.setAttached(dev.rick.jjk.registry.ModAttachments.WOUNDS, new dev.rick.jjk.core.wounds.Wound.Body(java.util.List.copyOf(all), false));
+                });
                 // Hakari's gamble pays out.
                 case "jackpot" -> server.runOnServer(srv -> {
                     try {

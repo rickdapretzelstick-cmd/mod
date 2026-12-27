@@ -880,6 +880,16 @@ from, and anyone left in the air mid-move or mid-combo (casting, in hitstun, lau
 ground they last stood on. So Sukuna's Rush (knee, leap, slam) never hurts him or his victim on the way down. Ordinary
 jumps and falls work as always.
 
+## Wounds
+
+Whoever is hurt shows it, to everyone. Each blow marks the place it landed with what it was: fists bruise and split the skin,
+blades cut (and the cuts run), arrows and bullets leave holes, falls and claws graze, and fire, blasts and beams burn, with
+embers that flicker in the char until it cools (in the move's own colour). The harder the blow, the bigger the mark; the
+heaviest knock pixel-sized blocks out of the body. Marks only close as far as health has come back, and take up to half a
+minute about it, so a meal does not wipe someone clean. A Jackpot closes them in green as they open. `/jjkwounds` turns them
+off and on, for you only. `/jjkvoxels` does the same for everything drawn in cubes: Gojo's Blue, Red and Purple, the two
+great beams and their clash, Jackpot's sound bars, and the blocks knocked out of a body.
+
 ## Temporary battle damage
 
 Every block a technique destroys comes back exactly — state, container contents, the torch on it, the painting on

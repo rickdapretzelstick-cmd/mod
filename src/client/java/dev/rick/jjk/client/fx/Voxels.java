@@ -466,6 +466,14 @@ public final class Voxels {
         if (BITS.size() < MAX) BITS.add(b);
     }
 
+    /** A cube on its own, for whoever wants one: {@code sink} is where it goes, if it is going anywhere. */
+    public static void loose(Vec3 at, Vec3 vel, float size, int from, int to, int life, float gravity, Vec3 sink) {
+        Bit b = new Bit(at, vel, size, from, to, life, 0);
+        b.gravity = gravity;
+        b.sink = sink;
+        add(b);
+    }
+
     static Vec3 way(Random r) {
         double y = r.nextDouble() * 2 - 1, a = r.nextDouble() * Mth.TWO_PI, q = Math.sqrt(1 - y * y);
         return new Vec3(Math.cos(a) * q, y, Math.sin(a) * q);

@@ -589,6 +589,8 @@ public final class JJKConfig {
         public boolean screenBlur = true;
         /** Gojo's Blue, Red and Purple, and all they turn into, drawn out of cubes ({@code /jjkvoxels} swaps it). Looks only. */
         public boolean voxels = true;
+        /** Cuts, burns and bruises on whoever has been in a fight ({@code /jjkwounds} turns them off and on). Looks only. */
+        public boolean wounds = true;
     }
 
     /**

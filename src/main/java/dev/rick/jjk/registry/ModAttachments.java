@@ -52,6 +52,11 @@ public final class ModAttachments {
             b -> b.persistent(dev.rick.jjk.mahito.Worn.CODEC)
                     .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(dev.rick.jjk.mahito.Worn.CODEC).cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
+    /** The marks fights have left on someone, for everyone to see ({@link dev.rick.jjk.core.wounds.Wounds}). Gone with the life they were dealt in. */
+    public static final AttachmentType<dev.rick.jjk.core.wounds.Wound.Body> WOUNDS = AttachmentRegistry.create(JJK.id("wounds"),
+            b -> b.persistent(dev.rick.jjk.core.wounds.Wound.Body.CODEC)
+                    .syncWith(dev.rick.jjk.core.wounds.Wound.Body.STREAM, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
     private ModAttachments() {}
 
     public static void init() {}

@@ -83,6 +83,7 @@ public final class Bootstrap {
             if (status.locksActions) dev.rick.jjk.core.combat.Combat.state(entity).stopGuard();
         });
 
+        dev.rick.jjk.core.wounds.Wounds.init();
         dev.rick.jjk.core.character.AwakeningGain.init();
         dev.rick.jjk.core.utility.Utilities.init();
 

@@ -84,7 +84,12 @@ public final class HitResolver {
             float before = target.getHealth() + target.getAbsorptionAmount();
             // Between players the numbers are on a 100-health scale (a finisher is a kill whatever the scale).
             float blow = hit.finisher ? damage : Duel.deals(hit.attacker, target, damage);
-            Duel.land(hit.attacker, target, () -> target.hurtServer(level, src, blow));
+            dev.rick.jjk.core.wounds.Wounds.landing(hit);
+            try {
+                Duel.land(hit.attacker, target, () -> target.hurtServer(level, src, blow));
+            } finally {
+                dev.rick.jjk.core.wounds.Wounds.landing(null);
+            }
             // (What it dealt is told on the move's own scale: the meter fills and the combo counts as against anything else.)
             dealt = Math.max(0, before - (target.getHealth() + target.getAbsorptionAmount())) / Duel.scale(hit.attacker, target);
             if (target.isDeadOrDying()) dealt = Math.max(dealt, damage);
