@@ -5,109 +5,98 @@ and using it, and you have their kit. Status: **design, nothing built yet.**
 
 ## The rule for all six
 
-These are **original places with original stories**. No location, shot, line or event is taken from the show or manga, and
-none of its characters appear; the only person in a scene is the player. The reward is **the item already in the mod**
-(`firstdeath/Keepsakes.java`), with its existing model, and each place has its own reason for that object to be there.
+Each item is a powerful object that is **exactly what the mod already says it is**. Nobody could destroy it or use it, so
+somebody built a place to **contain** it. The containment is failing, and the place has started to act like the thing inside.
+You walk in, survive it by doing the one thing that kit is about, and it lets you take it.
 
-Every scene is **60 seconds (1200 ticks)**: **arrive** → **test** → **low point** → **answer** (the biggest picture in the
-scene, after one full silence) → **item** (it is in your hand, the view comes back, and you use it yourself with a right
-click: that is when the kit arrives). Escape skips to the end and still gives the item.
+The places, their dangers and their stories are **our own**. No location, shot, line or event from the show or manga is
+restaged and none of its characters appear; the only person in a scene is the player. Through the scene the object stays
+shut in its container, which is our own design. At the end the container opens and the mod's existing item is in your hand.
 
-**The scene is about its item.** The place shows what the object is for in the first act, the answer only works because of
-it, and the end leaves it with you for a reason. Test: swap in another item, and the story must stop making sense.
+Every scene is **60 seconds (1200 ticks)**: **arrive** → **it wakes** → **low point** → **answer** (after one full silence)
+→ **item** (the view comes back and you use it with a right click: that is when the kit arrives). Escape skips to the end
+and still gives the item. Test: swap in another item, and the story must stop making sense.
 
 ## The six
 
-### 1. The Long Span (Gojo's kit) · blindfold
-- **Story:** the bridge lies to your eyes. Everyone who crossed it did so blind, and tied their cloth to the rail after.
+### 1. The Long Span (Gojo's kit) · holds the blindfold
+- **Why it is here:** nothing can get close to it. So they put it at the end of a bridge and let distance be the lock.
 - **Place:** mountains. A pale bridge to a round tower, seven arches each smaller than the last. Calcite, quartz, prismarine,
-  blue glass; hundreds of strips of cloth on the rails.
+  blue glass. **Container:** a sphere of blue glass rings, turning.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | You walk. Cloths stir on the rails. The tower gets no closer | From the gorge floor, tiny figure |
-| 10-22 | You run. The arches fall away behind you, and the tower slides farther off | Low behind your heels |
-| 22-34 | The tower's top breaks and comes down at you. Nowhere is left to go | Straight down, the shadow growing |
-| 34-39 | You look at the cloths. You understand, and shut your eyes. Silence | Close; the picture goes dark at the edges |
-| 39-49 | One palm up. The stone stops a hand's width away, all of it. You walk on, eyes shut, and it leans aside | One long orbit through the hanging stone |
-| 49-56 | Ten steps, and you are there: the tower was always this near. One last cloth lifts off the rail into your hand | The bridge from above, short after all |
-| 56-60 | The stone drops behind you. The view returns, the blindfold in your hand | Wide |
+| 0-12 | You walk; the tower gets no closer. Other people's footprints stop halfway | From the gorge floor, tiny figure |
+| 12-24 | It notices you. The arches drop away behind, the tower slides off. You run | Low behind your heels |
+| 24-38 | The tower's top breaks and falls on you. You stop chasing, and raise one palm. Silence | Straight down, the shadow growing |
+| 38-50 | It all halts a hand's width away. Now the distance is yours. You walk on, and the stone leans aside | One long orbit through the hanging stone |
+| 50-60 | The rings slow and open. The stone drops behind you; the item is in your hand | Close, then wide |
 
-### 2. The Drop Forge (Yuji's kit) · cursed finger
-- **Story:** the pit's guardian is a giant stone fist on a chain. It has four fingers. The fifth broke off on the only person
-  who ever hit it back.
-- **Place:** badlands and savanna. A sunken pit, stepped seats, cracked iron floor. Blackstone, iron, red terracotta.
+### 2. The Sealed Pit (Yuji's kit) · holds the cursed finger
+- **Why it is here:** it can't be destroyed and it draws curses. So they buried it under a weight, behind hundreds of seals.
+- **Place:** badlands and savanna. A sunken pit in rings, paper seals on chains, a huge iron weight above. Blackstone, iron,
+  red terracotta, soul fire. **Container:** a squat iron coffer, riveted shut, wrapped in chain.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-9 | Down the steps. Above hangs the fist, with a gap where one finger was. The gate falls shut | Up the chain, to the gap |
-| 9-22 | It drops; you dive clear. Again, closer. The floor buckles | Fast side shots; one from the fist, falling |
-| 22-34 | The third you catch on both arms. It drives you to one knee | Low and close, sparks |
-| 34-40 | It lifts, higher than before. In the crater under you: the outline of someone's feet, set wide. You put yours in them. Silence | Straight down on the footprints |
-| 40-49 | You hit it, exactly at the gap. One beat of nothing; then it cracks from there to the wrist, and bursts | Side-on, level with your fist |
-| 49-56 | Under the last slab, where it fell long ago, is the missing one, small and dark now. It is in your hand | Dust clearing round you |
-| 56-60 | The gate opens. The view returns, the finger in your hand | From the top seats |
+| 0-10 | Down the rings. The seals are black, and more curl up as you pass | Behind your shoulder |
+| 10-23 | The last seal burns. The fires turn red; the chains leave the coffer and come for you | Fast, low, chains crossing the lens |
+| 23-39 | They hold your arms while the weight comes down. They slacken: an offer. You wrap them round your fist instead. Silence | Its shadow closing; then the fist |
+| 39-49 | You hit the weight as it lands. One beat of nothing, then it cracks from your fist up and bursts | Side-on, then wide |
+| 49-60 | Every chain falls dead. The coffer gives up its lid; the item is in your hand | From the top ring, fires going out |
 
-### 3. The Counting House (Hakari's kit) · scratch-off ticket
-- **Story:** the house has never paid out. It papers its walls with losing tickets. One was never scratched.
-- **Place:** plains and desert. A sinking hall, ticket-covered walls, a balance scale three storeys high. Dark oak, gold,
-  emerald, copper bulbs.
+### 3. The Counting House (Hakari's kit) · holds the scratch-off ticket
+- **Why it is here:** luck goes mad around it. So they locked it in a house where every game is fixed to lose.
+- **Place:** plains and desert. A sinking hall, coin drawers up every wall, a scale three storeys high. Dark oak, gold,
+  emerald, copper bulbs. **Container:** a brass strongbox with six dials, on one pan of the scale.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | Lamps light row by row over a million dead tickets. One in a glass case still has its silver | Gliding down the aisle |
-| 10-22 | The case opens when you put all you have on the scale. The house answers with a ton of gold, and the floor tips | Up the arm of the scale |
-| 22-34 | The ticket is blown loose. You go after it, drawer to drawer, down the tilting hall | Racing beside the paper |
-| 34-40 | You have it, over the drop. You could stop here. You laugh. Silence | Close on your face, then the empty pan far below |
-| 40-49 | You jump onto the pan, ticket and all. It slams down; the gold goes up; every ticket tears off the walls | Under the pan, then a storm of paper and gold |
-| 49-56 | You stand in the middle of it, the one unscratched ticket in the world in your hand | One full orbit |
-| 56-60 | The hall settles level. The view returns: scratch it | Wide |
+| 0-10 | Lamps light row by row. Every wheel and drawer in the hall starts to twitch | Gliding down the aisle |
+| 10-24 | The house plays you: the floor tips, stairs fold, every way you pick is the wrong one | Racing beside you |
+| 24-39 | You hang over the drop. One safe ledge, and one long jump to the empty pan. You laugh. Silence | Your face, then the pan far below |
+| 39-50 | You jump. The pan slams down, the scale throws the strongbox up, every drawer bursts | Under the pan, then a storm of gold |
+| 50-60 | Six dials spin, and all stop on the same face. It opens as you catch it; the item is in your hand | One full orbit |
 
-### 4. The Twin Bells (Yuta's kit) · cursed ring
-- **Story:** the two bells hang on one rope, joined in the middle by a ring. The ring slipped, and since then neither sounds
-  and both towers lean toward the gap.
-- **Place:** cherry grove. Two leaning towers, a rope bridge, white terracotta, cherry wood, pink glass, candles.
-
-| Seconds | What happens | Camera |
-|---|---|---|
-| 0-12 | You climb and pull the rope. No sound: its end hangs loose, frayed where something held it | Rising outside the tower as you climb |
-| 12-24 | The candles go out floor by floor. On the bridge, caught between two planks, something glints | Down the stairwell; then across the gap |
-| 24-35 | You run for it. The bridge lets go behind you. You catch it, and the far rope, with one hand each | Level, both towers in frame |
-| 35-41 | You hang between them, a rope in each hand, the ring in your teeth. The dark reaches you. Silence | Very close |
-| 41-50 | You pull both ends through the ring. It holds. The towers straighten, and both bells sound; petals roll over the forest, every candle lights | Pulling back, farther and farther |
-| 50-56 | The rope has knotted itself; it no longer needs a ring. It drops into your palm | Close, two lights in your eyes |
-| 56-60 | The bridge is whole. The view returns, the ring in your hand | Long, still |
-
-### 5. The Last Light (Ryu's kit) · comb
-- **Story:** the lamp's light comes out tangled. The first keeper built a great brass comb in front of it to pull every ray
-  straight, and cleaned its teeth with a small one.
-- **Place:** beach and stony shore. A squat lighthouse, a tower-high brass comb before the lamp. Deepslate, copper, cyan
-  glass.
+### 4. The Twin Bells (Yuta's kit) · holds the cursed ring
+- **Why it is here:** something in it can't bear to be left. So they hung it between two bells, rung day and night to keep it
+  company. Then the ringers went.
+- **Place:** cherry grove. Two towers pulled toward each other, a rope bridge, white terracotta, cherry wood, pink glass,
+  candles. **Container:** a small paper lantern on the rope between them, tied shut.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | Storm. You shoulder the door open. A small comb hangs on a nail under a row of keepers' names | From the sea; then the nail |
-| 10-21 | You throw the lever. Light spills everywhere, weak, in knots: the great comb is caked with salt | Inside, light crawling on the walls |
-| 21-33 | A wave higher than the tower stands up at sea. You take the small one and rake the teeth clear, one by one, fast | Your hands; the wave past them |
-| 33-41 | The last tooth. The rays snap straight, side by side. You throw your weight on the lever and hold it. Silence | Along the teeth, rays lining up |
-| 41-50 | All of it goes at once. The beam cuts the wave, the storm and the clouds | From far out: a thread, then a white sky |
-| 50-56 | The great comb has melted. Only the small one is left, warm, in your hand | Close, steam |
-| 56-60 | A clean strip of sky. The view returns, the comb in your hand | Behind you, looking out |
+| 0-12 | You climb and pull the rope. No sound; something is holding it still | Rising outside the tower |
+| 12-25 | The candles go out floor by floor. The dark isn't chasing you; it is keeping you | Down the stairwell |
+| 25-40 | On the bridge the ropes let go one by one. You reach the lantern. You could cut it loose. You hold out an open hand. Silence | Level, both towers; then very close |
+| 40-51 | The dark takes your hand. Both bells swing in time and sound; petals roll over the forest, every candle lights | Pulling back, farther and farther |
+| 51-60 | The knot on the lantern undoes itself; the item is in your hand | Long, still |
 
-### 6. The Quiet Weir (Miwa's kit) · worn katana
-- **Story:** each winter somebody has to cut the falling water once, or the river forgets to move. The sword is worn from
-  hundreds of single cuts. Nobody came this year.
-- **Place:** snowy taiga. A low hall over a black pool, a sheet of water before a stone stand. Spruce, dark prismarine, ice.
+### 5. The Last Light (Ryu's kit) · holds the comb
+- **Why it is here:** it never stops giving off power. So they set it behind a lens and burned the power off out to sea.
+- **Place:** beach and stony shore. A squat lighthouse with a lens far too big for it. Deepslate, copper, cyan glass.
+  **Container:** a copper lamp housing with no door.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | Snow. Inside, the pool is freezing from the edges. Beyond the falling water stands the sword, its grip worn thin | One long, level side view |
-| 12-24 | You cross. On the beam above: hundreds of notches, one a year. The lanterns go out behind you | Along the notches to the bare wood |
-| 24-34 | Shapes of ice stand up in the pool and close in. You keep walking. You kneel | Slow, their edges passing the lens |
-| 34-42 | Your hand closes on the grip. You wait. The ice reaches your sleeve. Silence. One drop leaves the beam | Extreme close on the drop |
-| 42-49 | One cut. A white line across the picture. The water hangs in two halves; the ice breaks, everywhere | Flat and wide, held |
-| 49-56 | The river moves again. A new notch is in the beam. The stand has crumbled: this one was the sword's last winter here | Up to the beam, down to the empty stand |
-| 56-60 | Every lantern comes back. The view returns, the katana in your hand | The opening view, now lit |
+| 0-10 | Storm. The light has been dead for years, and the walls hum. The copper is bulging | From the sea, low |
+| 10-23 | It has nowhere to go. Rivets fly, stairs glow, the storm leans in over the tower | Inside, sparks past the lens |
+| 23-39 | A wave higher than the tower stands up. You don't hold the power back: you turn the lens to face it, feet sliding. Silence | Seams, hands, feet |
+| 39-50 | Years of it, at once. The beam goes through the wave, the storm and the clouds | From far out: a thread, then a white sky |
+| 50-60 | The housing cools and folds open; the item is in your hand, under a strip of clean sky | Behind you, looking out |
+
+### 6. The Quiet Weir (Miwa's kit) · holds the worn katana
+- **Why it is here:** it answers any movement near it with a cut. So they stood it in the one place nothing moves.
+- **Place:** snowy taiga. A low hall over a black pool, one sheet of water before a stone stand. Spruce, dark prismarine,
+  ice, blue lanterns. **Container:** a block of clear ice, standing in the stone.
+
+| Seconds | What happens | Camera |
+|---|---|---|
+| 0-12 | You step in, and the sound of the snow stops. A flake drifts in after you and is halved in the air | One long, level side view |
+| 12-25 | You cross, slowly. Each ripple you make comes back as a line across the floor. The lanterns go out | Still; only the dark moves |
+| 25-41 | Cuts close in: sleeve, cheek. You kneel at the ice, and stop. Not a breath. Silence. One drop leaves the beam | Extreme close on the drop |
+| 41-50 | You move once, before it can. One white line; the falling water hangs in two halves | Flat and wide, held |
+| 50-60 | The ice parts along the same line; the item is in your hand. The water closes, the lanterns return | The opening view, now lit |
 
 ## The bar for the structures
 
@@ -120,12 +109,11 @@ it, and the end leaves it with you for a reason. Test: swap in another item, and
 
 ## The bar for the animation
 
-- The item, or a sign of it (a glow, a glint), is on screen in the first third of every scene.
-- Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each item is taken and used in its own way. Anticipation, contact,
+- The container is on screen in the first third of every scene.
+- Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each container opens in its own way. Anticipation, contact,
   follow-through and settle in each; weight in the hips; feet planted (docs/ANIMATION.md).
-- The hand meets the item: the item is drawn in the world until the contact tick and in the fist from that tick, same place,
-  same size.
-- Moving set pieces (stone, hammer, scale, bells, lens, water) are drawn for the scene only. The real blocks never change,
+- The hand meets the container on the contact tick, exactly. The existing item is given to the player as it opens.
+- Moving set pieces (stone, chains and weight, scale, bells, lens, water) are drawn for the scene only. The real blocks never change,
   so nothing can be left broken.
 - Cameras come from the shot kit (`client/camera/Shots`), stay out of walls, and obey Reduced Camera Motion.
 - Sound: a bed that builds act by act, one great hit, one full silence before it, from sounds already in the mod or vanilla.
