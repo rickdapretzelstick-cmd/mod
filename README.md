@@ -3,6 +3,14 @@
 Fabric mod for **Minecraft 26.3** (Java 25, Fabric API). Install the jar plus Fabric API. The latest build is
 [`release/jujutsu-0.1.0.jar`](release/jujutsu-0.1.0.jar).
 
+## Mahito (in progress)
+
+`/jjk character mahito`. Only **Idle Transfiguration (R)** is built so far; his moves 1-4, ultimate and domain are not.
+
+- A bare-hand killing blow doesn't kill: the body is remade, voxel by voxel, into whatever is picked on his wheel.
+- **Hold R** for the wheel (release to pick, right-click to forget one). **Double-tap R** keeps the last creature he transfigured. Anything can be kept except the ender dragon, the wither and the warden.
+- **Players live on as the creature** (or die, if he turns that round in the middle of the wheel): its size, eye height, view, health, speed and abilities, with **R** for its special power. No kit and no items until it wears off (`mahito.playerTicks`, 45 s), then they are back with half their health. Killed as the creature, they are dead.
+
 ## Controls
 
 The Jujutsu Shenanigans PC layout. In combat mode 1-4, Q and F belong to the mod (the hotbar, drop and offhand swap on

@@ -21,7 +21,7 @@ ROOT = os.path.dirname(HERE)
 SND = os.path.join(ROOT, "src/main/resources/assets/jjk/sounds")
 ALLOWED = {"CC0 1.0"}
 GENERATORS = {"tools/build_sounds.py", "tools/gen_clean_sounds.py", "tools/gen_miwa_sounds.py",
-              "tools/gen_impact_sounds.py"}
+              "tools/gen_impact_sounds.py", "tools/gen_mahito_sounds.py"}
 
 
 def main():

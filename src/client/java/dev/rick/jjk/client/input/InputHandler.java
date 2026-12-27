@@ -129,6 +129,17 @@ public final class InputHandler {
     public static void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (player == null) return;
+        if (dev.rick.jjk.mahito.Worn.locks(player)) {
+            // Somebody else's body: no kit, only what it can do (R).
+            boolean struck = false;
+            while (KEYS.get(AbilitySlot.SKILL_5).consumeClick()) struck = true;
+            for (KeyMapping k : KEYS.values()) while (k.consumeClick()) {}
+            while (switchKey.consumeClick()) {}
+            attackHeld = heavyStarted = false;
+            for (AbilitySlot s : AbilitySlot.values()) if (DOWN.containsKey(s)) DOWN.put(s, false);
+            dev.rick.jjk.client.mahito.WornClient.keys(mc, player, struck);
+            return;
+        }
         while (modeKey.consumeClick()) dev.rick.jjk.client.CombatMode.toggle();
         while (characterKey.consumeClick()) {
             if (dev.rick.jjk.core.character.CharacterService.menuLocked(player)) {
@@ -181,6 +192,12 @@ public final class InputHandler {
             if (slot == AbilitySlot.SKILL_5 && dev.rick.jjk.client.hud.RhythmClient.active()) {
                 if ((down && !was) || (clicked && !down)) dev.rick.jjk.client.hud.RhythmClient.press();
                 DOWN.put(slot, down);
+                continue;
+            }
+            // Mahito's touch and his wheel share a key.
+            if (slot == AbilitySlot.SKILL_5 && dev.rick.jjk.client.mahito.SoulWheelKeys.active()) {
+                DOWN.put(slot, false);
+                dev.rick.jjk.client.mahito.SoulWheelKeys.tick(mc, player, down, clicked, canAct);
                 continue;
             }
             if (down != was) {
@@ -265,6 +282,16 @@ public final class InputHandler {
             }
         }
         return best != null ? best.getId() : -1;
+    }
+
+    /** A press and its release, at once. */
+    public static void tap(LocalPlayer player, AbilitySlot slot) {
+        sendAbility(player, slot, true);
+        sendAbility(player, slot, false);
+    }
+
+    public static KeyMapping key(AbilitySlot slot) {
+        return KEYS.get(slot);
     }
 
     /** The key currently bound to a slot, as the player set it in Controls (short enough for a HUD badge). */

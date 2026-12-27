@@ -114,6 +114,11 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
+        // Mahito: his hands, his marks, and what comes apart.
+        if (p.id().startsWith("mahito_")) {
+            MahitoFx.play(p, level, pos, dir, s, mine, now);
+            return;
+        }
         // Kasumi Miwa (New Shadow Style): her circle, draws, cut lines, scabbard and thrusts.
         if (p.id().startsWith("miwa_")) {
             MiwaFx.play(p, mc, level, pos, dir, s, mine, now);

@@ -45,6 +45,7 @@ public final class Bootstrap {
         Characters.register(new dev.rick.jjk.yuta.YutaCharacter());
         Characters.register(new dev.rick.jjk.ryu.RyuCharacter());
         Characters.register(new dev.rick.jjk.miwa.MiwaCharacter());
+        Characters.register(new dev.rick.jjk.mahito.MahitoCharacter());
         dev.rick.jjk.yuta.YutaBeamCounter.register();
         dev.rick.jjk.ryu.RyuBeamCounter.register();
         dev.rick.jjk.core.anim.AnimRecovery.init();
@@ -66,6 +67,8 @@ public final class Bootstrap {
         dev.rick.jjk.core.domain.structure.DomainStructures.init();
         dev.rick.jjk.core.world.WorldRestoration.init();
         dev.rick.jjk.core.fx.BlackFlash.init();
+        dev.rick.jjk.mahito.Shapes.init();
+        dev.rick.jjk.mahito.Worn.init();
 
         // Anything that locks casting interrupts whatever the entity was doing.
         CombatEvents.STATUS_APPLIED.add((entity, status, ticks) -> {

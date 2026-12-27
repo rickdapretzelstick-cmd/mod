@@ -53,6 +53,7 @@ public final class JJKConfig {
     public Yuta yuta = new Yuta();
     public Ryu ryu = new Ryu();
     public Miwa miwa = new Miwa();
+    public Mahito mahito = new Mahito();
     public BeamClash beamClash = new BeamClash();
     public Progression progression = new Progression();
     public MasteryRules mastery = new MasteryRules();
@@ -1573,6 +1574,30 @@ public final class JJKConfig {
         public int emergencyChannelTicks = 60;
     }
 
+    /** Mahito (Idle Transfiguration): his marks, the touch that spends them, and what he makes. Ticks unless noted. */
+    public static final class Mahito {
+        public float maxCursedEnergy = 100, regenPerSecond = 5;
+        /** Bare hits leave up to this many marks, for this long after the last one. */
+        public int marks = 3, markTicks = 160;
+        // R · Idle Transfiguration
+        public float touchCost = 15;
+        public int touchCooldown = 140, touchTick = 8, touchStun = 20, touchSlow = 40;
+        public double touchReach = 2.6, touchStep = 2.6;
+        public float touchDamage = 12, markDamage = 8;
+        /** With every mark spent, the touch finishes anything with no more health than this when it is whole (never a player). */
+        public float finishHealth = 120;
+        /** How long a body takes to become another (the sound and the picture are cut to it). */
+        public int changeTicks = 64;
+        /** How long a transfigured player stays the creature (after the change), and the share of their health they come back with. */
+        public int playerTicks = 900;
+        public float playerBackHealth = 0.5f;
+        /** How hard he steps back from a body that starts to change. */
+        public double stepOff = 0.62;
+        /** The most that fight for him at once (the oldest falls apart), and a beast made of an ordinary person. */
+        public int maxServants = 4;
+        public float beastHealth = 40, beastDamage = 6;
+    }
+
     /**
      * Kasumi Miwa (New Shadow Style): four moves and Batto Circle, the stance (her Simple Domain) that turns 1, 3 and 4
      * into their draw-cut forms (docs/MIWA_MOVESET.md). Ticks unless noted; distances in blocks. Each move's hit ticks
@@ -1775,6 +1800,7 @@ public final class JJKConfig {
     private void fillNulls() {
         if (general == null) general = new General();
         if (miwa == null) miwa = new Miwa();
+        if (mahito == null) mahito = new Mahito();
         if (resources == null) resources = new Resources();
         if (melee == null) melee = new Melee();
         if (guard == null) guard = new Guard();

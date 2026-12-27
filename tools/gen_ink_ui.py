@@ -256,6 +256,13 @@ def mark(strokes, seed):
             d.ellipse([(x - k) * q, (y - k) * q, (x + k) * q, (y + k) * q], fill=0 if len(s) > 4 else 255)
     return np.asarray(im) / 255.
 
+# (New ones go last: each symbol's brush is seeded by its place in the list.)
+MARKS.update({
+    # Mahito: an open hand
+    'idle_transfiguration': [L(4.7, 9.4, 4.1, 3.6, 1.7, 1.2, .2), L(7, 8.6, 6.9, 1.6, 1.7, 1.2, .2), L(9.3, 8.6, 9.7, 2, 1.7, 1.2, .2), L(11.3, 9.6, 12.6, 4.2, 1.6, 1.1, .2),
+                             L(4.6, 12, 1.6, 8.8, 1.7, 1.2, .2), O(8, 11.2, 3.7), cut(O(8, 11.2, 1.5))],
+})
+
 
 def main():
     os.makedirs(OUT, exist_ok=True)

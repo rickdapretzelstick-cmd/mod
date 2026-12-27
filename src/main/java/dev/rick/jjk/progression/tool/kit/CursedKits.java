@@ -95,6 +95,8 @@ public final class CursedKits {
     public static void update(ServerPlayer p) {
         AbilityCaster c = Casters.get(p);
         CursedToolKit want = equipped(p);
+        // (Transfigured: no hands to hold it.)
+        if (dev.rick.jjk.mahito.Worn.locks(p)) want = null;
         JJKCharacter had = c.toolKit();
         // Drawn or holstered: the player's choice (X), drawn at first for someone with no technique beside it; never
         // drawn while their Combat Mode is off (it comes back out when Combat Mode does).

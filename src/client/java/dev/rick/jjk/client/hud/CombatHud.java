@@ -109,6 +109,8 @@ public final class CombatHud {
             java.util.Map.entry("no_idea", meta("I had no idea...", 0xFFFFC04A)),
             java.util.Map.entry("dessert", meta("This is what dessert is like!", 0xFFFFC04A)),
             java.util.Map.entry("not_invited", meta("You weren't invited.", 0xFFFFC04A)),
+            // Mahito
+            java.util.Map.entry("idle_transfiguration", meta("Idle Transfiguration", 0xFF8FB4CC)),
             // Miwa (New Shadow Style)
             java.util.Map.entry("three_beat", meta("Three-Beat Form", 0xFFE6F0FF)),
             java.util.Map.entry("batto_circle", meta("Batto Circle", 0xFF9DB8F0)),
@@ -273,6 +275,7 @@ public final class CombatHud {
 
     private static float ceCost(String id, JJKConfig cfg) {
         return switch (id) {
+            case "idle_transfiguration" -> cfg.mahito.touchCost;
             case "blue" -> cfg.blue.cost;
             case "red" -> cfg.red.cost;
             case "teleport" -> cfg.teleport.cost;

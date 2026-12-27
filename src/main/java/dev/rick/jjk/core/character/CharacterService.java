@@ -45,6 +45,7 @@ public final class CharacterService {
     public static String switchBlocked(LivingEntity entity) {
         AbilityCaster c = Casters.get(entity);
         if (!entity.isAlive()) return "You can't switch while dead.";
+        if (dev.rick.jjk.mahito.Worn.locks(entity)) return "You are not yourself.";
         if (c.isCasting() || !c.overlays().isEmpty()) return "Finish your technique first.";
         if (c.melee.isCommitted()) return "Finish your attack first.";
         if (c.isAwakened()) return "You can't switch while awakened.";
@@ -94,7 +95,8 @@ public final class CharacterService {
             player.setAttached(ModAttachments.CHARACTER, "");
             id = "";
         }
-        if (id != null && !id.isEmpty()) assign(player, Characters.get(id));
+        // (Transfigured when they left: they get it back when they are themselves again.)
+        if (id != null && !id.isEmpty() && !dev.rick.jjk.mahito.Worn.locks(player)) assign(player, Characters.get(id));
         else sync(player);
     }
 

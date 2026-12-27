@@ -19,6 +19,7 @@
       "dev.rick.jjk.test.MiwaGameTests",
       "dev.rick.jjk.test.MiwaUltimateTests",
       "dev.rick.jjk.test.MiwaDomainTests",
+      "dev.rick.jjk.test.MahitoGameTests",
       "dev.rick.jjk.test.DuelTests",
       "dev.rick.jjk.test.MovesetAuditTests",
       "dev.rick.jjk.test.BeamClashMatchupTests",

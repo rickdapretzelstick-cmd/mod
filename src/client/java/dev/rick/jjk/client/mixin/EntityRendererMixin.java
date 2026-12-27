@@ -30,6 +30,7 @@ public abstract class EntityRendererMixin {
         if (entity instanceof LivingEntity le) {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.extract(le, state, partialTicks);
             dev.rick.jjk.client.render.NeverStill.extract(le, state, partialTicks);
+            dev.rick.jjk.client.mahito.Flesh.extract(le, state);
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);
             state.setData(PoseKeys.FRAME, f);

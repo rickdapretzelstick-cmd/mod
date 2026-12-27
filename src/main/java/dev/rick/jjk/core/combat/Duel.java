@@ -35,7 +35,8 @@ public final class Duel {
     }
 
     public static boolean on(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {
-        return attacker instanceof Player && target instanceof Player && attacker != target && Casters.active(target) != null;
+        return attacker instanceof Player && target instanceof Player && attacker != target
+                && (Casters.active(target) != null || dev.rick.jjk.mahito.Worn.locks(target));
     }
 
     /** What one point of a move's damage is worth in {@code target}'s health. */

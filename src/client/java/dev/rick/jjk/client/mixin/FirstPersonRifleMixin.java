@@ -19,6 +19,11 @@ public abstract class FirstPersonRifleMixin {
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void jjk$rifle(float partialTicks, PoseStack poseStack, SubmitNodeCollector collector, PlayerRenderState playerState,
                            FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
+        // Another creature's body has no hands to show.
+        if (dev.rick.jjk.mahito.Worn.locks(net.minecraft.client.Minecraft.getInstance().player)) {
+            ci.cancel();
+            return;
+        }
         var avatar = playerState.avatarRenderState;
         RifleStance.View v = avatar == null ? null : avatar.getData(RifleStance.VIEW);
         if (v == null) return;
