@@ -4,10 +4,9 @@ import dev.rick.jjk.core.wounds.Wound;
 import net.minecraft.util.Mth;
 
 /**
- * What each kind of mark looks like, a point at a time. A cut is a thin dark line with wet red lips and runs down from
- * itself; a bruise is blotches going from purple to a sick yellow, split open if it was hard enough; a graze is a handful of
- * thin parallel scratches with dirt in them; a hole is small, dark and bleeds; a burn is char with raw skin round it, and
- * cracks that go on glowing.
+ * What each kind of mark looks like, a pixel of the skin at a time, in flat colours: a blade leaves two or three small
+ * square nicks with a blot of blood round each; a graze is a scatter of it; a bruise is a darker patch with a little blood in it; a burn is
+ * blackened pixels, a few of which go on glowing. The hardest blows leave a small square hole.
  */
 final class WoundPaint {
     /** The point being painted, 0..1 each; how much of a mark is on it at all; and how much of it can glow. */
@@ -31,13 +30,13 @@ final class WoundPaint {
         // It draws in as it heals.
         float shrink = 0.45f + 0.55f * left;
         reach = shrink * switch (w.kind()) {
-            case CUT -> 2.6f + 11 * k;
-            case BRUISE -> 1.3f + 4.6f * k;
-            case HOLE -> 0.6f + 1.5f * k;
-            case SCRAPE -> 1.8f + 6 * k;
-            case BURN -> 1.7f + 9.5f * k;
+            case CUT -> 1.6f + 3.4f * k;
+            case BRUISE -> 1.2f + 3.6f * k;
+            case HOLE -> 1 + 1.8f * k;
+            case SCRAPE -> 1.6f + 4.5f * k;
+            case BURN -> 1.4f + 5.4f * k;
         };
-        far = reach + 7;
+        far = reach + 3;
         dry = Mth.clamp((now - w.born()) / 900f, 0, 1);
     }
 
@@ -53,16 +52,6 @@ final class WoundPaint {
         g += ((color >> 8 & 255) / 255f - g) * a;
         b += ((color & 255) / 255f - b) * a;
         cover = Math.max(cover, a);
-    }
-
-    /** Darker, with what was there still showing through. */
-    private void stain(int color, float a) {
-        a = Mth.clamp(a, 0, 1);
-        if (a <= 0) return;
-        r *= 1 - a + a * (color >> 16 & 255) / 255f;
-        g *= 1 - a + a * (color >> 8 & 255) / 255f;
-        b *= 1 - a + a * (color & 255) / 255f;
-        cover = Math.max(cover, a * 0.8f);
     }
 
     private static int mix(int a, int b, float t) {
@@ -111,104 +100,80 @@ final class WoundPaint {
         frame(x, y, z);
         // Not out through the other side of them.
         if (in > 3.4f || in < -1) return;
-        int s = w.seed();
-        float grain = noise(x * 2.1f, y * 2.1f, z * 2.1f, s), d = Mth.sqrt(across * across + down * down + in * in);
-        float show = Math.min(1, left * 2.2f);
-        int wet = mix(0xA80E14, 0x4E0C0C, dry), deep = mix(0x5C050A, 0x2A0607, dry);
+        int s = w.seed(), i = Mth.floor(x), j = Mth.floor(y), k = Mth.floor(z);
+        float d = Mth.sqrt(across * across + down * down + in * in), own = hash(i, j, k, s), patch = noise(x * 0.55f, y * 0.55f, z * 0.55f, s);
+        // Its edge is uneven, by whole pixels, and it goes the way it came: pixel by pixel, from the outside in.
+        float rough = 0.7f * (patch - 0.5f) + 0.35f * (own - 0.5f);
+        if (own > 0.25f + 1.4f * left) return;
+        int blood = own > 0.7f ? mix(0x9E1B1B, 0x5A1614, dry) : own > 0.3f ? mix(0x861616, 0x4C1211, dry) : mix(0x6C1010, 0x3E0E0D, dry);
         switch (w.kind()) {
             case CUT -> {
-                float along = across * cos + down * sin, off = Math.abs(-across * sin + down * cos + 0.5f * (noise(along * 0.8f, s, 0, 3) - 0.5f)), out = (Math.abs(along) + Math.max(0, in) * 0.6f) / reach;
-                if (out < 1) {
-                    float wide = (0.28f + 0.85f * Mth.sqrt(w.size())) * Mth.sqrt(1 - out * out) * (0.5f + 0.5f * left);
-                    lay(wet, 0.5f * show * Mth.clamp(1 - (off - wide) / (0.7f + 0.9f * grain), 0, 1));
-                    if (off < wide + 0.22f) lay(wet, 0.95f * show);
-                    if (off < wide * 0.62f) lay(deep, show);
+                for (int n = 0; n < nicks(); n++) {
+                    float a = across - nick(n, cos), b = down - nick(n, sin);
+                    if (Mth.sqrt(a * a + b * b + in * in) / (1.25f + 1.4f * w.size()) + rough < 0.95f) lay(blood, 0.85f);
                 }
-                float edge = Mth.abs(cos) < 0.25f ? reach * 0.9f * Math.abs(sin) : across / cos * sin;
-                if (Math.abs(across) < Math.max(0.5f, Math.abs(cos) * reach * 0.85f)) run(x, z, down - edge, 1, wet, show);
+                if (nicked(x, y, z)) lay(0x2A0A0A, 1);
             }
             case BRUISE -> {
-                float q = d / reach + 0.55f * (grain - 0.5f);
-                if (q < 1.15f) {
-                    stain(0xC9B26A, 0.45f * show * Mth.clamp((1.15f - q) * 2.5f, 0, 1));
-                    stain(mix(0x9A4A62, 0x5C4F86, noise(x * 0.9f, y * 0.9f, z * 0.9f, s + 7)), 0.85f * show * Mth.clamp((0.85f - q) * 2.2f, 0, 1));
-                }
-                // Hard enough, and the skin goes.
-                if (w.size() > 0.05f) {
-                    float along = across * cos + down * sin, off = Math.abs(-across * sin + down * cos + 0.6f * (grain - 0.5f)), len = reach * 0.5f;
-                    if (Math.abs(along) < len && in < 1.2f) {
-                        float wide = 0.2f + 0.9f * w.size();
-                        if (off < wide + 0.3f) lay(wet, 0.85f * show);
-                        if (off < wide * 0.6f) lay(deep, show);
-                    }
-                    if (hash(Mth.floor(x * 2), Mth.floor(y * 2), Mth.floor(z * 2), s) > 0.93f && d < reach * 1.5f) lay(wet, 0.8f * show);
-                    if (Math.abs(across) < 0.8f + 4 * w.size()) run(x, z, down, 0.8f, wet, show);
-                }
+                float q = d / reach + rough;
+                if (q < 1.05f) lay(own > 0.5f ? 0x6B4560 : 0x5A3B58, 0.5f);
+                if (w.size() > 0.05f && q < 0.5f) lay(blood, 0.85f);
             }
             case HOLE -> {
-                float q = d + 0.5f * (grain - 0.5f);
-                lay(wet, 0.55f * show * Mth.clamp(1 - (q - reach) / 1.3f, 0, 1));
-                if (q < reach) lay(wet, show);
-                if (q < reach * 0.6f) lay(0x1C0406, show);
-                if (Math.abs(across) < reach) run(x, z, down, 1.3f, wet, show);
+                float q = d / reach + rough;
+                if (q < 0.9f) lay(blood, 0.88f);
+                if (Math.abs(across) < 0.51f && Math.abs(down) < 0.51f && in < 0.6f) lay(0x2A0A0A, 1);
             }
             case SCRAPE -> {
-                float along = across * cos + down * sin, off = -across * sin + down * cos, out = (Math.abs(along) + Math.max(0, in) * 0.7f) / reach;
-                if (out < 1 && Math.abs(off) < reach * 0.55f) {
-                    stain(0xB08E78, 0.6f * show * (1 - out));
-                    float line = off * 1.25f, one = Math.abs(line - Math.round(line));
-                    int row = Math.round(line);
-                    if (one < 0.24f && Math.abs(along + (hash(row, s, 0, 5) - 0.5f) * reach * 0.6f) < reach * (0.35f + 0.5f * hash(row, s, 1, 5))) lay(grain > 0.4f ? wet : deep, 0.9f * show);
-                }
+                if (d < reach && own > 0.62f) lay(blood, 0.75f);
             }
             case BURN -> {
-                float q = d / reach + 0.75f * (noise(x * 0.75f, y * 0.75f, z * 0.75f, s) - 0.5f) + 0.25f * (grain - 0.5f);
-                if (q >= 1.2f) return;
-                stain(0xD8705A, 0.75f * show * Mth.clamp((1.2f - q) * 3, 0, 1));
-                if (q < 0.92f) lay(mix(0x7A2A1C, 0x3A1812, grain), 0.75f * show * Mth.clamp((0.92f - q) * 5, 0, 1));
-                float char_ = Mth.clamp((0.72f - q) * 5, 0, 1);
-                lay(mix(0x120D0C, 0x2B211D, grain), 0.94f * show * char_);
-                // Through the char, cracks: raw where they have cooled.
-                float crack = Math.abs(noise(x * 1.15f + 9, y * 1.15f, z * 1.15f, s + 3) - 0.5f) + 0.35f * Math.abs(grain - 0.5f);
-                float open = Mth.clamp((0.13f - crack) * 14, 0, 1) * Mth.clamp((0.95f - q) * 4, 0, 1);
-                burnt = char_ > 0.5f;
-                lay(0x6E1A12, 0.7f * show * open * char_);
-                float rim = Mth.clamp(1 - Math.abs(q - 0.74f) * 9, 0, 1) * (grain > 0.42f ? 1 : 0.15f);
-                ember = Math.max(ember, show * Math.max(open, 0.8f * rim));
+                float q = d / reach + rough;
+                if (q >= 1.05f) return;
+                if (q > 0.8f) lay(0x6B3A2C, 0.6f);
+                else {
+                    lay(own > 0.66f ? 0x332824 : own > 0.33f ? 0x261D1A : 0x1C1513, 0.92f);
+                    burnt = true;
+                    // One pixel in four or so still has fire in it.
+                    float hot = hash(i, j, k, s + 31);
+                    if (hot > 0.7f) ember = 0.55f + 1.5f * (hot - 0.7f);
+                }
             }
         }
     }
 
-    /** Blood running down from it: each thread its own length, and no further yet than it has had time to. */
-    private void run(float x, float z, float below, float much, int wet, float show) {
-        if (below <= 0 || side == 2 || in > 1.5f) return;
-        int col = Mth.floor((side == 1 ? z : x) * 2);
-        float h = hash(col, w.seed(), 2, 11);
-        if (h < 0.52f) return;
-        float len = (h - 0.45f) * (3 + 26 * Mth.sqrt(w.size())) * much * 0.5f * (0.4f + 0.6f * left);
-        if (below < Math.min(len, 6.8f)) lay(wet, 0.92f * show);
+    private int nicks() {
+        return w.size() < 0.08f ? 1 : w.size() < 0.2f ? 2 : 3;
     }
 
-    /** Whether it has taken this block of the body out (its middle at x, y, z). Never much deeper than the clothes. */
-    boolean takes(float x, float y, float z, int part, int seed) {
+    /** How far along from the middle one of them is, across or down. */
+    private float nick(int n, float way) {
+        int all = nicks();
+        return all == 1 ? 0 : way * reach * (2f * n / (all - 1) - 1);
+    }
+
+    /** Whether one of them is this very pixel. */
+    private boolean nicked(float x, float y, float z) {
+        if (in > 1) return false;
+        float a = side == 1 ? z : x, d = side == 2 ? z : y, wa = side == 1 ? w.z() : w.x(), wd = side == 2 ? w.z() : w.y();
+        for (int n = 0; n < nicks(); n++) if (Mth.floor(a) == Mth.floor(wa + nick(n, cos)) && Mth.floor(d) == Mth.floor(wd + nick(n, sin))) return true;
+        return false;
+    }
+
+    /** Whether it has taken this block of the body out (its middle at x, y, z). Never deeper than a pixel. */
+    boolean takes(float x, float y, float z, int part) {
         float size = w.size();
         if (Math.abs(x - w.x()) > far || Math.abs(y - w.y()) > far || Math.abs(z - w.z()) > far) return false;
-        boolean head = part == Skin.HEAD;
-        if (head && w.from() == 0) return false;
+        if (part == Skin.HEAD && w.from() == 0 || w.kind() == Wound.Kind.SCRAPE) return false;
         frame(x, y, z);
-        if (in < 0) return false;
-        boolean out = switch (w.kind()) {
-            case CUT -> size > 0.09f && in < 1 && Math.abs(-across * sin + down * cos) < 0.62f && Math.abs(across * cos + down * sin) < reach * 0.55f;
-            case HOLE -> size > 0.07f && in < 1 && Math.abs(across) < 0.6f && Math.abs(down) < 0.6f;
-            case BRUISE -> size > 0.17f && in < 1 && across * across + down * down < 2.2f + 6 * size;
-            case BURN -> {
-                float q = Mth.sqrt(across * across + down * down) / (0.6f + 5.4f * Mth.sqrt(size));
-                yield size > 0.045f && (in < 1 && q < 1 || !head && size > 0.09f && in < 2 && q < 0.5f);
-            }
-            case SCRAPE -> false;
-        };
-        // They come back one at a time.
-        float h = hash(Mth.floor(x), Mth.floor(y), Mth.floor(z), w.seed());
-        return out && h > 0.16f && h < 0.1f + 1.1f * left;
+        if (in < 0 || in > 1) return false;
+        if (w.kind() == Wound.Kind.CUT) return size > 0.12f && left > 0.4f && nicked(x, y, z);
+        // A square, one or two across, that closes a size at a time.
+        float least = w.kind() == Wound.Kind.BURN ? 0.05f : w.kind() == Wound.Kind.BRUISE ? 0.2f : 0.1f;
+        if (size < least) return false;
+        int side = Math.round(Math.min(2, 1 + (size - least) * 8) * left);
+        float a = this.side == 1 ? z : x, d = this.side == 2 ? z : y, wa = this.side == 1 ? w.z() : w.x(), wd = this.side == 2 ? w.z() : w.y();
+        float a0 = Math.round(wa - side / 2f), d0 = Math.round(wd - side / 2f);
+        return a > a0 && a < a0 + side && d > d0 && d < d0 + side;
     }
 }

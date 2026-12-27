@@ -46,7 +46,7 @@ import java.util.Random;
 public final class BodyDamage {
     /** How many bodies can be painted at once. */
     private static final int SLOTS = 24;
-    private static final RenderType PLAIN = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/misc/white.png"));
+    private static final RenderType PLAIN = RenderTypes.entityCutout(JJK.id("textures/entity/plain.png"));
     private static final Random R = new Random();
 
     /** One painting of someone: what it looks like, what of it can shine, and what is missing from it. */
@@ -259,7 +259,7 @@ public final class BodyDamage {
                     // (Never the face.)
                     if (o.part == Skin.HEAD && k == 0) continue;
                     for (int n : on) {
-                        if (!all.get(n).takes(o.x + i + 0.5f, o.y + j + 0.5f, o.z + k + 0.5f, o.part, n)) continue;
+                        if (!all.get(n).takes(o.x + i + 0.5f, o.y + j + 0.5f, o.z + k + 0.5f, o.part)) continue;
                         out.set(o.block(i, j, k));
                         s.charred[o.part] |= body.wounds().get(n).kind() == Wound.Kind.BURN;
                         break;
@@ -330,7 +330,7 @@ public final class BodyDamage {
                         c = Math.round(235 * a) << 24 | (a > 0.75f ? 0xD6FFE6 : a > 0.4f ? 0x59FF9C : 0x16C765);
                     } else if (on.ember[p] > 0.05f && heat[on.whose[p]] > 0) {
                         // Each point flickers to itself, and whole patches breathe.
-                        float h = WoundPaint.hash(p & 255, p >> 8, 0, 9), breathe = WoundPaint.noise(o.px[t] * 0.6f, o.py[t] * 0.6f - now * 0.11f, o.pz[t] * 0.6f + now * 0.05f, 4);
+                        float h = WoundPaint.hash((p & 255) / Skin.FINE, (p >> 8) / Skin.FINE, 0, 9), breathe = WoundPaint.noise(o.px[t] * 0.6f, o.py[t] * 0.6f - now * 0.11f, o.pz[t] * 0.6f + now * 0.05f, 4);
                         float f = on.ember[p] * heat[on.whose[p]] * (0.45f + 0.75f * breathe) + 0.24f * (Mth.sin(now * (0.7f + h) + h * 40) * on.ember[p] * heat[on.whose[p]]);
                         int[] hot = HOT[body.wounds().get(on.whose[p]).hue().ordinal()];
                         if (f > 0.08f) c = Math.round(255 * Math.min(1, f * 2.6f)) << 24 | hot[f > 0.72f ? 0 : f > 0.34f ? 1 : 2];
@@ -464,7 +464,7 @@ public final class BodyDamage {
                     int i = b % o.w, j = b / o.w % o.h, k = b / o.w / o.h;
                     if (j < from || j >= to) continue;
                     float x = ox + i, y = oy + j, z = oz + k, h = WoundPaint.hash(i, j, k, 21);
-                    int base = charred ? (h > 0.7f ? 0x4A1712 : h > 0.35f ? 0x241815 : 0x17100E) : h > 0.6f ? 0x7A1218 : h > 0.3f ? 0x5E0C12 : 0x480A0E;
+                    int base = charred ? (h > 0.5f ? 0x2A1F1B : 0x211815) : h > 0.5f ? 0x4E1414 : 0x431010;
                     // Each side of the gap that is still body.
                     if (i > 0 && !out.get(b - 1)) quad(pose, buf, x, y, z, x, y, z + 1, x, y + 1, z + 1, x, y + 1, z, 1, 0, 0, base, light, over);
                     if (i < o.w - 1 && !out.get(b + 1)) quad(pose, buf, x + 1, y, z, x + 1, y + 1, z, x + 1, y + 1, z + 1, x + 1, y, z + 1, -1, 0, 0, base, light, over);

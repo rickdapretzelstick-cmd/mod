@@ -50,21 +50,21 @@ final class Skin {
         private void wrap(int u, int v, boolean over) {
             // As the game lays a box out: right side, front, left side, back along the bottom row; top and bottom above them.
             for (int j = 0; j < h * FINE; j++) {
-                float y = (j + 0.5f) / FINE;
+                float y = mid(j);
                 for (int i = 0; i < d * FINE; i++) {
-                    float t = (i + 0.5f) / FINE;
+                    float t = mid(i);
                     put(u, v + d, i, j, 0, y, d - t, over);
                     put(u + d + w, v + d, i, j, w, y, t, over);
                 }
                 for (int i = 0; i < w * FINE; i++) {
-                    float t = (i + 0.5f) / FINE;
+                    float t = mid(i);
                     put(u + d, v + d, i, j, t, y, 0, over);
                     put(u + d + w + d, v + d, i, j, w - t, y, d, over);
                 }
             }
             for (int j = 0; j < d * FINE; j++) {
                 for (int i = 0; i < w * FINE; i++) {
-                    float t = (i + 0.5f) / FINE, s = d - (j + 0.5f) / FINE;
+                    float t = mid(i), s = d - mid(j);
                     put(u + d, v, i, j, t, 0, s, over);
                     put(u + d + w, v, i, j, t, h, s, over);
                 }
@@ -85,6 +85,11 @@ final class Skin {
     }
 
     static final Box[] WIDE = boxes(false), SLIM = boxes(true);
+
+    /** Marks are as coarse as the skin itself: every point in a pixel is painted as its middle. */
+    private static float mid(int i) {
+        return i / FINE + 0.5f;
+    }
 
     private Skin() {}
 
