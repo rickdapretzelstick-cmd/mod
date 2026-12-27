@@ -24,11 +24,14 @@ final class Landing {
     /** Has the ground round {@code at} made ready (again and again until it is {@link #ready}; it lapses by itself). */
     static void ask(ServerLevel to, Vec3 at) {
         to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(BlockPos.containing(at)), 2);
+        HushBuilds.want(to, ChunkPos.containing(BlockPos.containing(at)));
     }
 
     static boolean ready(ServerLevel to, Vec3 at) {
         ChunkPos c = ChunkPos.containing(BlockPos.containing(at));
-        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (to.getChunkSource().getChunkNow(c.x() + x, c.z() + z) == null) return false;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            if (to.getChunkSource().getChunkNow(c.x() + x, c.z() + z) == null || !HushBuilds.ready(to, c.x() + x, c.z() + z)) return false;
+        }
         return true;
     }
 

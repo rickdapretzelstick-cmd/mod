@@ -50,6 +50,7 @@ import java.util.Locale;
  * /jjk domain cancel                   collapse your domain (or all domains with "all")
  * /jjk status [target]                 print combat statuses
  * /jjk hush [gate]                   to the same spot in the Hush, or back; in it, to the nearest standing gate
+ * /jjk hush refresh <blocks>         what is copied there within so many blocks is made anew
  * /jjk sanctum <name> [play]         builds one to the south of you / plays its scene
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
@@ -182,7 +183,13 @@ public final class JJKCommand {
                         return 0;
                     }
                     return 1;
-                }).then(Commands.literal("gate").executes(c -> {
+                }).then(Commands.literal("refresh").then(Commands.argument("blocks", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 5000)).executes(c -> {
+                    var hush = c.getSource().getServer().getLevel(dev.rick.jjk.hush.Hush.KEY);
+                    if (hush == null) return 0;
+                    int n = dev.rick.jjk.hush.HushBuilds.forget(hush, BlockPos.containing(c.getSource().getPosition()), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "blocks"));
+                    c.getSource().sendSuccess(() -> Component.literal(n + " chunks of the Hush will be made anew once nobody has been near for two minutes"), true);
+                    return n;
+                }))).then(Commands.literal("gate").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     if (!dev.rick.jjk.hush.Hush.is(p.level())) {
                         c.getSource().sendFailure(Component.literal("There are gates only in the Hush"));

@@ -1,6 +1,7 @@
 package dev.rick.jjk.test;
 
 import dev.rick.jjk.hush.Hush;
+import dev.rick.jjk.hush.HushBuilds;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -71,6 +72,26 @@ public class HushClientTest implements FabricClientGameTest {
         if (mobs > 0) throw new AssertionError(mobs + " mobs in the Hush");
     }
 
+    private static void wild(ServerLevel over, ServerLevel hush, String args) {
+        String[] w = args.split(" ");
+        RandomSource rnd = RandomSource.create(77);
+        HushBuilds.counted = new java.util.TreeMap<>();
+        long before = HushBuilds.put;
+        for (int i = 0; i < Integer.parseInt(w[2]); i++) {
+            int x = Integer.parseInt(w[0]) + (i == 0 ? 0 : rnd.nextInt(3000) - 1500), z = Integer.parseInt(w[1]) + (i == 0 ? 0 : rnd.nextInt(3000) - 1500);
+            net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4);
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) over.getChunk(c.x() + a, c.z() + b);
+            long was = HushBuilds.put;
+            HushBuilds.now(hush, c);
+            if (HushBuilds.put > was + 60) HushBuilds.counted.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(14).forEach(e -> System.out.println("[hush]   " + e.getValue() + " " + e.getKey()));
+            HushBuilds.counted.clear();
+            if (HushBuilds.put > was) System.out.println("[hush] " + (HushBuilds.put - was) + " copied round " + c.getMiddleBlockX() + " " + c.getMiddleBlockZ());
+        }
+        System.out.println("[hush] wild: " + (HushBuilds.put - before) + " blocks copied");
+        HushBuilds.counted.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(40).forEach(e -> System.out.println("[hush]   " + e.getValue() + " " + e.getKey()));
+        HushBuilds.counted = null;
+    }
+
     /** The highest block that is ground, and the top of any water over it. */
     private static int[] ground(ServerLevel l, int x, int z) {
         l.getChunk(x >> 4, z >> 4);
@@ -119,6 +140,15 @@ public class HushClientTest implements FabricClientGameTest {
                     BlockPos b = BlockPos.containing(p.position().add(way));
                     dev.rick.jjk.hush.Curtain.fall(p.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(b.getX(), p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.getX(), b.getZ()), b.getZ())), 0);
                 });
+                // What is copied of the chunks round so many places (nobody has built there: it should be nothing), "x z places".
+                case "wild" -> server.runOnServer(srv -> wild(srv.getLevel(Level.OVERWORLD), srv.getLevel(Hush.KEY), w[1]));
+                // A house, or a base a hundred blocks across, at the player's feet.
+                case "house" -> server.runOnServer(srv -> Builds.house(srv.getLevel(Level.OVERWORLD), srv.getPlayerList().getPlayers().getFirst().blockPosition().offset(4, -1, 4)));
+                case "base" -> server.runOnServer(srv -> Builds.base(srv.getLevel(Level.OVERWORLD), srv.getPlayerList().getPlayers().getFirst().blockPosition().offset(6, -1, 6), 100));
+                case "took" -> {
+                    System.out.println(String.format("[hush] longest tick %.2f ms, %d put down", HushBuilds.longest / 1e6, HushBuilds.put));
+                    HushBuilds.longest = HushBuilds.put = 0;
+                }
                 case "reload" -> {
                     ctx.runOnClient(mc -> mc.reloadResourcePacks());
                     ctx.waitTicks(20);

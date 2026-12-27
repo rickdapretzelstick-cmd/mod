@@ -78,6 +78,10 @@ public final class JJKConfig {
         public boolean enabled = true;
         /** How many talismans one crossing uses up. */
         public int talismanCost = 1;
+        /** Whether what players built in the world stands there too, in ruins. */
+        public boolean copyBuilds = true;
+        /** After how many (real) days without anybody there a chunk is made anew. */
+        public double refreshDays = 7;
     }
 
     public static class Sanctums {

@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +32,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The standing gates (docs/THE_HUSH.md): a way home that costs nothing. One to a square of {@link #CELL} blocks, near its
@@ -55,7 +57,7 @@ public final class HushGates {
         }
     }
 
-    private static final Map<Long, Gate> FOUND = new HashMap<>();
+    private static final Map<Long, CompletableFuture<Gate>> FOUND = new HashMap<>();
     private static final Map<UUID, List<Vec3>> TOLD = new HashMap<>();
     /** Who stands in a veil: for how long, and when last. */
     private static final Map<UUID, int[]> IN_VEIL = new HashMap<>();
@@ -82,8 +84,13 @@ public final class HushGates {
 
     /** The gate of the square that {@code x, z} is in. */
     public static Gate in(ServerLevel hush, int x, int z) {
+        return find(hush, x, z).join();
+    }
+
+    /** The same, without waiting for it: finding one asks a lot of the generator (20 ms), so that is done beside the tick. */
+    static CompletableFuture<Gate> find(ServerLevel hush, int x, int z) {
         int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
-        return FOUND.computeIfAbsent(ChunkPos.pack(cx, cz), k -> place(hush, cx, cz));
+        return FOUND.computeIfAbsent(ChunkPos.pack(cx, cz), k -> CompletableFuture.supplyAsync(() -> place(hush, cx, cz), Util.backgroundExecutor()));
     }
 
     /** The flattest dry spot of a few near the middle of the square. */
@@ -134,16 +141,10 @@ public final class HushGates {
         TOLD.keySet().removeIf(id -> !(server.getPlayerList().getPlayer(id) instanceof ServerPlayer p) || p.level() != hush);
         for (ServerPlayer p : List.copyOf(hush.players())) {
             if ((now + p.getId()) % 10 != 0) continue;
-            // (One new square at a time: finding a gate asks a lot of the generator.)
             List<Gate> known = new ArrayList<>(9);
-            boolean looked = false;
-            for (int r = 0; r <= 1; r++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
-                if (Math.max(Math.abs(x), Math.abs(z)) != r) continue;
-                int gx = p.getBlockX() + x * CELL, gz = p.getBlockZ() + z * CELL;
-                boolean had = FOUND.containsKey(ChunkPos.pack(Math.floorDiv(gx, CELL), Math.floorDiv(gz, CELL)));
-                if (!had && looked) continue;
-                looked |= !had;
-                known.add(in(hush, gx, gz));
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                Gate g = find(hush, p.getBlockX() + x * CELL, p.getBlockZ() + z * CELL).getNow(null);
+                if (g != null) known.add(g);
             }
             known.sort(Comparator.comparingDouble(g -> flat(g, p.position())));
             for (Gate g : known) if (flat(g, p.position()) < BUILD_WITHIN * BUILD_WITHIN) build(hush, g);

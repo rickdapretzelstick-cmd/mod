@@ -83,7 +83,7 @@ public final class Hush {
         ServerLevel to = p.level().getServer().getLevel(is(p.level()) ? Level.OVERWORLD : KEY);
         if (to == null) return null;
         BlockPos at = p.blockPosition();
-        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) to.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
+        HushBuilds.now(to, net.minecraft.world.level.ChunkPos.containing(at));
         Curtain.take(p.level(), to, p.position(), List.of(p), 0);
         return to;
     }

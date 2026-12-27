@@ -81,14 +81,21 @@ is the only place curses exist. All looks, sounds and creatures are original.
   dropped. Exceptions: a chest or box they brought and put down there is given back, and the fighters' own things from the scenes come home.
 - Step 3: every container in the copy is empty (chest, barrel, furnace, shulker box, and anything else that holds items), however full the
   real one is.
+- The structures that stand in the Hush by themselves (the fighters' places, the gates) have no counterpart in the overworld: nothing
+  marks the spot there, and what players built at that spot is not copied over them.
+- The owner accepted about 6 ms as the worst tick of copying a 100 x 100 base, in place of 5.
 
 ## Status
 
 - Step 1 (dimension, land, sky, fog, colour): built and approved. `hush.enabled` turns the way in off. Ground height compared at 50 random places of a real world by `HushClientTest` (opt-in;
   it also takes the photos), the rest by `HushTests`. Not yet heard with sound on: the quiet and the late echo of a step.
-- Step 2 (talisman, curtain, gates, getting home): built, waiting for the owner's word. Paper, an ink sac and an amethyst shard make two
+- Step 2 (talisman, curtain, gates, getting home): built. Paper, an ink sac and an amethyst shard make two
   talismans; `hush.talismanCost` is how many a crossing takes. A gate stands near the middle of every 380-block square, so one is always
   within 300 blocks; standing in its veil takes one home. Operators: `/jjk hush`, `/jjk hush gate`. Tests: `HushTravelTests`.
-- Steps 3 to 5: not started. Each waits for the owner's word on the photos of the one before.
-- The six fighters' places (docs/SANCTUMS_PROMPT.md) stand in the Hush, not in the normal world; their scenes are paused until these
-  steps are approved.
+- Step 3 (what players built, in ruins): built. `hush/HushBuilds` compares each chunk of the world with what the seed makes and puts the
+  difference down through `hush/Ruin`, which ages it the same way every time. `hush.copyBuilds` turns it off, `hush.refreshDays` (7, real
+  days with nobody there) is when it is made anew; `/jjk hush refresh <blocks>` asks for that now, once everybody has left. Builds that
+  hang in the air stay up; only pieces broken off them go. The game's own structures are left out. Known: half of a buried monster room at
+  the very edge of explored land can come across. Tests: `HushRuinTests`; timed with `HushClientTest` (`base`, `took`).
+- Steps 4 and 5: not started. The owner said to do the rest in order without stopping (Yuji's place comes before them).
+- The six fighters' places (docs/SANCTUMS_PROMPT.md) stand in the Hush, not in the normal world; Yuji's is next.
