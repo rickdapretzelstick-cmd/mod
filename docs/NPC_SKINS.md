@@ -17,5 +17,5 @@ The user's list. Skins: `tools/gen_npc_skins.py` → `textures/entity/sanctum/<l
 | Mahito, base | Kento Nanami | `nanami` | no scene yet |
 | | Transfigured humans | models `transfigured_tall`, `_crooked`, `_round` (clips `idle`, `walk`) | no scene yet |
 | Mahito, ultimate | Yuji Itadori | `yuji_itadori` | no scene yet |
-| Hakari, awakening | Hajime Kashimo | `kashimo` | no scene yet |
-| | Panda | **Minecraft's own panda** (`EntityTypes.PANDA`), by the user's wish | no scene yet |
+| Hakari, awakening | Hajime Kashimo | `kashimo` | The Fever |
+| | Panda | **Minecraft's own panda** (`EntityTypes.PANDA`), by the user's wish | The Fever |

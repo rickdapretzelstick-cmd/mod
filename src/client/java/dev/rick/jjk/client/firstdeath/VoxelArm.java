@@ -27,10 +27,10 @@ final class VoxelArm {
     }
 
     /** One pixel of the arm: the middle of its cube, the three ways its edges go, and its place on the texture. */
-    private record Cell(Vector3f at, Vector3f x, Vector3f y, Vector3f n, float u, float v, float along, int seed, boolean sleeve) {}
+    record Cell(Vector3f at, Vector3f x, Vector3f y, Vector3f n, float u, float v, float along, int seed, boolean sleeve) {}
 
     /** Takes the arm's quads and cuts them into pixels. */
-    private static final class Cells implements VertexConsumer {
+    static final class Cells implements VertexConsumer {
         final List<Cell> out = new ArrayList<>(512);
         private final Vector3f root;
         private final float px;
@@ -166,7 +166,7 @@ final class VoxelArm {
         face(out, c, at, new Vector3f(y).negate(), x, z, color, light, overlay, plain, 0.92f);
     }
 
-    private static void face(VertexConsumer out, Cell c, Vector3f at, Vector3f n, Vector3f a, Vector3f b, int color, int light, int overlay, boolean plain, float shade) {
+    static void face(VertexConsumer out, Cell c, Vector3f at, Vector3f n, Vector3f a, Vector3f b, int color, int light, int overlay, boolean plain, float shade) {
         Vector3f no = new Vector3f(n).normalize();
         if (plain) color = color & 0xFF000000 | (int) ((color >> 16 & 255) * shade) << 16 | (int) ((color >> 8 & 255) * shade) << 8 | (int) ((color & 255) * shade);
         for (int i = 0; i < 4; i++) {

@@ -75,6 +75,9 @@ public final class Hush {
         b.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (v, tick) -> sky instanceof Sky s ? mix(v, s.strength) : v);
     }
 
+    /** Whether a story has let the light into the water (one can see down there). */
+    public static volatile boolean sea;
+
     /** The last word on its air, whatever the biomes and the game have said. */
     public static void air(EnvironmentAttributeSystem.Builder b) {
         b.addConstantLayer(EnvironmentAttributes.SKY_COLOR, v -> CHARCOAL);
@@ -82,7 +85,9 @@ public final class Hush {
         b.addPositionalLayer(EnvironmentAttributes.FOG_START_DISTANCE, (v, at, biomes) -> sight(at.y) * CLEAR);
         b.addPositionalLayer(EnvironmentAttributes.FOG_END_DISTANCE, (v, at, biomes) -> sight(at.y));
         b.addConstantLayer(EnvironmentAttributes.WATER_FOG_COLOR, v -> new Vector3f(0.012f, 0.014f, 0.017f));
+        b.addTimeBasedLayer(EnvironmentAttributes.WATER_FOG_COLOR, (v, tick) -> sea ? new Vector3f(0.05f, 0.24f, 0.30f) : v);
         b.addConstantLayer(EnvironmentAttributes.WATER_FOG_START_DISTANCE, v -> -4f);
+        b.addTimeBasedLayer(EnvironmentAttributes.WATER_FOG_START_DISTANCE, (v, tick) -> sea ? 0f : v);
         b.addConstantLayer(EnvironmentAttributes.WATER_FOG_END_DISTANCE, v -> 18f);
         b.addConstantLayer(EnvironmentAttributes.CLOUD_COLOR, v -> new Vector4f());
         b.addConstantLayer(EnvironmentAttributes.STAR_BRIGHTNESS, v -> 0f);

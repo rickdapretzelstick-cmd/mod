@@ -17,7 +17,7 @@ import java.util.function.Function;
 
 /** One place's scene as its hero's screen shows it: the others in it, the shots, what moves, what is heard and said. */
 abstract class Scene {
-    /** Somebody else in it: their look (assets/jjk/textures/entity/sanctum), where they are, what they do and hold. */
+    /** Somebody else in it: their look (assets/jjk/textures/entity/sanctum; "minecraft:panda" and the like: that animal), where they are, what they do and hold. */
     record Person(String look, boolean slim, Function<Float, Vec3> at, Function<Float, Float> yaw, List<Script.Cue> cues, Function<Float, ItemStack> holds) {
         static Person of(String look, boolean slim, Track track, List<Script.Cue> cues) {
             return new Person(look, slim, track::at, track::yaw, cues, t -> ItemStack.EMPTY);
@@ -104,6 +104,24 @@ abstract class Scene {
         return null;
     }
 
+    /** What has become of their left arm, on the first death scenes' clock ({@code Bodies.Arm}): below 0, nothing has. */
+    float arm(float t) {
+        return -1;
+    }
+
+    /** The way it went, when it went (in the place's own terms). */
+    Vec3 torn() {
+        return Vec3.ZERO;
+    }
+
+    /** What is missing of the rest of them. */
+    dev.rick.jjk.client.firstdeath.Gore.@org.jspecify.annotations.Nullable Wounds wounds(float t) {
+        return null;
+    }
+
+    /** It is over, or has been left in the middle: whatever still sounds has to be stopped. */
+    void over() {}
+
     abstract void shots(SanctumCamera.Cut cut);
 
     /** Sway of the camera (1: a train). */
@@ -133,6 +151,7 @@ abstract class Scene {
         return switch (s) {
             case KING_TAKES_OVER -> KingTakesOverScene.IT;
             case PURE_LOVE -> PureLoveScene.IT;
+            case THE_FEVER -> TheFeverScene.IT;
             case LAST_CROSSING -> LastCrossingScene.IT;
             case LAST_COURSE -> LastCourseScene.IT;
             case STILL_YARD -> StillYardScene.IT;

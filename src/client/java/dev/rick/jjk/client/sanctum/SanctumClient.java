@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -93,6 +95,7 @@ public final class SanctumClient {
     }
 
     public static void clear() {
+        dev.rick.jjk.hush.Hush.sea = false;
         SCENES.clear();
         ACTORS.clear();
         REAL.clear();
@@ -225,9 +228,11 @@ public final class SanctumClient {
         List<Scene.Person> people = scene().people();
         for (int i = 0; i < people.size(); i++) {
             Scene.Person who = people.get(i);
-            if (!(EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.EVENT) instanceof LivingEntity body)) continue;
+            boolean animal = who.look().indexOf(':') >= 0;
+            var kind = animal ? BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(who.look())) : EntityTypes.MANNEQUIN;
+            if (!(kind.create(level, EntitySpawnReason.EVENT) instanceof LivingEntity body)) continue;
             var look = JsonParser.parseString("{\"texture\":\"jjk:entity/sanctum/" + who.look() + "\",\"model\":\"" + (who.slim() ? "slim" : "wide") + "\"}");
-            ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, look).ifSuccess(p -> body.setComponent(DataComponents.PROFILE, p));
+            if (!animal) ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, look).ifSuccess(p -> body.setComponent(DataComponents.PROFILE, p));
             body.setId(-7420 - i);
             body.setNoGravity(true);
             body.noPhysics = true;
@@ -240,6 +245,7 @@ public final class SanctumClient {
 
     /** Takes the set down: the people go, and every block is what it really is. */
     private static void strike(@Nullable ClientLevel level) {
+        if (scene() != null) scene().over();
         if (level != null) {
             for (int id : ACTORS.keySet()) {
                 level.removeEntity(id, Entity.RemovalReason.DISCARDED);
@@ -265,6 +271,18 @@ public final class SanctumClient {
         if (here != state) level.setBlock(p, state, 2 | 16, 0);
     }
 
+    /** What stands there on this screen just now. */
+    static BlockState now(ClientLevel level, Stage s, int x, int y, int z) {
+        return level.getBlockState(BlockPos.containing(s.at(x, y + 0.5, z)));
+    }
+
+    /** One of the scene's own people, as they are in the world here ({@code i}: which, in the order they are listed). */
+    @Nullable
+    static LivingEntity actor(int i) {
+        Actor a = ACTORS.get(-7420 - i);
+        return a == null ? null : a.body;
+    }
+
     /** What is really at one of the place's own blocks, whatever the scene has there. */
     static BlockState there(ClientLevel level, Stage s, int x, int y, int z) {
         BlockPos p = BlockPos.containing(s.at(x, y + 0.5, z));
@@ -283,6 +301,10 @@ public final class SanctumClient {
         if (p != null) {
             at = p.stage().hero(t(p, partial));
             yaw = p.stage().heroYaw(t(p, partial));
+            Scene scene = Scene.of(p.stage().sanctum());
+            float arm = scene.arm(t(p, partial));
+            var hurt = scene.wounds(t(p, partial));
+            if (arm >= 0 || hurt != null) state.setData(dev.rick.jjk.client.firstdeath.Bodies.ARM, new dev.rick.jjk.client.firstdeath.Bodies.Arm(Math.max(0, arm), p.stage().at(scene.torn()).subtract(p.stage().at(Vec3.ZERO)), hurt));
         } else if (a != null && mine()) {
             at = a.at(stage(), t(partial));
             yaw = a.yaw(stage(), t(partial));

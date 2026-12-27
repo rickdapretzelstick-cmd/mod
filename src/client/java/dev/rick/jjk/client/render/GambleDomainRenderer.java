@@ -224,8 +224,8 @@ public final class GambleDomainRenderer {
         float stateAge = gamble != null ? now - gamble.stateStart + (time - now) : 0;
         int reveal = p != null ? GamblePayload.revealAt(p) : 1;
         boolean won = p != null && (p.state() == GamblePayload.JACKPOT || riichi && stateAge >= reveal && p.reel2() == p.reel0() && p.reel2() != 0);
-        float height = Math.min(r * 0.62f, 5.5f), width = height * 0.52f;
-        float dist = r * 0.5f, lift = height / 2 + 1.2f;
+        int[] digits = new int[3];
+        boolean[] spins = new boolean[3];
         for (int i = 0; i < 3; i++) {
             boolean spinning = p == null || p.state() == GamblePayload.SPINNING || riichi && (i == 2 ? stateAge < reveal : stateAge < 8 + i * 4);
             int digit;
@@ -237,7 +237,19 @@ public final class GambleDomainRenderer {
                 int v = i == 0 ? p.reel0() : i == 1 ? p.reel1() : p.reel2();
                 digit = v <= 0 ? -1 : v;
             }
-            float a = Mth.PI / 2 + (i - 1) * Mth.TWO_PI / 3;
+            digits[i] = digit;
+            spins[i] = spinning;
+        }
+        counters(c, ps, cam, d, b, r, Mth.PI / 2, Mth.TWO_PI / 3, digits, spins, won ? JADE : riichi && stateAge >= 16 ? signal(p.signal(), time) : null, time, calm);
+    }
+
+    /** ...the middle one in the direction {@code turn}, with {@code light} behind them (null: none). */
+    private static void counters(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientState.Domain d, Blocks b, float r, float turn, float apart, int[] digits, boolean[] spins,
+                                 float @org.jspecify.annotations.Nullable [] light, float time, float calm) {
+        float height = Math.min(r * 0.62f, 5.5f), width = height * 0.52f;
+        float dist = r * 0.5f, lift = height / 2 + 1.2f;
+        for (int i = 0; i < 3; i++) {
+            float a = turn + (i - 1) * apart;
             Vec3 at = new Vec3(Mth.cos(a) * dist, lift, Mth.sin(a) * dist);
             Vec3 world = d.center.add(at);
             if (!DomainSpace.onSide(d, world)) continue;
@@ -245,15 +257,37 @@ public final class GambleDomainRenderer {
             ps.translate(at.x, at.y, at.z);
             ps.rotate(Axis.YP.rotation((float) Math.atan2(cam.x - world.x, cam.z - world.z)));
             // A win lights the counters up in jade; a Riichi pulses its signal colour behind them.
-            if (won || riichi && stateAge >= 16) {
-                float[] col = won ? JADE : signal(p.signal(), time);
+            if (light != null) {
+                float[] col = light;
                 float pulse = 0.5f + 0.5f * Mth.sin(time * 0.5f);
                 Glow.halo(c, ps, new Quaternionf(), height * 0.8f, col[0], col[1], col[2], (0.25f + 0.3f * pulse) * calm);
             }
             // A digit that has not stopped yet flickers between frames of the count.
-            if (!spinning || ((int) time + i) % 4 != 0) digit(c, ps, b, digit, width, height);
+            if (!spins[i] || ((int) time + i) % 4 != 0) digit(c, ps, b, digits[i], width, height);
             ps.popPose();
         }
+    }
+
+    /**
+     * The settled room for a scene that has it without a domain on the server (the scene lays the real blocks itself, and says
+     * what the counters show). The pose is at {@code d}'s center; {@code behind}: which way the middle counter hangs (all three on
+     * one side here, so that they can be read together).
+     */
+    public static void scene(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, ClientLevel level, ClientState.Domain d, Vec3 behind, int[] digits, boolean[] spins,
+                             boolean won, float time) {
+        BlockPos at = BlockPos.containing(d.center);
+        Blocks b = new Blocks(level, at, level.getBiome(at));
+        Vector3f toCam = new Vector3f((float) (cam.x - d.center.x), (float) (cam.y - d.center.y), (float) (cam.z - d.center.z));
+        Glow.sphere(c, ps, d.radius * 0.97f, 1f, 1f, 1f, 0.45f, toCam, true);
+        Glow.sphere(c, ps, d.radius * 0.9f, 1f, 0.98f, 0.95f, 0.12f, toCam, false);
+        kiosks(c, ps, camRot, d, b, d.radius, 1);
+        snakeTrain(c, ps, d, b, d.radius, time);
+        counters(c, ps, cam, d, b, d.radius, (float) Math.atan2(behind.z, behind.x), 0.92f, digits, spins, won ? JADE : !spins[1] ? signal(1, time) : null, time, 1);
+    }
+
+    /** What flies up while it forms, for the same. */
+    public static void forming(ClientState.Domain d, float progress, long now) {
+        formation(d, progress, now);
     }
 
     /** A seven-segment digit centered on the pose, facing +z. -1 draws a dash. */

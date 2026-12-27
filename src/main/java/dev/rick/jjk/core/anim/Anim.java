@@ -68,6 +68,9 @@ public final class Anim {
             "lesson_down", "lesson_sit", "lesson_rise", "lesson_say", "lesson_cast", "lesson_room", "lesson_bare", "lesson_turn", "lesson_rival", "lesson_brace",
             "line_trudge", "line_stroll", "line_lead", "line_walk", "line_strap", "line_brave", "line_lost", "line_wait", "line_bow", "line_wave", "line_talk", "line_sit", "line_sit_talk",
             "line_offer", "line_window", "line_pick", "line_check", "line_laugh",
+            // The Fever
+            "ksh_carried", "ksh_catch", "ksh_door", "ksh_flung", "ksh_flurry", "ksh_gather", "ksh_grip", "ksh_hook", "ksh_jab", "ksh_kneel", "ksh_look", "ksh_palm", "ksh_plunge", "ksh_raise", "ksh_rise", "ksh_run", "ksh_shield", "ksh_slid", "ksh_snap", "ksh_struck", "ksh_trade", "ksh_turn", "ksh_wade", "ksh_walk", "ksh_wall", "ksh_wary",
+            "fvr_admire", "fvr_again", "fvr_blown", "fvr_burst", "fvr_choke", "fvr_counter", "fvr_door", "fvr_drive", "fvr_drop", "fvr_easy", "fvr_elbowed", "fvr_first", "fvr_fried", "fvr_grown", "fvr_held", "fvr_kick", "fvr_land", "fvr_last", "fvr_listen", "fvr_nose", "fvr_out", "fvr_perch", "fvr_ready", "fvr_roll", "fvr_shrug", "fvr_sign", "fvr_sink", "fvr_swagger", "fvr_takes", "fvr_torn", "fvr_trade", "fvr_up", "fvr_wade", "fvr_whole", "fvr_win",
             // The cursed tools' kits
             "cb_guard", "cb_ult_raise", "cb_wave_charge", "cl_charge", "cl_exec_leap", "cl_heavy_charge", "cl_wall", "sd_parry_stance",
             "sd_sever_windup");

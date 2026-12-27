@@ -81,7 +81,11 @@ public final class Bodies {
     public static final RenderStateDataKey<Arm> ARM = RenderStateDataKey.create(() -> "jjk first death arm");
 
     /** {@code t}: ticks into the scene; {@code away}: the way the blow went. */
-    public record Arm(float t, Vec3 away) {}
+    public record Arm(float t, Vec3 away, Gore.@Nullable Wounds wounds) {
+        public Arm(float t, Vec3 away) {
+            this(t, away, null);
+        }
+    }
 
     private Bodies() {}
 
@@ -283,10 +287,20 @@ public final class Bodies {
             VertexConsumer out = uv == null ? vc : uv.wrap(vc);
             boolean seen = left.visible;
             left.visible = false;
+            var whole = (HumanoidModel<?>) a[0];
+            Gore.Wounds w = arm.wounds;
+            boolean head = whole.head.visible, body = whole.body.visible;
+            if (w != null) {
+                Gore.skin(whole, pose, out, w, light, overlay, tint);
+                if (w.head()) whole.head.visible = false;
+                if (w.body()) whole.body.visible = false;
+            }
             try {
                 model.renderToBuffer(ps, out, light, overlay, tint);
             } finally {
                 left.visible = seen;
+                whole.head.visible = head;
+                whole.body.visible = body;
             }
             if (seen) VoxelArm.skin(model.root(), left, pose, out, arm.t, arm.away.toVector3f(), light, overlay, tint);
         });
@@ -294,6 +308,10 @@ public final class Bodies {
             to.submitCustomGeometry((PoseStack) a[2], net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, vc) -> {
                 model.setupAnim(state);
                 VoxelArm.energy(model.root(), left, pose, vc, arm.t);
+            });
+            if (arm.wounds != null && (arm.wounds.body() || arm.wounds.head())) to.submitCustomGeometry((PoseStack) a[2], dev.rick.jjk.client.render.Glow.SOLID, (pose, vc) -> {
+                model.setupAnim(state);
+                Gore.inside((HumanoidModel<?>) a[0], pose, vc, arm.wounds, light);
             });
         }
     }

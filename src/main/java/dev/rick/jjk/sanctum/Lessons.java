@@ -65,6 +65,7 @@ public final class Lessons {
             case MIWA -> "whoever carries the worn sword.";
             case YUTA -> "whoever has the ring.";
             case YUJI -> "whoever swallowed the finger.";
+            case HAKARI -> "whoever holds the winning ticket.";
             default -> "somebody else.";
         };
     }
@@ -75,6 +76,7 @@ public final class Lessons {
             case MIWA -> "You can make the vow now.";
             case YUTA -> "You can give her everything now.";
             case YUJI -> "He can take over now.";
+            case HAKARI -> "You can open the parlour now.";
             default -> "You can awaken now.";
         };
     }

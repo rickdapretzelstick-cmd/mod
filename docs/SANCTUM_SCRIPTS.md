@@ -479,10 +479,12 @@ The curse steps away, his arm returning to its normal shape. He looks toward the
 
 The screen cuts to black.
 
-# Hakari's awakening: The Fever (the user's script, verbatim; not built yet)
+# Hakari's awakening: The Fever (the user's script, verbatim)
 
 *Unlocks his awakening. Gives no item, does not spawn naturally. The player is the young man; Kashimo (`kashimo`) is the opponent;
-the panda-like creature is Minecraft's own panda. Injuries are shown with energy and light, no gore; every grin is acted with the body.*
+the panda-like creature is Minecraft's own panda. By the user's
+wish this one scene is gory: the torn arm takes shoulder and ribs with it, and bone and blood show; no brain matter. The domain is the
+kit's own Idle Death Gamble. Every grin is acted with the body.*
 
 **Duration:** Exactly 1:00. **Location:** Tokyo No. 2 Colony, industrial shipping yard and surrounding waterfront.
 

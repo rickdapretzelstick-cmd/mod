@@ -1767,6 +1767,165 @@ def last_course():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def the_fever():
+    """A container yard on the harbour at dusk: stacks of boxes round an open floor, a gantry crane out over the water, and the
+    quay's edge, with a sunk slipway below it and deep water beside that. (sanctum/TheFever.java is staged on it.)"""
+    b, R = Build(), random.Random(777)
+    X, Z0, Z1, SEA = 24, -26, 46, -3
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    light = lambda n: f'light[level={n},waterlogged=false]'
+    bars = lambda *on: 'iron_bars[' + ','.join(f'{d}={"true" if d in on else "false"}' for d in ('east', 'north', 'south')) + f',waterlogged=false,west={"true" if "west" in on else "false"}]'
+    ROCK = lambda: R.choice(['stone', 'andesite', 'tuff', 'cobblestone', 'gravel'])
+    FLOOR = lambda: R.choices(['stone', 'andesite', 'polished_andesite', 'tuff', 'cyan_terracotta', 'gravel'], [9, 6, 3, 1.5, 0.5, 0.4])[0]
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    fill(-X, -12, Z0, X, -11, Z1, ROCK), fill(-X, 0, Z0, X, 25, Z1, 'air')
+    fill(-X, -10, Z0, X, -2, 20, 'stone')
+    for x in range(-X, X + 1):
+        for z in range(Z0, 21):
+            b.set(x, -1, z, FLOOR())
+    # The water: deep, but for the old slipway along the foot of the quay; a breakwater round it.
+    for x in range(-X, X + 1):
+        for z in range(21, Z1 + 1):
+            edge = min(X - abs(x), Z1 - z)
+            slip = -14 <= x <= 5 and z <= 31
+            top = -1 if edge == 0 else -2 if edge == 1 else -4 if edge == 2 or slip else -6 if edge == 3 else -10
+            for y in range(-10, 0):
+                b.set(x, y, z, (R.choice(['stone_bricks', 'mossy_stone_bricks', 'cracked_stone_bricks', 'andesite']) if slip and y == -4 else ROCK()) if y <= top else 'water[level=0]' if y <= SEA else 'air')
+            if edge == 0 and R.random() < 0.3:
+                b.set(x, 0, z, R.choice(['cobblestone', slab('andesite'), slab('cobblestone')]))
+    # The quay's face and edge: warning stripes, bollards, tyres, a ladder to get out by.
+    for x in range(-X, X + 1):
+        b.set(x, -1, 20, 'yellow_concrete' if (x // 2) % 2 else 'black_concrete')
+        for y in range(-10, -1):
+            b.set(x, y, 20, 'smooth_stone' if y == -2 else R.choice(['stone_bricks', 'stone_bricks', 'mossy_stone_bricks', 'cracked_stone_bricks']))
+        if x % 6 == 5 and abs(x) > 3:
+            b.set(x, 0, 19, 'polished_blackstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]')
+    for y in range(-3, 0):
+        b.set(3, y, 21, f'ladder[facing=south,waterlogged={"true" if y <= SEA else "false"}]')
+    # Lines on the floor: the lane for the trucks, the crane's two rails.
+    for z in range(Z0, 19):
+        for x in (-6, 1):
+            if z % 4 and b.get(x, -1, z) != 'gravel':
+                b.set(x, -1, z, 'white_concrete' if z % 4 != 2 else 'light_gray_concrete')
+
+    def box(x0, z0, y, col, along='z', length=7, doors=1, open_=False):
+        """A container, three wide and three high, ribbed, posts at its corners, doors at one end (``doors``: 1 or -1, which)."""
+        for i in range(length):
+            for j in range(3):
+                for k in range(3):
+                    wall, end = j in (0, 2), i in (0, length - 1)
+                    x, z = (x0 + j, z0 + i) if along == 'z' else (x0 + i, z0 + j)
+                    if wall and end:
+                        m = f'{col}_concrete'
+                    elif end:
+                        front = (i == length - 1) == (doors > 0)
+                        m = f'{col}_concrete' if not front else f'{col}_wool' if k == 1 else f'{col}_concrete'
+                    elif k == 2:
+                        m = f'{col}_concrete' if i % 2 else f'{col}_wool'
+                    elif wall:
+                        m = f'{col}_concrete' if i % 2 else f'{col}_wool'
+                    else:
+                        m = 'air'
+                    if open_ and end and not wall and (i == length - 1) == (doors > 0) and k < 2:
+                        m = 'air'
+                    b.set(x, y + k, z, m)
+        # The locking bars on its doors.
+        i = length if doors > 0 else -1
+        for k in range(3):
+            x, z = (x0 + 1, z0 + i) if along == 'z' else (x0 + i, z0 + 1)
+            if not open_ and b.get(x, y + k, z) == 'air':
+                b.set(x, y + k, z, bars('north' if doors > 0 else 'south') if along == 'z' else bars('west' if doors > 0 else 'east'))
+
+    # The three he goes through, side by side, and what stands on them.
+    box(8, 3, 0, 'red'), box(12, 3, 0, 'blue', doors=-1), box(16, 3, 0, 'orange')
+    box(8, 3, 3, 'light_gray', doors=-1), box(12, 3, 3, 'green'), box(16, 3, 3, 'cyan'), box(12, 3, 6, 'red')
+    # The right side: one lying along x with its doors to the lane, and more behind.
+    box(8, -6, 0, 'red', 'x', doors=-1), box(8, -6, 3, 'orange', 'x', doors=-1), box(16, -6, 0, 'cyan', 'x'), box(16, -6, 3, 'white', 'x')
+    box(8, -10, 0, 'blue', 'x', doors=-1), box(16, -10, 0, 'green', 'x'), box(8, -10, 3, 'light_gray', 'x', doors=-1), box(8, -10, 6, 'red', 'x'), box(16, -10, 3, 'red', 'x')
+    box(8, -14, 0, 'green', 'x', doors=-1), box(16, -14, 0, 'orange', 'x'), box(8, -14, 3, 'cyan', 'x')
+    # The island between the lane and the open floor.
+    box(2, -14, 0, 'cyan', length=8), box(2, -14, 3, 'orange', length=8, doors=-1)
+    # The left side: a wall of them.
+    for z, cols in ((-16, 'green red'), (-8, 'blue light_gray orange'), (0, 'light_gray blue'), (8, 'red green')):
+        for i, col in enumerate(cols.split()):
+            box(-11, z, 3 * i, col, doors=1 if i % 2 else -1)
+    for z, cols in ((-15, 'orange cyan blue'), (-7, 'red green cyan red'), (1, 'orange white green'), (9, 'cyan blue')):
+        for i, col in enumerate(cols.split()):
+            box(-15, z, 3 * i, col, doors=1 if i % 2 else -1)
+    for z, cols in ((-14, 'red blue orange green'), (-6, 'cyan orange blue'), (2, 'green red light_gray'), (10, 'blue orange')):
+        for i, col in enumerate(cols.split()):
+            box(-19, z, 3 * i, col)
+    # Across the back, a way in left between them.
+    for x, cols in ((-22, 'orange cyan'), (-14, 'blue red green'), (4, 'light_gray orange cyan'), (12, 'red green')):
+        for i, col in enumerate(cols.split()):
+            box(x, -23, 3 * i, col, 'x', doors=-1 if x > 0 else 1)
+    # A fence outside all of it, on the land side.
+    for x in range(-X, X + 1):
+        if abs(x) > 2:
+            for y in (0, 1, 2):
+                b.set(x, y, Z0, bars('east', 'west'))
+    for side in (-1, 1):
+        for z in range(Z0, 20):
+            for y in (0, 1, 2):
+                if b.get(side * X, y, z) == 'air':
+                    b.set(side * X, y, z, bars('north', 'south'))
+        fill(side * 3, 0, Z0, side * 3, 4, Z0, 'gray_concrete')
+    fill(-3, 5, Z0, 3, 5, Z0, 'yellow_concrete')
+
+    # The crane: four legs astride the quay, two girders out over the water, its cab, and one box still hanging.
+    RED, STEEL = 'red_concrete', 'light_gray_concrete'
+    for x in (-7, 6):
+        for z in (12, 18):
+            fill(x, 0, z, x, 15, z, RED), fill(x, 0, z - 1, x, 0, z + 1, 'polished_deepslate')
+        fill(x, 9, 13, x, 9, 17, RED), fill(x, 15, 11, x, 15, 19, RED)
+        for i in range(5):
+            b.set(x, 10 + i, 13 + i, STEEL)
+    for z in (12, 18):
+        fill(-6, 15, z, 5, 15, z, RED)
+    for x in (-3, 2):
+        fill(x, 16, -2, x, 16, 40, lambda: RED)
+        for z in range(-2, 41, 3):
+            b.set(x, 17, z, bars())
+            b.set(x, 16, z, 'white_concrete')
+    for z in (-2, 5, 12, 18, 25, 32, 40):
+        fill(-3, 16, z, 2, 16, z, RED)
+    fill(-6, 11, 11, -4, 14, 13, STEEL), fill(-6, 12, 10, -4, 13, 10, 'light_blue_stained_glass'), fill(-5, 12, 11, -5, 13, 12, 'air')
+    fill(-1, 16, 36, 0, 16, 38, STEEL)
+    for x, z in ((-1, 36), (0, 38)):
+        fill(x, 12, z, x, 15, z, 'iron_chain[axis=y,waterlogged=false]')
+    box(-2, 34, 9, 'orange')
+
+    # Odds and ends: drums, pallets, crates by the quay (where he is thrown the second time), cones, a forklift's worth of boxes.
+    for x, z in ((-2, 16), (-1, 16), (0, 16), (1, 16), (-1, 17), (0, 17), (2, 17)):
+        b.set(x, 0, z, R.choice(['barrel[facing=up,open=false]', 'spruce_planks', 'stripped_oak_log[axis=x]']))
+    for x, z in ((-1, 16), (0, 17), (0, 16)):
+        b.set(x, 1, z, R.choice(['barrel[facing=up,open=false]', 'spruce_planks']))
+    for x, z in ((-7, 9), (5, 11), (7, 10), (-7, -2), (5, 2), (21, 8), (22, 2), (21, -1), (7, -17), (-5, -18), (-6, -18), (21, 14)):
+        if b.get(x, 0, z) == 'air':
+            b.set(x, 0, z, R.choice(['barrel[facing=up,open=false]', 'cauldron', slab('spruce')]))
+    for x, z in ((14, 14), (15, 14), (14, 15), (18, 16), (10, 15)):
+        fill(x, 0, z, x, R.randint(0, 1), z, 'spruce_planks')
+    # Floodlights on masts, and enough light over the floor and the water to see faces by.
+    for x, z in ((-6, -17), (22, 11), (6, -20), (22, -18), (-22, 18), (18, 18)):
+        if b.get(x, 0, z) == 'air':
+            fill(x, 0, z, x, 9, z, 'gray_concrete'), fill(x - 1, 10, z, x + 1, 10, z, 'sea_lantern'), fill(x - 1, 11, z, x + 1, 11, z, slab('polished_deepslate'))
+    for x, y, z, n in ((-2, 6, -20, 9), (-2, 6, -12, 10), (-3, 5, -4, 11), (-3, 5, 4, 12), (-2, 5, 11, 11), (3, 5, 6, 11), (6, 5, -9, 11), (6, 5, -2, 11), (11, 2, 1, 7), (21, 4, 6, 10), (21, 4, -12, 9),
+                       (0, 2, 23, 9), (-6, 1, 26, 10), (0, 1, 28, 10), (6, 1, 25, 10), (12, 1, 28, 9), (0, 2, 35, 8), (-14, 2, 30, 8), (2, 8, 16, 9)):
+        if b.get(x, y, z) == 'air':
+            b.set(x, y, z, light(n))
+    for x, y, z in ((8, -6, 25), (10, -8, 27), (6, -4, 24)):
+        b.set(x, y, z, 'light[level=8,waterlogged=true]')
+    lo = b.save('the_fever')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 if __name__ == '__main__':
     evening_line()
     old_collection()
@@ -1778,3 +1937,4 @@ if __name__ == '__main__':
     pure_love()
     king_takes_over()
     last_course()
+    the_fever()
