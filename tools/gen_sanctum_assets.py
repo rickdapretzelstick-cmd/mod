@@ -279,6 +279,27 @@ def crossing_foe():
     return s.save()
 
 
+def court_foe():
+    """The one in the court: long black hair, a high-collared coat the green of old bronze, bone buttons, pale eyes. Grown;
+    nobody's likeness."""
+    s = Skin('court_foe')
+    s.face(0xD8BCA4, 0x6FE0B0, 0x1A1C20, mouth=0x8A5A58)
+    s.hair(0x17191E, (4, 2, 1, 1, 0, 1, 3, 5), 8, 8, dark=0x0C0D10)
+    coat, dark = 0x2C4A40, 0x14201D
+    s.fill('body', dark, fold=0.06), s.fill('jacket', coat, fold=0.12), s.arms(coat, fold=0.12), s.legs(dark, fold=0.08)
+    s.fill('jacket', 0x0E0F13, 'back', rows=(0, 7), fold=0.15)
+    for y in range(12):
+        s.px('jacket', 'front', 4, y, dark, 1.0)
+        if y % 3 == 1:
+            s.px('jacket', 'front', 3, y, 0xE4DAC2)
+    for x in range(8):
+        s.px('jacket', 'front', x, 0, 0x3E6A5A), s.px('jacket', 'front', x, 8, 0x5A3A22)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, coat, 'right left back', rows=(0, 8), fold=0.14)
+    s.hands(0xD8BCA4), s.shoes(0x0E1012)
+    return s.save()
+
+
 def lesson_wounds():
     """What the fight did to whoever wears it, over any skin: cloth torn open, dirt, dried blood round the tears. And the same as
     light, for when it mends."""
@@ -444,7 +465,7 @@ if __name__ == '__main__':
     cord()
     bundle()
     finger_held()
-    solids(), crossing_foe()
+    solids(), crossing_foe(), court_foe()
     if len(sys.argv) > 1:
         films.preview(made, sys.argv[1])
     print('sanctum assets written')

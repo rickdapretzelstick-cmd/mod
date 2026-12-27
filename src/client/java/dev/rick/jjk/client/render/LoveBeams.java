@@ -102,6 +102,13 @@ public final class LoveBeams {
         }
     }
 
+    private static final int SCENE = -7700;
+
+    /** One that a cutscene draws for itself, with nobody's clash in it and its own end to it: {@code t} ticks into it, {@code scale} of its width. */
+    public static void scene(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, ClientBeam b, float t, float time, float scale) {
+        Glow.over(() -> draw(c, ps, cam, camRot, SCENE, b, t, time, scale, PINK));
+    }
+
     /**
      * Where a beam is turned on a blade: the point on the steel, which way it comes in and which way it leaves, and whether
      * this is the part {@code leaving}. Within a few of its own widths of that point the beam narrows onto it and follows
@@ -294,7 +301,7 @@ public final class LoveBeams {
         // 7. The impact: where it strikes now (unless a clash has it, which draws its own collision).
         if (!capped) {
             double sImp = Mth.clamp(b.strike.subtract(b.origin).dot(b.dir), 1, front);
-            impact(c, ps, camRot, n, u, w, (float) sImp, (float) H, t, since, fade * bright, b.quick, near, P);
+            if (key != SCENE) impact(c, ps, camRot, n, u, w, (float) sImp, (float) H, t, since, fade * bright, b.quick, near, P);
         }
         ps.popPose();
     }

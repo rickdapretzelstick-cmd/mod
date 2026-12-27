@@ -259,9 +259,10 @@ final class LastCrossingScene extends Scene {
         Random r = new Random((long) (t / 1.5f));
         if (gone > 0) for (int i = 0; i < 16; i++) {
             double a = r.nextDouble() * 6.283, l = (0.5 + 1.5 * r.nextDouble()) * press;
-            Vector3f[] p = new Vector3f[20];
+            // (Few and long: where many short ones meet, one sees every joint.)
+            Vector3f[] p = new Vector3f[7];
             for (int j = 0; j < p.length; j++) {
-                float u = j / 19f;
+                float u = 0.06f + 0.94f * j / (p.length - 1);
                 // Round the hand and away behind it.
                 p[j] = new Vector3f((float) (Math.cos(a) * l * u), (float) (Math.sin(a) * l * u), (float) (0.9 * l * u * u * u)).rotateY(yaw);
             }

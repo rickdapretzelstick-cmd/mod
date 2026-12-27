@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -149,7 +150,8 @@ public class HushRuinTests {
         // Meanwhile the house is pulled down and a pillar put up, that hangs over where it was: a thing built in the air stays there.
         for (BlockPos p : all(o)) h.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         for (int y = 1; y < 40; y++) for (int x = 3; x < 6; x++) for (int z = 3; z < 6; z++) h.getLevel().setBlock(o.offset(x, y, z), Blocks.BRICKS.defaultBlockState(), 2);
-        ChunkPos c = ChunkPos.containing(o.offset(4, 0, 3));
+        // (Where the test was put, the house may stand across a border: every chunk of it has to be let go of, not one.)
+        List<ChunkPos> under = java.util.stream.Stream.of(o, o.offset(8, 0, 0), o.offset(0, 0, 6), o.offset(8, 0, 6)).map(ChunkPos::containing).distinct().toList();
         HushBuilds.forget(hush, o.offset(4, 0, 3), 24);
         h.onEachTick(() -> {
             // (A test server never has time to spare, and only then are chunks let go.)
@@ -158,8 +160,8 @@ public class HushRuinTests {
         });
         String[] wrong = {"It is never forgotten"};
         h.succeedWhen(() -> {
-            if (!HushBuilds.ready(hush, c.x(), c.z())) {
-                HushBuilds.now(hush, c);
+            if (under.stream().noneMatch(c -> HushBuilds.ready(hush, c.x(), c.z()))) {
+                for (ChunkPos c : under) HushBuilds.now(hush, c);
                 int bricks = 0, planks = 0;
                 for (BlockPos p : BlockPos.betweenClosed(o.offset(0, 1, 0), o.offset(8, 39, 6))) {
                     if (hush.getBlockState(p).is(Blocks.BRICKS)) bricks++;

@@ -25,7 +25,7 @@ public final class SukunaMarks {
     /** Ticks they take to come, and to go. */
     private static final float COME = 26, GO = 12;
     private static final RenderType[] MARKS = types("marks_"), GLOW = types("glow_");
-    private static final RenderType ARMS = RenderTypes.entityTranslucent(JJK.id("textures/entity/sukuna/arms.png")), GRIN = RenderTypes.entityTranslucent(JJK.id("textures/entity/sukuna/grin.png"));
+    private static final RenderType ARMS = RenderTypes.entityTranslucent(JJK.id("textures/entity/sukuna/arms.png"));
     /** How far they are on each, and when that was. */
     private static final Map<Integer, float[]> ON = new HashMap<>();
 
@@ -58,7 +58,7 @@ public final class SukunaMarks {
         return v[0];
     }
 
-    static <S extends HumanoidRenderState, M extends HumanoidModel<S>> void draw(SubmitNodeCollector c, PoseStack ps, M model, S state, int light, float spread, float grin) {
+    static <S extends HumanoidRenderState, M extends HumanoidModel<S>> void draw(SubmitNodeCollector c, PoseStack ps, M model, S state, int light, float spread) {
         if (spread <= 0) return;
         int k = Mth.clamp((int) (spread * FRAMES), 0, FRAMES - 1);
         float arms = Mth.clamp((spread - 0.55f) / 0.45f, 0, 1);
@@ -68,11 +68,6 @@ public final class SukunaMarks {
         model.head.translateAndRotate(ps);
         c.order(1).submitCustomGeometry(ps, MARKS[k], (p, b) -> head(p, b, 0.03f, light, -1));
         c.order(2).submitCustomGeometry(ps, GLOW[k], (p, b) -> head(p, b, 0.06f, 0xF000F0, Math.round(255 * pulse) << 24 | 0xFFFFFF));
-        if (grin > 0.01f) c.order(1).submitCustomGeometry(ps, GRIN, (p, b) -> {
-            // (It is drawn out of the middle of the face.)
-            float w = 4 * Mth.lerp(grin, 0.35f, 1), y0 = -2.75f, y1 = y0 + 3 * Mth.lerp(grin, 0.4f, 1), z = -4.07f;
-            quad(p, b, new float[][] {{-w, y1, z, 0, 1}, {w, y1, z, 1, 1}, {w, y0, z, 1, 0}, {-w, y0, z, 0, 0}}, 0, -1, light, Math.round(255 * Math.min(1, grin * 3)) << 24 | 0xFFFFFF);
-        });
         ps.popPose();
     }
 

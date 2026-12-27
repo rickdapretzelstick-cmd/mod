@@ -56,9 +56,8 @@ public abstract class EntityRendererMixin {
             visual = dev.rick.jjk.client.firstdeath.FirstDeathClient.worn(le.getId(), visual, partialTicks);
             visual = dev.rick.jjk.client.sanctum.SanctumClient.worn(le.getId(), visual, partialTicks);
             state.setData(PoseKeys.VISUAL, visual);
-            var scene = dev.rick.jjk.client.sanctum.SanctumClient.possessed(le.getId(), partialTicks);
-            state.setData(PoseKeys.MARKED, scene != null ? scene[0] : dev.rick.jjk.client.render.SukunaMarks.spread(le.getId(), (visual & PoseKeys.SUKUNA) != 0, now));
-            state.setData(PoseKeys.GRIN, scene != null ? scene[1] : 0f);
+            float scene = dev.rick.jjk.client.sanctum.SanctumClient.possessed(le.getId(), partialTicks);
+            state.setData(PoseKeys.MARKED, scene >= 0 ? scene : dev.rick.jjk.client.render.SukunaMarks.spread(le.getId(), (visual & PoseKeys.SUKUNA) != 0, now));
             float t = ClientAnimations.elapsed(le.getId(), "awaken", now);
             float off = dev.rick.jjk.client.sanctum.SanctumClient.off(le.getId(), partialTicks);
             state.setData(PoseKeys.BLINDFOLD_OFF, off >= 0 ? off : t < 0 ? 0f : net.minecraft.util.Mth.clamp((t - 6f) / 8f, 0f, 1f));

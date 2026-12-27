@@ -3,7 +3,7 @@
 
 Tapered strokes in skin pixels, painted 32 times as fine as the skin on the head, 16 times on the arms. Each stroke has a time it starts and one it is whole at, so
 the marks creep over the face out of the middle of it: textures/entity/sukuna/marks_0..7.png, the last one everything, and
-glow_0..7.png, what burns in them; arms.png, on the skin's own layout. grin.png is only for the face in his scene."""
+glow_0..7.png, what burns in them; arms.png, on the skin's own layout."""
 import os
 import sys
 
@@ -156,23 +156,6 @@ def frame(when, head):
     return [Image.fromarray(np.clip(x, 0, 255).astype(np.uint8), 'RGBA') for x in (marks, glow)]
 
 
-def grin():
-    """A smile much too wide for the face it is on: over the lower part of the face."""
-    K = KH
-    W, H = 8 * K, 3 * K
-    ys, xs = np.mgrid[0:H, 0:W]
-    X, Y = (xs + 0.5) / K, (ys + 0.5) / K
-    u = (X - 4) / 1.95
-    mid = 1.15 - 0.62 * u * u
-    lip = 0.42 * np.sqrt(np.clip(1 - u * u, 0, 1))
-    out = np.clip((lip + 0.09 - np.abs(Y - mid)) * K / 2, 0, 1) * (np.abs(u) < 1.03)
-    teeth = np.clip((lip - 0.06 - np.abs(Y - mid)) * K / 2, 0, 1)
-    gap = np.clip(1 - np.abs((X * 2.6) % 1 - 0.5) * 9, 0, 1) * 0.55 + np.clip(1 - np.abs(Y - mid) * 14, 0, 1) * 0.75
-    rgb = np.broadcast_to(np.array([22, 6, 9.0]), X.shape + (3,)) * (1 - teeth[..., None]) + np.array([232, 222, 208.0]) * (1 - 0.8 * np.clip(gap, 0, 1))[..., None] * teeth[..., None]
-    im = np.concatenate([rgb, out[..., None] * 255], 2).reshape(3 * HEAD, SH, 8 * HEAD, SH, 4).mean((1, 3))
-    return Image.fromarray(np.clip(im, 0, 255).astype(np.uint8), 'RGBA')
-
-
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     all_ = []
@@ -181,7 +164,6 @@ if __name__ == '__main__':
         m.save(os.path.join(OUT, f'marks_{i}.png'), optimize=True), g.save(os.path.join(OUT, f'glow_{i}.png'), optimize=True)
         all_.append((m, g))
     frame(1, False)[0].save(os.path.join(OUT, 'arms.png'), optimize=True)
-    grin().save(os.path.join(OUT, 'grin.png'), optimize=True)
     if len(sys.argv) > 1:
         sheet = Image.new('RGBA', (3 * 650, 650), (40, 40, 46, 255))
         for i, k in enumerate((3, 5, 7)):

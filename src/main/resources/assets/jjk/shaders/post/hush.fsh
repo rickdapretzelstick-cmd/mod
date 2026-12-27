@@ -94,13 +94,24 @@ vec3 lamps(vec3 dir, float far) {
     return sum * (1.0 - High.w);
 }
 
+// What is in the air in front of the sky has no depth of its own (light, smoke): it is whatever isn't the plain colour the
+// sky was cleared to. Light goes on over the sky; what darkened that colour darkens the sky as much.
+vec3 over_sky(vec3 open, vec3 c) {
+    vec3 more = max(c - Charcoal.rgb - 0.008, vec3(0.0)) / (1.0 - Charcoal.rgb);
+    float was = max(max(Charcoal.r, Charcoal.g), Charcoal.b), is = max(max(c.r, c.g), c.b);
+    float dark = was < 0.03 ? 1.0 : clamp((is + 0.012) / was, 0.0, 1.0);
+    open *= dark;
+    // (As a share of what was left to white, so that white is white over any sky.)
+    return open + (1.0 - open) * min(grade(more, 0.0), 1.0);
+}
+
 void main() {
     vec2 ndc = texCoord * 2.0 - 1.0;
     vec3 ray = Forward.xyz + Right.xyz * ndc.x + Up.xyz * ndc.y;
     float z = out_at(texCoord), len = length(ray);
     vec3 dir = ray / len, c = texture(InSampler, texCoord).rgb;
     if (z > 9e5) {
-        fragColor = vec4(Charcoal.w > 0.5 ? sky(dir) + lamps(dir, 1e6) + grain() : grade(c, 0.0), 1.0);
+        fragColor = vec4(Charcoal.w > 0.5 ? over_sky(sky(dir), c) + lamps(dir, 1e6) + grain() : grade(c, 0.0), 1.0);
         return;
     }
     float far = z * len, fog = clamp((far - Air.x) / (Air.y - Air.x), 0.0, 1.0);

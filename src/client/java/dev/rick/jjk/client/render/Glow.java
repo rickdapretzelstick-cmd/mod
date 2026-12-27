@@ -133,6 +133,16 @@ public final class Glow {
         lightOrder = on ? 1 : 0;
     }
 
+    /** Draws something with its light over its solid parts ({@link #lightOnTop}). */
+    public static void over(Runnable what) {
+        lightOnTop(true);
+        try {
+            what.run();
+        } finally {
+            lightOnTop(false);
+        }
+    }
+
     private static void submit(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, SubmitNodeCollector.CustomGeometryRenderer geo) {
         if (lightOrder > 0 && c instanceof SubmitNodeCollector all) c = all.order(lightOrder);
         if (key) {
