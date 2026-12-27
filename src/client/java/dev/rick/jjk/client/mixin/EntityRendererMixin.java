@@ -50,6 +50,7 @@ public abstract class EntityRendererMixin {
                 visual |= PoseKeys.SHEATHED_POSE;
                 visual |= Math.round(255 * net.minecraft.util.Mth.clamp(dev.rick.jjk.client.render.BladeTrail.slide(le.getId()), 0f, 1f)) << PoseKeys.SLIDE_SHIFT;
             } else if ((visual & PoseKeys.NEW_SHADOW) != 0 && dev.rick.jjk.client.render.BladeTrail.bladeBare(le.getId())) visual |= PoseKeys.BLADE_BARE;
+            visual = dev.rick.jjk.client.firstdeath.FirstDeathClient.worn(le.getId(), visual, partialTicks);
             state.setData(PoseKeys.VISUAL, visual);
             float t = ClientAnimations.elapsed(le.getId(), "awaken", now);
             state.setData(PoseKeys.BLINDFOLD_OFF, t < 0 ? 0f : net.minecraft.util.Mth.clamp((t - 6f) / 8f, 0f, 1f));

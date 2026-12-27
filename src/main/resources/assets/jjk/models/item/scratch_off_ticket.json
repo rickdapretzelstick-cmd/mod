@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jjk:item/scratch_off_ticket"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -75,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        -3
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

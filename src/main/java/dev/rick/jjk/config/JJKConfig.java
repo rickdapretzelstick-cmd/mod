@@ -73,6 +73,10 @@ public final class JJKConfig {
     public static class FirstDeath {
         /** Off: everyone picks a fighter from the menu, as ever. On: nobody has one until their first death (/jjk firstdeath). */
         public boolean enabled = true;
+        /** Whether it takes a fighter's own item, carried, to become them (without one it is an ordinary death); off: any of the six. */
+        public boolean itemNeeded = true;
+        /** Carrying only one: ticks until its thought answers by itself. */
+        public int aloneTicks = 50;
         /** Ticks to choose when someone is near, and when the attacker is a player (alone there is no limit). */
         public int choiceTicksNear = 200, choiceTicksPlayer = 120;
         /** Someone this near means the choice is timed and only the two of them stop. */

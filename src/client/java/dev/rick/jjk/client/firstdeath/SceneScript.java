@@ -8,6 +8,8 @@ final class SceneScript {
     private SceneScript() {}
 
     static float dark(Staging s, float t) {
+        // (Over their item: only the two of them, then whatever the scene starts with.)
+        if (t < 0) return Mth.lerp(Mth.clamp(1 + t / 10, 0, 1), 0.95f, dark(s, 0));
         return switch (s.thought()) {
             case GOJO -> t < s.crush() ? 0.85f + 0.15f * s.pressed(t) : fade(1, t - s.crush(), 3);
             case YUJI -> t < 44 ? 0.6f + 0.4f * Mth.clamp((t - 24) / 16, 0, 1) : t < 74 ? 0.5f : fade(0.5f, t - 74, 6);

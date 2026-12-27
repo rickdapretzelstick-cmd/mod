@@ -19,6 +19,8 @@ public final class FirstDeathHud {
     private static final float[][] AT = {{-23, -13}, {23, -13}, {27, 1}, {-27, 1}, {-23, 15}, {23, 15}};
     private static final float SEE = 11;
     private static final float[] LIT = new float[6];
+    /** Carrying only one, it hangs alone, over the blow. */
+    private static final float[] ALONE = {0, -13};
     private static int looking = -1;
     private static long beat;
 
@@ -36,7 +38,12 @@ public final class FirstDeathHud {
         return looking < 0 ? null : Thought.at(looking);
     }
 
+    private static float[] at(FirstDeathClient.View v, int i) {
+        return Integer.bitCount(v.p.open()) == 1 ? ALONE : AT[i];
+    }
+
     static void tick(Minecraft mc, FirstDeathClient.View v) {
+        boolean one = Integer.bitCount(v.p.open()) == 1;
         float t = v.t(0);
         long now = mc.level.getGameTime();
         // The heart: slower the longer it goes on.
@@ -48,8 +55,12 @@ public final class FirstDeathHud {
         looking = -1;
         float best = SEE;
         if (t > 26) for (int i = 0; i < 6; i++) {
-            if ((v.p.taken() & 1 << i) != 0) continue;
-            float dx = Mth.wrapDegrees(mc.player.getYRot() - v.yaw - AT[i][0]), dy = mc.player.getXRot() - v.pitch - AT[i][1];
+            if ((v.p.taken() & 1 << i) != 0 || (v.p.open() & 1 << i) == 0) continue;
+            if (one) {
+                looking = i;
+                break;
+            }
+            float dx = Mth.wrapDegrees(mc.player.getYRot() - v.yaw - at(v, i)[0]), dy = mc.player.getXRot() - v.pitch - at(v, i)[1];
             float d = Mth.sqrt(dx * dx + dy * dy * 1.6f);
             if (d < best) {
                 best = d;
@@ -90,8 +101,8 @@ public final class FirstDeathHud {
         }
         Staging s = v.p.staging();
         float t = v.t(partial), left = v.p.ticks() - t;
-        bars(g, w, h, Mth.clamp(t / 6, 0, 1) * Mth.clamp((left - 2) / 8, 0, 1));
-        if (s.thought() == Thought.HAKARI) reels(g, mc.font, w, h, t);
+        bars(g, w, h, Mth.clamp((t + s.thought().lead) / 6, 0, 1) * Mth.clamp((left - 2) / 8, 0, 1));
+        if (s.thought() == Thought.HAKARI && t >= 0) reels(g, mc.font, w, h, t);
         if (s.thought() == Thought.MIWA && t >= 39 && t < 44) line(g, w, h, t);
         if (left < 6) blink(g, w, h, 1 - Math.max(0, left) / 6);
     }
@@ -116,8 +127,9 @@ public final class FirstDeathHud {
         float yaw = Mth.rotLerp(partial, mc.player.yRotO, mc.player.getYRot()), pitch = Mth.lerp(partial, mc.player.xRotO, mc.player.getXRot());
         double px = h / 2.0 / Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
         for (int i = 0; i < 6; i++) {
+            if ((v.p.open() & 1 << i) == 0) continue;
             Thought th = Thought.at(i);
-            float dx = Mth.wrapDegrees(v.yaw + AT[i][0] - yaw), dy = v.pitch + AT[i][1] - pitch;
+            float dx = Mth.wrapDegrees(v.yaw + at(v, i)[0] - yaw), dy = v.pitch + at(v, i)[1] - pitch;
             if (Math.abs(dx) > 75 || Math.abs(dy) > 70) continue;
             float in = Mth.clamp((t - 18 - i * 3) / 12f, 0, 1), lit = LIT[i];
             if (in <= 0) continue;
@@ -137,7 +149,7 @@ public final class FirstDeathHud {
             g.fillGradient(0, 0, w, h / 4, a << 24 | c, c);
             g.fillGradient(0, h - h / 4, w, h, c, a << 24 | c);
         }
-        if (t > 60) CinematicPanels.labelCentered(g, mc.font, "Look at a thought. Click to answer.", w / 2f, h - 22, 0.8f, 0xFFB8BCC6, 0.55f * Mth.clamp((t - 60) / 20, 0, 1));
+        if (t > 60 && Integer.bitCount(v.p.open()) > 1) CinematicPanels.labelCentered(g, mc.font, "Look at a thought. Click to answer.", w / 2f, h - 22, 0.8f, 0xFFB8BCC6, 0.55f * Mth.clamp((t - 60) / 20, 0, 1));
         if (v.p.ticks() > 0) {
             float left = Mth.clamp(1 - t / v.p.ticks(), 0, 1);
             int half = Math.round(w * 0.16f * left);

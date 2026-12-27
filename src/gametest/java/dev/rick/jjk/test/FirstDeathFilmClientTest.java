@@ -86,6 +86,7 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
             CharacterService.assign(p, null);
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(dev.rick.jjk.firstdeath.Keepsakes.of(who)));
             p.teleportTo(p.level(), x, fy, z, java.util.Set.of(), 0, 0, true);
             Mob m = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(mob)).create(p.level(), EntitySpawnReason.EVENT);
             m.setPos(x + 0.3, fy, z + 1.7);
@@ -137,11 +138,15 @@ public class FirstDeathFilmClientTest extends ShowcaseFilmClientTest {
             ShowcaseCamera.set(70, 8, 2.4f, 2.5f);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         });
-        int len = server.computeOnServer(s -> who.length(FirstDeath.stagingOf(hero(s))));
+        int len = server.computeOnServer(s -> who.lead + (System.getenv("JJK_ITEM_ONLY") != null ? 6 : who.length(FirstDeath.stagingOf(hero(s)))));
         for (int t = 0; t < len + 6; t += every) {
             film(1);
             step(every - 1);
             if (out) ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        }
+        if (System.getenv("JJK_ITEM_ONLY") != null) {
+            server.runOnServer(s -> FirstDeath.answer(hero(s), dev.rick.jjk.firstdeath.FirstDeathAnswerPayload.SKIP));
+            ctx.waitTicks(5);
         }
         unfreeze();
         hud(false);

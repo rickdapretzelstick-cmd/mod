@@ -68,6 +68,55 @@ final class Scenes {
             }
         }
 
+        /** Where their right hand has the item. */
+        private Vec3 hand(double ahead, double up) {
+            return s.hero(0).add(s.dir().scale(ahead)).add(0, up, 0);
+        }
+
+        /** Before the scene: them and their item, {@code t} ticks in. */
+        void lead(int t) {
+            if (t == 0) Anim.play(hero, "fd_" + s.thought().id + "_item");
+            switch (s.thought()) {
+                case GOJO -> {
+                    if (t == 12) sfx("side_dash", hand(0.3, 1.6), 0.35f);
+                    if (t == 23) sfx("miwa_yank", hand(0, 1.6), 0.3f);
+                    if (t == 28) sfx("infinity_on", hand(0.3, 1.5), 0.7f);
+                }
+                case YUJI -> {
+                    if (t == 17) sfx("miwa_bite", hand(0.3, 1.6), 0.4f);
+                    if (t == 27 || t == 33) {
+                        // It fights him for the body, and loses.
+                        sfx("miwa_abs_pulse", hand(0, 1.3), 1.4f);
+                        Fx.shake(level, hero.position(), 12, 0.35f, 7);
+                    }
+                    if (t == 27) sfx("divergent_charge", hand(0, 1.3), 0.6f);
+                }
+                case HAKARI -> {
+                    if (t < 20 && t % 4 == 2) sfx("rhythm_tick", hand(0.5, 1.3), 0.6f);
+                    if (t == 23) {
+                        sfx("gamble_stop", hand(0.5, 1.4), 1f);
+                        fx("fd_glint", hand(0.5, 1.5), Vec3.ZERO, 1f);
+                    }
+                    if (t == 34) fx("fd_scraps", hand(0.55, 1.35), s.dir(), 1f);
+                }
+                case YUTA -> {
+                    if (t == 4) fx("fd_glint", hand(0.45, 1.25), Vec3.ZERO, 0.6f);
+                    if (t == 24) {
+                        fx("fd_glint", hand(0.25, 1.25), Vec3.ZERO, 1f);
+                        sfx("miwa_abs_pulse", hand(0, 1.3), 0.9f);
+                    }
+                    if (t == 34) sfx("miwa_abs_pulse", hand(0, 1.3), 1.1f);
+                }
+                case RYU -> {
+                    if (t == 9 || t == 20) sfx("ryu_hair", hand(0, 1.8), 0.7f);
+                }
+                case MIWA -> {
+                    if (t == 3) sfx("miwa_stance", hand(0.4, 1.3), 0.5f);
+                    if (t == 27) sfx("miwa_sheath", hand(0, 0.9), 0.6f);
+                }
+            }
+        }
+
         private LivingEntity foe() {
             return p.foe;
         }

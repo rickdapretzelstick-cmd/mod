@@ -185,6 +185,71 @@ clip('fd_ryu_comb', 2300, [
     (2300, pose(head=(-6, 0, -8), chest=(-4, 0, 0), ra=(6, 0, 13), rf=-20, la=(6, 0, -13), lf=-20, rl=(5, 0, 6), rs=5, ll=(-5, 0, -6), ls=6), 'EASE_OUT')],
      hold=True, blendIn=160)
 
+# ------------------------------------------------------------------ Before each scene: them and their item (Thought.lead ticks; it
+# leaves the right hand at Thought.gone). Each ends as its scene begins.
+easy = dict(rl=(-4, 0, 4), rs=6, ll=(5, 0, -4), ls=5)
+
+# Gojo: looks at the cloth once, brings it up over his eyes, ties it behind his head, and his hands go into his pockets.
+clip('fd_gojo_item', 2000, [
+    (0, pose(head=(20, -4, 0), chest=(2, 0, 0), ra=(-34, -26, 0), rf=-58, la=(-34, 26, 0), lf=-58, **easy), 'LINEAR'),
+    (380, pose(head=(22, -4, 2), chest=(3, 0, 0), ra=(-37, -26, 0), rf=-60, la=(-37, 26, 0), lf=-60, **easy), 'EASE_IN_OUT'),
+    (680, pose(head=(12, 0, 0), chest=(3, 0, 0), ra=(-112, -28, 0), rf=-92, la=(-112, 28, 0), lf=-92, **easy), 'EASE_IN_OUT'),
+    (980, pose(head=(20, 0, 0), chest=(4, 0, 0), ra=(-150, 6, 26), rf=-124, la=(-150, -6, -26), lf=-124, **easy), 'EASE_IN_OUT'),
+    # The knot, pulled tight.
+    (1160, pose(head=(22, 0, 0), chest=(0, 0, 0), ra=(-146, 16, 42), rf=-116, la=(-146, -16, -42), lf=-116, **easy), 'EASE_IN'),
+    (1340, pose(head=(6, 0, 0), chest=(-2, 0, 0), ra=(-120, 10, 36), rf=-90, la=(-120, -10, -36), lf=-90, **easy), 'EASE_IN_OUT'),
+    (1720, pose(**dict(stand, head=(-7, 0, 4), ra=(0, 0, 18), rf=-30, la=(0, 0, -18), lf=-30)), 'EASE_IN_OUT'),
+    (2000, pose(**stand), 'EASE_OUT')], hold=True, blendIn=40)
+
+# Yuji: the finger, held up and looked at. Head back, down it goes. Then it fights him for the body, twice; he comes up himself.
+clip('fd_yuji_item', 2400, [
+    (0, pose(head=(16, -10, 0), chest=(2, -4, 0), ra=(-38, -22, 0), rf=-62, la=(4, 0, -12), lf=-20, **easy), 'LINEAR'),
+    (500, pose(head=(14, -12, 6), chest=(1, -5, 0), ra=(-43, -22, 0), rf=-66, la=(4, 0, -12), lf=-24, **easy), 'EASE_IN_OUT'),
+    (800, pose(head=(-32, -4, 0), chest=(-10, 0, 0), ra=(-74, -54, 0), rf=-106, la=(8, 0, -16), lf=-30, **easy), 'EASE_IN_OUT'),
+    (1000, pose(head=(-36, 0, 0), chest=(-12, 0, 0), ra=(-80, -62, 0), rf=-120, la=(10, 0, -18), lf=-34, **easy), 'EASE_IN'),
+    (1180, pose(head=(8, 0, 0), chest=(6, 0, 0), ra=(-76, -46, 0), rf=-112, la=(-10, 0, -14), lf=-40, rl=(-6, 0, 5), rs=10, ll=(5, 0, -5), ls=8), 'EASE_IN'),
+    # The first pulse folds him over his own stomach.
+    (1380, pose(head=(34, 6, 8), chest=(36, 8, 4), hips=(8, 0, 0), ra=(-34, -52, 0), rf=-86, la=(-30, 52, 0), lf=-90, rl=(-34, 0, 7), rs=58, ll=(-10, 0, -7), ls=50), 'EASE_OUT'),
+    (1620, pose(head=(26, 2, 4), chest=(28, 4, 2), hips=(6, 0, 0), ra=(-32, -50, 0), rf=-84, la=(-28, 50, 0), lf=-88, rl=(-28, 0, 7), rs=48, ll=(-8, 0, -7), ls=42), 'EASE_IN_OUT'),
+    # The second throws his head back, arms wide, every muscle in it.
+    (1760, pose(head=(-34, 0, -8), chest=(-18, 0, -3), hips=(-4, 0, 0), ra=(-6, 0, 44), rf=-58, la=(-6, 0, -44), lf=-58, rl=(-14, 0, 9), rs=20, ll=(10, 0, -9), ls=16), 'EASE_OUT'),
+    (2020, pose(head=(-28, 0, -5), chest=(-15, 0, -2), hips=(-3, 0, 0), ra=(-8, 0, 40), rf=-64, la=(-8, 0, -40), lf=-64, rl=(-13, 0, 9), rs=19, ll=(9, 0, -9), ls=16), 'EASE_IN_OUT'),
+    (2400, pose(head=(-6, 0, 0), chest=(-8, 0, 0), ra=(-30, -10, 18), rf=-60, la=(-40, 10, -18), lf=-60, rl=(6, 0, 5), rs=8, ll=(-6, 0, -5), ls=8), 'EASE_IN_OUT')], hold=True, blendIn=40)
+
+# Hakari: a ticket out in front of him, scratched with the other thumb; he holds it up, likes what he sees, and flicks it away.
+card = dict(ra=(-36, -20, 0), rf=-56)
+keys = [(0, pose(head=(18, -8, 0), chest=(2, 0, 0), la=(-34, 40, 0), lf=-64, **card, **easy), 'LINEAR')]
+for i in range(1, 9):
+    keys.append((110 * i, pose(head=(19, -8, 1), chest=(2, 0, 0), la=(-34 + (3 if i % 2 else -3), 46 if i % 2 else 34, 0), lf=-64 - (5 if i % 2 else 0), **card, **easy), 'EASE_IN_OUT'))
+clip('fd_hakari_item', 2100, keys + [
+    (1150, pose(head=(4, -14, 8), chest=(-2, -6, 0), ra=(-64, -10, 6), rf=-46, la=(-20, 0, -16), lf=-44, **easy), 'EASE_OUT'),
+    (1500, pose(head=(-6, -12, 11), chest=(-5, -6, 0), ra=(-66, -8, 6), rf=-44, la=(-6, 0, -18), lf=-26, **easy), 'EASE_IN_OUT'),
+    (1640, pose(head=(-6, -8, 10), chest=(-3, -12, 0), ra=(-92, -34, 4), rf=-88, la=(-6, 0, -18), lf=-26, **easy), 'EASE_IN'),
+    (1740, pose(head=(-8, -2, 8), chest=(-2, 10, 0), ra=(-84, 14, 22), rf=-10, la=(-4, 0, -20), lf=-22, **easy), 'EASE_OUT'),
+    (2100, pose(head=(-10, 0, 0), chest=(4, 0, 0), la=(-30, 0, -40)), 'EASE_IN_OUT')], hold=True, blendIn=40)
+
+# Yuta: the ring in his open hand. He closes both hands on it and holds it to his chest, bowed over it.
+clip('fd_yuta_item', 2300, [
+    (0, pose(head=(20, -4, 0), chest=(6, 0, 0), ra=(-34, -26, 0), rf=-54, la=(-28, 30, 0), lf=-60, rl=(-8, 0, 3), rs=14, ll=(2, 0, -3), ls=12), 'LINEAR'),
+    (800, pose(head=(23, -5, 3), chest=(8, 0, 0), ra=(-36, -26, 0), rf=-57, la=(-30, 30, 0), lf=-62, rl=(-9, 0, 3), rs=16, ll=(2, 0, -3), ls=14), 'EASE_IN_OUT'),
+    (1200, pose(head=(26, 0, 0), chest=(16, 0, 0), ra=(-44, -46, 0), rf=-112, la=(-44, 46, 0), lf=-112, rl=(-14, 0, 3), rs=26, ll=(0, 0, -3), ls=22), 'EASE_IN_OUT'),
+    (1800, pose(head=(29, 0, 2), chest=(19, 0, 0), ra=(-46, -48, 0), rf=-116, la=(-46, 48, 0), lf=-116, rl=(-16, 0, 3), rs=30, ll=(0, 0, -3), ls=26), 'EASE_IN_OUT'),
+    # And then he remembers what is in front of him.
+    (2040, pose(head=(2, 0, 0), chest=(8, 0, 0), ra=(-46, -38, 0), rf=-96, la=(-46, 38, 0), lf=-96, rl=(-8, 0, 3), rs=14, ll=(2, 0, -3), ls=12), 'EASE_OUT'),
+    (2300, pose(head=(0, 0, 0), chest=(-4, 0, 0), ra=(-40, -10, 8), rf=-40, la=(-40, 10, -8), lf=-40), 'EASE_IN')], hold=True, blendIn=40)
+
+# Ryu: with something about to hit him, he does his hair. Two strokes, front to back, chin up.
+lean = dict(rl=(10, 0, 6), rs=8, ll=(-10, 0, -6), ls=12, la=(6, 0, -14), lf=-34)
+clip('fd_ryu_item', 2100, [
+    (0, pose(head=(6, 4, 0), chest=(2, 0, 0), ra=(-120, -34, 4), rf=-84, rh=(-10, 0, 0), **lean), 'LINEAR'),
+    (260, pose(head=(8, 6, -3), chest=(2, 0, 0), ra=(-142, -32, 4), rf=-92, rh=(-20, 0, 0), **lean), 'EASE_IN_OUT'),
+    (640, pose(head=(-16, 9, -7), chest=(-7, -3, 0), ra=(-168, -26, 10), rf=-112, rh=(-30, 0, 0), **lean), 'EASE_IN_OUT'),
+    (880, pose(head=(4, 6, -4), chest=(0, 0, 0), ra=(-142, -32, 6), rf=-90, rh=(-20, 0, 0), **lean), 'EASE_IN_OUT'),
+    (1240, pose(head=(-20, 10, -8), chest=(-9, -4, 0), ra=(-170, -24, 11), rf=-114, rh=(-30, 0, 0), **lean), 'EASE_IN_OUT'),
+    (1440, pose(head=(-18, 8, -9), chest=(-8, -3, 0), ra=(-118, 8, 54), rf=-84, **lean), 'EASE_IN'),
+    (1740, pose(head=(-6, 0, -7), chest=(-3, 0, 0), ra=(20, 0, 14), rf=-34, **lean), 'EASE_IN_OUT'),
+    (2100, pose(head=(0, 0, 0), la=(-40, 6, -8), lf=-30), 'EASE_IN')], hold=True, blendIn=40)
+
 # ------------------------------------------------------------------ Miwa: past it, and the blade put away
 noto = json.load(open(os.path.join(BASE, 'miwa/miwa_abs_noto.json')))
 first = {b: dict(v) for b, v in noto['keys'][0]['bones'].items()}
@@ -196,6 +261,19 @@ def breathe(k):
     b['head']['rot'][0] += k * 0.6
     return b
 
+
+# The sword held up before her in both hands, a bow to it, and it goes into her belt; her hands find the scabbard and the hilt.
+enter = json.load(open(os.path.join(BASE, 'miwa/miwa_batto_enter.json')))['keys'][0]['bones']
+girt = {b: {k: v[k] for k in ('rot', 'pos') if k in v} for b, v in enter.items()}
+up = dict(ra=(-34, -30, 0), rf=-56, la=(-26, 34, 0), lf=-62, rl=(-3, 0, 2), rs=4, ll=(3, 0, -2), ls=3)
+clip('fd_miwa_item', 2200, [
+    (0, pose(head=(4, 0, 0), chest=(2, 0, 0), **up), 'LINEAR'),
+    (360, pose(head=(6, 0, 0), chest=(3, 0, 0), **up), 'EASE_IN_OUT'),
+    (760, pose(**dict(up, head=(18, 0, 0), chest=(17, 0, 0), ra=(-46, -30, 0), la=(-38, 34, 0))), 'EASE_IN_OUT'),
+    (960, pose(**dict(up, head=(16, 0, 0), chest=(15, 0, 0), ra=(-44, -30, 0), la=(-36, 34, 0))), 'EASE_IN_OUT'),
+    (1330, pose(head=(20, 14, 0), chest=(8, 12, 0), ra=(-28, -52, 10), rf=-50, la=(-20, 30, 10), lf=-84, rl=(-8, 0, 4), rs=12, ll=(6, 0, -4), ls=10), 'EASE_IN_OUT'),
+    (1700, pose(head=(14, 6, 0), chest=(8, 10, 0), ra=(-34, -52, 14), rf=-50, la=(-14, -10, 20), lf=-88, rl=(-14, 0, 5), rs=22, ll=(12, 0, -5), ls=14), 'EASE_IN_OUT'),
+    (2200, girt, 'EASE_IN_OUT')], hold=True, blendIn=40)
 
 clip('fd_miwa_after', 1600, [(0, first, 'LINEAR'), (800, breathe(1.6), 'EASE_IN_OUT'), (1600, first, 'EASE_IN_OUT')], loop=True, loopStart=0, loopEnd=1600, blendIn=0)
 

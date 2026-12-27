@@ -40,7 +40,9 @@ public final class FirstDeathClient {
         /** Ticks since its stage began. */
         float t(float partial) {
             Minecraft mc = Minecraft.getInstance();
-            return mc.level == null ? 0 : Math.max(0, mc.level.getGameTime() - p.start() + partial);
+            float t = mc.level == null ? 0 : mc.level.getGameTime() - p.start() + partial;
+            // (Below 0 in a scene: they are still busy with their item.)
+            return scene() ? Math.max(-p.staging().thought().lead, t) : Math.max(0, t);
         }
 
         boolean scene() {
@@ -120,6 +122,24 @@ public final class FirstDeathClient {
         return v != null && v.scene();
     }
 
+    /** What {@code id} has in their right hand at this instant of their scene, or nothing. */
+    public static net.minecraft.world.item.ItemStack holding(int id, float partial) {
+        View v = VIEWS.isEmpty() ? null : VIEWS.get(id);
+        if (v == null || !v.scene() || !v.p.staging().thought().holding(v.t(partial))) return net.minecraft.world.item.ItemStack.EMPTY;
+        return new net.minecraft.world.item.ItemStack(dev.rick.jjk.firstdeath.Keepsakes.of(v.p.staging().thought()));
+    }
+
+    /** What they wear as that fighter ({@link dev.rick.jjk.client.anim.PoseKeys} bits) isn't on them until the item is; and the finger, going down. */
+    public static int worn(int id, int visual, float partial) {
+        View v = VIEWS.isEmpty() ? null : VIEWS.get(id);
+        if (v == null || !v.scene()) return visual;
+        Thought who = v.p.staging().thought();
+        float t = v.t(partial) + who.lead;
+        if (t < who.gone) visual &= ~(dev.rick.jjk.client.anim.PoseKeys.BLINDFOLD | dev.rick.jjk.client.anim.PoseKeys.CURSED_PARTNERS | dev.rick.jjk.client.anim.PoseKeys.NEW_SHADOW);
+        if (who == Thought.YUJI && (t >= 27 && t < 31 || t >= 33 && t < 40)) visual |= dev.rick.jjk.client.anim.PoseKeys.SUKUNA;
+        return visual;
+    }
+
     /** Whether it is dark on this screen: thin smoke may not pass for something near then, or the bright sky shows in it. */
     public static boolean dimmed() {
         return dark > 0.02f || darkOld > 0.02f;
@@ -164,7 +184,7 @@ public final class FirstDeathClient {
         if (!mine()) return false;
         if (choosing()) {
             Thought t = FirstDeathHud.looking();
-            if (t != null && (own().p.taken() & 1 << t.ordinal()) == 0) ClientPlayNetworking.send(new FirstDeathAnswerPayload(t.ordinal()));
+            if (t != null && (own().p.taken() & 1 << t.ordinal()) == 0 && (own().p.open() & 1 << t.ordinal()) != 0) ClientPlayNetworking.send(new FirstDeathAnswerPayload(t.ordinal()));
         }
         return true;
     }
@@ -284,7 +304,7 @@ public final class FirstDeathClient {
                 foe.setPos(v.p.staging().foe(t));
                 foe.setOldPosAndRot();
             } else if (foe == mc.player && foe != null && t < v.p.staging().release()) foe.setPos(v.p.staging().foe(t));
-            Scenery.tick(mc.level, v.p, (int) t);
+            if (t >= 0) Scenery.tick(mc.level, v.p, (int) t);
         }
         darkOld = dark;
         View me = own(), them = against();

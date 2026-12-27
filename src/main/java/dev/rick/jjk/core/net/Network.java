@@ -80,7 +80,7 @@ public final class Network {
             caster.input(slot, p.pressed(), Mth.clamp(p.forward(), -1f, 1f), Mth.clamp(p.strafe(), -1f, 1f), hint);
         });
         ServerPlayNetworking.registerGlobalReceiver(CharacterSelectPayload.TYPE, (p, ctx) -> {
-            String why = dev.rick.jjk.core.character.CharacterService.menuLocked(ctx.player()) ? "Your first death decides who you are."
+            String why = dev.rick.jjk.core.character.CharacterService.menuLocked(ctx.player()) ? "Your first death decides who you are. Carry a fighter's item."
                     : dev.rick.jjk.core.character.CharacterService.select(ctx.player(), p.character());
             var c = dev.rick.jjk.core.character.Characters.get(p.character());
             ctx.player().sendOverlayMessage(why != null

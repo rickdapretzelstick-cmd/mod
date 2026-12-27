@@ -6,6 +6,7 @@ import dev.rick.jjk.client.camera.ShotSequence;
 import dev.rick.jjk.client.camera.Shots;
 import dev.rick.jjk.client.fx.ScreenEffects;
 import dev.rick.jjk.firstdeath.Staging;
+import dev.rick.jjk.firstdeath.Thought;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -22,7 +23,8 @@ import java.util.function.Supplier;
  * Reduced Camera Motion the whole scene is three still shots.
  */
 public final class SceneCamera implements CameraDirector.Stage {
-    @Nullable private static ShotSequence seq;
+    @Nullable private static ShotSequence seq, before;
+    private static float cut;
     @Nullable private static Staging s;
     private static int side = 1;
     private static float[] zoom = {};
@@ -38,8 +40,9 @@ public final class SceneCamera implements CameraDirector.Stage {
         Vec3 high = s.hero().add(0, 2.6, 0);
         open = Math.max(1.5, Shots.clearance(high, high.add(n().scale(9))) - 0.6);
         side = Shots.clearance(mid, mid.add(out(1, 6))) >= Shots.clearance(mid, mid.add(out(-1, 6))) - 0.5 ? 1 : -1;
-        if (s.thought() == dev.rick.jjk.firstdeath.Thought.MIWA && Shots.clearance(mid, mid.add(out(-1, 4.5))) > 4) side = -1; // (the side she wears it on)
-        if (s.thought() == dev.rick.jjk.firstdeath.Thought.HAKARI && Shots.clearance(mid, mid.add(out(-1, 3.2))) > 2.6) side = -1; // (the arm)
+        if (s.thought() == Thought.MIWA && Shots.clearance(mid, mid.add(out(-1, 4.5))) > 4) side = -1; // (the side she wears it on)
+        if (s.thought() == Thought.HAKARI && Shots.clearance(mid, mid.add(out(-1, 3.2))) > 2.6) side = -1; // (the arm)
+        before = item();
         seq = CameraDirector.reducedMotion() ? stills() : switch (s.thought()) {
             case GOJO -> gojo();
             case YUJI -> yuji();
@@ -48,6 +51,28 @@ public final class SceneCamera implements CameraDirector.Stage {
             case RYU -> ryu();
             case MIWA -> miwa();
         };
+    }
+
+    /** Them and their item, before the scene: close on the hands, then back a little for what it does to them. */
+    private static ShotSequence item() {
+        Thought who = s.thought();
+        cut = switch (who) {
+            case GOJO -> 11;
+            case YUJI, RYU -> 23;
+            case HAKARI -> 21;
+            case YUTA -> 18;
+            case MIWA -> 20;
+        };
+        // (Down onto what lies in the hand; level with what is held up.)
+        double above = who == Thought.RYU || who == Thought.MIWA ? 0 : 0.6;
+        double face = who == Thought.RYU ? 0.35 : who == Thought.YUJI ? 0.12 : 0;
+        // (On the side of the hand it is in, if there is room: whatever side the scene is then seen from.)
+        Vec3 mid = h(1.4);
+        int near = Shots.clearance(mid, mid.add(out(1, 2))) > 1.7 ? 1 : side;
+        ShotSequence q = new ShotSequence();
+        q.then(shot(k -> h(1.3 + face).add(n().scale(0.25)), k -> h(1.42 + above + face * 0.6).add(n().scale(1.0)).add(out(near, 1.35 - 0.12 * k))), cut * 50);
+        q.then(shot(k -> h(1.42), k -> h(1.25).add(n().scale(1.12 - 0.12 * k)).add(out(near, 1.75 - 0.15 * k))), (who.lead - cut) * 50);
+        return q;
     }
 
     /** Seen from his left (Hakari's reels go on whichever side of the picture the attacker isn't behind). */
@@ -268,7 +293,8 @@ public final class SceneCamera implements CameraDirector.Stage {
     @Override
     public double[] apply(Vec3 pos, float yaw, float pitch) {
         if (!FirstDeathClient.filming() || seq == null) return null;
-        Frame f = seq.at(now() * 50.0);
+        float t = now();
+        Frame f = t < 0 && before != null ? before.at((t + s.thought().lead) * 50.0) : seq.at(t * 50.0);
         if (f == null) return null;
         double[] r = f.array();
         if (!CameraDirector.reducedMotion()) {
@@ -292,6 +318,7 @@ public final class SceneCamera implements CameraDirector.Stage {
 
     private static float fovNow() {
         float t = now();
+        if (t < 0) return t + s.thought().lead < cut ? 44 : 50;
         for (int i = 0; i + 1 < zoom.length; i += 2) if (t < zoom[i]) return zoom[i + 1];
         return zoom.length > 1 ? zoom[zoom.length - 1] : Float.NaN;
     }

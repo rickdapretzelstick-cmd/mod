@@ -10,12 +10,30 @@ events. The old survival system (`archive/survival`) is not coming back.
 ## The loop
 
 1. You join as nobody: normal Minecraft, no kit.
-2. The first attack that should kill you doesn't. Time stops, six thoughts appear, and you pick one. That is who you are.
+2. You find a fighter's item (how is still open: no recipes, creative or `/give` only for now) and carry it.
+   The first attack that should kill you then doesn't. Time stops, and the item decides who you are. With several on you,
+   each has its thought and you pick one; with none it is an ordinary death, and a line says why.
 3. Your fighter's biggest moment plays once and saves you.
 4. It fades. You keep **one** basic move, and you have seen what you could become.
 5. You discover the rest by living moments that feel like them.
 
 It is a world setting. With it off, everyone picks from K with everything unlocked, as now.
+
+## The six items
+
+`firstdeath/Keepsakes.java`. Used up when the scene begins (given back if you leave the game in the middle of it). Each scene
+opens with it in their hand, about two seconds long, at negative scene time (`Thought.lead`).
+
+| Item | Fighter | What they do with it |
+|---|---|---|
+| Blindfold | Gojo | Looks at it, ties it over his eyes; Infinity comes up |
+| Cursed Finger | Yuji | Swallows it. Sukuna's marks come up on his face twice, and he fights them down |
+| Scratch-Off Ticket | Hakari | Scratches it, likes what he sees, flicks it away in pieces |
+| Promise Ring | Yuta | Closes both hands on it and holds it to his chest |
+| Comb | Ryu | Does his hair while the blow hangs there; and once more when it is over |
+| Worn Katana | Miwa | Bows to it and puts it in her belt |
+
+`firstDeath.itemNeeded` false: any of the six without an item, as before.
 
 ## The moment
 

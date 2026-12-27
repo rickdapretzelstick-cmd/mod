@@ -319,6 +319,13 @@ public final class ClientFx {
                 Flashes.flash(core, 1.4f * s, 0.3f, BLUE_LIGHT, 0.8f, 5, now + 8);
                 if (drawn) implode(level, core, 3.5 * s, q(24), BLUE, 0.16f, 12);
             }
+            case "fd_glint" -> Flashes.flash(pos, 0.05f, 0.45f * p.scale(), WHITE, 0.9f, 7, now);
+            case "fd_scraps" -> {
+                // Hakari's ticket, thrown away in pieces.
+                var scrap = new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,
+                        dev.rick.jjk.firstdeath.Keepsakes.of(dev.rick.jjk.firstdeath.Thought.HAKARI));
+                for (int i = 0; i < 14; i++) level.addParticle(scrap, pos.x, pos.y, pos.z, dir.x * 0.12 + RNG.nextGaussian() * 0.06, 0.1 + RNG.nextDouble() * 0.12, dir.z * 0.12 + RNG.nextGaussian() * 0.06);
+            }
             case "fd_grind" -> dev.rick.jjk.client.firstdeath.Scenery.grind(level, pos, dir);
             case "block_flung" -> dev.rick.jjk.client.render.FlungBlocks.add(level, Block.stateById(p.entityId()), pos, dir);
             case "blue_debris" -> {

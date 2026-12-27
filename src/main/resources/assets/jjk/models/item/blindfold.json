@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jjk:item/blindfold"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -40,
+        0,
+        0
+      ],
+      "translation": [
+        3.5,
+        2,
+        1
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    }
+  }
+}

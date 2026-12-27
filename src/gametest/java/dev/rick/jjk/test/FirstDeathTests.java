@@ -5,6 +5,7 @@ import dev.rick.jjk.core.character.CharacterService;
 import dev.rick.jjk.core.character.Characters;
 import dev.rick.jjk.firstdeath.FirstDeath;
 import dev.rick.jjk.firstdeath.FirstDeathAnswerPayload;
+import dev.rick.jjk.firstdeath.Keepsakes;
 import dev.rick.jjk.firstdeath.Staging;
 import dev.rick.jjk.firstdeath.Thought;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -52,6 +53,7 @@ public class FirstDeathTests {
         p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         p.setPos(h.absoluteVec(new Vec3(x, 1, z)));
         if (!FirstDeath.isNobody(p)) CharacterService.assign(p, null);
+        for (Thought t : Thought.values()) p.getInventory().add(new ItemStack(Keepsakes.of(t)));
         return p;
     }
 
@@ -93,6 +95,40 @@ public class FirstDeathTests {
         strike(d, d.damageSources().mobAttack(z), false);
         h.assertTrue(!d.isAlive() && FirstDeath.phaseOf(d) == 0, "off, it never happens");
         h.succeed();
+    }
+
+    private static int count(ServerPlayer p, Thought t) {
+        return p.getInventory().countItem(Keepsakes.of(t));
+    }
+
+    @GameTest(maxTicks = 40, environment = ENV)
+    public void withNothingOfAnyonesItIsJustADeath(GameTestHelper h) {
+        ServerPlayer p = nobody(h);
+        p.getInventory().clearContent();
+        strike(p, mob(h, EntityTypes.ZOMBIE, 4, 4.5));
+        h.assertTrue(!p.isAlive() && FirstDeath.phaseOf(p) == 0 && FirstDeath.isNobody(p), "no item, no scene");
+        h.succeed();
+    }
+
+    /** One item: nobody asks. It is used up; and given back to whoever leaves before the end. */
+    @GameTest(maxTicks = 160, environment = ENV)
+    public void theItemSaysWho(GameTestHelper h) {
+        ServerPlayer p = nobody(h);
+        p.getInventory().clearContent();
+        p.getInventory().add(new ItemStack(Keepsakes.of(Thought.RYU)));
+        Mob z = mob(h, EntityTypes.ZOMBIE, 4, 4.5);
+        strike(p, z);
+        h.runAfterDelay(6, () -> {
+            FirstDeath.answer(p, Thought.GOJO.ordinal());
+            h.assertTrue(FirstDeath.phaseOf(p) == 2, "someone whose thing they don't have isn't to be had");
+        });
+        h.runAfterDelay(JJKConfig.get().firstDeath.aloneTicks + 8, () -> {
+            h.assertTrue(FirstDeath.phaseOf(p) == 3 && "ryu".equals(id(p)) && count(p, Thought.RYU) == 0, "the comb: Ryu, and it is used");
+            h.assertTrue(z.isAlive(), "still over his hair");
+            FirstDeath.left(p);
+            h.assertTrue(FirstDeath.isNobody(p) && count(p, Thought.RYU) == 1, "left in the middle: nobody, and has it again");
+            h.succeed();
+        });
     }
 
     @GameTest(maxTicks = 20, environment = ENV)
@@ -217,19 +253,19 @@ public class FirstDeathTests {
             h.assertTrue(FirstDeath.phaseOf(p) == 2, "choosing");
             FirstDeath.answer(p, t.ordinal());
             Staging s = FirstDeath.stagingOf(p);
-            h.assertTrue(FirstDeath.phaseOf(p) == 3 && s != null && t.id.equals(id(p)), "the scene, as " + t.id);
+            h.assertTrue(FirstDeath.phaseOf(p) == 3 && s != null && t.id.equals(id(p)) && count(p, t) == 0, "the scene, as " + t.id);
             if (t == Thought.GOJO) h.assertTrue(s.surface() == surface, "against what is there: " + s.surface());
             Vec3 start = foe.position();
             // Where the script has it is where it is.
             for (int k = 5; k < s.release(); k += 9) {
                 int at = k;
-                h.runAfterDelay(k, () -> {
+                h.runAfterDelay(k + t.lead, () -> {
                     h.assertTrue(p.isAlive() && foe.isAlive(), "both there at " + at);
                     double off = Math.min(foe.position().distanceTo(s.foe(at)), Math.min(foe.position().distanceTo(s.foe(at - 1)), foe.position().distanceTo(s.foe(at + 1))));
                     h.assertTrue(off < 0.02, "on its script at " + at + ": " + off);
                 });
             }
-            h.runAfterDelay(s.release() + 3, () -> {
+            h.runAfterDelay(t.lead + s.release() + 3, () -> {
                 h.assertTrue(!foe.isAlive(), "it is over for it (" + foe.getHealth() + ")");
                 h.assertTrue(foe.getKillCredit() == p || foe.getLastDamageSource() != null && foe.getLastDamageSource().getEntity() == p, "by the hero's hand");
                 if (t == Thought.GOJO && surface == Staging.WALL) {
@@ -238,7 +274,7 @@ public class FirstDeathTests {
                     h.assertTrue(h.getLevel().getBlockState(hole).isAir(), "which gave way: " + h.getLevel().getBlockState(hole));
                 }
             });
-            h.runAfterDelay(t.length(s) + 3, () -> {
+            h.runAfterDelay(t.lead + t.length(s) + 3, () -> {
                 h.assertTrue(FirstDeath.phaseOf(p) == 0 && p.isAlive() && p.getHealth() >= p.getMaxHealth() / 2, "back on their feet");
                 h.assertTrue(!FirstDeath.stopped(foe) && t.id.equals(id(p)), "and " + t.id + " from here on");
                 h.assertTrue(!dev.rick.jjk.core.anim.Anim.isHolding(p), "no pose left held");
@@ -249,42 +285,42 @@ public class FirstDeathTests {
         });
     }
 
-    @GameTest(maxTicks = 260, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void gojoCrushesItIntoTheWall(GameTestHelper h) {
         scene(h, Thought.GOJO, EntityTypes.ZOMBIE, Staging.WALL);
     }
 
-    @GameTest(maxTicks = 260, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void gojoCrushesItInTheOpen(GameTestHelper h) {
         scene(h, Thought.GOJO, EntityTypes.SPIDER, Staging.HEAP);
     }
 
-    @GameTest(maxTicks = 200, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void yujiHitsItBack(GameTestHelper h) {
         scene(h, Thought.YUJI, EntityTypes.ZOMBIE, -1);
     }
 
-    @GameTest(maxTicks = 220, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void hakariHitsTheJackpot(GameTestHelper h) {
         scene(h, Thought.HAKARI, EntityTypes.SKELETON, -1);
     }
 
-    @GameTest(maxTicks = 220, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void rikaComesForYuta(GameTestHelper h) {
         scene(h, Thought.YUTA, EntityTypes.ZOMBIE, -1);
     }
 
-    @GameTest(maxTicks = 220, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void ryuFiresEverything(GameTestHelper h) {
         scene(h, Thought.RYU, EntityTypes.ZOMBIE, -1);
     }
 
-    @GameTest(maxTicks = 240, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void miwaCutsItInHalf(GameTestHelper h) {
         scene(h, Thought.MIWA, EntityTypes.SPIDER, -1);
     }
 
-    @GameTest(maxTicks = 240, environment = ENV, padding = 26)
+    @GameTest(maxTicks = 320, environment = ENV, padding = 26)
     public void anotherPlayerIsOnlyHurt(GameTestHelper h) {
         ServerPlayer p = nobody(h), o = player(h, 4.2, 4.5);
         CharacterService.assign(o, Characters.get("gojo"));
@@ -294,7 +330,7 @@ public class FirstDeathTests {
             FirstDeath.answer(p, Thought.MIWA.ordinal());
             Staging s = FirstDeath.stagingOf(p);
             h.assertTrue(s != null && s.spared(), "a player is spared");
-            h.runAfterDelay(s.thought().length(s) + 3, () -> {
+            h.runAfterDelay(s.thought().lead + s.thought().length(s) + 3, () -> {
                 h.assertTrue(o.isAlive() && o.getHealth() < o.getMaxHealth(), "alive, and the worse for it: " + o.getHealth());
                 h.assertTrue(FirstDeath.phaseOf(o) == 0 && FirstDeath.phaseOf(p) == 0, "both back");
                 h.succeed();

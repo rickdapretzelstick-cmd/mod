@@ -46,7 +46,8 @@ import java.util.UUID;
 /**
  * "Your first death doesn't kill you" (docs/SURVIVAL_AWAKENING_PLAN.md, docs/AWAKENING_SCENES.md). In survival with
  * {@code firstDeath} on, everyone starts as nobody. The first time a living thing strikes them down, the two of them are
- * lifted out of time ({@link Pocket}): six thoughts, one to a fighter; the one they pick is who they are from then on, and
+ * lifted out of time ({@link Pocket}): six thoughts, one to a fighter, of which there are as many as they carry the items of
+ * ({@link Keepsakes}; with none it is an ordinary death). The one they pick is who they are from then on, and
  * that fighter's biggest moment is what saves them.
  *
  * <p>The server never stops. Only the pair do (and, when nobody else is near, whatever was flying or standing about them):
@@ -57,6 +58,7 @@ public final class FirstDeath {
     /** How far around the pair everything else hangs still when they are alone. */
     public static final double STILL = 24;
     static final double TELL = 128;
+    private static final int ALL = (1 << Thought.values().length) - 1;
 
     private static final List<Pocket> POCKETS = new ArrayList<>();
     private static final Set<Entity> STOPPED = new HashSet<>();
@@ -85,9 +87,13 @@ public final class FirstDeath {
         @Nullable Scenes.Play play;
         boolean released;
         /** The last beat played: each exactly once, though the server ticks on while the game's clock is stopped (or skips). */
-        int played;
+        int played = -1, led = -1;
+        /** The thoughts there are to choose from: whose item they carry. */
+        final int open;
+        boolean used;
 
-        Pocket(ServerPlayer hero, LivingEntity foe) {
+        Pocket(ServerPlayer hero, LivingEntity foe, int open) {
+            this.open = open;
             this.hero = hero;
             this.level = hero.level();
             this.foe = foe;
@@ -134,8 +140,15 @@ public final class FirstDeath {
         if (!cfg().enabled || !isNobody(hero) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
         if (!(source.getEntity() instanceof LivingEntity foe) || foe == hero || foe instanceof EnderDragon || foe.level() != hero.level()) return true;
         if (holdsTotem(hero)) return true;
+        int open = cfg().itemNeeded ? Keepsakes.carried(hero) : ALL;
+        if (cfg().oneOfEach && (open & ~taken(hero)) != 0) open &= ~taken(hero);
+        if (open == 0) {
+            hero.sendSystemMessage(net.minecraft.network.chat.Component.literal("Nobody answered. Carry something of a fighter's next time, and you could be them.")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+            return true;
+        }
         hero.setHealth(1f);
-        Pocket p = new Pocket(hero, foe);
+        Pocket p = new Pocket(hero, foe, open);
         // A creeper is already gone, and an archer may have died since: a double of it stands in.
         if (!foe.isAlive() || foe.isRemoved()) {
             p.gone = save(foe);
@@ -278,9 +291,10 @@ public final class FirstDeath {
                     p.start = p.level.getGameTime();
                     p.limit = cfg().choiceTicksNear;
                     still(p, false);
-                    tell(p, new FirstDeathPayload(FirstDeathPayload.CHOICE, p.hero.getId(), p.foe.getId(), p.start, p.limit, taken(p), false, null));
+                    tell(p, new FirstDeathPayload(FirstDeathPayload.CHOICE, p.hero.getId(), p.foe.getId(), p.start, p.limit, taken(p), p.open, false, null));
                 }
-                if (p.limit > 0 && p.age() >= p.limit) begin(p, open(p, Thought.YUJI));
+                // (With only one of the six on them there is nothing to choose: it comes to them.)
+                if (p.limit > 0 && p.age() >= p.limit || Integer.bitCount(p.open) == 1 && p.age() >= cfg().aloneTicks) begin(p, open(p, Thought.YUJI));
             }
             case SCENE -> {
                 Staging s = p.staging;
@@ -293,6 +307,7 @@ public final class FirstDeath {
                     p.foe.setYHeadRot(s.foeYaw());
                     p.foe.setYBodyRot(s.foeYaw());
                 }
+                while (p.led < Math.min(t + s.thought().lead, s.thought().lead - 1)) p.play.lead(++p.led);
                 while (p.played < Math.min(t, s.thought().length(s)) && POCKETS.contains(p)) p.play.tick(++p.played);
                 if (t >= s.thought().length(s)) close(p, true);
             }
@@ -329,10 +344,14 @@ public final class FirstDeath {
     }
 
     private static int taken(Pocket p) {
+        return taken(p.hero);
+    }
+
+    private static int taken(ServerPlayer hero) {
         if (!cfg().oneOfEach) return 0;
         int mask = 0;
-        for (ServerPlayer o : p.level.getServer().getPlayerList().getPlayers()) {
-            if (o == p.hero) continue;
+        for (ServerPlayer o : hero.level().getServer().getPlayerList().getPlayers()) {
+            if (o == hero) continue;
             String id = o.getAttached(ModAttachments.CHARACTER);
             for (Thought t : Thought.values()) if (t.id.equals(id)) mask |= 1 << t.ordinal();
         }
@@ -343,8 +362,9 @@ public final class FirstDeath {
         int taken = taken(p);
         for (int i = 0; i < Thought.values().length; i++) {
             Thought t = Thought.at((want.ordinal() + i) % Thought.values().length);
-            if ((taken & 1 << t.ordinal()) == 0 && Characters.get(t.id) != null) return t;
+            if ((p.open & 1 << t.ordinal()) != 0 && (taken & 1 << t.ordinal()) == 0 && Characters.get(t.id) != null) return t;
         }
+        for (Thought t : Thought.values()) if ((p.open & 1 << t.ordinal()) != 0) return t;
         return want;
     }
 
@@ -367,7 +387,7 @@ public final class FirstDeath {
         p.foe.setYHeadRot(yaw + 180);
         p.foe.setYBodyRot(yaw + 180);
         if (p.missile != null) p.missile.discard();
-        tell(p, new FirstDeathPayload(FirstDeathPayload.CHOICE, p.hero.getId(), p.foe.getId(), p.start, p.limit, taken(p), p.still, null));
+        tell(p, new FirstDeathPayload(FirstDeathPayload.CHOICE, p.hero.getId(), p.foe.getId(), p.start, p.limit, taken(p), p.open, p.still, null));
     }
 
     /** What the client answered: a thought, or to skip the rest. */
@@ -383,7 +403,7 @@ public final class FirstDeath {
         }
         if (p.phase != Phase.CHOICE || thought < 0 || thought >= Thought.values().length) return;
         Thought t = Thought.at(thought);
-        if ((taken(p) & 1 << thought) != 0 || Characters.get(t.id) == null) return;
+        if ((p.open & 1 << thought) == 0 || (taken(p) & 1 << thought) != 0 || Characters.get(t.id) == null) return;
         begin(p, t);
     }
 
@@ -392,7 +412,9 @@ public final class FirstDeath {
         boolean spared = foe instanceof Player || foe.getMaxHealth() > cfg().bossHealth || foe.getType().builtInRegistryHolder().is(ConventionalEntityTypeTags.BOSSES);
         p.staging = Stager.stage(p.level, t, p.heroAt, foe.position().subtract(p.heroAt), foe.getBbWidth(), foe.getBbHeight(), spared);
         p.phase = Phase.SCENE;
-        p.start = p.level.getGameTime();
+        // Their item first (scene time below 0), then the scene.
+        p.start = p.level.getGameTime() + t.lead;
+        p.used = Keepsakes.use(p.hero, t);
         CharacterService.assign(p.hero, Characters.get(t.id));
         p.play = new Scenes.Play(p);
         float yaw = p.staging.yaw();
@@ -401,8 +423,8 @@ public final class FirstDeath {
         p.hero.setXRot(0);
         foe.setXRot(0);
         put(p.hero, p.staging.hero(0), yaw);
-        tell(p, new FirstDeathPayload(FirstDeathPayload.SCENE, p.hero.getId(), foe.getId(), p.start, t.length(p.staging), 0, p.still, p.staging));
-        p.play.tick(0);
+        tell(p, new FirstDeathPayload(FirstDeathPayload.SCENE, p.hero.getId(), foe.getId(), p.start, t.length(p.staging), 0, 0, p.still, p.staging));
+        p.play.lead(p.led = 0);
     }
 
     /** The scene lets its attacker go: from here it falls, flies or dies like anything else. */
@@ -457,7 +479,7 @@ public final class FirstDeath {
                 Anim.stop(p.hero);
             }
         }
-        tell(p, new FirstDeathPayload(FirstDeathPayload.END, p.hero.getId(), p.foe == null ? -1 : p.foe.getId(), p.level.getGameTime(), 0, 0, false, null));
+        tell(p, new FirstDeathPayload(FirstDeathPayload.END, p.hero.getId(), p.foe == null ? -1 : p.foe.getId(), p.level.getGameTime(), 0, 0, 0, false, null));
     }
 
     /** Gone mid-moment: alive at one heart, and still nobody. The next blow that should kill them starts it over. */
@@ -468,6 +490,7 @@ public final class FirstDeath {
             if (p.phase == Phase.SCENE) {
                 if (!p.released) p.play.settle();
                 CharacterService.assign(player, null);
+                if (p.used) player.getInventory().add(new net.minecraft.world.item.ItemStack(Keepsakes.of(p.staging.thought())));
             }
             player.setHealth(1f);
             close(p, false);

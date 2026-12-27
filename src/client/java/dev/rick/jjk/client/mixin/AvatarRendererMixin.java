@@ -32,6 +32,13 @@ public abstract class AvatarRendererMixin {
             state.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
             state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
             state.setData(dev.rick.jjk.client.gear.CursedGear.HOLSTERED, null);
+            // But for what makes them who they are.
+            var keepsake = dev.rick.jjk.client.firstdeath.FirstDeathClient.holding(p.getId(), partialTicks);
+            if (!keepsake.isEmpty()) {
+                net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForLiving(state.rightHandItemState, keepsake,
+                        net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, p);
+                state.rightHandItemStack = keepsake;
+            }
             return;
         }
         net.minecraft.world.item.ItemStack tool = dev.rick.jjk.client.gear.CursedGear.equipped(p);
