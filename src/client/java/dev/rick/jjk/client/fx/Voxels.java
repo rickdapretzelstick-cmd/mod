@@ -39,7 +39,7 @@ public final class Voxels {
     private static final int WHITE = 0xFFF4FF, PINK = 0xFF9CFF, HOT = 0xFF38EB, MID = 0xA814B4, INK = 0x4A0650, DEEP = 0x1E0224;
 
     /** A ball's colours: its core, then its shell from the edge of a crack to the thick of it. */
-    private record Look(int core, int core2, int edge, int mid, int thick, int deep) {}
+    record Look(int core, int core2, int edge, int mid, int thick, int deep) {}
 
     private static final Look PURPLE = new Look(WHITE, PINK, HOT, MID, INK, DEEP);
     private static final Look BLUE = new Look(0xF0FAFF, 0xA8DCFF, 0x62B4FF, 0x2C74F0, 0x1440B8, 0x0A2070);
@@ -50,7 +50,7 @@ public final class Voxels {
     private static final Look FLASH = new Look(0xFFFFFF, WHITE, HOT, PINK, 0xFFE0FF, 0xFFFFFF);
 
     /** One loose cube. It turns from one colour to the other as it ages, and shrinks away at the end. */
-    private static final class Bit {
+    static final class Bit {
         Vec3 pos, old, vel;
         final float size;
         final int from, to, life;
@@ -109,7 +109,7 @@ public final class Voxels {
             for (String name : new String[] {"jjkvoxels", "jjkpurple"}) dispatcher.register(ClientCommands.literal(name).executes(c -> {
                 JJKConfig.get().client.voxels = !on();
                 JJKConfig.save();
-                c.getSource().sendFeedback(Component.literal("Gojo's Blue, Red and Purple: " + (on() ? "voxels" : "the old look")));
+                c.getSource().sendFeedback(Component.literal("Voxels: " + (on() ? "on" : "off")));
                 return 1;
             }));
         });
@@ -386,14 +386,14 @@ public final class Voxels {
     }
 
     /** A cube of the ground so far from under {@code round}, or none where there is no ground near. */
-    private static Bit clod(ClientLevel level, Vec3 round, double away, Random r, int to, int life, int delay) {
+    static Bit clod(ClientLevel level, Vec3 round, double away, Random r, int to, int life, int delay) {
         double a = r.nextDouble() * Mth.TWO_PI;
         Vec3 g = ClientFx.groundBelow(level, round.add(Math.cos(a) * away, 0.5, Math.sin(a) * away));
         if (round.y - g.y > 6 || bare(level, g)) return null;
         return new Bit(g, new Vec3(0, 0.12, 0), 0.1f + 0.22f * r.nextFloat(), colour(level, BlockPos.containing(g.add(0, -0.5, 0))), to, life, delay);
     }
 
-    private static Bit sink(Bit b, Vec3 where) {
+    static Bit sink(Bit b, Vec3 where) {
         b.sink = where;
         return b;
     }
@@ -447,7 +447,7 @@ public final class Voxels {
         }
     }
 
-    private static void ring(Vec3 at, Vec3 dir, float radius, double speed, int n, float size, int from, int to, int life, int delay, Random r) {
+    static void ring(Vec3 at, Vec3 dir, float radius, double speed, int n, float size, int from, int to, int life, int delay, Random r) {
         Vec3 u = dir.cross(Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), v = dir.cross(u);
         for (int i = 0; i < n; i++) {
             double a = Mth.TWO_PI * i / n;
@@ -456,17 +456,17 @@ public final class Voxels {
         }
     }
 
-    private static Bit fall(Bit b, float gravity) {
+    static Bit fall(Bit b, float gravity) {
         b.gravity = gravity;
         b.drag = 0.97f;
         return b;
     }
 
-    private static void add(Bit b) {
+    static void add(Bit b) {
         if (BITS.size() < MAX) BITS.add(b);
     }
 
-    private static Vec3 way(Random r) {
+    static Vec3 way(Random r) {
         double y = r.nextDouble() * 2 - 1, a = r.nextDouble() * Mth.TWO_PI, q = Math.sqrt(1 - y * y);
         return new Vec3(Math.cos(a) * q, y, Math.sin(a) * q);
     }
@@ -511,6 +511,8 @@ public final class Voxels {
             return b.age > b.life;
         });
         if (!on()) return;
+        VoxelBeams.tick(mc.level);
+        VoxelJackpot.tick(mc.level);
         for (var cast : ClientState.CASTS.entrySet()) {
             Entity e = mc.level.getEntity(cast.getKey());
             int phase = cast.getValue().phase();
@@ -637,6 +639,7 @@ public final class Voxels {
             c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> ball(pose, buf, size, n, t * (b.in ? 1.4f : 0.6f), 7, look, open, b.in ? 0.75f : gone < 0.35f ? 0.8f * (1 - gone * 2.2f) : 0));
             ps.popPose();
         }
+        if (on()) VoxelJackpot.render(c, ps, cam, partial);
         if (BITS.isEmpty()) return;
         ps.pushPose();
         c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> {
@@ -899,7 +902,7 @@ public final class Voxels {
     }
 
     /** 0 to 1, always the same for the same three. */
-    private static float noise(int a, int b, long c) {
+    static float noise(int a, int b, long c) {
         long h = a * 73856093L ^ b * 19349663L ^ c * 83492791L;
         h = (h ^ h >>> 13) * 0x5bd1e995L;
         return ((h ^ h >>> 15) & 0xFFFF) / 65535f;
@@ -1001,7 +1004,7 @@ public final class Voxels {
     }
 
     /** As that, out of shape: lobes swelling and sinking all over it, by {@code wild} of the size it should be ({@code radius} is as far as they get). */
-    private static void ball(PoseStack.Pose pose, VertexConsumer buf, float radius, int n, float t, long seed, Look look, float open, float core, float wild) {
+    static void ball(PoseStack.Pose pose, VertexConsumer buf, float radius, int n, float t, long seed, Look look, float open, float core, float wild) {
         int m = n + 1, side = 2 * m + 1;
         int[] cells = new int[side * side * side];
         float inner = n * core, thick = Math.min(n - 1.6f, n * 0.8f), f = 4.4f / n;
@@ -1045,7 +1048,7 @@ public final class Voxels {
         }
     }
 
-    private static int mix(int a, int b, float k) {
+    static int mix(int a, int b, float k) {
         int r = (int) Mth.lerp(k, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(k, a >> 8 & 255, b >> 8 & 255), l = (int) Mth.lerp(k, a & 255, b & 255);
         return r << 16 | g << 8 | l;
     }
@@ -1055,8 +1058,35 @@ public final class Voxels {
 
     /** While something is drawn that may well be all round the camera: where that is, from its middle. Cubes shrink away from it. */
     private static Vec3 lens;
+    /** And how far off the pose's origin what is being drawn stands. */
+    private static float sx, sy, sz;
 
-    private static void cube(PoseStack.Pose pose, VertexConsumer buf, float x, float y, float z, float h, int rgb, int faces) {
+    /** Draws with the camera {@code from} there. */
+    static void seen(Vec3 from, Runnable what) {
+        lens = from;
+        try {
+            what.run();
+        } finally {
+            lens = null;
+        }
+    }
+
+    /** Draws that far off. */
+    static void shifted(float x, float y, float z, Runnable what) {
+        sx = x;
+        sy = y;
+        sz = z;
+        try {
+            what.run();
+        } finally {
+            sx = sy = sz = 0;
+        }
+    }
+
+    static void cube(PoseStack.Pose pose, VertexConsumer buf, float x, float y, float z, float h, int rgb, int faces) {
+        x += sx;
+        y += sy;
+        z += sz;
         if (lens != null) {
             float d = Mth.sqrt((float) lens.distanceToSqr(x, y, z)) - 1.5f;
             if (d < 0) return;

@@ -60,6 +60,15 @@ public final class BeamClashVisuals {
         Vec3 jit = new Vec3((RNG.nextFloat() - 0.5f) * shake, (RNG.nextFloat() - 0.5f) * shake, (RNG.nextFloat() - 0.5f) * shake);
         ps.pushPose();
         ps.translate(at.x + jit.x - cam.x, at.y + jit.y - cam.y, at.z + jit.z - cam.z);
+        if (dev.rick.jjk.client.fx.Voxels.on()) {
+            Vec3[] fr = dev.rick.jjk.yuta.TrueLoveBeamProfile.frame(axis);
+            Vector3f eye = new Vector3f((float) (cam.x - at.x), (float) (cam.y - at.y), (float) (cam.z - at.z));
+            float close = (float) Mth.clamp(at.distanceTo(cam) / 14.0, 0.3, 1.0);
+            Glow.halo(c, ps, camRot, size * 2.1f, (ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2, (ca[2] + cb[2]) / 2, 0.35f * close);
+            dev.rick.jjk.client.fx.VoxelBeams.clash(c, ps, n, fr[0].toVector3f(), fr[1].toVector3f(), v.aKind, v.bKind, size * 1.15f, v.lead(0), v.push, time, eye);
+            ps.popPose();
+            return;
+        }
         float throb = 1f + 0.08f * Mth.sin(time * 2.1f) + 0.12f * Math.abs(v.push);
         // Each beam's colour bulging out on its own side of the mass, the white heart between.
         float off = size * 0.32f;

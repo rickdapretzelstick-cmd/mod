@@ -245,6 +245,9 @@ final class HakariFx {
                     Flashes.flash(pos, 6f, 0.8f, WHITE, 1f, 12, now);
                     Flashes.lens(pos, 1f, 9f, JADE, 0.9f, 22, now);
                     for (int i = 0; i < 4; i++) Flashes.ground(groundBelow(level, pos), 1f, 5f + i * 2.5f, i % 2 == 0 ? JADE : COIN, 0.9f - i * 0.15f, 18 + i * 4, now + i * 3L);
+                }
+                if (drawn && Voxels.on()) VoxelJackpot.hit(level, pos);
+                else if (drawn) {
                     Flashes.beam(groundBelow(level, pos), pos.add(0, 20, 0), 1.6f, JADE, 1f, 30, now);
                     // His energy erupts: jade wind tearing up round him, lightning lashing off it.
                     for (int i = 0; i < 6; i++) {
@@ -268,7 +271,7 @@ final class HakariFx {
                 }
             }
             case "jackpot_aura" -> {
-                if (drawn) for (int i = 0; i < q(4); i++) {
+                if (drawn && !Voxels.on()) for (int i = 0; i < q(4); i++) {
                     Vec3 at = pos.add(gauss(0.35), gauss(0.6) - 0.3, gauss(0.35));
                     add(level, at, new Vec3(gauss(0.01), 0.06 + RNG.nextDouble() * 0.05, gauss(0.01)), Sprite.GLOW, i % 3 == 0 ? JADE_LIGHT : JADE, 0.7f, 0.3f, 0.05f, 18).fadeIn();
                 }
@@ -279,8 +282,9 @@ final class HakariFx {
             }
             case "jackpot_heal" -> {
                 sound("jackpot_heal", pos, 1.4f, 1f);
-                if (drawn) {
-                    Flashes.lens(pos, 2.5f, 0.4f, JADE, 0.9f, 14, now);
+                if (drawn) Flashes.lens(pos, 2.5f, 0.4f, JADE, 0.9f, 14, now);
+                if (drawn && Voxels.on()) VoxelJackpot.heal(pos);
+                else if (drawn) {
                     for (int i = 0; i < 3; i++) Flashes.swirl(pos, randomUnit(), 2.4f, 0.4f, 3.2f, -0.5f, 0.08f, JADE_LIGHT, 0.85f, 12, now + i * 2L);
                     implode(level, pos, 2.5, q(30), JADE_LIGHT, 0.14f, 12);
                 }
@@ -289,7 +293,8 @@ final class HakariFx {
             case "jackpot_end" -> {
                 sound("jackpot_end", pos, 1f, 1f);
                 ClientFx.stopSound("jackpot_music");
-                if (drawn) burst(level, pos, q(16), 0.1, Sprite.GLOW, JADE, 0.3f, 16);
+                if (drawn && Voxels.on()) VoxelJackpot.end(pos);
+                else if (drawn) burst(level, pos, q(16), 0.1, Sprite.GLOW, JADE, 0.3f, 16);
             }
             // --- Jackpot moves ---
             case "lucky_hit", "lucky_flurry" -> {

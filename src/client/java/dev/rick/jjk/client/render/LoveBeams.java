@@ -65,6 +65,10 @@ public final class LoveBeams {
         return BEAMS.get(key);
     }
 
+    public static void each(java.util.function.BiConsumer<Integer, ClientBeam> what) {
+        BEAMS.forEach(what);
+    }
+
     public static void stop(int key, long now) {
         ClientBeam b = BEAMS.get(key);
         if (b != null) b.stop(now);
@@ -199,6 +203,19 @@ public final class LoveBeams {
         ps.pushPose();
         ps.translate(b.origin.x - cam.x, b.origin.y - cam.y, b.origin.z - cam.z);
 
+        if (dev.rick.jjk.client.fx.Voxels.on() && (P == PINK || P == BLUE)) {
+            float hit = capped || key == SCENE ? -1 : (float) Mth.clamp(b.strike.subtract(b.origin).dot(b.dir), 1, front);
+            dev.rick.jjk.client.fx.VoxelBeams.torrent(c, ps, n, u, w, len, b.half, at::at, curve == null ? null : curve::at, t, P == PINK, wave, p, dist, camRel,
+                    !b.quick && (neck == null || !neck.leaving), hit);
+            // Its light: a glow at either end.
+            if (neck == null || !neck.leaving) Glow.halo(c, ps, camRot, (float) (b.half * 1.7 * scale) * bright, P.r(0.1f), P.g(0.1f), P.b(0.1f), 0.4f * fade);
+            if (hit > 0) {
+                ps.translate(n.x * hit, n.y * hit, n.z * hit);
+                Glow.halo(c, ps, camRot, (float) (H * 2.6) * bright, P.r(0), P.g(0), P.b(0), 0.4f * fade);
+            }
+            ps.popPose();
+            return;
+        }
         // 1. The main body, filling the square: dense deep magenta (alpha-blended), then the pink light over it with bands
         // of brightness racing forward along it.
         Glow.prism(c, ps, n, u, w, 0, len, s -> at.at(s) * 0.985, s -> 1f, rings, P.solid()[0], P.solid()[1], P.solid()[2], 0.72f * fade, camRel, 0.6f, true);

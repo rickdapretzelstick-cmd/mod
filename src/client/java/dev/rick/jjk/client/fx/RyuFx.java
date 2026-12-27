@@ -39,6 +39,7 @@ final class RyuFx {
         boolean drawn = lod > 0;
         Vec3 up = new Vec3(0, 1, 0);
         Vec3 d = dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(0, 0, 1);
+        if (drawn && Voxels.on() && p.id().startsWith("bclash_")) VoxelBeams.clashed(p.id(), level, pos, dir, p.entityId());
         switch (p.id()) {
             // --- Cursed Energy Discharge: the M1 ray and Granite Blast ---
             case "ryu_m1_ray" -> {

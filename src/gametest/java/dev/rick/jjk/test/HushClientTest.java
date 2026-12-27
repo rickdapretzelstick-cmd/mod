@@ -105,6 +105,8 @@ public class HushClientTest implements FabricClientGameTest {
         return new int[] {at.getY(), water};
     }
 
+    private static int rival;
+
     private static long begun(TestServerContext server) {
         return server.computeOnServer(srv -> dev.rick.jjk.sanctum.Sanctums.begun(srv.getPlayerList().getPlayers().getFirst()));
     }
@@ -202,6 +204,62 @@ public class HushClientTest implements FabricClientGameTest {
                 // The player's kit awakens, meter or no meter (Yuji's: Sukuna has him).
                 case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
                 // Unlimited Purple, so far ahead.
+                // Hakari's gamble pays out.
+                case "jackpot" -> server.runOnServer(srv -> {
+                    try {
+                        var m = dev.rick.jjk.hakari.HakariCharacter.class.getDeclaredMethod("jackpot", net.minecraft.world.entity.LivingEntity.class, int.class, boolean.class);
+                        m.setAccessible(true);
+                        m.invoke(null, srv.getPlayerList().getPlayers().getFirst(), 777, false);
+                    } catch (ReflectiveOperationException x) {
+                        throw new AssertionError(x);
+                    }
+                });
+                // Ryu, so many blocks ahead, his ultimate ready; and his answer to the player's beam the moment he may ("answer 0.6": how well he plays it).
+                case "rival" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var look = p.getLookAngle().multiply(1, 0, 1).normalize().scale(Double.parseDouble(w[1]));
+                    var r = new dev.rick.jjk.entity.TrainingDummy(dev.rick.jjk.registry.ModEntities.TRAINING_DUMMY, p.level());
+                    r.setPos(p.position().add(look));
+                    r.setYRot(p.getYRot() + 180);
+                    r.setYHeadRot(p.getYRot() + 180);
+                    r.setYBodyRot(p.getYRot() + 180);
+                    p.level().addFreshEntity(r);
+                    dev.rick.jjk.core.character.CharacterService.assign(r, dev.rick.jjk.core.character.Characters.get(dev.rick.jjk.ryu.RyuCharacter.ID));
+                    var rc = dev.rick.jjk.core.ability.Casters.get(r);
+                    rc.setNoCost(true);
+                    rc.setAwakening(rc.maxAwakening());
+                    rival = r.getId();
+                });
+                case "answer" -> {
+                    for (int i = 0; i < 120; i++) {
+                        if (server.computeOnServer(srv -> {
+                            if (!(srv.overworld().getEntity(rival) instanceof dev.rick.jjk.entity.TrainingDummy r)) return false;
+                            dev.rick.jjk.core.domain.clash.ClashManager.setBotSkill(r, Float.parseFloat(w[1]));
+                            return dev.rick.jjk.core.clash.BeamClashManager.windowOpen(r)
+                                    && dev.rick.jjk.core.ability.Casters.get(r).input(dev.rick.jjk.core.ability.AbilitySlot.ULTIMATE, true, 0, 0, null);
+                        })) break;
+                        ctx.waitTick();
+                    }
+                }
+                // A burst through a clash, the player's dial pressed in its best part ("duel name count").
+                case "duel" -> {
+                    String[] b = w[1].split(" ");
+                    for (int i = 0; i < Integer.parseInt(b[1]); i++) {
+                        ctx.takeScreenshot(b[0] + String.format("%03d", i));
+                        ctx.runOnClient(mc -> {
+                            var k = dev.rick.jjk.client.clash.BeamClashClient.check();
+                            if (k != null && k.predicted < 0 && k.angle(System.currentTimeMillis()) >= k.zoneStart) dev.rick.jjk.client.clash.BeamClashClient.press();
+                        });
+                        ctx.waitTick();
+                    }
+                }
+                case "cam" -> {
+                    String[] a = w[1].split(" ");
+                    ctx.runOnClient(mc -> {
+                        if (a[0].equals("off")) ShowcaseCamera.off();
+                        else ShowcaseCamera.set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+                    });
+                }
                 case "nuke" -> server.runOnServer(srv -> {
                     var p = srv.getPlayerList().getPlayers().getFirst();
                     var there = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(Double.parseDouble(w[1]))).add(0, 4, 0);

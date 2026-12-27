@@ -32,6 +32,10 @@ public final class RyuBeams {
         return BEAMS.get(key);
     }
 
+    public static void each(java.util.function.BiConsumer<Integer, ClientBeam> what) {
+        BEAMS.forEach(what);
+    }
+
     public static void stop(int key, long now) {
         ClientBeam b = BEAMS.get(key);
         if (b != null) b.stop(now);
