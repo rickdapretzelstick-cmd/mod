@@ -43,7 +43,11 @@ abstract class Scene {
             int n = Math.floorMod(color * 0x9E3779B1 >>> 8, 97);
             return new Voice(new String[] {"bright", "soft", "rough"}[n % 3], 0.8f + 0.6f * n / 97f, 0.12f);
         }
-        return switch (SanctumClient.stage().sanctum().gives) {
+        return voiceOf(SanctumClient.stage().sanctum().gives);
+    }
+
+    static Voice voiceOf(dev.rick.jjk.firstdeath.Thought who) {
+        return switch (who) {
             case GOJO -> new Voice("bright", 1.02f, 0.2f);
             case YUJI -> new Voice("soft", 0.98f, 0.14f);
             case HAKARI -> new Voice("rough", 1.12f, 0.18f);
@@ -74,6 +78,11 @@ abstract class Scene {
 
     /** What the hero holds. */
     abstract ItemStack holding(float t);
+
+    /** How much of a pompadour they have by now; below 0: whatever they came with. */
+    float hair(float t) {
+        return -1;
+    }
 
     /** What the hero wears on their face ({@code PoseKeys}' BLINDFOLD, AWAKENED), whatever they really do. */
     int worn(float t) {
@@ -125,6 +134,7 @@ abstract class Scene {
             case KING_TAKES_OVER -> KingTakesOverScene.IT;
             case PURE_LOVE -> PureLoveScene.IT;
             case LAST_CROSSING -> LastCrossingScene.IT;
+            case LAST_COURSE -> LastCourseScene.IT;
             case STILL_YARD -> StillYardScene.IT;
             case SEVEN_PALMS -> SevenPalmsScene.IT;
             case LAST_LESSON -> LastLessonScene.IT;

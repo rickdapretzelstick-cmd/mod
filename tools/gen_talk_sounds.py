@@ -50,7 +50,7 @@ def main():
         for v in VOWELS:
             sf.write(os.path.join(ASSETS, f'sounds/talk_{make}_{v}.ogg'), syllable(make, v), SR, format='OGG', subtype='VORBIS')
             if f'talk_{make}_{v}' not in had:
-                new[f'talk_{make}_{v}'] = {'sounds': [{'name': f'jjk:talk_{make}_{v}', 'volume': 0.5}]}
+                new[f'talk_{make}_{v}'] = {'sounds': [{'name': f'jjk:talk_{make}_{v}', 'volume': 1.0}]}
     if new:
         # (Added at the end; what is there is left as it is written.)
         more = json.dumps(new, indent=2)[1:].rstrip('}').rstrip('\n')

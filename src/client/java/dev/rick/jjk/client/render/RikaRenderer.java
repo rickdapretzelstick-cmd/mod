@@ -42,7 +42,8 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         public boolean solid;
         /** 0-1: how far she is faded out of the way of her own owner's view (she's between their camera and them). */
         public float clear;
-        @Nullable public PoseFrame pose;
+        /** Her clips' pose with her own life laid over it ({@link RikaLife}). */
+        public BbModel.Posing pose = BbModel.Posing.REST;
         /** What she carries (air: nothing), a double chest's other side, and where it's drawn from her (blocks). */
         public net.minecraft.world.level.block.state.BlockState carried = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         public net.minecraft.world.level.block.state.BlockState carriedSecond = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
@@ -76,7 +77,8 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         s.yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         float now = e.level().getGameTime() + partial;
         ensureIdle(e.getId(), now);
-        s.pose = ClientAnimations.computeModel(e, now);
+        RikaLife.idle(e, now);
+        s.pose = RikaLife.of(e).over(e, ClientAnimations.computeModel(e, now), now, partial);
         boolean shown = e.has(RikaEntity.VISIBLE) || e.has(RikaEntity.PILOTED) || e.has(RikaEntity.BUSY) || e.has(RikaEntity.FULL);
         s.solid = e.has(RikaEntity.FULL);
         // (Carrying a block she's more manifested, as when busy with a move: her arms show round it.)
@@ -124,8 +126,8 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         BbModel model = BbModels.get("rika");
         org.joml.Vector3f hold = new org.joml.Vector3f(0, 30, -26);
         if (model != null) {
-            org.joml.Vector3f r = model.locate("right_hand", posing(s.pose), new org.joml.Vector3f());
-            org.joml.Vector3f l = model.locate("left_hand", posing(s.pose), new org.joml.Vector3f());
+            org.joml.Vector3f r = model.locate("right_hand", s.pose, new org.joml.Vector3f());
+            org.joml.Vector3f l = model.locate("left_hand", s.pose, new org.joml.Vector3f());
             if (r != null && l != null) hold = new org.joml.Vector3f(r).add(l).mul(0.5f).add(0, 1, -8);
         }
         org.joml.Vector3f w = new org.joml.Matrix4f().rotateY((180f - s.yaw) * Mth.DEG_TO_RAD).scale(SCALE).transformPosition(hold);
@@ -232,7 +234,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         int alpha = Math.round(shown * 255);
         // Partly manifested: grey and see-through; fully manifested: solid and pale.
         int argb = s.solid ? (faded ? (alpha << 24) | 0xFFFFFF : 0xFFFFFFFF) : (alpha << 24) | 0xA8A8B4;
-        BbModel.Posing pose = posing(s.pose);
+        BbModel.Posing pose = s.pose;
         // Always full bright and unshaded: never darkened by shade, night or the shader's per-face lighting.
         c.submitCustomGeometry(ps, s.solid && !faded ? SOLID : GHOST,
                 (p, buf) -> model.render(p, buf, pose, 0xF000F0, argb, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, true));
@@ -245,7 +247,8 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         return new BbModel.Posing() {
             @Override
             public float[] rot(String bone) {
-                return f.named(bone, Clip.ROT);
+                float[] v = f.named(bone, Clip.ROT);
+                return v != null ? v : joint(f, bone);
             }
 
             @Override
@@ -260,6 +263,25 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         };
     }
 
+    /**
+     * The end of a finger or a length of hair a clip says nothing about (tools/rika_fine_joints.py): it goes with what it hangs
+     * off. A closing finger closes all the way along.
+     */
+    @Nullable
+    private static float[] joint(PoseFrame f, String bone) {
+        int i = bone.indexOf("_knuckle_"), side = bone.indexOf('_');
+        boolean claw = i < 0 && bone.contains("_claw_");
+        if (i >= 0 || claw) {
+            float[] v = f.named(bone.substring(0, side) + "_finger_" + bone.charAt(bone.length() - 1), Clip.ROT);
+            return v == null ? null : new float[] {Math.max(-0.24f, v[0] * (claw ? 0.45f : 0.8f)), 0, 0};
+        }
+        if (bone.endsWith("_thumb_claw")) {
+            float[] v = f.named(bone.substring(0, side) + "_thumb", Clip.ROT);
+            return v == null ? null : new float[] {Math.max(-0.17f, v[0] * 0.6f), 0, 0};
+        }
+        return null;
+    }
+
     /** Where one of her bones is in the world right now (for effects held in her fist or at her eye), or null. */
     @Nullable
     public static net.minecraft.world.phys.Vec3 bone(RikaEntity e, String bone, org.joml.Vector3f offset, float partial) {
@@ -267,8 +289,8 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         if (model == null) return null;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return null;
-        PoseFrame f = ClientAnimations.computeModel(e, mc.level.getGameTime() + partial);
-        org.joml.Vector3f p = model.locate(bone, posing(f), offset);
+        float now = mc.level.getGameTime() + partial;
+        org.joml.Vector3f p = model.locate(bone, RikaLife.of(e).over(e, ClientAnimations.computeModel(e, now), now, partial), offset);
         if (p == null) return null;
         float yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         org.joml.Vector3f w = new org.joml.Matrix4f().rotateY((180f - yaw) * Mth.DEG_TO_RAD).scale(SCALE).transformPosition(p);

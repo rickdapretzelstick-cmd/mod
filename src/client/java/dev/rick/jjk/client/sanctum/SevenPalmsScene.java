@@ -47,13 +47,13 @@ final class SevenPalmsScene extends Scene {
 
     @Override
     LessonLayer.Marks marks(float t) {
-        return new LessonLayer.Marks(0, 0, 0, 0, t < OFF + 14);
+        return new LessonLayer.Marks(0, 0, t < OFF + 14);
     }
 
     @Override
     int worn(float t) {
         if (t >= WRAP - 2) return PoseKeys.BLINDFOLD;
-        return t >= OFF + 40 ? PoseKeys.AWAKENED : 0;
+        return 0;
     }
 
     @Override
@@ -304,7 +304,6 @@ final class SevenPalmsScene extends Scene {
         if (t >= ROOM && t < END - 20 && (t - ROOM) % 30 == 6) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_HARP.value(), new int[] {5, 12, 9, 17, 14, 12, 9, 5, 12, 17}[(t - ROOM) / 30 % 10], 0.28f);
         if (at(was, t, OFF + 14)) ScenePieces.play(level, s, 0, 1.6, 14, SoundEvents.ITEM_FRAME_REMOVE_ITEM, 0.4f, 1.6f);
         if (at(was, t, OFF + 60)) ScenePieces.play(level, s, 1.4, 1, 13, SoundEvents.ITEM_FRAME_PLACE, 0.4f, 1.5f);
-        if (at(was, t, EYES)) for (int k : new int[] {5, 12, 17}) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), k, 0.3f);
         if (at(was, t, HELD)) ScenePieces.play(level, s, 0.8, 1, 13.4, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7f, 1.1f);
         if (at(was, t, WRAP - 2)) ScenePieces.play(level, s, 0, 1.6, 14, SoundEvents.WOOL_PLACE, 0.7f, 1.2f);
         if (at(was, t, TIED)) {

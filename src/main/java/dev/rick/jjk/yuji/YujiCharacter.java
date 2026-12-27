@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 public final class YujiCharacter extends JJKCharacter {
     public static final String ID = "yuji";
     private static final Identifier HEALTH_ID = JJK.id("vessel_health");
-    private final MeleeMoveset melee = new MeleeMoveset("", "", 1.0f, 1.0f, 1.05f);
+    private final MeleeMoveset melee = new MeleeMoveset("yuji_", "", 1.0f, 1.0f, 1.05f);
     private final MeleeMoveset shrine = new MeleeMoveset("shrine_", "shrine_", 1.0f, 0.8f, 1.0f,
             JJKConfig.get().yuji.shrineRangeMultiplier, false, true, YujiCombat::shrineSwing);
 

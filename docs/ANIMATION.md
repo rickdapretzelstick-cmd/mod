@@ -228,3 +228,11 @@ Exaggeration is welcome: the only limit is the model coming apart. Keep in mind:
   scale = how worn the guard is), `HitResolver` sends `react`. It re-solves the legs so the feet stay planted, and steps them
   while walking with the guard up.
 - Look at them with `GuardFilmClientTest` (`JJK_GUARDS="yuji miwa hits"`), which also checks the directions.
+
+## Yuji, Gojo's guard, Rika
+
+- Yuji's clips: `tools/gen_yuji_anims.py` on the whole-body kit `tools/body_kit.py`. Gojo's guard: `tools/gen_guard_anims.py`.
+  Look at any player clip without the game: `python3 tools/clip_sheet.py OUT.png yuji/divergent_punch@0,60,100 --view side`.
+- Rika's idle, idle acts and summon: `tools/gen_rika_anims.py`. Her finger and hair joints: `tools/rika_fine_joints.py`.
+- `RikaLife` lays the live part over any clip: looking, leaning into flight, tail and hair trailing. It works in **degrees** and
+  hands over **radians**, as every `BbModel.Posing` must.

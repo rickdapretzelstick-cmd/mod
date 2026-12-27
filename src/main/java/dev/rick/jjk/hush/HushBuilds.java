@@ -81,10 +81,15 @@ public final class HushBuilds {
         }
     }
 
-    /** One chunk of the world, and how it differs. {@code now} is null if nobody did anything there. */
+    /** One chunk of the world, and how it differs. {@code now} is null if it couldn't be read, or was never finished. */
     private record Raw(ChunkPos at, int minY, PalettedContainerRO<BlockState> @Nullable [] now, LongOpenHashSet made, LongOpenHashSet earth, LongOpenHashSet maybe, List<BoundingBox> rooms) {
         static Raw none(ChunkPos at) {
             return new Raw(at, 0, null, new LongOpenHashSet(0), new LongOpenHashSet(0), new LongOpenHashSet(0), List.of());
+        }
+
+        /** Nobody did anything there, that is known of. */
+        boolean untouched() {
+            return made.isEmpty() && earth.isEmpty() && maybe.isEmpty();
         }
 
         BlockState state(int x, int y, int z) {
@@ -92,6 +97,9 @@ public final class HushBuilds {
             return now == null || i < 0 || i >= now.length || now[i] == null ? AIR : now[i].get(x & 15, y & 15, z & 15);
         }
     }
+
+    /** The blocks of a chunk of the world, and whether the game was done making it. */
+    private record Read(PalettedContainerRO<BlockState>[] now, boolean full) {}
 
     /** What is to be put down in one chunk. */
     private static final class Job {
@@ -315,20 +323,20 @@ public final class HushBuilds {
         SEEDS.remove(c.pack());
         CompletableFuture<List<BoundingBox>> built = structures(hush, seed);
         LevelChunk loaded = over.getChunkSource().getChunkNow(c.x(), c.z());
-        CompletableFuture<PalettedContainerRO<BlockState> @Nullable []> now;
-        if (loaded != null) now = CompletableFuture.completedFuture(copy(loaded.getSections()));
+        CompletableFuture<@Nullable Read> now;
+        if (loaded != null) now = CompletableFuture.completedFuture(new Read(copy(loaded.getSections()), true));
         else now = ((ChunkMapAccess) over.getChunkSource().chunkMap).jjk$read(c).thenApplyAsync(tag -> {
             if (tag.isEmpty()) return null;
             SerializableChunkData data = SerializableChunkData.parse(over, over.palettedContainerFactory(), tag.get());
-            if (data == null || !data.chunkStatus().isOrAfter(ChunkStatus.FULL)) return null;
+            if (data == null) return null;
             PalettedContainerRO<BlockState>[] s = none(over.getSectionsCount());
             for (var d : data.sectionData()) {
                 int i = d.y() - over.getMinSectionY();
                 if (d.chunkSection() != null && i >= 0 && i < s.length) s[i] = blocks(d.chunkSection());
             }
-            return s;
+            return new Read(s, data.chunkStatus().isOrAfter(ChunkStatus.FULL));
         }, Util.backgroundExecutor());
-        CompletableFuture<Raw> f = now.thenCombineAsync(built, (n, b) -> n == null ? Raw.none(c) : compare(c, over.getMinY(), n, was, b), Util.backgroundExecutor());
+        CompletableFuture<Raw> f = now.thenCombineAsync(built, (n, b) -> n == null ? Raw.none(c) : n.full ? compare(c, over.getMinY(), n.now, was, b) : unfinished(c, over.getMinY(), n.now), Util.backgroundExecutor());
         RAW.put(c.pack(), f);
         return f;
     }
@@ -377,6 +385,25 @@ public final class HushBuilds {
         });
     }
 
+    /**
+     * A chunk at the edge of explored land, that the game never finished. What it lacks says nothing about players (the chunks round
+     * it aren't decorated yet), so it isn't compared; but a monster room in it may reach over into one that is.
+     */
+    private static Raw unfinished(ChunkPos c, int minY, PalettedContainerRO<BlockState>[] now) {
+        List<BoundingBox> rooms = new ArrayList<>();
+        for (int i = 0; i < now.length; i++) if (now[i] != null) monsterRooms(now[i], c.getMinBlockX(), minY + i * 16, c.getMinBlockZ(), rooms);
+        Raw none = Raw.none(c);
+        return rooms.isEmpty() ? none : new Raw(c, minY, null, none.made, none.earth, none.maybe, rooms);
+    }
+
+    /** A box round every spawner in the section whose lowest corner is given. */
+    private static void monsterRooms(PalettedContainerRO<BlockState> a, int x0, int y0, int z0, List<BoundingBox> out) {
+        if (!a.maybeHas(s -> s.is(Blocks.SPAWNER))) return;
+        for (int n = 0; n < 4096; n++) if (a.get(n & 15, n >> 8, n >> 4 & 15).is(Blocks.SPAWNER)) {
+            out.add(new BoundingBox(new BlockPos(x0 + (n & 15), y0 + (n >> 8), z0 + (n >> 4 & 15))).inflatedBy(6));
+        }
+    }
+
     private static Raw compare(ChunkPos c, int minY, PalettedContainerRO<BlockState>[] now, PalettedContainerRO<BlockState> @Nullable [] was, List<BoundingBox> built) {
         Raw r = new Raw(c, minY, now, new LongOpenHashSet(), new LongOpenHashSet(), new LongOpenHashSet(), new ArrayList<>());
         List<BoundingBox> not = r.rooms;
@@ -386,9 +413,7 @@ public final class HushBuilds {
             PalettedContainerRO<BlockState> a = now[i], b = was == null || i >= was.length ? null : was[i];
             if (a == null && (b == null || was == null)) continue;
             // A monster room, and the little well of the desert, are the game's own as well, though it keeps no list of them.
-            if (a != null && a.maybeHas(s -> s.is(Blocks.SPAWNER))) for (int n = 0; n < 4096; n++) if (a.get(n & 15, n >> 8, n >> 4 & 15).is(Blocks.SPAWNER)) {
-                not.add(new BoundingBox(new BlockPos(x0 + (n & 15), minY + i * 16 + (n >> 8), z0 + (n >> 4 & 15))).inflatedBy(6));
-            }
+            if (a != null) monsterRooms(a, x0, minY + i * 16, z0, not);
             if (a != null && a.maybeHas(s -> s.is(Blocks.SANDSTONE_SLAB)) && a.maybeHas(s -> s.is(Blocks.WATER))) for (int n = 0; n < 4096; n++) {
                 int x = n & 15, y = n >> 8, z = n >> 4 & 15;
                 if (x < 1 || x > 14 || z < 1 || z > 14 || y > 14 || !a.get(x, y, z).is(Blocks.WATER)) continue;
@@ -421,7 +446,8 @@ public final class HushBuilds {
             r.maybe.addAll(r.earth);
             r.earth.clear();
         }
-        return r.made.isEmpty() && r.earth.isEmpty() && r.maybe.isEmpty() && r.rooms.isEmpty() ? Raw.none(c) : r;
+        // (Its blocks are kept even if nobody did anything there: what was built beside it may lean on them, or on nothing.)
+        return r;
     }
 
     // ---------------------------------------------------------------- what is left of it
@@ -429,7 +455,7 @@ public final class HushBuilds {
     /** What to put down in {@code c}, from it and the eight chunks round it. */
     private static List<Change> plan(ChunkPos c, List<Raw> nine, List<BoundingBox> gates) {
         Raw mid = nine.get(4);
-        if (mid.now == null && nine.stream().allMatch(r -> r.made.isEmpty())) return List.of();
+        if (mid.untouched() && nine.stream().allMatch(r -> r.made.isEmpty())) return List.of();
         // Trees and water count only close to something made.
         LongOpenHashSet close = new LongOpenHashSet();
         for (Raw r : nine) for (long k : r.made) {
@@ -519,7 +545,7 @@ public final class HushBuilds {
                     }
                     int x = BlockPos.getX(o), z = BlockPos.getZ(o);
                     Raw r = raw(nine, c, x, z);
-                    // (Beyond what is looked at here, it is taken to go on.)
+                    // (Beyond what is looked at here, or could be read, it is taken to go on.)
                     if (r == null || r.now == null && d.getAxis().isHorizontal()) held = true;
                     else {
                         BlockState s = r.state(x, BlockPos.getY(o), z);

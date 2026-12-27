@@ -3055,7 +3055,7 @@
     "sounds": [
       {
         "name": "jjk:talk_bright_a",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3063,7 +3063,7 @@
     "sounds": [
       {
         "name": "jjk:talk_bright_e",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3071,7 +3071,7 @@
     "sounds": [
       {
         "name": "jjk:talk_bright_i",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3079,7 +3079,7 @@
     "sounds": [
       {
         "name": "jjk:talk_bright_o",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3087,7 +3087,7 @@
     "sounds": [
       {
         "name": "jjk:talk_bright_u",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3095,7 +3095,7 @@
     "sounds": [
       {
         "name": "jjk:talk_soft_a",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3103,7 +3103,7 @@
     "sounds": [
       {
         "name": "jjk:talk_soft_e",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3111,7 +3111,7 @@
     "sounds": [
       {
         "name": "jjk:talk_soft_i",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3119,7 +3119,7 @@
     "sounds": [
       {
         "name": "jjk:talk_soft_o",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3127,7 +3127,7 @@
     "sounds": [
       {
         "name": "jjk:talk_soft_u",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3135,7 +3135,7 @@
     "sounds": [
       {
         "name": "jjk:talk_rough_a",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3143,7 +3143,7 @@
     "sounds": [
       {
         "name": "jjk:talk_rough_e",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3151,7 +3151,7 @@
     "sounds": [
       {
         "name": "jjk:talk_rough_i",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3159,7 +3159,7 @@
     "sounds": [
       {
         "name": "jjk:talk_rough_o",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   },
@@ -3167,7 +3167,7 @@
     "sounds": [
       {
         "name": "jjk:talk_rough_u",
-        "volume": 0.5
+        "volume": 1.0
       }
     ]
   }

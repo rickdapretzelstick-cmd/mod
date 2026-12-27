@@ -3,9 +3,25 @@ package dev.rick.jjk.client.firstdeath;
 import dev.rick.jjk.firstdeath.Staging;
 import net.minecraft.util.Mth;
 
+import java.util.List;
+
 /** How dark the world is through each scene, for the pair in it (0 none, 1 only what is near is left). */
 final class SceneScript {
     private SceneScript() {}
+
+    /** Something the one whose moment it is says out loud. */
+    record Said(int from, int to, String text) {}
+
+    static List<Said> lines(Staging s) {
+        return switch (s.thought()) {
+            case GOJO -> List.of(new Said(-34, -4, "Don't let it touch me."), new Said(s.contact() + 3, s.press(1), "Oh. It can't."), new Said(s.crush() + 5, s.crush() + 26, "Huh. Easy."));
+            case YUJI -> List.of(new Said(-26, 8, "Hit it back."), new Said(84, 122, "What was that?!"));
+            case HAKARI -> List.of(new Said(-34, -4, "Bet everything."), new Said(50, 76, "Come on... come on...!"), new Said(Staging.REGROW + 4, Staging.PUNCH - 8, "I feel great!"));
+            case YUTA -> List.of(new Said(-38, 0, "Don't leave me alone."), new Said(108, 146, "...You came back."));
+            case RYU -> List.of(new Said(-34, 2, "Give it all I've got."), new Said(Staging.COMB + 4, Staging.COMB + 40, "Now that was a meal."));
+            case MIWA -> List.of(new Said(-30, 4, "One breath..."), new Said(14, 34, "Draw."), new Said(Staging.CLICK + 6, Staging.CLICK + 46, "...Did I do that?"));
+        };
+    }
 
     static float dark(Staging s, float t) {
         // (Over their item: only the two of them, then whatever the scene starts with.)

@@ -59,21 +59,13 @@ final class LastLessonScene extends Scene {
     @Override
     LessonLayer.Marks marks(float t) {
         if (t >= DARK) return null;
-        float mend = Mth.clamp((t - HEAL) / 80, 0, 1), shut = blink(t);
-        // (Their left opens first, and for a while alone.)
-        return new LessonLayer.Marks(1 - mend, 0.95f * Mth.sin(Mth.PI * Mth.clamp((t - HEAL + 12) / 100, 0, 1)), Math.max(shut, 1 - Mth.clamp((t - EYE) / 10, 0, 1)),
-                Math.max(shut, 1 - Mth.clamp((t - EYE - 40) / 8, 0, 1)), false);
-    }
-
-    private static float blink(float t) {
-        for (int b : new int[] {EYE + 22, SIT + 74, SPEAK - 20}) if (t >= b && t < b + 6) return 1 - Math.abs(t - b - 3) / 3;
-        return 0;
+        float mend = Mth.clamp((t - HEAL) / 80, 0, 1);
+        return new LessonLayer.Marks(1 - mend, 0.95f * Mth.sin(Mth.PI * Mth.clamp((t - HEAL + 12) / 100, 0, 1)), false);
     }
 
     @Override
     int worn(float t) {
-        if (t < DARK) return t >= RISE + 70 ? PoseKeys.AWAKENED : 0;
-        return t < BARE + 4 ? PoseKeys.BLINDFOLD | (t >= BARE - 8 ? PoseKeys.AWAKENED : 0) : PoseKeys.AWAKENED;
+        return t >= DARK && t < BARE + 4 ? PoseKeys.BLINDFOLD : 0;
     }
 
     @Override
@@ -117,7 +109,7 @@ final class LastLessonScene extends Scene {
             forces(c, ps, cam, s, t);
         } else if (t >= ROOM - 6) {
             sun(c, ps, cam, s);
-            eyes(c, ps, cam, s, t);
+            breath(c, ps, cam, s, t);
         }
     }
 
@@ -291,18 +283,10 @@ final class LastLessonScene extends Scene {
         ps.popPose();
     }
 
-    /** What was under it: a breath of light, and it goes out through the room. */
-    private static void eyes(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float t) {
+    /** It comes off, and that goes out through the room. */
+    private static void breath(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float t) {
         float k = t - BARE;
         if (k < 0) return;
-        Vec3 head = SCRIPT.hero(t).add(0, 1.62, 0);
-        double a = Math.toRadians(SCRIPT.yaw(t));
-        Vec3 front = head.add(-Math.sin(a) * 0.32, 0, Math.cos(a) * 0.32);
-        Quaternionf face = facing();
-        at(ps, cam, s, front);
-        float flash = (float) Math.exp(-k / 7);
-        Glow.halo(c, ps, face, 0.5f + 1.8f * flash, 0.55f, 0.85f, 1f, 0.16f + 0.6f * flash);
-        ps.popPose();
         if (k < 34) for (int i = 0; i < 3; i++) {
             float g = Mth.clamp((k - i * 5) / 22, 0, 1);
             if (g <= 0 || g >= 1) continue;
@@ -380,7 +364,6 @@ final class LastLessonScene extends Scene {
         if (t >= HEAL && t < SIT && (t % 28 == 0 || t % 28 == 5)) ScenePieces.play(level, s, 0, 0.4, 0, SoundEvents.WARDEN_HEARTBEAT, 0.8f, 0.95f);
         if (t < RISE - 30 && t % 90 == 30) ScenePieces.play(level, s, 3, 4, -4, SoundEvents.CHERRY_LEAVES_FALL, 0.6f, 0.7f);
         if (at(was, t, 93)) ScenePieces.play(level, s, -0.6, 0.1, 0.5, SoundEvents.GRASS_STEP, 0.5f, 1.3f);
-        if (at(was, t, EYE)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), 15, 0.35f);
         if (at(was, t, HEAL)) ScenePieces.play(level, s, 0, 0.5, 0, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.5f);
         if (at(was, t, HEAL + 50)) ScenePieces.play(level, s, 0, 0.5, 0, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 0.8f);
         if (at(was, t, SIT + 8)) ScenePieces.play(level, s, 0, 0.2, 0, SoundEvents.GRASS_STEP, 0.7f, 0.8f);

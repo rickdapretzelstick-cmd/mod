@@ -15,6 +15,10 @@ public final class ModAttachments {
     /** Set once they have been through the scene that teaches what is on a kit's Awakening key, by the scene ({@link dev.rick.jjk.sanctum.Lessons}). */
     public static final AttachmentType<java.util.List<String>> LESSONS = AttachmentRegistry.create(JJK.id("lessons"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** Set once the barber of The Last Course has had them: a pompadour, for good (through death too), for everyone to see. */
+    public static final AttachmentType<Boolean> POMPADOUR = AttachmentRegistry.create(JJK.id("pompadour"),
+            b -> b.persistent(Codec.BOOL).copyOnDeath()
+                    .syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
     /** The Cursed Rifle's own reserve of cursed energy (it never needs a technique): kept per player, not on the item. */
     public static final AttachmentType<Float> RIFLE_ENERGY = AttachmentRegistry.create(JJK.id("rifle_energy"),
             b -> b.persistent(com.mojang.serialization.Codec.FLOAT).copyOnDeath());

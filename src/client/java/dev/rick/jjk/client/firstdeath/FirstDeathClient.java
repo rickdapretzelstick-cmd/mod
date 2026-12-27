@@ -36,6 +36,8 @@ public final class FirstDeathClient {
         /** The way the hero faced when it stopped. */
         float yaw, pitch;
         final Set<Integer> hung = new HashSet<>();
+        /** How far its words have been spoken. */
+        int spoken = Integer.MIN_VALUE;
 
         /** Ticks since its stage began. */
         float t(float partial) {
@@ -309,6 +311,11 @@ public final class FirstDeathClient {
                 foe.setOldPosAndRot();
             } else if (foe == mc.player && foe != null && t < v.p.staging().release()) foe.setPos(v.p.staging().foe(t));
             if (t >= 0) Scenery.tick(mc.level, v.p, (int) t);
+            // (In one's own ears, or from where they stand.)
+            int was = v.spoken, at = v.spoken = Mth.floor(t);
+            if (was != Integer.MIN_VALUE && was < at && (own() == v || hero != null)) for (SceneScript.Said l : SceneScript.lines(v.p.staging())) {
+                dev.rick.jjk.client.sanctum.Voices.say(mc.level, v.p.staging().thought(), own() == v ? null : hero.getEyePosition(), l.text(), l.from(), l.to(), was, at);
+            }
         }
         darkOld = dark;
         View me = own(), them = against();

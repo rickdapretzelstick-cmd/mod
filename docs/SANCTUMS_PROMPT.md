@@ -1,7 +1,7 @@
 # Sanctums: six places in the Hush, each ending with a fighter's item and their kit
 
 The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
-and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms") and Miwa's (the dojo, "The Still Yard") are built.
+and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms"), Miwa's (the dojo, "The Still Yard") and Ryu's (the diner, "The Last Course") are built.
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
 unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). "The Final Draw" is the same
 for Miwa's vow, and "Pure Love" for Yuta's True Love (Rika's own model, 2.6 times her size in a fight). "The King Takes Over" is for Yuji's
@@ -121,6 +121,13 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 23-39 | A wave higher than the diner stands up. You walk to the end of the pier with the power crawling after you, and plant your feet. Silence | Feet, hands, the wave past them |
 | 39-50 | One shot, all of it. Through the wave, the storm and the clouds | From far out: a thread, then a white sky |
 | 50-60 | The last sign settles to a soft glow. The lid turns; the item is in your hand | Behind you, looking out |
+- **Built.** `last_course()` in `tools/gen_sanctums.py`; `sanctum/LastCourse` (times, where they stand) and
+  `client/sanctum/LastCourseScene` (storm, sea, wave, neon, pier, the shot); clips `course_*`; props from `tools/gen_diner.py`.
+- **The barber.** Added at the owner's wish: the chair comes for them, the dryer overloads with the neon, and they have a
+  pompadour. They keep it (`ModAttachments.POMPADOUR`: saved, through death, seen by everyone, over a helmet; skipping the
+  scene gives it too). `PompadourLayer` draws it, `HairColor` reads its colour off the player's own skin (not their face, not a
+  cap if there is hair under it; dark brown for somebody bald). All of Ryu's beams leave from the end of it for whoever has it
+  (`RyuCombat.cannon`, `fingertip`); a Ryu made by command has no pompadour and fires as before.
 
 ### 6. The Worn Floor (Miwa's kit; built instead as "The Still Yard", from the script in SANCTUM_SCRIPTS.md) · holds the worn katana
 - **Why it is here:** it answers any movement near it with a cut. So they kept it where people had learned to stand still.

@@ -33,7 +33,7 @@ public final class Anim {
             "purple_fusion", "max_red_charge", "domain_sign", "rough_charge", "rough_stomp_rise", "rough_stomp_drop", "fever_rush", "door_guard", "idg_sign", "rushdown_run",
             "rushdown_drag", "surge_dash",
             // Vessel / King of Curses
-            "cursed_strikes_ready", "cursed_strikes_slide", "cursed_strikes_hop", "cursed_strikes_dropkick", "crushing_blow_charge",
+            "yuji_heavy_charge", "cursed_strikes_ready", "cursed_strikes_slide", "cursed_strikes_hop", "cursed_strikes_dropkick", "crushing_blow_charge",
             "crushing_blow_air", "crushing_blow_dash", "divergent_windup", "manji_stance", "manji_swoop", "sukuna_faint", "shrine_heavy_charge",
             "cleave_reach", "cleave_hold", "dismantle_windup", "dismantle_air", "wcs_chant_1", "wcs_chant_2", "wcs_chant_3", "open_flames",
             "open_clap", "open_draw", "open_aim", "rush_run", "rush_chase", "rush_leap", "shrine_sign",
@@ -43,6 +43,7 @@ public final class Anim {
             // Everyone's own guard, and the parries that settle back into it
             "guard_yuji", "guard_sukuna", "guard_hakari", "guard_ryu", "guard_yuta", "miwa_guard",
             "cross_ready", "cross_look", "king_hurt", "king_fists", "king_look", "king_limp", "king_wakes", "king_ease", "king_slip", "king_punch", "king_stroll", "king_stand", "king_raise", "king_turn", "love_worn", "love_ring", "love_stand", "love_reach", "love_give", "love_after", "cross_swing", "cross_grip", "cross_raise", "cross_noto", "cross_go", "cross_flung", "foe_catch", "foe_shove",
+            "course_walk", "course_shade", "course_hurry", "course_run", "course_wind", "course_look", "course_flinch", "course_seat", "course_round", "course_sill", "course_start", "course_plant", "course_shot", "course_spent", "course_open", "course_comb",
             "yard_ready", "yard_cut_1", "yard_cut_2", "yard_cut_3", "yard_cut_4", "yard_cut_5", "yard_spent", "yard_noto", "yard_sink", "yard_draw", "yard_again", "yard_last",
             "guard_parry_l", "guard_parry_r", "guard_yuji_parry_l", "guard_yuji_parry_r", "guard_sukuna_parry_l", "guard_sukuna_parry_r",
             "guard_hakari_parry_l", "guard_hakari_parry_r", "guard_ryu_parry_l", "guard_ryu_parry_r", "guard_yuta_parry_l", "guard_yuta_parry_r",

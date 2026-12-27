@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -80,6 +82,32 @@ public class HushRuinTests {
         h.succeed();
     }
 
+    /**
+     * Beams two blocks long, stuck out from a wall as far as the edge of a chunk, with untouched land beyond it: where the inner
+     * block is gone the outer one holds on to nothing, and is gone too.
+     */
+    @GameTest(padding = 64, maxTicks = 100)
+    public void nothingHangsInTheAirAtTheEdgeOfAChunk(GameTestHelper h) {
+        TestArea.keepTicking(h, 0, 0, 64, 48);
+        ServerLevel w = h.getLevel(), hush = hush(h);
+        ChunkPos c = ChunkPos.containing(h.absolutePos(new BlockPos(28, 0, 24)));
+        BlockPos o = c.getWorldPosition();
+        o = o.atY(ground(h, o.offset(13, 0, 8)));
+        BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(12, 0, 0), o.offset(13, 31, 15))) w.setBlock(p, brick, 2);
+        for (int y = 6; y < 30; y += 2) for (int z = 0; z < 16; z += 2) for (int x = 14; x < 16; x++) w.setBlock(o.offset(x, y, z), brick, 2);
+        HushBuilds.now(hush, c);
+        int broken = 0, hanging = 0;
+        for (int y = 6; y < 30; y += 2) for (int z = 0; z < 16; z += 2) {
+            if (!hush.getBlockState(o.offset(14, y, z)).isAir()) continue;
+            broken++;
+            if (!hush.getBlockState(o.offset(15, y, z)).isAir()) hanging++;
+        }
+        h.assertTrue(broken > 0, "Some of the beams are broken");
+        h.assertTrue(hanging == 0, "Nothing hangs in the air: " + hanging + " ends of " + broken + " broken beams");
+        h.succeed();
+    }
+
     /** Full of diamonds here, empty there; and nothing broken there drops, or does anything to the real one. */
     @GameTest(padding = 64, maxTicks = 100)
     public void theChestIsEmptyAndTheRealHouseIsLeftAlone(GameTestHelper h) {
@@ -126,6 +154,60 @@ public class HushRuinTests {
             h.assertTrue(found > 0 || kinds.get(i) == Blocks.BREWING_STAND, "One of them stands there: " + kinds.get(i));
         }
         h.succeed();
+    }
+
+    /**
+     * At the edge of explored land: a monster room whose spawner lies in a chunk that is saved but was never finished reaches over
+     * into a finished one. No part of it is copied, nor anything of the unfinished chunk; what was built beside it is.
+     */
+    @GameTest(padding = 64, maxTicks = 100)
+    public void aMonsterRoomAtTheEdgeOfExploredLandIsNotCopied(GameTestHelper h) {
+        ServerLevel w = h.getLevel(), hush = hush(h);
+        // (Far from every test: neither chunk may be loaded in the world, only saved.)
+        ChunkPos here = ChunkPos.containing(h.absolutePos(BlockPos.ZERO).offset(-3000, 0, 0)), edge = new ChunkPos(here.x() + 1, here.z());
+        BlockPos spawner = new BlockPos(edge.getMinBlockX() + 1, 0, edge.getMinBlockZ() + 8);
+        spawner = spawner.atY(ground(h, spawner) + 2);
+        Map<BlockPos, BlockState> room = new HashMap<>(), wall = new HashMap<>(), pillar = new HashMap<>();
+        for (BlockPos p : BlockPos.betweenClosed(spawner.offset(-4, -1, -4), spawner.offset(4, 3, 4))) {
+            int x = Math.abs(p.getX() - spawner.getX()), z = Math.abs(p.getZ() - spawner.getZ()), y = p.getY() - spawner.getY();
+            room.put(p.immutable(), (x == 4 || z == 4 || y == -1 || y == 3 ? Blocks.COBBLESTONE : Blocks.CAVE_AIR).defaultBlockState());
+        }
+        room.put(spawner, Blocks.SPAWNER.defaultBlockState());
+        for (int y = 0; y < 5; y++) {
+            for (int z = 2; z < 14; z++) wall.put(new BlockPos(here.getMinBlockX() + 3, spawner.getY() - 1 + y, here.getMinBlockZ() + z), Blocks.BRICKS.defaultBlockState());
+            pillar.put(new BlockPos(edge.getMinBlockX() + 12, spawner.getY() - 1 + y, edge.getMinBlockZ() + 8), Blocks.BRICKS.defaultBlockState());
+        }
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        for (ChunkPos c : java.util.List.of(here, edge)) {
+            h.assertTrue(w.getChunkSource().getChunkNow(c.x(), c.z()) == null, "Not loaded in the world: " + c);
+            save(w, hush, c, c == here ? "minecraft:full" : "minecraft:features", java.util.List.of(room, wall, pillar));
+        }
+        room.keySet().forEach(p -> before.put(p, hush.getBlockState(p)));
+        pillar.keySet().forEach(p -> before.put(p, hush.getBlockState(p)));
+
+        HushBuilds.now(hush, here);
+        for (ChunkPos c : java.util.List.of(here, edge)) {
+            h.assertTrue(HushBuilds.ready(hush, c.x(), c.z()), "Done: " + c);
+            h.assertTrue(w.getChunkSource().getChunkNow(c.x(), c.z()) == null, "and still not loaded in the world: " + c);
+        }
+        long left = wall.keySet().stream().filter(p -> !hush.getBlockState(p).isAir()).count();
+        h.assertTrue(left > wall.size() / 2, "The wall in the finished chunk stands there: " + left + " of " + wall.size());
+        long copied = before.entrySet().stream().filter(e -> hush.getBlockState(e.getKey()) != e.getValue()).count();
+        h.assertTrue(copied == 0, "Nothing of the room or the unfinished chunk is: " + copied + " blocks");
+        h.succeed();
+    }
+
+    /** Saves a chunk of the world, without loading it: the land as the seed makes it, with {@code blocks} in it. */
+    private static void save(ServerLevel w, ServerLevel hush, ChunkPos c, String status, java.util.List<Map<BlockPos, BlockState>> blocks) {
+        // (A copy: the Hush's own chunk is left as it is.)
+        SerializableChunkData data = SerializableChunkData.copyOf(hush, hush.getChunk(c.x(), c.z()));
+        for (var some : blocks) some.forEach((p, s) -> {
+            if (!ChunkPos.containing(p).equals(c)) return;
+            for (var d : data.sectionData()) if (d.y() == p.getY() >> 4 && d.chunkSection() != null) d.chunkSection().setBlockState(p.getX() & 15, p.getY() & 15, p.getZ() & 15, s);
+        });
+        CompoundTag tag = data.write();
+        tag.putString("Status", status);
+        w.getChunkSource().chunkMap.write(c, () -> tag);
     }
 
     @GameTest(padding = 64, maxTicks = 100)

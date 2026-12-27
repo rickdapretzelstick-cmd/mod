@@ -54,17 +54,7 @@ final class LastCrossingScene extends Scene {
     @Override
     LessonLayer.Marks marks(float t) {
         if (hall(t)) return null;
-        // (The eyes: heavy at first; shut, on the word; and at the end.)
-        float lids = t < BACK ? 0.34f : t < BACK + 44 ? 0.34f * (1 - Mth.clamp((t - BACK - 24) / 16, 0, 1)) : 0;
-        float vow = Mth.clamp((t - HUSHED + 6) / 10, 0, 1) * (1 - Mth.clamp((t - GATHER - 62) / 6, 0, 1));
-        float last = 0.5f * Mth.clamp((t - FALLS - 20) / 30, 0, 1) + 0.5f * Mth.clamp((t - END + 26) / 10, 0, 1);
-        float shut = Math.max(Math.max(lids, vow), Math.max(last, blink(t)));
-        return new LessonLayer.Marks(0.55f, 0, shut, shut, false);
-    }
-
-    private static float blink(float t) {
-        for (int b : new int[] {58, 131, 222, SHEATHE + 60, SIGHT + 40}) if (t >= b && t < b + 6) return 1 - Math.abs(t - b - 3) / 3;
-        return 0;
+        return new LessonLayer.Marks(0.55f, 0, false);
     }
 
     /** (The sword is on them, or in their hand: {@link #worn}. This one teaches, and gives nothing.) */

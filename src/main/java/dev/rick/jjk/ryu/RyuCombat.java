@@ -80,11 +80,26 @@ public final class RyuCombat {
 
     /** The cannon: just above his forehead, out in front. */
     public static Vec3 cannon(LivingEntity user) {
+        if (styled(user)) return tip(user, user.getLookAngle());
         return user.getEyePosition().add(0, 0.3, 0).add(user.getLookAngle().scale(0.45));
     }
 
-    /** His fingertip, arm out (Every Last Drop). */
+    /** Whether the barber of The Last Course has had them: theirs is a cannon anyone can see, and everything leaves from it. */
+    public static boolean styled(LivingEntity user) {
+        return user.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false);
+    }
+
+    /** The end of the pompadour of somebody looking along {@code dir}. */
+    private static Vec3 tip(LivingEntity user, Vec3 dir) {
+        Vec3 d = dir.normalize(), flat = new Vec3(d.x, 0, d.z);
+        flat = flat.lengthSqr() < 1e-6 ? HakariCombat.flat(user) : flat.normalize();
+        Vec3 up = flat.scale(-d.y).add(0, Math.sqrt(Math.max(0, 1 - d.y * d.y)), 0);
+        return user.getEyePosition().add(up.scale(0.26)).add(d.scale(0.74));
+    }
+
+    /** His fingertip, arm out (Every Last Drop); or, with the hair for it, the end of that. */
     public static Vec3 fingertip(LivingEntity user, Vec3 dir) {
+        if (styled(user) && dir.lengthSqr() > 1e-6) return tip(user, dir);
         Vec3 flat = new Vec3(dir.x, 0, dir.z);
         flat = flat.lengthSqr() < 1e-6 ? HakariCombat.flat(user) : flat.normalize();
         Vec3 right = new Vec3(-flat.z, 0, flat.x);

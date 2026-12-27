@@ -21,7 +21,7 @@ public final class FirstDeathHud {
     private static final float[] LIT = new float[6];
     /** Carrying only one, it hangs alone, over the blow. */
     private static final float[] ALONE = {0, -13};
-    private static int looking = -1;
+    private static int looking = -1, heard;
     private static long beat;
 
     private FirstDeathHud() {}
@@ -68,7 +68,15 @@ public final class FirstDeathHud {
             }
         }
         for (int i = 0; i < 6; i++) LIT[i] = Mth.clamp(LIT[i] + (i == looking ? 0.25f : -0.18f), 0, 1);
-        if (looking >= 0 && looking != was) whisper(mc, Thought.at(looking));
+        if (looking >= 0 && looking != was) {
+            whisper(mc, Thought.at(looking));
+            heard = 0;
+        }
+        // Looked at, a thought is said: in the voice of whoever would think it.
+        if (looking >= 0) {
+            String line = Thought.at(looking).line;
+            dev.rick.jjk.client.sanctum.Voices.say(mc.level, Thought.at(looking), null, line, 0, 46, heard, ++heard);
+        }
     }
 
     /** A breath of whoever it is. */
@@ -104,6 +112,13 @@ public final class FirstDeathHud {
         bars(g, w, h, Mth.clamp((t + s.thought().lead) / 6, 0, 1) * Mth.clamp((left - 2) / 8, 0, 1));
         if (s.thought() == Thought.HAKARI && t >= 0) reels(g, mc.font, w, h, t);
         if (s.thought() == Thought.MIWA && t >= 39 && t < 44) line(g, w, h, t);
+        for (SceneScript.Said l : SceneScript.lines(s)) {
+            if (t < l.from() || t >= l.to()) continue;
+            // (Written out as it is said, from where the whole of it will begin.)
+            float x = w / 2f - mc.font.width(net.minecraft.network.chat.Component.literal(l.text()).withStyle(net.minecraft.ChatFormatting.BOLD)) / 2f;
+            CinematicPanels.label(g, mc.font, l.text().substring(0, dev.rick.jjk.client.sanctum.Voices.said(l.text(), l.from(), l.to(), t)), x, h - Math.round(h * 0.09f) - 18, 1f,
+                    0xFF000000 | CinematicPanels.mix(0xFFFFFFFF, 0xFF000000 | s.thought().color, 0.35f), Mth.clamp(Math.min(t - l.from() + 1, (l.to() - t) / 5), 0, 1), false);
+        }
         if (left < 6) blink(g, w, h, 1 - Math.max(0, left) / 6);
     }
 
