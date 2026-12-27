@@ -36,8 +36,10 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
         if ((flags & PoseKeys.BLINDFOLD) != 0) {
             float off = state.getDataOrDefault(PoseKeys.BLINDFOLD_OFF, 0f);
             // While being pulled off it slides down over the nose.
+            ps.pushPose();
             ps.translate(0, off * 3.5f / 16f, 0);
             c.submitCustomGeometry(ps, CLOTH, (pose, buf) -> band(pose, buf, light));
+            ps.popPose();
         }
         if ((flags & PoseKeys.AWAKENED) != 0) {
             float pulse = 0.75f + 0.25f * Mth.sin(state.ageInTicks * 0.3f);
@@ -70,12 +72,16 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
     }
 
     private static void redEye(PoseStack.Pose pose, VertexConsumer buf, float x, float y, float pulse) {
-        float z = -4.08f / 16f, y0 = y / 16f, y1 = (y + 0.8f) / 16f, x0 = x / 16f, x1 = (x + 1f) / 16f;
-        float a = 0.8f * pulse;
-        buf.addVertex(pose, x0, y0, z).setColor(1f, 0.1f, 0.12f, a);
-        buf.addVertex(pose, x1, y0, z).setColor(1f, 0.1f, 0.12f, a);
-        buf.addVertex(pose, x1, y1, z).setColor(1f, 0.1f, 0.12f, a);
-        buf.addVertex(pose, x0, y1, z).setColor(1f, 0.1f, 0.12f, a);
+        light(pose, buf, x, y, x + 1, y + 0.8f, 1f, 0.1f, 0.12f, 0.8f * pulse);
+    }
+
+    /** A patch of light on the face, wound to be seen from in front. */
+    private static void light(PoseStack.Pose pose, VertexConsumer buf, float x0, float y0, float x1, float y1, float r, float g, float b, float a) {
+        float z = -4.08f / 16f;
+        buf.addVertex(pose, x0 / 16f, y1 / 16f, z).setColor(r, g, b, a);
+        buf.addVertex(pose, x1 / 16f, y1 / 16f, z).setColor(r, g, b, a);
+        buf.addVertex(pose, x1 / 16f, y0 / 16f, z).setColor(r, g, b, a);
+        buf.addVertex(pose, x0 / 16f, y0 / 16f, z).setColor(r, g, b, a);
     }
 
     /** A cloth band around the head at eye level, slightly larger than the head. */
@@ -96,13 +102,9 @@ public class BlindfoldLayer<S extends HumanoidRenderState, M extends HumanoidMod
         buf.addVertex(pose, x, y, z).setColor(-1).setUv(u, vv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, 0, nz);
     }
 
-    /** A small glowing eye on the face (the face is at z = -4 px). */
+    /** A small glowing eye on the face: the whole of it lit, the middle more. */
     private static void eye(PoseStack.Pose pose, VertexConsumer buf, float x, float pulse) {
-        float z = -4.05f / 16f, y0 = -4.6f / 16f, y1 = -3.6f / 16f, x0 = x / 16f, x1 = (x + 1f) / 16f;
-        float a = 0.9f * pulse;
-        buf.addVertex(pose, x0, y0, z).setColor(0.7f, 0.9f, 1f, a);
-        buf.addVertex(pose, x1, y0, z).setColor(0.7f, 0.9f, 1f, a);
-        buf.addVertex(pose, x1, y1, z).setColor(0.7f, 0.9f, 1f, a);
-        buf.addVertex(pose, x0, y1, z).setColor(0.7f, 0.9f, 1f, a);
+        light(pose, buf, x - 0.5f, -4.1f, x + 1.5f, -2.9f, 0.35f, 0.75f, 1f, 0.6f * pulse);
+        light(pose, buf, x, -4f, x + 1, -3f, 0.7f, 0.95f, 1f, 0.9f * pulse);
     }
 }

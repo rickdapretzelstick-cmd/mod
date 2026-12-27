@@ -225,4 +225,31 @@ public class HushPlaceTests {
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Keepsakes.of(of.gives).asItem())) n += p.getInventory().getItem(i).getCount();
         return n;
     }
+
+    /** The scene Gojo's Awakening is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    @GameTest(maxTicks = 1500)
+    public void theLastLessonTeachesTheAwakening(GameTestHelper h) {
+        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
+        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        Stage s = new Stage(Sanctum.LAST_LESSON, new Vec3(40.5, 200, 40.5), 0);
+        ServerPlayer p = visitor(h, s);
+        dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("gojo"));
+        var c = dev.rick.jjk.core.ability.Casters.get(p);
+        c.setNoCost(false);
+        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
+        cfg.awakeningLearned = true;
+        boolean before = c.awakeningUnlocked();
+        cfg.awakeningLearned = false;
+        h.assertTrue(!before, "Not before the lesson");
+        Sanctums.play(p, s);
+        h.runAfterDelay(Sanctum.LAST_LESSON.length + 40, () -> {
+            cfg.awakeningLearned = true;
+            boolean after = c.awakeningUnlocked();
+            cfg.awakeningLearned = false;
+            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(count(p, Sanctum.LAST_LESSON) == 0, "It keeps nothing to give");
+            p.discard();
+            h.succeed();
+        });
+    }
 }

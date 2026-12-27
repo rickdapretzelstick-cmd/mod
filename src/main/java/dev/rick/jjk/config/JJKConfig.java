@@ -89,6 +89,11 @@ public final class JJKConfig {
         public boolean enabled = true;
         /** Whether what each keeps can be had once in a world. (One that burns or is lost goes back to its place.) */
         public boolean oneItemEach = true;
+        /**
+         * Whether Gojo's Awakening has to be learned in its scene, The Last Lesson (Survival; off: a full meter is enough). Off
+         * until there is a way to earn that scene: its place doesn't stand anywhere by itself (/jjk sanctum last_lesson play).
+         */
+        public boolean awakeningLearned = false;
     }
 
     public static class FirstDeath {

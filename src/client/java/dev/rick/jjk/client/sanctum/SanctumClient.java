@@ -138,6 +138,24 @@ public final class SanctumClient {
         return p == null ? ItemStack.EMPTY : Scene.of(p.stage().sanctum()).holding(t(p, partial));
     }
 
+    /** What the one in a scene has over their eyes: the scene says, not their kit. */
+    public static int worn(int id, int visual, float partial) {
+        SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
+        if (p == null) return visual;
+        return visual & ~(dev.rick.jjk.client.anim.PoseKeys.BLINDFOLD | dev.rick.jjk.client.anim.PoseKeys.AWAKENED) | Scene.of(p.stage().sanctum()).worn(t(p, partial));
+    }
+
+    /** How far down their blindfold is; -1 if they are in no scene. */
+    public static float off(int id, float partial) {
+        SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
+        return p == null ? -1 : Scene.of(p.stage().sanctum()).off(t(p, partial));
+    }
+
+    public static dev.rick.jjk.client.render.LessonLayer.@Nullable Marks marks(int id) {
+        SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(id);
+        return p == null ? null : Scene.of(p.stage().sanctum()).marks(t(p, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+    }
+
     public static boolean skip() {
         if (!mine()) return false;
         ClientPlayNetworking.send(new SanctumPayload.Skip());

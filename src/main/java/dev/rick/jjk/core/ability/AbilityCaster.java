@@ -322,7 +322,8 @@ public final class AbilityCaster {
      * for a governed Survival player, and always open for everyone else.
      */
     public boolean awakeningUnlocked() {
-        return character == null || dev.rick.jjk.progression.mastery.Mastery.unlocked(owner, character.id + ".awakening");
+        return character == null || dev.rick.jjk.progression.mastery.Mastery.unlocked(owner, character.id + ".awakening")
+                && (noCost() || dev.rick.jjk.sanctum.Lessons.learned(owner, character.id));
     }
 
     /** Switches to the awakened moveset. The meter becomes the timer. */
@@ -580,7 +581,10 @@ public final class AbilityCaster {
         if (melee.isCommitted() && slot != AbilitySlot.GUARD && !ability.usableDuringMelee()) return refuse("attacking");
         if (!isReady(slot)) return refuse("cooldown");
         // Before its Mastery node, the Awakening key (the transformation, or the domain that is a kit's way in) is shut.
-        if (slot == AbilitySlot.ULTIMATE && !usingTool() && !awakened && !awakeningUnlocked()) return refuse("mastery");
+        if (slot == AbilitySlot.ULTIMATE && !usingTool() && !awakened && !awakeningUnlocked()) {
+            dev.rick.jjk.sanctum.Lessons.hint(owner);
+            return refuse("mastery");
+        }
         float meterCost = ability.awakeningCost(this);
         if (meterCost > 0 && !canAffordAwakening(meterCost)) {
             Fx.play(level, "no_energy", owner.position().add(0, 1, 0), net.minecraft.world.phys.Vec3.ZERO, 1f, owner.getId());

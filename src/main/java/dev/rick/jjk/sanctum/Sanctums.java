@@ -124,7 +124,14 @@ public final class Sanctums {
         if (p.isSpectator() || !p.isAlive() || FirstDeath.phaseOf(p) != 0) return;
         Stage s = near(p.level(), p.position(), 26);
         if (s == null || !s.sanctum().script.inside(s.local(p.position()))) return;
-        if (!FirstDeath.isNobody(p)) {
+        if (s.sanctum().teaches) {
+            if (Lessons.waiting(p, s.sanctum())) {
+                if (PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
+                return;
+            }
+            INSIDE.put(p.getUUID(), s.heart());
+            say(p, s.sanctum().title + (Lessons.pupil(p, s.sanctum()) ? " has nothing left to teach you." : ". It is for whoever wears the blindfold."));
+        } else if (!FirstDeath.isNobody(p)) {
             INSIDE.put(p.getUUID(), s.heart());
             say(p, s.sanctum().title + ". Whatever it keeps, it isn't for someone who is already a fighter.");
         } else if (Keepsakes.has(p, s.sanctum().gives)) {
@@ -201,6 +208,7 @@ public final class Sanctums {
     private static void give(Play p) {
         if (p.given) return;
         p.given = true;
+        if (p.stage.sanctum().teaches) return;
         if (!Keepsakes.has(p.hero, p.stage.sanctum().gives) && HushPlaces.give(p.level.getServer(), p.stage.sanctum())) Keepsakes.hand(p.hero, p.stage.sanctum().gives);
     }
 
@@ -226,7 +234,9 @@ public final class Sanctums {
             p.hero.teleportTo(p.level, at.x, at.y, at.z, Set.of(), p.stage.heroYaw(last), 20, true);
             p.hero.resetFallDistance();
             Anim.stop(p.hero);
-            if (Keepsakes.has(p.hero, p.stage.sanctum().gives)) say(p.hero, "Use it.");
+            Lessons.learn(p.hero, p.stage.sanctum());
+            if (p.stage.sanctum().teaches) say(p.hero, "You can awaken now.");
+            else if (Keepsakes.has(p.hero, p.stage.sanctum().gives)) say(p.hero, "Use it.");
         } else if (!p.hero.isRemoved() && p.hero.level() == p.level) {
             Vec3 at = p.stage.hero(0);
             p.hero.setPos(at);

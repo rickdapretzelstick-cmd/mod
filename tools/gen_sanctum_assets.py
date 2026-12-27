@@ -149,6 +149,74 @@ def mile_her():
     return s.save()
 
 
+def lesson_rival():
+    """The one across the clearing: a tall figure in a long ash-grey coat, hood up, a plain white mask with one dark slit."""
+    s = Skin('lesson_rival')
+    s.fill('head', 0x2A2A30, noise=0.04), s.fill('hat', 0x5A5D66, 'top right left back', fold=0.08)
+    for y in range(1, 8):
+        for x in range(1, 7):
+            s.px('head', 'front', x, y, 0xE9E6DE, 1.04 - 0.03 * y)
+    for x in range(1, 7):
+        s.px('head', 'front', x, 4, 0x16141A)
+    for x in range(8):
+        s.px('hat', 'front', x, 0, 0x4C4F58)
+    for y in range(8):
+        s.px('hat', 'front', 0, y, 0x4C4F58), s.px('hat', 'front', 7, y, 0x4C4F58)
+    coat, dark = 0x646872, 0x3C3F48
+    s.fill('body', dark, fold=0.05), s.fill('jacket', coat, 'right left front back', fold=0.1), s.arms(coat, fold=0.1), s.legs(0x26272E, fold=0.05)
+    for y in range(12):
+        s.px('jacket', 'front', 3, y, dark), s.px('jacket', 'front', 4, y, dark, 0.8)
+    for l in ('rpants', 'lpants'):
+        s.fill(l, coat, 'right front left back', rows=(0, 9), fold=0.12)
+    s.hands(0x1E1E24), s.shoes(0x1B1B20)
+    return s.save()
+
+
+def lesson_wounds():
+    """What the fight did to whoever wears it, over any skin: cloth torn open, dirt, dried blood round the tears. And the same as
+    light, for when it mends."""
+    rnd = random.Random(41)
+    hurt, light = Image.new('RGBA', (64, 64), (0, 0, 0, 0)), Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    s = Skin('x')
+
+    def put(part, face, x, y, c, a, glow=0):
+        u, v, w, h = s.rect(part, face)
+        if 0 <= x < w and 0 <= y < h:
+            if a >= hurt.getpixel((u + x, v + y))[3]:
+                hurt.putpixel((u + x, v + y), (c >> 16 & 255, c >> 8 & 255, c & 255, a))
+            if glow > light.getpixel((u + x, v + y))[3]:
+                light.putpixel((u + x, v + y), (200, 240, 255, glow))
+
+    def tear(part, face, x, y, dx, dy, n):
+        for i in range(n):
+            px, py = round(x + dx * i), round(y + dy * i)
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    if a or b:
+                        put(part, face, px + a, py + b, 0x5A1418 if rnd.random() < 0.7 else 0x3A1012, rnd.choice((0, 120, 170)), 70)
+            put(part, face, px, py, 0x240A0C, 235, 255)
+
+    tear('jacket', 'front', 1, 1, 0.75, 1, 8), tear('jacket', 'front', 6, 8, -0.6, 0.5, 4), tear('jacket', 'back', 6, 1, -0.6, 1, 8)
+    tear('rsleeve', 'front', 0, 3, 0.7, 0.8, 4), tear('rsleeve', 'right', 1, 6, 0.5, 0.9, 4), tear('lsleeve', 'front', 3, 1, -0.6, 0.9, 5), tear('lsleeve', 'left', 2, 7, -0.5, 0.8, 3)
+    tear('rpants', 'front', 0, 4, 0.7, 0.8, 4), tear('lpants', 'front', 3, 1, -0.5, 1, 6), tear('lpants', 'left', 1, 5, 0.6, 0.8, 3)
+    tear('hat', 'front', 6, 1, -0.4, 1, 3), tear('hat', 'left', 1, 2, 0.6, 0.7, 3)
+    for y in range(5, 8):
+        put('hat', 'front', 6, y, 0x5A1418, 170 - 20 * (y - 5), 60)
+    put('hat', 'front', 2, 7, 0x5A1418, 150, 60)
+    for part in ('jacket', 'rsleeve', 'lsleeve', 'rpants', 'lpants'):
+        for face in 'front back right left'.split():
+            for _ in range(16):
+                put(part, face, rnd.randrange(8), rnd.randrange(12), 0x2E2620, rnd.choice((60, 90, 120)))
+    hurt.save(os.path.join(films.OUT, 'lesson_wounds.png')), light.save(os.path.join(films.OUT, 'lesson_mending.png'))
+    leaf = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
+    for y in range(8):
+        for x in range(8):
+            if abs(x - y) <= 1.6 - abs(x + y - 7) / 5 * 0.9 + 0.4:
+                f = 1.15 if x == y else rnd.uniform(0.8, 1)
+                leaf.putpixel((x, y), (min(255, int(190 * f)), int(128 * f), int(58 * f), 255))
+    leaf.save(os.path.join(films.OUT, 'lesson_leaf.png'))
+
+
 def save(data, *path):
     path = os.path.join(ASSETS, *path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -243,7 +311,8 @@ def finger_held():
 
 
 if __name__ == '__main__':
-    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her()]
+    made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her(), lesson_rival()]
+    lesson_wounds()
     paper('paper_a', 0xC9B07E, 0x4A3A2A, 3)
     paper('paper_b', 0xB89A68, 0x3A2C22, 5)
     paper('paper_c', 0xD6C498, 0x5A2A24, 8)

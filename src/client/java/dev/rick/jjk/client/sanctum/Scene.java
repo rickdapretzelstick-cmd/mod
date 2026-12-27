@@ -49,6 +49,21 @@ abstract class Scene {
     /** What the hero holds. */
     abstract ItemStack holding(float t);
 
+    /** What the hero wears on their face ({@code PoseKeys}' BLINDFOLD, AWAKENED), whatever they really do. */
+    int worn(float t) {
+        return 0;
+    }
+
+    /** 0..1: how far the blindfold is pulled down. */
+    float off(float t) {
+        return 0;
+    }
+
+    /** What the scene has put on them. */
+    dev.rick.jjk.client.render.LessonLayer.@org.jspecify.annotations.Nullable Marks marks(float t) {
+        return null;
+    }
+
     abstract void shots(SanctumCamera.Cut cut);
 
     /** Sway of the camera (1: a train). */
@@ -76,6 +91,7 @@ abstract class Scene {
 
     static Scene of(Sanctum s) {
         return switch (s) {
+            case LAST_LESSON -> LastLessonScene.IT;
             case BROKEN_MILE -> BrokenMileScene.IT;
             case EVENING_LINE -> EveningLineScene.IT;
             case OLD_COLLECTION -> OldCollectionScene.IT;

@@ -466,4 +466,94 @@ rika('mile_rika_bend', 8600, [
     (3300, her_pose(54, (6, 8, 12), 2, 3.5, arm=near), IO), (3700, her_pose(53, (6, 8, 13), 2, 3.5, arm=near + np.array([0, 1, 1])), IO),
     (4000, her_pose(56, (6, 8, 13), 0, 4, arm=HAND[4000]), IO), (4180, her_pose(56, (6, 8, 13), 0, 4, arm=HAND[4180]), OE), (4900, her_pose(57, (2, 10, 16), 0, 4.5, arm=HAND[4900]), IO),
     (6000, her_pose(56, (2, 8, 14), 0, 4, arm=HAND[6000]), IO), (7400, her_pose(54, (2, 8, 12), 0, 4, arm=HAND[7400]), IO), (8600, her_pose(30, (20, 0, 6), 0, 2), IO)], hold=True, blendIn=300)
+# ------------------------------------------------------------------ "The Last Lesson": you
+def lying(up, **k):
+    """On one's back (up 0) to sitting on the ground (up 90): the hips stay where they lie, the legs stay along the ground."""
+    a = 90 - up
+    k = dict(dict(rl=(-up + 2, 0, 5), rs=4, ll=(-up, 0, -7), ls=3), **k)
+    p = pose(**k)
+    p['root'] = {'rot': [-a, 0, 0], 'pos': [0, round(2.2 - 12 * math.cos(math.radians(a)), 2), round(-(12 - 12 * math.sin(math.radians(a))), 2)]}
+    p['rightFoot']['rot'] = [24, 0, 10]
+    p['leftFoot']['rot'] = [28, 0, -12]
+    return p
+
+
+def reach(p, side, target, tries=6000):
+    """Turns one arm of pose p so that its grip is at ``target`` (pixels: right, up, forward), the elbow kept natural."""
+    rnd, m = np.random.default_rng(5), 1 if side == 'right' else -1
+    lo, hi = np.array([-175, -70, -60, -145.0]), np.array([60, 70, 60, -5.0])
+    def put(x):
+        p[side + 'Arm'] = {'rot': [round(float(x[0]), 1), round(float(x[1]) * m, 1), round(float(x[2]) * m, 1)]}
+        p[side + 'Forearm'] = {'rot': [round(float(x[3]), 1), 0, 0]}
+        grip = to_author(hand_frame(fk(p), side)[0])
+        return float(np.sum((grip - np.array(target)) ** 2) + 0.0006 * np.sum((x - np.array([-70, -20, 14, -80])) ** 2))
+    x = np.array([-70, -20, 14, -80.0])
+    best = put(x)
+    for i in range(tries):
+        y = np.clip(x + rnd.normal(0, 24 * (1 - i / tries) + 0.6, 4), lo, hi)
+        d = put(y)
+        if d < best:
+            x, best = y, d
+    put(x)
+    return p
+
+
+down = dict(head=(4, 22, 0), chest=(0, 0, 0), ra=(-6, 0, 38), rf=-22, la=(-10, 0, -52), lf=-34, rl=(-2, 0, 7), rs=5, ll=(-14, 0, -11), ls=30)
+curl = lambda d, n: dict(d, rf=-22 - n, rh=(-1.6 * n, 0, 0))
+clip('lesson_down', 16500, [
+    (0, lying(0, **down), LIN), (4300, lying(0, **down), LIN),
+    (4650, lying(0, **curl(down, 11)), OE), (4950, lying(0, **curl(down, 4)), IO), (5250, lying(0, **curl(down, 15)), OE), (5900, lying(0, **curl(down, 3)), IO),
+    (7400, lying(0, **dict(down, head=(4, 20, 0), chest=(-1, 0, 0))), IO), (8300, lying(0, **dict(down, head=(6, 4, 0), chest=(2, 0, 0))), IO),
+    (9900, lying(0, **dict(down, head=(6, 0, 0), chest=(-2, 0, 0))), IO), (11400, lying(0, **dict(down, head=(7, 0, 0), chest=(1, 0, 0))), IO),
+    (13000, lying(0, **dict(down, head=(8, -2, 0), chest=(-3, 0, 0), ll=(-9, 0, -9), ls=18)), IO), (14600, lying(0, **dict(down, head=(12, 0, 0), chest=(2, 0, 0), ll=(-6, 0, -8), ls=12)), IO),
+    (16500, lying(2, **dict(down, head=(20, 0, 0), chest=(6, 0, 0), ra=(4, 0, 30), la=(4, 0, -34), rf=-34, lf=-38, ll=(-6, 0, -8), ls=10)), IO)], hold=True)
+# Up on the hands; then the hands themselves, turned over; then not the hands.
+sat = dict(rl=(-88, 0, 9), rs=14, ll=(-94, 0, -11), ls=26)
+look = dict(sat, head=(26, 0, 0), chest=(14, 0, 0), ra=(-38, -12, 6), rf=-62, la=(-38, 12, -6), lf=-62, rh=(0, 0, 0), lh=(0, 0, 0))
+clip('lesson_sit', 5600, [
+    (0, lying(2, **dict(down, head=(20, 0, 0), chest=(6, 0, 0), ra=(4, 0, 30), la=(4, 0, -34), rf=-34, lf=-38, ll=(-6, 0, -8), ls=10)), LIN),
+    (620, lying(40, **dict(sat, head=(20, 0, 0), chest=(14, 0, 0), ra=(34, 0, 24), la=(34, 0, -24), rf=-30, lf=-30, rl=(-44, 0, 8), ll=(-48, 0, -10), ls=20)), IO),
+    (1150, lying(78, **dict(sat, head=(20, 0, 2), chest=(14, 0, 0), ra=(16, 0, 16), la=(18, 0, -17), rf=-22, lf=-22)), OE),
+    (1900, lying(80, **look), IO), (2500, lying(80, **dict(look, rh=(0, 40, 0), lh=(0, -40, 0), head=(27, -7, 0))), IO), (3050, lying(80, **dict(look, rh=(-16, 30, 0), rf=-68, lh=(0, -40, 0), head=(26, 8, 2))), IO),
+    (3700, lying(82, **dict(look, head=(12, 0, 5), chest=(6, 0, 0), ra=(-30, -8, 8), la=(-30, 8, -8), rf=-50, lf=-50)), IO),
+    (4400, lying(82, **dict(look, head=(-6, 0, 7), chest=(-3, 0, 0), ra=(-20, -4, 10), la=(-20, 4, -10), rf=-36, lf=-36)), IO),
+    (5600, lying(82, **dict(look, head=(-8, 0, 6), chest=(-5, 0, 0), ra=(-18, -4, 11), la=(-18, 4, -11), rf=-34, lf=-34)), IO)], hold=True)
+# Off the ground without anything being pushed against: the legs only follow.
+hang = dict(head=(-4, 0, 0), chest=(-4, 0, 0), hips=(0, 0, 0), ra=(4, 0, 20), rf=-16, la=(4, 0, -20), lf=-16, rl=(-7, 0, 3), rs=16, ll=(5, 0, -4), ls=12, toe=(34, 38))
+aloft = lambda y=0, **k: (lambda p: (p['root'].update(pos=[0, y, 0]), p)[1])(mix(hang, **k))
+clip('lesson_rise', 9000, [
+    (0, lying(82, **dict(look, head=(-8, 0, 6), chest=(-5, 0, 0), ra=(-18, -4, 11), la=(-18, 4, -11), rf=-34, lf=-34)), LIN),
+    (1300, (lambda p: (p['root'].update(rot=[-10, 0, 0], pos=[0, -4, -3]), p)[1])(pose(head=(6, 0, 4), chest=(4, 0, 0), ra=(4, 0, 26), rf=-24, la=(4, 0, -26), lf=-24, rl=(-46, 0, 6), rs=54, ll=(-34, 0, -8), ls=48, toe=(20, 24))), IO),
+    (2900, aloft(0.6, head=(10, 0, 0), chest=(2, 0, 0), ra=(6, 0, 30), la=(6, 0, -30), rl=(-16, 0, 4), rs=30), IO), (4800, aloft(0, head=(-14, 0, 0), chest=(-8, 0, 0), ra=(8, 0, 34), la=(8, 0, -34)), IO),
+    (6600, aloft(0.4, head=(-6, 0, 2)), IO), (9000, aloft(0, head=(-2, 0, 0)), IO)], hold=True, blendIn=0)
+# Said to nobody in particular: the arms open, the head goes back a little; then it comes down, to the one over there.
+clip('lesson_say', 6400, [
+    (0, aloft(0, head=(-2, 0, 0)), LIN), (1100, aloft(0.5, head=(-13, 0, 4), chest=(-7, 0, 0), ra=(-14, 0, 40), rf=-34, rh=(0, 40, 0), la=(-8, 0, -36), lf=-28), IO),
+    (2700, aloft(0.2, head=(-10, 0, 6), chest=(-6, 0, 0), ra=(-16, 0, 44), rf=-36, rh=(0, 44, 0), la=(-10, 0, -40), lf=-30), IO),
+    (4200, aloft(0.5, head=(2, 0, 3), chest=(-3, 0, 0), ra=(0, 0, 24), rf=-20, la=(2, 0, -22), lf=-18), IO), (6400, aloft(0, head=(5, 0, 2), chest=(-2, 0, 0)), IO)], hold=True)
+# One hand out. The two come to it; it closes on both; two fingers let it go.
+out = dict(chest=(0, 16, 0), hips=(0, 6, 0), head=(2, -18, 0), ra=(-82, -14, 4), rf=-10, rh=(-26, 0, 0), la=(10, 0, -22), lf=-26)
+clip('lesson_cast', 10800, [
+    (0, aloft(0, head=(5, 0, 2), chest=(-2, 0, 0)), LIN), (700, aloft(0.2, **out), OE), (2600, aloft(0, **dict(out, ra=(-84, -12, 4), head=(2, -14, 3))), IO), (3000, aloft(0.3, **dict(out, ra=(-80, -16, 5), rf=-16)), IO),
+    (4900, aloft(0, **dict(out, ra=(-83, -14, 4), rf=-12)), IO), (6000, aloft(-0.3, **dict(out, ra=(-86, -16, 4), rf=-22, rh=(-8, 0, 0), chest=(4, 14, 0), la=(18, 0, -30))), IO),
+    (7600, aloft(-0.6, **dict(out, ra=(-84, -20, 4), rf=-38, rh=(4, 0, 0), chest=(6, 6, 0), hips=(0, 2, 0), head=(3, -8, 0), la=(24, 0, -34))), IO),
+    (7780, aloft(0.2, **dict(out, ra=(-88, -8, 4), rf=-2, rh=(-14, 0, 0), chest=(-6, 26, 0), head=(0, -26, 0), la=(30, 0, -48))), OE),
+    (8300, aloft(0.6, **dict(out, ra=(-98, -8, 6), rf=-10, chest=(-9, 24, 0), head=(0, -24, 0), la=(24, 0, -42))), OE), (10800, aloft(0, **dict(out, ra=(-46, -4, 10), rf=-14, chest=(-3, 8, 0), head=(3, -8, 0), la=(6, 0, -24))), IO)], hold=True)
+# Years on: the weight on one leg, both hands in the pockets.
+easy = dict(head=(4, 0, 0), chest=(-3, -4, 1), hips=(-2, 3, -2), ra=(14, 0, 15), rf=-34, la=(14, 0, -15), lf=-34, rl=(-2, 0, 4), rs=2, ll=(-10, 0, -7), ls=14)
+clip('lesson_room', 5400, [(0, pose(**easy), LIN), (1800, mix(easy, head=(6, 7, 0), chest=(-4, -4, 1)), IO), (3600, mix(easy, head=(2, -4, 0), chest=(-2, -4, 1)), IO), (5400, mix(easy, head=(6, 0, 0)), IO)], hold=True)
+# A thumb under the edge of the cloth, over the bridge of the nose; it comes down, and off, and the head comes up.
+hook, drawn = reach(mix(easy, head=(8, 0, 0), chest=(-1, 0, 0)), 'right', (1.5, 28.2, 6.4)), reach(mix(easy, head=(2, 0, 3), chest=(-3, 0, 0)), 'right', (1.6, 24.0, 7.2))
+bare = dict(easy, head=(-3, 0, 4), chest=(-6, 0, 0), ra=(-26, 6, 18), rf=-98)
+clip('lesson_bare', 3200, [(0, mix(easy, head=(6, 0, 0)), LIN), (640, hook, IO), (1150, hook, LIN), (1600, drawn, IO), (2300, mix(bare, ra=(-40, 6, 18), rf=-90), IO), (3200, pose(**bare), IO)], hold=True)
+# Round to whoever is there, head a little on one side.
+clip('lesson_turn', 4200, [
+    (0, pose(**bare), LIN), (420, mix(easy, head=(0, 14, 2), chest=(-4, 6, 0), ra=(-26, 6, 18), rf=-98), IO), (1000, mix(easy, head=(-5, 2, 8), chest=(-5, 0, 0), ra=(-24, 6, 19), rf=-100), IO),
+    (2100, mix(easy, head=(-2, 0, 7), chest=(-4, 0, 0), ra=(-24, 6, 19), rf=-100), IO), (4200, mix(easy, head=(-4, 0, 9), chest=(-5, 0, 0), ra=(-24, 6, 19), rf=-100), IO)], hold=True)
+# The one over there: so sure of it; and then not.
+won = dict(head=(8, 0, 0), chest=(-4, 0, 0), ra=(4, 0, 9), rf=-8, la=(4, 0, -9), lf=-8, rl=(-4, 0, 7), rs=4, ll=(3, 0, -7), ls=4)
+loop('lesson_rival', 4000, [(0, pose(**won), LIN), (2000, mix(won, chest=(-2, 0, 0), head=(6, 0, 0)), IO), (4000, pose(**won), IO)])
+clip('lesson_brace', 6000, [
+    (0, pose(**won), LIN), (500, mix(won, head=(-12, 0, 0), chest=(-8, 0, 0), ra=(10, 0, 18), la=(10, 0, -18)), OE), (2400, mix(won, head=(-10, 0, 0), chest=(-6, 0, 0), rl=(14, 0, 8), rs=10, ra=(-10, 0, 20), rf=-30, la=(-6, 0, -18), lf=-26), IO),
+    (4200, mix(won, head=(-4, 0, 0), chest=(12, 0, 0), rl=(18, 0, 9), rs=14, ll=(-24, 0, -9), ls=34, ra=(-88, -34, 0), rf=-70, la=(-84, 34, 0), lf=-74), OE), (6000, mix(won, head=(6, 0, 0), chest=(16, 0, 0), rl=(20, 0, 9), rs=16, ll=(-28, 0, -9), ls=40, ra=(-92, -36, 0), rf=-76, la=(-90, 36, 0), lf=-78), IO)], hold=True)
 print('sanctum clips written:', len(os.listdir(OUT)))
