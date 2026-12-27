@@ -19,18 +19,19 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 
 ## The six
 
-### 1. The Long Span (Gojo's kit) · holds the blindfold
-- **Why it is here:** nothing can get close to it. So they put it at the end of a bridge and let distance be the lock.
-- **Place:** mountains. A pale bridge to a round tower, seven arches each smaller than the last. Calcite, quartz, prismarine,
-  blue glass. **Container:** a sphere of blue glass rings, turning.
+### 1. The Blind Observatory (Gojo's kit) · holds the blindfold
+- **Why it is here:** nothing can get close to it. So they locked it in a place built for looking at what can't be reached.
+- **Place:** mountains. A white dome above the clouds, a giant telescope, a floor like black glass, star charts cut into the
+  walls. Calcite, quartz, black glass, copper, blue glass. **Container:** a sphere of blue glass rings, turning, where the
+  eyepiece should be.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | You walk; the tower gets no closer. Other people's footprints stop halfway | From the gorge floor, tiny figure |
-| 12-24 | It notices you. The arches drop away behind, the tower slides off. You run | Low behind your heels |
-| 24-38 | The tower's top breaks and falls on you. You stop chasing, and raise one palm. Silence | Straight down, the shadow growing |
-| 38-50 | It all halts a hand's width away. Now the distance is yours. You walk on, and the stone leans aside | One long orbit through the hanging stone |
-| 50-60 | The rings slow and open. The stone drops behind you; the item is in your hand | Close, then wide |
+| 0-12 | You cross the black floor; the telescope turns by itself to look at you | From the dome's rim, tiny figure |
+| 12-24 | The dome grinds open. There are too many stars, and they are getting bigger | Up the barrel of the telescope |
+| 24-38 | They fall. The harder you look, the faster they come. You shut your eyes and raise one palm. Silence | Straight down, lights closing |
+| 38-50 | The whole sky stops a hand's width away. You walk on through the hanging stars, eyes shut | One long orbit |
+| 50-60 | The rings slow and open. The stars go back up; the item is in your hand | Close, then wide |
 
 ### 2. The Sealed Pit (Yuji's kit) · holds the cursed finger
 - **Why it is here:** it can't be destroyed and it draws curses. So they buried it under a weight, behind hundreds of seals.
@@ -76,31 +77,32 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 40-51 | The dark takes your hand. Every lamp and candle on the road comes on, one after another, into the distance; petals lift off the wreck | Rising, the lit road running out through the trees |
 | 51-60 | The rain stops. The knot on the lantern undoes itself; the item is in your hand, and two shadows lie on the road | Long, still |
 
-### 5. The Last Light (Ryu's kit) · holds the comb
-- **Why it is here:** it never stops giving off power. So they set it behind a lens and burned the power off out to sea.
-- **Place:** beach and stony shore. A squat lighthouse with a lens far too big for it. Deepslate, copper, cyan glass.
-  **Container:** a copper lamp housing with no door.
+### 5. The Last Course (Ryu's kit) · holds the comb
+- **Why it is here:** it never stops giving off power. So they wired it into the neon of a diner on a pier and burned it off.
+- **Place:** beach. A retro diner and barbershop on a long pier: chrome, neon, a checkered floor, a counter, one red
+  barber's chair, one table still set for a last course that never came. White and black concrete, copper, iron, cyan and
+  pink glass. **Container:** a glass steriliser jar with a riveted copper lid.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-10 | Storm. The light has been dead for years, and the walls hum. The copper is bulging | From the sea, low |
-| 10-23 | It has nowhere to go. Rivets fly, stairs glow, the storm leans in over the tower | Inside, sparks past the lens |
-| 23-39 | A wave higher than the tower stands up. You don't hold the power back: you turn the lens to face it, feet sliding. Silence | Seams, hands, feet |
-| 39-50 | Years of it, at once. The beam goes through the wave, the storm and the clouds | From far out: a thread, then a white sky |
-| 50-60 | The housing cools and folds open; the item is in your hand, under a strip of clean sky | Behind you, looking out |
+| 0-10 | Storm. Every sign on the pier is humming, far too bright | From the sea, low |
+| 10-23 | The neon bursts tube by tube. The pier starts to go, plank by plank, from the shore end | Inside, sparks past the lens |
+| 23-39 | A wave higher than the diner stands up. You walk to the end of the pier with the power crawling after you, and plant your feet. Silence | Feet, hands, the wave past them |
+| 39-50 | One shot, all of it. Through the wave, the storm and the clouds | From far out: a thread, then a white sky |
+| 50-60 | The last sign settles to a soft glow. The lid turns; the item is in your hand | Behind you, looking out |
 
-### 6. The Quiet Weir (Miwa's kit) · holds the worn katana
-- **Why it is here:** it answers any movement near it with a cut. So they stood it in the one place nothing moves.
-- **Place:** snowy taiga. A low hall over a black pool, one sheet of water before a stone stand. Spruce, dark prismarine,
-  ice, blue lanterns. **Container:** a block of clear ice, standing in the stone.
+### 6. The Last Platform (Miwa's kit) · holds the worn katana
+- **Why it is here:** it answers any movement near it with a cut. So they left it at a station where nothing stops any more.
+- **Place:** snowy plains and taiga. A one-room station, a single platform, a bench, a clock, two tracks running into the
+  snow. Spruce, stone brick, iron, blue lanterns. **Container:** a long station locker, chained.
 
 | Seconds | What happens | Camera |
 |---|---|---|
-| 0-12 | You step in, and the sound of the snow stops. A flake drifts in after you and is halved in the air | One long, level side view |
-| 12-25 | You cross, slowly. Each ripple you make comes back as a line across the floor. The lanterns go out | Still; only the dark moves |
-| 25-41 | Cuts close in: sleeve, cheek. You kneel at the ice, and stop. Not a breath. Silence. One drop leaves the beam | Extreme close on the drop |
-| 41-50 | You move once, before it can. One white line; the falling water hangs in two halves | Flat and wide, held |
-| 50-60 | The ice parts along the same line; the item is in your hand. The water closes, the lanterns return | The opening view, now lit |
+| 0-12 | Night. A flake drifts under the roof and is halved in the air. The clock has stopped a minute short | One long, level side view |
+| 12-25 | The lanterns go out from the far end. A light shows, far down the line: a train that hasn't run for years | Still; only the light moves |
+| 25-41 | It isn't slowing, and the rails end at the platform. You stand on the edge line, and don't move. Silence. One drop leaves the roof | Extreme close on the drop |
+| 41-50 | It arrives, and you move once. A white line; the train goes by on both sides of you, in two halves, as snow | Flat and wide, held |
+| 50-60 | The clock ticks over. The locker's chain drops in two; the item is in your hand | The opening view, lanterns lit |
 
 ## The bar for the structures
 
@@ -117,7 +119,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 - Every act has its own body clips (about six to a scene), and no shared "pick up" clip: each container opens in its own way. Anticipation, contact,
   follow-through and settle in each; weight in the hips; feet planted (docs/ANIMATION.md).
 - The hand meets the container on the contact tick, exactly. The existing item is given to the player as it opens.
-- Moving set pieces (stone, chains and weight, wheel, lamps and petals, lens, water) are drawn for the scene only. The real blocks never change,
+- Moving set pieces (stars, chains and weight, wheel, lamps and petals, wave, train) are drawn for the scene only. The real blocks never change,
   so nothing can be left broken.
 - Cameras come from the shot kit (`client/camera/Shots`), stay out of walls, and obey Reduced Camera Motion.
 - Sound: a bed that builds act by act, one great hit, one full silence before it, from sounds already in the mod or vanilla.
@@ -134,7 +136,7 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 
 ## Order of work
 
-1. One whole one first, **The Quiet Weir**: structure, item, the full minute, kit. A rough cut first (cameras,
+1. One whole one first, **The Sunken Ace**: structure, item, the full minute, kit. A rough cut first (cameras,
    timing, sound) to check that sixty seconds holds, then the finished animation. Server tests, then a client recording checked
    frame by frame. It sets the standard.
 2. The other five, one commit each, to the same checks.
