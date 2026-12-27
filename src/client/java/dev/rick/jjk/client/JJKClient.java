@@ -107,7 +107,8 @@ public class JJKClient implements ClientModInitializer {
         HudElementRegistry.addLast(JJK.id("sanctum"), (g, delta) -> dev.rick.jjk.client.sanctum.SanctumHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("first_death"), (g, delta) -> dev.rick.jjk.client.firstdeath.FirstDeathHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
-            if (dev.rick.jjk.client.CombatMode.enabled() && !dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) CombatHud.render(g, delta);
+            // (Off, it still has its exit to make: HudShow.)
+            if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) CombatHud.render(g, delta);
         });
         HudElementRegistry.addLast(JJK.id("worn_hud"), (g, delta) -> dev.rick.jjk.client.mahito.WornClient.hud(g));
         HudElementRegistry.addLast(JJK.id("gamble_hud"), (g, delta) -> {
@@ -166,6 +167,7 @@ public class JJKClient implements ClientModInitializer {
             InputHandler.releaseAll(null);
             ClientState.reset();
             dev.rick.jjk.client.hud.YutaHud.reset();
+            dev.rick.jjk.client.hud.HudShow.reset();
             ClientAnimations.clear();
             dev.rick.jjk.client.render.SukunaMarks.clear();
             ScreenEffects.reset();

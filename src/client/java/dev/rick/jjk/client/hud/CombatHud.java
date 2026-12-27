@@ -17,9 +17,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/** Heads-up display for combat, in ink: the moves, the ultimate's meter, casts, statuses and full-screen feedback. */
+/** Heads-up display for combat: the moves, the ultimate's meter, casts, statuses and full-screen feedback. */
 public final class CombatHud {
-    /** How each ability is presented: its display name and colour (which its symbol takes while it is being cast). */
+    /** How each ability is presented: its display name and colour (which its key takes while it is being cast). */
     private record Meta(String name, int color) {}
 
     private static Meta meta(String name, int color) {
@@ -139,21 +139,24 @@ public final class CombatHud {
         float partial = delta.getGameTimeDeltaPartialTick(false);
         CombatState state = Combat.stateOrNull(mc.player);
 
-        overlays(g, mc, state, w, h, partial);
+        boolean there = HudShow.frame(mc);
+        if (dev.rick.jjk.client.CombatMode.enabled()) overlays(g, mc, state, w, h, partial);
         // The clash screen takes over while duelling.
         if (dev.rick.jjk.client.clash.ClashClient.playing() || dev.rick.jjk.client.cinematic.DomainCinematic.fullscreen()) return;
-        if (!JJKConfig.get().client.showHud || !ClientState.hasCharacter()) return;
+        if (!JJKConfig.get().client.showHud || !there) return;
         Font font = mc.font;
         abilityHud(g, font, mc, state, w, h, partial);
         awakeningBar(g, font, mc, w, h);
+        RyuHud.render(g, font, mc, w, h, partial);
+        // (On its way out, only what is always there is left to show.)
+        if (!dev.rick.jjk.client.CombatMode.enabled()) return;
         awakeningBanner(g, font, mc, w, h, partial);
         castBar(g, font, w, h, partial);
         statusBanner(g, font, state, w, h);
         YutaHud.render(g, font, mc, w, h, partial);
-        RyuHud.render(g, font, mc, w, h, partial);
     }
 
-    // --- Abilities: one ink dab each, with the move's symbol on it ---
+    // --- Abilities: one round button each, with its key on it ---
 
     private static final long[] readyFlash = new long[AbilitySlot.values().length];
     private static final int[] lastCooldown = new int[AbilitySlot.values().length];
@@ -183,25 +186,31 @@ public final class CombatHud {
         int space = w - 5 - fromRight, rows = space < moves.size() * 18 ? 2 : 1;
         int perRow = Math.max(1, (moves.size() + rows - 1) / rows);
         float pitch = Mth.clamp(space / (float) perRow, 17, 22), left = w - 5 - pitch * perRow;
-        movesTop = h - 37 - (rows - 1) * 31;
+        movesTop = h - 25 - (rows - 1) * 24;
+        HudShow.Spot last = null;
         for (int i = 0; i < moves.size(); i++) {
-            float cx = left + pitch * (i % perRow + 0.5f), cy = h - 25 - (rows - 1 - i / perRow) * 31;
-            slot(g, font, mc, state, moves.get(i), i, cx, cy, pitch, now, partial, justChanged ? since - i * 2.5f : -1);
+            float cx = left + pitch * (i % perRow + 0.5f), cy = h - 13 - (rows - 1 - i / perRow) * 24;
+            last = new HudShow.Spot(i, moves.size(), cx, cy, left + pitch / 2, left + pitch * (perRow - 0.5f));
+            slot(g, font, mc, state, moves.get(i), last, pitch, now, partial, justChanged ? since - i * 2.5f : -1);
+            if (i % perRow == perRow - 1 || i == moves.size() - 1) HudShow.row(g, last);
         }
         // Block and dash: side by side, or one over the other.
         boolean stack = toLeft < 50;
         int n = 0;
+        last = null;
         for (AbilitySlot s : UTILITY) {
             if (ClientState.abilityIn(s).isEmpty()) continue;
-            slot(g, font, mc, state, s, n + 3, stack ? 14 : 16 + n * 22, h - 25 - (stack ? (1 - n) * 31 : 0), 20, now, partial, -1);
+            last = new HudShow.Spot(n, UTILITY.length, stack ? 14 : 16 + n * 22, h - 13 - (stack ? (1 - n) * 24 : 0), stack ? 14 : 16, stack ? 14 : 38);
+            slot(g, font, mc, state, s, last, 20, now, partial, -1);
             n++;
         }
+        HudShow.row(g, last);
         // Right after Awakening starts or ends, the new moves by name, so the changed kit is obvious.
         if (justChanged) {
             float a = since < 6 ? since / 6f : since > 55 ? 1 - (since - 55) / 15f : 1f;
             int al = Math.max(4, Math.round(Mth.clamp(a, 0, 1) * 255)) << 24;
             for (int i = 0; i < moves.size(); i++) {
-                Meta m = META.get(ClientState.abilityIn(moves.get(i)));
+                Meta m = META.get(in(moves.get(i)));
                 if (m == null) continue;
                 Ink.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, movesTop - 6 - (moves.size() - i) * 10, 0.9f, al | Ink.PAPER, 1);
             }
@@ -209,13 +218,15 @@ public final class CombatHud {
     }
 
     /**
-     * One ability: its symbol on a dab of ink. On cooldown the symbol sinks into the ink under the seconds left;
-     * short of energy it says "low"; locked it is struck through; the ultimate's ink turns red when it can be used.
+     * One ability: its key on a round button in the character's colours. On cooldown the seconds left stand there instead;
+     * short of energy it says "low"; locked it is struck through; the ultimate's plate takes the character's colour when it can be used.
      *
      * @param flip ticks into this slot's awakening transition (it flips over as its move changes), or negative
      */
-    private static void slot(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, AbilitySlot slot, int index, float cx, float cy,
+    private static void slot(GuiGraphicsExtractor g, Font font, Minecraft mc, CombatState state, AbilitySlot slot, HudShow.Spot spot,
                              float pitch, long now, float partial, float flip) {
+        float cx = spot.cx(), cy = spot.cy();
+        HudStyle style = HudShow.style();
         String id = in(slot);
         Meta m = META.get(id);
         JJKConfig cfg = JJKConfig.get();
@@ -245,28 +256,37 @@ public final class CombatHud {
         pose.pushMatrix();
         if (ultimate) pose.translate(0, -1);
         pose.translate(cx, cy);
-        // Awakening swapped the moveset: each dab flips over into its new move, one after another.
+        // Awakening swapped the moveset: each button flips over into its new move, one after another.
         if (flip >= 0 && flip < 8) pose.scale(Math.max(0.05f, flip / 8f), 1f);
         // (A flash stamped in another world, whose clock ran further, is stale: never use a negative age.)
         long flash = now - readyFlash[slot.ordinal()];
         if (flash < 0) readyFlash[slot.ordinal()] = Long.MIN_VALUE / 2;
         float pop = ready && flash >= 0 && flash < 6 ? 1 - (flash + partial) / 6f : 0;
 
-        float size = Math.min(ultimate ? 24 : 20.5f, pitch + (ultimate ? 4 : 1)) * (1 + 0.16f * pop) * (casting ? 1.1f : 1);
-        int ink = counter ? pulse(0xFF000000 | Ink.RED, 0xFFFF8A70, time, 0.5f) : 0xF4000000 | (ultimate && ready ? Ink.RED : Ink.BLACK);
-        Ink.dab(g, index, 0, 0, size, ink);
-        float shape = ultimate ? 14 : 11.5f;
+        float size = Math.min(ultimate ? 22 : 20, pitch - (ultimate ? -1 : 1.5f)) * (1 + 0.16f * pop) * (casting ? 1.1f : 1);
+        int ink = counter ? pulse(0xFF000000 | Ink.RED, 0xFFFF8A70, time, 0.5f) : 0xF4000000 | (ultimate && ready ? style.hot : style.ink);
+        String key = InputHandler.keyLabel(slot);
+        float room = size * 0.72f;
         float show = cooling || locked || !waiting && lackCe ? 0.2f : waiting ? 0.42f : 1;
         int color = casting ? pulse(0xFF000000 | Ink.PAPER, m == null ? 0xFFFFFFFF : m.color, time, 0.4f) & 0xFFFFFF : Ink.PAPER;
-        Ink.mark(g, m != null ? id : slot.name().toLowerCase(java.util.Locale.ROOT), 0, 0, shape * (1 + 0.16f * pop), Math.round(show * 255) << 24 | color);
-        if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
-        if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
-        else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
+        // The rim: bright while the move can be used.
+        int rim = Math.round((casting ? 1 : ready ? 0.92f : 0.35f) * 255) << 24 | (casting || ultimate && ready ? 0xFFFFFF : style.accent);
+        HudShow.slot(g, spot, () -> {
+            Ink.dab(g, spot.index(), 0, 0, size, ink);
+            Ink.rim(g, 0, 0, size * 1.04f, size * 1.04f, rim);
+            HudShow.face(g, spot, size, () -> {
+                if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
+                if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
+                else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
+                else if (!key.isEmpty()) {
+                    float fit = Math.min((ultimate ? 1.3f : 1.15f) * (1 + 0.16f * pop), room / Math.max(1, Ink.width(font, key)));
+                    Ink.text(g, font, key, 0, -4.5f * fit, fit, Math.round(show * 255) << 24 | color, 0);
+                }
+            }, symbol -> Ink.text(g, font, symbol, 0, -5, 1.15f, 0xFF000000 | Ink.PAPER, 0));
+        });
         pose.popMatrix();
 
-        // The key it is bound to, under it.
-        String key = InputHandler.keyLabel(slot);
-        if (!key.isEmpty()) Ink.text(g, font, key, cx, cy + 13, Math.min(0.85f, pitch / Math.max(1, Ink.width(font, key))), ready ? 0xFF000000 | Ink.PAPER : 0xFFA8A296, 0);
+        Ink.alpha = HudShow.words();
         if (id.equals("authentic_mutual_love") && YutaHud.ladderHits > 0) {
             // Jacob's Ladder: direct katana hits toward it, gold once it's ready.
             Ink.text(g, font, YutaHud.ladderReady() ? "Ladder" : YutaHud.ladderLabel(), cx, cy - 20, 0.7f,
@@ -277,6 +297,7 @@ public final class CombatHud {
             dev.rick.jjk.yuta.Copies.Technique t = dev.rick.jjk.yuta.Copies.ALL.get(YutaHud.selected);
             if (t != null) Ink.text(g, font, t.name(), Math.min(cx, g.guiWidth() - 4 - Ink.width(font, t.name()) * 0.35f), cy - 18, 0.7f, 0xFFF7C8FF, 0);
         }
+        Ink.alpha = 1;
     }
 
     private static float ceCost(String id, JJKConfig cfg) {
@@ -337,13 +358,14 @@ public final class CombatHud {
         return ClientState.awakening / Math.max(0.01f, drain);
     }
 
-    /** The Awakening meter: builds through combat, then becomes the timer once awakened. A brush stroke over the hearts, without words. */
+    /** The Awakening meter: builds through combat, then becomes the timer once awakened. Over the hearts, in the character's colour, without words. */
     private static void awakeningBar(GuiGraphicsExtractor g, Font font, Minecraft mc, int w, int h) {
         CharacterTheme theme = CharacterTheme.of(ClientState.character);
         boolean awakened = ClientState.awakened();
         long now = mc.level.getGameTime();
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (awakened && theme.bigTimer()) {
+            if (HudShow.leaving()) return;
             jackpotTimer(g, font, theme, w, h, now + partial);
             return;
         }
@@ -353,10 +375,10 @@ public final class CombatHud {
         boolean ready = !awakened && frac >= 1f, counter = ready && now < ClientState.counterUntilTick;
         float time = now + partial;
         int color = counter ? pulse(0xFFFF6A5A, 0xFFFFFFFF, time, 0.5f) : ready ? 0xFF000000 | Ink.PAPER : awakened ? theme.timerFrom()
-                : ClientState.flag(CasterSyncPayload.FLAG_REFILL_LOCKED) ? 0xFF6E6862 : 0xFF000000 | Ink.RED;
+                : ClientState.flag(CasterSyncPayload.FLAG_REFILL_LOCKED) ? 0xFF6E6862 : 0xFF000000 | HudShow.style().accent;
         float y = barTop(mc, h);
-        Ink.bar(g, w / 2f - 92, y, 184, 9, frac, color);
-        if (counter) {
+        HudShow.meter(g, w / 2f, y + 4.5f, frac, f -> Ink.bar(g, w / 2f - 92, y, 184, 9, f, color, HudShow.style().ink));
+        if (counter && !HudShow.leaving()) {
             // Someone nearby is opening a domain: the same button answers it, for as long as this lasts.
             float left = (ClientState.counterUntilTick - now) / (float) Math.max(1, ClientState.counterWindow);
             Ink.bar(g, w / 2f - 46, y - 7, 92, 5, left, 0xFFFF6A5A);
