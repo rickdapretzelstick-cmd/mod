@@ -168,7 +168,7 @@ public final class SanctumClient {
     public static float hair(LivingEntity e, float partial) {
         SanctumPayload p = SCENES.isEmpty() ? null : SCENES.get(e.getId());
         float in = p == null ? -1 : Scene.of(p.stage().sanctum()).hair(t(p, partial));
-        return in >= 0 ? in : e.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false) ? 1 : 0;
+        return in >= 0 ? in : e.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false) ? 1 : dev.rick.jjk.client.fx.BackfireFx.grown(e.getId(), partial);
     }
 
     /** Whether they have a sword of the New Shadow Style: theirs, or the scene's. */

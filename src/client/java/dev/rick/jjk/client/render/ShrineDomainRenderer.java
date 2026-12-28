@@ -167,6 +167,18 @@ public final class ShrineDomainRenderer {
         if (colour) slashes(c, ps, d, r, time, calm);
     }
 
+    /** The shrine by itself, out in the open, its middle at the pose's origin and its door toward -z. {@code at}: where in the world that is. */
+    public static void standing(SubmitNodeCollector c, PoseStack ps, ClientLevel level, Vec3 at) {
+        BlockPos on = BlockPos.containing(at).above(2);
+        for (Part p : SHRINE) {
+            ps.pushPose();
+            ps.translate(p.x - 0.5, p.y, p.z - 0.5);
+            c.submitMovingBlock(ps, new Lit(level, on, p.color, 13), 0);
+            ps.popPose();
+        }
+        c.submitCustomGeometry(ps, MOUTH, (pose, buf) -> mouth(pose, buf, 1f));
+    }
+
     /** The doorway's panel, just in front of the dark behind it (model units, pose already at the shrine's scale). */
     private static void mouth(PoseStack.Pose pose, VertexConsumer buf, float shade) {
         float x0 = -4.6f, x1 = 4.6f, y0 = 1f, y1 = 8.9f, z = -2.4f;

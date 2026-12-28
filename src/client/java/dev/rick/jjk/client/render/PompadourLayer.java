@@ -61,7 +61,8 @@ public class PompadourLayer<S extends HumanoidRenderState, M extends HumanoidMod
     public void submit(PoseStack ps, SubmitNodeCollector c, int light, S state, float yRot, float xRot) {
         float much = state.getDataOrDefault(PoseKeys.POMPADOUR, 0f);
         if (much <= 0.01f || state.isInvisible || !(state instanceof AvatarRenderState them)) return;
-        int[] hair = color(them.skin.body().texturePath());
+        float burnt = state.getDataOrDefault(PoseKeys.BURNT, 0f), fire = Math.max(0, burnt - 1);
+        int[] hair = burnt <= 0 ? color(them.skin.body().texturePath()) : charred(color(them.skin.body().texturePath()), Math.min(1, burnt), fire, state.ageInTicks);
         ps.pushPose();
         getParentModel().head.translateAndRotate(ps);
         // (It comes up out of the crown.)
@@ -70,9 +71,25 @@ public class PompadourLayer<S extends HumanoidRenderState, M extends HumanoidMod
         ps.translate(0, 7.4f / 16f, 2 / 16f);
         int over = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(state.hasRedOverlay));
         c.submitCustomGeometry(ps, HAIR, (pose, b) -> {
-            for (float[] l : LOCKS) lock(pose, b, l, hair, light, over);
+            // (Alight, it is what lights itself.)
+            for (float[] l : LOCKS) lock(pose, b, l, hair, fire > 0 ? 0xF000F0 : light, over);
         });
         ps.popPose();
+    }
+
+    /** The same hair, gone to charcoal; and while it burns, glowing from the edges in. */
+    private static int[] charred(int[] hair, float k, float fire, float t) {
+        int[] coal = {0x0C0B0B, 0x1C1918, 0x3A3431}, out = new int[3];
+        float beat = 0.75f + 0.25f * net.minecraft.util.Mth.sin(t * 1.7f);
+        int[] ember = {0x5A1204, 0xD84A0C, 0xFFD060};
+        for (int i = 0; i < 3; i++) out[i] = blend(blend(hair[i], coal[i], k), ember[i], fire * beat);
+        return out;
+    }
+
+    private static int blend(int a, int b, float k) {
+        int out = 0;
+        for (int s = 16; s >= 0; s -= 8) out = out << 8 | Math.round((a >> s & 255) * (1 - k) + (b >> s & 255) * k);
+        return out;
     }
 
     /** What colour a skin's hair is, looked up once; until the skin is there to look at, nobody's. */

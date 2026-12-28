@@ -46,6 +46,10 @@ Tuned after the [Jujutsu Shenanigans wiki](https://jujutsu-shenanigans.fandom.co
 - **Limitless** (Special, 15s, 6% of the meter in the base kit): hand up, the glass shatters, and he is right in front
   of the target under the crosshair; turn the camera during the wind-up to choose where around them. Airborne target:
   he appears over them and kicks them to the floor (8).
+- **The first time goes wrong** (every fighter, Survival): the first G on a full meter starts the awakening, and it breaks, each
+  fighter's in its own way: Ryu's pompadour catches fire, Sukuna gets out of Yuji and levels everything round him (it all mends
+  itself later). Small flames then lead to that fighter's awakening scene in the Hush; after it, G works as below.
+  `/jjk backfire` replays it. See `docs/AWAKENING_BACKFIRES.md`.
 - **Six Eyes** (G on a full meter): the blindfold comes off, 25% health back, 60 seconds of Awakening.
   **0.2 Domain**: press R during the Awakening sequence. Infinite Void for two tenths of a second — every enemy in a wide
   range is overloaded for 7 seconds — then a three-phase rush (7×5, 6×20, 65) with i-frames during each run. Two

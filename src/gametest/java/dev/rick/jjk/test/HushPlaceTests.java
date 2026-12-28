@@ -304,162 +304,114 @@ public class HushPlaceTests {
         return n;
     }
 
-    /** The scene Gojo's Awakening is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    /** The scene Gojo's Awakening is learned in: it stands nowhere by itself, gives nothing, and until it is over the way is shut. */
     @GameTest(maxTicks = 1500)
     public void theLastLessonTeachesTheAwakening(GameTestHelper h) {
-        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
-        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        h.assertTrue(!HushPlaces.natural(Sanctum.LAST_LESSON), "What teaches isn't to be come across");
         Stage s = new Stage(Sanctum.LAST_LESSON, new Vec3(40.5, 200, 40.5), 0);
         ServerPlayer p = visitor(h, s);
         dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("gojo"));
         var c = dev.rick.jjk.core.ability.Casters.get(p);
         c.setNoCost(false);
-        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
-        cfg.awakeningLearned = true;
-        boolean before = c.awakeningUnlocked();
-        cfg.awakeningLearned = false;
-        h.assertTrue(!before, "Not before the lesson");
+        h.assertTrue(!c.awakeningUnlocked(), "Not before the lesson");
         Sanctums.play(p, s);
         h.runAfterDelay(Sanctum.LAST_LESSON.length + 40, () -> {
-            cfg.awakeningLearned = true;
-            boolean after = c.awakeningUnlocked();
-            cfg.awakeningLearned = false;
-            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(!Sanctums.playing(p) && c.awakeningUnlocked(), "After it, they can");
             h.assertTrue(count(p, Sanctum.LAST_LESSON) == 0, "It keeps nothing to give");
             p.discard();
             h.succeed();
         });
     }
 
-    /** The scene Miwa's vow is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    /** The scene Miwa's vow is learned in: it stands nowhere by itself, gives nothing, and until it is over the way is shut. */
     @GameTest(maxTicks = 1500)
     public void theFinalDrawTeachesTheVow(GameTestHelper h) {
-        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
-        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        h.assertTrue(!HushPlaces.natural(Sanctum.LAST_CROSSING), "What teaches isn't to be come across");
         Stage s = new Stage(Sanctum.LAST_CROSSING, new Vec3(40.5, 220, 40.5), 0);
         ServerPlayer p = visitor(h, s);
         dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("miwa"));
         var c = dev.rick.jjk.core.ability.Casters.get(p);
         c.setNoCost(false);
-        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
-        cfg.awakeningLearned = true;
-        boolean before = c.awakeningUnlocked();
-        cfg.awakeningLearned = false;
-        h.assertTrue(!before, "Not before the lesson");
+        h.assertTrue(!c.awakeningUnlocked(), "Not before the lesson");
         Sanctums.play(p, s);
         h.runAfterDelay(Sanctum.LAST_CROSSING.length + 40, () -> {
-            cfg.awakeningLearned = true;
-            boolean after = c.awakeningUnlocked();
-            cfg.awakeningLearned = false;
-            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(!Sanctums.playing(p) && c.awakeningUnlocked(), "After it, they can");
             h.assertTrue(count(p, Sanctum.LAST_CROSSING) == 0, "It keeps nothing to give");
             p.discard();
             h.succeed();
         });
     }
 
-    /** The scene Yuta's True Love is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    /** The scene Yuta's True Love is learned in: it stands nowhere by itself, gives nothing, and until it is over the way is shut. */
     @GameTest(maxTicks = 1500)
     public void pureLoveTeachesTrueLove(GameTestHelper h) {
-        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
-        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        h.assertTrue(!HushPlaces.natural(Sanctum.PURE_LOVE), "What teaches isn't to be come across");
         Stage s = new Stage(Sanctum.PURE_LOVE, new Vec3(40.5, 240, 40.5), 0);
         ServerPlayer p = visitor(h, s);
         dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("yuta"));
         var c = dev.rick.jjk.core.ability.Casters.get(p);
         c.setNoCost(false);
-        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
-        cfg.awakeningLearned = true;
-        boolean before = c.awakeningUnlocked();
-        cfg.awakeningLearned = false;
-        h.assertTrue(!before, "Not before the lesson");
+        h.assertTrue(!c.awakeningUnlocked(), "Not before the lesson");
         Sanctums.play(p, s);
         h.runAfterDelay(Sanctum.PURE_LOVE.length + 40, () -> {
-            cfg.awakeningLearned = true;
-            boolean after = c.awakeningUnlocked();
-            cfg.awakeningLearned = false;
-            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(!Sanctums.playing(p) && c.awakeningUnlocked(), "After it, they can");
             h.assertTrue(count(p, Sanctum.PURE_LOVE) == 0, "It keeps nothing to give");
             p.discard();
             h.succeed();
         });
     }
 
-    /** The scene Yuji's King of Curses is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    /** The scene Yuji's King of Curses is learned in: it stands nowhere by itself, gives nothing, and until it is over the way is shut. */
     @GameTest(maxTicks = 1500)
     public void theKingTakesOverTeachesIt(GameTestHelper h) {
-        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
-        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        h.assertTrue(!HushPlaces.natural(Sanctum.KING_TAKES_OVER), "What teaches isn't to be come across");
         Stage s = new Stage(Sanctum.KING_TAKES_OVER, new Vec3(40.5, 260, 40.5), 0);
         ServerPlayer p = visitor(h, s);
         dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("yuji"));
         var c = dev.rick.jjk.core.ability.Casters.get(p);
         c.setNoCost(false);
-        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
-        cfg.awakeningLearned = true;
-        boolean before = c.awakeningUnlocked();
-        cfg.awakeningLearned = false;
-        h.assertTrue(!before, "Not before the lesson");
+        h.assertTrue(!c.awakeningUnlocked(), "Not before the lesson");
         Sanctums.play(p, s);
         h.runAfterDelay(Sanctum.KING_TAKES_OVER.length + 40, () -> {
-            cfg.awakeningLearned = true;
-            boolean after = c.awakeningUnlocked();
-            cfg.awakeningLearned = false;
-            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(!Sanctums.playing(p) && c.awakeningUnlocked(), "After it, they can");
             h.assertTrue(count(p, Sanctum.KING_TAKES_OVER) == 0, "It keeps nothing to give");
             p.discard();
             h.succeed();
         });
     }
 
-    /** The scene Hakari's Jackpot is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    /** The scene Hakari's Jackpot is learned in: it stands nowhere by itself, gives nothing, and until it is over the way is shut. */
     @GameTest(maxTicks = 1500)
     public void theFeverTeachesIt(GameTestHelper h) {
-        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
-        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        h.assertTrue(!HushPlaces.natural(Sanctum.THE_FEVER), "What teaches isn't to be come across");
         Stage s = new Stage(Sanctum.THE_FEVER, new Vec3(40.5, 280, 40.5), 0);
         ServerPlayer p = visitor(h, s);
         dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("hakari"));
         var c = dev.rick.jjk.core.ability.Casters.get(p);
         c.setNoCost(false);
-        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
-        cfg.awakeningLearned = true;
-        boolean before = c.awakeningUnlocked();
-        cfg.awakeningLearned = false;
-        h.assertTrue(!before, "Not before the lesson");
+        h.assertTrue(!c.awakeningUnlocked(), "Not before the lesson");
         Sanctums.play(p, s);
         h.runAfterDelay(Sanctum.THE_FEVER.length + 40, () -> {
-            cfg.awakeningLearned = true;
-            boolean after = c.awakeningUnlocked();
-            cfg.awakeningLearned = false;
-            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(!Sanctums.playing(p) && c.awakeningUnlocked(), "After it, they can");
             h.assertTrue(count(p, Sanctum.THE_FEVER) == 0, "It keeps nothing to give");
             p.discard();
             h.succeed();
         });
     }
 
-    /** The scene Ryu's Every Last Drop is learned in: it stands nowhere by itself, gives nothing, and until it is over (with the rule on) the way is shut. */
+    /** The scene Ryu's Every Last Drop is learned in: it stands nowhere by itself, gives nothing, and until it is over the way is shut. */
     @GameTest(maxTicks = 1500)
     public void theSweetestSatisfactionTeachesIt(GameTestHelper h) {
-        var cfg = dev.rick.jjk.config.JJKConfig.get().sanctums;
-        h.assertTrue(HushPlaces.all(hush(h)).join().stream().noneMatch(p -> p.sanctum().teaches), "What teaches isn't to be come across");
+        h.assertTrue(!HushPlaces.natural(Sanctum.SWEETEST_SATISFACTION), "What teaches isn't to be come across");
         Stage s = new Stage(Sanctum.SWEETEST_SATISFACTION, new Vec3(40.5, 300, 40.5), 0);
         ServerPlayer p = visitor(h, s);
         dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("ryu"));
         var c = dev.rick.jjk.core.ability.Casters.get(p);
         c.setNoCost(false);
-        h.assertTrue(c.awakeningUnlocked(), "The rule is off as it comes");
-        cfg.awakeningLearned = true;
-        boolean before = c.awakeningUnlocked();
-        cfg.awakeningLearned = false;
-        h.assertTrue(!before, "Not before the lesson");
+        h.assertTrue(!c.awakeningUnlocked(), "Not before the lesson");
         Sanctums.play(p, s);
         h.runAfterDelay(Sanctum.SWEETEST_SATISFACTION.length + 40, () -> {
-            cfg.awakeningLearned = true;
-            boolean after = c.awakeningUnlocked();
-            cfg.awakeningLearned = false;
-            h.assertTrue(!Sanctums.playing(p) && after, "After it, they can");
+            h.assertTrue(!Sanctums.playing(p) && c.awakeningUnlocked(), "After it, they can");
             h.assertTrue(count(p, Sanctum.SWEETEST_SATISFACTION) == 0, "It keeps nothing to give");
             p.discard();
             h.succeed();

@@ -197,7 +197,10 @@ public final class AbsoluteBattoAbility extends Ability {
 
     /** No sword: nothing but the sheath, her guard and her feet until it is over. */
     private static void seal(AbilityCaster caster) {
-        int ticks = MiwaCombat.cfg().neverSealTicks;
+        seal(caster, MiwaCombat.cfg().neverSealTicks);
+    }
+
+    public static void seal(AbilityCaster caster, int ticks) {
         if (ticks <= 0) return;
         LivingEntity user = caster.owner;
         MiwaCombat.sheathe(user);

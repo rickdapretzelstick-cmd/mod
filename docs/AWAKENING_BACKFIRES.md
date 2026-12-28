@@ -1,17 +1,23 @@
 # The first awakening goes wrong (the way to earn the awakening scenes)
 
-Agreed with the user, not built yet. The first time somebody with a full meter presses the Awakening key, it starts, and breaks.
-That failure is what opens the way to their awakening scene in the Hush; after the scene it works. (The lock itself exists:
-`JJKConfig.sanctums.awakeningLearned`, still off.)
+The first time a Survival fighter with a full meter presses the Awakening key, it starts, and breaks. That happens once
+(`Lessons.broke`). It puts the place of their awakening scene into the Hush (`HushPlaces.call`: one of each in a world, 1000 to
+2500 blocks from the spawn, clear of the others) and lays a trail to it (`backfire/Trail`: blue flames only they see, always in the
+Hush, in the overworld at night). After the scene the awakening works. `JJKConfig.sanctums.awakeningLearned` (on) is the switch for
+all of it; Creative players awaken as ever. `/jjk backfire` plays the current fighter's at any time.
 
 | Kit | What goes wrong |
 |---|---|
-| Ryu | The beam chokes. His pompadour starts to **smoke, and then catches fire**. (User's own idea.) |
-| Yuji | **Sukuna gets out, and it is devastating: Shibuya Incident bad.** He levels everything round him before Yuji gets back in. (User's own idea.) |
-| Gojo | Everything at once: a white screen, and he is on his knees. (Proposal.) |
-| Yuta | Rika comes, and does not know him. (Proposal.) |
-| Hakari | The reels stop one short. (Proposal.) |
-| Miwa | The blade stops halfway out. (Proposal.) |
+| Ryu | The beam comes in gulps and chokes. His pompadour **smokes, and then catches fire**: he can run about slapping at it for six and a half seconds, or put it out in water or rain. It stays burnt for a minute, and he overheats. (User's own idea.) |
+| Yuji | **Sukuna gets out: Shibuya Incident bad.** Eight cuts through everything, his shrine in the open taking down all within 34 blocks, and "Open" at the rest. Then Yuji drags him back in, and sees it. (User's own idea.) |
+| Gojo | Everything at once: a white screen, and he is on his hands and knees. |
+| Yuta | Rika comes, does not know him, and strikes him down (a fifth of his health, never the last of it). |
+| Hakari | 7, 7, 7... 6. The lights go out. |
+| Miwa | The blade stops halfway out, three pulls, and it goes home by itself. It stays shut a while. |
 
-**Open:** whether what Sukuna levels in the real world stays levelled, builds and all, or mends itself afterwards. Asked; don't
-build the permanent kind without an answer.
+**Damage heals** (the user's decision): every block Sukuna breaks goes through `Destruction`, so `WorldRestoration` puts it back as it
+was, chests with what was in them, `restoration.delayTicks` later. Nothing drops. He kills players and monsters only; animals,
+villagers and named mobs are set down unhurt, because they could not come back.
+
+Code: `backfire/` (server), `client/fx/BackfireFx` and `BackfireCamera`, clips `animations/backfire/` from `tools/gen_backfire_anims.py`,
+numbers `JJKConfig.backfire`, tests `BackfireTests`.

@@ -33,6 +33,7 @@ public final class MoveCamera {
     /** The player's own body starts a clip. */
     public static void clip(String name) {
         if (since != 0 && !through.contains(name)) stop();
+        if (BackfireCamera.active()) return;
         switch (name) {
             case "purple_fusion" -> {
                 if (!begin(false)) return;

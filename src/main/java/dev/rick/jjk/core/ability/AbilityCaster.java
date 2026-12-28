@@ -582,6 +582,11 @@ public final class AbilityCaster {
         if (!isReady(slot)) return refuse("cooldown");
         // Before its Mastery node, the Awakening key (the transformation, or the domain that is a kit's way in) is shut.
         if (slot == AbilitySlot.ULTIMATE && !usingTool() && !awakened && !awakeningUnlocked()) {
+            // The first time, it starts all the same, and breaks: that is how one comes to the lesson.
+            if (dev.rick.jjk.backfire.Backfire.press(this)) {
+                lastRefusal = null;
+                return true;
+            }
             dev.rick.jjk.sanctum.Lessons.hint(owner);
             return refuse("mastery");
         }

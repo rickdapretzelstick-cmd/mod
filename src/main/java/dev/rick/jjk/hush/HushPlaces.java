@@ -55,7 +55,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class HushPlaces {
     public static final int NEAR = 1000, FAR = 2500;
-    private static final int STRAY = 90, FOOT = 24;
+    private static final int STRAY = 90, FOOT = 24, APART = 280;
     /** How far out the land round it is brought to its height. */
     private static final int SLOPE = 18;
     /** Those that are finished. */
@@ -96,11 +96,13 @@ public final class HushPlaces {
 
     private static @Nullable CompletableFuture<List<Place>> found;
     private static final Map<Sanctum, Plan> PLANS = new HashMap<>();
+    private static final Map<Sanctum, CompletableFuture<Place>> CALLED = new HashMap<>();
 
     private HushPlaces() {}
 
     static void clear() {
         found = null;
+        CALLED.clear();
         synchronized (PLANS) {
             PLANS.clear();
         }
@@ -122,6 +124,8 @@ public final class HushPlaces {
         CompletableFuture<List<Place>> now = CompletableFuture.supplyAsync(() -> {
             List<Place> out = new ArrayList<>();
             for (Sanctum k : KINDS) out.add(was.containsKey(k.id) ? new Place(k, was.get(k.id)) : look(hush, k, spawn));
+            // And those somebody has been called to.
+            for (Sanctum k : Sanctum.values()) if (k.teaches && was.containsKey(k.id)) out.add(new Place(k, was.get(k.id)));
             return List.copyOf(out);
         }, Util.backgroundExecutor());
         found = now;
@@ -134,6 +138,46 @@ public final class HushPlaces {
             }
         }));
         return now;
+    }
+
+    /**
+     * Puts {@code kind}, a place that teaches and so doesn't stand anywhere by itself, into the Hush, for good: one of each in a world
+     * too, no further off than the others and well clear of them and of everybody who is in there. If it stands there already, that
+     * one. (Asked on the server's thread, as {@link #all}.)
+     */
+    public static CompletableFuture<Place> call(ServerLevel hush, Sanctum kind) {
+        CompletableFuture<Place> asked = CALLED.get(kind);
+        if (asked == null || asked.isCompletedExceptionally()) CALLED.put(kind, asked = called(hush, kind));
+        return asked;
+    }
+
+    private static CompletableFuture<Place> called(ServerLevel hush, Sanctum kind) {
+        MinecraftServer server = hush.getServer();
+        BlockPos spawn = from(server);
+        List<Vec3> clear = new ArrayList<>();
+        for (ServerPlayer p : hush.players()) clear.add(p.position());
+        return all(hush).thenCompose(l -> {
+            for (Place p : l) if (p.sanctum == kind) return CompletableFuture.completedFuture(p);
+            for (Place p : l) clear.add(Vec3.atCenterOf(p.heart));
+            return CompletableFuture.supplyAsync(() -> look(hush, kind, spawn, clear), Util.backgroundExecutor()).thenApplyAsync(p -> settle(hush, p), server);
+        });
+    }
+
+    private static Place settle(ServerLevel hush, Place p) {
+        List<Place> now = new ArrayList<>(all(hush).join());
+        for (Place o : now) if (o.sanctum == p.sanctum) return o;
+        now.add(p);
+        found = CompletableFuture.completedFuture(List.copyOf(now));
+        Known known = known(hush.getServer());
+        known.at.put(p.sanctum.id, p.heart);
+        known.setDirty();
+        HushBuilds.forget(hush, p.heart, 80);
+        return p;
+    }
+
+    /** Whether {@code s} stands in the Hush without anybody having been called to it. */
+    public static boolean natural(Sanctum s) {
+        return Arrays.asList(KINDS).contains(s);
     }
 
     /** What they lie round: the world's spawn, as it was when they were first looked for. */
@@ -156,7 +200,7 @@ public final class HushPlaces {
     public static @Nullable Place nearest(ServerLevel hush, Vec3 at, boolean stillFull) {
         Place best = null;
         for (Place p : all(hush).getNow(List.of())) {
-            if (stillFull && given(hush.getServer(), p.sanctum)) continue;
+            if (stillFull && (p.sanctum.teaches || given(hush.getServer(), p.sanctum))) continue;
             if (best == null || p.heart.distToCenterSqr(at) < best.heart.distToCenterSqr(at)) best = p;
         }
         return best;
@@ -164,8 +208,13 @@ public final class HushPlaces {
 
     /** The first ones to try are in its own sixth of the way round; if that is all sea, anywhere round, and a little further. */
     private static Place look(ServerLevel hush, Sanctum kind, BlockPos spawn) {
+        return look(hush, kind, spawn, List.of());
+    }
+
+    /** ({@code clear}: what it has to keep {@link #APART} from. One that teaches is looked for between its fighter's sixth and the next.) */
+    private static Place look(ServerLevel hush, Sanctum kind, BlockPos spawn, List<Vec3> clear) {
         RandomSource rnd = RandomSource.create(hush.getSeed() ^ 0x5341_4E43_5455_4DL);
-        double turn = rnd.nextDouble() * 360;
+        double turn = rnd.nextDouble() * 360 + (kind.teaches ? 30 : 0);
         for (int i = 0; i < kind.gives.ordinal() * 97; i++) rnd.nextInt();
         int[] heart = kind.script.heart(), size = plan(hush.getServer(), kind).size;
         BlockPos best = null;
@@ -177,6 +226,7 @@ public final class HushPlaces {
             int z = Math.round((float) (spawn.getZ() + d * Math.sin(a)) / HushGates.CELL) * HushGates.CELL + rnd.nextInt(STRAY * 2 + 1) - STRAY;
             double far = Math.hypot(x - spawn.getX(), z - spawn.getZ());
             if (far < NEAR || far > FAR) continue;
+            if (clear.stream().anyMatch(o -> Math.hypot(o.x - x, o.z - z) < APART)) continue;
             int wet = 0;
             int[] h = new int[9];
             for (int k = 0; k < 9; k++) {

@@ -202,6 +202,13 @@ public final class JJKCommand {
                     p.teleportTo(p.level(), g.at().getX() + (x ? 0.5 : 3.5), g.at().getY(), g.at().getZ() + (x ? 3.5 : 0.5), java.util.Set.of(), x ? 180 : 90, -20, true);
                     return 1;
                 })))
+                // The awakening that goes wrong, whether it is due or not.
+                .then(Commands.literal("backfire").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    if (dev.rick.jjk.backfire.Backfire.start(dev.rick.jjk.core.ability.Casters.get(p))) return 1;
+                    c.getSource().sendFailure(Component.literal("Pick a fighter first (/jjk character), and not while awakened"));
+                    return 0;
+                }))
                 .then(Commands.literal("sanctum")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(s -> s.id), b))

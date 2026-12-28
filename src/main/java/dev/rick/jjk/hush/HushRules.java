@@ -24,6 +24,7 @@ public final class HushRules {
             HushGates.tick(server);
             HushBuilds.tick(server);
             HushPlaces.tick(server);
+            dev.rick.jjk.backfire.Trail.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Talisman.clear();

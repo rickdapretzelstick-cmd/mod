@@ -64,7 +64,7 @@ public final class ClientFx {
         long now = level.getGameTime();
         // Distance LOD: far effects spawn fewer particles; small effects far away are heard, not drawn.
         double dist = mc.player != null ? mc.player.getEyePosition().distanceTo(pos) : 0;
-        boolean major = MAJOR.contains(p.id());
+        boolean major = MAJOR.contains(p.id()) || p.id().startsWith("bf_");
         lod = dist > 96 && !major ? 0f : dist > 48 ? 0.5f : 1f;
         try {
             play(p, mc, level, pos, dir, s, mine, now);
@@ -113,6 +113,11 @@ public final class ClientFx {
         // The Cursed Blade's cuts, wave and thorns.
         if (p.id().startsWith("cb_")) {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
+            return;
+        }
+        // An awakening gone wrong.
+        if (p.id().startsWith("bf_")) {
+            BackfireFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
         // Mahito: his hands, his marks, and what comes apart.

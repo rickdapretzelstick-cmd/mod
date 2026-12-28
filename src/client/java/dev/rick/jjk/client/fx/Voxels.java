@@ -375,7 +375,7 @@ public final class Voxels {
                 i % 2 == 0 ? RED.thick : RED.deep, life / 2 + r.nextInt(life), 0), 0.03f));
     }
 
-    private static int colour(ClientLevel level, BlockPos b) {
+    static int colour(ClientLevel level, BlockPos b) {
         int c = level.getBlockState(b).getMapColor(level, b).col;
         return c == 0 ? 0x808080 : c;
     }
@@ -429,6 +429,38 @@ public final class Voxels {
             ember.drag = 1;
             add(ember);
         }
+    }
+
+    /** Sukuna's flame, let go with nobody to hold it back: a ball of fire, a pillar under it, the ground in waves, and a cloud that stands there. */
+    static void inferno(ClientLevel level, Vec3 pos, float k, double near) {
+        Random r = new Random();
+        long now = level.getGameTime();
+        final int core = 0xFFF6D0, gold = 0xFFB830, hot = 0xFF6A18, ember = 0xB82400, soot = 0x241814;
+        Vec3 foot = ClientFx.groundBelow(level, pos);
+        Flashes.flash(pos, 4f * k, 32f * k, ClientFx.WHITE, 1f, 9, now);
+        Flashes.flash(pos, 30f * k, 18f * k, YujiFx.FIRE, 0.7f, 40, now + 5);
+        Flashes.beam(foot, foot.add(0, 90 * k, 0), 6f * k, YujiFx.FIRE, 0.9f, 34, now + 1);
+        BLASTS.add(new Blast(pos.add(0, 3 * k, 0), 15f * k, 66, 20, RED, HEAT, false, 0));
+        for (int i = 0; i < 520; i++) {
+            Vec3 d = way(r);
+            add(fall(new Bit(pos.add(d.scale(2 * k)), new Vec3(d.x, Math.abs(d.y) * 1.2 + 0.15, d.z).scale(0.5 + 1.2 * r.nextDouble()), 0.25f + 0.6f * r.nextFloat() * r.nextFloat(),
+                    i % 4 == 0 ? core : i % 4 == 1 ? gold : hot, i % 2 == 0 ? soot : ember, 40 + r.nextInt(40), r.nextInt(3)), 0.045f));
+        }
+        wave(level, pos, k, r, core, hot, soot);
+        for (int i = 0; i < 1000; i++) {
+            double a = r.nextDouble() * Mth.TWO_PI, d = Math.sqrt(r.nextDouble()) * 5 * k, h = r.nextDouble();
+            add(new Bit(foot.add(Math.cos(a) * d, h * 6, Math.sin(a) * d), new Vec3(Math.cos(a) * 0.02, 1.0 + 3.2 * h, Math.sin(a) * 0.02), (0.7f + 1.4f * r.nextFloat()) * k,
+                    i % 3 == 0 ? gold : i % 3 == 1 ? hot : core, i % 2 == 0 ? soot : ember, 30 + r.nextInt(30), 2 + r.nextInt(10)));
+        }
+        // What stands over it afterwards, its head rolling out.
+        for (int i = 0; i < 700; i++) {
+            double a = r.nextDouble() * Mth.TWO_PI, d = (3 + 9 * Math.sqrt(r.nextDouble())) * k, y = (24 + 7 * r.nextDouble() * (1 - d / (13 * k))) * k;
+            Bit b = new Bit(foot.add(Math.cos(a) * d * 0.4, y * 0.7, Math.sin(a) * d * 0.4), new Vec3(Math.cos(a) * d * 0.035, 0.16 + 0.12 * r.nextDouble(), Math.sin(a) * d * 0.035), (0.9f + 1.5f * r.nextFloat()) * k,
+                    i % 4 == 0 ? gold : i % 4 == 1 ? hot : ember, i % 2 == 0 ? soot : 0x4A3A34, 70 + r.nextInt(50), 14 + r.nextInt(16));
+            b.drag = 0.965f;
+            add(b);
+        }
+        for (int w = 0; w < 3; w++) ring(pos.add(0, 1, 0), new Vec3(0, 1, 0), 3 * k, 2.2 - 0.5 * w, 120, 0.9f * k, w == 0 ? core : hot, soot, 26, 3 * w, r);
     }
 
     /** Cubes hopping out of the ground, ring after ring, further and further out. */

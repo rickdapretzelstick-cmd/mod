@@ -55,6 +55,8 @@ public final class Anim {
             // Ryu
             "ryu_after_leap", "ryu_after_lunge", "ryu_after_slam", "ryu_dessert_run", "ryu_eld_charge", "ryu_eld_fire", "ryu_eld_point",
             "ryu_granite_aim", "ryu_invited_lunge", "ryu_invited_windup", "ryu_no_idea_punch", "ryu_no_idea_windup", "ryu_second_helping",
+            // The first awakening, gone wrong
+            "bf_sukuna_laugh", "bf_sukuna_lord", "bf_yuji_back", "bf_ryu_choke", "bf_ryu_fire", "bf_gojo_over", "bf_yuta_reach", "bf_yuta_fell", "bf_hakari_short", "bf_miwa_stuck", "miwa_never_wait", "sws_rika_loom", "sws_rika_roar",
             // Miwa: the parry window, her held rests between cuts (each cut of a move cuts on from where the last rested)
             "miwa_parry_ready", "miwa_beat_1", "miwa_beat_2", "miwa_advance", "miwa_crosscut_1", "miwa_crosscut_2",
             "miwa_never", "miwa_abs_heavy", "miwa_rush_prep", "miwa_rush_1", "miwa_rush_2", "miwa_rush_3", "miwa_light_1", "miwa_light_2", "miwa_light_3", "miwa_air_1", "miwa_air_2", "miwa_air_3",

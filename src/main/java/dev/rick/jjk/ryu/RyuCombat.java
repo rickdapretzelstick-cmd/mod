@@ -89,6 +89,11 @@ public final class RyuCombat {
         return user.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false);
     }
 
+    /** Where the front of it is, or would be. */
+    public static Vec3 pompadour(LivingEntity user) {
+        return tip(user, user.getLookAngle());
+    }
+
     /** The end of the pompadour of somebody looking along {@code dir}. */
     private static Vec3 tip(LivingEntity user, Vec3 dir) {
         Vec3 d = dir.normalize(), flat = new Vec3(d.x, 0, d.z);

@@ -352,6 +352,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
         dev.rick.jjk.client.fx.Voxels.tick(mc);
+        dev.rick.jjk.client.fx.BackfireFx.tick(mc);
         dev.rick.jjk.client.wounds.BodyDamage.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
             dev.rick.jjk.client.render.FlungBlocks.tick(mc.level);
@@ -452,6 +453,8 @@ public class JJKClient implements ClientModInitializer {
         // The big moves' own shots (Hollow Purple, Open, the beams, Ryu's exchanges, Jackpot).
         dev.rick.jjk.client.camera.CameraDirector.register("move", 450, last(dev.rick.jjk.client.fx.MoveCamera::apply));
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.MoveCamera::active);
+        dev.rick.jjk.client.camera.CameraDirector.register("backfire", 449, last(dev.rick.jjk.client.fx.BackfireCamera::apply));
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.BackfireCamera::active);
         dev.rick.jjk.client.camera.CameraDirector.register("black_flash", 452, last(dev.rick.jjk.client.fx.BlackFlashCamera::apply));
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.BlackFlashCamera::active);
         // Miwa's hit-confirmed shots (Batto Rush, a true Perfect Draw); below Black Flash, which owns the view when both run.

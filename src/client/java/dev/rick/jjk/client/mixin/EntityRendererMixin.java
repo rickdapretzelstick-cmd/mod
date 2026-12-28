@@ -59,6 +59,7 @@ public abstract class EntityRendererMixin {
             state.setData(PoseKeys.VISUAL, visual);
             float scene = dev.rick.jjk.client.sanctum.SanctumClient.possessed(le.getId(), partialTicks);
             state.setData(PoseKeys.MARKED, scene >= 0 ? scene : dev.rick.jjk.client.render.SukunaMarks.spread(le.getId(), (visual & PoseKeys.SUKUNA) != 0, now));
+            state.setData(PoseKeys.BURNT, dev.rick.jjk.client.fx.BackfireFx.burnt(le.getId(), partialTicks));
             state.setData(PoseKeys.POMPADOUR, dev.rick.jjk.client.sanctum.SanctumClient.hair(le, partialTicks));
             float t = ClientAnimations.elapsed(le.getId(), "awaken", now);
             float off = dev.rick.jjk.client.sanctum.SanctumClient.off(le.getId(), partialTicks);

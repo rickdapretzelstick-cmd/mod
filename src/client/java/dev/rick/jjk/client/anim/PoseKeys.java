@@ -13,6 +13,8 @@ public final class PoseKeys {
     /** How far Sukuna's marks are over them, and how wide they smile (0..1). */
     public static final RenderStateDataKey<Float> MARKED = RenderStateDataKey.create(() -> "jjk:marked");
     /** How much there is of a pompadour (0: none; a little over 1, as it springs up). */
+    /** How burnt that is (0..1); from 1 to 2 it is alight. */
+    public static final RenderStateDataKey<Float> BURNT = RenderStateDataKey.create(() -> "jjk:burnt");
     public static final RenderStateDataKey<Float> POMPADOUR = RenderStateDataKey.create(() -> "jjk:pompadour");
     public static final int BLINDFOLD = 1, AWAKENED = 2, SUKUNA = 4, CURSED_PARTNERS = 8, KATANA = 16, STEEL_ARM = 32, NEW_SHADOW = 64, SCABBARD_OUT = 128, BLADE_HIDDEN = 256, SHEATHED_POSE = 512;
     /** Her hand has only the handle for a frame or two: the blade is going into the scabbard's mouth, or just out of it. */

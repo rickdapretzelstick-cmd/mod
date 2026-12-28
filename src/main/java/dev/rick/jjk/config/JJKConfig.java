@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 24;
+    public static final int CURRENT_VERSION = 25;
     public int version;
 
     public General general = new General();
@@ -66,6 +66,7 @@ public final class JJKConfig {
     public Encounters encounters = new Encounters();
     public FirstDeath firstDeath = new FirstDeath();
     public Sanctums sanctums = new Sanctums();
+    public Backfire backfire = new Backfire();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -92,10 +93,25 @@ public final class JJKConfig {
         public boolean oneItemEach = true;
         /**
          * Whether what a fighter has on their Awakening key has to be learned in its scene first (The Last Lesson,
-         * The Final Draw, Pure Love, The King Takes Over, The Fever, The Sweetest Satisfaction; Survival; off: a full meter is enough). Off until there is a way to earn
-         * those scenes: their places don't stand anywhere by themselves (/jjk sanctum last_lesson play).
+         * The Final Draw, Pure Love, The King Takes Over, The Fever, The Sweetest Satisfaction; Survival; off: a full meter is enough).
+         * The first try then goes wrong ({@link Backfire}), and that is what puts the scene's place into the Hush, and a trail to it.
          */
-        public boolean awakeningLearned = false;
+        public boolean awakeningLearned = true;
+    }
+
+    /** The first awakening of somebody who hasn't learned it goes wrong (docs/AWAKENING_BACKFIRES.md). */
+    public static class Backfire {
+        /** Afterwards, for this long, no techniques (Miwa: her sword stays shut; Ryu overheats instead). */
+        public int weakTicks = 300;
+        /** How long Ryu's hair stays burnt. */
+        public int burntHairTicks = 1200;
+        /** Sukuna: how far round him nothing is left standing. All of it comes back (restoration.delayTicks later). */
+        public int sukunaRadius = 34;
+        /** The crater his flame leaves, and how many blocks it takes at most. */
+        public double sukunaFlameRadius = 15;
+        public int sukunaFlameBlocks = 14000;
+        /** What a great cut does, what the shrine does every 12 ticks, and the flame in its middle. */
+        public float sukunaCutDamage = 30f, sukunaShrineDamage = 8f, sukunaFlameDamage = 104f;
     }
 
     public static class FirstDeath {
@@ -1830,6 +1846,7 @@ public final class JJKConfig {
 
     private void fillNulls() {
         if (general == null) general = new General();
+        if (backfire == null) backfire = new Backfire();
         if (miwa == null) miwa = new Miwa();
         if (mahito == null) mahito = new Mahito();
         if (resources == null) resources = new Resources();
