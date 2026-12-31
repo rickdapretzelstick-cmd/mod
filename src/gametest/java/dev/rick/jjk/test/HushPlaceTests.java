@@ -142,7 +142,7 @@ public class HushPlaceTests {
         });
     }
 
-    /** Hakari's station: it stands, its scene ends with the ticket in hand, and the ticket makes them Hakari. */
+    /** Hakari's station: it stands, its scene ends with the ticket in hand. */
     @GameTest(maxTicks = 1500)
     public void theStationGivesTheTicket(GameTestHelper h) {
         HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.EVENING_LINE);
@@ -160,15 +160,13 @@ public class HushPlaceTests {
             var held = p.getMainHandItem();
             h.assertTrue(Keepsakes.kept(held, Sanctum.EVENING_LINE.gives), "In their hand: " + held);
             held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-            var c = dev.rick.jjk.core.ability.Casters.get(p);
-            var who = c == null ? null : c.character();
-            h.assertTrue(who != null && who.id.equals("hakari"), "Used, it makes them Hakari: " + who);
+            h.assertTrue(dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) && Keepsakes.kept(p.getMainHandItem(), at.sanctum().gives), "Using it does nothing: it takes a death");
             p.discard();
             h.succeed();
         });
     }
 
-    /** Yuta's crash site: it stands, its scene ends with the ring in hand, and the ring makes them Yuta. */
+    /** Yuta's crash site: it stands, its scene ends with the ring in hand. */
     @GameTest(maxTicks = 1500)
     public void theCrashSiteGivesTheRing(GameTestHelper h) {
         HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.BROKEN_MILE);
@@ -185,9 +183,7 @@ public class HushPlaceTests {
             var held = p.getMainHandItem();
             h.assertTrue(Keepsakes.kept(held, Sanctum.BROKEN_MILE.gives), "In their hand: " + held);
             held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-            var c = dev.rick.jjk.core.ability.Casters.get(p);
-            var who = c == null ? null : c.character();
-            h.assertTrue(who != null && who.id.equals("yuta"), "Used, it makes them Yuta: " + who);
+            h.assertTrue(dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) && Keepsakes.kept(p.getMainHandItem(), at.sanctum().gives), "Using it does nothing: it takes a death");
             p.discard();
             h.succeed();
         });
@@ -210,9 +206,7 @@ public class HushPlaceTests {
             var held = p.getMainHandItem();
             h.assertTrue(Keepsakes.kept(held, Sanctum.SEVEN_PALMS.gives), "In their hand: " + held);
             held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-            var c = dev.rick.jjk.core.ability.Casters.get(p);
-            var who = c == null ? null : c.character();
-            h.assertTrue(who != null && who.id.equals("gojo"), "Used, it makes them Gojo: " + who);
+            h.assertTrue(dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) && Keepsakes.kept(p.getMainHandItem(), at.sanctum().gives), "Using it does nothing: it takes a death");
             p.discard();
             h.succeed();
         });
@@ -235,9 +229,7 @@ public class HushPlaceTests {
             var held = p.getMainHandItem();
             h.assertTrue(Keepsakes.kept(held, Sanctum.STILL_YARD.gives), "In their hand: " + held);
             held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-            var c = dev.rick.jjk.core.ability.Casters.get(p);
-            var who = c == null ? null : c.character();
-            h.assertTrue(who != null && who.id.equals("miwa"), "Used, it makes them Miwa: " + who);
+            h.assertTrue(dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) && Keepsakes.kept(p.getMainHandItem(), at.sanctum().gives), "Using it does nothing: it takes a death");
             p.discard();
             h.succeed();
         });
@@ -260,10 +252,9 @@ public class HushPlaceTests {
             var held = p.getMainHandItem();
             h.assertTrue(Keepsakes.kept(held, Sanctum.LAST_COURSE.gives), "In their hand: " + held);
             held.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-            var c = dev.rick.jjk.core.ability.Casters.get(p);
-            var who = c == null ? null : c.character();
+            h.assertTrue(dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) && Keepsakes.kept(p.getMainHandItem(), at.sanctum().gives), "Using it does nothing: it takes a death");
             h.assertTrue(p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.POMPADOUR, false), "And the hair, which they have to keep");
-            h.assertTrue(who != null && who.id.equals("ryu"), "Used, it makes them Ryu: " + who);
+            dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("ryu"));
             Vec3 way = new Vec3(0, 0, 1), from = dev.rick.jjk.ryu.RyuCombat.fingertip(p, way).subtract(p.getEyePosition());
             h.assertTrue(from.y > 0.2 && from.z > 0.7 && Math.abs(from.x) < 0.01, "Everything they fire leaves from the end of the hair, not a hand: " + from);
             p.discard();

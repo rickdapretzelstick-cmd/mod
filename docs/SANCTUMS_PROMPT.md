@@ -1,7 +1,7 @@
-# Sanctums: six places in the Hush, each ending with a fighter's item and their kit
+# Sanctums: six places in the Hush, each ending with a fighter's item
 
-The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item
-and using it, and you have their kit. Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms"), Miwa's (the dojo, "The Still Yard") and Ryu's (the diner, "The Last Course") are built.
+The ask: well-made structures, one to a fighter. Walking in plays a cutscene; it ends with you getting that fighter's item.
+**Using it does nothing: the only way to become the fighter is to be killed while carrying it (the first death).** Status: Yuji's, Hakari's, Yuta's, Gojo's (the resort, "Seven Palms"), Miwa's (the dojo, "The Still Yard") and Ryu's (the diner, "The Last Course") are built.
 Section 1 below is the old plan: what is built follows docs/SANCTUM_SCRIPTS.md, and "The Last Lesson" is now the scene that
 unlocks Gojo's Awakening (it stands nowhere by itself and gives no item). "The Final Draw" is the same
 for Miwa's vow, and "Pure Love" for Yuta's True Love (Rika's own model, 2.6 times her size in a fight). "The King Takes Over" is for Yuji's
@@ -28,7 +28,7 @@ restaged. Who plays the other people is in [NPC_SKINS.md](NPC_SKINS.md); anyone 
 shut in its container, which is our own design. At the end the container opens and the mod's existing item is in your hand.
 
 Every scene is **60 seconds (1200 ticks)**: **arrive** → **it wakes** → **low point** → **answer** (after one full silence)
-→ **item** (the view comes back and you use it with a right click: that is when the kit arrives). Escape skips to the end
+→ **item** (the view comes back with it in your hand; the kit arrives with your first death). Escape skips to the end
 and still gives the item. Test: swap in another item, and the story must stop making sense.
 
 ## The six

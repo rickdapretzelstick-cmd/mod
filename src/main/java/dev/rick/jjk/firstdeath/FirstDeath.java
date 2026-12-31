@@ -90,7 +90,7 @@ public final class FirstDeath {
         int played = -1, led = -1;
         /** The thoughts there are to choose from: whose item they carry. */
         final int open;
-        boolean used;
+        net.minecraft.world.item.ItemStack used = net.minecraft.world.item.ItemStack.EMPTY;
 
         Pocket(ServerPlayer hero, LivingEntity foe, int open) {
             this.open = open;
@@ -496,7 +496,8 @@ public final class FirstDeath {
             if (p.phase == Phase.SCENE) {
                 if (!p.released) p.play.settle();
                 CharacterService.assign(player, null);
-                if (p.used) player.getInventory().add(new net.minecraft.world.item.ItemStack(Keepsakes.of(p.staging.thought())));
+                // (The very one: it may be the only one there is.)
+                if (!p.used.isEmpty()) player.getInventory().add(p.used.copy());
             }
             player.setHealth(1f);
             close(p, false);

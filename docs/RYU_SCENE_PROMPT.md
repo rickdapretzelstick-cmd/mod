@@ -27,7 +27,7 @@ The comb is shut in a glass steriliser jar with a riveted copper lid, and its po
 ## The owner's rules
 - **The player is the main character**: their own skin, on screen all through, and theirs is the act that decides it.
 - About 60 seconds (1200 ticks), epic, animated as well as you possibly can. Make real models where blocks aren't enough.
-- It **ends with Ryu's item, `comb`, in the player's hand**. Using it gives them the kit.
+- It **ends with Ryu's item, `comb`, in the player's hand**. Being killed while carrying it gives them the kit (the first death).
 - It stands in the Hush by itself, with no counterpart in the normal world: **one per world**, not insanely far away, and **one of each item
   per world**. No duping: nothing from the Hush comes home, blocks broken there drop nothing, containers there are empty. The real world is never touched.
 - The colour comes back into the world while the scene plays. Doors must be right.

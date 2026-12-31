@@ -115,7 +115,7 @@ public class FirstDeathTests {
     public void theItemSaysWho(GameTestHelper h) {
         ServerPlayer p = nobody(h);
         p.getInventory().clearContent();
-        p.getInventory().add(new ItemStack(Keepsakes.of(Thought.RYU)));
+        Keepsakes.hand(p, Thought.RYU);
         Mob z = mob(h, EntityTypes.ZOMBIE, 4, 4.5);
         strike(p, z);
         h.runAfterDelay(6, () -> {
@@ -127,6 +127,7 @@ public class FirstDeathTests {
             h.assertTrue(z.isAlive(), "still over his hair");
             FirstDeath.left(p);
             h.assertTrue(FirstDeath.isNobody(p) && count(p, Thought.RYU) == 1, "left in the middle: nobody, and has it again");
+            h.assertTrue(p.getInventory().contains(x -> Keepsakes.kept(x, Thought.RYU)), "and it is still the only one there is");
             h.succeed();
         });
     }

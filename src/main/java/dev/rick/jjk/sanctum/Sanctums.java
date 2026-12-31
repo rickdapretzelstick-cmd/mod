@@ -243,7 +243,7 @@ public final class Sanctums {
             Anim.stop(p.hero);
             Lessons.learn(p.hero, p.stage.sanctum());
             if (p.stage.sanctum().teaches) say(p.hero, Lessons.now(p.stage.sanctum()));
-            else if (Keepsakes.has(p.hero, p.stage.sanctum().gives)) say(p.hero, "Use it.");
+            else if (Keepsakes.has(p.hero, p.stage.sanctum().gives)) say(p.hero, Keepsakes.HOW);
         } else if (!p.hero.isRemoved() && p.hero.level() == p.level) {
             Vec3 at = p.stage.hero(0);
             p.hero.setPos(at);
