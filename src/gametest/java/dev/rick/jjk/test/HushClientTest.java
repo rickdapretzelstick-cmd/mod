@@ -106,13 +106,43 @@ public class HushClientTest implements FabricClientGameTest {
     }
 
     private static int rival;
+    private static double[] mark;
+    private static final boolean FILMING = System.getenv("JJK_FILM") != null;
 
     private static long begun(TestServerContext server) {
         return server.computeOnServer(srv -> dev.rick.jjk.sanctum.Sanctums.begun(srv.getPlayerList().getPlayers().getFirst()));
     }
 
+    /** One line in the middle of a film: nothing that takes a tick of its own. */
+    private static void during(ClientGameTestContext ctx, TestServerContext server, String line) {
+        String[] w = line.split("\\s+", 2);
+        switch (w[0]) {
+            case "key", "hold", "drop" -> {
+                java.util.function.Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping> k =
+                        o -> java.util.Arrays.stream(o.keyMappings).filter(m -> m.getName().equals("key.jjk." + w[1]) || m.getName().equals("key." + w[1])).findFirst().orElseThrow();
+                if (w[0].equals("drop")) ctx.getInput().releaseKey(k);
+                else ctx.getInput().holdKey(k);
+            }
+            case "cam" -> {
+                String[] a = w[1].split(" ");
+                if (a[0].equals("off")) ShowcaseCamera.off();
+                else ShowcaseCamera.set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+            }
+            case "key2" -> ctx.getInput().pressKey(o -> java.util.Arrays.stream(o.keyMappings).filter(m -> m.getName().equals("key.jjk." + w[1])).findFirst().orElseThrow());
+            case "use" -> {
+                if (w[1].equals("on")) ctx.getInput().holdKey(o -> o.keyUse);
+                else ctx.getInput().releaseKey(o -> o.keyUse);
+            }
+            case "leaf" -> ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
+            case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
+            case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
+            default -> server.runCommand("execute as @p at @s run " + line);
+        }
+    }
+
     private static void live(ClientGameTestContext ctx, TestServerContext server, Path file) throws java.io.IOException {
-        ctx.getInput().resizeWindow(1280, 720);
+        String[] window = System.getenv().getOrDefault("JJK_SIZE", "1280x720").split("x");
+        ctx.getInput().resizeWindow(Integer.parseInt(window[0]), Integer.parseInt(window[1]));
         ctx.runOnClient(mc -> {
             mc.options.fov().set(75);
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
@@ -132,7 +162,32 @@ public class HushClientTest implements FabricClientGameTest {
                 case "quit" -> {
                     return;
                 }
-                case "wait" -> ctx.waitTicks(Integer.parseInt(w[1]));
+                case "wait" -> {
+                    // (Filming, a wait is drawn once in a while, for the land to be built, and its last moments; tools/film.py.)
+                    int n = Integer.parseInt(w[1]);
+                    try {
+                        for (; FILMING && n > 8; n--) {
+                            Recorder.idle = n % 5 != 0;
+                            ctx.waitTick();
+                        }
+                    } finally {
+                        Recorder.idle = false;
+                    }
+                    ctx.waitTicks(n);
+                }
+                // Time that goes by undrawn, but for its last moments ("skip ticks").
+                case "skip" -> {
+                    int n = Integer.parseInt(w[1]), last = Math.min(n, 12);
+                    Recorder.idle = true;
+                    server.runCommand("tick rate 100");
+                    try {
+                        ctx.waitTicks(n - last);
+                    } finally {
+                        Recorder.idle = false;
+                        server.runCommand("tick rate 20");
+                    }
+                    ctx.waitTicks(last);
+                }
                 case "shot" -> ctx.takeScreenshot(w[1]);
                 // One of the mod's keys, pressed, held down or let go of ("key skill_5", "hold guard", "drop guard"); a burst of
                 // pictures so many ticks apart ("burst name count every").
@@ -158,6 +213,55 @@ public class HushClientTest implements FabricClientGameTest {
                     if (w[1].equals("on")) ctx.getInput().holdKey(o -> o.keyUse);
                     else ctx.getInput().releaseKey(o -> o.keyUse);
                 }
+                // A film of the next ticks ("film name ticks [speed]"), straight into a video (tools/film.py). Lines after it that begin
+                // with "+n" are done n ticks into it.
+                case "film" -> {
+                    String[] f = w[1].split(" ");
+                    java.util.Map<Integer, List<String>> then = new java.util.HashMap<>();
+                    for (; at < lines.size() && lines.get(at).startsWith("+"); at++) {
+                        String[] l = lines.get(at).substring(1).split("\\s+", 2);
+                        then.computeIfAbsent(Integer.parseInt(l[0]), k -> new java.util.ArrayList<>()).add(l[1]);
+                    }
+                    int[] n = {0};
+                    Recorder.film(ctx, f[0], Integer.parseInt(f[1]), f.length > 2 ? Double.parseDouble(f[2]) : 1, () -> {
+                        for (String l : then.getOrDefault(n[0], List.of())) during(ctx, server, l);
+                        n[0]++;
+                    });
+                }
+                // How the fighters look ("skins gojo yuji": the player's, the dummies'; "-" for their own).
+                case "skins" -> {
+                    String[] f = w[1].split(" ");
+                    FilmSkins.hero = f[0].equals("-") ? null : f[0];
+                    FilmSkins.dummy = f.length < 2 || f[1].equals("-") ? null : f[1];
+                }
+                // An empty sky behind the shot: no clouds, no particles but what a move is made of.
+                case "clean" -> ctx.runOnClient(mc -> {
+                    mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+                    mc.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL);
+                });
+                // Keeps where the player stands and looks ("mark"), and goes back to that spot, in whichever world they are now ("back").
+                case "mark" -> mark = server.computeOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    return new double[] {p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()};
+                });
+                case "back" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    p.teleportTo(p.level(), mark[0], mark[1], mark[2], java.util.Set.of(), (float) mark[3], (float) mark[4], true);
+                });
+                // Onto the nearest plains.
+                case "plains" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var l = srv.getLevel(Level.OVERWORLD);
+                    var there = l.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.PLAINS) || b.is(net.minecraft.world.level.biome.Biomes.MEADOW), p.blockPosition(), 6400, 32, 64).getFirst();
+                    l.getChunk(there.getX() >> 4, there.getZ() >> 4);
+                    p.teleportTo(l, there.getX() + 0.5, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, there.getX(), there.getZ()), there.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+                });
+                // The film city (FilmCity), its crossing at the player's feet.
+                case "city" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    FilmCity.build(p.level(), p.blockPosition().below());
+                });
+                case "pair" -> ShowcaseCamera.pair = Float.parseFloat(w[1]);
                 // The guide book, open at a chapter; "leaf" turns so many leaves of it.
                 case "guide" -> {
                     ctx.runOnClient(mc -> {

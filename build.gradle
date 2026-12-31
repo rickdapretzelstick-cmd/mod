@@ -111,6 +111,22 @@ tasks.register('cleanJar', Zip) {
     from({ zipTree(base.get().archiveFile) })
 }
 
+// The same for the client tests: tools/film.py starts several clients side by side from build/film/launch.json.
+tasks.register('filmLaunchInfo') {
+    group = 'verification'
+    description = 'Writes the client gametest launch line for tools/film.py.'
+    dependsOn 'classes', 'clientClasses', 'gametestClasses'
+    def gt = tasks.named('runClientGameTest', JavaExec)
+    doLast {
+        def t = gt.get()
+        def out = layout.buildDirectory.file('film/launch.json').get().asFile
+        out.parentFile.mkdirs()
+        out.text = groovy.json.JsonOutput.toJson([main: t.mainClass.get(), jvmArgs: t.allJvmArgs, args: t.args,
+            classpath: t.classpath.files.collect { it.absolutePath }, workDir: t.workingDir.absolutePath,
+            env: t.environment.findAll { k, v -> k.toString().startsWith('fabric') || k.toString().startsWith('FABRIC') }])
+    }
+}
+
 // The warm test daemon (tools/testd, docs/FAST_TEST_PROMPT.md) launches the game test server itself, without Gradle in
 // the loop. This writes the exact launch line runGameTest would use to build/testd/launch.json. Not part of `build`.
 tasks.register('testdLaunchInfo') {

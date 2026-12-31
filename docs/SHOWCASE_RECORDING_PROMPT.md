@@ -57,3 +57,17 @@ checked against.
 - No voice-over is recorded (it would need a voice and a reading); the captions carry the script's lines.
 - `.mp4` files are never committed (CLAUDE.md): the video is delivered as a file, and the recorder and tools are what go
   in the repo.
+
+## The faster way (tools/film.py + tools/cut_film.py)
+
+Use these for anything new; the recorders above draw every frame of the game at full speed and keep one in a few.
+
+- **Film:** `JAVA_HOME=<jdk25> python3 -B tools/film.py OUT_DIR SHOTS.txt... [--clients 3] [--size 1920x1080]`. It builds once, then
+  runs several clients side by side, one list of shots each. The game waits for each picture, so clips are smooth however slow the
+  machine is. Only pictures that end up in a clip are drawn: `skip N` and waits cost next to nothing. Each clip gets a `.sounds`
+  file with every sound the game played. The commands a list can hold are in `HushClientTest` (`film`, `skip`, `cam`, `skins`, `city`,
+  `plains`, `mark`/`back`, `jackpot`, and any server command).
+- **Scout first:** the same lists at `--size 480x270 --fps 2` show whole scenes quickly; then film only the seconds the edit needs.
+- **Cut:** `python3 -B tools/cut_film.py CUT.json OUT.mp4 --clips DIR --work DIR`. The edit is one JSON file
+  (`tools/cuts/survival_update.json`): the lines, the shots over each, names, sounds and music. Clips, voice and music stay out of git.
+- One world keeps what its stories did to the player: The Last Course gives the pompadour for good, so film other stories elsewhere.
