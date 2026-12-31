@@ -43,6 +43,11 @@ public class RikaEntity extends TechniqueEntity {
     private static final EntityDataAccessor<Integer> FLY = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<net.minecraft.core.BlockPos> FLY_POS = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Long> FLY_START = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.LONG);
+    /** Who is in her grip ({@link #HOLD_LEG}...), or -1: they are drawn in her hand, not where they stand (client/render/RikaGrip). */
+    private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> HOLD = SynchedEntityData.defineId(RikaEntity.class, EntityDataSerializers.INT);
+    /** By the ankle in her right fist; round the waist in it; flat on their back under both hands. */
+    public static final int HOLD_LEG = 1, HOLD_WAIST = 2, HOLD_PINNED = 3;
     public static final int FLY_NONE = 0, FLY_IN = 1, FLY_OUT = 2;
     /** 100 studs from Yuta. */
     public static final double MAX_RANGE = 28;
@@ -83,6 +88,8 @@ public class RikaEntity extends TechniqueEntity {
         builder.define(FLY, FLY_NONE);
         builder.define(FLY_POS, net.minecraft.core.BlockPos.ZERO);
         builder.define(FLY_START, 0L);
+        builder.define(HELD, -1);
+        builder.define(HOLD, HOLD_LEG);
     }
 
     public int flags() {
@@ -97,6 +104,27 @@ public class RikaEntity extends TechniqueEntity {
         int f = flags();
         int n = on ? f | flag : f & ~flag;
         if (n != f) entityData.set(FLAGS, n);
+    }
+
+    // ---------------------------------------------------------------- somebody in her grip
+
+    public void grip(@Nullable LivingEntity who, int how) {
+        if (who != null) entityData.set(HOLD, how);
+        entityData.set(HELD, who == null ? -1 : who.getId());
+    }
+
+    public int held() {
+        return entityData.get(HELD);
+    }
+
+    public int hold() {
+        return entityData.get(HOLD);
+    }
+
+    /** Where her right fist is {@code t} ticks into a clip ({@link RikaHands}), for her standing as she does and facing {@code f}. */
+    public net.minecraft.world.phys.Vec3 fist(float[][] clip, int t, net.minecraft.world.phys.Vec3 f) {
+        float[] h = clip[net.minecraft.util.Mth.clamp(t, 0, clip.length - 1)];
+        return position().add(f.scale(h[0])).add(0, h[1], 0).add(-f.z * h[2], 0, f.x * h[2]);
     }
 
     // ---------------------------------------------------------------- carrying (RikaCarry)
@@ -256,7 +284,10 @@ public class RikaEntity extends TechniqueEntity {
         // Face the target if she has one, otherwise the way he faces (or the way she is flying while piloted).
         LivingEntity t = target();
         float yaw;
-        if (t != null) {
+        if (held() >= 0 && hold() != HOLD_WAIST) {
+            // Somebody swung round by her is behind her half the time: she doesn't turn after them.
+            yaw = getYRot();
+        } else if (t != null) {
             Vec3 d = t.position().subtract(position());
             yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
         } else if (faceToward != null) {

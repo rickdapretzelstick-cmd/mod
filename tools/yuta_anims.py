@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """
+(Rika's own clips are made by tools/rika_moves.py and tools/gen_rika_anims.py now: do not run this over them.)
+
 Yuta's animation pass, and Rika's (her clips play on her, on her own rig: body, three-part arms, no legs). The clips keep
 their poses and get what they lacked, measured by tools/anim_quality.py and the move traces (tools/hit_timing.py):
 

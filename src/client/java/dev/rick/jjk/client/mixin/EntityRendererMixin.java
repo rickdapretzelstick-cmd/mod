@@ -36,7 +36,7 @@ public abstract class EntityRendererMixin {
             dev.rick.jjk.client.mahito.Flesh.extract(le, state);
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);
-            state.setData(PoseKeys.FRAME, f);
+            state.setData(PoseKeys.FRAME, dev.rick.jjk.client.render.RikaGrip.extract(le, state, f, partialTicks));
             state.setData(PoseKeys.ENTITY, le.getId());
             int visual = 0;
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.BLINDFOLD)) visual |= PoseKeys.BLINDFOLD;

@@ -23,7 +23,7 @@ import java.util.Map;
  * What no clip of Rika's can know: who she is looking at, how fast she is flying and turning, and what her own last blow did
  * to the long loose parts of her. Laid over whatever she is playing: her head follows whoever matters, she leans into her
  * flight and banks through turns, her tail, crests and fingers trail behind it all and whip on after she stops. Left alone she
- * finds something to do (the {@code rika_idle_*} clips, tools/gen_rika_anims.py).
+ * finds something to do (the {@code rika_idle_*} clips, tools/rika_moves.py).
  */
 final class RikaLife {
     private static final String[] BORED = {"rika_idle_peer", "rika_idle_claws", "rika_idle_snarl", "rika_idle_stretch"};
@@ -54,6 +54,7 @@ final class RikaLife {
     private float last = Float.NaN, yawWas, twistWas, bowWas, busy, seen;
     private long next = Long.MIN_VALUE;
     private int act = -1;
+    private boolean changed;
     private float arrival = -1;
 
     private RikaLife() {}
@@ -68,6 +69,22 @@ final class RikaLife {
         AnimPlayer p = ClientAnimations.player(e.getId());
         RikaLife l = of(e);
         long t = (long) now;
+        // (Changing, she drops whatever she was toying with; and once she has, everyone is told.)
+        String doing = ClientAnimations.current(e.getId());
+        if (RikaForm.changing(e)) {
+            l.changed = true;
+            if (doing != null && doing.startsWith("rika_idle_")) ClientAnimations.play(e.getId(), "rika_idle", 1f, now);
+            return;
+        }
+        if (l.changed) {
+            l.changed = false;
+            l.next = t + 200;
+            if ("rika_idle".equals(doing) && !e.has(RikaEntity.PILOTED) && !e.has(RikaEntity.BUSY) && AnimLibrary.get("rika_idle_snarl") != null) {
+                ClientAnimations.play(e.getId(), "rika_idle_snarl", 1f, now);
+                ClientFx.sound("rika_move", e.position().add(0, 2, 0), 0.7f, 0.6f);
+            }
+            return;
+        }
         boolean free = p != null && !e.has(RikaEntity.PILOTED) && !e.has(RikaEntity.BUSY) && e.carried().isAir() && e.getDeltaMovement().horizontalDistanceSqr() < 0.01
                 && "rika_idle".equals(ClientAnimations.current(e.getId())) && !dev.rick.jjk.client.firstdeath.FirstDeathClient.filming();
         if (!free || l.next == Long.MIN_VALUE || l.next > t + 400) {
@@ -94,7 +111,7 @@ final class RikaLife {
         step(e, f, clip, now, partial);
         BbModel.Posing under = RikaRenderer.posing(f);
         float w = now * 0.21f, move = busy;
-        return new BbModel.Posing() {
+        return RikaForm.over(e, new BbModel.Posing() {
             @Override
             public float @Nullable [] rot(String bone) {
                 float[] base = under.rot(bone);
@@ -168,7 +185,7 @@ final class RikaLife {
             public float @Nullable [] scale(String bone) {
                 return under.scale(bone);
             }
-        };
+        }, now, lookYaw.x, lookPitch.x);
     }
 
     private void step(RikaEntity e, @Nullable PoseFrame f, String clip, float now, float partial) {

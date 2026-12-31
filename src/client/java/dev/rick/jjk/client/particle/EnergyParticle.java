@@ -133,7 +133,9 @@ public class EnergyParticle extends SingleQuadParticle {
         Vec3 cam = camera.position();
         float px = (float) (Mth.lerp(partial, xo, x) - cam.x), py = (float) (Mth.lerp(partial, yo, y) - cam.y), pz = (float) (Mth.lerp(partial, zo, z) - cam.z);
         float dist = Mth.sqrt(px * px + py * py + pz * pz);
-        float h = Math.min(Math.min(0.32f, getQuadSize(partial) * (smoke ? 0.2f : 0.34f)) * Mth.sqrt(Mth.clamp(alpha, 0, 1)), (dist - 0.8f) * 0.06f);
+        // Black ones are kept small, and their sides told apart: big flat ones hide whoever stands in them.
+        boolean dark = Math.max(rCol, Math.max(gCol, bCol)) < 0.12f;
+        float h = Math.min(Math.min(dark ? 0.13f : 0.32f, getQuadSize(partial) * (smoke ? 0.2f : 0.34f)) * Mth.sqrt(Mth.clamp(alpha, 0, 1)), (dist - 0.8f) * 0.06f);
         if (h < 0.006f) return;
         TextureAtlasSprite plain = sprite(Sprite.CORE);
         float u = (plain.getU0() + plain.getU1()) / 2, v = (plain.getV0() + plain.getV1()) / 2;
@@ -148,8 +150,9 @@ public class EnergyParticle extends SingleQuadParticle {
             else if (side < 0) q.rotateY(Mth.PI);
             org.joml.Vector3f off = new org.joml.Vector3f(0, 0, h).rotate(q);
             float lit = axis == 1 ? side > 0 ? 1f : 0.62f : axis == 0 ? 0.86f : 0.76f;
+            float up = dark ? axis == 1 && side > 0 ? 0.13f : axis == 0 ? 0.07f : 0.035f : 0;
             state.add(Layer.OPAQUE, px + off.x, py + off.y, pz + off.z, q.x, q.y, q.z, q.w, h, u, u, v, v,
-                    net.minecraft.util.ARGB.colorFromFloat(1f, rCol * lit, gCol * lit, bCol * lit), getLightCoords(partial));
+                    net.minecraft.util.ARGB.colorFromFloat(1f, rCol * lit + up * 0.85f, gCol * lit + up * 0.7f, bCol * lit + up * 1.15f), getLightCoords(partial));
         }
     }
 

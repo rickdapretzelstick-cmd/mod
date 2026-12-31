@@ -173,13 +173,20 @@ public final class BbModel {
      */
     @Nullable
     public Vector3f locate(String bone, Posing pose, Vector3f offset) {
+        Matrix4f m = frame(bone, pose);
+        return m == null ? null : m.transformPosition(new Vector3f(bones.get(bone).origin).add(offset));
+    }
+
+    /** Where a bone's own space is in the model's, with the given pose; null for an unknown bone. */
+    @Nullable
+    public Matrix4f frame(String bone, Posing pose) {
         Group g = bones.get(bone);
         if (g == null) return null;
         List<Group> chain = new ArrayList<>();
         for (Group c = g; c != null; c = c.parent) chain.addFirst(c);
         Matrix4f m = new Matrix4f();
         for (Group c : chain) apply(m, c, pose);
-        return m.transformPosition(new Vector3f(g.origin).add(offset));
+        return m;
     }
 
     // ---------------------------------------------------------------- drawing
@@ -204,6 +211,9 @@ public final class BbModel {
     }
 
     private void draw(PoseStack.Pose base, VertexConsumer buf, Group g, Matrix4f parent, Posing pose, int light, int argb, int overlay, boolean unshaded) {
+        // (Shrunk to nothing: not there.)
+        float[] size = pose.scale(g.name);
+        if (size != null && Math.max(Math.abs(size[0]), Math.max(Math.abs(size[1]), Math.abs(size[2]))) < 0.01f) return;
         Matrix4f m = new Matrix4f(parent);
         apply(m, g, pose);
         for (Cube c : g.cubes) {

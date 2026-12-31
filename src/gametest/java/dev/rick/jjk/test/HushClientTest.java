@@ -114,6 +114,14 @@ public class HushClientTest implements FabricClientGameTest {
     }
 
     /** One line in the middle of a film: nothing that takes a tick of its own. */
+    private static void play(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext ctx, String clip) {
+        ctx.runOnClient(mc -> {
+            for (var e : mc.level.entitiesForRendering()) {
+                if (e instanceof dev.rick.jjk.yuta.RikaEntity) dev.rick.jjk.client.anim.ClientAnimations.play(e.getId(), clip, 1f, mc.level.getGameTime());
+            }
+        });
+    }
+
     private static void during(ClientGameTestContext ctx, TestServerContext server, String line) {
         String[] w = line.split("\\s+", 2);
         switch (w[0]) {
@@ -126,7 +134,8 @@ public class HushClientTest implements FabricClientGameTest {
             case "cam" -> {
                 String[] a = w[1].split(" ");
                 if (a[0].equals("off")) ShowcaseCamera.off();
-                else ShowcaseCamera.set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+                else if (a[0].equals("hold")) ShowcaseCamera.frozen = true;
+                else ShowcaseCamera.cut(a);
             }
             case "key2" -> ctx.getInput().pressKey(o -> java.util.Arrays.stream(o.keyMappings).filter(m -> m.getName().equals("key.jjk." + w[1])).findFirst().orElseThrow());
             case "use" -> {
@@ -135,6 +144,7 @@ public class HushClientTest implements FabricClientGameTest {
             }
             case "leaf" -> ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
             case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
+            case "play" -> play(ctx, w[1]);
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
             default -> server.runCommand("execute as @p at @s run " + line);
         }
@@ -402,7 +412,8 @@ public class HushClientTest implements FabricClientGameTest {
                     String[] a = w[1].split(" ");
                     ctx.runOnClient(mc -> {
                         if (a[0].equals("off")) ShowcaseCamera.off();
-                        else ShowcaseCamera.set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+                        else if (a[0].equals("hold")) ShowcaseCamera.frozen = true;
+                        else ShowcaseCamera.cut(a);
                     });
                 }
                 case "nuke" -> server.runOnServer(srv -> {
@@ -411,6 +422,10 @@ public class HushClientTest implements FabricClientGameTest {
                     dev.rick.jjk.gojo.UnlimitedPurple.start(p.level(), p, dev.rick.jjk.entity.BlueEntity.spawn(p.level(), p, there, dev.rick.jjk.entity.BlueEntity.Params.max()));
                 });
                 // Gojo's Blue, Red and Purple in cubes, or as they are.
+                // The game's own camera moves, on or off.
+                case "work" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.cameraWork = Integer.parseInt(w[1]));
+                // One of her clips on Rika, here and now ("play rika_idle_peer").
+                case "play" -> play(ctx, w[1]);
                 case "rika" -> ctx.runOnClient(mc -> dev.rick.jjk.client.render.RikaRenderer.voxel = w[1].equals("draft"));
                 case "voxel" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.voxels = w[1].equals("on"));
                 case "fov" -> ctx.runOnClient(mc -> mc.options.fov().set(Integer.parseInt(w[1])));

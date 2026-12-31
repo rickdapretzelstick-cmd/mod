@@ -82,7 +82,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         float now = e.level().getGameTime() + partial;
         ensureIdle(e.getId(), now);
         RikaLife.idle(e, now);
-        s.pose = RikaLife.of(e).over(e, ClientAnimations.computeModel(e, now), now, partial);
+        s.pose = RikaGrip.pose(e, partial);
         boolean shown = e.has(RikaEntity.VISIBLE) || e.has(RikaEntity.PILOTED) || e.has(RikaEntity.BUSY) || e.has(RikaEntity.FULL);
         s.solid = e.has(RikaEntity.FULL);
         // (Carrying a block she's more manifested, as when busy with a move: her arms show round it.)

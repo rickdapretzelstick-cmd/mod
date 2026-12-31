@@ -87,13 +87,17 @@ public final class RikaDownslamAbility extends RikaMove {
                     }
                     HitResult r = HakariCombat.hit(b.build(), t);
                     copyOnHit(r);
-                    if (!air && r.connected() && pinned == null) pinned = t;
+                    if (!air && r.connected() && pinned == null) {
+                        pinned = t;
+                        rika.grip(t, RikaEntity.HOLD_PINNED);
+                    }
                 }
             }
 
             /** The pressure on them: a second impact, or the crush that bursts them. */
             private void second(JJKConfig.Yuta cfg) {
                 Statuses.remove(pinned, CombatStatus.GRABBED);
+                rika.grip(null, 0);
                 if (!pinned.isAlive()) return;
                 Fx.play(level, "rika_downslam", pinned.position(), new Vec3(0, -1, 0), 1.2f, rika.getId());
                 if (YutaCombat.finishable(pinned)) {
@@ -108,6 +112,7 @@ public final class RikaDownslamAbility extends RikaMove {
             @Override
             public void end() {
                 if (pinned != null) Statuses.remove(pinned, CombatStatus.GRABBED);
+                rika.grip(null, 0);
                 super.end();
             }
         };

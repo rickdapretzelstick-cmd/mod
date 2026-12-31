@@ -39,7 +39,7 @@ public abstract class EntityRenderDispatcherMixin {
 
     @Inject(method = "submit", at = @At("HEAD"))
     private void jjk$press(EntityRenderState state, CameraRenderState camera, double x, double y, double z, PoseStack ps, SubmitNodeCollector c, CallbackInfo ci) {
-        jjk$pushed = Bodies.push(state, x, y, z, ps);
+        jjk$pushed = dev.rick.jjk.client.render.RikaGrip.push(state, x, y, z, ps) || Bodies.push(state, x, y, z, ps);
     }
 
     @Inject(method = "submit", at = @At("RETURN"))
