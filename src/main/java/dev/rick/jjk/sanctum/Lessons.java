@@ -83,6 +83,13 @@ public final class Lessons {
         if (called(p) != null) p.sendSystemMessage(Component.literal("Something in the Hush heard it. Follow the small flames, there or here at night.").withStyle(ChatFormatting.AQUA));
     }
 
+    /** The scene that teaches the fighter {@code p} is; null for somebody who is none. */
+    @Nullable
+    public static Sanctum scene(ServerPlayer p) {
+        String kit = p.getAttached(ModAttachments.CHARACTER);
+        return kit == null || kit.isEmpty() ? null : of(kit);
+    }
+
     /** Whether they are already the fighter whose place this is, and it has something to teach. */
     static boolean pupil(ServerPlayer p, Sanctum s) {
         return s.teaches && s.gives.id.equals(p.getAttached(ModAttachments.CHARACTER));

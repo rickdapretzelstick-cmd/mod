@@ -54,6 +54,7 @@ public class JJKClient implements ClientModInitializer {
         net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(JJK.id("cursed_rifle"), dev.rick.jjk.client.rifle.RifleItemRenderer.Unbaked.MAP_CODEC);
 
         InputHandler.init();
+        dev.rick.jjk.guide.GuideBook.open = dev.rick.jjk.client.guide.GuideScreen::show;
         dev.rick.jjk.client.anim.AnimLibrary.init();
         dev.rick.jjk.client.model.BbModels.init();
         dev.rick.jjk.client.anim.AnimDebug.init();

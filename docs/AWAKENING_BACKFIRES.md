@@ -21,3 +21,10 @@ villagers and named mobs are set down unhurt, because they could not come back.
 
 Code: `backfire/` (server), `client/fx/BackfireFx` and `BackfireCamera`, clips `animations/backfire/` from `tools/gen_backfire_anims.py`,
 numbers `JJKConfig.backfire`, tests `BackfireTests`.
+
+## The nether star (a stand-in)
+
+Until there is a proper way to earn it, a fighter who uses a **nether star** is taken to their awakening scene in the Hush,
+goes through it, and is brought back to where they stood (`hush/StarCall`, `sanctums.netherStar`). It uses up one star in
+Survival, given back if they can't be taken there; it isn't possible in a fight, or while somebody else is in that scene.
+Leaving the game half way brings them home when they come back.

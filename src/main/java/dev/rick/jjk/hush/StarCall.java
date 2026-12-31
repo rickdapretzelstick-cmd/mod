@@ -1,0 +1,186 @@
+package dev.rick.jjk.hush;
+
+import dev.rick.jjk.JJK;
+import dev.rick.jjk.config.JJKConfig;
+import dev.rick.jjk.core.character.CharacterService;
+import dev.rick.jjk.registry.ModAttachments;
+import dev.rick.jjk.sanctum.Lessons;
+import dev.rick.jjk.sanctum.Sanctum;
+import dev.rick.jjk.sanctum.Sanctums;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * A stand-in, until there is a proper way to earn it: a fighter who uses a nether star is taken to their awakening scene in the
+ * Hush, goes through it, and is brought back to where they stood ({@code sanctums.netherStar}). To replace it, take this class
+ * out: nothing else knows of it but {@link Sanctums}, which leaves whoever is on their way alone.
+ */
+public final class StarCall {
+    /** Ticks at the place before its scene begins (their game has to be shown it first), and after it before they go home. */
+    private static final int LOOK = 50, AFTER = 60;
+    private static final int GIVE_UP = 1200;
+
+    private static final class Trip {
+        final Sanctum to;
+        final CompletableFuture<HushPlaces.Place> place;
+        final boolean paid;
+        int age, there = -1, over = -1;
+        boolean played;
+
+        Trip(Sanctum to, CompletableFuture<HushPlaces.Place> place, boolean paid) {
+            this.to = to;
+            this.place = place;
+            this.paid = paid;
+        }
+    }
+
+    private static final Map<UUID, Trip> TRIPS = new HashMap<>();
+
+    private StarCall() {}
+
+    static void init() {
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            ItemStack s = player.getItemInHand(hand);
+            if (!s.is(Items.NETHER_STAR) || !JJKConfig.get().sanctums.netherStar || !(player instanceof ServerPlayer p) || p.isSpectator()) return InteractionResult.PASS;
+            String why = begin(p, s);
+            if (why != null) p.sendOverlayMessage(Component.literal(why).withStyle(ChatFormatting.GRAY));
+            return why == null ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        });
+    }
+
+    /** Whether they are on their way to a scene, or home from one. */
+    public static boolean away(Entity e) {
+        return !TRIPS.isEmpty() && TRIPS.containsKey(e.getUUID());
+    }
+
+    /** They use {@code star}: null if it takes them, or why it won't. */
+    @Nullable
+    public static String begin(ServerPlayer p, ItemStack star) {
+        if (away(p) || Sanctums.playing(p)) return "It has already heard you.";
+        Sanctum s = Lessons.scene(p);
+        if (s == null) return "Nobody answers. You have to be a fighter first.";
+        ServerLevel hush = p.level().getServer().getLevel(Hush.KEY);
+        if (hush == null || !JJKConfig.get().hush.enabled || !JJKConfig.get().sanctums.enabled) return "Nothing answers.";
+        if (p.isPassenger() || CharacterService.switchBlocked(p) != null) return "Not now. Get clear of the fight first.";
+        CompletableFuture<HushPlaces.Place> place = HushPlaces.call(hush, s);
+        HushPlaces.Place known = place.isCompletedExceptionally() ? null : place.getNow(null);
+        if (known != null && Sanctums.busy(hush, known.stage())) return "Somebody is in there now.";
+        // (The server's own word on the mode, not what the player says of itself.)
+        boolean paid = !p.gameMode.getGameModeForPlayer().isCreative();
+        if (paid) star.shrink(1);
+        TRIPS.put(p.getUUID(), new Trip(s, place, paid));
+        Curtain.show(p.level(), p.position(), curtain(p), HushPayload.FALL);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 0.6f);
+        p.sendOverlayMessage(Component.literal(s.title).withStyle(ChatFormatting.AQUA));
+        return null;
+    }
+
+    /** (Their own curtain: no number a talisman's will ever have.) */
+    private static int curtain(ServerPlayer p) {
+        return -1 - p.getId();
+    }
+
+    static void tick(MinecraftServer server) {
+        if (TRIPS.isEmpty()) return;
+        for (Map.Entry<UUID, Trip> e : List.copyOf(TRIPS.entrySet())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null || p.isRemoved() && !p.isAlive() || !step(server, p, e.getValue())) TRIPS.remove(e.getKey());
+        }
+    }
+
+    /** Whether there is more of it. */
+    private static boolean step(MinecraftServer server, ServerPlayer p, Trip t) {
+        t.age++;
+        ServerLevel hush = server.getLevel(Hush.KEY);
+        if (t.there < 0) {
+            if (!p.isAlive() || hush == null || t.place.isCompletedExceptionally() || t.age > GIVE_UP) return refuse(p, t);
+            HushPlaces.Place at = t.place.getNow(null);
+            if (at == null) return true;
+            Vec3 to = at.stage().hero(0), heart = Vec3.atCenterOf(at.heart());
+            if (t.age % 20 == 1 || t.age == Curtain.TAKE) {
+                Landing.ask(hush, to);
+                Landing.ask(hush, heart);
+            }
+            if (t.age < Curtain.TAKE || !Landing.ready(hush, to) || !Landing.ready(hush, heart) || Sanctums.busy(hush, at.stage())) return true;
+            // (Kept with the player: whoever leaves the game on the way is still brought home when they come back.)
+            p.setAttached(ModAttachments.STAR_HOME, GlobalPos.of(p.level().dimension(), p.blockPosition()));
+            cross(p, hush, to, at.stage().heroYaw(0));
+            t.there = t.age;
+            return true;
+        }
+        if (!t.played) {
+            if (!p.isAlive() || p.level() != hush) return home(p);
+            if (t.age - t.there < LOOK) return true;
+            t.played = true;
+            Sanctums.play(p, t.place.join().stage());
+            return true;
+        }
+        if (Sanctums.playing(p)) return true;
+        if (t.over < 0) t.over = t.age;
+        return t.age - t.over < AFTER || home(p);
+    }
+
+    private static boolean refuse(ServerPlayer p, Trip t) {
+        if (t.place.isCompletedExceptionally()) JJK.LOGGER.error("[star] no place for {}", t.to.id, t.place.handle((x, ex) -> ex).join());
+        Curtain.show(p.level(), p.position(), curtain(p), HushPayload.LIFT);
+        if (t.paid) {
+            ItemStack back = new ItemStack(Items.NETHER_STAR);
+            if (!p.isAlive() || !p.getInventory().add(back)) p.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY() + 0.5, p.getZ(), back));
+        }
+        return false;
+    }
+
+    /** Back to where they used it, if they are still in the Hush. Always the end of the trip. */
+    private static boolean home(ServerPlayer p) {
+        GlobalPos was = p.getAttached(ModAttachments.STAR_HOME);
+        if (was == null || !p.isAlive()) return false;
+        p.removeAttached(ModAttachments.STAR_HOME);
+        ServerLevel to = p.level().getServer().getLevel(was.dimension());
+        if (to != null && Hush.is(p.level())) cross(p, to, Vec3.atBottomCenterOf(was.pos()), p.getYRot());
+        return false;
+    }
+
+    /** Somebody who left the game half way. */
+    static void joined(ServerPlayer p) {
+        if (!away(p)) home(p);
+    }
+
+    private static void cross(ServerPlayer p, ServerLevel to, Vec3 at, float yaw) {
+        Curtain.show(p.level(), p.position(), curtain(p), HushPayload.LIFT);
+        ServerPlayNetworking.send(p, new HushPayload(HushPayload.TAKEN, curtain(p), at));
+        p.closeContainer();
+        p.stopRiding();
+        p.ejectPassengers();
+        p.stopUsingItem();
+        p.teleportTo(to, at.x, at.y, at.z, Set.of(), yaw, 0, true);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.resetFallDistance();
+        Curtain.show(to, at, curtain(p), HushPayload.ARRIVE);
+    }
+
+    static void clear() {
+        TRIPS.clear();
+    }
+}

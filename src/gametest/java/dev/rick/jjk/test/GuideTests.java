@@ -1,0 +1,136 @@
+package dev.rick.jjk.test;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.rick.jjk.core.character.CharacterService;
+import dev.rick.jjk.core.character.Characters;
+import dev.rick.jjk.guide.GuideBook;
+import dev.rick.jjk.hush.Hush;
+import dev.rick.jjk.hush.HushPlaces;
+import dev.rick.jjk.hush.StarCall;
+import dev.rick.jjk.sanctum.Lessons;
+import dev.rick.jjk.sanctum.Sanctum;
+import dev.rick.jjk.sanctum.Sanctums;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** The guide book (guide/GuideBook), and the nether star that stands in for a way to a scene (hush/StarCall). */
+public class GuideTests {
+    /** A book and coal, or charcoal. */
+    @GameTest
+    public void aBookAndCoalMakeTheGuide(GameTestHelper h) {
+        for (var ink : List.of(Items.COAL, Items.CHARCOAL)) {
+            CraftingInput in = CraftingInput.of(2, 1, List.of(new ItemStack(Items.BOOK), new ItemStack(ink)));
+            var r = h.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, h.getLevel());
+            h.assertTrue(r.isPresent() && r.get().value().assemble(in).is(GuideBook.ITEM), "It makes the guide: " + ink);
+        }
+        h.succeed();
+    }
+
+    /** Every item it shows is one, and every link in it leads somewhere. */
+    @GameTest
+    public void whatTheGuideShowsExists(GameTestHelper h) {
+        JsonObject book = JsonParser.parseReader(new InputStreamReader(GuideBook.class.getResourceAsStream("/assets/jjk/guide/guide.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        Set<String> ids = new HashSet<>();
+        for (JsonElement c : book.getAsJsonArray("chapters")) ids.add(c.getAsJsonObject().get("id").getAsString());
+        for (String kit : List.of("gojo", "yuji", "yuta", "hakari", "ryu", "miwa")) h.assertTrue(ids.contains(kit), kit + " is in it");
+        for (JsonElement c : book.getAsJsonArray("chapters")) {
+            if (c.getAsJsonObject().has("icon")) item(h, c.getAsJsonObject().get("icon"));
+            for (JsonElement e : c.getAsJsonObject().getAsJsonArray("blocks")) {
+                JsonObject b = e.getAsJsonObject();
+                if (b.has("item")) item(h, b.get("item"));
+                if (b.has("result")) item(h, b.get("result"));
+                if (b.has("recipe")) for (JsonElement i : b.getAsJsonArray("recipe")) item(h, i);
+                if (b.has("link")) h.assertTrue(ids.contains(b.get("link").getAsString()), "Leads nowhere: " + b);
+            }
+        }
+        h.succeed();
+    }
+
+    private static void item(GameTestHelper h, JsonElement id) {
+        h.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.parse(id.getAsString())), "No such item: " + id);
+    }
+
+    private static ServerPlayer holder(GameTestHelper h, String kit, int up) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(3, up, 3));
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.setBlockAndUpdate(at.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        p.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0f, 0f);
+        CharacterService.assign(p, kit == null ? null : Characters.get(kit));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHER_STAR, 2));
+        return p;
+    }
+
+    private static void use(ServerPlayer p) {
+        p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    /** One star: there, through the scene, and back to the very spot, with the other star still in hand and the awakening learnt. */
+    @GameTest(maxTicks = 1200)
+    public void aStarTakesThemToTheirSceneAndBack(GameTestHelper h) {
+        ServerPlayer p = holder(h, "miwa", 90);
+        Vec3 from = p.position();
+        h.assertTrue(!Lessons.learned(p, "miwa"), "Not known yet");
+        String why = StarCall.begin(p, p.getMainHandItem());
+        h.assertTrue(why == null, "Refused: " + why);
+        h.assertTrue(StarCall.away(p) && p.getMainHandItem().getCount() == 1, "It takes one, and they are called: " + p.getMainHandItem());
+        use(p);
+        h.assertTrue(p.getMainHandItem().getCount() == 1, "Not a second one on the way");
+        boolean[] was = {false, false};
+        ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var place = HushPlaces.call(hush, Sanctum.LAST_CROSSING);
+        h.onEachTick(() -> {
+            // (A test server's ticks run far faster than ground is made: it has it there at once.)
+            if (!was[1] && place.isDone()) {
+                was[1] = true;
+                ChunkPos c = ChunkPos.containing(place.join().heart());
+                for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) hush.getChunk(c.x() + x, c.z() + z);
+            }
+            if (!was[0] && Sanctums.playing(p)) {
+                was[0] = true;
+                h.assertTrue(Hush.is(p.level()), "The scene is in the Hush");
+                h.runAfterDelay(5, () -> Sanctums.skip(p));
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(was[0], "The scene plays");
+            h.assertTrue(!StarCall.away(p) && p.level() == h.getLevel(), "They are home");
+            h.assertTrue(p.position().distanceTo(from) < 1.5, "Where they were: " + p.position().distanceTo(from));
+            h.assertTrue(p.getMainHandItem().is(Items.NETHER_STAR) && p.getMainHandItem().getCount() == 1, "With what they had");
+            h.assertTrue(Lessons.learned(p, "miwa"), "And they know it");
+        });
+    }
+
+    /** Nobody has no scene, and keeps the star. */
+    @GameTest
+    public void aStarDoesNothingForNobody(GameTestHelper h) {
+        ServerPlayer p = holder(h, null, 95);
+        use(p);
+        h.assertTrue(!StarCall.away(p) && p.getMainHandItem().getCount() == 2, "Nothing happens");
+        h.succeed();
+    }
+}

@@ -94,6 +94,11 @@ public final class Sanctums {
         return !PLAYS.isEmpty() && PLAYS.containsKey(e.getUUID());
     }
 
+    /** Whether somebody is in the scene at that very place now. */
+    public static boolean busy(ServerLevel level, Stage at) {
+        return PLAYS.values().stream().anyMatch(o -> o.level == level && o.stage.equals(at));
+    }
+
     /** The game time {@code e}'s scene began at; 0 if they are in none. */
     public static long begun(Entity e) {
         Play p = PLAYS.get(e.getUUID());
@@ -121,7 +126,7 @@ public final class Sanctums {
             if (was.distanceToSqr(p.position()) > 40 * 40) INSIDE.remove(p.getUUID());
             return;
         }
-        if (p.isSpectator() || !p.isAlive() || FirstDeath.phaseOf(p) != 0) return;
+        if (p.isSpectator() || !p.isAlive() || FirstDeath.phaseOf(p) != 0 || dev.rick.jjk.hush.StarCall.away(p)) return;
         Stage s = near(p.level(), p.position(), 26);
         if (s == null || !s.sanctum().script.inside(s.local(p.position()))) return;
         if (s.sanctum().teaches) {

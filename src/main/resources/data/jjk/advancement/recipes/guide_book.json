@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "playing": {"trigger": "minecraft:tick"},
+    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "jjk:guide_book"}}
+  },
+  "requirements": [["has_the_recipe", "playing"]],
+  "rewards": {"recipes": ["jjk:guide_book"]}
+}

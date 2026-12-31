@@ -158,6 +158,21 @@ public class HushClientTest implements FabricClientGameTest {
                     if (w[1].equals("on")) ctx.getInput().holdKey(o -> o.keyUse);
                     else ctx.getInput().releaseKey(o -> o.keyUse);
                 }
+                // The guide book, open at a chapter; "leaf" turns so many leaves of it.
+                case "guide" -> {
+                    ctx.runOnClient(mc -> {
+                        var g = new dev.rick.jjk.client.guide.GuideScreen();
+                        mc.gui.setScreen(g);
+                        g.chapter(w[1]);
+                        System.out.println("[guide] " + g.pages() + " pages");
+                    });
+                    ctx.waitTicks(10);
+                }
+                case "leaf" -> {
+                    ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
+                    ctx.waitTicks(10);
+                }
+                case "close" -> ctx.runOnClient(mc -> mc.gui.setScreen(null));
                 // A curtain so many blocks ahead of the player.
                 case "curtain" -> server.runOnServer(srv -> {
                     var p = srv.getPlayerList().getPlayers().getFirst();

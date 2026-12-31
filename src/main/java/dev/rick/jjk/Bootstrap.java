@@ -63,6 +63,7 @@ public final class Bootstrap {
         VanillaDamageBridge.init();
         CharacterService.init();
         dev.rick.jjk.firstdeath.Keepsakes.init();
+        dev.rick.jjk.guide.GuideBook.init();
         dev.rick.jjk.firstdeath.FirstDeath.init();
         dev.rick.jjk.sanctum.Sanctums.init();
         dev.rick.jjk.hush.HushRules.init();

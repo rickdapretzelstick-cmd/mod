@@ -3,6 +3,14 @@
 Fabric mod for **Minecraft 26.3** (Java 25, Fabric API). Install the jar plus Fabric API. The latest build is
 [`release/jujutsu-0.1.0.jar`](release/jujutsu-0.1.0.jar).
 
+
+## The guide book
+
+**Sorcerer's Guide**: a book and a lump of coal (or charcoal); the recipe is known from the start. How to become a fighter, every
+fighter's moves with the keys *you* have set, the Hush, awakenings, domains and cursed tools. Tabs, links, the arrow keys and the
+scroll wheel turn it, and it opens where it was shut. The text is `assets/jjk/guide/guide.json`; the book, its faces and its
+model come from `tools/gen_guide_assets.py`. When a move changes, change its line there too.
+
 ## Controls
 
 The Jujutsu Shenanigans PC layout. In combat mode 1-4, Q and F belong to the mod (the hotbar, drop and offhand swap on

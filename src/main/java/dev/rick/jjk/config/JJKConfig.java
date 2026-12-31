@@ -97,6 +97,8 @@ public final class JJKConfig {
          * The first try then goes wrong ({@link Backfire}), and that is what puts the scene's place into the Hush, and a trail to it.
          */
         public boolean awakeningLearned = true;
+        /** A stand-in: a fighter who uses a nether star is taken to their awakening scene, and back ({@code hush/StarCall}). */
+        public boolean netherStar = true;
     }
 
     /** The first awakening of somebody who hasn't learned it goes wrong (docs/AWAKENING_BACKFIRES.md). */
