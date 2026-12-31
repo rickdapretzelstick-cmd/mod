@@ -900,7 +900,9 @@ with embers that flicker in the char until it cools (in the move's own colour). 
 The harder the blow, the bigger the mark; the heaviest knock a small square hole in the body. Marks only close as far as health
 has come back, and slowly (half a minute from half health), so a meal does not wipe someone clean. A Jackpot closes them in green as they open. `/jjkwounds` turns them
 off and on, for you only. `/jjkvoxels` does the same for everything drawn in cubes: Gojo's Blue, Red and Purple, the two
-great beams and their clash, Jackpot's sound bars, and the blocks knocked out of a body.
+great beams and their clash, Jackpot's sound bars, the blocks knocked out of a body, and every domain: how it opens, clashes
+and comes down, and what stands inside it. The shrine stands in the middle of Malevolent Shrine; while anyone is inside it, its
+walls draw back so that nobody can hide there. The Evening Line's train is cubes too (`tools/voxel_train.py`).
 
 ## Temporary battle damage
 

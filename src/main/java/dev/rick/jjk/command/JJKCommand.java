@@ -108,7 +108,7 @@ public final class JJKCommand {
                         .executes(c -> dummy(c, TrainingDummy.Mode.STAND, 1))
                         .then(Commands.literal("domain")
                                 .then(Commands.argument("domain", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("void", "idg", "shrine", "moon"), b))
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("void", "idg", "shrine", "love", "moon"), b))
                                         .executes(c -> dummyDomain(c, 0.8f))
                                         .then(Commands.argument("skill", FloatArgumentType.floatArg(0, 1))
                                                 .executes(c -> dummyDomain(c, FloatArgumentType.getFloat(c, "skill"))))))
@@ -359,8 +359,12 @@ public final class JJKCommand {
                 def = dev.rick.jjk.miwa.StillMoon.INSTANCE;
                 character = "miwa";
             }
+            case "love", "authentic_mutual_love", "yuta" -> {
+                def = dev.rick.jjk.yuta.AuthenticMutualLove.INSTANCE;
+                character = "yuta";
+            }
             default -> {
-                c.getSource().sendFailure(Component.literal("Unknown domain " + which + " (void, idg, shrine, moon)"));
+                c.getSource().sendFailure(Component.literal("Unknown domain " + which + " (void, idg, shrine, love, moon)"));
                 return 0;
             }
         }

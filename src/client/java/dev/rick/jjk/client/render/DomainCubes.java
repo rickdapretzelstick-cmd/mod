@@ -201,6 +201,23 @@ public final class DomainCubes {
         });
     }
 
+    /** A perfect hit on its way: a wave of that side's cubes along the ground from its centre (the pose) to the wall, {@code to}. */
+    static void surge(SubmitNodeCollector c, PoseStack ps, Vec3 to, String domain, float t, float strength) {
+        Look l = of(domain);
+        float len = (float) to.horizontalDistance();
+        if (len < 1) return;
+        float fx = (float) (to.x / len), fz = (float) (to.z / len), at = len * t * t * (3 - 2 * t);
+        Cubes.draw(c, ps, pen -> {
+            for (int row = 0; row < 7; row++) for (int k = -6; k <= 6; k++) {
+                float back = row * 0.75f + Math.abs(k) * 0.28f, along = at - back;
+                int id = row * 31 + k;
+                if (along < 0.5f || Cubes.hash(id, 3) < 0.12f * row) continue;
+                float side = k * (0.55f + 0.35f * t), high = (1.5f - row * 0.19f) * strength * (0.6f + 0.6f * Cubes.hash(id, 1)) * (1 - 0.07f * Math.abs(k));
+                for (int j = 0; j < (row < 2 ? 2 : 1); j++) pen.cube(fx * along - fz * side, -0.4f + high * (1 - 0.55f * j), fz * along + fx * side, (0.34f - 0.032f * row) * (j == 0 ? 1 : 0.8f), row == 0 ? l.hot : row < 3 ? Cubes.shade(l.edge, Cubes.hash(id, 2)) : l.body[(k + 6) % l.body.length]);
+            }
+        });
+    }
+
     /** Chips off that wall, once a tick; {@code hard}: a perfect hit has just landed on it. */
     static void chips(int id, Vec3 front, Vec3 n, float size, String a, String b, float heat, boolean hard, long now) {
         if (TICKED.getOrDefault(id, Long.MIN_VALUE) == now) return;

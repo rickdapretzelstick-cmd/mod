@@ -49,13 +49,16 @@ public final class MutualLoveDomainRenderer {
         if (level == null) return;
         float time = now + partial;
         // The purple sheen at the top of the black sky.
+        if (!Cubes.on()) {
         ps.pushPose();
         ps.translate(0, r * 0.75f, 0);
         ps.scale(1, 0.25f, 1);
         Glow.sphere(c, ps, r * 0.7f, 0.45f, 0.1f, 0.5f, 0.18f, new Vector3f(0, -50, 0), false);
         ps.popPose();
+        }
         crosses(c, ps, d, r, time);
-        ropes(c, ps, d, r, time);
+        if (Cubes.on()) DomainRooms.rope(c, ps, d, r, time);
+        else ropes(c, ps, d, r, time);
         rika(c, ps, d, r, level, time);
     }
 
@@ -84,7 +87,8 @@ public final class MutualLoveDomainRenderer {
             ps.rotate(Axis.YP.rotationDegrees(turn));
             ps.rotate(Axis.ZP.rotationDegrees(lean));
             ps.scale(scale, scale, scale);
-            c.submitCustomGeometry(ps, YutaGear.TYPE, (pose, buf) -> {
+            if (Cubes.on()) DomainRooms.cross(c, ps, i * 57 + d.id);
+            else c.submitCustomGeometry(ps, YutaGear.TYPE, (pose, buf) -> {
                 YutaGear.box(pose, buf, -1.2f, 0, -1.2f, 1.2f, 30, 1.2f, YutaGear.RING, 0xF000F0);
                 YutaGear.box(pose, buf, -8f, 19, -1.2f, 8f, 22.5f, 1.2f, YutaGear.RING, 0xF000F0);
                 YutaGear.box(pose, buf, -2f, 0, -2f, 2f, 2f, 2f, YutaGear.CHAIN, 0xF000F0);

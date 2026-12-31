@@ -473,6 +473,15 @@ public final class WorldEffectsRenderer {
             Flashes.orientY(ps, n);
             DomainCubes.front(c, ps, size * 1.1f, a.definition, b.definition, Mth.clamp(0.5f + v.shownMeter * 0.5f, 0, 1), heat, hit, time);
             ps.popPose();
+            for (ClientState.Domain d : new ClientState.Domain[] {a, b}) {
+                if (d.pulseTick == Long.MIN_VALUE) continue;
+                // A perfect hit: its own cubes surge from its side into the wall.
+                float pa = now - d.pulseTick + partial;
+                if (pa < 0 || pa >= 9) continue;
+                push(ps, cam, d.center);
+                DomainCubes.surge(c, ps, front.subtract(d.center), d == a ? a.definition : b.definition, pa / 9, Mth.clamp(d.pulseStrength, 0.3f, 1.5f));
+                ps.popPose();
+            }
             DomainCubes.chips(a.id, front, n, size, a.definition, b.definition, heat, landed, now);
             return;
         }
@@ -642,7 +651,8 @@ public final class WorldEffectsRenderer {
         // Bright edge where the barrier meets the world (a whole sphere, so not while the space is shared).
         if (!shared) Glow.sphere(c, ps, r * 0.995f, 0.8f, 0.9f, 1f, 0.35f * edgeGlow * calm, toCam, true);
         if (progress < DomainFormation.SEALED) inside = false;
-        if (inside) {
+        if (inside && Cubes.on()) DomainRooms.infiniteVoid(c, ps, d, r, now + partial, pulse, JJKConfig.get().domain.voidFloor && !DomainSpace.split(d));
+        else if (inside) {
             // Information flowing through the void: slow rings of light sweeping around the center.
             float t = (now + partial) * 0.02f;
             for (int i = 0; i < (DomainSpace.split(d) ? 0 : 6); i++) {
@@ -671,8 +681,7 @@ public final class WorldEffectsRenderer {
             ps.pushPose();
             ps.translate(holeOffset.x, holeOffset.y, holeOffset.z);
             float hr = Math.max(1.8f, r * 0.11f);
-            if (Cubes.on()) Cubes.ball(c, ps, hr, 0.01f, 0.01f, 0.03f, 1.1f);
-            else c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> sphereShell(pose, buf, hr, false));
+            c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> sphereShell(pose, buf, hr, false));
             ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(72));
             ps.rotate(com.mojang.math.Axis.YP.rotation(t * 3));
             for (int i = 0; i < 4; i++) Glow.ring(c, ps, hr * (1.5f + i * 0.45f), hr * 0.35f, 1f, 0.85f - i * 0.12f, 0.6f + i * 0.1f, 0.55f - i * 0.1f);

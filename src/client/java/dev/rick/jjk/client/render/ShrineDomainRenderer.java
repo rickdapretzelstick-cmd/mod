@@ -139,48 +139,34 @@ public final class ShrineDomainRenderer {
         float scale = Mth.clamp(r / 26f, 0.3f, 0.75f);
         float back = Math.min(r * 0.55f, 5f + 8f * scale);
         boolean shrineHere = DomainSpace.onSide(d, d.center.add(-look.x * back, 0, -look.z * back));
-        if (VoxelShrine.draft && Cubes.on()) {
+        if (Cubes.on()) {
+            // Carved out of cubes, in the very middle.
             if (DomainSpace.onSide(d, d.center)) {
                 ps.pushPose();
                 ps.translate(0, -0.5, 0);
                 ps.rotate(Axis.YP.rotationDegrees(-yaw + 180));
-                VoxelShrine.render(c, ps, r / 18f, appear, colour ? revealing ? (reveal - COLOUR_AT) / (REVEAL - COLOUR_AT) : 1 : 0);
+                VoxelShrine.render(c, ps, r / 18f, appear, colour ? revealing ? (reveal - COLOUR_AT) / (REVEAL - COLOUR_AT) : 1 : 0, revealing ? 0 : VoxelShrine.opened(level, d, r / 18f, yaw, time));
                 ps.popPose();
             }
         } else if (shrineHere) {
             ps.pushPose();
-            boolean cubes = Cubes.on();
-            ps.translate(-look.x * back, -0.5 - (cubes ? 0 : (1 - appear) * 1.5f), -look.z * back);
+            ps.translate(-look.x * back, -0.5 - (1 - appear) * 1.5f, -look.z * back);
             ps.rotate(Axis.YP.rotationDegrees(-yaw + 180));
             ps.scale(scale, scale, scale);
             int light = colour ? 15 : Math.round(9 + 6 * appear);
             BlockPos at = BlockPos.containing(d.center).above(2);
             for (Part p : SHRINE) {
                 ps.pushPose();
-                boolean lit = colour;
-                if (cubes && revealing) {
-                    // Block by block out of the blood, from the ground up; then the colour climbs it the same way.
-                    float k = Mth.clamp((appear * 1.35f - p.y / 19f - 0.12f * Cubes.hash(p.x * 31 + p.z, p.y)) * 4.5f, 0, 1);
-                    if (k <= 0) {
-                        ps.popPose();
-                        continue;
-                    }
-                    float away = (1 - k) * (1 - k);
-                    ps.translate(p.x * (1 + away * 0.5f), p.y * (1 - away) - away * 1.5f + 0.5f, p.z * (1 + away * 0.5f));
-                    ps.scale(0.3f + 0.7f * k, 0.3f + 0.7f * k, 0.3f + 0.7f * k);
-                    ps.translate(-0.5, -0.5, -0.5);
-                    lit = reveal >= COLOUR_AT + p.y * 0.55f;
-                } else ps.translate(p.x - 0.5, p.y, p.z - 0.5);
-                c.submitMovingBlock(ps, new Lit(level, at, lit ? p.color : p.grey, light), 0);
+                ps.translate(p.x - 0.5, p.y, p.z - 0.5);
+                c.submitMovingBlock(ps, new Lit(level, at, colour ? p.color : p.grey, light), 0);
                 ps.popPose();
             }
             // The mouth, filling the doorway, grinning out at everyone.
             float grey = colour ? 1f : 0.55f + 0.2f * appear;
-            if (cubes) teeth(c, ps, revealing ? Mth.clamp(reveal / COLOUR_AT * 1.6f - 0.6f, 0, 1) : 1, colour);
-            else c.submitCustomGeometry(ps, colour ? MOUTH : MOUTH_GREY, (pose, buf) -> mouth(pose, buf, grey));
+            c.submitCustomGeometry(ps, colour ? MOUTH : MOUTH_GREY, (pose, buf) -> mouth(pose, buf, grey));
             ps.popPose();
         }
-        if (colour && shrineHere && !(VoxelShrine.draft && Cubes.on())) {
+        if (colour && shrineHere && !Cubes.on()) {
             // The glow from the doorway.
             ps.pushPose();
             ps.translate(-look.x * (back - 3.2f * scale), -0.5 + 5f * scale, -look.z * (back - 3.2f * scale));
@@ -192,6 +178,10 @@ public final class ShrineDomainRenderer {
 
     /** The shrine by itself, out in the open, its middle at the pose's origin and its door toward -z. {@code at}: where in the world that is. */
     public static void standing(SubmitNodeCollector c, PoseStack ps, ClientLevel level, Vec3 at) {
+        if (Cubes.on()) {
+            VoxelShrine.render(c, ps, 1.4f, 1, 1, 0);
+            return;
+        }
         BlockPos on = BlockPos.containing(at).above(2);
         for (Part p : SHRINE) {
             ps.pushPose();
@@ -199,43 +189,7 @@ public final class ShrineDomainRenderer {
             c.submitMovingBlock(ps, new Lit(level, on, p.color, 13), 0);
             ps.popPose();
         }
-        if (Cubes.on()) teeth(c, ps, 1, true);
-        else c.submitCustomGeometry(ps, MOUTH, (pose, buf) -> mouth(pose, buf, 1f));
-    }
-
-    /** The mouth's picture as cubes, {@link #ACROSS} by {@link #DOWN} (0: nothing there). Read once. */
-    private static int[] teeth;
-    private static final int ACROSS = 40, DOWN = 34;
-
-    private static int[] teeth() {
-        if (teeth != null) return teeth;
-        int[] out = new int[ACROSS * DOWN];
-        try (var in = Minecraft.getInstance().getResourceManager().open(JJK.id("textures/entity/shrine_mouth.png")); var img = com.mojang.blaze3d.platform.NativeImage.read(in)) {
-            for (int y = 0; y < DOWN; y++) for (int x = 0; x < ACROSS; x++) {
-                int p = img.getPixel((int) ((x + 0.5f) * img.getWidth() / ACROSS), (int) ((y + 0.5f) * img.getHeight() / DOWN)) & 0xFFFFFF;
-                out[y * ACROSS + x] = Math.max(p >> 16 & 255, p & 255) < 30 ? 0 : p;
-            }
-        } catch (java.io.IOException e) {
-            JJK.LOGGER.warn("No mouth for the shrine", e);
-        }
-        return teeth = out;
-    }
-
-    /** The mouth in relief: the lips stand out furthest, then the teeth, the gums set back between them. */
-    private static void teeth(SubmitNodeCollector c, PoseStack ps, float open, boolean colour) {
-        if (open <= 0) return;
-        int[] all = teeth();
-        float cell = 9.2f / ACROSS;
-        Cubes.draw(c, ps, pen -> {
-            for (int y = 0; y < DOWN; y++) for (int x = 0; x < ACROSS; x++) {
-                int p = all[y * ACROSS + x];
-                if (p == 0) continue;
-                int r = p >> 16 & 255, g = p >> 8 & 255;
-                boolean tooth = g > 150 && Math.abs(r - g) < 60, gum = r < 120 && g < 40;
-                int at = colour ? p : (r + g + (p & 255)) / 4 * 0x010101;
-                pen.cube(4.6f - (x + 0.5f) * cell, 5f + (DOWN / 2f - y - 0.5f) * cell * open, -2.45f - (gum ? 0 : tooth ? 0.22f : 0.42f), cell * 0.5f, at);
-            }
-        });
+        c.submitCustomGeometry(ps, MOUTH, (pose, buf) -> mouth(pose, buf, 1f));
     }
 
     /** The doorway's panel, just in front of the dark behind it (model units, pose already at the shrine's scale). */

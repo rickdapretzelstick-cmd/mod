@@ -14,10 +14,7 @@ import java.util.Random;
  * each with its own light baked in. Its front is toward -z.
  */
 public final class VoxelShrine {
-    /** A draft, to be looked at next to the one of blocks: that one stands unless this is on. */
-    public static boolean draft;
-
-    private static final int X = 38, Z = 34, H = 84, W = X * 2 + 1, D = Z * 2 + 1;
+    private static final int X = 38, Z = 34, H = 88, W = X * 2 + 1, D = Z * 2 + 1;
     /** Blocks to a cube, in a domain 18 across. */
     private static final float CELL = 0.2f;
     private static final int[][] SIDES = {{0, 1, 0}, {0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
@@ -169,16 +166,17 @@ public final class VoxelShrine {
         }
         k.box(-17, 57, -12, 17, 58, 12, GOLD);
         roof(k, 25, 20, 60, 14, 7, 2);
-        // The ridge, a horn curling up from each end of it, and a horned skull over the door.
+        // The ridge, a horn curling up from each end of it, and a horned skull on top.
         k.box(-9, 74, -1, 9, 76, 1, TILE_EDGE);
         for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 12; i++) {
             int x = s * Math.round(9 + 5.5f * Mth.sin(i * 0.17f)), th = i < 4 ? 1 : 0;
             k.box(x - 1, 73 + i, -th, x + (i < 8 ? 1 : 0), 73 + i, th, i > 8 ? BONE : BONE_DARK);
         }
-        for (int s = -1; s <= 1; s += 2) {
-            skull(k, 0, 49, s * 23, 0, s);
-            for (int i = 0; i < 9; i++) for (int e = -1; e <= 1; e += 2) k.box(e * (3 + i) , 53 + i * i / 9, s * 23, e * (3 + i), 54 + i * i / 9, s * 23 + (i < 5 ? s : 0), i > 6 ? BONE : BONE_DARK);
-        }
+        // A mouth on the lower roof too, front and back: it grins on while the ones below stand open.
+        mouth(k, 26, 46, 11.5f, 6.2f, 0, -1);
+        mouth(k, 26, 46, 11.5f, 6.2f, 0, 1);
+        skull(k, 0, 77, 0, 0, -1);
+        for (int i = 0; i < 9; i++) for (int e = -1; e <= 1; e += 2) k.box(e * (3 + i), 79 + i * i / 16, 0, e * (3 + i), 80 + i * i / 16, i < 5 ? 1 : 0, i > 6 ? BONE : BONE_DARK);
         // A rope across the front, sagging, with paper on it.
         for (int x = -18; x <= 18; x++) {
             int y = 28 - Math.round(3.4f * (1 - x * x / 324f));
@@ -218,9 +216,9 @@ public final class VoxelShrine {
 
     /**
      * The pose at the middle of its foot, its front toward -z. {@code risen}: how much of it stands, bottom up;
-     * {@code coloured}: how much of that has its colour.
+     * {@code coloured}: how much of that has its colour; {@code open}: how far its walls are out of the way.
      */
-    static void render(SubmitNodeCollector c, PoseStack ps, float scale, float risen, float coloured) {
+    static void render(SubmitNodeCollector c, PoseStack ps, float scale, float risen, float coloured, float open) {
         if (faces == null) faces = carve();
         int[] all = faces;
         float s = CELL * scale;
@@ -231,6 +229,12 @@ public final class VoxelShrine {
                 float x = all[i] * s, h = (y + 0.5f) * s, z = all[i + 2] * s, half = s / 2;
                 int[] n = SIDES[side];
                 if ((eye.x - x) * n[0] + (eye.y - h) * n[1] + (eye.z - z) * n[2] < half) continue;
+                if (open > 0 && wall(all[i], y, all[i + 2])) {
+                    // From the middle of each wall outward, like the mouths opening.
+                    float k = Mth.clamp(open * 2 - Math.abs(y - 17) / 17f, 0, 1);
+                    if (k >= 1) continue;
+                    half *= 1 - k;
+                }
                 if (risen < 1) {
                     // The course being laid comes up out of the ground, spread wide, and closes into place.
                     float k = Mth.clamp((risen * 1.25f - (float) y / H - 0.1f * Cubes.hash(all[i] * 77 + all[i + 2], y)) * 7, 0, 1);
@@ -248,6 +252,31 @@ public final class VoxelShrine {
                 face(pose, buf, x, h, z, half, side, 0xFF000000 | rgb);
             }
         });
+    }
+
+    /** What is between its pillars, and the steps up to it: all that would hide who stands inside. */
+    private static boolean wall(int x, int y, int z) {
+        int ax = Math.abs(x), az = Math.abs(z);
+        if (y > 28 || y >= 8 && Math.abs(ax - 20) <= 4 && Math.abs(az - 16) <= 4) return false;
+        return ax <= 25 && az <= 21 || ax <= 8 && z < 0;
+    }
+
+    private static final java.util.Map<Integer, float[]> OPEN = new java.util.HashMap<>();
+
+    /** Nobody can hide in it: while someone stands inside, its walls draw back and leave the pillars and the roofs. */
+    static float opened(net.minecraft.client.multiplayer.ClientLevel level, dev.rick.jjk.client.ClientState.Domain d, float scale, float yaw, float time) {
+        if (OPEN.size() > 32) OPEN.clear();
+        float[] o = OPEN.computeIfAbsent(d.id, k -> new float[] {0, time});
+        float dt = Mth.clamp(time - o[1], 0, 5);
+        o[1] = time;
+        if (dt == 0) return o[0];
+        float s = CELL * scale, w = 25 * s + 0.4f, l = 21 * s + 0.4f, cos = Mth.cos(yaw * Mth.DEG_TO_RAD), sin = Mth.sin(yaw * Mth.DEG_TO_RAD);
+        boolean in = false;
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(d.center, d.center).inflate(w + l, 6 * scale, w + l))) {
+            double x = e.getX() - d.center.x, z = e.getZ() - d.center.z;
+            in |= Math.abs(x * cos + z * sin) < w && Math.abs(z * cos - x * sin) < l && !e.isSpectator();
+        }
+        return o[0] = Mth.clamp(o[0] + (in ? dt : -dt) / 9f, 0, 1);
     }
 
     private static void face(PoseStack.Pose p, VertexConsumer b, float x, float y, float z, float h, int side, int col) {

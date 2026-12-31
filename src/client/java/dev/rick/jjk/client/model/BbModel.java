@@ -207,9 +207,9 @@ public final class BbModel {
         Matrix4f m = new Matrix4f(parent);
         apply(m, g, pose);
         for (Cube c : g.cubes) {
-            Matrix4f cm = new Matrix4f(m);
+            Matrix4f cm = m;
             if (c.rot.x != 0 || c.rot.y != 0 || c.rot.z != 0) {
-                cm.translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
+                cm = new Matrix4f(m).translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
             }
             cube(base, buf, c, cm, light, argb, overlay, unshaded);
         }
@@ -219,30 +219,21 @@ public final class BbModel {
     private static final Vector3f[] NORMALS = {new Vector3f(0, 0, -1), new Vector3f(0, 0, 1), new Vector3f(1, 0, 0), new Vector3f(-1, 0, 0),
             new Vector3f(0, 1, 0), new Vector3f(0, -1, 0)};
 
+    /** Each face's corners in UV order (top left, top right, bottom right, bottom left, seen from outside): bits 1 x, 2 y, 4 z at their far end. */
+    private static final int[][] CORNERS = {{3, 2, 0, 1}, {6, 7, 5, 4}, {7, 3, 1, 5}, {2, 6, 4, 0}, {2, 3, 7, 6}, {4, 5, 1, 0}};
+
     private static void cube(PoseStack.Pose base, VertexConsumer buf, Cube c, Matrix4f m, int light, int argb, int overlay, boolean unshaded) {
-        float x1 = c.from.x, y1 = c.from.y, z1 = c.from.z, x2 = c.to.x, y2 = c.to.y, z2 = c.to.z;
-        // Corners per face, in UV order: top-left, top-right, bottom-right, bottom-left (as seen from outside).
-        float[][][] quads = {
-                {{x2, y2, z1}, {x1, y2, z1}, {x1, y1, z1}, {x2, y1, z1}},
-                {{x1, y2, z2}, {x2, y2, z2}, {x2, y1, z2}, {x1, y1, z2}},
-                {{x2, y2, z2}, {x2, y2, z1}, {x2, y1, z1}, {x2, y1, z2}},
-                {{x1, y2, z1}, {x1, y2, z2}, {x1, y1, z2}, {x1, y1, z1}},
-                {{x1, y2, z1}, {x2, y2, z1}, {x2, y2, z2}, {x1, y2, z2}},
-                {{x1, y1, z2}, {x2, y1, z2}, {x2, y1, z1}, {x1, y1, z1}},
-        };
-        Matrix3f nm = new Matrix3f(m).invert().transpose();
-        Vector3f v = new Vector3f();
+        Matrix3f nm = unshaded ? null : new Matrix3f(m).invert().transpose();
+        Vector3f v = new Vector3f(), n = new Vector3f();
         for (int f = 0; f < 6; f++) {
             float[] uv = c.uv[f];
             if (uv == null) continue;
-            float[][] q = quads[f];
-            float[][] tex = {{uv[0], uv[1]}, {uv[2], uv[1]}, {uv[2], uv[3]}, {uv[0], uv[3]}};
             int turns = Math.floorMod(Math.round(uv[4] / 90f), 4);
-            Vector3f n = nm.transform(new Vector3f(NORMALS[f])).normalize();
+            if (nm != null) nm.transform(NORMALS[f], n).normalize();
             for (int k = 0; k < 4; k++) {
-                m.transformPosition(q[k][0], q[k][1], q[k][2], v);
-                float[] t = tex[(k + turns) % 4];
-                VertexConsumer vc = buf.addVertex(base, v.x, v.y, v.z).setColor(argb).setUv(t[0], t[1]).setOverlay(overlay).setLight(light);
+                int q = CORNERS[f][k], t = (k + turns) % 4;
+                m.transformPosition((q & 1) != 0 ? c.to.x : c.from.x, (q & 2) != 0 ? c.to.y : c.from.y, (q & 4) != 0 ? c.to.z : c.from.z, v);
+                VertexConsumer vc = buf.addVertex(base, v.x, v.y, v.z).setColor(argb).setUv(uv[t == 1 || t == 2 ? 2 : 0], uv[t > 1 ? 3 : 1]).setOverlay(overlay).setLight(light);
                 // (Measured: the level's two diffuse lights reach a raw normal of straight down at full strength; straight up gets
                 // only the ambient floor, darker than normal shading.)
                 if (unshaded) vc.setNormal(0, -1, 0);
