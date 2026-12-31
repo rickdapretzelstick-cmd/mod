@@ -500,7 +500,12 @@ public final class Voxels {
 
     /** A cube on its own, for whoever wants one: {@code sink} is where it goes, if it is going anywhere. */
     public static void loose(Vec3 at, Vec3 vel, float size, int from, int to, int life, float gravity, Vec3 sink) {
-        Bit b = new Bit(at, vel, size, from, to, life, 0);
+        loose(at, vel, size, from, to, life, gravity, sink, 0);
+    }
+
+    /** As above, {@code delay} ticks from now. */
+    public static void loose(Vec3 at, Vec3 vel, float size, int from, int to, int life, float gravity, Vec3 sink, int delay) {
+        Bit b = new Bit(at, vel, size, from, to, life, delay);
         b.gravity = gravity;
         b.sink = sink;
         add(b);

@@ -67,7 +67,8 @@ public final class ShrineOverlay {
         }
         boolean owner = d.ownerId == mc.player.getId();
         vignette(g, w, h, 0xFF500006, 0.22f + 0.06f * Mth.sin(time * 0.2f), 0.22f);
-        slashes(g, w, h, time, owner ? 0.45f : 1f, d.id);
+        // (In cubes they are in the world only, not across the screen.)
+        if (!dev.rick.jjk.client.fx.Voxels.on()) slashes(g, w, h, time, owner ? 0.45f : 1f, d.id);
     }
 
     /** A soft ring of {@code color} closing in from the edges ({@code depth} is how far in it reaches, 0-1). */

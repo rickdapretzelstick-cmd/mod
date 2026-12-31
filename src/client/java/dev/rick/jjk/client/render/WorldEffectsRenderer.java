@@ -460,6 +460,22 @@ public final class WorldEffectsRenderer {
         float heat = Math.min(4f, v.heat[0] + v.heat[1]);
         float time = now + partial;
         float[] ca = rgb(v.colors[0]), cb = rgb(v.colors[1]);
+        if (Cubes.on()) {
+            float hit = 0;
+            boolean landed = false;
+            for (ClientState.Domain d : new ClientState.Domain[] {a, b}) {
+                if (d.pulseTick == Long.MIN_VALUE) continue;
+                float pa = now - d.pulseTick + partial;
+                if (pa >= 0 && pa < 12) hit = Math.max(hit, (1 - pa / 12) * Math.min(1, 0.5f + d.pulseStrength));
+                landed |= now == d.pulseTick + 1;
+            }
+            push(ps, cam, front);
+            Flashes.orientY(ps, n);
+            DomainCubes.front(c, ps, size * 1.1f, a.definition, b.definition, Mth.clamp(0.5f + v.shownMeter * 0.5f, 0, 1), heat, hit, time);
+            ps.popPose();
+            DomainCubes.chips(a.id, front, n, size, a.definition, b.definition, heat, landed, now);
+            return;
+        }
         push(ps, cam, front);
         Flashes.orientY(ps, n);
         // Two walls of energy pressing into each other, with waves rolling out from the contact.
@@ -565,7 +581,8 @@ public final class WorldEffectsRenderer {
         Vector3f toCam = new Vector3f((float) (cam.x - d.center.x), (float) (cam.y - d.center.y), (float) (cam.z - d.center.z));
         if (progress < 1f) {
             // Idle Death Gamble floods the ground white instead (and the sky with it as it seals).
-            if (dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(d.definition)) GambleDomainRenderer.formation(d, progress, now);
+            if (Cubes.on()) DomainCubes.opening(c, ps, cam, d, progress, now + partial);
+            else if (dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(d.definition)) GambleDomainRenderer.formation(d, progress, now);
             else if (dev.rick.jjk.yuji.MalevolentShrine.ID.equals(d.definition)) ShrineDomainRenderer.formation(d, progress, now);
             else if (dev.rick.jjk.miwa.StillMoon.ID.equals(d.definition)) StillMoonRenderer.formation(c, ps, d, progress);
             else formationEdge(c, ps, d, progress, now + partial);
@@ -654,7 +671,8 @@ public final class WorldEffectsRenderer {
             ps.pushPose();
             ps.translate(holeOffset.x, holeOffset.y, holeOffset.z);
             float hr = Math.max(1.8f, r * 0.11f);
-            c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> sphereShell(pose, buf, hr, false));
+            if (Cubes.on()) Cubes.ball(c, ps, hr, 0.01f, 0.01f, 0.03f, 1.1f);
+            else c.submitCustomGeometry(ps, RenderTypes.endGateway(), (pose, buf) -> sphereShell(pose, buf, hr, false));
             ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(72));
             ps.rotate(com.mojang.math.Axis.YP.rotation(t * 3));
             for (int i = 0; i < 4; i++) Glow.ring(c, ps, hr * (1.5f + i * 0.45f), hr * 0.35f, 1f, 0.85f - i * 0.12f, 0.6f + i * 0.1f, 0.55f - i * 0.1f);
