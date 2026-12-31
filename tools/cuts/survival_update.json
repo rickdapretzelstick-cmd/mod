@@ -1,0 +1,899 @@
+{
+ "lines": {
+  "a1": "You used to pick your fighter from a menu.",
+  "a2": "In Survival? Not anymore.",
+  "a3": "This is Untitled Jujutsu, and this is the Survival update.",
+  "b1": "You start as nobody. No technique, no moves. You have to earn your fighter, and here is how.",
+  "c1": "First, craft a Hush Talisman. Paper, an ink sac, and an amethyst shard. That makes two: one to go, and one to come back.",
+  "c2": "Hold it up for three seconds, and a black curtain drops around you.",
+  "c3": "Behind it is the Hush.",
+  "d1": "It is a dead copy of your own world. Every hill is where you know it. And whatever you built is there too, in ruins.",
+  "d2": "Your real build is never touched. And nothing comes home with you. Blocks drop nothing, and copied chests are empty.",
+  "e1": "So why go in? Listen.",
+  "e2": "That bell is ringing from one of six places. Walk toward it, and it rings faster the closer you get.",
+  "f1": "There is only one of each in your whole world.",
+  "f2": "Seven Palms, for Gojo.",
+  "f3": "The Old Collection, for Yuji.",
+  "f4": "The Broken Mile, for Yuta.",
+  "f5": "Evening Line Station, for Hakari.",
+  "f6": "The Last Course, for Ryu.",
+  "f7": "And the Still Yard, for Miwa.",
+  "g1": "Walk inside, and a story starts. About a minute long, all animated in the game, and you are the main character in every one.",
+  "g2": "The color even comes back into the world while it plays.",
+  "g3": "And each story ends the same way: with that fighter's item in your hand.",
+  "h1": "But using the item does nothing. You have to carry it. And then, you have to die.",
+  "h2": "When a mob or another player lands the killing blow, you don't get a death screen. You get your first death.",
+  "h3": "And you stand back up as them.",
+  "h4": "Falling, fire and lava don't count. A totem stops it. And there's only one of each item per world, so your friends will want it too.",
+  "i1": "Now you have your fighter. But not their awakening.",
+  "i2": "The first time you fill the meter and press the button, it goes wrong.",
+  "i3": "Every fighter breaks in their own way. Ryu's hair catches fire.",
+  "i4": "And Yuji? Sukuna gets out. He levels everything around you, and then it all mends itself.",
+  "j1": "After that, small flames lead you back into the Hush, to a second story. Finish that one, and the awakening is yours for good.",
+  "j2": "That path is still being worked on, so for now there's a shortcut. Use a nether star, and it takes you straight there.",
+  "k1": "And if you get lost, it's all in the Sorcerer's Guide. One book, one lump of coal.",
+  "l1": "The fights got a new look too. Blue, Red and Hollow Purple are now built out of cubes.",
+  "l2": "So are the big beams, and what happens when two of them meet.",
+  "l3": "Hakari's Jackpot moves like sound bars, to the song that's playing.",
+  "l4": "Hits leave marks that close as you heal. And if you don't like any of it, two commands turn it off.",
+  "m1": "It's out now, and it's free. If you want to help, there's a Patreon. Supporters get in early, and get a direct say in what comes next.",
+  "m2": "So. Who are you going to die as?"
+ },
+ "music": [
+  {
+   "file": "dark-alleys--0.ogg",
+   "from": 30,
+   "start": "open",
+   "end": "nobody",
+   "level": -21
+  },
+  {
+   "file": "samurai-cham-1.mp3",
+   "from": 30,
+   "start": "nobody",
+   "end": "curtain",
+   "level": -25
+  },
+  {
+   "file": "unsolved-inv-0.wav",
+   "start": "curtain",
+   "end": "places",
+   "level": -25
+  },
+  {
+   "file": "samurai-cham-1.mp3",
+   "from": 32,
+   "start": "places",
+   "end": "die",
+   "level": -25
+  },
+  {
+   "file": "unsolved-inv-0.wav",
+   "start": "die",
+   "end": "awake",
+   "level": -25
+  },
+  {
+   "file": "dark-alleys--0.ogg",
+   "from": 60,
+   "start": "awake",
+   "level": -24
+  }
+ ],
+ "beats": [
+  {
+   "id": "open",
+   "lead": 0.05,
+   "say": [
+    "a1",
+    "a2"
+   ],
+   "gap": 0.12,
+   "shots": [
+    {
+     "clip": "menu",
+     "at": 0.2,
+     "len": 2.0,
+     "zoom": [
+      1.0,
+      1.12
+     ]
+    },
+    {
+     "clip": "sweetest_satisfaction_1",
+     "at": 1.2,
+     "zoom": [
+      1.0,
+      1.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "say": [
+    "a3"
+   ],
+   "tail": 0.5,
+   "shots": [
+    {
+     "clip": "purple",
+     "at": 2.0,
+     "len": 1.5,
+     "big": "UNTITLED JUJUTSU",
+     "show": 1.5
+    },
+    {
+     "clip": "pure_love_1",
+     "at": 1.0,
+     "len": 1.2
+    },
+    {
+     "clip": "open",
+     "at": 0.9,
+     "big": "SURVIVAL UPDATE"
+    }
+   ]
+  },
+  {
+   "id": "nobody",
+   "say": [
+    "b1"
+   ],
+   "shots": [
+    {
+     "clip": "nobody",
+     "at": 0,
+     "speed": 0.9
+    }
+   ]
+  },
+  {
+   "id": "talisman",
+   "say": [
+    "c1"
+   ],
+   "shots": [
+    {
+     "clip": "guide",
+     "at": 0.2,
+     "hold": true,
+     "zoom": [
+      1.0,
+      1.5
+     ],
+     "cx": 0.2,
+     "cy": 0.45,
+     "len": 6.1
+    },
+    {
+     "clip": "talisman",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "curtain",
+   "say": [
+    "c2",
+    "c3"
+   ],
+   "gap": 0.5,
+   "tail": 0.5,
+   "shots": [
+    {
+     "clip": "talisman",
+     "at": 1.7
+    }
+   ]
+  },
+  {
+   "id": "hush",
+   "say": [
+    "d1"
+   ],
+   "shots": [
+    {
+     "clip": "house_real",
+     "at": 0,
+     "len": 2.2,
+     "label": "YOUR WORLD",
+     "zoom": [
+      1.5,
+      1.6
+     ],
+     "cx": 0.5,
+     "cy": 0.4
+    },
+    {
+     "clip": "house_hush",
+     "at": 0,
+     "len": 2.6,
+     "label": "THE HUSH",
+     "rgb": [
+      190,
+      195,
+      205
+     ],
+     "zoom": [
+      1.6,
+      1.75
+     ],
+     "cx": 0.5,
+     "cy": 0.4,
+     "eq": "gamma=1.3:contrast=1.1"
+    },
+    {
+     "clip": "hush_walk",
+     "at": 0,
+     "eq": "gamma=1.3:contrast=1.1"
+    }
+   ]
+  },
+  {
+   "id": "hush2",
+   "say": [
+    "d2"
+   ],
+   "shots": [
+    {
+     "clip": "hush_walk",
+     "at": 1.5,
+     "len": 2.3,
+     "eq": "gamma=1.3:contrast=1.1"
+    },
+    {
+     "clip": "talisman",
+     "at": 6.1,
+     "len": 2.3,
+     "eq": "gamma=1.3:contrast=1.1"
+    },
+    {
+     "clip": "house_hush",
+     "at": 1.0,
+     "zoom": [
+      2.3,
+      2.0
+     ],
+     "cx": 0.5,
+     "cy": 0.42,
+     "eq": "gamma=1.3:contrast=1.1"
+    }
+   ]
+  },
+  {
+   "id": "bell",
+   "say": [
+    "e1",
+    "e2"
+   ],
+   "gap": 0.9,
+   "shots": [
+    {
+     "clip": "hush_walk",
+     "at": 0.5,
+     "len": 2.6,
+     "sfx": [
+      [
+       "minecraft:block.bell.use",
+       1.75,
+       0.9
+      ]
+     ],
+     "eq": "gamma=1.3:contrast=1.1"
+    },
+    {
+     "clip": "talisman",
+     "at": 6.0,
+     "len": 2.2,
+     "sfx": [
+      [
+       "minecraft:block.bell.use",
+       1.6,
+       0.45
+      ]
+     ],
+     "eq": "gamma=1.3:contrast=1.1"
+    },
+    {
+     "clip": "color",
+     "at": 0,
+     "len": 1.5
+    },
+    {
+     "clip": "house_hush",
+     "at": 0.5,
+     "zoom": [
+      1.2,
+      1.0
+     ],
+     "sfx": [
+      [
+       "minecraft:block.bell.use",
+       0.6,
+       0.6
+      ]
+     ],
+     "cx": 0.5,
+     "cy": 0.42,
+     "eq": "gamma=1.3:contrast=1.1"
+    }
+   ]
+  },
+  {
+   "id": "places",
+   "say": [
+    "f1"
+   ],
+   "shots": [
+    {
+     "clip": "last_course_0",
+     "at": 0,
+     "speed": 0.88
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "say": [
+    "f2"
+   ],
+   "gap": 0.1,
+   "tail": 0.12,
+   "min": 1.9,
+   "shots": [
+    {
+     "clip": "seven_palms_0",
+     "at": 0.6,
+     "label": "SEVEN PALMS",
+     "sub": "Gojo",
+     "rgb": [
+      72,
+      170,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "say": [
+    "f3"
+   ],
+   "gap": 0.1,
+   "tail": 0.12,
+   "min": 1.9,
+   "shots": [
+    {
+     "clip": "old_collection_0",
+     "at": 1.4,
+     "label": "THE OLD COLLECTION",
+     "sub": "Yuji",
+     "rgb": [
+      255,
+      86,
+      78
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "say": [
+    "f4"
+   ],
+   "gap": 0.1,
+   "tail": 0.12,
+   "min": 1.9,
+   "shots": [
+    {
+     "clip": "broken_mile_0",
+     "at": 0.2,
+     "label": "THE BROKEN MILE",
+     "sub": "Yuta",
+     "rgb": [
+      236,
+      130,
+      214
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "say": [
+    "f5"
+   ],
+   "gap": 0.1,
+   "tail": 0.12,
+   "min": 1.9,
+   "shots": [
+    {
+     "clip": "evening_line_0",
+     "at": 0,
+     "label": "EVENING LINE STATION",
+     "sub": "Hakari",
+     "rgb": [
+      82,
+      226,
+      140
+     ],
+     "speed": 0.9
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "say": [
+    "f6"
+   ],
+   "gap": 0.1,
+   "tail": 0.12,
+   "min": 1.5,
+   "shots": [
+    {
+     "clip": "last_course_1",
+     "at": 0,
+     "label": "THE LAST COURSE",
+     "sub": "Ryu",
+     "rgb": [
+      110,
+      160,
+      255
+     ],
+     "speed": 0.74
+    }
+   ]
+  },
+  {
+   "id": "f7",
+   "say": [
+    "f7"
+   ],
+   "gap": 0.1,
+   "tail": 0.12,
+   "min": 1.9,
+   "shots": [
+    {
+     "clip": "still_yard_1",
+     "at": 0.4,
+     "label": "THE STILL YARD",
+     "sub": "Miwa",
+     "rgb": [
+      170,
+      205,
+      235
+     ]
+    }
+   ]
+  },
+  {
+   "id": "story",
+   "say": [
+    "g1"
+   ],
+   "shots": [
+    {
+     "clip": "seven_palms_1",
+     "at": 0.3,
+     "len": 1.7
+    },
+    {
+     "clip": "last_course_2",
+     "at": 0.4,
+     "len": 2.4
+    },
+    {
+     "clip": "broken_mile_2",
+     "at": 0.8,
+     "len": 2.0
+    },
+    {
+     "clip": "still_yard_2",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "color",
+   "say": [
+    "g2"
+   ],
+   "shots": [
+    {
+     "clip": "color",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "items",
+   "say": [
+    "g3"
+   ],
+   "tail": 0.3,
+   "shots": [
+    {
+     "clip": "seven_palms_3",
+     "at": 0.9,
+     "len": 1.2
+    },
+    {
+     "clip": "old_collection_3",
+     "at": 0.6,
+     "len": 0.9
+    },
+    {
+     "clip": "evening_line_2",
+     "at": 0.6,
+     "len": 0.9
+    },
+    {
+     "clip": "last_course_3",
+     "at": 0.4,
+     "len": 0.8
+    },
+    {
+     "clip": "still_yard_3",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "carry",
+   "say": [
+    "h1"
+   ],
+   "shots": [
+    {
+     "clip": "old_collection_2",
+     "at": 0.1,
+     "len": 2.1
+    },
+    {
+     "clip": "evening_line_1",
+     "at": 0,
+     "len": 1.75
+    },
+    {
+     "clip": "die_a",
+     "at": 0,
+     "speed": 0.6,
+     "zoom": [
+      1.7,
+      2.1
+     ],
+     "cx": 0.5,
+     "cy": 0.45
+    }
+   ]
+  },
+  {
+   "id": "die",
+   "say": [
+    "h2",
+    "h3"
+   ],
+   "tail": 1.2,
+   "shots": [
+    {
+     "clip": "die_gojo",
+     "at": 1.8,
+     "len": 5.2,
+     "eq": "gamma=1.3"
+    },
+    {
+     "clip": "die_gojo",
+     "at": 11.2
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "say": [
+    "h4"
+   ],
+   "shots": [
+    {
+     "clip": "die_gojo",
+     "at": 6.4,
+     "len": 4.3,
+     "eq": "gamma=1.3"
+    },
+    {
+     "clip": "broken_mile_1",
+     "at": 0,
+     "len": 2.2
+    },
+    {
+     "clip": "seven_palms_2",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "awake",
+   "say": [
+    "i1",
+    "i2"
+   ],
+   "shots": [
+    {
+     "clip": "last_lesson_0",
+     "at": 0.5,
+     "len": 2.6
+    },
+    {
+     "clip": "back_ryu",
+     "at": 0,
+     "speed": 0.87
+    }
+   ]
+  },
+  {
+   "id": "ryu",
+   "say": [
+    "i3"
+   ],
+   "tail": 0.5,
+   "shots": [
+    {
+     "clip": "back_ryu",
+     "at": 4.0,
+     "label": "RYU",
+     "rgb": [
+      110,
+      160,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sukuna",
+   "say": [
+    "i4"
+   ],
+   "tail": 0.9,
+   "shots": [
+    {
+     "clip": "back_yuji",
+     "at": 2.2,
+     "len": 1.5,
+     "label": "SUKUNA",
+     "rgb": [
+      255,
+      86,
+      78
+     ]
+    },
+    {
+     "clip": "back_yuji",
+     "at": 8.2,
+     "len": 1.3
+    },
+    {
+     "clip": "back_yuji",
+     "at": 12.0,
+     "len": 1.2
+    },
+    {
+     "clip": "shrine",
+     "at": 1.35,
+     "len": 1.2
+    },
+    {
+     "clip": "mend",
+     "at": 0,
+     "speed": 0.8
+    }
+   ]
+  },
+  {
+   "id": "second",
+   "say": [
+    "j1"
+   ],
+   "shots": [
+    {
+     "clip": "flames",
+     "at": 0,
+     "len": 2.4,
+     "zoom": [
+      1.1,
+      2.2
+     ],
+     "cx": 0.42,
+     "cy": 0.6,
+     "eq": "gamma=1.3:contrast=1.1"
+    },
+    {
+     "clip": "last_lesson_0",
+     "at": 2.6,
+     "len": 1.8
+    },
+    {
+     "clip": "king_takes_over_1",
+     "at": 0.8,
+     "len": 1.8
+    },
+    {
+     "clip": "last_crossing_1",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "star",
+   "say": [
+    "j2"
+   ],
+   "shots": [
+    {
+     "clip": "star",
+     "at": 0,
+     "len": 2.2,
+     "label": "NETHER STAR",
+     "sub": "For now"
+    },
+    {
+     "clip": "pure_love_0",
+     "at": 0.1,
+     "len": 2.6
+    },
+    {
+     "clip": "the_fever_0",
+     "at": 0.05
+    }
+   ]
+  },
+  {
+   "id": "guide",
+   "say": [
+    "k1"
+   ],
+   "shots": [
+    {
+     "clip": "guide",
+     "at": 0.4,
+     "zoom": [
+      1.0,
+      1.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cubes",
+   "say": [
+    "l1"
+   ],
+   "shots": [
+    {
+     "clip": "blue",
+     "at": 0.4,
+     "len": 1.4,
+     "label": "BLUE",
+     "rgb": [
+      72,
+      170,
+      255
+     ]
+    },
+    {
+     "clip": "red",
+     "at": 0.4,
+     "len": 1.6,
+     "label": "RED",
+     "rgb": [
+      255,
+      86,
+      78
+     ]
+    },
+    {
+     "clip": "purple",
+     "at": 1.5,
+     "label": "HOLLOW PURPLE",
+     "rgb": [
+      214,
+      120,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "id": "beams",
+   "say": [
+    "l2"
+   ],
+   "tail": 0.5,
+   "shots": [
+    {
+     "clip": "sweetest_satisfaction_1",
+     "at": 0,
+     "speed": 0.87
+    }
+   ]
+  },
+  {
+   "id": "jackpot",
+   "say": [
+    "l3"
+   ],
+   "tail": 0.3,
+   "shots": [
+    {
+     "clip": "jackpot",
+     "at": 0.2,
+     "label": "JACKPOT",
+     "rgb": [
+      82,
+      226,
+      140
+     ]
+    }
+   ]
+  },
+  {
+   "id": "marks",
+   "say": [
+    "l4"
+   ],
+   "shots": [
+    {
+     "clip": "wounds",
+     "at": 0.1,
+     "len": 2.9
+    },
+    {
+     "clip": "open",
+     "at": 3.0,
+     "label": "/jjkvoxels  /jjkwounds"
+    }
+   ]
+  },
+  {
+   "id": "free",
+   "say": [
+    "m1"
+   ],
+   "shots": [
+    {
+     "clip": "the_fever_0",
+     "at": 0.1,
+     "len": 1.7
+    },
+    {
+     "clip": "king_takes_over_0",
+     "at": 0.2,
+     "len": 2.0
+    },
+    {
+     "clip": "sweetest_satisfaction_0",
+     "at": 0.05,
+     "len": 1.9
+    },
+    {
+     "clip": "pure_love_1",
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "say": [
+    "m2"
+   ],
+   "tail": 2.0,
+   "shots": [
+    {
+     "clip": "die_gojo",
+     "at": 12.45,
+     "big": "UNTITLED JUJUTSU"
+    }
+   ]
+  }
+ ]
+}
