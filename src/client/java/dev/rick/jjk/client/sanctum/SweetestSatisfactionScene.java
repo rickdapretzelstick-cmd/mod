@@ -9,22 +9,19 @@ import dev.rick.jjk.client.anim.PoseFrame;
 import dev.rick.jjk.client.anim.PoseKeys;
 import dev.rick.jjk.client.fx.VoxelBeams;
 import dev.rick.jjk.client.fx.Voxels;
-import dev.rick.jjk.client.model.BbModel;
-import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.client.render.ClientBeam;
 import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.client.render.LoveBeams;
-import dev.rick.jjk.client.render.RikaRenderer;
 import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.sanctum.Script.Cue;
 import dev.rick.jjk.sanctum.Stage;
 import dev.rick.jjk.sanctum.SweetestSatisfaction;
+import dev.rick.jjk.client.render.RikaScene;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -213,8 +210,6 @@ final class SweetestSatisfactionScene extends Scene {
     private static final Object[][] DOES = {{0, "loom"}, {230, "shield"}, {ROARS - 10, "roar"}, {CHARGE, "rush"}, {SWEEP - 21, "sweep"}, {SLAM - 25, "slam"}, {SLAM + 14, "rush"}, {574, "loom"}, {790, "brace"}, {DUST, "after"}};
 
     private static void her(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float t) {
-        BbModel model = BbModels.get("rika");
-        if (model == null) return;
         AnimPlayer clips = new AnimPlayer();
         for (int i = 0; i < DOES.length && t >= (int) DOES[i][0]; i++) {
             Clip clip = AnimLibrary.get("sws_rika_" + DOES[i][1]);
@@ -223,13 +218,9 @@ final class SweetestSatisfactionScene extends Scene {
             clips.play(clip, 1);
             clips.advance(((i + 1 < DOES.length ? Math.min(t, (int) DOES[i + 1][0]) : t) - from) * 50);
         }
-        BbModel.Posing pose = RikaRenderer.posing(clips.sample(new PoseFrame()));
-        float scale = RikaRenderer.SCALE * SIZE, shake = t > SHIELD && t < BURSTS || t > MEETS && t < DUST - 10 ? 0.05f : 0;
-        at(ps, cam, s, rika(t).add(shake * Math.sin(t * 2.3), 0.15 + 0.12 * Math.sin(t * 0.09) + shake * Math.sin(t * 3.1), 0));
-        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(180 - s.yaw() - rikaYaw(t))));
-        ps.scale(scale, scale, scale);
-        c.submitCustomGeometry(ps, HER, (p, b) -> model.render(p, b, pose, LightCoordsUtil.pack(12, 13), 0xFFFFFFFF, OverlayTexture.NO_OVERLAY, true));
-        ps.popPose();
+        float shake = t > SHIELD && t < BURSTS || t > MEETS && t < DUST - 10 ? 0.05f : 0;
+        Vec3 where = s.at(rika(t).add(shake * Math.sin(t * 2.3), 0.15 + 0.12 * Math.sin(t * 0.09) + shake * Math.sin(t * 3.1), 0));
+        RikaScene.draw(c, ps, cam, -102, clips.sample(new PoseFrame()), where, s.yaw() + rikaYaw(t), SIZE, 1, t, HER, HER, LightCoordsUtil.pack(12, 13), 0xFFFFFFFF);
     }
 
     /** What it gathers to: the end of the hair. */

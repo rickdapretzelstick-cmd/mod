@@ -17,6 +17,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rika_motion as motion  # noqa: E402
 from gen_rika_anims import LOOP, P, ROOT, alive, ease, stance  # noqa: E402
 
 WHO = 'tools/rika_moves.py'
@@ -149,37 +150,118 @@ def pose(right=None, left=None, big=None, name='', after=None, **k):
     return p
 
 
-def sample(keys, b, ch, t):
-    zero = (0, 0, 0) if ch != 'scale' else (1, 1, 1)
-    g = lambda p: p.get(b, {}).get(ch, zero)  # noqa: E731
-    if t <= keys[0][0]:
-        return g(keys[0][1])
-    for (t0, a, _), (t1, z, e) in zip(keys, keys[1:]):
-        if t <= t1:
-            u = ease(e, (t - t0) / (t1 - t0))
-            return tuple(x + (y - x) * u for x, y in zip(g(a), g(z)))
-    return g(keys[-1][1])
+DONE = {}
+CALM = 60       # ms round a blow in which everything that lands it is where it was put
 
 
-def at_time(keys, t, end, shake=()):
-    out = {}
-    names = {}
+def whole(name):
+    """The clip worked out from end to end: {bone: {channel: value at each STEP}}."""
+    if name in DONE:
+        return DONE[name]
+    duration, keys, marks, shake, _ = BUILT[name]
+    t = np.arange(0, duration + motion.STEP, motion.STEP, float)
+    t[-1] = duration
+    hits = [m for m, v in marks.items() if v in ('contact', 'blow', 'second impact', 'reach') or v.startswith('slam')]
+    far = np.min([np.abs(t - m) for m in hits] or [t * 0 + 1e4], 0)
+    loose = motion.smooth(CALM * .4, 190, far)
+    ends = motion.smooth(0, 160, t) * motion.smooth(0, 260, duration - t)
+    chans = {}
     for _, p, _ in keys:
         for b, c in p.items():
-            names.setdefault(b, set()).update(c)
-    for b, chs in names.items():
-        # (All of her starts and ends together: the lag grows out of nothing and closes up again.)
-        k = min(1, t / 120, (end - t) / 160)
-        w = t + lead(b) * max(0, k)
+            chans.setdefault(b, set()).update(c)
+    for b in BONES:
+        if motion.give(b) and '_hand' in b:
+            chans.setdefault(b, set()).add('rot')
+    out = {}
+    for b, chs in chans.items():
         for ch in chs:
-            out.setdefault(b, {})[ch] = tuple(float(v) for v in sample(keys, b, ch, w))
+            zero = (1, 1, 1) if ch == 'scale' else (0, 0, 0)
+            # The hips go first and the fist last; nearer a blow they close up, and all of it is in that.
+            when = np.clip(t + lead(b) * (.9 + 1.0 * loose) * ends, 0, duration)
+            out.setdefault(b, {})[ch] = motion.curve([(k, p.get(b, {}).get(ch, zero), e) for k, p, e in keys], when)
     for a, z, much in shake:
-        if a < t < z:
-            s = much * math.sin(math.pi * (t - a) / (z - a)) ** .5
-            for b, k, f in (('head', 1, .19), ('chest', .4, .15), ('right_upper_arm', .5, .163), ('left_upper_arm', .5, .177), ('jaw', .6, .23)):
-                r = out.setdefault(b, {}).get('rot', (0, 0, 0))
-                out[b]['rot'] = (r[0] + s * k * math.sin(t * f), r[1] + s * k * .6 * math.sin(t * f * .7 + 1), r[2])
-    return out
+        k = np.where((t > a) & (t < z), np.sin(np.pi * np.clip((t - a) / (z - a), 0, 1)) ** .5, 0) * much
+        for b, m, f in (('head', 1, .19), ('chest', .4, .15), ('right_upper_arm', .5, .163), ('left_upper_arm', .5, .177), ('jaw', .6, .23)):
+            r = out.setdefault(b, {}).setdefault('rot', np.zeros((len(t), 3)))
+            r[:, 0] += k * m * np.sin(t * f)
+            r[:, 1] += k * m * .6 * np.sin(t * f * .7 + 1)
+    if name in WAITING:
+        still = stance()
+        # (Taken up from a different part of the idle for each: it only has to go on, not to match.)
+        for i, w in enumerate(t):
+            for b, c in alive((w + 3000) % LOOP).items():
+                for ch, v in c.items():
+                    r = out.setdefault(b, {}).setdefault(ch, np.zeros((len(t), 3)))
+                    r[i] += .6 * (np.array(v) - still.get(b, {}).get(ch, (0, 0, 0)))
+    pinned = [at_step(out, i) for i in range(len(t))] if name == 'rika_beam' else None
+    rot = {b: c['rot'] for b, c in out.items() if 'rot' in c}
+    free = {None: ends}
+    for b in rot:
+        if 'arm' in b or '_hand' in b:
+            # (Hands that are on the ground or round something stay there.)
+            free[b] = ends * loose * (.35 if name in ('rika_beam', 'rika_idle_peer', 'rika_idle_stretch') else .8)
+    motion.loosen(rot, {b: u for b, (_, u) in BONES.items()}, t, free)
+    for b, r in rot.items():
+        out[b]['rot'] = r
+    if '_air' not in name:
+        for side in ('right', 'left'):
+            off_floor(out, keys, side, t)
+    if name == 'rika_beam':
+        # Her mouth is where the beam comes from, whatever the rest of her does.
+        k = motion.smooth(900, 1100, t) * (1 - motion.smooth(4500, 4700, t))
+        for i in np.flatnonzero(k > 0):
+            d = (mouth(pinned[i]) - mouth(at_step(out, i))) * k[i]
+            out['body']['pos'][i] += (-d[0], d[1], d[2])
+    elif name not in WAITING:
+        give_way(out, t, hits, ends)
+    DONE[name] = (t, out)
+    return DONE[name]
+
+
+def off_floor(out, keys, side, t):
+    """A hand that swings through the floor is lifted over it; one that is meant to hit it, still does."""
+    floor = min([-3] + [hand_height(p, side) - 1 for _, p, _ in keys])
+    for _ in range(4):
+        deep = np.array([max(0, floor - hand_height(at_step(out, i), side)) for i in range(len(t))])
+        if deep.max() < .5:
+            return
+        # (Bent at the elbow, and taken up and put down again gently.)
+        w = np.hanning(19)
+        bump = np.array([max(deep[max(0, i - 7):i + 8]) for i in range(len(t))])
+        bump = np.convolve(np.pad(bump, 9, 'edge'), w / w.sum(), 'valid')
+        out[side + '_forearm']['rot'][:, 0] -= np.minimum(40, 2.6 * bump)
+
+
+def hand_height(p, side):
+    M, o = stand(p, CHAINS[side])[side + '_hand']
+    return min((M @ (BONES[side + '_hand'][0] + HAND + (0, 0, z)) + o)[1] for z in (0, -5))
+
+
+def at_step(out, i):
+    return {b: {ch: tuple(v[i]) for ch, v in c.items()} for b, c in out.items()}
+
+
+def give_way(out, t, hits, ends):
+    """Arms drawn long behind fast fists; and all of her pressed down by what she hits, and up again."""
+    for s in ('right', 'left'):
+        at = []
+        for i in range(len(t)):
+            M, o = stand(at_step(out, i), CHAINS[s])[s + '_hand']
+            at.append(M @ (BONES[s + '_hand'][0] + HAND) + o)
+        v = np.linalg.norm(np.gradient(np.array(at), t, axis=0), axis=1)
+        v = np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid')
+        k = .20 * np.tanh(v / .9) * ends
+        for h in hits:
+            k *= np.where(t >= h, 1 - .8 * np.exp(-(t - h) / 70), 1)
+        k = k[:, None]
+        for b, e in ((s + '_forearm', np.concatenate([1 - .4 * k, 1 + k, 1 - .4 * k], 1)), (s + '_hand', np.concatenate([1 / (1 - .4 * k), 1 / (1 + k), 1 / (1 - .4 * k)], 1))):
+            out.setdefault(b, {})['scale'] = out.get(b, {}).get('scale', 1) * e
+    q = np.zeros(len(t))
+    for h in hits:
+        w = np.maximum(0, t - h)
+        q += np.where(t > h, np.sin(np.minimum(w / 45, 1) * np.pi / 2) * np.exp(-w / 110) * np.cos(w / 62), 0) * (.085 if len(hits) < 5 else .05)
+    q = (q * ends)[:, None]
+    out.setdefault('body', {})['scale'] = out.get('body', {}).get('scale', 1) * np.concatenate([1 + .55 * q, 1 - q, 1 + .55 * q], 1)
 
 
 BUILT, WAITING = {}, set()
@@ -195,7 +277,7 @@ def write(name):
     times = {0, duration} | set(marks)
     for t in range(0, duration, 20):
         near = any(-160 <= t - m <= 180 for m in marks)
-        if near or t % (60 if name in WAITING else 40) == 0:
+        if near or t % 40 == 0:
             times.add(t)
     old = json.load(open(os.path.join(ROOT, name + '.json')))
     d = {'name': name, 'rig': 'rika', 'reference': old.get('reference', ''), 'duration': duration, 'blendIn': 60, 'blendOut': 250, 'priority': 'SPECIAL', **meta, 'authored': WHO, 'keys': []}
@@ -203,7 +285,7 @@ def write(name):
         k = {'t': t}
         if t in marks:
             k['marker'] = marks[t]
-        k['bones'] = {b: {**{c: [round(x, 2) for x in v] for c, v in ch.items()}, 'ease': 'LINEAR'} for b, ch in moving(name, t).items()}
+        k['bones'] = {b: {**{c: [round(x, 3 if c == 'scale' else 1) for x in v] for c, v in ch.items()}, 'ease': 'LINEAR'} for b, ch in moving(name, t).items()}
         d['keys'].append(k)
     with open(os.path.join(ROOT, name + '.json'), 'w') as f:
         json.dump(d, f, separators=(',', ':'))
@@ -447,18 +529,12 @@ def restless():
 
 
 def moving(name, t):
-    """Her, at {t} ms of a clip: a restless moment is laid over the breath and sway of her idle."""
-    duration, keys, marks, shake, _ = BUILT[name]
-    out = at_time(keys, t, duration, shake)
-    if name in WAITING:
-        still = stance()
-        # (Taken up from a different part of the idle for each: it only has to go on, not to match.)
-        for b, c in alive((t + 3000) % LOOP).items():
-            for ch, v in c.items():
-                was = out.get(b, {}).get(ch, (0, 0, 0))
-                rest = still.get(b, {}).get(ch, (0, 0, 0))
-                out.setdefault(b, {})[ch] = tuple(w + .6 * (x - y) for w, x, y in zip(was, v, rest))
-    return out
+    """Her, at {t} ms of a clip."""
+    T, out = whole(name)
+    t = min(max(t, 0), T[-1])
+    i = min(int(t // motion.STEP), len(T) - 2)
+    u = (t - T[i]) / (T[i + 1] - T[i])
+    return {b: {ch: tuple(float(x) for x in v[i] * (1 - u) + v[i + 1] * u) for ch, v in c.items()} for b, c in out.items()}
 
 
 def hands():
@@ -532,7 +608,7 @@ def picture(name, times, out, model='rika_voxel', cell=330, yaw=(-52, 90)):
         st = stand(moving(name, t))
         X = P0.copy()
         for b, ix in where.items():
-            M, q = st[b]
+            M, q = st.get(b) or st["head"]
             X[ix] = P0[ix] @ M.T + q
         extra, ec = [X], [C]
         for (x, y, z) in WHOM.get(name, []):

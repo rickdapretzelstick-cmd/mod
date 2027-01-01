@@ -7,24 +7,21 @@ import dev.rick.jjk.client.anim.AnimPlayer;
 import dev.rick.jjk.client.anim.Clip;
 import dev.rick.jjk.client.anim.HandPos;
 import dev.rick.jjk.client.anim.PoseFrame;
-import dev.rick.jjk.client.model.BbModel;
-import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.client.render.ClientBeam;
 import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.client.render.LessonLayer;
 import dev.rick.jjk.client.render.LoveBeams;
 import dev.rick.jjk.client.render.PurpleMass;
-import dev.rick.jjk.client.render.RikaRenderer;
 import dev.rick.jjk.client.render.YutaGear;
 import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.sanctum.Script;
 import dev.rick.jjk.sanctum.Stage;
+import dev.rick.jjk.client.render.RikaScene;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -197,9 +194,8 @@ final class PureLoveScene extends Scene {
 
     /** Rika: a shape in the dark, to start with, and two rows of teeth; and then all of her. */
     private static void her(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, Quaternionf face, float t) {
-        BbModel model = BbModels.get("rika");
         Clip rise = AnimLibrary.get("love_rika_rise"), guard = AnimLibrary.get("love_rika_guard"), hold = AnimLibrary.get("love_rika_hold"), fire = AnimLibrary.get("love_rika_fire"), last = AnimLibrary.get("love_rika_last");
-        if (model == null || rise == null || guard == null || hold == null || fire == null || last == null) return;
+        if (rise == null || guard == null || hold == null || fire == null || last == null) return;
         AnimPlayer clips = new AnimPlayer();
         int[] when = {COMES, COMES + 140, REACH, LOOSE, DUST - 10};
         Clip[] what = {rise, guard, hold, fire, last};
@@ -208,20 +204,15 @@ final class PureLoveScene extends Scene {
             clips.advance(((i + 1 < when.length ? Math.min(t, when[i + 1]) : t) - when[i]) * 50);
         }
         boolean shape = t < COMES;
-        BbModel.Posing pose = RikaRenderer.posing(clips.sample(new PoseFrame()));
         float come = Mth.clamp((t - COMES) / 52, 0, 1), up = 1 - (1 - come) * (1 - come), alpha = herAlpha(t);
         // (Before she comes she is only a darkness that has her outline, further back, over the hall.)
         Vec3 where = shape ? new Vec3(0, -1.0, -9.5) : HER.add(0, -9.2 * (1 - up), 0);
         if (t >= LOOSE && t < DUST) where = where.add(0.04 * Math.sin(t * 2.3), 0.05 * Math.sin(t * 3.1), -0.25);
         if (shape) alpha = 0.86f * Mth.clamp((t - HEARD + 20) / 40, 0, 1) * (1 - Mth.clamp((t - COMES + 10) / 10, 0, 1));
         if (alpha <= 0.02f) return;
-        float scale = RikaRenderer.SCALE * SIZE * (shape ? 1.15f : 1);
         int color = Math.round(alpha * 255) << 24 | (shape ? 0x0A060C : 0xFFFFFF);
-        at(ps, cam, s, where);
-        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(180 - s.yaw())));
-        ps.scale(scale, scale, scale);
-        c.submitCustomGeometry(ps, alpha < 0.99f ? THIN_HER : WHOLE_HER, (p, b) -> model.render(p, b, pose, LightCoordsUtil.FULL_BRIGHT, color, OverlayTexture.NO_OVERLAY, true));
-        ps.popPose();
+        // (She is whole by WHOLE: her face has split open and the eye is out.)
+        RikaScene.draw(c, ps, cam, -101, clips.sample(new PoseFrame()), s.at(where), s.yaw(), SIZE * (shape ? 1.15f : 1), RikaScene.opened(t - WHOLE + 26), t, WHOLE_HER, THIN_HER, LightCoordsUtil.FULL_BRIGHT, color);
         // The dark she comes up out of.
         float pool = Mth.clamp((t - LIT) / 20, 0, 1) * (1 - Mth.clamp((t - OVER) / 60, 0, 1));
         if (pool > 0) {

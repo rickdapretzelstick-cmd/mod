@@ -106,6 +106,7 @@ public class HushClientTest implements FabricClientGameTest {
     }
 
     private static int rival;
+    private static net.minecraft.world.entity.Mob attacker;
     private static double[] mark;
     private static final boolean FILMING = System.getenv("JJK_FILM") != null;
 
@@ -146,6 +147,36 @@ public class HushClientTest implements FabricClientGameTest {
             case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
             case "play" -> play(ctx, w[1]);
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
+            // A first death: somebody who is nobody yet, with what was that fighter's on them and a zombie in front ("nobody yuta");
+            // struck down by it ("struck"); and who they think of ("answer yuta").
+            case "nobody" -> server.runOnServer(srv -> {
+                var p = srv.getPlayerList().getPlayers().getFirst();
+                dev.rick.jjk.core.character.CharacterService.assign(p, null);
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.getInventory().clearContent();
+                p.getInventory().add(new net.minecraft.world.item.ItemStack(dev.rick.jjk.firstdeath.Keepsakes.of(dev.rick.jjk.firstdeath.Thought.valueOf(w[1].toUpperCase(java.util.Locale.ROOT)))));
+                var m = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("zombie")).create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                var at = p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, p.getYRot()).scale(1.7));
+                m.setPos(at);
+                m.setYRot(p.getYRot() + 180);
+                m.setYHeadRot(p.getYRot() + 180);
+                m.setYBodyRot(p.getYRot() + 180);
+                m.setNoAi(true);
+                m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARVED_PUMPKIN));
+                p.level().addFreshEntity(m);
+                attacker = m;
+            });
+            case "struck" -> server.runOnServer(srv -> {
+                var p = srv.getPlayerList().getPlayers().getFirst();
+                var foe = attacker;
+                System.out.println("[hush] struck: " + p.position() + " by " + foe.position() + " gone " + foe.getRemovalReason());
+                dev.rick.jjk.config.JJKConfig.get().firstDeath.enabled = true;
+                p.hurtServer(p.level(), p.damageSources().mobAttack(foe), 1000);
+                dev.rick.jjk.config.JJKConfig.get().firstDeath.enabled = false;
+                foe.setNoAi(false);
+            });
+            case "answer" -> server.runOnServer(srv -> dev.rick.jjk.firstdeath.FirstDeath.answer(srv.getPlayerList().getPlayers().getFirst(),
+                    dev.rick.jjk.firstdeath.Thought.valueOf(w[1].toUpperCase(java.util.Locale.ROOT)).ordinal()));
             default -> server.runCommand("execute as @p at @s run " + line);
         }
     }

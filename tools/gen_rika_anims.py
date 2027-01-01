@@ -65,36 +65,37 @@ def alive(t):
     w = 2 * pi * t / LOOP
     u = 2 * t / LOOP
     p = stance()
-    b, late, later = breath(u) - .5, breath(u - .05) - .5, breath(u - .1) - .5
-    # She leans on one side, stays there, and goes over to the other.
-    side = lambda d: math.tanh(1.9 * sin(w - d)) / math.tanh(1.9)  # noqa: E731
-    a, c, d = side(0), side(.28), side(.55)
-    clack, cock = dip(t, SNAPS[0], 90, 60, 420), dip(t, SNAPS[1], 130, 720, 620)
-    add(p, 'body', (-2.0 * b + 1.4 * sin(2 * w + .6), 7.0 * a, -5.5 * a), (2.8 * a, 3.0 * b + 1.3 * cos(2 * w), 1.6 * sin(w + .8)))
-    add(p, 'spine', (-3.0 * b, 3.5 * c, 5.0 * c))
-    add(p, 'chest', (-9.0 * b, 3.0 * c, 4.0 * d))
-    add(p, 'neck', (5.0 * late + 2.0 * clack, -5.0 * d, -2.0 * d))
-    add(p, 'head', (4.0 * later + 2.0 * sin(3 * w) - 6 * clack - 5 * cock, -7.5 * side(.8) + 9 * cock, -3.0 * d + 5 * sin(w + 2) - 21 * cock))
+    # One wave, twice a loop, out of her hips and up through her; each part has it a little after what it stands on. Under it her weight
+    # rolls from side to side once, and she drifts round a figure of eight in the air.
+    wave = lambda d: sin(2 * w - d) + .28 * sin(4 * w - 2 * d + .7)  # noqa: E731
+    roll = lambda d: sin(w - d) + .22 * sin(3 * w - 2.2 * d + .4)  # noqa: E731
+    full = lambda d: breath(u - d) - .5  # noqa: E731
+    clack, cock = dip(t, SNAPS[0], 90, 60, 520), dip(t, SNAPS[1], 130, 620, 800)
+    add(p, 'body', (4.5 * wave(0), 11.0 * roll(0), -8.0 * roll(.15)), (6.5 * roll(-.35), 4.6 * wave(-.9), 3.4 * sin(2 * w + .4) + 2 * sin(w + 1)))
+    add(p, 'spine', (6.0 * wave(.55), 5.0 * roll(.35), 6.5 * roll(.5)))
+    add(p, 'chest', (7.5 * wave(1.1) - 7.0 * full(0), 5.0 * roll(.6), 6.0 * roll(.85)))
+    add(p, 'neck', (-6.0 * wave(1.6) + 5 * full(.04) + 2 * clack, -8.0 * roll(.9), -4.0 * roll(1.15)))
+    add(p, 'head', (-8.5 * wave(2.1) + 3 * full(.1) - 6 * clack - 6 * cock, -11.0 * roll(1.25) + 10 * cock, -6.0 * roll(1.5) + 5 * sin(3 * w + 2) - 20 * cock))
     # Out through the teeth; once in a while they shut with a clack.
-    add(p, 'jaw', (12 - 13 * later + 1.4 * sin(9 * w) - 17 * clack + 7 * cock, 0, 1.5 * sin(3 * w)))
+    add(p, 'jaw', (13 - 15 * full(.12) + 4 * wave(2.7) - 18 * clack + 8 * cock, 0, 2.5 * roll(1.9)))
     for s, m in SIDES:
-        o = 0 if m > 0 else .9
-        k = max(0, m * c)       # the side she has her weight on
-        add(p, s + '_shoulder', (0, 0, -m * (9.0 * late + 5.0 * k)))
-        add(p, s + '_upper_arm', (6.0 * side(.7 + o) - 5 * b, 0, -m * (4.0 + 5.0 * late + 5.0 * k)))
-        add(p, s + '_forearm', (8.0 * side(1.1 + o) - 5 * k, 4 * m * sin(2 * w - o), 0))
-        add(p, s + '_hand', (12.0 * side(1.5 + o), 0, 5 * m * sin(2 * w - 1.6 - o)))
+        # (The two arms never keep time with each other.)
+        o = 0 if m > 0 else 1.15
+        add(p, s + '_shoulder', (3 * wave(1.3 + o), 4 * m * roll(.8), -m * (11.0 * full(.05) + 5.0 * m * roll(.9))))
+        add(p, s + '_upper_arm', (13.0 * wave(1.7 + o) + 8 * roll(1.1 + o), 6 * m * wave(2 + o), -m * (6.0 + 9.0 * full(.08) + 9.0 * wave(2.2 + o))))
+        add(p, s + '_forearm', (-7 + 15.0 * wave(2.5 + o), 6 * m * roll(1.6 + o), 0))
+        add(p, s + '_hand', (22.0 * wave(3.3 + o), 0, 11 * m * roll(2.1 + o)))
         for i in range(1, 5):
-            # The claws drum on nothing, little finger first, and stretch out again.
-            q = max(0, sin(2 * w - 1.2 - .5 * (5 - i) - 1.7 * o)) ** 2
-            add(p, '%s_finger_%d' % (s, i), (-6 + 34 * q + 3 * sin(5 * w + i) + 14 * cock * (m > 0), 0, 0))
-        add(p, s + '_thumb', (2 + 16 * max(0, sin(2 * w - .7 - 1.7 * o)) ** 2, 0, 0))
+            # The claws open and close one after another, little finger first.
+            q = .5 + .5 * sin(2 * w - 3.6 - .55 * (5 - i) - o)
+            add(p, '%s_finger_%d' % (s, i), (-14 + 42 * q * q + 14 * cock * (m > 0), 0, 0))
+        add(p, s + '_thumb', (-4 + 22 * (.5 + .5 * sin(2 * w - 3.2 - o)) ** 2, 0, 0))
         for i in range(5):
-            add(p, '%s_crest_%d' % (s, i), (5.0 * breath(u - .08 - .02 * i) - 3 + 9 * cock - 5 * clack, 0, m * (2.6 * sin(w - .6 * i) - 3 * cock * i / 4)))
+            add(p, '%s_crest_%d' % (s, i), (7.0 * wave(2.4 + .35 * i) + 3 + 9 * cock - 5 * clack, 0, m * (5.0 * roll(1.6 + .4 * i) - 3 * cock * i / 4)))
     for i in range(12):
-        k = .45 + .8 * i / 12
-        # It swings against her, and the end of it never keeps still.
-        add(p, 'tail_%d' % i, (3.4 * k * sin(2 * w - .5 * i) - 2.5 * late, (10.0 * k * math.tanh(1.5 * sin(w - .42 * i - .5)) + 7 * (i / 11) ** 3 * sin(4 * w - .3 * i)), 2.4 * k * sin(w - .5 * i + 1)))
+        # The same wave goes down her tail, and grows.
+        k = .5 + i / 11
+        add(p, 'tail_%d' % i, (6.0 * k * sin(2 * w - .62 * i - .6), 12.5 * k * sin(w - .5 * i - .4) + 4.5 * k * sin(2 * w - .8 * i), 4 * k * sin(w - .5 * i + 1)))
     return p
 
 

@@ -52,14 +52,23 @@ final class RikaForm {
 
     static BbModel.Posing over(RikaEntity e, BbModel.Posing under, float now, float lookYaw, float lookPitch) {
         float u = at(e, now);
-        if (!RikaRenderer.voxel) return under;
+        return RikaRenderer.voxel ? shown(u, e.getId(), under, now, lookYaw, lookPitch) : under;
+    }
+
+    /** How far she is out, {@code ticks} after she began to come out: what a scene gives {@link #shown}. */
+    static float opened(float ticks) {
+        return Mth.clamp(ticks / OPEN, 0, 1);
+    }
+
+    /** Her pose, {@code u} of the way from the apparition to all of her. */
+    static BbModel.Posing shown(float u, int id, BbModel.Posing under, float now, float lookYaw, float lookPitch) {
         float part = step(0.12f, 0.5f, u), gone = 1 - step(0.45f, 0.75f, u), thin = 1 - step(0.15f, 0.4f, u), up = back(0.4f, 0.95f, u), grown = back(0.3f, 0.9f, u);
         float bare = u <= 0 ? 0 : 0.72f + 0.28f * back(0.2f, 0.55f, u), eye = 0.5f + 0.5f * back(0.4f, 0.7f, u);
         // Her eye goes where she looks, in jumps, and never quite stops.
         int beat = Mth.floor(now / 23f);
         float to = step(0, 0.16f, now / 23f - beat);
-        float ex = Mth.clamp(lookPitch * 0.5f, -12, 12) + Mth.lerp(to, dart(e, beat - 1, 0), dart(e, beat, 0)) + Mth.sin(now * 2.1f) * 0.6f;
-        float ey = Mth.clamp(lookYaw * 0.5f, -14, 14) + Mth.lerp(to, dart(e, beat - 1, 1), dart(e, beat, 1));
+        float ex = Mth.clamp(lookPitch * 0.5f, -12, 12) + Mth.lerp(to, dart(id, beat - 1, 0), dart(id, beat, 0)) + Mth.sin(now * 2.1f) * 0.6f;
+        float ey = Mth.clamp(lookYaw * 0.5f, -14, 14) + Mth.lerp(to, dart(id, beat - 1, 1), dart(id, beat, 1));
         return new BbModel.Posing() {
             @Override
             public float @Nullable [] rot(String bone) {
@@ -70,12 +79,6 @@ final class RikaForm {
                     x = -14 * part;
                     y = -78 * m * part;
                     z = 24 * m * part;
-                } else if (bone.contains("_mane_")) {
-                    int m = bone.startsWith("right") ? 1 : -1, at = bone.indexOf("_mane_") + 6, i = bone.charAt(at) - '0', k = bone.length() > at + 1 ? bone.charAt(at + 2) - '0' : 0;
-                    // Coiled up tight, and it unrolls; then it never lies still.
-                    float w = now * 0.11f + i * 1.7f + (m > 0 ? 2.4f : 0) - k * 0.9f;
-                    z = m * ((1 - up) * (k == 0 ? -20 : 62) + (4 + 4 * k) * Mth.sin(w));
-                    x = (3 + 2 * k) * Mth.sin(w * 0.8f + 1);
                 } else if (bone.equals("eye")) {
                     x = ex;
                     y = ey;
@@ -116,8 +119,8 @@ final class RikaForm {
         };
     }
 
-    private static float dart(RikaEntity e, int beat, int axis) {
-        int h = (e.getId() * 31 + beat) * 0x9E3779B1 + axis * 0x5F356495;
+    private static float dart(int id, int beat, int axis) {
+        int h = (id * 31 + beat) * 0x9E3779B1 + axis * 0x5F356495;
         h ^= h >>> 15;
         // (Mostly straight ahead.)
         return (h & 3) != 0 ? 0 : ((h >>> 8 & 255) / 255f - 0.5f) * 26;

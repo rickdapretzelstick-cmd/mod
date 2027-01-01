@@ -7,8 +7,6 @@ import dev.rick.jjk.client.anim.AnimLibrary;
 import dev.rick.jjk.client.anim.AnimPlayer;
 import dev.rick.jjk.client.anim.Clip;
 import dev.rick.jjk.client.anim.PoseFrame;
-import dev.rick.jjk.client.model.BbModel;
-import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.client.render.RikaRenderer;
 import dev.rick.jjk.firstdeath.Keepsakes;
@@ -17,6 +15,7 @@ import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.sanctum.BrokenMile;
 import dev.rick.jjk.sanctum.Script;
 import dev.rick.jjk.sanctum.Stage;
+import dev.rick.jjk.client.render.RikaScene;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -88,9 +87,8 @@ final class BrokenMileScene extends Scene {
 
     /** Rika as she is everywhere else in the game ({@link RikaRenderer}), whole, in this scene's own two clips. */
     private static void drawRika(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float t) {
-        BbModel model = BbModels.get("rika");
         Clip loom = AnimLibrary.get("mile_rika_loom"), bend = AnimLibrary.get("mile_rika_bend");
-        if (model == null || loom == null || bend == null) return;
+        if (loom == null || bend == null) return;
         AnimPlayer clips = new AnimPlayer();
         clips.play(loom, 1);
         clips.advance((Math.min(t, OPEN) - WAITS) * 50);
@@ -98,14 +96,8 @@ final class BrokenMileScene extends Scene {
             clips.play(bend, 1);
             clips.advance((t - OPEN) * 50);
         }
-        BbModel.Posing pose = RikaRenderer.posing(clips.sample(new PoseFrame()));
-        Vec3 o = s.at(rika(t));
-        ps.pushPose();
-        ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
-        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(180 - s.yaw() - rikaYaw(t))));
-        ps.scale(RikaRenderer.SCALE, RikaRenderer.SCALE, RikaRenderer.SCALE);
-        c.submitCustomGeometry(ps, RIKA, (p, b) -> model.render(p, b, pose, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, OverlayTexture.NO_OVERLAY, true));
-        ps.popPose();
+        // (Newly cursed, she has the face he first sees her with: what is under it waits for Pure Love.)
+        RikaScene.draw(c, ps, cam, -103, clips.sample(new PoseFrame()), s.at(rika(t)), s.yaw() + rikaYaw(t), 1, 0, t, RIKA, RIKA, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF);
     }
 
     private static void drawVan(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, Vec3 at, float turn, float t) {

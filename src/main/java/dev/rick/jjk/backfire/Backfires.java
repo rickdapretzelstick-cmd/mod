@@ -232,7 +232,8 @@ final class Backfires {
                 fx("bf_roar", r.position().add(0, 3, 0), ahead.scale(-1), r.getId());
                 Fx.shake(level, user.position(), 40, 1.2f, 24);
             }
-            if (age == STRIKES - 5 && r != null) Anim.playOn(r, "rika_smash", 1.3f);
+            // (Its blow is 700 ms in.)
+            if (age == STRIKES - 9 && r != null) Anim.playOn(r, "rika_smash", 1.55f);
             if (age == STRIKES) {
                 Anim.play(user, "bf_yuta_fell");
                 fx("bf_struck", user.position().add(0, 1.1, 0), ahead.scale(-1), 1f);
