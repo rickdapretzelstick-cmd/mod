@@ -201,6 +201,12 @@ public final class Phasing {
         if (!now.torn.isEmpty()) c.submitCustomGeometry(ps, Glow.SOLID, (p, b) -> bars(p, b, now.torn));
     }
 
+    /** Only what there is of it that is solid, all one colour. */
+    public static void shape(PoseStack ps, SubmitNodeCollector c, BbModel model, BbModel.Posing pose, float yaw, Now now, RenderType flat, int color) {
+        if (now.there) one(ps, c, model, pose, Vec3.ZERO, yaw, now.look, flat, 0xF000F0, color);
+        if (now.smear != null) smeared(ps, c, model, now.smear, flat, 0xF000F0);
+    }
+
     private static void smeared(PoseStack ps, SubmitNodeCollector c, BbModel model, Drawn d, RenderType type, int light) {
         Matrix4f here = new Matrix4f(ps.last().pose());
         Vec3 stands = d.it.path.from().subtract(d.off);

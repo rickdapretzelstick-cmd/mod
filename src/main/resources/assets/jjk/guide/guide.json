@@ -228,6 +228,7 @@
       {"h": "The short way"},
       {"recipe": ["minecraft:nether_star"], "use": true},
       {"p": "Use a **nether star** as any fighter. It takes you straight to your scene, and brings you back after. It is used up."},
+      {"p": "**Yuji** has to beat the **Finger Bearer** first. Lose, and you wake up at home with your star."},
       {"tip": "If Sukuna gets out, get away. What he levels mends itself; you don't."}
     ]},
 

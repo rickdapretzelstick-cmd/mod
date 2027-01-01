@@ -124,9 +124,20 @@ public class HushClientTest implements FabricClientGameTest {
     }
 
     /** The nearest Finger Bearer is up to this for so many ticks ("LOOM 60"), or is struck from where the player stands ("HIT 10"). */
+    private static dev.rick.jjk.bearer.Bout bout;
+
     private static void bearer(net.minecraft.server.MinecraftServer srv, String what) {
         String[] a = what.split(" ");
         var p = srv.getPlayerList().getPlayers().getFirst();
+        // (Its own hall, round where they stand.)
+        if (a[0].equals("BOUT")) {
+            if (bout == null) net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+                if (bout != null) bout.step();
+            });
+            bout = dev.rick.jjk.bearer.Bout.open(p, p.level(), dev.rick.jjk.bearer.Bout.under(p.level(), p.blockPosition()));
+            p.teleportTo(p.level(), bout.start().x, bout.start().y, bout.start().z, java.util.Set.of(), 0, 0, true);
+            return;
+        }
         for (var e : p.level().getEntitiesOfClass(dev.rick.jjk.bearer.FingerBearer.class, p.getBoundingBox().inflate(40))) {
             if (a[0].equals("HIT")) e.hurtServer(p.level(), dev.rick.jjk.registry.ModDamageTypes.source(p.level(), dev.rick.jjk.registry.ModDamageTypes.MELEE, p, p), Float.parseFloat(a[1]));
             else if (a[0].equals("MINDS")) e.setMinds(Boolean.parseBoolean(a[1]));

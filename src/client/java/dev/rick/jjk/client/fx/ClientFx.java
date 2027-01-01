@@ -124,6 +124,14 @@ public final class ClientFx {
             dev.rick.jjk.client.bearer.FingerBearerRenderer.ends(p.entityId());
             return;
         }
+        if (p.id().equals("bearer_crater")) {
+            dev.rick.jjk.client.bearer.FingerBearerRenderer.crater(pos, dir, s);
+            return;
+        }
+        if (p.id().equals("bearer_sever")) {
+            dev.rick.jjk.client.bearer.FingerBearerRenderer.severed(pos, dir);
+            return;
+        }
         // An awakening gone wrong. (A Black Flash's own are bf_ too: BlackFlashFx's.)
         if (p.id().startsWith("bf_") && !BlackFlashFx.owns(p.id())) {
             BackfireFx.play(p, mc, level, pos, dir, s, mine, now);

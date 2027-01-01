@@ -438,6 +438,96 @@ def kneel():
     return clip('kneel', 3000, [(0, pose(**LOOSE)), (260, sag), (560, down), (900, down), (1300, hands), (1900, hands), (2300, up), (3000, up)], shake=[(2100, 3000, 2)], breath=.5, blend=60)
 
 
+# ---- What it does on screen, and why there is nothing else in here: docs/FINGER_BEARER.md.
+
+def laugh():
+    """You got one in. It looks at where; at you; and then its head goes back and its whole chest laughs, from 700 on. Nobody near it stays on their feet."""
+    see = dict(torso=(-3, 0, 2), head=(30, 0, 10), jaw=3, arm=(0, 0, 8), curl=20, foot=(1.3, 0, 0, 0, 18))
+    breath = dict(torso=(-2, 0, 0), head=(14, 0, -6), jaw=10, arm=(-14, 0, 14), forearm=(-50, 0, 0), curl=60, foot=(1.5, 0, 0, 0, 20))
+    out = [(0, pose(**LOOSE)), (230, pose(**LOOSE | see)), (400, pose(**LOOSE | see)), (600, pose(**LOOSE | breath))]
+    for i in range(10):
+        k, d = i % 2, 1 - i / 16
+        out.append((700 + 115 * i, pose(**LOOSE | dict(at=(0, -.3 + .35 * k, .4), body=(-4, 0, 0), torso=(-20 + 8 * k * d, 2, 2), head=(-24 + 11 * k * d, 4, -6 + 3 * k), jaw=46 - 20 * k * d, arm=(2, 0, 58 - 7 * k), forearm=(-26, 0, 16 + 8 * k), hand=(-8, 0, 12 * k), curl=10 + 16 * k, spread=15, twist=-76, foot=(1.5, 0, 0, 0, 20)))))
+    out += [(1950, pose(**LOOSE | dict(torso=(-9, 0, -2), head=(16, 0, -18), jaw=12, arm=(2, 0, 16), curl=18, foot=(1.3, 0, 0, 0, 18)))), (2300, pose(**LOOSE))]
+    return clip('laugh', 2300, out, breath=.2, blend=80)
+
+
+def sever():
+    """It doesn't even look: two fingers, up and across, at 450; and it turns its head to see whether you have noticed yet."""
+    up = dict(torso=(-5, -8, 0), head=(10, -14, 6), jaw=2, arm_right=(-46, 30, 0), forearm_right=(-104, 0, 0), hand_right=(-20, 0, 0), curl_right=80, point_right=.9)
+    cut = dict(torso=(-3, -18, -2), head=(8, -10, 4), jaw=2, arm_right=(-80, -18, -34), forearm_right=(-8, 0, 0), hand_right=(18, 0, 0), curl_right=74, point_right=1.05)
+    held = dict(cut) | dict(head=(8, -6, 2))
+    sees = dict(cut) | dict(torso=(-7, -12, 0), head=(18, 14, 26), jaw=16, arm_right=(-58, -10, -40), forearm_right=(-22, 0, 0))
+    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
+    return clip('sever', 1300, [(0, pose(**LOOSE)), (230, P_(up)), (350, P_(up)), (430, P_(cut)), (600, P_(held)), (790, P_(sees)), (1000, P_(sees)), (1300, pose(**LOOSE))], breath=.1, blend=40)
+
+
+def punch():
+    """All of it goes into one fist, held back behind it, and it looks at you over its shoulder all the while. It goes at 1000; at 1300 that lands. Its
+    arm stays where it put it."""
+    feet = dict(foot_left=(1.0, 0, -2.6, 0, 8), foot_right=(1.3, 0, 2.6, 10, 26))
+    back = dict(feet) | dict(body=(0, 16, 0), at=(-.3, -.6, .8), torso=(-7, 34, -4), head=(14, -48, 0), jaw=4, arm_right=(40, 0, -30), forearm_right=(-92, 0, 0), curl_right=88, arm_left=(-62, 0, 12), forearm_left=(-20, 0, 0), curl_left=8, spread_left=14)
+    full = dict(back) | dict(torso=(-10, 42, -5), head=(16, -56, 4), jaw=16, arm_right=(50, 0, -34), at=(-.4, -.9, 1.1))
+    hit = dict(feet) | dict(body=(2, -16, 0), at=(.2, -1.0, -1.6), torso=(0, -36, 3), head=(12, 46, 0), jaw=32, arm_right=(-66, 38, 0), forearm_right=(-2, 0, 0), curl_right=90, arm_left=(36, 0, 26), forearm_left=(-44, 0, 0), foot_right=(1.3, 0, 2.6, 34, 26))
+    stay = dict(hit) | dict(torso=(-2, -32, 2), head=(18, 38, 12), jaw=6)
+    look = dict(hit) | dict(torso=(-4, -28, 2), head=(22, 30, -10), jaw=2)
+    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
+    return clip('punch', 2500, [(0, pose(**LOOSE)), (260, P_(back)), (700, P_(full)), (1150, P_(full)), (1260, P_(hit)), (1500, P_(hit)), (1750, P_(stay)), (2050, P_(look)), (2500, pose(**LOOSE))], shake=[(500, 1150, 1.1), (1260, 1450, 1.6)], breath=.1, blend=60)
+
+
+def pour():
+    """As its blast; only it doesn't stop. From 800 to 3000 it leans on it, and its other arm opens: look at that, will you."""
+    R_ = dict(foot_left=(1.0, 0, 1.2, 0, 24), foot_right=(1.1, 0, -2.4, 0, 8))
+    draw = dict(R_) | dict(at=(-.4, -.7, .5), body=(-2, 10, 0), torso=(-4, 14, 2), head=(6, -22, 6), arm_right=(-38, 0, -10), forearm_right=(-78, 0, 0), hand_right=(10, 0, 0), curl_right=64, twist_right=40, arm_left=(6, 0, 7))
+    full = dict(R_) | dict(at=(-.2, -1.1, -.4), body=(2, -9, 0), torso=(-6, -17, -2), head=(12, 23, 24), arm_right=(-86, 0, 6), forearm_right=(-6, 0, 0), hand_right=(-74, 0, 0), curl_right=-2, spread_right=17, twist_right=86, jaw=8, arm_left=(6, 0, 10))
+    kick = dict(full) | dict(at=(0, -1.5, 1.3), body=(-5, 0, 0), torso=(-11, 2, 2), head=(8, 6, 10), arm_right=(-97, 0, -2), forearm_right=(-28, 0, 0), hand_right=(-78, 0, 0), jaw=28)
+    a = dict(full) | dict(at=(0, -1.2, .4), body=(-1, -4, 0), torso=(-9, -9, 2), head=(10, 13, 16), arm_right=(-90, 0, 3), forearm_right=(-14, 0, 0), hand_right=(-74, 0, 0), jaw=22, arm_left=(0, 0, 52), forearm_left=(-20, 0, 10), curl_left=12, spread_left=15)
+    b = dict(a) | dict(torso=(-11, -6, -3), head=(6, 10, -14), jaw=36, arm_left=(4, 0, 68), forearm_left=(-10, 0, 16))
+    drop = dict(R_) | dict(at=(0, -.5, .2), torso=(-4, 2, 0), head=(12, 0, -14), arm_right=(-30, 0, -8), forearm_right=(-34, 0, 0), hand_right=(24, 0, 0), curl_right=30, twist_right=20, jaw=4)
+    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
+    return clip('pour', 3800, [(0, pose(**LOOSE)), (230, P_(draw)), (480, P_(full)), (760, P_(full)), (860, P_(kick)), (1100, P_(a)), (1700, P_(b)), (2250, P_(a)), (2800, P_(b)), (3000, P_(a)), (3350, P_(drop)), (3800, pose(**LOOSE))], shake=[(480, 800, .9), (850, 3000, 1.7)], breath=.2, blend=80)
+
+
+def drive():
+    """A hand out of nowhere, at 300, and it has you up by the collar; its head goes over on one side: well? At 850 they are both gone; and at 950 there
+    was a wall. It lets you drop off it, and lets its hand hang open."""
+    feet = dict(foot_left=(1.0, 0, -1.8, 0, 8), foot_right=(1.2, 0, 2.0, 14, 24))
+    reach = dict(torso=(-3, 20, 0), head=(10, -20, 0), jaw=2, arm_left=(-30, 0, 6), forearm_left=(-80, 0, 0), hand_left=(-20, 0, 0), curl_left=4, spread_left=16, arm_right=(6, 0, -8))
+    has = dict(torso=(-3, 16, 0), head=(10, -16, 0), jaw=4, arm_left=(-98, -18, 0), forearm_left=(-10, 0, 0), hand_left=(-16, 0, 0), curl_left=62, spread_left=4, arm_right=(8, 0, -10))
+    well = dict(has) | dict(torso=(-7, 12, 3), head=(8, -10, 28), jaw=18)
+    go = dict(has) | dict(feet) | dict(at=(0, -.8, -1.2), body=(6, 0, 0), torso=(4, 24, 0), head=(4, -22, 0), jaw=30, arm_left=(-96, -26, 0), forearm_left=(0, 0, 0))
+    there = dict(go) | dict(at=(0, -1.0, -1.6), torso=(2, 28, 2), jaw=40)
+    done = dict(feet) | dict(torso=(-7, 6, 0), head=(20, -6, 14), jaw=8, arm_left=(-58, -6, 0), forearm_left=(-26, 0, 0), hand_left=(22, 0, 0), curl_left=2, spread_left=15)
+    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
+    return clip('drive', 2100, [(0, pose(**LOOSE)), (170, P_(reach)), (270, P_(has)), (420, P_(has)), (620, P_(well)), (770, P_(well)), (860, P_(go)), (950, P_(there)), (1200, P_(there)), (1550, P_(done)), (2100, pose(**LOOSE))], shake=[(930, 1200, 1.5)], breath=.1, blend=30)
+
+
+def burst():
+    """Too many of you, too near. It folds its arms in, and everything there is comes in with them; its head goes down; and at 900 it lets go of it, all ways at once."""
+    feet = dict(foot=(1.9, 0, 0, 0, 24))
+    draw = dict(feet) | dict(at=(0, -.6, 0), torso=(-2, 0, 0), head=(22, 0, 0), jaw=0, arm_left=(-44, -34, 0), arm_right=(-44, 34, 0), forearm=(-104, 0, 0), curl=86)
+    hard = dict(draw) | dict(at=(0, -1.1, 0), torso=(0, 0, 0), head=(30, 0, 0))
+    out = dict(feet) | dict(at=(0, .1, .3), body=(-4, 0, 0), torso=(-19, 0, 0), head=(-20, 0, 0), jaw=54, arm=(6, 0, 96), forearm=(-4, 0, 6), hand=(-14, 0, 0), curl=-4, spread=18, twist=-80)
+    hold = dict(out) | dict(torso=(-15, 0, 0), head=(-10, 0, 4), jaw=40, arm=(4, 0, 84))
+    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
+    return clip('burst', 2200, [(0, pose(**LOOSE)), (260, P_(draw)), (760, P_(hard)), (850, P_(hard)), (920, P_(out)), (1150, P_(out)), (1500, P_(hold)), (2200, pose(**LOOSE))], shake=[(350, 860, 1.6), (900, 1500, 1.8)], breath=.1, blend=60)
+
+
+def again():
+    """It is on its knees with its head back. And that turns into a laugh. And it gets up."""
+    on = dict(body=(-4, 0, 0), at=(0, -8.6, -1.0), torso=(-18, 0, 0), head=(-34, 0, 0), jaw=46, arm=(10, 0, 30), forearm=(-20, 0, 0), twist=-60, curl=6, spread=16, foot=(1.0, 0, 7.0, 68, 8))
+    down = dict(on) | dict(body=(0, 0, 0), torso=(-2, 0, 0), head=(18, 0, 8), jaw=3, arm=(-6, 0, 8), twist=0, curl=40, spread=0)
+    out = [(0, pose(**on)), (500, pose(**on)), (900, pose(**down))]
+    for i in range(6):
+        k = i % 2
+        out.append((1150 + 125 * i, pose(**down | dict(torso=(-6 + 5 * k, 0, 0), head=(6 + 6 * k, 0, 18), jaw=26 - 14 * k))))
+    one = pose(body=(2, 4, 0), at=(0, -7.0, .2), torso=(-2, 6, 2), head=(14, -8, 10), jaw=10, arm_left=(-26, 0, 6), forearm_left=(-40, 0, 0), arm_right=(4, 0, -12), forearm_right=(-30, 0, 0), curl=26, foot_left=(1.2, 0, -4.0, 0, 12), foot_right=(.9, 0, 3.8, 48, 8))
+    up = pose(**LOOSE | dict(torso=(-6, 0, 0), head=(20, 0, 0), jaw=3, arm=(2, 0, 7), curl=40))
+    roll = pose(**LOOSE | dict(torso=(-9, 0, -3), head=(10, 0, -24), jaw=12, arm=(8, 0, 12), curl=70))
+    out += [(2150, one), (2350, one), (2900, up), (3350, roll), (4000, up)]
+    return clip('again', 4000, out, breath=.3, blend=60)
+
+
 def flung():
     """Bent round the blow, arms and legs left behind it; two walls; and then flat."""
     fold = pose(body=(24, 0, 0), at=(0, 1.0, 3), torso=(40, 0, 0), head=(26, 0, 0), jaw=54, arm=(-94, 0, 14), forearm=(-12, 0, 0), curl=6, spread=14, foot=(.6, 8.5, -9.0, 34, 0))
@@ -460,7 +550,7 @@ def rise(lie):
 
 def build():
     f, lie = flung()
-    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, -4, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'slip_left': slip(1), 'slip_right': slip(-1), 'slip_back': slip_back(), 'wag': wag(), 'beckon': beckon(), 'poke': poke(), 'stop': stop(), 'jab': jab(), 'swat': swat(), 'catch': catch(), 'peer': peer(), 'reel': reel(), 'turn': turn(), 'kneel': kneel(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
+    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, -4, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'slip_left': slip(1), 'slip_right': slip(-1), 'slip_back': slip_back(), 'wag': wag(), 'beckon': beckon(), 'poke': poke(), 'stop': stop(), 'jab': jab(), 'swat': swat(), 'catch': catch(), 'peer': peer(), 'reel': reel(), 'turn': turn(), 'kneel': kneel(), 'laugh': laugh(), 'sever': sever(), 'punch': punch(), 'pour': pour(), 'drive': drive(), 'burst': burst(), 'again': again(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
 
 
 def snaps(c):

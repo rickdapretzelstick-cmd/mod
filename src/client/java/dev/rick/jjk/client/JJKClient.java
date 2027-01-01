@@ -187,6 +187,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
+            dev.rick.jjk.client.bearer.BearerMusic.clear();
             dev.rick.jjk.client.hush.HushCurtains.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
@@ -363,6 +364,7 @@ public class JJKClient implements ClientModInitializer {
         }
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
+        dev.rick.jjk.client.bearer.BearerMusic.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);
         dev.rick.jjk.client.hush.HushCurtains.tick(mc);
         dev.rick.jjk.client.fx.MiwaFx.tick(mc);

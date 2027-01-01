@@ -95,6 +95,9 @@ public final class CombatStatus {
     /** Being remade into something else by Mahito (or back). */
     public static final CombatStatus RESHAPED = register(builder("reshaped").lockMovement().lockActions().lockTechniques().evasive().interrupts());
 
+    /** The Finger Bearer's cut: for a moment there is no feeling in your hand. You can run, and that is all. */
+    public static final CombatStatus NUMB = register(builder("numb").lockActions().lockTechniques().interrupts());
+
     public final String id;
     public final int index;
     public final boolean locksMovement;

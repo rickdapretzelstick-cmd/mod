@@ -1,6 +1,7 @@
 package dev.rick.jjk.hush;
 
 import dev.rick.jjk.JJK;
+import dev.rick.jjk.bearer.Bout;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.character.CharacterService;
 import dev.rick.jjk.registry.ModAttachments;
@@ -10,6 +11,7 @@ import dev.rick.jjk.sanctum.Sanctums;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -34,7 +36,8 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * A stand-in, until there is a proper way to earn it: a fighter who uses a nether star is taken to their awakening scene in the
- * Hush, goes through it, and is brought back to where they stood ({@code sanctums.netherStar}). To replace it, take this class
+ * Hush, goes through it, and is brought back to where they stood ({@code sanctums.netherStar}). Yuji has the Finger Bearer to get past first
+ * ({@code bearer/Bout}): beaten, they are home again with their star. To replace it, take this class
  * out: nothing else knows of it but {@link Sanctums}, which leaves whoever is on their way alone.
  */
 public final class StarCall {
@@ -47,7 +50,8 @@ public final class StarCall {
         final CompletableFuture<HushPlaces.Place> place;
         final boolean paid;
         int age, there = -1, over = -1;
-        boolean played;
+        boolean played, fought;
+        @Nullable Bout bout;
 
         Trip(Sanctum to, CompletableFuture<HushPlaces.Place> place, boolean paid) {
             this.to = to;
@@ -70,6 +74,10 @@ public final class StarCall {
         });
     }
 
+    private static boolean fights(Trip t) {
+        return t.to == Sanctum.KING_TAKES_OVER && !t.fought && JJKConfig.get().sanctums.bearerFight;
+    }
+
     /** Whether they are on their way to a scene, or home from one. */
     public static boolean away(Entity e) {
         return !TRIPS.isEmpty() && TRIPS.containsKey(e.getUUID());
@@ -86,7 +94,7 @@ public final class StarCall {
         if (p.isPassenger() || CharacterService.switchBlocked(p) != null) return "Not now. Get clear of the fight first.";
         CompletableFuture<HushPlaces.Place> place = HushPlaces.call(hush, s);
         HushPlaces.Place known = place.isCompletedExceptionally() ? null : place.getNow(null);
-        if (known != null && Sanctums.busy(hush, known.stage())) return "Somebody is in there now.";
+        if (known != null && (Sanctums.busy(hush, known.stage()) || Bout.busy(hush, Bout.under(hush, known.heart())))) return "Somebody is in there now.";
         // (The server's own word on the mode, not what the player says of itself.)
         boolean paid = !p.gameMode.getGameModeForPlayer().isCreative();
         if (paid) star.shrink(1);
@@ -106,7 +114,7 @@ public final class StarCall {
         if (TRIPS.isEmpty()) return;
         for (Map.Entry<UUID, Trip> e : List.copyOf(TRIPS.entrySet())) {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-            if (p == null || p.isRemoved() && !p.isAlive() || !step(server, p, e.getValue())) TRIPS.remove(e.getKey());
+            if (p == null || p.isRemoved() && !p.isAlive() || !step(server, p, e.getValue())) gone(TRIPS.remove(e.getKey()));
         }
     }
 
@@ -123,12 +131,41 @@ public final class StarCall {
                 Landing.ask(hush, to);
                 Landing.ask(hush, heart);
             }
+            boolean fight = fights(t);
+            BlockPos floor = Bout.under(hush, at.heart());
+            if (fight) {
+                if (t.age % 20 == 1 || t.age == Curtain.TAKE) Bout.corners(floor).forEach(c -> Landing.ask(hush, c));
+                if (Bout.busy(hush, floor) || !Bout.corners(floor).stream().allMatch(c -> Landing.ready(hush, c))) return true;
+            }
             if (t.age < Curtain.TAKE || !Landing.ready(hush, to) || !Landing.ready(hush, heart) || Sanctums.busy(hush, at.stage())) return true;
             // (Kept with the player: whoever leaves the game on the way is still brought home when they come back.)
             p.setAttached(ModAttachments.STAR_HOME, GlobalPos.of(p.level().dimension(), p.blockPosition()));
-            cross(p, hush, to, at.stage().heroYaw(0));
+            t.bout = fight ? Bout.open(p, hush, floor) : null;
+            if (t.bout != null) cross(p, hush, t.bout.start(), t.bout.yaw());
+            else cross(p, hush, to, at.stage().heroYaw(0));
             t.there = t.age;
             return true;
+        }
+        if (t.bout != null) {
+            switch (t.bout.step()) {
+                case ON -> {
+                    return true;
+                }
+                case LOST -> {
+                    if (p.isAlive()) {
+                        home(p);
+                        back(p, t);
+                        p.sendSystemMessage(Component.literal("It let you go. It wasn't finished playing. You still have your star.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                    }
+                    return false;
+                }
+                case WON -> {
+                    // (It got up again, and here it is.)
+                    t.bout = null;
+                    t.fought = true;
+                    t.there = t.age - LOOK;
+                }
+            }
         }
         if (!t.played) {
             if (!p.isAlive() || p.level() != hush) return home(p);
@@ -145,11 +182,31 @@ public final class StarCall {
     private static boolean refuse(ServerPlayer p, Trip t) {
         if (t.place.isCompletedExceptionally()) JJK.LOGGER.error("[star] no place for {}", t.to.id, t.place.handle((x, ex) -> ex).join());
         Curtain.show(p.level(), p.position(), curtain(p), HushPayload.LIFT);
+        back(p, t);
+        return false;
+    }
+
+    /** Their star. */
+    private static void back(ServerPlayer p, Trip t) {
         if (t.paid) {
             ItemStack back = new ItemStack(Items.NETHER_STAR);
+            // (It was theirs before: it comes home with them.)
+            if (Hush.is(p.level())) back.set(HushItems.BROUGHT, net.minecraft.util.Unit.INSTANCE);
             if (!p.isAlive() || !p.getInventory().add(back)) p.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY() + 0.5, p.getZ(), back));
         }
-        return false;
+    }
+
+    private static void gone(@Nullable Trip t) {
+        if (t != null && t.bout != null) t.bout.close();
+    }
+
+    /** Whoever leaves the game in the middle of that fight has lost nothing by it. */
+    static void left(ServerPlayer p) {
+        Trip t = TRIPS.get(p.getUUID());
+        if (t == null || t.bout == null) return;
+        TRIPS.remove(p.getUUID());
+        gone(t);
+        back(p, t);
     }
 
     /** Back to where they used it, if they are still in the Hush. Always the end of the trip. */

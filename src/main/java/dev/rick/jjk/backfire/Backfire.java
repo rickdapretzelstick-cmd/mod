@@ -50,6 +50,11 @@ public final class Backfire extends Ability {
     public static boolean press(AbilityCaster caster) {
         if (!(caster.owner instanceof ServerPlayer p) || caster.character() == null || caster.awakening() < caster.maxAwakening()) return false;
         if (!dev.rick.jjk.progression.mastery.Mastery.unlocked(p, caster.character().id + ".awakening") || !Lessons.unready(p, caster.character().id)) return false;
+        // (What he is fighting for is this very thing.)
+        if (dev.rick.jjk.bearer.Bout.of(p) != null) {
+            p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Somebody in there is laughing at you. Not yet.").withStyle(net.minecraft.ChatFormatting.GRAY));
+            return true;
+        }
         return start(caster);
     }
 

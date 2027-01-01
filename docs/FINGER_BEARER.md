@@ -1,4 +1,4 @@
-# The Finger Bearer: Yuji's fight (being built: you can fight it, from toying with you to its knees; the place, the music and the way in are still to come)
+# The Finger Bearer: Yuji's fight (built: the curse, the fight, the hall, the music, and the way into the scene)
 
 **In one line:** the special grade from the detention centre, in small cubes, fought in a place that gets smashed to pieces
 as you go; faster than it has any right to be, and made so you feel every hit you get in. Beat it, and it gets back up: that is where "The King Takes Over" begins.
@@ -60,7 +60,9 @@ little as will do; and then it is dead still again. Only the extreme ones are a 
 | land a few in a row | has your fist in its hand, looks at it, and gives you back | the same, and it hurts |
 | swing at nothing | wags a finger | blasts you |
 | begin a move of yours | now and then is behind you before that gets anywhere | nearly always, and hits you |
-| hide behind your guard | taps on it, twice, and flicks it out of the way | goes through it with the back of its hand |
+| swing and swing | two fingers, and there is no feeling in your hand | the same, for longer |
+| crowd it | | draws everything in and bursts |
+| hide behind your guard | taps on it, twice, and flicks it out of the way | goes through it with the back of its hand, or pours it on, or loads a fist |
 | run | is there before you, with a fist that stops at the end of your nose | the same, and it doesn't stop |
 | turn your back | is at your ear | is behind you, arm already back |
 | eat, crouch, or are nearly done for | has a look at you down its nose, hands behind its back | comes and hits you |
@@ -69,7 +71,21 @@ little as will do; and then it is dead still again. Only the extreme ones are a 
 The blast, the jab and the back of the hand go where they were going once they are on their way: that is how you get out of them. Playing,
 it never takes the last of your health.
 
-Not built: the outburst when it is crowded, spikes, the two-handed slam, the push.
+## What it does on screen, and here
+Nothing else goes in. (The spikes and the two-handed slam of the first plan are out: it does neither in the show.)
+
+| In the show (season 1, episodes 4, 5 and 23) | Here | Your way out |
+|---|---|---|
+| Yuji's hand is gone before he has seen it move | `SEVER`: two fingers, and your hand is numb: no blows or moves for a second and a half; you can run. (Nobody loses a hand, or an item) | guard, or don't keep swinging |
+| it laughs, and that alone sends them flying | `LAUGH`: once you have hurt it, while it plays; everybody within six blocks | be further off |
+| the blast through the wall | `BLAST` | step aside once its palm is up |
+| Yuji holds another off with his hands, and his fingers burn | `POUR`: it goes on for two seconds and turns after you, slowly | go round it faster than it turns |
+| a fist full of energy that only just misses Megumi | `PUNCH`: a second and more of it filling; it is in front of you; it lands. Missed, its arm is in the floor and it is yours | move when it is there |
+| it is on Megumi, and he is in the stone | `DRIVE`: by the collar; a look; and both of you are at the nearest wall, up to thirteen blocks off | not be within its arm's reach; dodge |
+| it lets go of everything at once against the shadows | `BURST`: crowded or hit too often, once it means it | run while it draws in |
+
+**Whatever lands sends you flying** (`bearer/Flung.java`): an impact frame on your screen, both of you hang there for an instant, and off you go. Where you come
+down, or whatever wall stops you, has a hole in it as big as the blow. It mends. (The Impact Frames and Reduced Flashes settings turn the frame off.)
 
 ## How it changes
 1. **You're a toy.** It strolls after you with its hands hanging. It throws its arms wide, head over on one side, and lets you have
@@ -79,7 +95,7 @@ Not built: the outburst when it is crowded, spikes, the two-handed slam, the pus
    down at the hole, puts a hand to it, looks at the hand, and then at you. It does not smile again. (Built: at seven tenths of its health.)
 2. **It wants you dead.** Blinks one after another, the push, walls coming down. Wounds close slower.
 3. **The ring is open** (built: at three tenths). You can see the finger. It is at its fastest and it bursts when crowded, but the ring is a place to hit now.
-4. **It goes down.** On its knees; looks at its hands; and comes apart, top first. (Later it gets up instead, nothing you do hurts it, and the scene starts from there.)
+4. **It goes down.** On its knees; looks at its hands; and comes apart, top first. (In the hall it gets up instead, nothing you do hurts it, and the scene starts from there.)
 
 (In the show Yuji never beats it, Sukuna does: that is the scene. So parts 2 and 3, and its wounds closing, are made up.)
 
@@ -88,22 +104,28 @@ Not built: the outburst when it is crowded, spikes, the two-handed slam, the pus
 - **Hits** (`client/bearer/Wounds.java`)**:** the server says where and how hard; the client takes the cubes nearest that spot out of the model as it
   stands, lines the hole, and throws the pieces. What is hidden that way is what heals.
 - **What it notices:** `bearer/Reads.java`. **What it does about it:** `answers` in `bearer/FingerBearer.java`.
-- **The sounds** are recordings. **The music** comes in with the first blow and steps up with each part.
+- **The sounds** are recordings. So are its laugh and **the music** (`tools/gen_bearer_sounds.py`; `client/bearer/BearerMusic.java`): one piece while it
+  plays with you, another from the turn on, a third once the ring is open; silence for the turn itself and when it goes down.
+- **The place** (`detention_hall` in `tools/gen_sanctums.py`; `bearer/Bout.java`): the detention centre's inside, as it is once the curse has had it: three tiers
+  of cells round one hall, pipes, other buildings hanging out of the ceiling. It is put under the scene's corridor, whole again for every fight.
+
+## The way in
+Yuji's nether star (`hush/StarCall.java`) takes him there first. Beaten, the curse goes to its knees, laughs, and gets up; and that is the scene. If it beats him
+he doesn't die: he is home, with half his health and his star. Leaving the game does the same. `sanctums.bearerFight` off: straight to the scene, as before.
 
 ## Rules it keeps
-Nothing drops. Everything broken mends. It can't be farmed: beaten once, it is done for that player. With friends it has more
-health and changes its mind about who it is after. Losing costs nothing but the walk back.
+Nothing drops. Everything broken mends. There is nothing to farm. Losing costs nothing.
 
 ## Order of work
 1. The model, alive, toying with you, and in its place in the scene: **done**. The phasing and the open palm: **done**.
 2. Hitting it: cubes off, holes that close, flinches, staggers: **done**. What it does about you, and how it changes: **done**.
 3. Whatever it still lacks once that has been played.
-4. The place breaking, the music, and the way into the scene.
+4. What it does in the show; the place, and it breaking; the music; the way into the scene: **done**.
 
 ## The others, once this one is good
 Who each scene is already against: **Hakari** has Kashimo, **Gojo** Toji, **Yuta** Geto, **Ryu** Yuta and Rika, **Miwa** Kenjaku.
 Jogo fits none of those scenes, so he is better as one big boss for everybody.
 
 ## To decide
-Does winning the fight open the scene by itself, or is it the last piece of "The unfinished place" (`docs/AWAKENING_PATH.md`)?
-The suggestion is the second: its sixth piece is already "win a fight against something that could have killed you".
+For now winning opens the scene by itself, and the star is the way to the fight. Should it be the last piece of "The unfinished place" (`docs/AWAKENING_PATH.md`)?
+The suggestion is yes: its sixth piece is already "win a fight against something that could have killed you".

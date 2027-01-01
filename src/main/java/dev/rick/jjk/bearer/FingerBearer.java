@@ -12,6 +12,7 @@ import dev.rick.jjk.core.combat.Targeting;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.registry.ModDamageTypes;
 import dev.rick.jjk.registry.ModSounds;
+import dev.rick.jjk.util.Destruction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -65,7 +66,22 @@ public class FingerBearer extends PathfinderMob {
         REEL("reel", 27, 0),
         /** It stops playing. */
         TURN("turn", 62, 0),
-        DOWN("kneel", 58, 0);
+        DOWN("kneel", 58, 0),
+        // ---- What it does on screen (docs/FINGER_BEARER.md has where).
+        /** You got one in. It thinks that is funny; and its laugh alone throws everybody back. */
+        LAUGH("laugh", 46, 14),
+        /** Two fingers, without so much as a look; and there is no feeling in the hand you hit it with. */
+        SEVER("sever", 26, 9),
+        /** All of it into one fist; it is in front of you; and wherever that lands, nothing is left. Miss, and its arm is in the floor. */
+        PUNCH("punch", 50, 26),
+        /** Not a shot: it pours it on, and goes on, and turns after you. */
+        POUR("pour", 76, 16),
+        /** By the collar; a look at you; and both of you are at the nearest wall, you first. */
+        DRIVE("drive", 42, 6),
+        /** Crowded, it draws everything in, and lets it out on all sides. */
+        BURST("burst", 44, 18),
+        /** That was not the end of it. */
+        RISE("again", 80, 0);
 
         public final String clip;
         public final int ticks, lands;
@@ -93,6 +109,9 @@ public class FingerBearer extends PathfinderMob {
     /** The blast: its hand is up and it knows where you are; it lets go; it is over (ticks from when it began). How far, and how wide (half). */
     public static final int AIMS = 13, FIRES = 18, SPENT = 28, LOWERS = 40;
     public static final double REACH = 26, WIDE = 0.9;
+    /** It goes, its fist behind it, and is there, in the punch; it has stopped pouring; they go, one with the other, and the wall has you. */
+    public static final int THERE = 20, POURED = 60, TAKES = 17, MEETS = 20;
+    public static final double BURSTS = 5.5, LAUGHS = 6;
     private static final EntityDataAccessor<Float> AIM_X = SynchedEntityData.defineId(FingerBearer.class, EntityDataSerializers.FLOAT), AIM_Y = SynchedEntityData.defineId(FingerBearer.class, EntityDataSerializers.FLOAT);
     /** How far up close it gets you with its hands; and how near you have to be for it to bother with a swing of yours. */
     public static final double ARM = 2.7, CLOSE = 4.2;
@@ -113,9 +132,18 @@ public class FingerBearer extends PathfinderMob {
     @Nullable private Mood then;
     private final Reads reads = new Reads();
     /** How long yet it just stands there, whatever you do; till it can slip another one; till it bothers to be somewhere else about a move of yours again; till it can be made to reel again. */
-    private int rest, slipIn, dodgeIn, reelIn;
+    private int rest, slipIn, dodgeIn, reelIn, severIn, burstIn;
+    /** Whom it has by the collar, and which way. */
+    @Nullable private LivingEntity held;
+    private Vec3 through = Vec3.ZERO;
+    /** Where it is taking them. */
+    private @org.jspecify.annotations.Nullable Vec3 takes;
+    /** What is to be done when it has gone down, instead of it being over: then it gets up again. */
+    @Nullable private Runnable beaten;
     /** How many you have landed in a row; and how long ago the last was; how much it has had in a short time. */
     private int landed, sinceLanded;
+    /** How often they have swung at it without much of a pause. */
+    private int swings, sinceSwing;
     private float sore;
     /** What it did last, other than stand there. */
     private Mood last = Mood.WATCH;
@@ -197,6 +225,11 @@ public class FingerBearer extends PathfinderMob {
         only = who;
     }
 
+    /** It doesn't come apart when it goes down: it gets up again, and then this happens. */
+    public void setBeaten(@Nullable Runnable then) {
+        beaten = then;
+    }
+
     /** It does this now, for so many ticks. */
     public void set(Mood m, int ticks) {
         entityData.set(MOOD, m.ordinal());
@@ -266,19 +299,152 @@ public class FingerBearer extends PathfinderMob {
         if (did < FIRES || did >= SPENT - 2) return;
         Vec3 aim = aim(), from = palm(position(), aim);
         double far = clear(level, this, from, aim);
+        if (did == FIRES + 2 && far < REACH - 0.1) breaks(level, from.add(aim.scale(far + 0.4)), 1.9);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from.add(aim.scale(far))).inflate(WIDE), e -> e != this && e.isAlive())) {
             Vec3 mid = e.getBoundingBox().getCenter().subtract(from);
             double along = mid.dot(aim);
             // (Narrow at its hand, and all there a few blocks on.)
             double wide = WIDE * Mth.clamp(0.3 + along / 4, 0.3, 1) + e.getBbWidth() / 2;
             if (along < 0 || along > far + 0.5 || mid.subtract(aim.scale(along)).length() > wide || !burnt.add(e)) continue;
-            HitResolver.resolve(Hit.builder(this, "finger_bearer_blast").type(ModDamageTypes.TECHNIQUE).damage(pulls(e, cold() ? 8 : 5)).tag(AttackTag.TECHNIQUE, AttackTag.HEAVY)
-                    .knockback(Knockback.directional(aim.multiply(1, 0, 1).normalize(), 1.5, 0.35)).origin(from).hitstun(14).noComboScaling().build(), e);
+            Vec3 way = aim.multiply(1, 0, 1).normalize();
+            sends(level, e, HitResolver.resolve(Hit.builder(this, "finger_bearer_blast").type(ModDamageTypes.TECHNIQUE).damage(pulls(e, cold() ? 8 : 5)).tag(AttackTag.TECHNIQUE, AttackTag.HEAVY)
+                    .knockback(Knockback.directional(way, 1.5, 0.45)).origin(from).hitstun(14).noComboScaling().build(), e), way.scale(1.5), 1.2f);
         }
     }
 
-    /** One of those places, and on to the next. */
-    private void hop(ServerLevel level, LivingEntity who) {
+    /** That went in: they hang there a moment, and go. */
+    private void sends(ServerLevel level, LivingEntity who, dev.rick.jjk.core.combat.HitResult went, Vec3 way, float weight) {
+        var o = went.outcome();
+        if (o == dev.rick.jjk.core.combat.HitResult.Outcome.HIT || o == dev.rick.jjk.core.combat.HitResult.Outcome.GUARD_BROKEN) Flung.off(level, this, who, way, weight);
+    }
+
+    /** What is there breaks (and mends). */
+    private void breaks(ServerLevel level, Vec3 at, double r) {
+        Destruction.sphere(level, at, r, 6, 80, this, s -> true, Flung.SOURCE);
+    }
+
+    /** It goes on and on, and comes round after you, but no faster than you can go round it. Behind your arms you last a little longer. */
+    private void pour(ServerLevel level, LivingEntity who) {
+        Vec3 flat = who.position().subtract(position()).multiply(1, 0, 1), to = who.position().add(0, who.getBbHeight() * 0.55, 0);
+        if (did >= AIMS - 2 && did < POURED) {
+            Vec3 d = to.subtract(palm(position(), did < Mood.POUR.lands ? flat : aim()));
+            float x = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG), y = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), by = did < AIMS ? 180 : did < Mood.POUR.lands ? 3 : 2.1f;
+            entityData.set(AIM_X, Mth.approachDegrees(entityData.get(AIM_X), x, by));
+            entityData.set(AIM_Y, Mth.approachDegrees(entityData.get(AIM_Y), y, by));
+            setYRot(entityData.get(AIM_Y));
+            setYBodyRot(getYRot());
+            setYHeadRot(getYRot());
+        }
+        if (did < Mood.POUR.lands || did >= POURED) return;
+        Vec3 aim = aim(), from = palm(position(), aim);
+        double far = clear(level, this, from, aim);
+        if (did % 7 == 3 && far < REACH - 0.1) breaks(level, from.add(aim.scale(far + 0.3)), 1.4);
+        if ((did - Mood.POUR.lands) % 5 != 1) return;
+        boolean last = did >= POURED - 5;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from.add(aim.scale(far))).inflate(WIDE), e -> e != this && e.isAlive())) {
+            Vec3 mid = e.getBoundingBox().getCenter().subtract(from);
+            double along = mid.dot(aim);
+            if (along < 0 || along > far + 0.5 || mid.subtract(aim.scale(along)).length() > WIDE + e.getBbWidth() / 2) continue;
+            Vec3 way = aim.multiply(1, 0, 1).normalize();
+            var went = HitResolver.resolve(Hit.builder(this, "finger_bearer_pour").type(ModDamageTypes.TECHNIQUE).damage(pulls(e, last ? 4 : 1.5f)).tag(AttackTag.TECHNIQUE).guardDamage(1)
+                    .knockback(Knockback.directional(way, last ? 1.6 : 0.42, last ? 0.45 : 0.02)).origin(from).hitstun(last ? 14 : 4).noComboScaling().build(), e);
+            if (last) sends(level, e, went, way.scale(1.6), 1.3f);
+        }
+    }
+
+    /** Everybody round it, out of its way. */
+    private void blows(ServerLevel level, double reach, String source, float damage, double push, double up, float weight, int guard) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 2, reach), e -> e != this && e.isAlive())) {
+            Vec3 d = e.position().subtract(position()).multiply(1, 0, 1);
+            if (d.length() > reach) continue;
+            d = d.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, getYRot()) : d.normalize();
+            sends(level, e, HitResolver.resolve(Hit.builder(this, source).type(ModDamageTypes.TECHNIQUE).damage(pulls(e, damage)).tag(AttackTag.TECHNIQUE, AttackTag.HEAVY).guardDamage(guard)
+                    .knockback(Knockback.directional(d, push, up)).origin(position().add(0, 1.4, 0)).hitstun(12).noComboScaling().build(), e), d.scale(push), weight);
+        }
+    }
+
+    /** It is there, all of it behind one fist; and that goes where you were. */
+    private void punch(ServerLevel level, LivingEntity who) {
+        if (did == THERE && who.distanceTo(this) < SEES) {
+            spot = Spot.FRONT;
+            moves(level, who);
+        }
+        if (did != Mood.PUNCH.lands) return;
+        Vec3 face = Vec3.directionFromRotation(0, getYRot()), at = position().add(face.scale(1.9));
+        boolean went = strikes(who, "finger_bearer_punch", 11, 2.2, 0.5, 18, 20, 0.35, 2);
+        if (!went) {
+            // (Into the floor, up to the elbow.)
+            Flung.ground(level, this, at, face, 1.9f);
+            slipIn = 40;
+        } else breaks(level, at.add(face.scale(1.4)).add(0, 1.6, 0), 1.6);
+    }
+
+    /** By the collar, and into the nearest wall: nobody sees the way there. */
+    private void drives(ServerLevel level, LivingEntity who) {
+        Vec3 face = Vec3.directionFromRotation(0, getYRot());
+        if (did == Mood.DRIVE.lands) {
+            held = null;
+            Vec3 to = who.position().subtract(position());
+            if (to.horizontalDistance() > ARM + 0.3 || Math.abs(to.y) > 1.6 || Combat.state(who).isEvading() || !Targeting.canTarget(this, who) || to.multiply(1, 0, 1).normalize().dot(face) < 0.3) {
+                left = 16;
+                return;
+            }
+            held = who;
+            Vec3 up = position().add(face.scale(1.1)).add(0, 0.7, 0);
+            if (level().noCollision(who, who.getBoundingBox().move(up.subtract(who.position())))) puts(level, who, up);
+            dev.rick.jjk.util.Motion.set(who, Vec3.ZERO);
+            Statuses.apply(who, CombatStatus.GRABBED, MEETS - did + 1);
+            Fx.sound(level, who.getEyePosition(), ModSounds.get("clash_hit"), 0.8f, 0.9f);
+        }
+        if (held == null || held != who || !who.isAlive()) return;
+        if (did == TAKES) {
+            Vec3 eye = who.position().add(0, 1, 0);
+            var hit = level.clip(new ClipContext(eye, eye.add(face.scale(13)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            boolean wall = hit.getType() != HitResult.Type.MISS;
+            double far = wall ? hit.getLocation().distanceTo(eye) : 9;
+            Vec3 you = null, me = null;
+            for (double d = Math.max(0, far - 0.45); d >= 0 && (you == null || me == null); d -= 0.4) {
+                you = room(level, who.position().add(face.scale(d)));
+                me = you == null ? null : room(level, you.subtract(face.scale(1.15)));
+            }
+            through = wall ? face : Vec3.ZERO;
+            takes = null;
+            if (you == null || me == null) return;
+            // (What is seen of it going takes a moment: they aren't there before it is.)
+            takes = you;
+            is(me, face);
+        }
+        if (did == MEETS - 1 && takes != null) puts(level, who, takes);
+        if (did == MEETS) {
+            held = null;
+            Combat.state(who).remove(CombatStatus.GRABBED);
+            var went = HitResolver.resolve(Hit.builder(this, "finger_bearer_drive").damage(pulls(who, 8)).tag(AttackTag.MELEE, AttackTag.HEAVY).guardDamage(20).fx("hit_heavy", 1.3f)
+                    .knockback(Knockback.HOLD).origin(position().add(0, 1.5, 0)).hitstun(20).noComboScaling().build(), who);
+            if (went.outcome() != dev.rick.jjk.core.combat.HitResult.Outcome.HIT && went.outcome() != dev.rick.jjk.core.combat.HitResult.Outcome.GUARD_BROKEN) return;
+            Flung.frame(who, 1.8f);
+            if (through.lengthSqr() > 0) Flung.wall(level, who, who.getBoundingBox().getCenter().add(through.scale(0.9)), through, 1.8f);
+            else Flung.ground(level, who, who.position(), face, 1.8f);
+        }
+    }
+
+    /** Whoever it has is there now, and looks at it. */
+    private void puts(ServerLevel level, LivingEntity who, Vec3 to) {
+        if (who instanceof net.minecraft.server.level.ServerPlayer p) p.teleportTo(level, to.x, to.y, to.z, Set.of(), getYRot() + 180, -12, true);
+        else who.setPos(to);
+    }
+
+    /** It is there now, and faces that way. */
+    private void is(Vec3 to, Vec3 face) {
+        setDeltaMovement(Vec3.ZERO);
+        setPos(to);
+        setYRot((float) (Mth.atan2(-face.x, face.z) * Mth.RAD_TO_DEG));
+        setYBodyRot(getYRot());
+        setYHeadRot(getYRot());
+        entityData.set(GONE, entityData.get(GONE) + 1);
+    }
+
+    /** It goes to where it means to be ({@link #spot}); false if there is no getting there. */
+    private boolean moves(ServerLevel level, LivingEntity who) {
         Vec3 from = who.position(), look = Vec3.directionFromRotation(0, who.getYHeadRot());
         Vec3 to = null;
         tries = 3;
@@ -299,21 +465,19 @@ public class FingerBearer extends PathfinderMob {
         } else {
             for (int i = 0; i < 9 && to == null; i++) to = reach(level, from.add(look.yRot((i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 20 * Mth.DEG_TO_RAD).scale(-NEAR)));
         }
-        if (to != null) {
-            setDeltaMovement(Vec3.ZERO);
-            setPos(to);
-            Vec3 d = from.subtract(to);
-            setYRot((float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG));
-            setYBodyRot(getYRot());
-            setYHeadRot(getYRot());
-            entityData.set(GONE, entityData.get(GONE) + 1);
-        }
+        if (to != null) is(to, from.subtract(to));
+        return to != null;
+    }
+
+    /** One of those places, and on to the next. */
+    private void hop(ServerLevel level, LivingEntity who) {
+        boolean went = moves(level, who);
         if (spot == Spot.BEHIND && hops-- > 0) set(Mood.PHASE, AGAIN);
-        else if (then != null && (to != null || distanceTo(who) < ARM)) {
+        else if (then != null && (went || distanceTo(who) < ARM)) {
             Mood m = then;
             then = null;
             set(m);
-        } else if (spot != Spot.BEHIND || to == null) settle();
+        } else if (spot != Spot.BEHIND || !went) settle();
         else if (cold()) set(Mood.SWAT);
         else set(Mood.LOOM, 46 + getRandom().nextInt(20));
     }
@@ -376,12 +540,27 @@ public class FingerBearer extends PathfinderMob {
         slipIn--;
         dodgeIn--;
         reelIn--;
+        severIn--;
+        burstIn--;
         sore = Math.max(0, sore - 0.35f);
         if (++sinceLanded > 30) landed = 0;
+        if (++sinceSwing > 50) swings = 0;
         if (who != null) reads.look(this, who);
         Mood m = mood();
         if (m == Mood.DOWN) {
-            if (left <= 0 && !finished) end(level, who);
+            if (left <= 0 && !finished) {
+                if (beaten != null) {
+                    setHealth(getMaxHealth());
+                    set(Mood.RISE);
+                } else end(level, who);
+            }
+        } else if (m == Mood.RISE) {
+            if (left <= 0 && beaten != null) {
+                Runnable b = beaten;
+                beaten = null;
+                finished = true;
+                b.run();
+            }
         } else if (m == Mood.TURN) {
             if (did == 50) setCold(true);
             if (left <= 0) {
@@ -400,8 +579,12 @@ public class FingerBearer extends PathfinderMob {
                 else if (m == Mood.LOOM) {
                     if (far < NEAR + 1) set(Mood.STOP);
                     else settle();
-                } else settle();
+                } else if (m == Mood.REEL && !cold()) set(Mood.LAUGH);
+                else settle();
             } else if (m == Mood.BLAST) blast(level, who);
+            else if (m == Mood.POUR) pour(level, who);
+            else if (m == Mood.PUNCH) punch(level, who);
+            else if (m == Mood.DRIVE) drives(level, who);
             else if (m.lands > 0) lands(level, who, m);
         }
         m = mood();
@@ -410,7 +593,7 @@ public class FingerBearer extends PathfinderMob {
         // (A blow that makes it reel moves it; nothing else does.)
         if (m != Mood.REEL || did > 6) {
             // (The last half a step into a blow: that it takes all at once.)
-            boolean lunges = did <= 3 && far > 1.6 && far < ARM + 0.8 && (m == Mood.STOP || m == Mood.JAB || m == Mood.SWAT || m == Mood.POKE || m == Mood.CATCH);
+            boolean lunges = did <= 3 && far > 1.6 && far < ARM + 0.8 && (m == Mood.STOP || m == Mood.JAB || m == Mood.SWAT || m == Mood.POKE || m == Mood.CATCH || m == Mood.SEVER || m == Mood.DRIVE);
             Vec3 go = strolls ? to.scale(STROLLS / far) : lunges ? to.scale((far - 1.5) / (4 - did) / far) : Vec3.ZERO;
             setDeltaMovement(go.x, getDeltaMovement().y, go.z);
         }
@@ -427,7 +610,11 @@ public class FingerBearer extends PathfinderMob {
         return switch (m) {
             case BLAST -> did < AIMS;
             case JAB, SWAT -> did < m.lands - 3;
-            case REEL, TURN, DOWN -> false;
+            case SEVER -> did < 6;
+            case DRIVE -> did < Mood.DRIVE.lands - 2;
+            case PUNCH -> did < THERE;
+            case POUR -> did < AIMS - 2;
+            case REEL, TURN, DOWN, RISE -> false;
             default -> true;
         };
     }
@@ -439,6 +626,19 @@ public class FingerBearer extends PathfinderMob {
         boolean c = cold(), chance = getRandom().nextBoolean();
         // A punch: it isn't there. That is good for one; the next one is yours. (More than a few of those, and it has you by the wrist.)
         if (reads.swung && reads.sees && far < CLOSE) {
+            swings++;
+            sinceSwing = 0;
+            // (Hemmed in, it has had enough of that.)
+            if (c && burstIn <= 0 && (sinceLanded < 24 && landed >= 2 || crowded(level))) {
+                burstIn = 170;
+                return does(Mood.BURST);
+            }
+            if (swings > 2 && severIn <= 0 && far < 3.6 && getRandom().nextInt(10) < (c ? 5 : 2)) {
+                severIn = c ? 150 : 260;
+                slipIn = 24;
+                Statuses.apply(this, CombatStatus.EVADING, Mood.SEVER.lands);
+                return does(Mood.SEVER);
+            }
             if (landed >= (c ? 4 : 3) && far < 3.4 && slipIn < 12 && caught(level, who)) return true;
             return slip(who);
         }
@@ -466,7 +666,7 @@ public class FingerBearer extends PathfinderMob {
         if (reads.swung && reads.sees && far < 9) return does(c ? Mood.BLAST : Mood.WAG);
         // Off? It is there already.
         if (reads.runs > 9 && far > 5) {
-            rush(c ? chance ? Mood.SWAT : Mood.JAB : Mood.STOP);
+            rush(c ? another(Mood.DRIVE, Mood.SWAT, Mood.JAB) : Mood.STOP);
             return true;
         }
         if (reads.back > 20) {
@@ -475,7 +675,7 @@ public class FingerBearer extends PathfinderMob {
         }
         if (reads.guards > (c ? 7 : 12)) {
             if (far < ARM) return does(c ? Mood.SWAT : Mood.POKE);
-            if (reads.guards > 34) return does(c || last == Mood.BECKON ? Mood.BLAST : Mood.BECKON);
+            if (reads.guards > (c ? 16 : 34)) return does(c ? another(Mood.POUR, Mood.PUNCH) : last == Mood.BECKON ? Mood.BLAST : Mood.BECKON);
         }
         if (reads.eats > 8) {
             if (c) rush(Mood.SWAT);
@@ -486,10 +686,21 @@ public class FingerBearer extends PathfinderMob {
         if (far < ARM && !c && who.getHealth() < who.getMaxHealth() * 0.3f && last != Mood.PEER) return does(Mood.PEER);
         // Just standing there? It can do that better than you; and then it can't be bothered to wait.
         if (reads.stands > (c ? 22 : 55)) {
-            if (c) return does(far > ARM + 1 ? Mood.BLAST : Mood.JAB);
+            if (c) return does(far > ARM + 1 ? another(Mood.POUR, Mood.PUNCH, Mood.BLAST) : another(Mood.JAB, Mood.DRIVE, Mood.PUNCH));
             return does(far < ARM ? last == Mood.STOP ? Mood.TAUNT : Mood.STOP : last == Mood.BECKON ? Mood.TAUNT : last == Mood.TAUNT ? Mood.BLAST : Mood.BECKON);
         }
         return false;
+    }
+
+    /** More than one of them, and all of them near. */
+    private boolean crowded(ServerLevel level) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(3.2, 1, 3.2), p -> p.isAlive() && !p.isSpectator()).size() > 1;
+    }
+
+    /** One of those, and not what it did last. */
+    private Mood another(Mood... of) {
+        int i = getRandom().nextInt(of.length);
+        return of[i] != last ? of[i] : of[(i + 1) % of.length];
     }
 
     private boolean does(Mood m) {
@@ -502,15 +713,16 @@ public class FingerBearer extends PathfinderMob {
         int k = getRandom().nextInt(100);
         boolean c = cold();
         if (far < ARM) {
-            if (c) set(last == Mood.JAB || k < 50 ? Mood.SWAT : Mood.JAB);
+            if (c) set(another(Mood.SWAT, Mood.JAB, Mood.DRIVE, Mood.PUNCH));
             else if (k < 40 && last != Mood.STOP) set(Mood.STOP);
             else if (k < 65 && last != Mood.TAUNT) set(Mood.TAUNT);
             else away();
-        } else if (last != Mood.BLAST && k < (c ? 50 : 42)) set(Mood.BLAST);
-        else if (c) {
-            if (k < 75) go(Spot.BEHIND, whole() < OPENS ? 3 : 1, Mood.SWAT);
-            else rush(Mood.JAB);
-        } else if (far > 5 && last != Mood.STROLL && k < 72) set(Mood.STROLL, 50 + getRandom().nextInt(50));
+        } else if (c) {
+            if (k < 45) set(another(Mood.BLAST, Mood.POUR, Mood.PUNCH));
+            else if (k < 72) go(Spot.BEHIND, whole() < OPENS ? 3 : 1, another(Mood.SWAT, Mood.JAB));
+            else rush(another(Mood.DRIVE, Mood.JAB, Mood.SWAT));
+        } else if (last != Mood.BLAST && k < 42) set(Mood.BLAST);
+        else if (far > 5 && last != Mood.STROLL && k < 72) set(Mood.STROLL, 50 + getRandom().nextInt(50));
         else if (last != Mood.TAUNT && k < 86) set(Mood.TAUNT);
         else phase(getRandom().nextInt(2));
     }
@@ -544,7 +756,7 @@ public class FingerBearer extends PathfinderMob {
     private void lands(ServerLevel level, LivingEntity who, Mood m) {
         boolean c = cold();
         if (m == Mood.CATCH) {
-            if (did == m.lands && who.distanceTo(this) < 5) strikes(who, "finger_bearer_shove", c ? 6 : 2, c ? 1.5 : 1.0, 0.35, 14, 1, -1);
+            if (did == m.lands && who.distanceTo(this) < 5) strikes(who, "finger_bearer_shove", c ? 6 : 2, c ? 1.7 : 1.2, 0.48, 14, 1, -1, c ? 1.3f : 0.9f);
             return;
         }
         // (It taps: nothing, but you feel it.)
@@ -554,20 +766,41 @@ public class FingerBearer extends PathfinderMob {
         }
         if (did != m.lands) return;
         switch (m) {
-            case POKE -> strikes(who, "finger_bearer_flick", 1, 1.3, 0.25, 8, 20, 0.5);
-            case STOP -> strikes(who, "finger_bearer_flick", 1, 1.1, 0.2, 8, 1, 0.5);
-            case JAB -> strikes(who, "finger_bearer_jab", c ? 5 : 3, 0.7, 0.12, 10, 1, 0.75);
-            case SWAT -> strikes(who, "finger_bearer_swat", c ? 7 : 3, c ? 1.6 : 1.2, 0.35, 14, 20, 0.1);
+            case POKE -> strikes(who, "finger_bearer_flick", 1, 1.3, 0.42, 8, 20, 0.5, 0.6f);
+            case STOP -> strikes(who, "finger_bearer_flick", 1, 1.2, 0.42, 8, 1, 0.5, 0.6f);
+            case JAB -> strikes(who, "finger_bearer_jab", c ? 5 : 3, 1.25, 0.42, 10, 1, 0.75, c ? 1.1f : 0.9f);
+            case SWAT -> strikes(who, "finger_bearer_swat", c ? 7 : 3, c ? 1.8 : 1.4, 0.5, 14, 20, 0.1, c ? 1.4f : 1.1f);
+            case LAUGH -> blows(level, LAUGHS, "finger_bearer_laugh", 1, 1.35, 0.45, 0.7f, 1);
+            case BURST -> {
+                blows(level, BURSTS, "finger_bearer_burst", 9, 2.0, 0.6, 1.6f, 20);
+                Flung.ground(level, this, position(), Vec3.ZERO, 2.1f);
+            }
+            case SEVER -> severs(who);
             default -> {}
         }
     }
 
     /** That, to them, if they are within its reach and not further round from where it faces than that ({@code dot}). */
-    private void strikes(LivingEntity who, String source, float damage, double push, double up, int stun, int guard, double dot) {
+    private boolean strikes(LivingEntity who, String source, float damage, double push, double up, int stun, int guard, double dot, float weight) {
         Vec3 to = who.position().subtract(position()), flat = to.multiply(1, 0, 1), face = Vec3.directionFromRotation(0, getYRot());
-        if (flat.length() > ARM + (dot < 0 ? 2 : 0) || Math.abs(to.y) > 2 || flat.normalize().dot(face) < dot) return;
-        HitResolver.resolve(Hit.builder(this, source).damage(pulls(who, damage)).tag(AttackTag.MELEE).guardDamage(guard).fx(damage > 2 ? "hit_heavy" : "hit_light", 1)
-                .knockback(Knockback.directional(flat.lengthSqr() < 0.01 ? face : flat.normalize(), push, up)).origin(position().add(0, 1.5, 0)).hitstun(stun).noComboScaling().build(), who);
+        if (flat.length() > ARM + (dot < 0 ? 2 : 0) || Math.abs(to.y) > 2 || flat.normalize().dot(face) < dot) return false;
+        Vec3 way = flat.lengthSqr() < 0.01 ? face : flat.normalize();
+        var went = HitResolver.resolve(Hit.builder(this, source).damage(pulls(who, damage)).tag(AttackTag.MELEE).guardDamage(guard).fx(damage > 2 ? "hit_heavy" : "hit_light", 1)
+                .knockback(Knockback.directional(way, push, up)).origin(position().add(0, 1.5, 0)).hitstun(stun).noComboScaling().build(), who);
+        sends((ServerLevel) level(), who, went, way.scale(push), weight);
+        return went.outcome() != dev.rick.jjk.core.combat.HitResult.Outcome.NEGATED && went.outcome() != dev.rick.jjk.core.combat.HitResult.Outcome.INVALID;
+    }
+
+    /** Nobody saw it do that. It doesn't knock you anywhere; your hand just isn't any use to you for a while. */
+    private void severs(LivingEntity who) {
+        Vec3 to = who.position().subtract(position()), flat = to.multiply(1, 0, 1);
+        if (flat.length() > ARM + 0.9 || Math.abs(to.y) > 2 || flat.normalize().dot(Vec3.directionFromRotation(0, getYRot())) < 0.5) return;
+        var went = HitResolver.resolve(Hit.builder(this, "finger_bearer_sever").damage(pulls(who, cold() ? 4 : 1)).tag(AttackTag.MELEE).guardDamage(1).fx("hit_light", 1)
+                .knockback(Knockback.NONE).origin(position().add(0, 1.5, 0)).hitstun(6).noComboScaling().build(), who);
+        if (went.outcome() != dev.rick.jjk.core.combat.HitResult.Outcome.HIT) return;
+        Flung.frame(who, 0.8f);
+        Statuses.apply(who, CombatStatus.NUMB, cold() ? 50 : 32);
+        Fx.play((ServerLevel) level(), "bearer_sever", who.getEyePosition(), Vec3.directionFromRotation(0, getYRot()), 1, who.getId());
     }
 
     // ---------------------------------------------------------------- what you do to it
@@ -577,11 +810,11 @@ public class FingerBearer extends PathfinderMob {
         boolean past = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         Mood m = mood();
         if (past) return super.hurtServer(level, source, amount);
-        if (m == Mood.DOWN) return false;
+        if (m == Mood.DOWN || m == Mood.RISE || finished) return false;
         Entity by = source.getEntity();
         // (A plain hand or sword swung at it: that it slips like any other.)
         if (by instanceof LivingEntity e && source.getDirectEntity() == by && !ModDamageTypes.isOurs(source) && e.distanceTo(this) < CLOSE + 1) {
-            if (m == Mood.SLIP && did < 7 || m == Mood.CATCH && did < 5) return false;
+            if (m == Mood.SLIP && did < 7 || m == Mood.CATCH && did < 5 || m == Mood.SEVER && did < Mood.SEVER.lands) return false;
             if (minds && m.idle() && slip(e)) return false;
         }
         if (m == Mood.TURN) amount *= 0.25f;
@@ -599,7 +832,7 @@ public class FingerBearer extends PathfinderMob {
         sinceLanded = 0;
         boolean turn = !cold() && m != Mood.TURN && getHealth() <= getMaxHealth() * TURNS;
         if (turn) set(Mood.TURN);
-        else if (m != Mood.TURN && reelIn <= 0 && (sore > 30 || amount >= 16)) {
+        else if (m != Mood.TURN && !(m == Mood.DRIVE && held != null) && reelIn <= 0 && (sore > 30 || amount >= 16)) {
             reelIn = 110;
             sore = 0;
             slipIn = Math.max(slipIn, 24);

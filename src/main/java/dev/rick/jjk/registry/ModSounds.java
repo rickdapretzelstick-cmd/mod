@@ -44,7 +44,9 @@ public final class ModSounds {
             "miwa_draw", "miwa_cut", "miwa_sheath", "miwa_stance", "miwa_perfect", "miwa_parry", "miwa_thrust", "miwa_kick", "miwa_scabbard_throw", "miwa_scabbard_hit", "miwa_step", "miwa_swing", "miwa_hit", "miwa_line", "miwa_cross", "miwa_bite", "miwa_through", "miwa_yank", "miwa_m1_draw", "miwa_m1_sheath", "miwa_abs_start", "miwa_abs_store", "miwa_abs_release", "miwa_deflect", "miwa_deflect_loop", "miwa_abs_shatter", "miwa_abs_open", "miwa_abs_land", "miwa_abs_boom", "miwa_abs_pulse",
             // What people talk in during the scenes (tools/gen_talk_sounds.py)
             "talk_bright_a", "talk_bright_e", "talk_bright_i", "talk_bright_o", "talk_bright_u", "talk_soft_a", "talk_soft_e", "talk_soft_i", "talk_soft_o", "talk_soft_u",
-            "talk_rough_a", "talk_rough_e", "talk_rough_i", "talk_rough_o", "talk_rough_u"
+            "talk_rough_a", "talk_rough_e", "talk_rough_i", "talk_rough_o", "talk_rough_u",
+            // The Finger Bearer's laugh, and what its fight is set to (tools/gen_bearer_sounds.py)
+            "bearer_laugh", "bearer_music_play", "bearer_music_cold", "bearer_music_open"
     };
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 

@@ -136,7 +136,7 @@ public final class HushLook {
             return;
         }
         colorOld = color;
-        float want = SanctumClient.mine() ? 1 : asked;
+        float want = SanctumClient.mine() || dev.rick.jjk.client.bearer.BearerMusic.fighting() ? 1 : asked;
         color = Mth.clamp(want, color - 0.022f, color + 0.022f);
         // A story's own sky comes in with the colors, and goes out with them.
         Hush.Sky own = SanctumClient.sky(color), last = Hush.sky;

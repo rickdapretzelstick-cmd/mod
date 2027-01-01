@@ -220,7 +220,7 @@ public class FingerBearerTests {
         float left = d.getHealth();
         it[0].setMinds(false);
         it[0].set(FingerBearer.Mood.SWAT, FingerBearer.Mood.SWAT.ticks);
-        h.runAfterDelay(FingerBearer.Mood.SWAT.lands + 3, () -> {
+        h.runAfterDelay(FingerBearer.Mood.SWAT.lands + 10, () -> {
             if (d.getHealth() < left - 0.01f) h.fail("it was only to knock them about");
             if (d.position().distanceTo(h.absoluteVec(new Vec3(3, 1, 0.5))) < 0.3) h.fail("it was to knock them about");
             h.succeed();
@@ -269,6 +269,152 @@ public class FingerBearerTests {
         });
         h.runAfterDelay(61, () -> {
             if (!gone[0]) h.fail("it let them go: " + it[0].mood() + " " + it[0].position().subtract(d.position()) + " " + Route.find(h.getLevel(), List.of(), it[0].position(), d.position()));
+            h.succeed();
+        });
+    }
+
+    /** It does that, with no mind of its own, to whoever is in front of it. */
+    private static TrainingDummy does(GameTestHelper h, FingerBearer[] it, FingerBearer.Mood m, boolean cold) {
+        TrainingDummy d = near(h, it);
+        // (The test's own walls would be in the way.)
+        for (int x = -2; x < 9; x++) for (int z = -2; z < 18; z++) for (int y = 1; y < 6; y++) h.setBlock(x, y, z, Blocks.AIR);
+        d.setPos(h.absoluteVec(new Vec3(3, 1, 4)));
+        it[0].setPos(h.absoluteVec(new Vec3(3, 1, 2)));
+        it[0].setMinds(false);
+        it[0].setCold(cold);
+        it[0].setYRot(0);
+        it[0].set(m, m.ticks);
+        return d;
+    }
+
+    private static int holes(GameTestHelper h) {
+        int n = 0;
+        for (int x = -2; x < 9; x++) for (int z = -2; z < 18; z++) if (h.getBlockState(new net.minecraft.core.BlockPos(x, 0, z)).isAir()) n++;
+        return n;
+    }
+
+    /** An ordinary fist: they go flying, and where they come down there is a hole. */
+    @GameTest(maxTicks = 120)
+    public void whoeverItHitsFliesAndLeavesAHole(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.JAB, false);
+        Vec3 from = d.position();
+        double[] up = {0};
+        boolean[] flew = {false};
+        int[] upright = {0};
+        h.onEachTick(() -> {
+            up[0] = Math.max(up[0], d.getY() - from.y);
+            flew[0] |= dev.rick.jjk.bearer.Flung.flying(d);
+            if (d.getY() - from.y > 0.3 && !dev.rick.jjk.core.combat.Combat.state(d).has(dev.rick.jjk.core.combat.CombatStatus.LAUNCHED)) upright[0]++;
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(flew[0] && up[0] > 0.5, "Off their feet: " + up[0]);
+            h.assertTrue(upright[0] < 3, "Nobody stands about in the air: " + upright[0]);
+            h.assertTrue(holes(h) > 2, "A hole where they land: " + holes(h));
+            h.assertTrue(d.position().subtract(from).horizontalDistance() > 2, "And a way off");
+        });
+    }
+
+    /** Two fingers: no use in that hand for a while. But they can walk. */
+    @GameTest(maxTicks = 60)
+    public void numbsTheHand(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.SEVER, false);
+        h.runAfterDelay(FingerBearer.Mood.SEVER.lands + 8, () -> {
+            var s = dev.rick.jjk.core.combat.Combat.state(d);
+            h.assertTrue(s.has(dev.rick.jjk.core.combat.CombatStatus.NUMB), "Numb");
+            h.assertTrue(!dev.rick.jjk.core.combat.CombatStatus.NUMB.locksMovement, "But not rooted");
+            h.succeed();
+        });
+    }
+
+    /** Behind your arms, its two fingers find nothing. */
+    @GameTest(maxTicks = 60)
+    public void aGuardKeepsTheHand(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.SEVER, false);
+        d.setYRot(180);
+        d.setYHeadRot(180);
+        dev.rick.jjk.core.combat.Combat.state(d).startGuard(h.getLevel().getGameTime());
+        h.runAfterDelay(FingerBearer.Mood.SEVER.lands + 8, () -> {
+            h.assertTrue(!dev.rick.jjk.core.combat.Combat.state(d).has(dev.rick.jjk.core.combat.CombatStatus.NUMB), "Still theirs");
+            h.succeed();
+        });
+    }
+
+    /** All of it behind one fist: step out of the way and it is the floor that gets it. */
+    @GameTest(maxTicks = 100)
+    public void itsFistGoesIntoTheFloor(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.PUNCH, true);
+        float health = d.getHealth();
+        h.runAfterDelay(FingerBearer.THERE + 2, () -> d.setPos(d.position().add(5, 0, 5)));
+        h.runAfterDelay(FingerBearer.Mood.PUNCH.lands + 6, () -> {
+            h.assertTrue(d.getHealth() == health, "It missed");
+            h.assertTrue(holes(h) > 3, "And there is a hole: " + holes(h));
+            h.assertTrue(it[0].mood() == FingerBearer.Mood.PUNCH, "And it is still there for a moment");
+            h.succeed();
+        });
+    }
+
+    /** By the collar, and then there is a wall. */
+    @GameTest(maxTicks = 100)
+    public void takesThemToTheWall(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.DRIVE, true);
+        float health = d.getHealth();
+        for (int x = -2; x < 9; x++) for (int y = 1; y < 6; y++) h.setBlock(x, y, 13, Blocks.STONE);
+        h.runAfterDelay(FingerBearer.Mood.DRIVE.lands + 5, () -> h.assertTrue(dev.rick.jjk.core.combat.Combat.state(d).has(dev.rick.jjk.core.combat.CombatStatus.GRABBED), "It has them"));
+        h.runAfterDelay(FingerBearer.MEETS + 3, () -> {
+            double z = h.relativeVec(d.position()).z;
+            h.assertTrue(z > 11 && z < 13.5, "Against the wall: " + z);
+            h.assertTrue(d.getHealth() < health, "And that hurt");
+            h.assertTrue(h.getBlockState(new net.minecraft.core.BlockPos(3, 2, 13)).isAir(), "And the wall is none the better for it");
+            h.succeed();
+        });
+    }
+
+    /** It goes on and on, and pushes them away with it. */
+    @GameTest(maxTicks = 100)
+    public void poursItOn(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.POUR, true);
+        d.setPos(h.absoluteVec(new Vec3(3, 1, 7)));
+        float[] health = {d.getHealth(), 0};
+        h.runAfterDelay(28, () -> health[1] = d.getHealth());
+        h.runAfterDelay(FingerBearer.POURED + 2, () -> {
+            h.assertTrue(health[1] < health[0], "It burns");
+            h.assertTrue(d.getHealth() < health[1], "And goes on burning");
+            h.assertTrue(h.relativeVec(d.position()).z > 8, "And they are not where they were");
+            h.succeed();
+        });
+    }
+
+    /** Everybody round it, whichever side they are on. */
+    @GameTest(maxTicks = 100)
+    public void burstsOnAllSides(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.BURST, true), o = h.spawn(ModEntities.TRAINING_DUMMY, new Vec3(1, 1, 2));
+        o.setMode(TrainingDummy.Mode.STAND);
+        float a = d.getHealth(), b = o.getHealth();
+        h.runAfterDelay(FingerBearer.Mood.BURST.lands + 8, () -> {
+            h.assertTrue(d.getHealth() < a && o.getHealth() < b, "Both of them");
+            h.assertTrue(o.getX() < h.absoluteVec(new Vec3(0.4, 1, 2)).x, "Each their own way");
+            h.assertTrue(holes(h) > 3, "And the floor");
+            h.succeed();
+        });
+    }
+
+    /** Its laugh costs them next to nothing but where they stood. */
+    @GameTest(maxTicks = 100)
+    public void laughsThemOffTheirFeet(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.LAUGH, false);
+        float a = d.getHealth();
+        Vec3 from = d.position();
+        h.runAfterDelay(FingerBearer.Mood.LAUGH.lands + 14, () -> {
+            h.assertTrue(a - d.getHealth() < 3, "It is only laughing: " + (a - d.getHealth()));
+            h.assertTrue(d.position().subtract(from).horizontalDistance() > 1.5, "All the same");
             h.succeed();
         });
     }

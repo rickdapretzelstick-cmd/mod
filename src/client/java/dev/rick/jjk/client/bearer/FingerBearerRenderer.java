@@ -34,6 +34,7 @@ import java.util.Map;
 /** The Finger Bearer, drawn from its cubes (tools/voxel_finger_bearer.py); how it holds itself is {@link Alive}'s. */
 public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBearerRenderer.State> {
     public static final String NAME = "finger_bearer_voxel";
+    private static final RenderType SHAPE = RenderTypes.outline(JJK.id("textures/entity/" + NAME + ".png"));
     private static final RenderType SKIN = RenderTypes.entityCutout(JJK.id("textures/entity/" + NAME + ".png")), THIN = RenderTypes.entityTranslucent(JJK.id("textures/entity/" + NAME + ".png"));
 
     /** A plain white spot on its skin, for what has a colour of its own. */
@@ -100,7 +101,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
     @Override
     protected boolean affectedByCulling(FingerBearer e) {
         Known k = known.get(e.getId());
-        return k == null || k.gone == e.gone && k.phasing.over() && e.mood() != Mood.BLAST;
+        return k == null || k.gone == e.gone && k.phasing.over() && e.mood() != Mood.BLAST && e.mood() != Mood.POUR;
     }
 
     @Override
@@ -129,7 +130,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         boolean cold = e.cold();
         w.still = mood == Mood.WATCH && who != null || mood == Mood.TURN;
         // (Dead still it goes on smiling at you. Until it doesn't.)
-        w.glee = cold || mood == Mood.TURN || mood == Mood.REEL || mood == Mood.DOWN || mood == Mood.PHASE ? 0 : mood == Mood.TAUNT && since > 52 || mood == Mood.BLAST && since > FingerBearer.FIRES ? 0.3f : mood == Mood.WATCH ? who == null ? 0 : 0.72f : mood == Mood.STROLL || mood == Mood.BLAST ? 0.75f : 1;
+        w.glee = mood == Mood.LAUGH || mood == Mood.RISE ? 1 : cold || mood == Mood.TURN || mood == Mood.REEL || mood == Mood.DOWN || mood == Mood.PHASE ? 0 : mood == Mood.TAUNT && since > 52 || mood == Mood.BLAST && since > FingerBearer.FIRES ? 0.3f : mood == Mood.WATCH ? who == null ? 0 : 0.72f : mood == Mood.STROLL || mood == Mood.BLAST ? 0.75f : 1;
         w.cold = mood == Mood.PHASE || cold || mood == Mood.TURN ? 1 : 0;
         w.fear = mood == Mood.DOWN ? 0.9f : 0;
         w.grip = mood == Mood.SLIP || mood == Mood.JAB || mood == Mood.STOP || mood == Mood.CATCH || mood == Mood.REEL ? 1.1f : 0.5f;
@@ -142,7 +143,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
             k.clock = -1;
             if (!mood.clip.isEmpty()) ClientAnimations.play(e.getId(), NAME + "_" + e.clip(), 1, now);
             if (mood == Mood.SLIP) crack(level, w.at, "ryu_dodge", 0.8f, 1.1f);
-            if (mood == Mood.BLAST) level.playLocalSound(w.at.x, w.at.y + 1.7, w.at.z, ModSounds.get("ryu_granite_charge"), SoundSource.HOSTILE, 1f, 0.7f, false);
+            if (mood == Mood.BLAST || mood == Mood.POUR || mood == Mood.PUNCH) level.playLocalSound(w.at.x, w.at.y + 1.7, w.at.z, ModSounds.get("ryu_granite_charge"), SoundSource.HOSTILE, 1f, 0.7f, false);
         }
         float mine = e.tickCount + partial;
         sounds(e, k, mood, Math.round(mine - k.still), w, who);
@@ -180,12 +181,86 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         s.now = k.phasing.now(w.at, mine, mood == Mood.PHASE ? (mine - k.still - FingerBearer.STILL + 3.5f) / 3.5f : 0);
         if (!s.now.there()) s.shadowPieces.clear();
         s.hand = null;
-        if (mood == Mood.BLAST) blast(e, k, s, w, mine - k.still, mine);
+        float t0 = mine - k.still;
+        if (mood == Mood.BLAST) blast(e, k, s, w, t0, mine, FingerBearer.FIRES, FingerBearer.SPENT);
+        else if (mood == Mood.POUR) blast(e, k, s, w, t0, mine, Mood.POUR.lands, FingerBearer.POURED);
+        else if (mood == Mood.PUNCH || mood == Mood.BURST) draws(model, k, s, w, e, mood, t0, mine);
+    }
+
+    /** Where that is, by how it stands now. */
+    private static Vec3 bone(BbModel model, Known k, String name) {
+        var m = model.frame(name, k.pose);
+        Vector3f v = new org.joml.Matrix4f().rotateY((180 - k.alive.facing()) * Mth.DEG_TO_RAD).scale(Alive.SCALE).mul(m)
+                .transformPosition(new Vector3f(model.bones.get(name).origin));
+        return new Vec3(v.x, v.y, v.z);
+    }
+
+    /** What there is comes to its fist, or to all of it at once; and stays there until that goes somewhere. */
+    private static void draws(BbModel model, Known k, State s, Alive.World w, FingerBearer e, Mood mood, float t, float now) {
+        boolean all = mood == Mood.BURST;
+        if (t < 5 || t >= mood.lands) return;
+        float q = (t - 5) / (mood.lands - 5);
+        Vec3 at = all ? new Vec3(0, 1.45, 0).add(Vec3.directionFromRotation(0, k.alive.facing()).scale(0.5)) : bone(model, k, "hand_right");
+        s.hand = at;
+        s.held = (all ? 0.08f + 0.30f * q : 0.10f + 0.16f * q) * (q > 0.86f ? 0.65f : 1);
+        s.clock = now;
+        s.eye = Minecraft.getInstance().gameRenderer.mainCamera().position().subtract(w.at.add(at));
+        boolean tick = k.shed != e.tickCount;
+        k.shed = e.tickCount;
+        if (!tick || q > 0.8f) return;
+        var r = e.getRandom();
+        Vec3 to = w.at.add(at);
+        for (int i = 0; i < (all ? 12 : 5); i++) {
+            Vec3 o = new Vec3(r.nextGaussian(), r.nextGaussian() * (all ? 0.5 : 1), r.nextGaussian()).normalize().scale(all ? 2.4 + 2.6 * r.nextDouble() : 0.9 + 0.9 * r.nextDouble());
+            Vec3 from = to.add(o.x, all ? Math.max(o.y, -1.3) : o.y, o.z);
+            Voxels.loose(from, to.subtract(from).cross(new Vec3(0, 1, 0)).scale(0.05), (all ? 0.05f : 0.03f) + 0.05f * r.nextFloat(), i % 2 == 0 ? 0xC2E6FA : 0x10163E, 0xF8FFFF, 9, 0, to);
+        }
+    }
+
+    /** It goes out from it along the ground, and over it, on all sides. */
+    private static void ring(Level level, FingerBearer e, Vec3 at, double y, int n, double fast, float size, int from, int to, int life) {
+        var r = e.getRandom();
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * (i + r.nextDouble()) / n;
+            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+            Voxels.loose(at.add(out.scale(0.5)).add(0, y, 0), out.scale(fast * (0.85 + 0.3 * r.nextDouble())).add(0, 0.02 * r.nextDouble(), 0), size * (0.6f + 0.7f * r.nextFloat()), from, to, life + r.nextInt(3), 0, null);
+        }
+    }
+
+    /** Somebody came down there, or went into it: what was there is all over the place. */
+    public static void crater(Vec3 at, Vec3 out, float weight) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var r = level.getRandom();
+        var ground = level.getBlockState(net.minecraft.core.BlockPos.containing(at.subtract(out.scale(out.y > 0.5 ? 2.2 : 1.6))));
+        int stone = ground.isAir() ? 0x77777C : ground.getMapColor(level, net.minecraft.core.BlockPos.containing(at)).col;
+        int n = Math.round(16 + 22 * weight);
+        for (int i = 0; i < n; i++) {
+            Vec3 v = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
+            if (v.dot(out) < 0) v = v.subtract(out.scale(2 * v.dot(out)));
+            float k = 0.75f + 0.35f * r.nextFloat();
+            int c = Math.min(255, (int) ((stone >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((stone >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((stone & 255) * k));
+            Voxels.chip(at.add(v.scale(0.3 + 0.5 * weight * r.nextDouble())).add(out.scale(0.2)), v.scale(0.10 + 0.14 * weight * r.nextDouble()).add(0, 0.12 + 0.08 * weight, 0), 0.06f + 0.14f * weight * r.nextFloat() * r.nextFloat(), c, 45 + r.nextInt(50));
+        }
+        crack(level, at, "crushing_impact", 0.7f + 0.4f * weight, 1.15f - 0.2f * weight);
+        crack(level, at, "ground_impact", 0.7f + 0.3f * weight, 1f);
+    }
+
+    /** What it cut. */
+    public static void severed(Vec3 eye, Vec3 way) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var r = level.getRandom();
+        Vec3 side = new Vec3(-way.z, 0, way.x), at = eye.add(0, -0.55, 0).subtract(way.scale(0.35));
+        for (int i = 0; i < 15; i++) Voxels.loose(at.add(side.scale(0.12 * (i - 7))).add(0, 0.045 * (i - 7), 0), side.scale(0.04), 0.045f, 0xFFFFFF, 0x8A98B0, 5, 0, null);
+        for (int i = 0; i < 9; i++) Voxels.chip(at, side.scale(0.10 * r.nextGaussian()).add(way.scale(0.08 * r.nextDouble())).add(0, 0.10 + 0.08 * r.nextDouble(), 0), 0.05f + 0.03f * r.nextFloat(), i % 3 == 0 ? 0x5E0F18 : 0x8E1626, 40 + r.nextInt(30));
+        crack(level, at, "resolute_slash", 0.8f, 1.5f);
     }
 
     /** Its one hand: what there is comes to it out of the air, and then it all goes the other way. */
-    private static void blast(FingerBearer e, Known k, State s, Alive.World w, float t, float now) {
+    private static void blast(FingerBearer e, Known k, State s, Alive.World w, float t, float now, int fires, int spent) {
         Level level = e.level();
+        boolean pours = e.mood() == Mood.POUR;
         var r = e.getRandom();
         boolean aimed = t >= FingerBearer.AIMS + 1;
         Vec3 aim = aimed || w.look == null ? e.aim() : w.look.subtract(w.at.add(0, 1.7, 0)).normalize(), palm = FingerBearer.palm(w.at, aim);
@@ -194,13 +269,13 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         s.eye = Minecraft.getInstance().gameRenderer.mainCamera().position().subtract(palm);
         boolean tick = k.shed != e.tickCount;
         k.shed = e.tickCount;
-        if (t < FingerBearer.FIRES) {
+        if (t < fires) {
             if (t < 7) return;
-            float q = (t - 7) / (FingerBearer.FIRES - 7);
+            float q = (t - 7) / (fires - 7);
             s.hand = palm.subtract(w.at);
             // (Right at the end it draws in on itself.)
             s.held = 0.05f + 0.20f * q * (q > 0.86f ? 0.6f : 1);
-            if (tick && t < FingerBearer.FIRES - 3) for (int i = 0; i < 4; i++) {
+            if (tick && t < fires - 3) for (int i = 0; i < 4; i++) {
                 Vec3 from = palm.add(new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(0.9 + 0.9 * r.nextDouble()));
                 Voxels.loose(from, palm.subtract(from).cross(new Vec3(0, 1, 0)).scale(0.06), 0.03f + 0.04f * r.nextFloat(), i % 2 == 0 ? 0xC2E6FA : 0x10163E, 0xF8FFFF, 9, 0, palm);
             }
@@ -215,8 +290,12 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
             level.playLocalSound(end.x, end.y, end.z, ModSounds.get("outburst_explosion"), SoundSource.HOSTILE, 1.1f, 0.8f, false);
             ClientFx.distanceShake(palm, 26, 0.7f);
         }
-        float on = t - FingerBearer.FIRES, off = FingerBearer.SPENT - t;
+        float on = t - fires, off = spent - t;
         if (off <= 0) return;
+        if (pours && tick && Math.round(on) % 11 == 10 && off > 8) {
+            level.playLocalSound(palm.x, palm.y, palm.z, ModSounds.get("ryu_granite_fire_hard"), SoundSource.HOSTILE, 1.1f, 0.6f + 0.05f * r.nextFloat(), false);
+            ClientFx.distanceShake(palm, 22, 0.35f);
+        }
         s.hand = palm.subtract(w.at);
         s.held = 0;
         s.length = (float) Math.min(far, 3 + on * 11);
@@ -268,6 +347,50 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
                     if (i == 1) crack(level, face.subtract(0, 1, 0), "clash_hit", 0.9f, 1.3f);
                     if (i == 17) crack(level, w.at, "overwhelm_swing", 1.1f, 0.9f);
                 }
+                case LAUGH -> {
+                    if (i == 13) crack(level, w.at.add(0, 1, 0), "bearer_laugh", 1.6f, 1f);
+                    if (i >= 14 && i <= 30 && (i - 14) % 5 == 0) {
+                        // (Each "ha" of it goes out as a ring: low, and out of your eyes.)
+                        ring(level, e, w.at, 0.25, 30, 0.62, 0.11f, 0xFFFFFF, 0x6A7FA8, 9);
+                        ring(level, e, w.at, 1.0, 18, 0.5, 0.07f, 0xC2E6FA, 0x10163E, 8);
+                        if (i == 14) crack(level, w.at, "kit_shockwave", 1.2f, 0.8f);
+                        ClientFx.distanceShake(w.at, 14, i == 14 ? 0.6f : 0.25f);
+                    }
+                }
+                case SEVER -> {
+                    if (i == 8) crack(level, face.subtract(0, 1, 0), "swing_heavy", 0.9f, 1.8f);
+                }
+                case PUNCH -> {
+                    if (i == 24) crack(level, w.at, "overwhelm_swing", 1.4f, 0.65f);
+                    if (i == Mood.PUNCH.lands) {
+                        Vec3 way = face.subtract(w.at).multiply(1, 0, 1).normalize();
+                        gust(face, way, e.getRandom(), 1.5f);
+                        crack(level, w.at, "outburst_explosion", 1.3f, 0.75f);
+                        for (int j = 0; j < 30; j++) {
+                            var r = e.getRandom();
+                            Voxels.loose(face, way.scale(0.35 + 0.4 * r.nextDouble()).add(new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).scale(0.11)), 0.06f + 0.10f * r.nextFloat(), j % 2 == 0 ? 0xC2E6FA : 0x10163E, 0x04040C, 9 + r.nextInt(7), 0.01f, null);
+                        }
+                        ClientFx.distanceShake(face, 24, 0.9f);
+                    }
+                }
+                case DRIVE -> {
+                    if (i == FingerBearer.MEETS) {
+                        crack(level, w.at, "crushing_hit", 1.3f, 0.8f);
+                        ClientFx.distanceShake(w.at, 20, 0.8f);
+                    }
+                }
+                case BURST -> {
+                    if (i == 2) crack(level, w.at, "max_charge", 1f, 0.8f);
+                    if (i == Mood.BURST.lands) {
+                        crack(level, w.at, "red_explosion", 1.5f, 0.8f);
+                        crack(level, w.at, "kit_shockwave", 1.3f, 0.6f);
+                        ClientFx.distanceShake(w.at, 28, 1f);
+                        for (int j = 0; j < 4; j++) ring(level, e, w.at, 0.2 + 0.7 * j, 34 - 5 * j, 0.68 - 0.10 * j, 0.20f - 0.025f * j, j % 2 == 0 ? 0xC2E6FA : 0x6AA6E0, 0x10163E, 8);
+                    }
+                }
+                case RISE -> {
+                    if (i == 21) crack(level, w.at, "bearer_laugh", 1.2f, 0.85f);
+                }
                 default -> {}
             }
         }
@@ -306,8 +429,11 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
         BbModel model = BbModels.get(NAME);
         if (model == null) return;
-        int light = s.lightCoords;
+        // (As pale as it is, it is the one thing you can make out in the dark.)
+        int light = net.minecraft.util.LightCoordsUtil.pack(Math.max(11, net.minecraft.util.LightCoordsUtil.block(s.lightCoords)), net.minecraft.util.LightCoordsUtil.sky(s.lightCoords));
         Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
+        // (Its shape, for an impact frame: whose fist it was.)
+        if (s.outlineColor != 0) Phasing.shape(ps, c, model, s.pose, s.yaw, s.now, SHAPE, s.outlineColor);
         if (s.wounds != null && s.now.there()) {
             ps.pushPose();
             ps.rotate(com.mojang.math.Axis.YP.rotationDegrees(180 - s.yaw));

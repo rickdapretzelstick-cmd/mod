@@ -99,6 +99,8 @@ public final class JJKConfig {
         public boolean awakeningLearned = true;
         /** A stand-in: a fighter who uses a nether star is taken to their awakening scene, and back ({@code hush/StarCall}). */
         public boolean netherStar = true;
+        /** Whether the star takes Yuji to the Finger Bearer first ({@code bearer/Bout}): his scene is what comes of beating it. Off: straight to the scene. */
+        public boolean bearerFight = true;
     }
 
     /** The first awakening of somebody who hasn't learned it goes wrong (docs/AWAKENING_BACKFIRES.md). */
