@@ -66,6 +66,12 @@ public final class BbModel {
             return null;
         }
 
+        /** Which of this bone's own cubes aren't there, if any. */
+        @Nullable
+        default java.util.BitSet gone(String bone) {
+            return null;
+        }
+
         Posing REST = new Posing() {
             public float[] rot(String bone) {
                 return null;
@@ -234,8 +240,15 @@ public final class BbModel {
         Matrix4f m = new Matrix4f(parent);
         apply(m, g, pose);
         Warp warp = pose.warp(g.name);
+        java.util.BitSet gone = pose.gone(g.name);
         int corner = 0;
-        for (Cube c : g.cubes) {
+        for (int i = 0; i < g.cubes.size(); i++) {
+            Cube c = g.cubes.get(i);
+            if (gone != null && gone.get(i)) {
+                // (The corners after it stay who they were.)
+                if (warp != null) for (float[] uv : c.uv) if (uv != null) corner += 4;
+                continue;
+            }
             Matrix4f cm = m;
             if (c.rot.x != 0 || c.rot.y != 0 || c.rot.z != 0) {
                 cm = new Matrix4f(m).translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
@@ -249,7 +262,7 @@ public final class BbModel {
             new Vector3f(0, 1, 0), new Vector3f(0, -1, 0)};
 
     /** Each face's corners in UV order (top left, top right, bottom right, bottom left, seen from outside): bits 1 x, 2 y, 4 z at their far end. */
-    private static final int[][] CORNERS = {{3, 2, 0, 1}, {6, 7, 5, 4}, {7, 3, 1, 5}, {2, 6, 4, 0}, {2, 3, 7, 6}, {4, 5, 1, 0}};
+    public static final int[][] CORNERS = {{3, 2, 0, 1}, {6, 7, 5, 4}, {7, 3, 1, 5}, {2, 6, 4, 0}, {2, 3, 7, 6}, {4, 5, 1, 0}};
 
     private static int cube(PoseStack.Pose base, VertexConsumer buf, Cube c, Matrix4f m, int light, int argb, int overlay, boolean unshaded, @Nullable Warp warp, int corner) {
         Matrix3f nm = unshaded ? null : new Matrix3f(m).invert().transpose();

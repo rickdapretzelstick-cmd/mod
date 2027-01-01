@@ -1,4 +1,4 @@
-# The Finger Bearer: Yuji's fight (being built: it is in the game and alive, with one attack so far)
+# The Finger Bearer: Yuji's fight (being built: you can fight it, from toying with you to its knees; the place, the music and the way in are still to come)
 
 **In one line:** the special grade from the detention centre, in small cubes, fought in a place that gets smashed to pieces
 as you go; faster than it has any right to be, and made so you feel every hit you get in. Beat it, and it gets back up: that is where "The King Takes Over" begins.
@@ -30,8 +30,7 @@ It isn't played back; it is worked out every frame (`client/bearer/Alive.java`),
 - **Struck,** it gives where it was pushed, looks down at the place, and then looks at you and keeps looking.
 - **Afraid,** it stands lower, straighter and tighter, and the fidgeting stops.
 
-A move that is a clip (a taunt, a blow) is laid over this. `/summon jjk:finger_bearer` shows it. For now it does five things: stands
-and watches, comes at a slow walk, taunts, is suddenly behind you, and fires the blast.
+A move that is a clip (a taunt, a blow) is laid over this. `/summon jjk:finger_bearer` starts a fight with it.
 
 ## Fast, and frightening
 - **It is never seen to run.** It walks, slowly, because it can; or it phases (`client/bearer/Phasing.java`): dead still for a moment, and then it
@@ -51,42 +50,44 @@ and watches, comes at a slow walk, taunts, is suddenly behind you, and fires the
 - **Enough in a short time and it staggers:** the attack it was making is off, and it is yours for a moment. A Black Flash always does.
 - A tap won't stop a wind-up, but the cubes still fly, so a hit never feels like nothing.
 
-## Its attacks
-In the show it has no technique at all: it is far too strong, far too fast, and throws raw cursed energy about. "The show" here
-counts the second one too, the one Megumi fights under the bridge. The fine detail is from written accounts of those fights, not
-from going through the episodes.
+## What it does about you (built)
+It stands dead still, smiling, with only its eyes moving, and waits. Everything it does is an answer to something you did; it takes as
+little as will do; and then it is dead still again. Only the extreme ones are a burst.
 
-| Attack | From | What you see | The answer | If it misses |
-|---|---|---|---|---|
-| **The blink** | the show: it is past Megumi before he can move | stands dead still, head tips over, gone | dodge as it vanishes, not when it arrives | its back is to you |
-| **Loaded punch** | the show: a fist full of cursed energy, only just missed | the fist goes dark and everything near it leans in | step past it; a block costs you ground | fist in the wall, stuck |
-| **The snatch** | the show: Yuji's hand is off, and how is hard to see | fingers flick, no wind-up in the body, only the sound | keep off when its hand goes up | small opening. (Takes your block away, not your hand.) |
-| **Open palm** (built) | the show: a burst of raw cursed energy that throws Yuji back; what colour or shape, the written accounts don't say | palm out, light gathering between the fingers | sidestep; a wall stops it once | a beat of nothing |
-| **The push** | the show: Yuji trying to hold one off, and losing fingers | both palms, leaning into it | hold block and walk in, or get behind a pillar | tired: a long opening |
-| **Outburst** | the show: blows everything round it away when it is swamped | curls up small, then opens | back off when it curls | drained for a while |
-| **Lunge** | the show: goes for Sukuna when he makes it an offer | drops low, and is right there with its arm out | put a pillar between you | head in the rubble |
-| **Hook and back of the hand** | added, for fighting close up | arm right back behind its hip | under it, then hit | turns itself round |
-| **Two-handed slam** | added | both arms up, floor cracking under you | off the cracks | fists in the floor |
-| **Spikes** | half: said of its kind, not of this fight | long thin shapes come up round it | keep moving; hit one back | none: it is for when you run away |
+| You | While it is playing | When it isn't |
+|---|---|---|
+| swing at it | its top half isn't there; the **next** swing is yours | the same, more often |
+| land a few in a row | has your fist in its hand, looks at it, and gives you back | the same, and it hurts |
+| swing at nothing | wags a finger | blasts you |
+| begin a move of yours | now and then is behind you before that gets anywhere | nearly always, and hits you |
+| hide behind your guard | taps on it, twice, and flicks it out of the way | goes through it with the back of its hand |
+| run | is there before you, with a fist that stops at the end of your nose | the same, and it doesn't stop |
+| turn your back | is at your ear | is behind you, arm already back |
+| eat, crouch, or are nearly done for | bends down to have a look at you | comes and hits you |
+| just stand there | beckons; throws its arms wide and lets you have one; then blasts you | blasts you, or jabs |
 
-It never uses one twice running, and it notices what you do: run and it blinks, sit behind your block and it snatches.
+The blast, the jab and the back of the hand go where they were going once they are on their way: that is how you get out of them. Playing,
+it never takes the last of your health.
+
+Not built: the outburst when it is crowded, spikes, the two-handed slam, the push.
 
 ## How it changes
 1. **You're a toy.** It strolls after you with its hands hanging. It throws its arms wide, head over on one side, and lets you have
    one. It flicks you across the room and waits for you to get up. It stops a punch short of your face and laughs. It pulls its
    blows: this part is frightening, but it is not trying to kill you, and you can tell.
    **The turn:** the first time you really hurt it (a stagger, or a wound down to the ring). It stops in the middle of what it was doing. It looks
-   down at the hole. The laughing cuts out, the music with it, and it is quiet for a breath. It does not laugh again.
+   down at the hole, puts a hand to it, looks at the hand, and then at you. It does not smile again. (Built: at seven tenths of its health.)
 2. **It wants you dead.** Blinks one after another, the push, walls coming down. Wounds close slower.
-3. **The ring is open.** You can see the finger. It is at its fastest and it bursts when crowded, but the ring is a place to hit now.
-4. **It goes down. Then it gets up.** Nothing you do now hurts it. The scene starts from there.
+3. **The ring is open** (built: at three tenths). You can see the finger. It is at its fastest and it bursts when crowded, but the ring is a place to hit now.
+4. **It goes down.** On its knees; looks at its hands; and comes apart, top first. (Later it gets up instead, nothing you do hurts it, and the scene starts from there.)
 
 (In the show Yuji never beats it, Sukuna does: that is the scene. So parts 2 and 3, and its wounds closing, are made up.)
 
 ## How it is made
 - **The model:** `tools/voxel_finger_bearer.py`. **Standing, walking, the scene's moves:** `tools/finger_bearer_moves.py`.
-- **Hits:** the server says where and how hard; the client takes the cubes nearest that spot out of the model as it stands and lets go
-  of them, with a limit on how many are about at once. What is hidden that way is what heals.
+- **Hits** (`client/bearer/Wounds.java`)**:** the server says where and how hard; the client takes the cubes nearest that spot out of the model as it
+  stands, lines the hole, and throws the pieces. What is hidden that way is what heals.
+- **What it notices:** `bearer/Reads.java`. **What it does about it:** `answers` in `bearer/FingerBearer.java`.
 - **The sounds** are recordings. **The music** comes in with the first blow and steps up with each part.
 
 ## Rules it keeps
@@ -95,8 +96,8 @@ health and changes its mind about who it is after. Losing costs nothing but the 
 
 ## Order of work
 1. The model, alive, toying with you, and in its place in the scene: **done**. The phasing and the open palm: **done**.
-2. Hitting it: cubes off, dents, flinches, staggers. With the blink, the loaded punch and the hook, so it can be tried.
-3. The rest of its attacks and how it changes.
+2. Hitting it: cubes off, holes that close, flinches, staggers: **done**. What it does about you, and how it changes: **done**.
+3. Whatever it still lacks once that has been played.
 4. The place breaking, the music, and the way into the scene.
 
 ## The others, once this one is good

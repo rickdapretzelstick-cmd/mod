@@ -3,6 +3,9 @@ package dev.rick.jjk.test;
 import dev.rick.jjk.bearer.FingerBearer;
 import dev.rick.jjk.bearer.Route;
 import dev.rick.jjk.config.JJKConfig;
+import dev.rick.jjk.core.combat.AttackTag;
+import dev.rick.jjk.core.combat.Hit;
+import dev.rick.jjk.core.combat.HitResolver;
 import dev.rick.jjk.entity.TrainingDummy;
 import dev.rick.jjk.registry.ModEntities;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -141,6 +144,131 @@ public class FingerBearerTests {
             for (int x = -3; x <= 9; x++) for (int y = 1; y < 6; y++) h.setBlock(x, y, 4, Blocks.STONE);
             for (int x = -3; x <= 9; x++) for (int z = -3; z <= 4; z++) for (int y = 1; y < 6; y++) if (x == -3 || x == 9 || z == -3) h.setBlock(x, y, z, Blocks.STONE);
             if (Route.find(level, List.of(), from, to) != null) h.fail("that is walled off");
+            h.succeed();
+        });
+    }
+
+    private static void hit(GameTestHelper h, TrainingDummy d, FingerBearer it, float damage) {
+        HitResolver.resolve(Hit.builder(d, "test").damage(damage).tag(AttackTag.MELEE).noComboScaling().build(), it);
+    }
+
+    private static TrainingDummy near(GameTestHelper h, FingerBearer[] it) {
+        TrainingDummy d = someone(h, it);
+        it[0].setPos(h.absoluteVec(new Vec3(3, 1, 2.6)));
+        it[0].setYRot(180);
+        d.setYRot(0);
+        d.setYHeadRot(0);
+        it[0].set(FingerBearer.Mood.WATCH, 400);
+        return d;
+    }
+
+    /** One swing it isn't there for; the next one is yours. */
+    @GameTest(maxTicks = 60)
+    public void slipsTheFirstAndNotTheSecond(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = near(h, it);
+        float[] health = {0};
+        h.runAfterDelay(5, () -> {
+            health[0] = it[0].getHealth();
+            d.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+        });
+        h.runAfterDelay(8, () -> {
+            if (it[0].mood() != FingerBearer.Mood.SLIP) h.fail("it was to lean out of that, not " + it[0].mood());
+            hit(h, d, it[0], 5);
+            if (it[0].getHealth() < health[0]) h.fail("that was to go past it");
+        });
+        h.runAfterDelay(16, () -> {
+            d.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            hit(h, d, it[0], 5);
+            if (it[0].getHealth() >= health[0]) h.fail("that one was to go in");
+            h.succeed();
+        });
+    }
+
+    /** With nobody doing anything it does nothing either: not a step. */
+    @GameTest(maxTicks = 60)
+    public void standsDeadStill(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = near(h, it);
+        Vec3 from = it[0].position();
+        for (int i = 1; i < 40; i++) h.runAfterDelay(i, () -> {
+            if (it[0].mood() != FingerBearer.Mood.WATCH) h.fail("nobody asked for " + it[0].mood());
+            if (it[0].position().distanceTo(from) > 0.01) h.fail("it moved");
+        });
+        h.runAfterDelay(41, h::succeed);
+    }
+
+    /** Hide behind your arms and it knocks, and then they are out of the way. */
+    @GameTest(maxTicks = 90)
+    public void pokesAtAGuard(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = near(h, it);
+        dev.rick.jjk.core.combat.Combat.state(d).startGuard(h.getLevel().getGameTime());
+        d.setYRot(0);
+        h.succeedWhen(() -> {
+            d.setYHeadRot(0);
+            if (it[0].mood() != FingerBearer.Mood.POKE) h.fail("it has seen that guard");
+        });
+    }
+
+    /** While it is playing it can't be made to take the last of you. */
+    @GameTest(maxTicks = 60)
+    public void pullsItsBlowsWhileItPlays(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = near(h, it);
+        d.setHealth(d.getMaxHealth() * 0.15f);
+        float left = d.getHealth();
+        it[0].setMinds(false);
+        it[0].set(FingerBearer.Mood.SWAT, FingerBearer.Mood.SWAT.ticks);
+        h.runAfterDelay(FingerBearer.Mood.SWAT.lands + 3, () -> {
+            if (d.getHealth() < left - 0.01f) h.fail("it was only to knock them about");
+            if (d.position().distanceTo(h.absoluteVec(new Vec3(3, 1, 0.5))) < 0.3) h.fail("it was to knock them about");
+            h.succeed();
+        });
+    }
+
+    /** Hurt it enough and it stops playing; and it only goes down when it has shown that it does. */
+    @GameTest(maxTicks = 220)
+    public void stopsPlayingAndThenGoesDown(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = near(h, it);
+        it[0].setMinds(false);
+        h.runAfterDelay(3, () -> {
+            if (it[0].cold()) h.fail("so soon?");
+            hit(h, d, it[0], it[0].getMaxHealth() * 0.35f);
+            if (it[0].mood() != FingerBearer.Mood.TURN) h.fail("that was to change its mind, not " + it[0].mood());
+        });
+        h.runAfterDelay(FingerBearer.Mood.TURN.ticks + 6, () -> {
+            if (!it[0].cold()) h.fail("it is still playing");
+            hit(h, d, it[0], 9999);
+            if (it[0].mood() != FingerBearer.Mood.DOWN || !it[0].isAlive()) h.fail("on its knees first");
+        });
+        h.runAfterDelay(FingerBearer.Mood.TURN.ticks + 10 + FingerBearer.Mood.DOWN.ticks, () -> {
+            if (it[0].isAlive()) h.fail("that was the end of it");
+            h.succeed();
+        });
+    }
+
+    /** Run, and it is there before you. */
+    @GameTest(maxTicks = 90)
+    public void isThereBeforeYou(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = someone(h, it);
+        // (The test's own walls would be in its way.)
+        for (int x = -2; x < 9; x++) for (int z = -2; z < 18; z++) for (int y = 1; y < 6; y++) h.setBlock(x, y, z, Blocks.AIR);
+        it[0].setPos(h.absoluteVec(new Vec3(3, 1, 0.5)));
+        d.setPos(h.absoluteVec(new Vec3(3, 1, 4)));
+        it[0].set(FingerBearer.Mood.WATCH, 400);
+        boolean[] gone = {false};
+        for (int i = 1; i < 60; i++) h.runAfterDelay(i, () -> {
+            if (gone[0]) return;
+            d.setYRot(0);
+            d.setYHeadRot(0);
+            if (d.getZ() < h.absoluteVec(new Vec3(3, 1, 13)).z) d.setPos(d.position().add(0, 0, 0.26));
+            if (it[0].getZ() > d.getZ()) gone[0] = true;
+        });
+        h.runAfterDelay(61, () -> {
+            if (!gone[0]) h.fail("it let them go: " + it[0].mood() + " " + it[0].position().subtract(d.position()) + " " + Route.find(h.getLevel(), List.of(), it[0].position(), d.position()));
             h.succeed();
         });
     }

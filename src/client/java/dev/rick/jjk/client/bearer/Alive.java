@@ -41,6 +41,10 @@ public final class Alive {
         public float fear;
         /** 0 to 1: how much it is enjoying this; and how much it has stopped pretending to. */
         public float glee, cold;
+        /** It stands dead still: nothing of it moves but its eyes. */
+        public boolean still;
+        /** How fast a clip gets hold of it (a tick). */
+        public float grip = 0.45f;
         /** Right over somebody, bending down to them. */
         public boolean loom;
         /** The ground under a place near its feet. */
@@ -220,6 +224,7 @@ public final class Alive {
         w.fear = real.fear;
         w.loom = real.loom;
         w.glee = real.glee;
+        w.still = real.still;
         w.cold = real.cold;
         w.ground = v -> real.ground.apply(v.scale(K)).scale(1 / K);
         w.step = (v, hard) -> real.step.accept(v.scale(K), hard);
@@ -243,7 +248,7 @@ public final class Alive {
             Vec3 jolt = speed.subtract(sped).scale(1 / dt);
             for (int i = 1; i <= n; i++) tick(w, from.lerp(w.at, i / (double) n), jolt, h);
         }
-        over += ((acting ? 1 : 0) - over) * Mth.clamp(dt * 0.45f, 0, 1);
+        over += ((acting ? 1 : 0) - over) * Mth.clamp(dt * real.grip, 0, 1);
         rot.clear();
         pos.clear();
         scale.clear();
@@ -273,9 +278,9 @@ public final class Alive {
     }
 
     private void tick(World w, Vec3 at, Vec3 jolt, float h) {
-        clock += h;
+        clock += h * (w.still ? 0.05f : 1);
         float fast = (float) speed.horizontalDistance(), hurry = Mth.clamp(fast / 0.55f, 0, 1);
-        boolean still = habit == Habit.STILL, moving = fast > 0.02f;
+        boolean still = w.still || habit == Habit.STILL, moving = fast > 0.02f;
 
         // ---- Which way: the eyes, the head, the chest; the feet only when it can't be put off.
         float off = Mth.wrapDegrees(w.yaw - facing);
@@ -528,7 +533,7 @@ public final class Alive {
             if (hurt) to = -0.95f;
             else if (staring > 0 && !glad) to = -0.45f;
             to = Mth.lerp(Mth.clamp(w.fear * 1.1f, 0, 1), to, -1) - 0.35f * wide;
-            if (still && !glad) to = smile[i].x;
+            if (still && !glad && w.cold < 0.5f) to = smile[i].x;
             smile[i].to(to, h);
         }
         sneer.to(0.35f * (glad ? w.glee : 0) + 0.5f * own + 0.9f * wide + 0.15f * w.fear, h);
@@ -640,6 +645,12 @@ public final class Alive {
     // ---- What it does when there is nothing to do.
 
     private void habits(World w, float h, boolean moving) {
+        if (w.still) {
+            habit = null;
+            habitLen = 0;
+            habitNext = Math.max(habitNext, 12);
+            return;
+        }
         if (habit != null) {
             habitT += h;
             if (habitT > habitLen || moving && (habit == Habit.PEER || habit == Habit.STILL)) {
