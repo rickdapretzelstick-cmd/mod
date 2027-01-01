@@ -63,15 +63,18 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.render.DummyRenderer.registerLayer();
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
+                helper.register(new dev.rick.jjk.client.render.ElbowLayer(renderer, renderer));
                 helper.register(new dev.rick.jjk.client.wounds.WoundLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.BlindfoldLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.PompadourLayer(renderer));
+                helper.register(new dev.rick.jjk.client.render.SignHands(renderer));
                 helper.register(new dev.rick.jjk.client.render.LessonLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
                 helper.register(new dev.rick.jjk.client.gear.CursedGearLayer(renderer));
             }
         });
         // The animation debugger works in either mode (it only shows once turned on).
+        dev.rick.jjk.client.hud.Vox.init();
         HudElementRegistry.addLast(JJK.id("anim_debug"), (g, delta) -> dev.rick.jjk.client.anim.AnimDebug.renderHud(g));
         HudElementRegistry.addLast(JJK.id("rifle_hud"), (g, delta) -> dev.rick.jjk.client.rifle.RifleHud.render(g));
         // Under the rifle's scope its own reticle is the aim: the vanilla crosshair stands down.

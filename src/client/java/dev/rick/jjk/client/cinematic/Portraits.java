@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.cinematic;
 
+import dev.rick.jjk.client.render.SignHands;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
@@ -22,6 +23,12 @@ public final class Portraits {
      * without its name tag or shadow, so only the character itself appears.
      */
     public static void model(GuiGraphicsExtractor g, LivingEntity entity, int x0, int y0, int x1, int y1, int size, float lookX, float lookY) {
+        model(g, entity, x0, y0, x1, y1, size, lookX, lookY, null, null);
+    }
+
+    /** The same, held in a pose of its own (or, {@code pose} null, in whichever they are in just now). */
+    public static void model(GuiGraphicsExtractor g, LivingEntity entity, int x0, int y0, int x1, int y1, int size, float lookX, float lookY,
+                             @org.jetbrains.annotations.Nullable dev.rick.jjk.client.anim.PoseFrame pose, @org.jetbrains.annotations.Nullable SignHands.Sign sign) {
         float centerX = (x0 + x1) / 2f, centerY = (y0 + y1) / 2f;
         float xAngle = (float) Math.atan((centerX - lookX) / 40f), yAngle = (float) Math.atan((centerY - lookY) / 40f);
         org.joml.Quaternionf rotation = new org.joml.Quaternionf().rotateZ((float) Math.PI);
@@ -32,6 +39,12 @@ public final class Portraits {
         state.shadowPieces.clear();
         state.outlineColor = 0;
         state.nameTag = null;
+        if (pose != null) {
+            state.setData(dev.rick.jjk.client.anim.PoseKeys.FRAME, pose);
+            // (Nobody's hands are really there: nothing in the world is to follow them.)
+            state.setData(dev.rick.jjk.client.anim.PoseKeys.ENTITY, null);
+            state.setData(SignHands.SIGN, sign);
+        }
         if (state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState ls) {
             ls.bodyRot = 180f + xAngle * 20f;
             ls.yRot = xAngle * 20f;
