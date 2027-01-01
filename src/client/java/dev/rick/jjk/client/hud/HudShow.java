@@ -85,7 +85,7 @@ public final class HudShow {
     static void slot(net.minecraft.client.gui.GuiGraphicsExtractor g, Spot spot, Runnable body) {
         if (!moving()) body.run();
         else style().slot(g, spot, progress(), shown, body);
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 
     /** Draws what is written on a button: {@code real}, unless its reel is still turning. */
@@ -97,7 +97,7 @@ public final class HudShow {
     /** What the entrance or exit draws over a whole row. */
     static void row(net.minecraft.client.gui.GuiGraphicsExtractor g, @Nullable Spot spot) {
         if (spot != null && moving()) style().row(g, spot, progress(), shown);
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 
     /** Lettering and small things: there once the rest is, gone before it. */
@@ -111,6 +111,6 @@ public final class HudShow {
     static void meter(net.minecraft.client.gui.GuiGraphicsExtractor g, float cx, float cy, float frac, java.util.function.Consumer<Float> body) {
         if (!moving()) body.accept(frac);
         else style().meter(g, cx, cy, progress(), shown, frac, body);
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 }

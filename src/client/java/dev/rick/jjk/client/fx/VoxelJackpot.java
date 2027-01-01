@@ -80,7 +80,7 @@ public final class VoxelJackpot {
 
     private static float level(int band, int moment) {
         int i = moment * bands + band;
-        return moment < 0 || i >= song.length ? 0 : (song[i] & 255) / 255f;
+        return song == null || moment < 0 || i >= song.length ? 0 : (song[i] & 255) / 255f;
     }
 
     /** How high a band stands now, 0 to 1. With no song to hear (one came by late, or it is over) they only stir. */
