@@ -268,6 +268,7 @@ public final class Alive {
         facing = w.yaw;
         speed = Vec3.ZERO;
         for (int i = 0; i < 2; i++) {
+            told[i] = null;
             Foot f = feet[i];
             f.at = w.ground.apply(home(i, w.at, 1));
             f.yaw = facing + (i == L ? 1 : -1) * 14;
@@ -370,16 +371,19 @@ public final class Alive {
                 continue;
             }
             Foot f = feet[i];
-            Vec3 flat = w.ground.apply(w.at.add(out(to[0] * SIZE, 0, to[2] * SIZE))), want = flat.add(0, to[1] * SIZE, 0);
+            Vec3 under = w.at.add(out(to[0] * SIZE, 0, to[2] * SIZE)), flat = w.ground.apply(under);
+            // (It doesn't go down on its knees to put a foot in a hole.)
+            if (Math.abs(flat.y - w.at.y) > 0.7) flat = under;
+            Vec3 want = flat.add(0, to[1] * SIZE, 0);
             float[] before = told[i];
             if (before != null && dt < 0.01f) {
                 planted = true;
                 continue;
             }
             // (Nothing said about it since: it is where it was put, even if the rest of it has gone on a little.)
-            boolean stays = before != null && to[1] < 0.05f && Math.hypot(to[0] - before[0], to[2] - before[2]) < 0.02 + 0.06 * dt && f.at.distanceTo(want) < 0.45;
+            boolean stays = before != null && to[1] < 0.05f && Math.hypot(to[0] - before[0], to[2] - before[2]) < 0.02 + 0.06 * dt && f.at.distanceTo(want) < 0.3;
             boolean down = before != null && before[1] >= 0.05f && to[1] < 0.05f;
-            if (!stays) f.at = f.at.lerp(want, Mth.clamp(before == null ? dt * 0.9f : 0.35f + dt * 0.9f, 0, 1));
+            if (!stays) f.at = f.at.lerp(want, Mth.clamp(before == null ? over > 0.6f ? 1 : dt * 0.9f : 0.35f + dt * 0.9f, 0, 1));
             f.yaw += Mth.wrapDegrees(facing + turn[1] * Mth.RAD_TO_DEG - f.yaw) * Mth.clamp(dt * 1.1f, 0, 1);
             f.pitch += (turn[0] * Mth.RAD_TO_DEG - f.pitch) * Mth.clamp(dt * 1.1f, 0, 1);
             f.up = false;

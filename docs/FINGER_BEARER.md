@@ -21,6 +21,9 @@ a player, no more.
 ## What makes it alive
 It isn't played back; it is worked out every frame (`client/bearer/Alive.java`), so no two minutes of it are the same.
 - **Its feet are put down and stay down.** They are planted in the world until it has to take a step. Its hips are carried by them, over whichever one bears it.
+- **Its blows come up from the floor.** It steps; the front foot is down; the back leg pushes, up on the ball of a foot that turns with it; then the hip, the shoulder on that
+  side, and last the fist, straight behind its knuckles, there on the tick it lands. Its head stays up and on you. `blow`, `foot` and `aim` in `tools/finger_bearer_moves.py` build
+  them, and the game puts its feet where the clip says (`Alive.plants`).
 - **Eyes, then head, then chest, then feet.** The eyes find you first; the head waits, and is there in an instant. Now and then one of the four looks at something else.
 - **Its face moves** (`client/bearer/Face.java`): the corners of its mouth, its upper lip and all its lids, every cube of them a little. Amused, one
   corner goes up first and then the other, the lids come half down, and the eyes slide off you and back. Caught or hurt, the grin goes and the eyes open wide.
