@@ -62,7 +62,7 @@ little as will do; and then it is dead still again. Only the extreme ones are a 
 | begin a move of yours | now and then is behind you before that gets anywhere | nearly always, and hits you |
 | swing and swing | two fingers, and there is no feeling in your hand | the same, for longer |
 | crowd it | | draws everything in and bursts |
-| hide behind your guard | taps on it, twice, and flicks it out of the way | goes through it with the back of its hand, or pours it on, or loads a fist |
+| hide behind your guard | taps on it, twice, and flicks it out of the way | drives you back with the back of its hand, or pours it on, or loads a fist: a guard holds against those, but not for ever, and not against a wall |
 | run | is there before you, with a fist that stops at the end of your nose | the same, and it doesn't stop |
 | turn your back | is at your ear | is behind you, arm already back |
 | eat, crouch, or are nearly done for | has a look at you down its nose, hands behind its back | comes and hits you |
@@ -88,6 +88,12 @@ Nothing else goes in. (The spikes and the two-handed slam of the first plan are 
 down, or whatever wall stops you, has a hole in it as big as the blow; after a hard one, a second, smaller one further on, where you slid. What the floor is made
 of stands broken up all round the rim, lumps of it fly and lie about, thin cracks run on from there, and its dust rolls out (`client/bearer/Craters.java`).
 When it mends, the plates lie down again and the cracks close. (The Impact Frames setting turns the stop off; Screen Shake the judder.)
+
+**Where it goes from there.** It is flat and fast: a jab is some thirty blocks a second, all it has is sixty. You come down once, make the hole, and go on from there on
+your back until that is used up. Behind a guard you stay on your feet and go back on your heels, nearly as fast; walk against it, or duck, and you stop in half the
+way. A wall in the way of any of this is struck as hard as you were still going: the hole, the shake and how long you lie there all go by that (`Flung.power`), and
+your guard doesn't keep that off you: that costs you a little more (under 2, before armour; never the last of you while it plays). Slower than 0.6 blocks a tick a wall is just a wall.
+Your own game does the moving (the game's own friction and air drag, turned down for that long), so there is nothing to lag. A dash gets you out of it on your back, as ever.
 
 ## How it changes
 1. **You're a toy.** It strolls after you with its hands hanging. It throws its arms wide, head over on one side, and lets you have

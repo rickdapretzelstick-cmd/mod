@@ -316,6 +316,8 @@ public class FingerBearer extends PathfinderMob {
     private void sends(ServerLevel level, LivingEntity who, dev.rick.jjk.core.combat.HitResult went, Vec3 way, float weight) {
         var o = went.outcome();
         if (o == dev.rick.jjk.core.combat.HitResult.Outcome.HIT || o == dev.rick.jjk.core.combat.HitResult.Outcome.GUARD_BROKEN) Flung.off(level, this, who, way, weight);
+        // (A guard takes the blow, and not where it takes them.)
+        else if (o == dev.rick.jjk.core.combat.HitResult.Outcome.BLOCKED && weight >= 0.9f) Flung.braces(level, this, who, way, weight);
     }
 
     /** What is there breaks (and mends). */
@@ -371,7 +373,7 @@ public class FingerBearer extends PathfinderMob {
         }
         if (did != Mood.PUNCH.lands) return;
         Vec3 face = Vec3.directionFromRotation(0, getYRot()), at = position().add(face.scale(1.9));
-        boolean went = strikes(who, "finger_bearer_punch", 11, 2.2, 0.5, 18, 20, 0.35, 2);
+        boolean went = strikes(who, "finger_bearer_punch", 11, 2.2, 0.5, 18, 4, 0.35, 2);
         if (!went) {
             // (Into the floor, up to the elbow.)
             Flung.ground(level, this, at, face, 1.9f);
@@ -752,7 +754,7 @@ public class FingerBearer extends PathfinderMob {
     }
 
     /** What is left of a blow, as long as it is only playing: it never takes the last of you. */
-    private float pulls(LivingEntity who, float damage) {
+    float pulls(LivingEntity who, float damage) {
         damage *= JJKConfig.get().progression.fingerBearerDamage;
         return cold() ? damage * JJKConfig.get().progression.fingerBearerSeriousDamage : Math.max(0, Math.min(damage, who.getHealth() - who.getMaxHealth() * 0.15f));
     }
@@ -773,7 +775,7 @@ public class FingerBearer extends PathfinderMob {
             case POKE -> strikes(who, "finger_bearer_flick", 1, 1.3, 0.42, 8, 20, 0.5, 0.6f);
             case STOP -> strikes(who, "finger_bearer_flick", 1, 1.2, 0.42, 8, 1, 0.5, 0.6f);
             case JAB -> strikes(who, "finger_bearer_jab", c ? 5 : 3, 1.25, 0.42, 10, 1, 0.75, c ? 1.1f : 0.9f);
-            case SWAT -> strikes(who, "finger_bearer_swat", c ? 7 : 3, c ? 1.8 : 1.4, 0.5, 14, 20, 0.1, c ? 1.4f : 1.1f);
+            case SWAT -> strikes(who, "finger_bearer_swat", c ? 7 : 3, c ? 1.8 : 1.4, 0.5, 14, 2, 0.1, c ? 1.4f : 1.1f);
             case LAUGH -> blows(level, LAUGHS, "finger_bearer_laugh", 1, 1.35, 0.45, 0.7f, 1);
             case BURST -> {
                 blows(level, BURSTS, "finger_bearer_burst", 9, 2.0, 0.6, 1.6f, 20);

@@ -98,6 +98,13 @@ public final class CombatStatus {
     /** The Finger Bearer's cut: for a moment there is no feeling in your hand. You can run, and that is all. */
     public static final CombatStatus NUMB = register(builder("numb").lockActions().lockTechniques().interrupts());
 
+    /** Sent flying by something far stronger (bearer/Flung): flat and fast, nothing hangs in the air about it. */
+    public static final CombatStatus FLUNG = register(builder("flung").gravity(1.15f));
+    /** Down, and still going: on their back along the floor (informational: KNOCKDOWN goes with it). */
+    public static final CombatStatus SKIDDING = register(builder("skidding"));
+    /** Driven back behind their guard, on their feet, heels dug in (informational). */
+    public static final CombatStatus BRACED = register(builder("braced"));
+
     public final String id;
     public final int index;
     public final boolean locksMovement;
