@@ -6,7 +6,7 @@ Curses from the show, each sculpted to stand beside the Finger Bearer. They are 
 | Curse | In the show | State |
 |---|---|---|
 | **Ko-Guy**, the grasshopper | Season 2, episode 8: Yuji's first fight in Shibuya | Sculpted, and alive where he stands. **Waiting for a yes on his look. No fight yet.** |
-| Fly Heads | Small pests in swarms | To do |
+| **Fly Heads** | Episode 9, Jujutsu High's test box; Toji lets a swarm of them go to blind Gojo | **Done: they look, move, fight and turn up in the Hush** |
 | Slit-Mouthed Woman | Geto sets her on Toji | To do |
 | Smallpox Deity | Mei Mei and Ui Ui's fight in Shibuya | To do |
 
@@ -25,3 +25,30 @@ the game). Entity: `curse/KoGuy`. How he moves: `client/curse/KoGuyRenderer`, wo
 ### What his fight can use (from the show; not built)
 He darts round a closed room off his legs, and bites through metal. Four arms against two. He spits a line of black mucus. He stabs with
 his tail when he thinks nobody is looking, and it can be cut off. He talks, mostly about how clever he is.
+
+## Fly Heads
+`/jjk flies [count]` puts a swarm in front of you; `/jjk flies come` has one find you the way it does in the Hush; `/summon jjk:fly_head` is one.
+Model: `tools/voxel_fly_head.py` (`--sheet out.png 0,-40,-90`). Entity: `curse/FlyHead`. How they move: `client/curse/FlyHeadRenderer`.
+What they look like is from memory of the show and from descriptions of them, not traced from a picture: **worth a look by somebody who has one to hand.**
+
+- **Never seen to fly anywhere.** One hangs there, bobbing; two ticks later it hangs somewhere else. In between it is a smear
+  (`client/curse/Stretch`): the whole model laid along the way it really came, round any bend, in bands that don't quite keep up, thin at the
+  back, its eyes in it two or three times over. Stopped, it squashes and wobbles. Knocked away, diving or hopping, it is the same code: only how fast it
+  goes decides. Within 0.85 of a block of your eye (1.7 in third person) neither it nor its smear is drawn, so it is never a wall.
+- **Their fight.** They take turns, a quarter of the swarm at a time, and mostly only where you can see them. One stops dead, its eyes swell, it
+  screams (15 ticks; 24 when it is the last one); then it comes in a straight line at where you were.
+
+| What you do | What happens |
+|---|---|
+| step aside | past you it goes, or into the wall, and lies on its back for two seconds |
+| guard | it bounces off, on its back |
+| hit it on its way in | dead: it has 4 health |
+| swing at one that only hangs there | three times in five it isn't there any more; then it can't do that again for a while |
+| nothing | 2 damage, and it hangs on: three at most, never in front of your eyes; you are slower for each, and it gnaws |
+| dash, or swing four times | all that hang on are off, on their backs |
+| kill one | it is nothing but cubes, and the others scatter |
+
+- **Where:** in the Hush, 4 to 6 of them, 45 to 90 seconds after you get there and then every 4 to 7 minutes: 17 to 24 blocks off and behind
+  you. You hear them first. They go when nobody is near. They keep their colour there, as players do. Nothing drops. `progression.flyHeads` off: only by command. `flyHeadHealth`, `flyHeadDamage`.
+- **Insight:** the first one a fighter beats is worth 1, as any weak foe is.
+- About 2,250 faces each, a twenty-fifth of Ko-Guy. Their buzz, scream and squelch are the game's own sounds, pitched up.
