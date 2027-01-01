@@ -39,6 +39,7 @@ public final class WorldEffectsRenderer {
 
         FlungBlocks.render(c, ps, cam, partial);
         dev.rick.jjk.client.fx.Voxels.render(c, ps, cam, partial);
+        dev.rick.jjk.client.bearer.Craters.render(c, ps, cam, partial);
         dev.rick.jjk.client.fx.BackfireFx.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.Flesh.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.LooseSoul.render(c, ps, cam, partial);

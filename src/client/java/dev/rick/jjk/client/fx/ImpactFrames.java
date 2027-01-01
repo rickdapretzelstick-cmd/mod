@@ -213,6 +213,7 @@ public final class ImpactFrames {
     }
 
     public static void reset() {
+        FreezeFrame.reset();
         sequence = List.of();
         slowUntil = 0;
         held = null;

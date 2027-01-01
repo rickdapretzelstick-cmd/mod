@@ -231,17 +231,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
     public static void crater(Vec3 at, Vec3 out, float weight) {
         Level level = Minecraft.getInstance().level;
         if (level == null) return;
-        var r = level.getRandom();
-        var ground = level.getBlockState(net.minecraft.core.BlockPos.containing(at.subtract(out.scale(out.y > 0.5 ? 2.2 : 1.6))));
-        int stone = ground.isAir() ? 0x77777C : ground.getMapColor(level, net.minecraft.core.BlockPos.containing(at)).col;
-        int n = Math.round(16 + 22 * weight);
-        for (int i = 0; i < n; i++) {
-            Vec3 v = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
-            if (v.dot(out) < 0) v = v.subtract(out.scale(2 * v.dot(out)));
-            float k = 0.75f + 0.35f * r.nextFloat();
-            int c = Math.min(255, (int) ((stone >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((stone >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((stone & 255) * k));
-            Voxels.chip(at.add(v.scale(0.3 + 0.5 * weight * r.nextDouble())).add(out.scale(0.2)), v.scale(0.10 + 0.14 * weight * r.nextDouble()).add(0, 0.12 + 0.08 * weight, 0), 0.06f + 0.14f * weight * r.nextFloat() * r.nextFloat(), c, 45 + r.nextInt(50));
-        }
+        Craters.open((net.minecraft.client.multiplayer.ClientLevel) level, at, out, weight);
         crack(level, at, "crushing_impact", 0.7f + 0.4f * weight, 1.15f - 0.2f * weight);
         crack(level, at, "ground_impact", 0.7f + 0.3f * weight, 1f);
     }

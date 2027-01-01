@@ -19,6 +19,11 @@ public final class Impact {
         Fx.play((ServerLevel) p.level(), "impact_frame", p.position(), new Vec3(style, 0, 0), strength, p.getId());
     }
 
+    /** The picture stops on this player's screen at the contact, and judders ({@code weight} 0.5 a flick .. 2 all there is). No flash, no colours. */
+    public static void freeze(ServerPlayer p, float weight) {
+        Fx.play((ServerLevel) p.level(), "impact_freeze", p.position(), Vec3.ZERO, weight, p.getId());
+    }
+
     /** The slowed-time look on this player's screen for {@code ms}. */
     public static void slowMotion(ServerPlayer p, int ms) {
         Fx.play((ServerLevel) p.level(), "impact_slowmo", p.position(), Vec3.ZERO, ms / 100f, p.getId());

@@ -84,8 +84,10 @@ Nothing else goes in. (The spikes and the two-handed slam of the first plan are 
 | it is on Megumi, and he is in the stone | `DRIVE`: by the collar; a look; and both of you are at the nearest wall, up to thirteen blocks off | not be within its arm's reach; dodge |
 | it lets go of everything at once against the shadows | `BURST`: crowded or hit too often, once it means it | run while it draws in |
 
-**Whatever lands sends you flying** (`bearer/Flung.java`): an impact frame on your screen, both of you hang there for an instant, and off you go. Where you come
-down, or whatever wall stops you, has a hole in it as big as the blow. It mends. (The Impact Frames and Reduced Flashes settings turn the frame off.)
+**Whatever lands sends you flying** (`bearer/Flung.java`): the picture stops at the contact and judders (no flash, no colours: `client/fx/FreezeFrame.java`), and off you go. Where you come
+down, or whatever wall stops you, has a hole in it as big as the blow; after a hard one, a second, smaller one further on, where you slid. What the floor is made
+of stands broken up all round the rim, lumps of it fly and lie about, thin cracks run on from there, and its dust rolls out (`client/bearer/Craters.java`).
+When it mends, the plates lie down again and the cracks close. (The Impact Frames setting turns the stop off; Screen Shake the judder.)
 
 ## How it changes
 1. **You're a toy.** It strolls after you with its hands hanging. It throws its arms wide, head over on one side, and lets you have

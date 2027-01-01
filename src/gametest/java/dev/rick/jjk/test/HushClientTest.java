@@ -144,6 +144,7 @@ public class HushClientTest implements FabricClientGameTest {
             else if (a[0].equals("COLD")) e.setCold(Boolean.parseBoolean(a[1]));
             else if (a[0].equals("RUSH")) e.rush(dev.rick.jjk.bearer.FingerBearer.Mood.valueOf(a[1]));
             else if (a[0].equals("HEALTH")) e.setHealth(Float.parseFloat(a[1]));
+            else if (a[0].equals("MEND")) dev.rick.jjk.core.world.WorldRestoration.restoreAllNow(p.level());
             else if (a[0].equals("PHASE")) e.phase(Integer.parseInt(a[1]));
             else e.set(dev.rick.jjk.bearer.FingerBearer.Mood.valueOf(a[0]), Integer.parseInt(a[1]));
         }
