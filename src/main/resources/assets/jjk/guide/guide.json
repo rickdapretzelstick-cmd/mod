@@ -271,7 +271,7 @@
       {"h": "Wounds"},
       {"p": "Hits leave marks that close as you heal. Not for you? Type **/jjkwounds**."},
       {"h": "Slow computer?"},
-      {"p": "**/jjkvoxels** switches the effects made of cubes off and on. JJK Settings turns down blur, shake and camera work."},
+      {"p": "**/jjkvoxels** switches the effects made of cubes, and Rika's new look, off and on. JJK Settings turns down blur, shake and camera work."},
       {"h": "Something looks stuck?"},
       {"list": ["Clicks do nothing? Combat Mode may be off, or on when you want to mine.", "Hold on: a button showing a number is still cooling down.", "Lost in the Hush? Climb, and look for a gate's light."]},
       {"tip": "Lost this book? A book and a lump of coal make another."},

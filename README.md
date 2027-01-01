@@ -902,7 +902,8 @@ has come back, and slowly (half a minute from half health), so a meal does not w
 off and on, for you only. `/jjkvoxels` does the same for everything drawn in cubes: Gojo's Blue, Red and Purple, the two
 great beams and their clash, Jackpot's sound bars, the blocks knocked out of a body, and every domain: how it opens, clashes
 and comes down, and what stands inside it. The shrine stands in the middle of Malevolent Shrine; while anyone is inside it, its
-walls draw back so that nobody can hide there. The Evening Line's train is cubes too (`tools/voxel_train.py`).
+walls draw back so that nobody can hide there. The Evening Line's train is cubes too (`tools/voxel_train.py`), and so is Rika (`tools/voxel_rika.py`):
+with voxels off she has her older model.
 
 ## Temporary battle damage
 

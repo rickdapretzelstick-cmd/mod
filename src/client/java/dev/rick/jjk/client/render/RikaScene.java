@@ -37,7 +37,7 @@ public final class RikaScene {
      */
     public static void draw(SubmitNodeCollector c, PoseStack ps, Vec3 cam, int id, @Nullable PoseFrame frame, Vec3 where, float yaw, float size, float open, float time,
                             RenderType whole, RenderType thin, int light, int color) {
-        boolean voxel = RikaRenderer.voxel, solid = color >>> 24 >= 253;
+        boolean voxel = RikaRenderer.voxel(), solid = color >>> 24 >= 253;
         BbModel model = BbModels.get(voxel ? "rika_voxel" : "rika");
         if (model == null) return;
         float scale = RikaRenderer.SCALE * size;

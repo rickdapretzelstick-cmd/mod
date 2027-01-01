@@ -129,7 +129,7 @@ public final class MutualLoveDomainRenderer {
         float back = r * 0.7f;
         if (!DomainSpace.onSide(d, d.center.add(-look.x * back, 0, -look.z * back))) return;
         // (She breathes, as slowly as something that size would.)
-        dev.rick.jjk.client.anim.Clip idle = RikaRenderer.voxel ? dev.rick.jjk.client.anim.AnimLibrary.get("rika_idle") : null;
+        dev.rick.jjk.client.anim.Clip idle = RikaRenderer.voxel() ? dev.rick.jjk.client.anim.AnimLibrary.get("rika_idle") : null;
         dev.rick.jjk.client.anim.PoseFrame frame = null;
         if (idle != null) {
             dev.rick.jjk.client.anim.AnimPlayer p = new dev.rick.jjk.client.anim.AnimPlayer();

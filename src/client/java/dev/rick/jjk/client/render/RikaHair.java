@@ -103,7 +103,7 @@ final class RikaHair {
 
     /** {@code id}: whose hair it is (a scene's own has one of its own); {@code scale}: blocks to a pixel of her. */
     static BbModel.Posing over(int id, Vec3 here, float yaw, float scale, BbModel.Posing under, float now) {
-        String name = RikaRenderer.voxel ? "rika_voxel" : "rika";
+        String name = RikaRenderer.voxel() ? "rika_voxel" : "rika";
         BbModel m = BbModels.get(name);
         if (m == null) return under;
         if (ALL.size() > 32) ALL.clear();

@@ -36,7 +36,7 @@ final class RikaForm {
     /** Whether all of her is still on its way out. */
     static boolean changing(RikaEntity e) {
         float[] s = ALL.get(e.getId());
-        return RikaRenderer.voxel && e.has(RikaEntity.FULL) && s != null && s[0] < 1;
+        return RikaRenderer.voxel() && e.has(RikaEntity.FULL) && s != null && s[0] < 1;
     }
 
     private static float step(float a, float b, float x) {
@@ -52,7 +52,7 @@ final class RikaForm {
 
     static BbModel.Posing over(RikaEntity e, BbModel.Posing under, float now, float lookYaw, float lookPitch) {
         float u = at(e, now);
-        return RikaRenderer.voxel ? shown(u, e.getId(), under, now, lookYaw, lookPitch) : under;
+        return RikaRenderer.voxel() ? shown(u, e.getId(), under, now, lookYaw, lookPitch) : under;
     }
 
     /** How far she is out, {@code ticks} after she began to come out: what a scene gives {@link #shown}. */
