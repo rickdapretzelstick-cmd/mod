@@ -118,6 +118,11 @@ public final class Vox {
         return HudStyle.of(ClientState.character).id + (awake ? "_awake" : "");
     }
 
+    /** The same for a screen: stone for somebody who is no fighter. */
+    public static String dress() {
+        return ClientState.hasCharacter() ? set() : "plain";
+    }
+
     static int faded(int color) {
         return alpha >= 1 ? color : Math.round((color >>> 24) * Mth.clamp(alpha, 0, 1)) << 24 | color & 0xFFFFFF;
     }
@@ -261,6 +266,65 @@ public final class Vox {
         int whole = (int) cubes, end = pad + whole * empty.step;
         if (frac > 0) draw(g, s, full, cx, cy, pad, end, color);
         if (whole * empty.step < wide) draw(g, s, full, cx, cy, end, end + empty.step, Math.round((color >>> 24) * (cubes - whole)) << 24 | color & 0xFFFFFF);
+    }
+
+    // ---------------------------------------------------------------- frames
+
+    /** A picture's part from u, v, w by h GUI pixels, to x, y (all in GUI pixels; {@code pad} is where its model begins). */
+    private static void part(GuiGraphicsExtractor g, Sheet s, Pic p, float x, float y, int u, int v, int w, int h) {
+        if (w <= 0 || h <= 0) return;
+        int one = sheetScale(guiScale());
+        var pose = g.pose();
+        pose.pushMatrix();
+        moveTo(g, x, y);
+        pose.scale(1f / one, 1f / one);
+        g.blit(RenderPipelines.GUI_TEXTURED, s.texture, 0, 0, p.x + u * one, p.y + v * one, w * one, h * one, s.w, s.h, faded(-1));
+        pose.popMatrix();
+    }
+
+    /** How far round a model its picture goes (PAD in the script), and how often a frame's pattern comes round. */
+    private static final int PAD = 5, TURN = 24;
+
+    /** A frame in a fighter's own make round a dark floor, at least 48 each way. */
+    public static void panel(GuiGraphicsExtractor g, String set, int x, int y, int w, int h) {
+        Sheet s = sheet(set);
+        Pic p = s == null ? null : s.at.get("panel");
+        if (p == null) return;
+        // (Corners, and between them as much of the pattern as there is room for. The far corners go over the last of it.)
+        int far = PAD + 2 * TURN;
+        for (int py = TURN; py < h - TURN; py += TURN) {
+            int ph = Math.min(TURN, h - TURN - py);
+            for (int px = TURN; px < w - TURN; px += TURN) part(g, s, p, x + px, y + py, PAD + TURN, PAD + TURN, Math.min(TURN, w - TURN - px), ph);
+            part(g, s, p, x - PAD, y + py, 0, PAD + TURN, PAD + TURN, ph);
+            part(g, s, p, x + w - TURN, y + py, far, PAD + TURN, TURN + PAD, ph);
+        }
+        for (int px = TURN; px < w - TURN; px += TURN) {
+            int pw = Math.min(TURN, w - TURN - px);
+            part(g, s, p, x + px, y - PAD, PAD + TURN, 0, pw, PAD + TURN);
+            part(g, s, p, x + px, y + h - TURN, PAD + TURN, far, pw, TURN + PAD);
+        }
+        part(g, s, p, x - PAD, y - PAD, 0, 0, PAD + TURN, PAD + TURN);
+        part(g, s, p, x + w - TURN, y - PAD, far, 0, TURN + PAD, PAD + TURN);
+        part(g, s, p, x - PAD, y + h - TURN, 0, far, PAD + TURN, TURN + PAD);
+        part(g, s, p, x + w - TURN, y + h - TURN, far, far, TURN + PAD, TURN + PAD);
+    }
+
+    /** A slab to press, 20 high: gone out, there, or under the pointer. */
+    public static void slab(GuiGraphicsExtractor g, String set, Face face, int x, int y, int w) {
+        Sheet s = sheet(set);
+        Pic p = s == null ? null : s.at.get("slab_" + face.name().toLowerCase(java.util.Locale.ROOT));
+        if (p == null) return;
+        int high = 20 + 2 * PAD;
+        for (int px = TURN; px < w - TURN; px += TURN) part(g, s, p, x + px, y - PAD, PAD + TURN, 0, Math.min(TURN, w - TURN - px), high);
+        part(g, s, p, x - PAD, y - PAD, 0, 0, PAD + TURN, high);
+        part(g, s, p, x + w - TURN, y - PAD, PAD + 2 * TURN, 0, TURN + PAD, high);
+    }
+
+    /** A fighter's portrait in cubes, 32 across (or 64, {@code big}). */
+    public static void face(GuiGraphicsExtractor g, String set, boolean big, float cx, float cy, int color) {
+        Sheet s = sheet(set);
+        Pic p = s == null ? null : s.at.get(big ? "face_2" : "face_1");
+        if (p != null) draw(g, s, p, cx, cy, 0, p.w, color);
     }
 
     // ---------------------------------------------------------------- loose cubes

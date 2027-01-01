@@ -1,19 +1,14 @@
 package dev.rick.jjk.client.hud;
 
-import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.ClientState;
-import dev.rick.jjk.client.cinematic.CinematicPanels;
 import dev.rick.jjk.core.character.Characters;
 import dev.rick.jjk.core.character.JJKCharacter;
 import dev.rick.jjk.core.net.CharacterSelectPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,18 +16,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The one character select screen. It builds a card for every registered character from the character's own identity
- * (name, title, description) and theme, with its portrait from {@code textures/gui/portrait/<id>.png}, so adding a
- * character never means touching this screen. The server decides whether the switch is allowed (neutral state only) and
- * says why not. Where switching is free (Creative, or progression off) the first card is <b>No kit</b>: an ordinary
+ * The one character select screen: everybody in a row, and under them whoever is pointed at, in a frame of their own cubes, with
+ * their name, what they do and a piece of their HUD. It is built from the character's own identity (name, title, description)
+ * and set ({@link Vox}; the portraits are {@code textures/gui/portrait/<id>.png}, cut out of cubes), so adding a character never
+ * means touching this screen. The server decides whether the switch is allowed (neutral state only) and
+ * says why not. Where switching is free (Creative, or progression off) the first is <b>No kit</b>: an ordinary
  * person, no cursed technique.
  */
 public class CharacterSelectScreen extends Screen {
     @Nullable private final Screen parent;
-    /** The cards, in order; a null entry is the No kit card. */
+    /** Everybody, in order; a null entry is No kit. */
     private final List<@Nullable JJKCharacter> characters = new ArrayList<>();
     private int hovered = -1;
-    private int selectedAt = -1;
+    private long pickedAt;
     private long openedAt;
 
     public CharacterSelectScreen(@Nullable Screen parent) {
@@ -47,24 +43,40 @@ public class CharacterSelectScreen extends Screen {
         characters.add(null);
         for (String id : Characters.ids()) characters.add(Characters.get(id));
         openedAt = System.currentTimeMillis();
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 60, height - 28, 120, 20).build());
+        addRenderableWidget(new VoxButton(() -> setOf(shown()), width / 2 - 60, height - 25, 120, Component.literal("Done"), b -> onClose()));
     }
 
+    /** A place in the row, and the row: as wide as there is room for, in two rows if it must be. */
     private int cardW() {
-        return Math.min(150, (width - 40) / Math.max(1, characters.size()) - 12);
+        return Mth.clamp((width - 12) / characters.size() - 4, 38, 48);
+    }
+
+    private int perRow() {
+        return Math.max(1, Math.min(characters.size(), (width - 8) / (cardW() + 4)));
     }
 
     private int cardH() {
-        return Math.min(220, height - 64);
+        return 50;
     }
 
     private int cardX(int i) {
-        int cw = cardW(), total = characters.size() * (cw + 12) - 12;
-        return width / 2 - total / 2 + i * (cw + 12);
+        int row = i / perRow(), many = Math.min(perRow(), characters.size() - row * perRow()), pitch = cardW() + 4;
+        return width / 2 - (many * pitch - 4) / 2 + i % perRow() * pitch;
     }
 
-    private int cardY() {
-        return 28;
+    private int cardY(int i) {
+        return 28 + i / perRow() * (cardH() + 5);
+    }
+
+    /** Whoever the big frame is about: the one pointed at, or the one just picked, or oneself. */
+    private int shown() {
+        if (hovered >= 0) return hovered;
+        for (int i = 0; i < characters.size(); i++) if (idOf(characters.get(i)).equals(ClientState.character)) return i;
+        return 0;
+    }
+
+    private String setOf(int i) {
+        return characters.get(i) == null ? "plain" : HudStyle.of(characters.get(i).id).id;
     }
 
     @Override
@@ -73,7 +85,7 @@ public class CharacterSelectScreen extends Screen {
         if (i >= 0) {
             String id = idOf(characters.get(i));
             if (!id.equals(ClientState.character)) ClientPlayNetworking.send(new CharacterSelectPayload(id));
-            selectedAt = i;
+            pickedAt = System.currentTimeMillis();
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -82,7 +94,7 @@ public class CharacterSelectScreen extends Screen {
     /** Where a character's card is (GUI coordinates), or null. */
     public int @Nullable [] cardCenter(String id) {
         for (int i = 0; i < characters.size(); i++) {
-            if (idOf(characters.get(i)).equals(id)) return new int[] {cardX(i) + cardW() / 2, cardY() + cardH() / 2};
+            if (idOf(characters.get(i)).equals(id)) return new int[] {cardX(i) + cardW() / 2, cardY(i) + cardH() / 2};
         }
         return null;
     }
@@ -94,7 +106,7 @@ public class CharacterSelectScreen extends Screen {
 
     private int cardAt(double mx, double my) {
         for (int i = 0; i < characters.size(); i++) {
-            int x = cardX(i), y = cardY();
+            int x = cardX(i), y = cardY(i);
             if (mx >= x && mx < x + cardW() && my >= y && my < y + cardH()) return i;
         }
         return -1;
@@ -102,60 +114,66 @@ public class CharacterSelectScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        g.fillGradient(0, 0, width, height, 0xC0080810, 0xE0101018);
+        g.fillGradient(0, 0, width, height, 0xB0080810, 0xD0101018);
         hovered = cardAt(mouseX, mouseY);
         float time = (System.currentTimeMillis() - openedAt) / 50f;
-        CinematicPanels.labelCentered(g, font, "CHOOSE YOUR SORCERER", width / 2f, 12, 1.4f, 0xFFFFFFFF, 1f);
-        for (int i = 0; i < characters.size(); i++) card(g, i, time);
+        Vox.text(g, font, "CHOOSE YOUR SORCERER", width / 2f, 8, 1.5f, 0xFF000000 | Vox.PAPER, 0);
+        for (int i = 0; i < characters.size(); i++) place(g, i, time);
+        about(g, shown(), time);
         super.extractRenderState(g, mouseX, mouseY, a);
     }
 
-    private void card(GuiGraphicsExtractor g, int i, float time) {
+    /** One of the row: a block with their face on it, standing up under the pointer and lit if it is oneself. */
+    private void place(GuiGraphicsExtractor g, int i, float time) {
         JJKCharacter c = characters.get(i);
-        String id = idOf(c);
-        CharacterTheme theme = CharacterTheme.of(id);
-        int x = cardX(i), y = cardY(), cw = cardW(), ch = cardH();
-        boolean current = id.equals(ClientState.character);
-        boolean hover = hovered == i;
-        // Slide in, staggered.
-        float in = Mth.clamp((time - i * 3) / 6f, 0, 1);
-        int dy = Math.round((1 - in) * 30);
-        y += dy - (hover ? 3 : 0);
-        int accent = c == null ? 0xFFB8B8C4 : theme.accent();
-        // Card: dark body with the character's colour washed up from the bottom, a slanted title band, a frame.
-        g.fill(x - 2, y - 2, x + cw + 2, y + ch + 2, current ? accent : hover ? 0xFFFFFFFF : 0xFF2A2A34);
-        g.fillGradient(x, y, x + cw, y + ch, 0xFF0C0C12, c == null ? 0x90404048 : (theme.ceBottom() & 0xFFFFFF) | 0x90000000);
-        // Portrait.
-        Identifier portrait = JJK.id("textures/gui/portrait/" + (c == null ? "none" : c.id) + ".png");
-        // The portrait takes what the text below it leaves (name, title, a few description lines, the tag).
-        int ps = Mth.clamp(Math.min(cw - 24, ch - 100), 32, 96);
-        int px = x + cw / 2 - ps / 2, py = y + 10;
-        g.fill(px - 2, py - 2, px + ps + 2, py + ps + 2, 0xFF000000);
-        g.fillGradient(px, py, px + ps, py + ps, c == null ? 0x50808088 : (theme.ceTop() & 0xFFFFFF) | 0x50000000, 0xFF101018);
-        g.blit(RenderPipelines.GUI_TEXTURED, portrait, px, py, 0, 0, ps, ps, 32, 32, 32, 32, 0xFFFFFFFF);
-        // Name, title, description.
-        int ty = py + ps + 8;
-        String name = c == null ? "No kit" : c.displayName(), title = c == null ? "No technique" : c.title();
-        String description = c == null ? "No cursed technique: plain Minecraft combat and no JJK moves." : c.description();
-        CinematicPanels.labelCentered(g, font, name.toUpperCase(java.util.Locale.ROOT), x + cw / 2f, ty, 1.6f, 0xFFFFFFFF, in);
-        CinematicPanels.labelCentered(g, font, title, x + cw / 2f, ty + 16, 0.9f, accent, in);
-        List<net.minecraft.util.FormattedCharSequence> lines = font.split(Component.literal(description), cw - 12);
-        int ly = ty + 30;
-        var pose = g.pose();
-        for (var line : lines) {
-            if (ly > y + ch - 22) break;
-            pose.pushMatrix();
-            pose.translate(x + 6, ly);
-            pose.scale(0.8f, 0.8f);
-            g.text(font, line, 0, 0, 0xFFC8C8D4, false);
-            pose.popMatrix();
-            ly += 8;
+        boolean current = idOf(c).equals(ClientState.character), hover = hovered == i;
+        // They drop in, one after another.
+        float in = Mth.clamp((time - i * 1.2f) / 5f, 0, 1), fall = (1 - in) * (1 - in);
+        if (in <= 0) return;
+        int accent = c == null ? 0xB8B8C4 : HudStyle.of(c.id).accent;
+        int x = cardX(i), w = cardW(), y = cardY(i) - Math.round(fall * 40) - (hover ? 3 : 0);
+        int edge = current ? 0xFF000000 | accent : hover ? 0xFFE8E8EE : 0xFF4A4D5A;
+        Vox.box(g, x, y, x + w, y + cardH() - 2, 0xFF000000 | Vox.shade(accent, hover || current ? 0.42f : 0.2f), edge);
+        Vox.face(g, setOf(i), false, x + w / 2f, y + 20, -1);
+        String name = c == null ? "No kit" : shorter(c.displayName());
+        Vox.text(g, font, name, x + w / 2f, y + cardH() - 13, Vox.width(font, name) > w - 6 ? 0.6f : 1, hover || current ? 0xFFFFFFFF : 0xFFC4C6D0, 0);
+    }
+
+    /** What they go by: the last of a longer name there is no room for. */
+    private static String shorter(String name) {
+        return name.substring(name.lastIndexOf(' ') + 1);
+    }
+
+    private void about(GuiGraphicsExtractor g, int i, float time) {
+        JJKCharacter c = characters.get(i);
+        String set = setOf(i);
+        int accent = 0xFF000000 | (c == null ? 0xB8B8C4 : HudStyle.of(c.id).accent);
+        int w = Math.min(400, width - 20), x = width / 2 - w / 2, y = cardY(characters.size() - 1) + cardH() + 5, h = Math.max(48, Math.min(150, height - 32 - y));
+        Vox.panel(g, set, x, y, w, h);
+        int left = x + 12, text = left;
+        if (h >= 82) {
+            Vox.face(g, set, true, left + 34, y + h / 2f, -1);
+            text = left + 76;
         }
-        // Selection indicator.
-        String tag = current ? "SELECTED" : hover ? "CLICK TO PLAY" : "";
-        if (!tag.isEmpty()) {
-            g.fill(x, y + ch - 16, x + cw, y + ch, current ? accent : 0xC0000000);
-            CinematicPanels.labelCentered(g, font, tag, x + cw / 2f, y + ch - 12, 0.8f, 0xFFFFFFFF, 1f);
+        int room = x + w - 12 - text;
+        boolean current = idOf(c).equals(ClientState.character);
+        String tag = current ? "SELECTED" : hovered == i ? "CLICK TO PLAY" : "";
+        float beat = 0.8f + 0.2f * Mth.sin(time * 0.25f);
+        boolean just = System.currentTimeMillis() - pickedAt < 400;
+        if (!tag.isEmpty()) Vox.text(g, font, tag, x + w - 12, y + 10 - (just ? 2 : 0), 1, current ? accent : 0xFF000000 | Vox.shade(0xFFFFFF, beat), 1);
+        Vox.text(g, font, (c == null ? "No kit" : c.displayName()).toUpperCase(java.util.Locale.ROOT), text, y + 9, 1.5f, 0xFFFFFFFF, -1);
+        Vox.text(g, font, c == null ? "No technique" : c.title(), text, y + 23, 1, accent, -1);
+        // A piece of their HUD, where there is room for it under what is said of them.
+        boolean hud = c != null && h >= 104 && room >= 190;
+        int ly = y + 36, end = y + h - (hud ? 34 : 10);
+        for (var line : font.split(Component.literal(c == null ? "No cursed technique: plain Minecraft combat and no JJK moves." : c.description()), room)) {
+            if (ly + 8 > end) break;
+            g.text(font, line, text, ly, 0xFFD4D6E0, true);
+            ly += 10;
+        }
+        if (hud) {
+            float fill = 0.5f + 0.5f * Mth.sin(time * 0.05f);
+            Vox.meter(g, set, "meter", text + 94, y + h - 20, fill, 0, time);
         }
     }
 

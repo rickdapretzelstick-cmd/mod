@@ -55,7 +55,7 @@ public final class RyuHud {
         g.fill(mark, Math.round(y), mark + 1, Math.round(y) + 7, Vox.faded(0xA0FFFFFF));
         String label = decadence ? "DECADENCE" : over ? "OVERHEATED" : "OVERHEAT " + Math.round(shown) + "%";
         int col = decadence ? 0xFFFFD88A : over ? 0xFFFF5A4A : 0xFFD8ECFF;
-        Vox.text(g, font, label, w / 2f, y - 10, 0.9f, col, 0);
+        Vox.text(g, font, label, w / 2f, y - 12, 0.9f, col, 0);
         Vox.alpha = 1;
     }
 }

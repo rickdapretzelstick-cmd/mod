@@ -92,23 +92,19 @@ public final class YutaHud {
     /** Jacob's Ladder is ready: a gold banner above the hotbar naming the key, impossible to miss. */
     private static void ladderPrompt(GuiGraphicsExtractor g, Font font, int w, int h, float time) {
         float a = 0.75f + 0.25f * Mth.sin(time * 0.3f);
-        int al = Math.round(a * 255) << 24;
-        int cx = w / 2, y = h - 78;
-        g.fillGradient(cx - 90, y - 3, cx + 90, y + 15, al | 0x3A2A00, al | 0x1A1200);
-        g.fill(cx - 90, y - 3, cx + 90, y - 2, al | 0xFFE27A);
-        g.fill(cx - 90, y + 14, cx + 90, y + 15, al | 0xFFE27A);
-        String key = InputHandler.keyLabel(AbilitySlot.SKILL_4);
-        smallText(g, font, "JACOB'S LADDER READY" + (key.isEmpty() ? "" : "  [" + key + "]"), cx, y + 2, 1f, pulse(0xFFFFE27A, 0xFFFFFFFF, time));
+        String key = InputHandler.keyLabel(AbilitySlot.SKILL_4), text = "JACOB'S LADDER READY" + (key.isEmpty() ? "" : "  [" + key + "]");
+        float half = Vox.width(font, text) * Vox.fit(1) / 2 + 9, cx = w / 2f, y = h - 78;
+        Vox.box(g, cx - half, y - 4, cx + half, y + 14, 0xE8241A04, 0xFF000000 | Vox.shade(0xFFE27A, a));
+        Vox.text(g, font, text, cx, y + 1.5f, 1f, pulse(0xFFFFE27A, 0xFFFFFFFF, time), 0);
     }
 
     /** The ring's faint glow: Rika's moveset is up (her keys, his movement flies her). */
     private static void ringGlow(GuiGraphicsExtractor g, Font font, int w, int h, float time) {
-        float a = 0.55f + 0.25f * Mth.sin(time * 0.15f);
-        int al = Math.round(a * 255) << 24;
-        int cx = w / 2, y = h / 2 + 40;
-        g.fillGradient(cx - 46, y - 1, cx + 46, y + 11, al | 0x2A0A30, al | 0x14041A);
-        g.fill(cx - 46, y - 1, cx + 46, y, al | 0xF76BFF);
-        smallText(g, font, "RIKA", cx, y + 2, 0.75f, al | 0xF7C8FF);
+        float beat = 0.9f + 0.1f * Mth.sin(time * 0.15f), cx = w / 2f, y = h / 2f + 42;
+        Vox.text(g, font, "RIKA", cx, y, 1f, 0xFF000000 | Vox.shade(0xF7A8FF, beat), 0);
+        // (Two claws of light, either side of her name.)
+        for (int side = -1; side <= 1; side += 2) for (int i = 0; i < 3; i++)
+            Vox.cube(g, cx + side * (18 + i * 5), y + 4, 4.5f - i, time * 0.02f * side + i * 0.3f, 0xFF000000 | Vox.shade(0xF76BFF, beat));
     }
 
     /** Outburst's bar, beside him: three segments filling as the burst grows. */
@@ -119,8 +115,7 @@ public final class YutaHud {
             boolean lit = outburstStage > i;
             boolean full = outburstStage >= 3;
             int col = lit ? (full ? pulse(0xFFFFFFFF, 0xFFF76BFF, time) : 0xFFF76BFF) : 0x50303040;
-            g.fill(x - 1, y0 - 1, x + 6, y0 + 10, 0xA0000000);
-            g.fill(x, y0, x + 5, y0 + 9, col);
+            Vox.box(g, x - 1, y0 - 1, x + 7, y0 + 8, col, lit ? 0xFF000000 | Vox.shade(col, 0.7f) : 0xB0201824);
         }
     }
 
@@ -130,7 +125,7 @@ public final class YutaHud {
         float a = age < 6 ? age / 6f : age > 65 ? 1 - (age - 65) / 15f : 1f;
         int al = Math.round(Mth.clamp(a, 0, 1) * 255) << 24;
         int x = w / 2 + 60, y = h / 2 + 20;
-        smallText(g, font, "COPIED", x, y, 0.6f, al | 0xF7C8FF);
+        smallText(g, font, "COPIED", x, y - 2, 0.6f, al | 0xF7C8FF);
         smallText(g, font, t.name().toUpperCase(java.util.Locale.ROOT), x, y + 7, 0.9f, al | 0xFFFFFF);
     }
 
@@ -140,7 +135,7 @@ public final class YutaHud {
         float open = Mth.clamp((now - wheelChangedAt + 1) / 4f, 0, 1);
         float r = 46 * (0.6f + 0.4f * open);
         AbilitySlot[] keys = {AbilitySlot.SKILL_1, AbilitySlot.SKILL_2, AbilitySlot.SKILL_3, AbilitySlot.SKILL_4};
-        g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0x80FFFFFF);
+        Vox.cube(g, cx, cy, 5, time * 0.03f, 0xA0FFFFFF);
         for (int i = 0; i < CopyWheelAbility.PER_PAGE; i++) {
             int index = page * CopyWheelAbility.PER_PAGE + i;
             double ang = -Math.PI / 2 + i * Math.PI / 2;
@@ -150,19 +145,19 @@ public final class YutaHud {
             boolean sel = has && id.equals(selected);
             long ready = has && index < readyAt.size() ? readyAt.get(index) : 0;
             int left = (int) Math.max(0, ready - now);
-            int bw = 64, bh = 20;
+            int bw = 72, bh = 22;
             int frame = sel ? pulse(0xFFF76BFF, 0xFFFFFFFF, time) : has ? 0xFF8A5C9A : 0xFF303040;
-            g.fill(x - bw / 2 - 1, y - bh / 2 - 1, x + bw / 2 + 1, y + bh / 2 + 1, frame);
-            g.fillGradient(x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2, 0xE01A0A22, 0xE00A0410);
+            if (sel) y -= 2;
+            Vox.box(g, x - bw / 2f - 2, y - bh / 2f - 2, x + bw / 2f + 2, y + bh / 2f + 2, sel ? 0xF03A1444 : 0xE8180C20, frame);
             if (has) {
                 Copies.Technique t = Copies.ALL.get(id);
                 String name = t != null ? t.name() : id;
-                smallText(g, font, name.toUpperCase(java.util.Locale.ROOT), x, y - 6, 0.6f, 0xFFFFFFFF);
+                smallText(g, font, name.toUpperCase(java.util.Locale.ROOT), x, y - 7, 0.6f, 0xFFFFFFFF);
                 String sub = left > 0 ? String.format("%.0fs", left / 20f) : t != null ? t.move() : "";
-                smallText(g, font, sub, x, y + 2, 0.5f, left > 0 ? 0xFFFFE08A : 0xFFC8B0D8);
+                smallText(g, font, sub, x, y + 3, 0.5f, left > 0 ? 0xFFFFE08A : 0xFFC8B0D8);
             }
             String key = InputHandler.keyLabel(keys[i]);
-            if (!key.isEmpty()) smallText(g, font, key, x - bw / 2 + 4, y - bh / 2 + 2, 0.5f, 0xFFE8EEF8);
+            if (!key.isEmpty()) smallText(g, font, key, x - bw / 2 + 4, y - bh / 2 - 5, 1f, 0xFFF7C8FF);
         }
         String pageKey = InputHandler.keyLabel(AbilitySlot.SKILL_5);
         smallText(g, font, "PAGE " + (page + 1) + "/" + CopyWheelAbility.PAGES + (pageKey.isEmpty() ? "" : "  [" + pageKey + "]"), cx, cy + r + 18, 0.6f, 0xFFF7C8FF);
@@ -184,11 +179,6 @@ public final class YutaHud {
     }
 
     private static void smallText(GuiGraphicsExtractor g, Font font, String text, float x, float y, float scale, int color) {
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        pose.scale(scale, scale);
-        g.text(font, text, -font.width(text) / 2, 0, color, true);
-        pose.popMatrix();
+        Vox.text(g, font, text, x, y, scale, color, 0);
     }
 }

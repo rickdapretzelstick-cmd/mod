@@ -65,20 +65,21 @@ public final class GambleHud {
 
     private static void machine(GuiGraphicsExtractor g, Font font, ClientState.Gamble gamble, GamblePayload p, int w, float age, float time,
                                 boolean mine, long now, float partial) {
-        int pw = 168, ph = 62, x = w / 2 - pw / 2, y = 4;
+        int pw = 168, ph = 62, x = w / 2 - pw / 2, y = 6;
         boolean riichi = p.state() == GamblePayload.RIICHI;
         int signal = riichi && age >= 16 ? SIGNAL_COLOR[Mth.clamp(p.signal(), 0, 3)] : 0;
-        // Cabinet: black lacquer, a gold frame, pink neon that chases around the edge (or the signal colour in a Riichi).
-        g.fill(x - 2, y - 2, x + pw + 2, y + ph + 2, 0xE0000000);
-        g.fill(x, y, x + pw, y + ph, 0xF0140810);
-        int frame = signal != 0 ? (p.signal() == 3 ? rainbow(time, 0) : pulseTo(signal, 0xFFFFFFFF, time)) : 0xFFE8B840;
-        outline(g, x - 1, y - 1, x + pw + 1, y + ph + 1, frame);
-        for (int i = 0; i < pw; i += 6) {
-            boolean on = ((int) (time / 2) + i / 6) % 4 == 0;
-            g.fill(x + i, y + 1, x + i + 2, y + 2, on ? 0xFFFF3FA0 : 0x60FF3FA0);
-            g.fill(x + pw - i - 2, y + ph - 2, x + pw - i, y + ph - 1, on ? 0xFFFF3FA0 : 0x60FF3FA0);
+        // The cabinet: gold blocks with bulbs in them, lights chasing round it (in the signal's colour in a Riichi).
+        Vox.panel(g, "hakari", x, y, pw, ph);
+        int light = signal != 0 ? (p.signal() == 3 ? rainbow(time, 0) : pulseTo(signal, 0xFFFFFFFF, time)) : 0xFFFF7FC0;
+        int round = 2 * (pw + ph), count = round / 6;
+        for (int i = 0; i < count; i++) {
+            if (Math.floorMod(i - (int) (time / 2), signal != 0 ? 2 : 4) != 0) continue;
+            int at = i * 6 + 3;
+            float lx = at < pw ? at : at < pw + ph ? pw - 1 : at < 2 * pw + ph ? 2 * pw + ph - at : 1;
+            float ly = at < pw ? 1 : at < pw + ph ? at - pw : at < 2 * pw + ph ? ph - 1 : round - at;
+            Vox.block(g, x + lx, y + ly - 2, 2, 2, light);
         }
-        CinematicPanels.labelCentered(g, font, "IDLE DEATH GAMBLE", w / 2f, y + 4, 0.75f, 0xFFFF7FC0, 1f);
+        Vox.text(g, font, "IDLE DEATH GAMBLE", w / 2f, y + 5, 0.75f, 0xFFFF7FC0, 0);
         // Reels.
         int rw = 34, rh = 30, gap = 8, rx = w / 2 - (rw * 3 + gap * 2) / 2, ry = y + 14;
         boolean jolt = now - gamble.visualTick < 6;
@@ -88,8 +89,12 @@ public final class GambleHud {
             int x0 = rx + i * (rw + gap);
             boolean locked = riichi && i < 2 && age >= 8;
             boolean spinning = p.state() == GamblePayload.SPINNING || (riichi && (i == 2 ? age < reveal : age < 8 + i * 4));
-            g.fill(x0 - 1, ry - 1, x0 + rw + 1, ry + rh + 1, locked ? 0xFFF0C040 : 0xFF6A5060);
-            g.fillGradient(x0, ry, x0 + rw, ry + rh, 0xFFFFFFFF, 0xFFD8D0E0);
+            Vox.box(g, x0 - 2, ry - 2, x0 + rw + 2, ry + rh + 1, 0xFFFFFFFF, locked ? 0xFFF0C040 : 0xFF7A5A68);
+            // (The reel is round: darker, row by row of blocks, as it turns away at the top and the bottom.)
+            for (int row = 0; row < rh / 2; row++) {
+                float far = Math.abs(row * 2 + 1 - rh / 2f) / (rh / 2f);
+                g.fill(x0, ry + row * 2, x0 + rw, ry + row * 2 + 2, 0xFF000000 | Vox.shade(0xFCF6F0, 1 - 0.5f * far * far * far));
+            }
             int digit;
             float scroll = 0;
             if (spinning) {
@@ -106,38 +111,31 @@ public final class GambleHud {
             numeral(g, font, digit, x0 + rw / 2f, ry + rh / 2f - 8 + scroll);
             if (spinning) numeral(g, font, 1 + Math.floorMod(digit, 7), x0 + rw / 2f, ry + rh / 2f - 8 + scroll - rh);
             g.disableScissor();
-            if (locked) g.fill(x0, ry, x0 + rw, ry + 2, 0xFFF0C040);
         }
         // Visual moves toward the Riichi, and the attempt.
         int iy = y + ph - 12;
         StringBuilder pips = new StringBuilder();
         for (int i = 0; i < p.required(); i++) pips.append(i < p.progress() ? '●' : '○');
         String left = riichi ? (p.signal() == 3 ? "PITY JACKPOT" : Gamble.Scenario.values()[Mth.clamp(p.scenario(), 0, Gamble.Scenario.values().length - 1)].stars + " STAR RIICHI") : "VISUAL " + pips;
-        CinematicPanels.label(g, font, left, x + 6, iy, 0.7f, riichi && age >= 16 ? signal | 0xFF000000 : 0xFFFFFFFF, riichi && age < 16 ? 0 : 1f, false);
+        Vox.text(g, font, left, x + 6, iy, 0.7f, faded(riichi && age >= 16 ? signal | 0xFF000000 : 0xFFFFFFFF, riichi && age < 16 ? 0 : 1f), -1);
         String right = "ATTEMPT " + Math.max(1, Math.min(p.maxAttempts(), p.attempt() + (p.state() == GamblePayload.SPINNING ? 1 : 0))) + "/" + p.maxAttempts();
-        CinematicPanels.label(g, font, right, x + pw - 6, iy, 0.7f, 0xFFE8D8F0, 1f, true);
+        Vox.text(g, font, right, x + pw - 6, iy, 0.7f, faded(0xFFE8D8F0, 1f), 1);
         // The gambler's own odds and any carried bonus, just under the machine.
         if (mine && p.chance() >= 0) {
             String odds = (riichi ? "JACKPOT ODDS " : "EST. ODDS ") + Math.round(p.chance() * 100) + "%";
-            if (p.bonus().isEmpty()) CinematicPanels.labelCentered(g, font, odds, w / 2f, y + ph + 5, 0.75f, 0xFFF0C040, 1f);
-            else CinematicPanels.label(g, font, odds, w / 2f - 4, y + ph + 5, 0.75f, 0xFFF0C040, 1f, true);
-            if (!p.bonus().isEmpty()) CinematicPanels.label(g, font, p.bonus(), w / 2f + 4, y + ph + 5, 0.75f, 0xFF5CFFA8, 1f, false);
+            if (p.bonus().isEmpty()) Vox.text(g, font, odds, w / 2f, y + ph + 5, 0.75f, faded(0xFFF0C040, 1f), 0);
+            else Vox.text(g, font, odds, w / 2f - 4, y + ph + 5, 0.75f, faded(0xFFF0C040, 1f), 1);
+            if (!p.bonus().isEmpty()) Vox.text(g, font, p.bonus(), w / 2f + 4, y + ph + 5, 0.75f, faded(0xFF5CFFA8, 1f), -1);
         }
         if (p.state() == GamblePayload.SPINNING && p.progress() >= p.required() - 1 && mine) {
             float a = 0.5f + 0.5f * Mth.sin(time * 0.4f);
-            CinematicPanels.labelCentered(g, font, "ONE MORE VISUAL MOVE FOR RIICHI", w / 2f, y + ph + 16, 0.7f, 0xFFFF7FC0, a);
+            Vox.text(g, font, "ONE MORE VISUAL MOVE FOR RIICHI", w / 2f, y + ph + 16, 0.7f, faded(0xFFFF7FC0, a), 0);
         }
     }
 
     /** A big red or black number in a reel (7 is always red). */
     private static void numeral(GuiGraphicsExtractor g, Font font, int n, float cx, float cy) {
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(cx, cy);
-        pose.scale(2.4f, 2.4f);
-        String s = String.valueOf(n);
-        g.text(font, s, -font.width(s) / 2, 0, n == 7 ? 0xFFE0102A : 0xFF141018, false);
-        pose.popMatrix();
+        Vox.text(g, font, String.valueOf(n), cx, cy, 2.4f, n == 7 ? 0xFFE8142E : 0xFF241A2C, 0);
     }
 
     /** The Riichi announcement: a slanted cut-in slams across the screen with Hakari and the scenario's name. */
@@ -161,29 +159,28 @@ public final class GambleHud {
         boolean jackpot = p.state() == GamblePayload.JACKPOT || p.state() == GamblePayload.RIICHI && age >= reveal && p.reel2() == p.reel0() && p.reel2() != 0;
         boolean miss = p.state() == GamblePayload.MISS || p.state() == GamblePayload.DONE && age < 30
                 || p.state() == GamblePayload.RIICHI && age >= reveal && p.reel2() != 0 && p.reel2() != p.reel0();
-        var pose = g.pose();
         if (jackpot) {
             float pop = 3.6f + Math.max(0, 1.5f - (age - reveal) / 4f);
-            pose.pushMatrix();
-            pose.translate(w / 2f, h * 0.36f);
-            pose.scale(pop, pop);
             String word = "JACKPOT!!";
-            int cx = -font.width(word) / 2;
+            float size = Vox.fit(pop), cx = w / 2f - (font.width(word) - 1) * size / 2;
             for (int i = 0; i < word.length(); i++) {
                 String ch = String.valueOf(word.charAt(i));
-                g.text(font, ch, cx, (int) (Mth.sin(time * 0.6f + i) * 1.5f), rainbow(time, i), true);
-                cx += font.width(ch);
+                Vox.text(g, font, ch, cx, h * 0.36f + Mth.sin(time * 0.6f + i) * 1.5f * size, pop, rainbow(time, i), -1);
+                cx += font.width(ch) * size;
             }
-            pose.popMatrix();
-            CinematicPanels.labelCentered(g, font, p.reel0() + " " + p.reel1() + " " + p.reel2() + (p.reel0() % 2 == 1 ? "  —  PROBABILITY CHANGE" : ""),
-                    w / 2f, h * 0.36f + 34, 1f, 0xFFF0C040, 1f);
+            String line = p.reel0() + " " + p.reel1() + " " + p.reel2() + (p.reel0() % 2 == 1 ? "  -  PROBABILITY CHANGE" : "");
+            Vox.text(g, font, line, w / 2f, h * 0.36f + 34, 1f, 0xFFF0C040, 0);
         } else if (miss) {
             float a = p.state() == GamblePayload.RIICHI ? 1f : Mth.clamp(1 - age / 24f, 0, 1);
-            CinematicPanels.labelCentered(g, font, p.state() == GamblePayload.DONE ? "NO ATTEMPTS LEFT" : "MISS", w / 2f, h * 0.36f, 2.2f, 0xFFB0A8B8, a);
+            Vox.text(g, font, p.state() == GamblePayload.DONE ? "NO ATTEMPTS LEFT" : "MISS", w / 2f, h * 0.36f, 2.2f, faded(0xFFB0A8B8, a), 0);
             if (p.state() == GamblePayload.MISS) {
-                CinematicPanels.labelCentered(g, font, "KEEP GAMBLING — USE YOUR TECHNIQUES", w / 2f, h * 0.36f + 24, 0.8f, 0xFFFF7FC0, a);
+                Vox.text(g, font, "KEEP GAMBLING — USE YOUR TECHNIQUES", w / 2f, h * 0.36f + 24, 0.8f, faded(0xFFFF7FC0, a), 0);
             }
         }
+    }
+
+    private static int faded(int color, float alpha) {
+        return Math.round((color >>> 24) * Mth.clamp(alpha, 0, 1)) << 24 | color & 0xFFFFFF;
     }
 
     private static float ease(float x) {
@@ -199,12 +196,5 @@ public final class GambleHud {
         float t = Mth.sin(time * 0.5f) * 0.5f + 0.5f;
         return 0xFF000000 | Math.round(Mth.lerp(t, a >> 16 & 255, b >> 16 & 255)) << 16 | Math.round(Mth.lerp(t, a >> 8 & 255, b >> 8 & 255)) << 8
                 | Math.round(Mth.lerp(t, a & 255, b & 255));
-    }
-
-    private static void outline(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int c) {
-        g.fill(x0, y0, x1, y0 + 1, c);
-        g.fill(x0, y1 - 1, x1, y1, c);
-        g.fill(x0, y0, x0 + 1, y1, c);
-        g.fill(x1 - 1, y0, x1, y1, c);
     }
 }

@@ -118,6 +118,17 @@ public class HudStageClientTest implements FabricClientGameTest {
                 ctx.waitTicks(2);
                 ctx.waitFor(mc -> !HudShow.moving());
             }
+            // What one frame of the HUD costs to put together, in microseconds.
+            case "bench" -> ctx.runOnClient(mc -> {
+                int n = 4000;
+                long began = 0;
+                for (int i = -2000; i < n; i++) {
+                    if (i == 0) began = System.nanoTime();
+                    var g = new net.minecraft.client.gui.GuiGraphicsExtractor(mc, new net.minecraft.client.renderer.state.gui.GuiRenderState(), 0, 0);
+                    dev.rick.jjk.client.hud.CombatHud.render(g, mc.getDeltaTracker());
+                }
+                System.out.printf("[stage] bench %s: %.1f us a frame%n", ClientState.character, (System.nanoTime() - began) / 1e3 / n);
+            });
             case "release" -> caster(server, c -> c.input(AbilitySlot.valueOf(w[1]), false, 0, 0, null));
             case "combat" -> ctx.runOnClient(mc -> CombatMode.set(w[1].equals("on")));
             case "rest" -> ctx.waitFor(mc -> !HudShow.moving());
