@@ -242,7 +242,7 @@ public final class Trees {
         return BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).toString();
     }
 
-    static int worth(LivingEntity dead) {
+    public static int worth(LivingEntity dead) {
         if (dead instanceof Player) return 3;
         float hp = dead.getMaxHealth();
         return hp >= 80 ? 4 : hp >= 40 ? 2 : 1;

@@ -24,10 +24,14 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
     used in: aml_cleave, awaken_grab, ball_hit, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, block_1, block_3, clash_hit, clash_hit_1, clash_hit_2, clash_miss, clash_perfect, cursed_strikes_hit, dismantle_slash, divergent_hit, door_slam, elbow_barrage, face_grater_throw, fakeout_burst, fever_hit, fever_kick, hit_light, hit_light_1, hit_light_2, jackpot, kokusen, lucky_final, lucky_hit, lucky_hit_1, lucky_hit_2, lucky_hit_3, manji_slam, parry, ragdoll_fall, ragdoll_fall_2, ragdoll_fall_3, resolute_bf_finish, rough_impact, rush_break, rush_slam, rushdown_grab, ryu_after_first_hit, ryu_dessert_long_hit, ryu_dessert_slide, ryu_final_hit_1, ryu_helping_air, ryu_hit_1, ryu_hit_2, ryu_hit_3, ryu_invited_full_charge, ryu_noidea_hit, ryu_noidea_second, ryu_ult_hit, second_wind_grab, severing_hit_1, severing_hit_2, severing_hit_3, severing_hit_4, surge_hit_1, twofold_hit2, yuta_hit_1, yuta_metal_hit_1, yuta_metal_hit_2, yuta_metal_hit_3, zero_two_barrage, zero_two_hit_1, zero_two_hit_2, zero_two_hit_3
 - 37-hitspunches by qubodup  <https://opengameart.org/content/37-hitspunches>
     used in: awaken_grab, block_1, block_2, block_3, elbow_barrage, fakeout_hit, ground_impact_1, lucky_final, resolute_slash, rika_throw_start, ryu_dessert_long_hit, ryu_final_hit_1, surge_hit_1, yuta_hit_2
+- 40 CC0 water / splash / slime SFX by rubberduck  <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>
+    used in: ko_guy_splat_1, ko_guy_splat_2, ko_guy_splat_3, ko_guy_splat_4
 - 75-cc0-breaking-falling-hit-sfx by rubberduck  <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>
     used in: aml_glass, aml_sword_ground_1, aml_sword_ground_2, aml_sword_ground_3, ball_ricochet_1, ball_ricochet_2, ball_ricochet_3, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, blue_cast_1, blue_cast_2, blue_collapse, blue_hum_1, blue_hum_2, blue_spawn_1, blue_spawn_2, clash_perfect, crushing_charge, cursed_strikes_slide, fakeout_burst, finisher, ground_impact_1, guard_break, jackpot_heal, kokusen, manji_slam, max_blue_absorb, max_blue_collapse, max_blue_hum_1, max_blue_hum_2, max_blue_wind, max_red_charge, max_red_fire, purple_form, purple_fusion, red_amplified, red_charge, red_compress, red_fire_1, red_fire_2, red_max_blackflash, rika_launch, rough_air, rough_impact, rush_slam, rushdown_grab, ryu_dessert_slide, ryu_dessert_start, ryu_granite_charge, ryu_noidea_start, ryu_ult_fire, teleport_in, unlimited_purple_start, zero_two_boost_2
 - 8 wet squish, slurp impacts by qubodup  <https://opengameart.org/content/8-wet-squish-slurp-impacts>
     used in: mahito_beast_1, mahito_beast_3, mahito_burst, mahito_change, mahito_keep, mahito_mark_1, mahito_mark_2, mahito_reach, mahito_squish_1, mahito_squish_2, mahito_squish_3, mahito_touch_1, mahito_touch_2, rush_break, severing_hit_4
+- 80 CC0 creature SFX by rubberduck  <https://opengameart.org/content/80-cc0-creature-sfx>
+    used in: ko_guy_chew_1, ko_guy_chew_2, ko_guy_chew_3, ko_guy_hurt_1, ko_guy_hurt_2, ko_guy_hurt_3, ko_guy_hurt_4, ko_guy_scream_2, ko_guy_spit_1, ko_guy_spit_2
 - Air Woosh Move by almitory  <https://opengameart.org/content/air-woosh-move>
     used in: second_wind_dash, teleport, teleport_out
 - air-whoosh by pyranostudios  <https://opengameart.org/content/air-whoosh>
@@ -44,6 +48,8 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
     used in: crushing_impact, cursed_strikes_impact, ryu_after_slam
 - Cannon hit wall by thimras  <https://opengameart.org/content/cannon-hit-wall>
     used in: ground_impact_4
+- Cicada sounds by syncopika  <https://opengameart.org/content/cicada-sounds>
+    used in: ko_guy_buzz_1, ko_guy_buzz_2, ko_guy_buzz_3
 - Dark Ambiences by ogrebane  <https://opengameart.org/content/dark-ambiences>
     used in: aml_mini_fly
 - Deep Bone Crack/Break SFX by zane-little-music  <https://opengameart.org/content/deep-bone-crackbreak-sfx>
@@ -66,12 +72,18 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
     used in: purple_collision
 - Fleshy Bone Break/Snap SFX by zane-little-music  <https://opengameart.org/content/fleshy-bone-breaksnap-sfx>
     used in: dismantle_finish, mahito_burst, mahito_change, mahito_keep
+- Grasshopper by AntumDeluge (recorded by straget)  <https://opengameart.org/content/grasshopper>
+    used in: ko_guy_rasp
 - Heartbeat sounds by bart  <https://opengameart.org/content/heartbeat-sounds>
     used in: infinity_hold, infinity_on
 - Heavy Boss Battle 1 by mintodog  <https://opengameart.org/content/heavy-boss-battle-1>
     used in: bearer_music_open
 - Heavy Boss Battle 2 by mintodog  <https://opengameart.org/content/heavy-boss-battle-2>
     used in: bearer_music_cold
+- Insect or Alien Scream by qubodup  <https://opengameart.org/content/insect-or-alien-scream>
+    used in: ko_guy_scream_1
+- Insect sounds by fvcalderan  <https://opengameart.org/content/insect-sounds>
+    used in: ko_guy_chitter_1, ko_guy_chitter_2, ko_guy_chitter_3, ko_guy_chitter_4, ko_guy_chitter_5, ko_guy_chitter_6
 - Menacing Otherworld by ruskerdax  <https://opengameart.org/content/menacing-otherworld>
     used in: bearer_music_play
 - metal-impact-sounds by bmaczero  <https://opengameart.org/content/metal-impact-sounds>
