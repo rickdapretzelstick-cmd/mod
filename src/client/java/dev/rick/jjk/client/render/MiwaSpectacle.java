@@ -372,6 +372,10 @@ public final class MiwaSpectacle {
      * glow and a hard white line along the edge itself. {@code th} is its thickness along its length, 0..1.
      */
     private static void slab(Frame f, Vec3[] edge, Vec3[] in, float[] th, float line, float glow, float[] col, float alpha) {
+        if (Cubes.on()) {
+            SlashArc.slab(f.c, f.ps, locals(f, edge), locals(f, in), th, line, col, alpha);
+            return;
+        }
         int n = edge.length;
         Vector3f[] e = locals(f, edge), b = locals(f, in), mid = new Vector3f[n];
         float[] ink = new float[n], a = new float[n], ga = new float[n], w = new float[n];
@@ -403,7 +407,7 @@ public final class MiwaSpectacle {
             ia[i] = alpha * 0.45f;
         }
         // A needle of white, painted, in a thin dark edge; its colour only a breath of light round it.
-        if (dark) Glow.inkBand(f.dark, f.ps, v, scaled(th, width * 1.5f), 0.45f, col[0] * 0.2f, col[1] * 0.2f, col[2] * 0.3f, ia);
+        if (dark && !Cubes.on()) Glow.inkBand(f.dark, f.ps, v, scaled(th, width * 1.5f), 0.45f, col[0] * 0.2f, col[1] * 0.2f, col[2] * 0.3f, ia);
         Glow.ribbon(f.c, f.ps, v, scaled(th, width * 3f), ga, col[0], col[1], col[2]);
         Glow.inkBand(f.c, f.ps, v, scaled(th, width * 0.75f), 0.6f, 1f, 1f, 1f, a);
     }

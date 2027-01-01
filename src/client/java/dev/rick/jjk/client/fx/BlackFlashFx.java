@@ -35,6 +35,13 @@ final class BlackFlashFx {
 
     private BlackFlashFx() {}
 
+    private static final java.util.Set<String> OWN = java.util.Set.of("bf_impact", "bf_lethal", "bf_fizzle", "bf_amp", "bf_launch", "bf_cam");
+
+    /** Whether an effect is a Black Flash's (core/fx/BlackFlash), not a broken awakening's. */
+    static boolean owns(String id) {
+        return OWN.contains(id.endsWith("_x") ? id.substring(0, id.length() - 2) : id);
+    }
+
     static boolean reducedFlashes() {
         return JJKConfig.get().client.reducedFlashes;
     }

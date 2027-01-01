@@ -409,7 +409,7 @@ public class JJKClient implements ClientModInitializer {
                     }
                     if ((blue.tickCount + blue.getId()) % 30 == 0) ClientFx.sound("blue_hum", core, 1.2f, 1f);
                 }
-            } else if (e instanceof LivingEntity le && Combat.has(le, CombatStatus.AWAKENED) && !dev.rick.jjk.client.fx.VoxelJackpot.has(le)) {
+            } else if (e instanceof LivingEntity le && Combat.has(le, CombatStatus.AWAKENED) && !dev.rick.jjk.client.fx.VoxelJackpot.has(le) && dev.rick.jjk.client.fx.VoxelAura.of(le) == null) {
                 awakenedAura(mc, le);
             }
             // Rough Energy's wind-up (JJS GIF): green, black-edged cursed energy boiling up the right arm, growing.

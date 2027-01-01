@@ -691,7 +691,9 @@ public final class Voxels {
             ps.popPose();
         }
         if (on()) VoxelJackpot.render(c, ps, cam, partial);
+        if (on()) VoxelAura.render(c, ps, cam, partial);
         if (BITS.isEmpty()) return;
+        float room = dev.rick.jjk.client.clash.ClashFocus.active() ? dev.rick.jjk.client.clash.ClashFocus.ROOM : 1.2f;
         ps.pushPose();
         c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> {
             for (Bit b : BITS) {
@@ -700,7 +702,7 @@ public final class Voxels {
                 if (h < 0.004f) continue;
                 Vec3 p = b.old.lerp(b.pos, partial);
                 // Small when it comes past the eye: nothing blocks the view.
-                h *= (float) Mth.clamp((p.distanceTo(cam) - 1.2) / 5, 0, 1);
+                h *= (float) Mth.clamp((p.distanceTo(cam) - room) / 5, 0, 1);
                 if (h < 0.004f) continue;
                 cube(pose, buf, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z), h, mix(b.from, b.to, b.gravity < 0 ? Math.min(1, k * 5) : k), 63);
             }
@@ -1099,7 +1101,7 @@ public final class Voxels {
         }
     }
 
-    static int mix(int a, int b, float k) {
+    public static int mix(int a, int b, float k) {
         int r = (int) Mth.lerp(k, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(k, a >> 8 & 255, b >> 8 & 255), l = (int) Mth.lerp(k, a & 255, b & 255);
         return r << 16 | g << 8 | l;
     }

@@ -28,7 +28,10 @@ float hash(vec2 p) {
 }
 
 void main() {
-    vec2 p = (texCoord - 0.5) * vec2(OutSize.x / max(1.0, OutSize.y), 1.0);
+    // The shards are cut out of big square pixels (ninety up the screen), like everything else that is drawn; the picture under them isn't.
+    float px = max(1.0, floor(OutSize.y / 90.0));
+    vec2 square = (floor(texCoord * OutSize / px) + 0.5) * px / OutSize;
+    vec2 p = (square - 0.5) * vec2(OutSize.x / max(1.0, OutSize.y), 1.0);
     float ang = atan(p.y, p.x);
     float r = length(p);
     // Jagged sectors from the centre, broken into bands: angular shards.

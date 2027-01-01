@@ -51,6 +51,16 @@ public final class Cubes {
 
     /** Draws cubes in the pose's space: only the sides the camera can see, and smaller the nearer they come to it. */
     public static void draw(OrderedSubmitNodeCollector c, PoseStack ps, Drawing what) {
+        // (While two domains are at each other's throats, nothing comes between them and whoever is watching.)
+        draw(c, ps, what, dev.rick.jjk.client.clash.ClashFocus.active() ? dev.rick.jjk.client.clash.ClashFocus.ROOM : 0);
+    }
+
+    /** What lies on the ground, which is in nobody's way. */
+    static void floor(OrderedSubmitNodeCollector c, PoseStack ps, Drawing what) {
+        draw(c, ps, what, 0);
+    }
+
+    private static void draw(OrderedSubmitNodeCollector c, PoseStack ps, Drawing what, float room) {
         Matrix4f m = new Matrix4f(ps.last().pose());
         // A pose squashed flat has no inside to see it from.
         Vector3f eye = Math.abs(m.determinant()) < 1e-9f ? null : Glow.cameraLocal(ps);
@@ -65,6 +75,8 @@ public final class Cubes {
                     float d = Mth.sqrt(dx * dx + dy * dy + dz * dz) * scale - 0.7f;
                     if (d <= 0) return;
                     h = Math.min(h, d * 0.09f / scale);
+                    if (room > 0) h = Math.min(h, (d - room) * 0.12f / scale);
+                    if (h < 0.004f) return;
                     faces = (dy > h ? 1 : 0) | (dy < -h ? 2 : 0) | (dx > h ? 4 : 0) | (dx < -h ? 8 : 0) | (dz > h ? 16 : 0) | (dz < -h ? 32 : 0);
                 }
                 box(pose, out, x - h, y - h, z - h, x + h, y + h, z + h, rgb, faces);
@@ -111,7 +123,7 @@ public final class Cubes {
         return Math.min(255, (int) ((rgb >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((rgb >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((rgb & 255) * k));
     }
 
-    static float hash(int a, int b) {
+    public static float hash(int a, int b) {
         int h = a * 374761393 + b * 668265263;
         h = (h ^ h >>> 13) * 1274126177;
         return ((h ^ h >>> 16) & 0xFFFF) / 65535f;

@@ -115,8 +115,8 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
-        // An awakening gone wrong.
-        if (p.id().startsWith("bf_")) {
+        // An awakening gone wrong. (A Black Flash's own are bf_ too: BlackFlashFx's.)
+        if (p.id().startsWith("bf_") && !BlackFlashFx.owns(p.id())) {
             BackfireFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
