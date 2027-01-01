@@ -570,4 +570,24 @@ public class StabilityTests {
                 .thenExecute(restore)
                 .thenSucceed();
     }
+
+    /** A character's own health is theirs for as long as they are that character: with Combat Mode off, with it on again, and over time. */
+    @GameTest(maxTicks = 60)
+    public void characterHealthStaysWithCombatModeOff(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        dev.rick.jjk.core.character.CharacterService.assign(p, dev.rick.jjk.core.character.Characters.get("yuji"));
+        float his = 20 * dev.rick.jjk.config.JJKConfig.get().yuji.maxHealthShare;
+        h.assertTrue(Math.abs(p.getMaxHealth() - his) < 0.01f, "Yuji has " + p.getMaxHealth() + " health, not " + his);
+        dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(p, false);
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(Math.abs(p.getMaxHealth() - his) < 0.01f, "with Combat Mode off he has " + p.getMaxHealth());
+            dev.rick.jjk.progression.tool.kit.CursedKits.setCombatMode(p, true);
+            h.runAfterDelay(10, () -> {
+                float now = p.getMaxHealth();
+                p.discard();
+                h.assertTrue(Math.abs(now - his) < 0.01f, "and back on, " + now);
+                h.succeed();
+            });
+        });
+    }
 }
