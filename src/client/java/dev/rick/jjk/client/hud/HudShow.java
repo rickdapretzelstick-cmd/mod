@@ -20,13 +20,15 @@ public final class HudShow {
     private static long last;
     /** For a test: held at this point of the entrance or exit, or -1. */
     public static float hold = -1;
+    /** For a film, whose pictures take longer to draw than to watch: the seconds from one to the next, or 0. */
+    public static float step;
 
     private HudShow() {}
 
     /** Moves the clock on. Whether there is anything to draw. */
     static boolean frame(Minecraft mc) {
         long now = System.nanoTime();
-        float dt = Math.min(0.05f, (now - last) / 1e9f);
+        float dt = step > 0 ? step : Math.min(0.05f, (now - last) / 1e9f);
         last = now;
         if (!ClientState.hasCharacter()) {
             reset();
@@ -85,7 +87,7 @@ public final class HudShow {
     static void slot(net.minecraft.client.gui.GuiGraphicsExtractor g, Spot spot, Runnable body) {
         if (!moving()) body.run();
         else style().slot(g, spot, progress(), shown, body);
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 
     /** Draws what is written on a button: {@code real}, unless its reel is still turning. */
@@ -97,7 +99,7 @@ public final class HudShow {
     /** What the entrance or exit draws over a whole row. */
     static void row(net.minecraft.client.gui.GuiGraphicsExtractor g, @Nullable Spot spot) {
         if (spot != null && moving()) style().row(g, spot, progress(), shown);
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 
     /** Lettering and small things: there once the rest is, gone before it. */
@@ -111,6 +113,6 @@ public final class HudShow {
     static void meter(net.minecraft.client.gui.GuiGraphicsExtractor g, float cx, float cy, float frac, java.util.function.Consumer<Float> body) {
         if (!moving()) body.accept(frac);
         else style().meter(g, cx, cy, progress(), shown, frac, body);
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 }

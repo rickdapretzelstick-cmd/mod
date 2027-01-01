@@ -1,6 +1,6 @@
 package dev.rick.jjk.client.mahito;
 
-import dev.rick.jjk.client.hud.Ink;
+import dev.rick.jjk.client.hud.Vox;
 import dev.rick.jjk.client.input.InputHandler;
 import dev.rick.jjk.core.ability.AbilitySlot;
 import dev.rick.jjk.mahito.Shapes;
@@ -122,11 +122,18 @@ public class SoulWheelScreen extends Screen {
             boolean waits = w.canKeep() && id.isEmpty() && i == (over >= 0 && w.at(over).isEmpty() ? over : w.free());
             if (waits) id = w.last();
             boolean empty = id.isEmpty(), hover = i == over && !empty, now = i == w.chosen();
-            float size = (hover ? 66 : 56) * in;
-            Ink.dab(g, i, x, y, size, empty || waits && !hover ? 0x80000000 | Ink.BLACK : now ? 0xF2000000 | Ink.RED : 0xEB000000 | Ink.BLACK);
-            if (hover && !now) Ink.dab(g, i, x, y, size * 0.93f, 0xFF3A353C);
+            // A patch of himself for each: lit under the one chosen, gone grey where there is nothing, standing up under the pointer.
+            float size = 54 * in, lift = hover ? 4 : 0;
+            if (in < 1) {
+                g.pose().pushMatrix();
+                g.pose().translate(x, y);
+                g.pose().scale(in, in);
+                Vox.button(g, "mahito", 'x', empty || waits ? Vox.Face.OFF : now ? Vox.Face.HOT : Vox.Face.ON, i, 0, 0, age + partial);
+                g.pose().popMatrix();
+            } else Vox.button(g, "mahito", 'x', empty || waits && !hover ? Vox.Face.OFF : now ? Vox.Face.HOT : Vox.Face.ON, i, x, y - lift, age + partial);
+            y -= lift;
             if (empty) {
-                Ink.text(g, font, "+", x, y - 6, 1.4f, 0x70000000 | Ink.PAPER, 0);
+                Vox.text(g, font, "+", x, y - 9, 2, 0xFF8C96A0, 0);
                 continue;
             }
             LivingEntity e = creature(id);
@@ -138,19 +145,19 @@ public class SoulWheelScreen extends Screen {
                     scale, 0.0625f, x - 30, y - 6, e);
             if (waits) {
                 float beat = 1 + 0.12f * Mth.sin((age + partial) * 0.35f);
-                Ink.text(g, font, "+", x + size * 0.3f, y - size * 0.42f, 1.7f * beat, 0xFFFFFFFF, 0);
+                Vox.text(g, font, "+", x + size * 0.3f, y - size * 0.42f, 1.7f * beat, 0xFFFFFFFF, 0);
             }
         }
         String id = w.at(over >= 0 && !w.at(over).isEmpty() ? over : w.chosen());
         boolean free = over >= 0 && w.at(over).isEmpty();
-        Ink.text(g, font, free ? w.canKeep() ? "Keep " + name(w.last()) : "Empty" : name(id), cx, cy - 8, 1.3f, 0xFF000000 | Ink.PAPER, 0);
+        Vox.text(g, font, free ? w.canKeep() ? "Keep " + name(w.last()) : "Empty" : name(id), cx, cy - 8, 1.3f, 0xFF000000 | Vox.PAPER, 0);
         String under = free ? w.canKeep() ? "let go to keep it here" : "transfigure something new first" : over >= SoulWheel.ALWAYS.size() ? "right click: forget" : over < 0 ? "chosen" : "";
-        Ink.text(g, font, under, cx, cy + 6, 0.75f, 0xC0000000 | Ink.PAPER, 0);
-        if (w.canKeep() && w.free() < 0) Ink.text(g, font, "Right click a kept one to make room for " + name(w.last()), cx, 14, 0.95f, 0xFF000000 | Ink.PAPER, 0);
+        Vox.text(g, font, under, cx, cy + 6, 0.75f, 0xC0000000 | Vox.PAPER, 0);
+        if (w.canKeep() && w.free() < 0) Vox.text(g, font, "Right click a kept one to make room for " + name(w.last()), cx, 14, 0.95f, 0xFF000000 | Vox.PAPER, 0);
         // What happens to a player: a click in the middle turns it round.
         boolean mid = middle(mouseX, mouseY);
-        Ink.text(g, font, w.kills() ? "Players die" : "Players live on as it", cx, cy + 20, 0.95f, w.kills() ? 0xFF000000 | Ink.RED : mid ? 0xFFFFFFFF : 0xE0000000 | Ink.PAPER, 0);
-        Ink.text(g, font, "click here to change", cx, cy + 31, 0.65f, (mid ? 0xE0000000 : 0x80000000) | Ink.PAPER, 0);
+        Vox.text(g, font, w.kills() ? "Players die" : "Players live on as it", cx, cy + 20, 0.95f, w.kills() ? 0xFF000000 | Vox.RED : mid ? 0xFFFFFFFF : 0xE0000000 | Vox.PAPER, 0);
+        Vox.text(g, font, "click here to change", cx, cy + 31, 0.65f, (mid ? 0xE0000000 : 0x80000000) | Vox.PAPER, 0);
     }
 
     private void choose(int i) {

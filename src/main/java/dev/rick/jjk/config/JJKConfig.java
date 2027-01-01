@@ -583,6 +583,8 @@ public final class JJKConfig {
         public boolean reducedCameraMotion = false;
         /** Anime impact frames (inked silhouettes, inverted frames) and the slowed-time look on big moments. */
         public boolean impactFrames = true;
+        /** The list of moves and their keys, beside them for a moment whenever the kit changes. */
+        public boolean moveList = true;
         /**
          * Reduced Flashes (photosensitivity): no full-screen impact frames, inverted or strobing frames, and screen
          * flashes and colour washes kept faint and slow; in-world effects (a Black Flash's lightning) dimmed. Effects still

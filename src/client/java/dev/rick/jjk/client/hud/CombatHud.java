@@ -156,7 +156,7 @@ public final class CombatHud {
         YutaHud.render(g, font, mc, w, h, partial);
     }
 
-    // --- Abilities: one round button each, with its key on it ---
+    // --- Abilities: one button each, with its key on it ---
 
     private static final long[] readyFlash = new long[AbilitySlot.values().length];
     private static final int[] lastCooldown = new int[AbilitySlot.values().length];
@@ -175,6 +175,10 @@ public final class CombatHud {
         float since = now - ClientState.awakenedChangedTick + partial;
         boolean justChanged = ClientState.awakenedChangedTick != 0 && since >= 0 && since < 70;
 
+        // Rika's moves coming on to his keys, or going: the same flip, without the names.
+        float swapped = now - YutaHud.rikaSince + partial;
+        boolean flips = YutaHud.active() && swapped >= 0 && swapped < 20;
+
         // What vanilla draws beside the hotbar: the off hand's slot, and the attack indicator if it is kept there.
         boolean lefty = mc.options.mainHand().get() == net.minecraft.world.entity.HumanoidArm.LEFT;
         boolean offhand = !mc.player.getOffhandItem().isEmpty();
@@ -188,10 +192,16 @@ public final class CombatHud {
         float pitch = Mth.clamp(space / (float) perRow, 17, 22), left = w - 5 - pitch * perRow;
         movesTop = h - 25 - (rows - 1) * 24;
         HudShow.Spot last = null;
+        // (What joins them goes under them.)
+        Vox.alpha = HudShow.words();
+        for (int i = 0; i < moves.size() - 1; i++) {
+            if (i % perRow != perRow - 1) Vox.link(g, Vox.set(), left + pitch * (i % perRow + 1), h - 13 - (rows - 1 - i / perRow) * 24);
+        }
+        Vox.alpha = 1;
         for (int i = 0; i < moves.size(); i++) {
             float cx = left + pitch * (i % perRow + 0.5f), cy = h - 13 - (rows - 1 - i / perRow) * 24;
             last = new HudShow.Spot(i, moves.size(), cx, cy, left + pitch / 2, left + pitch * (perRow - 0.5f));
-            slot(g, font, mc, state, moves.get(i), last, pitch, now, partial, justChanged ? since - i * 2.5f : -1);
+            slot(g, font, mc, state, moves.get(i), last, pitch, now, partial, justChanged ? since - i * 2.5f : flips ? Math.max(0, swapped - i * 1.5f) : -1);
             if (i % perRow == perRow - 1 || i == moves.size() - 1) HudShow.row(g, last);
         }
         // Block and dash: side by side, or one over the other.
@@ -206,20 +216,21 @@ public final class CombatHud {
         }
         HudShow.row(g, last);
         // Right after Awakening starts or ends, the new moves by name, so the changed kit is obvious.
-        if (justChanged) {
+        if (justChanged && JJKConfig.get().client.moveList) {
             float a = since < 6 ? since / 6f : since > 55 ? 1 - (since - 55) / 15f : 1f;
             int al = Math.max(4, Math.round(Mth.clamp(a, 0, 1) * 255)) << 24;
             for (int i = 0; i < moves.size(); i++) {
                 Meta m = META.get(in(moves.get(i)));
                 if (m == null) continue;
-                Ink.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, movesTop - 6 - (moves.size() - i) * 10, 0.9f, al | Ink.PAPER, 1);
+                Vox.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, (RyuHud.shows() ? RyuHud.top() - 9 : movesTop - 6) - (moves.size() - i) * 10, 0.9f, al | Vox.PAPER, 1);
             }
         }
     }
 
     /**
-     * One ability: its key on a round button in the character's colours. On cooldown the seconds left stand there instead;
-     * short of energy it says "low"; locked it is struck through; the ultimate's plate takes the character's colour when it can be used.
+     * One ability: its key on a button built of the character's own cubes, standing up while it can be used and sunk in while it
+     * can't. On cooldown the seconds left stand there instead; short of energy it says "low"; locked it is struck through; the
+     * ultimate lights up when it can be used.
      *
      * @param flip ticks into this slot's awakening transition (it flips over as its move changes), or negative
      */
@@ -263,41 +274,49 @@ public final class CombatHud {
         if (flash < 0) readyFlash[slot.ordinal()] = Long.MIN_VALUE / 2;
         float pop = ready && flash >= 0 && flash < 6 ? 1 - (flash + partial) / 6f : 0;
 
-        float size = Math.min(ultimate ? 22 : 20, pitch - (ultimate ? -1 : 1.5f)) * (1 + 0.16f * pop) * (casting ? 1.1f : 1);
-        int ink = counter ? pulse(0xFF000000 | Ink.RED, 0xFFFF8A70, time, 0.5f) : 0xF4000000 | (ultimate && ready ? style.hot : style.ink);
+        // Ready, it stands up and is lit; anything else, and it is sunk in and grey.
+        String set = Vox.set();
+        boolean lit = casting || ready || counter;
+        Vox.Face face = casting || lit && ultimate ? Vox.Face.HOT : lit ? Vox.Face.ON : Vox.Face.OFF;
+        char size = pitch >= 20 ? ultimate ? 'l' : 'm' : ultimate ? 'm' : 's';
+        float across = size == 'l' ? 22 : size == 'm' ? 18 : 16;
         String key = InputHandler.keyLabel(slot);
-        float room = size * 0.72f;
-        float show = cooling || locked || !waiting && lackCe ? 0.2f : waiting ? 0.42f : 1;
-        int color = casting ? pulse(0xFF000000 | Ink.PAPER, m == null ? 0xFFFFFFFF : m.color, time, 0.4f) & 0xFFFFFF : Ink.PAPER;
-        // The rim: bright while the move can be used.
-        int rim = Math.round((casting ? 1 : ready ? 0.92f : 0.35f) * 255) << 24 | (casting || ultimate && ready ? 0xFFFFFF : style.accent);
+        int keyColor = lit ? Vox.keyColor(set, face) : waiting && !cooling && !locked ? 0xB4B0AC : 0x85817E;
+        int color = casting ? pulse(0xFF000000 | keyColor, m == null ? 0xFFFFFFFF : m.color, time, 0.4f) : counter ? pulse(0xFFFFFFFF, 0xFFFF5A4A, time, 0.5f) : 0xFF000000 | keyColor;
         HudShow.slot(g, spot, () -> {
-            Ink.dab(g, spot.index(), 0, 0, size, ink);
-            Ink.rim(g, 0, 0, size * 1.04f, size * 1.04f, rim);
-            HudShow.face(g, spot, size, () -> {
-                if (locked) Ink.strike(g, size * 0.8f, 0xD0000000 | Ink.PAPER);
-                if (cooling) Ink.text(g, font, String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f), 0, -4.5f, 1f, 0xFF000000 | Ink.PAPER, 0);
-                else if (lackCe && !waiting && !locked) Ink.text(g, font, "low", 0, -4, 0.85f, 0xFFFF7868, 0);
+            // (It jumps as it comes back, and goes down under a press.)
+            float y = (casting ? 1 : 0) - 5 * pop * (2 - pop) * (pop > 0 ? 1 : 0);
+            float top = y - Vox.button(g, set, size, face, spot.index(), 0, y, time);
+            HudShow.face(g, spot, across, () -> {
+                if (cooling) {
+                    String left = String.format(java.util.Locale.ROOT, cd >= 200 ? "%.0f" : "%.1f", cd / 20f);
+                    Vox.text(g, font, left, 0, top - 3.5f, 1f, 0xFFFFFFFF, 0);
+                } else if (locked) {
+                    Vox.text(g, font, key, 0, top - 3.5f, 1f, color, 0);
+                    Vox.strike(g, 0, top, across * 0.6f, 0xFFE8484C);
+                } else if (lackCe && !waiting) Vox.text(g, font, "low", 0, top - 3.5f, 1f, 0xFFFF7868, 0);
                 else if (!key.isEmpty()) {
-                    float fit = Math.min((ultimate ? 1.3f : 1.15f) * (1 + 0.16f * pop), room / Math.max(1, Ink.width(font, key)));
-                    Ink.text(g, font, key, 0, -4.5f * fit, fit, Math.round(show * 255) << 24 | color, 0);
+                    // (As big as fits; a long name gets what there is.)
+                    float fit = Math.min(size == 's' ? 1.25f : 1.5f, across * 0.9f / Math.max(1, Vox.width(font, key)));
+                    Vox.text(g, font, key, 0, top - 3.5f * fit, fit, color, 0);
                 }
-            }, symbol -> Ink.text(g, font, symbol, 0, -5, 1.15f, 0xFF000000 | Ink.PAPER, 0));
+            }, symbol -> Vox.text(g, font, symbol, 0, top - 5, 1.5f, 0xFF000000 | keyColor, 0));
+            if (pop > 0) HudStyle.spark(g, HudStyle.Light.RING, 0, top, across + 16 * (1 - pop), across + 16 * (1 - pop), style.accent, pop);
         });
         pose.popMatrix();
 
-        Ink.alpha = HudShow.words();
+        Vox.alpha = HudShow.words();
         if (id.equals("authentic_mutual_love") && YutaHud.ladderHits > 0) {
             // Jacob's Ladder: direct katana hits toward it, gold once it's ready.
-            Ink.text(g, font, YutaHud.ladderReady() ? "Ladder" : YutaHud.ladderLabel(), cx, cy - 20, 0.7f,
+            Vox.text(g, font, YutaHud.ladderReady() ? "Ladder" : YutaHud.ladderLabel(), cx, cy - 20, 0.7f,
                     YutaHud.ladderReady() ? pulse(0xFFFDFA72, 0xFFFFFFFF, time, 0.4f) : 0xFFFDFA72, 0);
         }
         if (id.equals("copy")) {
             // The technique Copy will use.
             dev.rick.jjk.yuta.Copies.Technique t = dev.rick.jjk.yuta.Copies.ALL.get(YutaHud.selected);
-            if (t != null) Ink.text(g, font, t.name(), Math.min(cx, g.guiWidth() - 4 - Ink.width(font, t.name()) * 0.35f), cy - 18, 0.7f, 0xFFF7C8FF, 0);
+            if (t != null) Vox.text(g, font, t.name(), Math.min(cx, g.guiWidth() - 4 - Vox.width(font, t.name()) * 0.35f), cy - 18, 0.7f, 0xFFF7C8FF, 0);
         }
-        Ink.alpha = 1;
+        Vox.alpha = 1;
     }
 
     private static float ceCost(String id, JJKConfig cfg) {
@@ -327,13 +346,6 @@ public final class CombatHud {
             case "authentic_mutual_love" -> cfg.yuta.domainCost;
             default -> 0;
         };
-    }
-
-    private static void outlineRect(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int c) {
-        g.fill(x0, y0, x1, y0 + 1, c);
-        g.fill(x0, y1 - 1, x1, y1, c);
-        g.fill(x0, y0, x0 + 1, y1, c);
-        g.fill(x1 - 1, y0, x1, y1, c);
     }
 
     /** Blends between two colours on a slow sine, for pulsing states. */
@@ -374,15 +386,17 @@ public final class CombatHud {
         float frac = Mth.clamp(ClientState.awakening / ClientState.awakeningMax, 0, 1);
         boolean ready = !awakened && frac >= 1f, counter = ready && now < ClientState.counterUntilTick;
         float time = now + partial;
-        int color = counter ? pulse(0xFFFF6A5A, 0xFFFFFFFF, time, 0.5f) : ready ? 0xFF000000 | Ink.PAPER : awakened ? theme.timerFrom()
-                : ClientState.flag(CasterSyncPayload.FLAG_REFILL_LOCKED) ? 0xFF6E6862 : 0xFF000000 | HudShow.style().accent;
         float y = barTop(mc, h);
-        HudShow.meter(g, w / 2f, y + 4.5f, frac, f -> Ink.bar(g, w / 2f - 92, y, 184, 9, f, color, HudShow.style().ink));
+        // Laid over the full part: a counter's red, or a beat of light once it is full, or grey while it can't fill.
+        int beat = Math.round(40 + 40 * Mth.sin(time * 0.2f));
+        int over = counter ? pulse(0xFFFF4A3A, 0xFFFFFFFF, time, 0.5f) : ready ? beat << 24 | 0xFFFFFF
+                : !awakened && ClientState.flag(CasterSyncPayload.FLAG_REFILL_LOCKED) ? 0xE86E6862 : 0;
+        HudShow.meter(g, w / 2f, y + 4.5f, frac, f -> Vox.meter(g, Vox.set(), "meter", w / 2f, y + 4.5f, f, over, time));
         if (counter && !HudShow.leaving()) {
             // Someone nearby is opening a domain: the same button answers it, for as long as this lasts.
             float left = (ClientState.counterUntilTick - now) / (float) Math.max(1, ClientState.counterWindow);
-            Ink.bar(g, w / 2f - 46, y - 7, 92, 5, left, 0xFFFF6A5A);
-            Ink.text(g, font, "Counter " + ClientState.counterDomain + "   " + InputHandler.keyLabel(AbilitySlot.ULTIMATE), w / 2f, y - 18, 1.1f, color, 0);
+            Vox.bar(g, w / 2f - 46, y - 7, 92, 5, left, 0xFFFF6A5A);
+            Vox.text(g, font, "Counter " + ClientState.counterDomain + "   " + InputHandler.keyLabel(AbilitySlot.ULTIMATE), w / 2f, y - 20, 1.1f, pulse(0xFFFF6A5A, 0xFFFFFFFF, time, 0.5f), 0);
         }
     }
 
@@ -404,34 +418,24 @@ public final class CombatHud {
         float secs = awakenedSecondsLeft();
         float frac = Mth.clamp(ClientState.awakening / ClientState.awakeningMax, 0, 1);
         boolean ending = secs < 6;
-        int bw = Math.min(260, w - 120), bh = 7, x = w / 2 - bw / 2, y = 26;
-        g.fill(x - 3, y - 3, x + bw + 3, y + bh + 3, 0xC0000000);
-        int frame = ending ? pulse(0xFFFF4040, 0xFFFFFFFF, time, 0.6f) : rainbow(time, 0);
-        outlineRect(g, x - 2, y - 2, x + bw + 2, y + bh + 2, frame);
-        int fill = Math.round(bw * frac);
-        g.fillGradient(x, y, x + fill, y + bh, theme.timerFrom(), theme.timerTo());
-        // Lights chasing along the bar.
-        for (int i = 0; i < bw; i += 12) {
-            boolean on = ((int) (time / 2) + i / 12) % 3 == 0;
-            if (i < fill && on) g.fill(x + i, y + 1, x + i + 3, y + bh - 1, 0x90FFFFFF);
-        }
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(w / 2f, 6);
-        float pop = 2.0f + 0.08f * Mth.sin(time * 0.5f);
-        pose.scale(pop, pop);
-        String word = theme.awakenedName();
-        int tw = font.width(word);
+        // (Its rail is 248 across; in a narrow window, as much smaller as it must be.)
+        float fit = Math.min(1, (w - 24) / 254f);
+        int cy = 34, beat = ending ? pulse(0xFFFF4040, 0xFFFFFFFF, time, 0.6f) : 0;
+        g.pose().pushMatrix();
+        g.pose().translate(w / 2f, cy);
+        if (fit < 1) g.pose().scale(fit, fit);
+        Vox.meter(g, "hakari_awake", "timer", 0, 0, frac, beat, time);
+        g.pose().popMatrix();
         // Each letter its own casino light.
-        int cx = -tw / 2;
+        String word = theme.awakenedName();
+        float size = Vox.fit(2), cx = w / 2f - (font.width(word) - 1) * size / 2;
         for (int i = 0; i < word.length(); i++) {
             String ch = String.valueOf(word.charAt(i));
-            g.text(font, ch, cx, 0, rainbow(time, i), true);
-            cx += font.width(ch);
+            Vox.text(g, font, ch, cx, 5 - Math.max(0, Mth.sin(time * 0.35f - i * 0.7f)) * 1.5f, 2, rainbow(time, i), -1);
+            cx += font.width(ch) * size;
         }
-        pose.popMatrix();
         String t = String.format("%d:%02d", (int) secs / 60, (int) secs % 60);
-        g.centeredText(font, t, w / 2, y + bh + 5, ending ? pulse(0xFFFF6060, 0xFFFFFFFF, time, 0.6f) : 0xFFE8FFF0);
+        Vox.text(g, font, t, w / 2f, cy + 13, 1.25f, ending ? pulse(0xFFFF6060, 0xFFFFFFFF, time, 0.6f) : 0xFFE8FFF0, 0);
     }
 
     /** Casino lights: a hue that walks through pink, gold and green. */
@@ -446,19 +450,20 @@ public final class CombatHud {
         if (ClientState.awakenedChangedTick == 0 || age > 50) return;
         float alpha = age < 5 ? age / 5 : age > 35 ? 1 - (age - 35) / 15 : 1;
         int a = Math.round(Mth.clamp(alpha, 0, 1) * 255) << 24;
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(w / 2f, h / 2f - 60);
-        if (ClientState.awakened()) {
-            float sc = 3.2f + Math.max(0, 1 - age / 6f);
-            pose.scale(sc, sc);
-            g.centeredText(font, CharacterTheme.of(ClientState.character).awakenedName(), 0, 0, a | 0xEAF8FF);
-        } else {
-            pose.scale(1.5f, 1.5f);
-            String ended = CharacterTheme.of(ClientState.character).awakenedName();
-            g.centeredText(font, ended.charAt(0) + ended.substring(1).toLowerCase(java.util.Locale.ROOT) + " ended", 0, 0, a | 0xA0A8C0);
+        CharacterTheme theme = CharacterTheme.of(ClientState.character);
+        String name = theme.awakenedName();
+        if (!ClientState.awakened()) {
+            Vox.text(g, font, name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT) + " ended", w / 2f, h / 2f - 60, 1.5f, a | 0xC0C6D8, 0);
+            return;
         }
-        pose.popMatrix();
+        // Each letter drops into place, a block of its own.
+        float size = Vox.fit(3.2f), x = w / 2f - (font.width(name) - 1) * size / 2;
+        for (int i = 0; i < name.length(); i++) {
+            String ch = String.valueOf(name.charAt(i));
+            float t = Mth.clamp((age - i * 0.5f) / 5f, 0, 1), off = (1 - t) * (1 - t) * -26;
+            if (t > 0) Vox.text(g, font, ch, x, h / 2f - 60 + off, 3.2f, (Math.round((a >>> 24) * t) << 24) | theme.timerFrom() & 0xFFFFFF, -1);
+            x += font.width(ch) * size;
+        }
     }
 
     /** The cast under way, under the crosshair. */
@@ -558,8 +563,8 @@ public final class CombatHud {
                 return;
             }
         }
-        Ink.bar(g, w / 2f - 50, h / 2f + 20, 100, 6, frac, color);
-        Ink.text(g, font, label, w / 2f, h / 2f + 28, 0.9f, color, 0);
+        Vox.bar(g, w / 2f - 50, h / 2f + 20, 100, 6, frac, color);
+        Vox.text(g, font, label, w / 2f, h / 2f + 31, 0.9f, color, 0);
     }
 
     private static void statusBanner(GuiGraphicsExtractor g, Font font, CombatState state, int w, int h) {
@@ -581,7 +586,7 @@ public final class CombatHud {
             text = String.format("TECHNIQUE BURNOUT %.0fs", Math.ceil(state.get(CombatStatus.BURNOUT) / 20f));
             color = 0xFFFF9050;
         }
-        if (text != null) Ink.text(g, font, text, w / 2f, h / 2f - 41, 1.1f, color, 0);
+        if (text != null) Vox.text(g, font, text, w / 2f, h / 2f - 41, 1.1f, color, 0);
     }
 
     private static void overlays(GuiGraphicsExtractor g, Minecraft mc, CombatState state, int w, int h, float partial) {

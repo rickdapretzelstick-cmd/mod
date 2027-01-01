@@ -54,8 +54,8 @@ public final class RifleHud {
         // The reserve.
         int bw = 82, x = w - 5 - bw, y = dev.rick.jjk.client.hud.CombatHud.movesTop - 9;
         float e = s.capacity <= 0 ? 0 : Mth.clamp(s.energy / s.capacity, 0, 1);
-        dev.rick.jjk.client.hud.Ink.bar(g, x, y, bw, 6, e, 0xFF8C7BFF);
-        dev.rick.jjk.client.hud.Ink.text(g, font, "Reserve", x + 2, y - 9, 0.85f, 0xFFD0C8F4, -1);
+        dev.rick.jjk.client.hud.Vox.bar(g, x, y, bw, 6, e, 0xFF8C7BFF);
+        dev.rick.jjk.client.hud.Vox.text(g, font, "Reserve", x + 2, y - 9, 0.85f, 0xFFD0C8F4, -1);
         String beam = switch (s.phase) {
             case DEPLOY -> "ARRAY OPENING";
             case CHARGE -> "CHARGING " + Math.round(100 * s.progress(time)) + "%";
