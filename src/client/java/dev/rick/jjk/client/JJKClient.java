@@ -66,6 +66,7 @@ public class JJKClient implements ClientModInitializer {
                 helper.register(new dev.rick.jjk.client.wounds.WoundLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.BlindfoldLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.PompadourLayer(renderer));
+                helper.register(new dev.rick.jjk.client.render.SignHands(renderer));
                 helper.register(new dev.rick.jjk.client.render.LessonLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
                 helper.register(new dev.rick.jjk.client.gear.CursedGearLayer(renderer));

@@ -222,7 +222,7 @@ public final class CombatHud {
             for (int i = 0; i < moves.size(); i++) {
                 Meta m = META.get(in(moves.get(i)));
                 if (m == null) continue;
-                Vox.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, movesTop - 6 - (moves.size() - i) * 10, 0.9f, al | Vox.PAPER, 1);
+                Vox.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, (RyuHud.shows() ? RyuHud.top() - 9 : movesTop - 6) - (moves.size() - i) * 10, 0.9f, al | Vox.PAPER, 1);
             }
         }
     }

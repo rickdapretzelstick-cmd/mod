@@ -144,13 +144,12 @@ public final class GambleHud {
         float slide = (1 - ease(in)) * w - (1 - out) * w;
         CinematicPanels.Band band = new CinematicPanels.Band(h * 0.36f, h * 0.64f);
         int color = p.signal() == 3 ? 0xFFFF3FA0 : p.signal() == 2 ? 0xFFC89020 : p.signal() == 1 ? 0xFFC01830 : 0xFFB0206C;
-        CinematicPanels.band(g, band, w, color, p.ownerId(), w * 0.28f, slide, time);
-        CinematicPanels.border(g, band.top(), w, 4);
-        CinematicPanels.border(g, band.bottom(), w, 4);
+        dev.rick.jjk.client.cinematic.VoxelBands.band(g, dev.rick.jjk.client.cinematic.VoxelBands.Motif.PLAIN, band.top(), band.bottom(), CinematicPanels.SLOPE, w, color,
+                p.ownerId(), w * 0.28f, slide, age, time, 0, 1);
         float a = Mth.clamp((age - 4) / 3f, 0, 1) * out;
         String title = Gamble.Scenario.values()[Mth.clamp(p.scenario(), 0, Gamble.Scenario.values().length - 1)].title;
-        CinematicPanels.labelCentered(g, font, "RIICHI!", w * 0.58f + slide, band.topAt(w * 0.58f, w) + 10, 3f, 0xFFFFFFFF, a);
-        CinematicPanels.labelCentered(g, font, title, w * 0.58f + slide, band.bottomAt(w * 0.58f, w) - 24, 1.5f, 0xFFF0C040, a);
+        Vox.text(g, font, "RIICHI!", w * 0.58f + slide, band.topAt(w * 0.58f, w) + 15, 3f, faded(0xFFFFFFFF, a), 0);
+        Vox.text(g, font, title, w * 0.58f + slide, band.bottomAt(w * 0.58f, w) - 27, 1.5f, faded(0xFFFFD860, a), 0);
     }
 
     /** JACKPOT, or the miss, in the middle of the screen. */

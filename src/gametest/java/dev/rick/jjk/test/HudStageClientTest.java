@@ -39,6 +39,24 @@ public class HudStageClientTest implements FabricClientGameTest {
                         continue;
                     }
                     String l = lines.get(at++).trim();
+                    // "film name ticks", and after it lines done so many ticks into it ("+20 cinema gojo"; nothing that waits).
+                    if (l.startsWith("film ")) {
+                        String[] f = l.split(" ");
+                        java.util.Map<Integer, List<String>> then = new java.util.HashMap<>();
+                        for (; at < lines.size() && lines.get(at).startsWith("+"); at++) {
+                            String[] d = lines.get(at).substring(1).split(" ", 2);
+                            then.computeIfAbsent(Integer.parseInt(d[0]), k -> new ArrayList<>()).add(d[1]);
+                        }
+                        int[] n = {0};
+                        HudShow.step = 1f / Integer.parseInt(System.getenv().getOrDefault("JJK_FPS", "30"));
+                        Recorder.film(ctx, f[1], Integer.parseInt(f[2]), 1, () -> {
+                            for (String d : then.getOrDefault(n[0], List.of())) line(ctx, server, d);
+                            n[0]++;
+                        });
+                        HudShow.step = 0;
+                        System.out.println("[stage] done " + at);
+                        continue;
+                    }
                     if (l.equals("quit")) return;
                     try {
                         if (!l.isEmpty()) line(ctx, server, l);
@@ -128,6 +146,28 @@ public class HudStageClientTest implements FabricClientGameTest {
                     dev.rick.jjk.client.hud.CombatHud.render(g, mc.getDeltaTracker());
                 }
                 System.out.printf("[stage] bench %s: %.1f us a frame%n", ClientState.character, (System.nanoTime() - began) / 1e3 / n);
+            });
+            // A domain's cut-in, without the domain: "cinema yuji" for one alone, "cinema yuji gojo" for two at once.
+            case "cinema" -> ctx.runOnClient(mc -> {
+                var names = new java.util.ArrayList<String>();
+                var domains = new java.util.ArrayList<String>();
+                int[] colors = new int[w.length - 1], ids = new int[w.length - 1];
+                for (int i = 1; i < w.length; i++) {
+                    var d = switch (w[i]) {
+                        case "gojo" -> dev.rick.jjk.gojo.UnlimitedVoid.INSTANCE;
+                        case "yuji" -> dev.rick.jjk.yuji.MalevolentShrine.INSTANCE;
+                        case "yuta" -> dev.rick.jjk.yuta.AuthenticMutualLove.INSTANCE;
+                        case "miwa" -> dev.rick.jjk.miwa.StillMoon.INSTANCE;
+                        default -> dev.rick.jjk.hakari.IdleDeathGamble.INSTANCE;
+                    };
+                    names.add(w[i]);
+                    domains.add(d.displayName());
+                    colors[i - 1] = d.clashColor();
+                    ids[i - 1] = mc.player.getId();
+                }
+                boolean two = ids.length > 1;
+                dev.rick.jjk.client.cinematic.DomainCinematic.start(new dev.rick.jjk.core.net.DomainCinematicPayload(two ? dev.rick.jjk.core.net.DomainCinematicPayload.VERSUS
+                        : dev.rick.jjk.core.net.DomainCinematicPayload.SOLO, ids, names, domains, colors, two ? 0 : 40, two ? 70 : 54));
             });
             case "release" -> caster(server, c -> c.input(AbilitySlot.valueOf(w[1]), false, 0, 0, null));
             case "combat" -> ctx.runOnClient(mc -> CombatMode.set(w[1].equals("on")));

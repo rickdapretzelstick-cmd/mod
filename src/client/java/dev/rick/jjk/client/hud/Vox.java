@@ -342,6 +342,22 @@ public final class Vox {
         pose.popMatrix();
     }
 
+    /** One block of a wall, 12 across with its near side under it, its corner at x, y; {@code which}: one of three. */
+    public static void brick(GuiGraphicsExtractor g, int which, float x, float y, int rgb) {
+        Sheet s = sheet("plain");
+        Pic p = s == null ? null : s.at.get("brick_" + which);
+        if (p != null) draw(g, s, p, x + 6, y + 6, 0, p.w, 0xFF000000 | rgb);
+    }
+
+    /** One of the set pieces that stand in a domain's band: its middle at cx, its foot (or, {@code hangs}, its top) at y. */
+    public static void prop(GuiGraphicsExtractor g, String name, float cx, float y, boolean hangs, int rgb) {
+        Sheet s = sheet("props");
+        Pic p = s == null ? null : s.at.get(name);
+        if (p == null) return;
+        float half = p.h / 2f / sheetScale(guiScale()) - PAD;
+        draw(g, s, p, cx, hangs ? y + half : y - half, 0, p.w, 0xFF000000 | rgb);
+    }
+
     /** A flat block of light. */
     static void block(GuiGraphicsExtractor g, float cx, float cy, float w, float h, int color) {
         color = faded(color);
