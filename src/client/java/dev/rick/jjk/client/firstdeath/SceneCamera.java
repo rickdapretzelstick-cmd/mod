@@ -249,7 +249,10 @@ public final class SceneCamera implements CameraDirector.Stage {
     private static ShotSequence yuta() {
         return new Cuts()
                 .to(20, 52, shot(k -> h(1.7), k -> h(0.55).add(n().scale(1.05)).add(out(1.25 - 0.15 * k))))
-                .to(38, 54, shot(k -> f(0.55), k -> h(1.75).subtract(n().scale(1.2)).add(out(-1, 1.15))))
+                .to(38, 54, dev.rick.jjk.client.render.RikaRenderer.voxel
+                        // (The voxel one fills all of the room behind him: the three of them from the side, her over him.)
+                        ? shot(k -> h(1.75).subtract(n().scale(0.35)), k -> h(0.8).add(n().scale(0.9)).add(out(-1, 4.6 - 0.5 * k)))
+                        : shot(k -> f(0.55), k -> h(1.75).subtract(n().scale(1.2)).add(out(-1, 1.15))))
                 .to(55, 68, shot(k -> h(2.5 + 0.3 * k).subtract(n().scale(0.5)), k -> h(0.35).add(n().scale(1.7)).add(out(2.3))))
                 .to(66, 62, shot(k -> h(1.4 + 1.6 * Shots.ease(k)).add(n().scale(1.4)), k -> h(1.0).add(n().scale(0.9)).add(out(5.4 * big()))))
                 // Up there with it, looking down: how far it is, and what is up there too.
