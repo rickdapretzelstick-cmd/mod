@@ -104,22 +104,19 @@ public final class ImpactFrames {
                 }
             }
             case BLACK_FLASH_LAUNCH -> {
-                // The launch (GIF 3.2 s): the frame burnt white with the bodies black on it, then crushed, then crimson.
+                // The launch (GIF 3.2 s): the frame burnt white with the bodies black on it, then crushed. (Never the whole screen red:
+                // no Black Flash does that.)
                 beats.add(new Beat(INK_REVERSE, 90 * k));
                 beats.add(new Beat(THRESHOLD, 170 * k));
-                beats.add(new Beat(BLACK_FLASH, 240 * k));
             }
             case BLACK_FLASH_RUPTURE -> {
-                // Contact: white-out; the crimson silhouettes; then the rupture held while the fractures are out.
+                // Contact: white-out; then the rupture held while the fractures are out.
                 beats.add(new Beat(WHITEOUT, 45 * k));
-                beats.add(new Beat(BLACK_FLASH, 95 * k));
                 beats.add(new Beat(RUPTURE, 330 * k));
             }
             case BLACK_FLASH_RUPTURE_LETHAL -> {
                 beats.add(new Beat(WHITEOUT, 55 * k));
-                beats.add(new Beat(BLACK_FLASH, 120 * k));
-                beats.add(new Beat(INK_REVERSE, 150 * k));
-                beats.add(new Beat(BLACK_FLASH, 210 * k));
+                beats.add(new Beat(INK_REVERSE, 90 * k));
                 beats.add(new Beat(RUPTURE, 520 * k));
             }
             case NEGATIVE -> {
