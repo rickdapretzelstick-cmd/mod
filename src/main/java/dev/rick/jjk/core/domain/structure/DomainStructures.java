@@ -107,6 +107,7 @@ public final class DomainStructures {
 
     private static void tickStructures(List<DomainStructure> list, int budget) {
         for (DomainStructure s : List.copyOf(list)) {
+            if (s.isActive()) s.freeTrapped();
             switch (s.state()) {
                 case BUILDING -> s.buildStep(budget);
                 case RESTORING -> {

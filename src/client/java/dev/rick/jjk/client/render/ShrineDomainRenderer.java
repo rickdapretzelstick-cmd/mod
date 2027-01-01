@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.ClientState;
+import dev.rick.jjk.yuji.ShrineShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -51,7 +52,6 @@ public final class ShrineDomainRenderer {
     /** Ticks after sealing: the shrine greys in, then its colour floods in (GIF frames 150-200). */
     public static final int REVEAL = 26, COLOUR_AT = 14;
     /** The way the owner faced when the domain was first seen here (the shrine stands behind them, facing out). */
-    private static final Map<Integer, Float> FACING = new HashMap<>();
 
     private ShrineDomainRenderer() {}
 
@@ -103,14 +103,6 @@ public final class ShrineDomainRenderer {
         return now - d.phaseStartTick + partial;
     }
 
-    private static float facing(ClientState.Domain d, ClientLevel level) {
-        return FACING.computeIfAbsent(d.id, k -> {
-            if (FACING.size() > 32) FACING.clear();
-            Entity owner = level.getEntity(d.ownerId);
-            return owner != null ? owner.getYRot() : 0f;
-        });
-    }
-
     /** Called with the pose at the domain's center. */
     static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, ClientState.Domain d, float r, float edgeGlow,
                        boolean inside, long now, float partial) {
@@ -127,7 +119,7 @@ public final class ShrineDomainRenderer {
         float appear = revealing ? Mth.clamp(reveal / COLOUR_AT, 0, 1) : 1f;
         boolean colour = !revealing || reveal >= COLOUR_AT;
         float time = now + partial;
-        float yaw = facing(d, level);
+        float yaw = ShrineShape.facing(d.facing);
         Vec3 look = Vec3.directionFromRotation(0, yaw);
         // The pool of blood: dark red spreading from under the shrine, fading to black toward the barrier.
         // Split in a clash, everything stays on its side of the boundary.
@@ -137,15 +129,15 @@ public final class ShrineDomainRenderer {
         if (colour) mist(c, ps, camRot, d, r, time, calm);
         // The shrine, behind the owner, facing where they looked.
         float scale = Mth.clamp(r / 26f, 0.3f, 0.75f);
-        float back = Math.min(r * 0.55f, 5f + 8f * scale);
+        float back = ShrineShape.back(d.radius);
         boolean shrineHere = DomainSpace.onSide(d, d.center.add(-look.x * back, 0, -look.z * back));
         if (Cubes.on()) {
-            // Carved out of cubes, in the very middle.
-            if (DomainSpace.onSide(d, d.center)) {
+            // Carved out of cubes: one shrine, always the same, shut, and as solid as it looks.
+            if (shrineHere) {
                 ps.pushPose();
-                ps.translate(0, -0.5, 0);
+                ps.translate(-look.x * back, -0.5, -look.z * back);
                 ps.rotate(Axis.YP.rotationDegrees(-yaw + 180));
-                VoxelShrine.render(c, ps, r / 18f, appear, colour ? revealing ? (reveal - COLOUR_AT) / (REVEAL - COLOUR_AT) : 1 : 0, revealing ? 0 : VoxelShrine.opened(level, d, r / 18f, yaw, time));
+                VoxelShrine.render(c, ps, ShrineShape.cell(d.radius), appear, colour ? revealing ? (reveal - COLOUR_AT) / (REVEAL - COLOUR_AT) : 1 : 0);
                 ps.popPose();
             }
         } else if (shrineHere) {
@@ -179,7 +171,7 @@ public final class ShrineDomainRenderer {
     /** The shrine by itself, out in the open, its middle at the pose's origin and its door toward -z. {@code at}: where in the world that is. */
     public static void standing(SubmitNodeCollector c, PoseStack ps, ClientLevel level, Vec3 at) {
         if (Cubes.on()) {
-            VoxelShrine.render(c, ps, 1.4f, 1, 1, 0);
+            VoxelShrine.render(c, ps, 0.28f, 1, 1);
             return;
         }
         BlockPos on = BlockPos.containing(at).above(2);
@@ -213,7 +205,7 @@ public final class ShrineDomainRenderer {
         if (Cubes.on()) {
             float mx = (float) (-look.x * r * 0.25f), mz = (float) (-look.z * r * 0.25f), gx = (float) (Math.floor(d.center.x) + 0.5 - d.center.x), gz = (float) (Math.floor(d.center.z) + 0.5 - d.center.z);
             int n = Mth.floor(r);
-            Cubes.draw(c, ps, pen -> {
+            Cubes.floor(c, ps, pen -> {
                 for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) {
                     float px = x + gx, pz = z + gz, from = Mth.sqrt((px - mx) * (px - mx) + (pz - mz) * (pz - mz)) / (r * 0.85f);
                     if (px * px + pz * pz > (r - 1) * (r - 1) || from > 1) continue;
@@ -263,7 +255,8 @@ public final class ShrineDomainRenderer {
         int batch = (int) (time / 2);
         float age = (time - batch * 2) / 2f;
         Random rnd = new Random(batch * 7919L + d.id);
-        for (int i = 0; i < 7; i++) {
+        // (Fewer while two domains fight it out: that is what there is to see.)
+        for (int i = 0; i < (dev.rick.jjk.client.clash.ClashFocus.active() ? 2 : 7); i++) {
             Vec3 p = new Vec3((rnd.nextFloat() - 0.5f) * r * 1.2f, 0.3f + rnd.nextFloat() * r * 0.35f, (rnd.nextFloat() - 0.5f) * r * 1.2f);
             float len = r * (0.4f + rnd.nextFloat() * 0.8f);
             float yawR = rnd.nextFloat() * Mth.TWO_PI, pitch = (rnd.nextFloat() - 0.5f) * 1.6f;

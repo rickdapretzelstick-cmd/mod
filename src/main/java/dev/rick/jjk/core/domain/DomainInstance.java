@@ -29,6 +29,8 @@ public final class DomainInstance {
     @Nullable DomainInstance clashWith;
     /** It has been in a clash (its opening rules, like breaking on an empty space, don't apply after one). */
     boolean clashed;
+    /** The way its owner looked as it opened. */
+    final float facing;
     @Nullable dev.rick.jjk.core.domain.clash.ClashSession clash;
     /** onActivated has run (a domain that expands straight into a clash activates only if it wins). */
     boolean activated;
@@ -54,6 +56,7 @@ public final class DomainInstance {
         this.center = center;
         this.radius = radius;
         this.duration = duration;
+        this.facing = owner.getYRot();
     }
 
     @Nullable

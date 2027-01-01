@@ -306,6 +306,40 @@ public final class DomainStructure {
         covered.clear();
     }
 
+    /** Whoever stood where something now stands inside (it rose there, or a clash gave it back) is put down beside it. */
+    void freeTrapped() {
+        if (spec == null || spec.prop() == null) return;
+        for (Entity e : level.getEntities((Entity) null, new AABB(center).inflate(spec.radius()), e -> e.isAlive() && !e.isSpectator() && !e.noPhysics)) {
+            BlockPos at = e.blockPosition();
+            if (!stands(at) && !stands(at.above())) continue;
+            if (e.getBoundingBox().getSize() <= 0 || level.noCollision(e)) continue;
+            beside(e);
+        }
+    }
+
+    private boolean stands(BlockPos p) {
+        BlockState prop = spec.propAt(p.getX() - center.getX(), p.getY() - center.getY(), p.getZ() - center.getZ());
+        return prop != null && level.getBlockState(p) == prop;
+    }
+
+    private void beside(Entity e) {
+        double inner = spec.radius() - spec.thickness() - 1;
+        Vec3 c = Vec3.atBottomCenterOf(center);
+        for (int out = 1; out <= 2 * spec.radius(); out++) {
+            Vec3 best = null;
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI / 8;
+                Vec3 to = new Vec3(e.getX() + Math.cos(a) * out, c.y, e.getZ() + Math.sin(a) * out);
+                if (to.distanceTo(c) > inner || !level.noCollision(e, e.getBoundingBox().move(to.subtract(e.position())))) continue;
+                if (best == null || to.distanceToSqr(c) < best.distanceToSqr(c)) best = to;
+            }
+            if (best == null) continue;
+            e.teleportTo(best.x, best.y, best.z);
+            e.resetFallDistance();
+            return;
+        }
+    }
+
     static void liftToFreeSpace(Entity e) {
         dev.rick.jjk.core.world.BlockSnapshots.liftToFreeSpace(e);
     }

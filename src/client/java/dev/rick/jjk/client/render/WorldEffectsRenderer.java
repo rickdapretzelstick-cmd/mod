@@ -440,8 +440,8 @@ public final class WorldEffectsRenderer {
     }
 
     /**
-     * Where two clashing domains meet: the boundary between the two interiors (a real wall of blocks the server moves
-     * with the clash), crackling with colliding energy and harder the better both sides are playing. A PERFECT sends a
+     * Where two clashing domains meet, and the two sorcerers holding them ({@link DomainDuel}). The old look: the boundary between the
+     * two interiors, crackling with colliding energy and harder the better both sides are playing. A PERFECT sends a
      * pulse of the player's colour from their side across the floor into the boundary, shoving it.
      */
     private static void renderClashFront(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
@@ -461,28 +461,7 @@ public final class WorldEffectsRenderer {
         float time = now + partial;
         float[] ca = rgb(v.colors[0]), cb = rgb(v.colors[1]);
         if (Cubes.on()) {
-            float hit = 0;
-            boolean landed = false;
-            for (ClientState.Domain d : new ClientState.Domain[] {a, b}) {
-                if (d.pulseTick == Long.MIN_VALUE) continue;
-                float pa = now - d.pulseTick + partial;
-                if (pa >= 0 && pa < 12) hit = Math.max(hit, (1 - pa / 12) * Math.min(1, 0.5f + d.pulseStrength));
-                landed |= now == d.pulseTick + 1;
-            }
-            push(ps, cam, front);
-            Flashes.orientY(ps, n);
-            DomainCubes.front(c, ps, size * 1.1f, a.definition, b.definition, Mth.clamp(0.5f + v.shownMeter * 0.5f, 0, 1), heat, hit, time);
-            ps.popPose();
-            for (ClientState.Domain d : new ClientState.Domain[] {a, b}) {
-                if (d.pulseTick == Long.MIN_VALUE) continue;
-                // A perfect hit: its own cubes surge from its side into the wall.
-                float pa = now - d.pulseTick + partial;
-                if (pa < 0 || pa >= 9) continue;
-                push(ps, cam, d.center);
-                DomainCubes.surge(c, ps, front.subtract(d.center), d == a ? a.definition : b.definition, pa / 9, Mth.clamp(d.pulseStrength, 0.3f, 1.5f));
-                ps.popPose();
-            }
-            DomainCubes.chips(a.id, front, n, size, a.definition, b.definition, heat, landed, now);
+            DomainDuel.render(c, ps, cam, v, a, b, front, n, size, now, partial);
             return;
         }
         push(ps, cam, front);
