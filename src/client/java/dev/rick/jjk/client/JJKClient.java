@@ -72,6 +72,7 @@ public class JJKClient implements ClientModInitializer {
             }
         });
         // The animation debugger works in either mode (it only shows once turned on).
+        dev.rick.jjk.client.hud.Vox.init();
         HudElementRegistry.addLast(JJK.id("anim_debug"), (g, delta) -> dev.rick.jjk.client.anim.AnimDebug.renderHud(g));
         HudElementRegistry.addLast(JJK.id("rifle_hud"), (g, delta) -> dev.rick.jjk.client.rifle.RifleHud.render(g));
         // Under the rifle's scope its own reticle is the aim: the vanilla crosshair stands down.

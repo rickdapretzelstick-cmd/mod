@@ -7,19 +7,24 @@ import net.minecraft.util.Mth;
 import java.util.function.Consumer;
 
 /**
- * A character's colours, and how their HUD comes and goes. The HUD itself is the same for everybody (the same buttons, meter and
- * places); only the colours differ, and the moment it turns up and leaves.
+ * How a character's HUD comes and goes, in cubes, and the colour of its light. What it is built of is in {@link Vox} (every
+ * fighter's own cubes, from {@code tools/gen_voxel_ui.py}).
  */
 enum HudStyle {
     /** Limitless: everything comes out of one blue point, and is drawn back into it, which goes purple. */
-    GOJO(0x0A1226, 0x7FD4FF, 0x6A35E0) {
+    GOJO(0x7FD4FF) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
-            float q = turn(s, p, 0.65f), out = in ? 1 - easeOut(q) : q * q * q;
-            float dx = (s.middle() - s.cx()) * out, a = out * 2.8f;
-            // (Round the point as it nears it: a spiral, flattened to stay on the screen.)
-            float x = dx * Mth.cos(a), y = -Math.abs(dx * Mth.sin(a)) * 0.6f - 10 * Mth.sin(out * Mth.PI);
-            at(g, x, y, 1 - 0.85f * out, 1 - 0.85f * out, 1 - out * out, body);
+            float q = turn(s, p, 0.7f), middle = s.middle() - s.cx();
+            // Every block by itself: round the point as it nears it, a spiral flattened to stay on the screen. Coming, each is
+            // quick at first and slower the nearer it gets.
+            inBits(in ? (q - 0.75f) * 4 : 1 - q * 4, (u, v, luck, to) -> {
+                float t = Mth.clamp((q - 0.3f * luck) / 0.7f, 0, 1), out = in ? (1 - t) * (1 - t) * (1 - t) : t * t * t;
+                float dx = middle - u * 14, a = out * (2.2f + 1.6f * luck);
+                to[0] = dx * out * Mth.cos(a) + u * 7 * Mth.sin(out * Mth.PI);
+                to[1] = -v * 14 * out - Math.abs(dx * out * Mth.sin(a)) * 0.5f - 12 * luck * Mth.sin(out * Mth.PI);
+                to[2] = (1 - out) * 3;
+            }, body);
         }
 
         @Override
@@ -34,12 +39,16 @@ enum HudStyle {
 
         @Override
         void meter(GuiGraphicsExtractor g, float cx, float cy, float p, boolean in, float frac, Consumer<Float> body) {
-            float e = in ? easeOut(p) : 1 - p * p * p;
-            around(g, cx, cy, 0, 0, e, 1, Math.min(1, e * 2), () -> body.accept(frac));
+            inBits(1, (u, v, luck, to) -> {
+                float t = Mth.clamp((p - 0.25f * luck) / 0.75f, 0, 1), out = in ? (1 - t) * (1 - t) * (1 - t) : t * t * t;
+                to[0] = -u * 97 * out;
+                to[1] = (luck - 0.5f) * 50 * Mth.sin(out * Mth.PI) * 0.6f;
+                to[2] = (1 - out) * 3;
+            }, () -> body.accept(frac));
         }
     },
     /** The house always wins: a slot machine pops up, its reels stop one by one on his moves; they leave as pachinko balls. */
-    HAKARI(0x0A1A12, 0x3EE08C, 0x128A50) {
+    HAKARI(0xFF5CB0) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             if (in) {
@@ -68,9 +77,9 @@ enum HudStyle {
                 return;
             }
             // How many symbols are still to come by; a little too far at the end, and back.
-            float left = (7 + s.index() * 2) * (1 - overshoot(p / stop(s))), cell = size * 0.62f;
-            int half = Math.round(size / 2), window = Math.round(size * 0.4f), first = Mth.floor(left);
-            g.enableScissor(-half, -window, half, window);
+            float left = (7 + s.index() * 2) * (1 - overshoot(p / stop(s))), cell = size * 0.95f;
+            int half = Math.round(size / 2), window = Math.round(size * 0.42f), first = Mth.floor(left);
+            g.enableScissor(-half, -window - 1, half, window - 1);
             for (int k = first - 1; k <= first + 2; k++) {
                 g.pose().pushMatrix();
                 g.pose().translate(0, (k - left) * cell);
@@ -96,11 +105,18 @@ enum HudStyle {
         void meter(GuiGraphicsExtractor g, float cx, float cy, float p, boolean in, float frac, Consumer<Float> body) {
             // It pays out all the way up, and runs back to what he has.
             float up = p < 0.6f ? p / 0.6f : Mth.lerp((p - 0.6f) / 0.4f, 1, frac);
-            around(g, cx, cy, 0, in ? 0 : 60 * p * p, 1, 1, in ? Math.min(1, p * 5) : 1 - p, () -> body.accept(in ? up : frac));
+            if (in) around(g, cx, cy, 0, 0, 1, 1, Math.min(1, p * 5), () -> body.accept(up));
+            else inBits(1, (u, v, luck, to) -> {
+                // (Spilled, a ball at a time, hopping once.)
+                float t = Math.max(0, p - 0.3f * (1 - u) / 2);
+                to[0] = (luck - 0.5f) * 40 * t;
+                to[1] = -60 * luck * t + 150 * t * t;
+                to[2] = 1 - Math.max(0, t - 0.45f) * 4;
+            }, () -> body.accept(frac));
         }
     },
     /** Fists: each move is punched on to the screen. And Sukuna's way out: one cut through all of it. */
-    YUJI(0x14090B, 0xFF3A44, 0xB5121C) {
+    YUJI(0x52E4FF) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             if (in) {
@@ -114,16 +130,21 @@ enum HudStyle {
                 }
                 return;
             }
-            float t = Mth.clamp((p - 0.22f - 0.12f * share(s)) / 0.62f, 0, 1), away = t * t;
-            half(g, true, 9 * easeOut(t), -5 * easeOut(t) + 8 * away, 1 - away, body);
-            half(g, false, -7 * easeOut(t), 26 * away, 1 - away, body);
+            // Cut up: along the slant first, every slice sliding off the one under it, and then down it all comes.
+            float t = Mth.clamp((p - 0.16f - 0.1f * share(s)) / 0.7f, 0, 1), slid = easeOut(Math.min(1, t * 2.2f));
+            inBits(1 - t * 5, (u, v, luck, to) -> {
+                float slice = Mth.floor((v + u * 0.45f) * 2.4f), fall = Math.max(0, t - 0.25f - 0.2f * luck);
+                to[0] = slice * 4.5f * slid + (luck - 0.5f) * 26 * fall;
+                to[1] = -slice * 1.5f * slid + 90 * fall * fall;
+                to[2] = 1 - Math.max(0, t - 0.6f) * 2.6f;
+            }, body);
         }
 
         @Override
         void row(GuiGraphicsExtractor g, Spot s, float p, boolean in) {
             if (in || p > 0.6f) return;
             float wide = s.right() - s.left() + 50, a = p < 0.16f ? 1 : 1 - (p - 0.16f) / 0.44f, go = easeOut(Math.min(1, p / 0.16f));
-            spark(g, Light.GLOW, s.left() - 25 + wide * go / 2, s.cy(), wide * go, 26 * a, accent, a);
+            spark(g, Light.GLOW, s.left() - 25 + wide * go / 2, s.cy(), wide * go, 26 * a, 0xFF3A44, a);
             spark(g, Light.GLOW, s.left() - 25 + wide * go / 2, s.cy(), wide * go, 9 * a, 0xFFFFFF, a);
         }
 
@@ -131,25 +152,30 @@ enum HudStyle {
         void meter(GuiGraphicsExtractor g, float cx, float cy, float p, boolean in, float frac, Consumer<Float> body) {
             if (in) {
                 float q = Mth.clamp((p - 0.35f) / 0.3f, 0, 1), e = q * q * q;
-                around(g, cx, cy, 0, 0, 1 + 0.5f * (1 - e), 1 + 3 * (1 - e), e, () -> body.accept(frac));
-            } else around(g, cx, cy, 24 * p * p, 10 * p * p, 1, 1 - 0.7f * p, 1 - p, () -> body.accept(frac));
+                around(g, cx, cy, 0, 0, 1 + 0.15f * (1 - e), 1 + 1.2f * (1 - e), e, () -> body.accept(frac));
+                return;
+            }
+            inBits(1, (u, v, luck, to) -> {
+                float slice = Mth.floor(u * 7 + v * 0.8f), t = Math.max(0, p - 0.18f - 0.1f * (u + 1) / 2), fall = Math.max(0, t - 0.15f * luck);
+                to[0] = slice * 1.5f * Math.min(1, t * 5);
+                to[1] = (Math.floorMod((int) slice, 2) == 0 ? -3 : 3) * Math.min(1, t * 5) + 70 * fall * fall;
+                to[2] = 1 - Math.max(0, t - 0.4f) * 3;
+            }, () -> body.accept(frac));
         }
     },
     /** Rika: it all climbs up out of a pool of shadow, as she does, and goes back down into it. */
-    YUTA(0x150D1A, 0xF79BFF, 0xA834B4) {
+    YUTA(0xF79BFF) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             float q = turn(s, p, 0.6f), up = in ? overshoot(Mth.clamp((q - 0.2f) / 0.8f, 0, 1)) : 1 - q * q * q;
             float pool = Mth.sin(Math.min(1, q) * Mth.PI);
             spark(g, Light.GLOW, 0, 11, 40 * pool, 13 * pool, accent, 0.9f);
-            g.pose().pushMatrix();
-            g.pose().translate(0, 11);
-            g.pose().scale(1, 0.26f);
-            Ink.plate(g, 0, 0, 27 * pool, 0xFF000000 | 0x08040A);
-            g.pose().popMatrix();
+            for (int i = -1; i <= 1; i++) Vox.block(g, 0, 11 + i * 2, (i == 0 ? 28 : 20) * pool, 2, 0xFF08040A);
             // (Only what is above the pool is there.)
             g.enableScissor(-30, -40, 30, 12);
-            at(g, 0, 27 * (1 - up), 1, 1 + 0.35f * Mth.sin(Mth.clamp(up, 0, 1) * Mth.PI), 1, body);
+            // The ring turns on itself as it comes, like a coin, and slows to face you.
+            float turning = in ? Mth.cos((1 - easeOut(q)) * 11) : Mth.cos(q * q * 5);
+            at(g, 0, 27 * (1 - up), Math.abs(turning) < 0.12f ? 0.12f : Math.abs(turning), 1, 1, body);
             g.disableScissor();
         }
 
@@ -164,7 +190,7 @@ enum HudStyle {
         }
     },
     /** True Cannon: one shot along the row leaves his moves standing in its wake; too hot, they are fired off the screen. */
-    RYU(0x1A1C22, 0x6FC0FF, 0x1D62B8) {
+    RYU(0x6FC0FF) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             if (in) {
@@ -201,7 +227,7 @@ enum HudStyle {
         }
     },
     /** One draw: a single white line, a breath, and everything opens from it. Sheathed, it closes to the line again. */
-    MIWA(0x0E1630, 0xDCE8FF, 0x3D62B4) {
+    MIWA(0xDCE8FF) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             float open = in ? easeOut(Mth.clamp((p - 0.34f - 0.2f * share(s)) / 0.42f, 0, 1)) : 1 - easeOut(Mth.clamp((p - 0.15f * (1 - share(s))) / 0.35f, 0, 1));
@@ -232,40 +258,60 @@ enum HudStyle {
         }
     },
     /** Idle Transfiguration: it squirms into shape, and in the end it runs. */
-    MAHITO(0x1A2026, 0xA9CBE0, 0x4A7690) {
+    MAHITO(0x8CD0FF) {
         @Override
         void slot(GuiGraphicsExtractor g, Spot s, float p, boolean in, Runnable body) {
             if (in) {
-                float q = turn(s, p, 0.75f), grown = easeOut(Math.min(1, q * 2)), squirm = 0.65f * (1 - q) * Mth.sin(q * 17 + s.index());
-                at(g, 0, 0, grown * (1 + squirm), grown * (1 - squirm), Math.min(1, q * 4), body);
+                // Patches from all over, drawn together by a thread one after another; and it squirms until it has the shape.
+                float q = turn(s, p, 0.75f), squirm = 0.3f * (1 - q) * Mth.sin(q * 20 + s.index());
+                at(g, 0, 0, 1 + squirm, 1 - squirm, 1, () -> inBits((q - 0.7f) * 4, (u, v, luck, to) -> {
+                    int patch = (u > 0.1f ? 1 : 0) + (v > -0.1f ? 2 : 0);
+                    float t = Mth.clamp((q - 0.16f * patch) / 0.4f, 0, 1), out = 1 - overshoot(t);
+                    to[0] = (patch % 2 == 0 ? -1 : 1) * (18 + 8 * patch) * out;
+                    to[1] = (patch < 2 ? -30 : 16) * out;
+                    to[2] = t * 4;
+                }, body));
                 return;
             }
-            float q = turn(s, p, 0.7f), run = q * q;
-            at(g, 2.5f * Mth.sin(q * 11 + s.index() * 2) * (1 - q), 24 * run, 1 - 0.72f * run, 1 + 1.7f * run, 1 - run * run, body);
+            // It runs: every column of it at its own pace, the lowest first.
+            float q = turn(s, p, 0.75f);
+            inBits(1 - q * 4, (u, v, luck, to) -> {
+                float own = 0.5f + 0.5f * Mth.sin(u * 7 + s.index() * 2), t = Math.max(0, q - 0.18f * own - 0.12f * (1 - v));
+                to[0] = Mth.sin(q * 14 + v * 3) * 1.5f * (1 - q) * Math.min(1, q * 6);
+                to[1] = 62 * t * t * (0.6f + own);
+                to[2] = 1 - Math.max(0, t - 0.35f) * 3;
+            }, body);
         }
 
         @Override
         void meter(GuiGraphicsExtractor g, float cx, float cy, float p, boolean in, float frac, Consumer<Float> body) {
             float squirm = 0.5f * (1 - p) * Mth.sin(p * 15);
-            if (in) around(g, cx, cy, 0, 0, easeOut(p) * (1 - 0.3f * squirm), 1 + squirm * 1.6f, Math.min(1, p * 4), () -> body.accept(frac));
-            else around(g, cx, cy, 0, 16 * p * p, 1 - 0.3f * p, 1 + 1.8f * p * p, 1 - p * p, () -> body.accept(frac));
+            if (in) around(g, cx, cy, 0, 0, 1, 1 + squirm * 0.8f, 1, () -> inBits(1, (u, v, luck, to) -> {
+                int patch = Mth.floor((u + 1) * 4);
+                float t = Mth.clamp((p - 0.07f * Math.floorMod(patch * 5, 8)) / 0.4f, 0, 1);
+                to[1] = (patch % 2 == 0 ? -26 : 20) * (1 - overshoot(t));
+                to[2] = t * 4;
+            }, () -> body.accept(frac)));
+            else inBits(1, (u, v, luck, to) -> {
+                float own = 0.5f + 0.5f * Mth.sin(u * 31), t = Math.max(0, p - 0.25f * own);
+                to[1] = 60 * t * t;
+                to[2] = 1 - Math.max(0, t - 0.35f) * 3;
+            }, () -> body.accept(frac));
         }
     };
 
     enum Light {RING, GLOW, GLINT}
 
-    /** The buttons' ink (dark), their rim and the meter (light), and the ink of an ultimate that can be used. */
-    final int ink, accent, hot;
+    /** The colour of their light. */
+    final int accent;
     final String id;
 
-    HudStyle(int ink, int accent, int hot) {
-        this.ink = ink;
+    HudStyle(int accent) {
         this.accent = accent;
-        this.hot = hot;
         id = name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** (Somebody new, with no colours yet, borrows Yuji's: plain ink and red.) */
+    /** (Somebody new, with no cubes yet, borrows Yuji's: plain blocks.) */
     static HudStyle of(String character) {
         for (HudStyle s : values()) if (s.id.equals(character)) return s;
         return YUJI;
@@ -318,9 +364,9 @@ enum HudStyle {
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(sx, sy);
-        Ink.alpha = Math.min(1, alpha);
+        Vox.alpha = Math.min(1, alpha);
         body.run();
-        Ink.alpha = 1;
+        Vox.alpha = 1;
         pose.popMatrix();
     }
 
@@ -338,28 +384,44 @@ enum HudStyle {
         });
     }
 
-    /** The upper or lower half of it, moved by itself. */
-    static void half(GuiGraphicsExtractor g, boolean upper, float x, float y, float alpha, Runnable body) {
-        at(g, x, y, 1, 1, alpha, () -> {
-            g.enableScissor(-20, upper ? -20 : 0, 20, upper ? 0 : 20);
-            body.run();
-            g.disableScissor();
-        });
+    /** All of it in loose blocks, each where {@code where} has it; of the lettering, only {@code letters}. */
+    static void inBits(float letters, Vox.Bits where, Runnable body) {
+        Vox.bits = where;
+        Vox.lettering = letters;
+        body.run();
+        Vox.bits = null;
+        Vox.lettering = 1;
     }
 
-    /** Light. (Fainter with Reduced Flashes on.) */
+    /** Light, in blocks of it. (Fainter with Reduced Flashes on.) */
     static void spark(GuiGraphicsExtractor g, Light what, float cx, float cy, float w, float h, int color, float alpha) {
         if (w < 0.5f || h < 0.5f) return;
         if (dev.rick.jjk.config.JJKConfig.get().client.reducedFlashes) alpha *= 0.4f;
-        int c = Math.round(Mth.clamp(alpha, 0, 1) * 255) << 24 | color & 0xFFFFFF;
+        alpha = Mth.clamp(alpha, 0, 1);
+        int c = Math.round(alpha * 255) << 24 | color & 0xFFFFFF, faint = Math.round(alpha * 90) << 24 | color & 0xFFFFFF;
         switch (what) {
-            case RING -> Ink.rim(g, cx, cy, w, h, c);
-            case GLOW -> Ink.glow(g, cx, cy, w, h, c);
-            // Two streaks, crossed.
+            // Cubes thrown outward, turning.
+            case RING -> {
+                for (int i = 0; i < 12; i++) {
+                    float a = i * Mth.TWO_PI / 12 + 0.2f, far = i % 2 == 0 ? 0.5f : 0.42f;
+                    Vox.cube(g, cx + Mth.cos(a) * w * far, cy + Mth.sin(a) * h * far, (i % 3 == 0 ? 4.5f : 3) * (0.5f + 0.5f * alpha), w * 0.05f + i * 0.3f, c);
+                }
+            }
+            case GLOW -> {
+                if (w > h * 2 || h > w * 2) {
+                    // A beam: a block inside a fainter one.
+                    Vox.block(g, cx, cy, w * 0.72f, h * 0.5f, faint);
+                    Vox.block(g, cx, cy, w * 0.68f, h * 0.26f, c);
+                } else {
+                    Vox.cube(g, cx, cy, w * 0.62f, w * 0.03f, faint);
+                    Vox.cube(g, cx, cy, w * 0.36f, 0.5f - w * 0.03f, c);
+                }
+            }
+            // Two bars, crossed.
             case GLINT -> {
-                Ink.glow(g, cx, cy, w, h * 0.14f, c);
-                Ink.glow(g, cx, cy, w * 0.14f, h, c);
-                Ink.glow(g, cx, cy, w * 0.4f, h * 0.4f, c);
+                Vox.block(g, cx, cy, w * 0.8f, h * 0.07f, c);
+                Vox.block(g, cx, cy, w * 0.07f, h * 0.8f, c);
+                Vox.block(g, cx, cy, w * 0.2f, h * 0.2f, c);
             }
         }
     }

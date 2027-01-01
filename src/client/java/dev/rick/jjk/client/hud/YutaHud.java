@@ -37,6 +37,8 @@ public final class YutaHud {
     private static String newest = "";
     private static long newestAt;
     private static long wheelChangedAt;
+    /** When her moves came on to his keys, or went (game time). */
+    static long rikaSince = Long.MIN_VALUE / 2;
 
     private YutaHud() {}
 
@@ -49,6 +51,7 @@ public final class YutaHud {
         }
         if (p.wheelOpen() != wheelOpen) wheelChangedAt = now;
         rikaId = p.rikaId();
+        if (p.rikaMode() != rikaMode) rikaSince = now;
         rikaMode = p.rikaMode();
         wheelOpen = p.wheelOpen();
         page = p.page();

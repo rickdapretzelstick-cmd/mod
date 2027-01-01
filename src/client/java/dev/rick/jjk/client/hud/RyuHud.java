@@ -48,14 +48,14 @@ public final class RyuHud {
         int to = decadence ? 0xFFFFB040 : f > 0.8f ? 0xFFFF3A2A : f > 0.5f ? 0xFFFF9A3A : 0xFF8AD8FF;
         if (over && !decadence && (now / 4) % 2 == 0) to = 0xFFFFFFFF;
         int color = to;
-        HudShow.meter(g, w / 2f, y + 3.5f, f, part -> Ink.bar(g, x, y, bw, 7, part, color, HudStyle.RYU.ink));
-        Ink.alpha = HudShow.words();
+        HudShow.meter(g, w / 2f, y + 3.5f, f, part -> Vox.bar(g, x, y, bw, 7, part, color));
+        Vox.alpha = HudShow.words();
         // The 80% mark: firing Every Last Drop from here on awakens him.
         int mark = Math.round(x + bw * 0.8f);
-        g.fill(mark, Math.round(y), mark + 1, Math.round(y) + 7, Ink.faded(0xA0FFFFFF));
+        g.fill(mark, Math.round(y), mark + 1, Math.round(y) + 7, Vox.faded(0xA0FFFFFF));
         String label = decadence ? "DECADENCE" : over ? "OVERHEATED" : "OVERHEAT " + Math.round(shown) + "%";
         int col = decadence ? 0xFFFFD88A : over ? 0xFFFF5A4A : 0xFFD8ECFF;
-        Ink.text(g, font, label, w / 2f, y - 10, 0.9f, col, 0);
-        Ink.alpha = 1;
+        Vox.text(g, font, label, w / 2f, y - 10, 0.9f, col, 0);
+        Vox.alpha = 1;
     }
 }

@@ -1,6 +1,6 @@
 package dev.rick.jjk.client.mahito;
 
-import dev.rick.jjk.client.hud.Ink;
+import dev.rick.jjk.client.hud.Vox;
 import dev.rick.jjk.client.input.InputHandler;
 import dev.rick.jjk.client.mixin.WalkAnimationAccessor;
 import dev.rick.jjk.config.JJKConfig;
@@ -156,10 +156,10 @@ public final class WornClient {
         if (now - w.from() < JJKConfig.get().mahito.changeTicks) return;
         float x = g.guiWidth() - 32, y = g.guiHeight() - 50;
         long left = Math.max(0, wait - now);
-        Ink.dab(g, 5, x, y, 34, left > 0 ? 0x90000000 | Ink.BLACK : 0xEB000000 | Ink.BLACK);
-        Ink.text(g, mc.font, left > 0 ? String.valueOf((left + 19) / 20) : InputHandler.keyLabel(AbilitySlot.SKILL_5), x, y - 5, 1.2f, (left > 0 ? 0x90000000 : 0xFF000000) | Ink.PAPER, 0);
-        Ink.text(g, mc.font, Powers.of(t).shown, x, y + 20, 0.85f, 0xFF000000 | Ink.PAPER, 0);
+        float up = Vox.button(g, "mahito", 'l', left > 0 ? Vox.Face.OFF : Vox.Face.ON, 0, x, y, now);
+        Vox.text(g, mc.font, left > 0 ? String.valueOf((left + 19) / 20) : InputHandler.keyLabel(AbilitySlot.SKILL_5), x, y - up - 3.5f * 1.5f, 1.5f, 0xFF000000 | Vox.PAPER, 0);
+        Vox.text(g, mc.font, Powers.of(t).shown, x, y + 20, 0.85f, 0xFF000000 | Vox.PAPER, 0);
         String who = Component.translatable(t.getDescriptionId()).getString() + "  " + (Math.max(0, w.until() - now) + 19) / 20;
-        Ink.text(g, mc.font, who, g.guiWidth() - 12, y + 34, 0.85f, 0xC0000000 | Ink.PAPER, 1);
+        Vox.text(g, mc.font, who, g.guiWidth() - 12, y + 34, 0.85f, 0xC0000000 | Vox.PAPER, 1);
     }
 }
