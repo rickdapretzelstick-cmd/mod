@@ -160,7 +160,7 @@ public final class YutaHud {
             if (!key.isEmpty()) smallText(g, font, key, x - bw / 2 + 4, y - bh / 2 - 5, 1f, 0xFFF7C8FF);
         }
         String pageKey = InputHandler.keyLabel(AbilitySlot.SKILL_5);
-        smallText(g, font, "PAGE " + (page + 1) + "/" + CopyWheelAbility.PAGES + (pageKey.isEmpty() ? "" : "  [" + pageKey + "]"), cx, cy + r + 18, 0.6f, 0xFFF7C8FF);
+        smallText(g, font, "PAGE " + (page + 1) + "/" + CopyWheelAbility.PAGES + (pageKey.isEmpty() ? "" : "  [" + pageKey + "]"), cx, cy - r - 27, 0.6f, 0xFFF7C8FF);
     }
 
     /** Jacob's Ladder's progress, for the domain's box. */

@@ -106,7 +106,9 @@ public class SignHands<S extends HumanoidRenderState, M extends HumanoidModel<S>
             boolean right = arm == HumanoidArm.RIGHT;
             ps.pushPose();
             getParentModel().translateToHand(state, arm, ps);
-            hand(ps, c, skin, right ? sign.right : sign.left, right ? 1 : -1, light);
+            // (The pixel where each arm of the skin ends; and over it the sleeve's, if it has a glove on there.)
+            hand(ps, c, skin, right ? sign.right : sign.left, right ? 1 : -1, right ? 45.5f : 37.5f, right ? 30.5f : 62.5f, 0, light);
+            if (right ? them.showRightSleeve : them.showLeftSleeve) hand(ps, c, skin, right ? sign.right : sign.left, right ? 1 : -1, right ? 45.5f : 53.5f, right ? 46.5f : 62.5f, 0.12f, light);
             ps.popPose();
         }
     }
@@ -115,7 +117,7 @@ public class SignHands<S extends HumanoidRenderState, M extends HumanoidModel<S>
      * In the arm's own pixels: the fist ends at y 10, the palm is toward the body (x up for the right hand, {@code in} 1), the index
      * finger at the front (z down).
      */
-    private static void hand(PoseStack ps, SubmitNodeCollector c, net.minecraft.client.renderer.rendertype.RenderType skin, Hand hand, int in, int light) {
+    private static void hand(PoseStack ps, SubmitNodeCollector c, net.minecraft.client.renderer.rendertype.RenderType skin, Hand hand, int in, float u, float v, float thick, int light) {
         // For each finger: how long it is past the knuckle, how far it is bent over (degrees), and how far it leans to the next.
         float[][] f = switch (hand) {
             case CROSSED -> new float[][] {{4.2f, 0, 17}, {4.6f, 0, -17}, {1.6f, 100, 0}, {1.5f, 100, 0}};
@@ -124,23 +126,23 @@ public class SignHands<S extends HumanoidRenderState, M extends HumanoidModel<S>
             case RING -> new float[][] {{2.6f, 52, 0}, {4, 6, 0}, {3.8f, 2, 4}, {3.2f, 0, 9}};
             case FIST, THUMB -> new float[][] {{1.6f, 100, 0}, {1.7f, 100, 0}, {1.6f, 100, 0}, {1.5f, 100, 0}};
         };
-        for (int i = 0; i < 4; i++) finger(ps, c, skin, -0.5f * in, 9.7f, -1.5f + i, in, f[i][0], f[i][1], f[i][2], i % 2 == 0 ? 1 : 0.86f, light);
+        for (int i = 0; i < 4; i++) finger(ps, c, skin, -0.5f * in, 9.7f, -1.5f + i, in, f[i][0], f[i][1], f[i][2], i % 2 == 0 ? 1 : 0.86f, u, v, thick, light);
         boolean out = hand == Hand.FLAT || hand == Hand.THUMB, ring = hand == Hand.RING;
-        finger(ps, c, skin, 0.6f * in, 7.6f, -2.1f, in, ring ? 2.9f : 2.3f, ring ? 18 : out ? 0 : 55, out ? -35 : ring ? -6 : 0, 0.94f, light);
+        finger(ps, c, skin, 0.6f * in, 7.6f, -2.1f, in, ring ? 2.9f : 2.3f, ring ? 18 : out ? 0 : 55, out ? -35 : ring ? -6 : 0, 0.94f, u, v, thick, light);
     }
 
     private static void finger(PoseStack ps, SubmitNodeCollector c, net.minecraft.client.renderer.rendertype.RenderType skin, float x, float y, float z, int in, float length, float bend,
-                               float lean, float tone, int light) {
+                               float lean, float tone, float u, float v, float thick, int light) {
         ps.pushPose();
         ps.translate(x / 16, y / 16, z / 16);
         ps.rotate(new Quaternionf().rotationZ((float) Math.toRadians(-bend * in)).rotateX((float) Math.toRadians(lean)));
-        c.submitCustomGeometry(ps, skin, (pose, b) -> box(pose, b, length, tone, light));
+        c.submitCustomGeometry(ps, skin, (pose, b) -> box(pose, b, length, tone, u, v, thick, light));
         ps.popPose();
     }
 
     /** A pixel thick, hanging from the origin; all of it the one colour a skin has where its hand ends. */
-    private static void box(PoseStack.Pose p, VertexConsumer b, float length, float tone, int light) {
-        float r = 0.48f, y0 = -0.3f, y1 = length;
+    private static void box(PoseStack.Pose p, VertexConsumer b, float length, float tone, float u, float v, float thick, int light) {
+        float r = 0.48f + thick, y0 = -0.3f, y1 = length + thick;
         float[][][] sides = {
                 {{-r, y0, -r}, {-r, y1, -r}, {r, y1, -r}, {r, y0, -r}, {0, 0, -1}}, {{r, y0, r}, {r, y1, r}, {-r, y1, r}, {-r, y0, r}, {0, 0, 1}},
                 {{-r, y0, r}, {-r, y1, r}, {-r, y1, -r}, {-r, y0, -r}, {-1, 0, 0}}, {{r, y0, -r}, {r, y1, -r}, {r, y1, r}, {r, y0, r}, {1, 0, 0}},
@@ -149,7 +151,7 @@ public class SignHands<S extends HumanoidRenderState, M extends HumanoidModel<S>
             float shade = tone * (s[4][1] > 0 ? 1 : s[4][0] != 0 ? 0.9f : 1);
             int k = Mth.clamp(Math.round(255 * shade), 0, 255), color = 0xFF000000 | k << 16 | k << 8 | k;
             for (int i = 0; i < 4; i++) {
-                b.addVertex(p, s[i][0] / 16, s[i][1] / 16, s[i][2] / 16).setColor(color).setUv(45.5f / 64, 30.5f / 64).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                b.addVertex(p, s[i][0] / 16, s[i][1] / 16, s[i][2] / 16).setColor(color).setUv(u / 64, v / 64).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                         .setNormal(p, s[4][0], s[4][1], s[4][2]);
             }
         }

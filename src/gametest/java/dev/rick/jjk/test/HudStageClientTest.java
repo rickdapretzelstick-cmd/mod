@@ -169,6 +169,8 @@ public class HudStageClientTest implements FabricClientGameTest {
                 dev.rick.jjk.client.cinematic.DomainCinematic.start(new dev.rick.jjk.core.net.DomainCinematicPayload(two ? dev.rick.jjk.core.net.DomainCinematicPayload.VERSUS
                         : dev.rick.jjk.core.net.DomainCinematicPayload.SOLO, ids, names, domains, colors, two ? 0 : 40, two ? 70 : 54));
             });
+            // Whose skin the player wears (FilmSkins).
+            case "skin" -> FilmSkins.hero = w[1].equals("-") ? null : w[1];
             case "release" -> caster(server, c -> c.input(AbilitySlot.valueOf(w[1]), false, 0, 0, null));
             case "combat" -> ctx.runOnClient(mc -> CombatMode.set(w[1].equals("on")));
             case "rest" -> ctx.waitFor(mc -> !HudShow.moving());
