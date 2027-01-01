@@ -199,7 +199,7 @@ def whole(name):
     for b in rot:
         if 'arm' in b or '_hand' in b:
             # (Hands that are on the ground or round something stay there.)
-            free[b] = ends * loose * (.35 if name in ('rika_beam', 'rika_idle_peer', 'rika_idle_stretch') else .8)
+            free[b] = ends * loose * (0 if name == 'rika_beam' else .35 if name in ('rika_idle_peer', 'rika_idle_stretch') else .8)
     motion.loosen(rot, {b: u for b, (_, u) in BONES.items()}, t, free)
     for b, r in rot.items():
         out[b]['rot'] = r
@@ -212,6 +212,22 @@ def whole(name):
         for i in np.flatnonzero(k > 0):
             d = (mouth(pinned[i]) - mouth(at_step(out, i))) * k[i]
             out['body']['pos'][i] += (-d[0], d[1], d[2])
+        # And her fists stay exactly where they went in: her arms work round them.
+        k = motion.smooth(560, 700, t) * (1 - motion.smooth(4850, 5150, t))
+        for side, to in PLANTED.items():
+            arm = [side + b for b in ('_shoulder', '_upper_arm', '_forearm')]
+            last, worst = None, 0
+            for i in np.flatnonzero(k > 0):
+                p = at_step(out, i)
+                if last:
+                    for b in arm:
+                        p[b]['rot'] = last[b]
+                q, miss = reach(p, side, to, on=True, keep=.0006)
+                worst = max(worst, miss) if 750 < t[i] < 4800 else worst
+                last = {b: q[b]['rot'] for b in arm}
+                for b in arm:
+                    out[b]['rot'][i] += (np.array(last[b]) - out[b]['rot'][i]) * k[i]
+            print('   rika_beam: her %s fist never more than %.1f px from where it went in' % (side, worst))
     elif name not in WAITING:
         give_way(out, t, hits, ends)
     DONE[name] = (t, out)
@@ -431,48 +447,46 @@ def mouth(p):
     return M @ MOUTH + t
 
 
+# Where her fists go into the ground for her beam, either side of him and a little behind.
+PLANTED = {'left': np.array([29, 3.5, -12.]), 'right': np.array([-29, 3.5, -12.])}
+
+
 def beam():
-    # Down behind him by 1100 with it between her claws; three gulps, each dragging her further back; at 2800 it has all gone in, and at
-    # 3000 it comes out of her, and shoves. She leans into it until it stops (about 4500), and there is nothing left in her.
+    # She comes down behind him and puts both fists into the ground (700), and there they stay: everything else is her body between
+    # them and her mouth. She draws it in, sinking back further and further (to 2800); at 3000 it comes out of her and she leans into
+    # it against her own arms, until it stops (about 4500).
     n = 'rika_beam'
     # (Where the beam leaves her is fixed by the server: her mouth is put there.)
-    old = {'body': {'rot': (-11.4, 0, 0), 'pos': (0, 15.2, 7.6)}, 'head': {'rot': (-7.6, 0, 0)}}
-    there = mouth(old)
+    # (TrueLoveBeamProfile.MOUTH_UP and MOUTH_FORWARD, blocks: as low as clears his head.)
+    there = np.array([0, 2.9, -1.0]) * 16 / .85
 
-    def held(off=(0, 0, 0), cup=None, **k):
-        """That pose with her mouth {off} from where the beam starts, and maybe her hands round what is there ({cup}: how far apart, up)."""
+    def planted(off=(0, 0, 0), **k):
+        """That pose with her mouth {off} from where the beam starts and both fists in the ground."""
         d = there + np.array(off) - mouth(pose(name=n, **k))
-        if cup:
-            w, up = cup
-            k.update(right=(-w, there[1] + up, there[2] - 9), left=(w, there[1] - up, there[2] - 9))
         # (Offsets are right, up, forward of the model's own: x is the other way about.)
-        return pose(name=n, at=(-d[0], d[1], d[2]), **k)
-    rise = pose(name=n, at=(0, 14, 5), body=(-10, 0, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), neck=(4, 0, 0), head=(14, 0, 0), jaw=(8, 0, 0), arms=(-20, 0, -78), fores=(14, 0, 0), claws=-24, crests=10, **curl((-4, 4), (7, 6)))
-    set_ = held(cup=(17, 5), body=(20, 0, 0), spine=(8, 0, 0), chest=(8, 0, 0), neck=(-8, 0, 0), head=(-16, 0, 0), jaw=(22, 0, 0), claws=10, crests=4, **curl((5, -3), (8, -5)))
-    keys = [(0, REST, 'io'), (460, rise, 'out'), (1100, set_, 'io')]
-    # Each gulp: out over it, then all of her hauled back with it, the claws closing in and turning round it.
-    for i, t in enumerate((1240, 1740, 2240)):
-        s, g = 1 if i % 2 == 0 else -1, i + 1
-        over = held((0, -1, -2 - g), cup=(17 - 2 * i, 6 * s), body=(22 + 2 * g, 4 * s, 0), spine=(11, 2 * s, 0), chest=(10, 0, 0), neck=(-10, 0, 0), head=(-18, -5 * s, 5 * s), jaw=(24 + 5 * g, 0, 0), claws=4, crests=2, **curl((6, 4 * s), (6, 7 * s)))
-        haul = held((0, 1.5 * g, 2 + 2 * g), cup=(14 - 2 * i, -7 * s), body=(8 - 6 * g, -5 * s, 2 * s), spine=(-1 - 3 * g, -2 * s, 0), chest=(-5 - 4 * g, 0, 0), neck=(-2, 0, 0), head=(4 + 3 * g, 5 * s, -5 * s), jaw=(38 + 7 * g, 0, 0), claws=26 + 7 * g, crests=12 + 6 * g, **curl((-1 - g, -5 * s), (7 + 2 * g, -9 * s)))
-        keys += [(t, over, 'io'), (t + 230, haul, 'out'), (t + 340, haul, 'linear')]
-    # Shut on it, thrown right back, arms torn wide.
-    rear = held((0, 5, 15), body=(-24, 0, 0), spine=(-15, 0, 0), chest=(-22, 0, 0), neck=(-8, 0, 0), head=(6, 0, 0), jaw=(-6, 0, 0), arms=(6, 0, -98), fores=(-20, 0, 0), claws=56, crests=-16, **curl((-8, 0), (15, 0)))
-    brim = held((0, 6, 17), body=(-27, 0, 0), spine=(-16, 0, 0), chest=(-24, 0, 0), neck=(-9, 0, 0), head=(4, 0, 0), jaw=(-8, 0, 0), arms=(12, 0, -104), fores=(-26, 0, 0), claws=60, crests=-20, **curl((-9, 0), (17, 0)))
-    brace = lambda lean, tw, jaw, off=(0, 0, 0), arm=0: held(off, body=(lean, tw, 0), spine=(lean * .45, 0, 0), chest=(lean * .3, 0, 0), neck=(-lean * .5, 0, 0), head=(-lean * 1.1 + 2, -tw, tw), jaw=(jaw, 0, 0), arms=(46 + arm, 0, -58 - arm * .5), fores=(-34 - arm, 0, 0), hands=(24, 0, 0), claws=-34, crests=38 + arm, **curl((lean * .38, 2 * tw), (-lean * .4, 3 * tw)))  # noqa: E731
-    fire = brace(27, 0, 60)
-    # The first of it all but throws her over backwards; she digs in, and is shoved again and again.
-    shoved = brace(2, 2, 66, (0, 1, 2), 26)
-    keys += [(2720, rear, 'in'), (2850, brim, 'linear'), (3000, fire, 'in'), (3110, shoved, 'out'), (3420, brace(31, -2, 62, arm=6), 'io')]
-    for t, lean, tw in ((3560, 17, 3), (3800, 33, -1), (3940, 18, -4), (4180, 35, 1), (4310, 20, 3), (4460, 34, 0)):
-        keys.append((t, brace(lean, tw, 60 + (35 - lean) * .4, (0, 0, (35 - lean) * .06), (35 - lean) * .9), 'out' if lean < 25 else 'io'))
-    # It stops, and there is nothing for her to lean on: she pitches forward, hangs there, and heaves.
-    pitch = pose(name=n, at=(0, 2, -14), body=(40, 3, 0), spine=(18, 0, 0), chest=(15, 0, 0), neck=(10, 0, 0), head=(20, 0, 8), jaw=(34, 0, 0), arms=(-34, 0, -10), fores=(-4, 0, 0), claws=10, crests=-14, **curl((9, 3), (4, 5)))
-    hang = pose(name=n, at=(0, -4, -8), body=(34, 2, 0), spine=(17, 0, 0), chest=(16, 0, 0), neck=(12, 0, 0), head=(20, 0, 10), jaw=(26, 0, 0), arms=(-14, 0, -5), fores=(-2, 0, 0), claws=14, crests=-8, **curl((7, 3), (6, 5)))
-    heave = pose(name=n, at=(0, 1, -5), body=(24, 2, 0), spine=(9, 0, 0), chest=(2, 0, 0), neck=(4, 0, 0), head=(10, 0, 8), jaw=(44, 0, 0), arms=(-16, 0, -14), fores=(-4, 0, 0), claws=6, crests=4, **curl((4, 2), (6, 5)))
-    keys += [(4640, pitch, 'out'), (4860, hang, 'io'), (5180, heave, 'io'), (5480, hang, 'io'), (5950, REST, 'io')]
-    clip(n, 5950, keys, {1100: 'in place', 1470: 'gulp', 1970: 'gulp 2', 2470: 'gulp 3', 2800: 'the eye', 3000: 'contact', 4500: 'spent'},
-         shake=[(1300, 2700, 1.8), (2700, 2990, 4), (2995, 4470, 4.4)], blendIn=80)
+        p = pose(name=n, at=(-d[0], d[1], d[2]), **k)
+        # Her arms swell to props as they take her weight.
+        for side, to in PLANTED.items():
+            # (Her right is the shorter.)
+            a = ARM * (1.14 if side == 'right' else 1)
+            p.setdefault(side + '_upper_arm', {})['scale'] = (ARM, a * 1.12, ARM)
+            p[side + '_forearm'] = dict(p.get(side + '_forearm', {}), scale=(1, 1, a / ARM))
+            p, miss = reach(p, side, to, keep=.002)
+            if miss > 1.5:
+                print('   %s: her %s hand falls %.1f px short of the ground' % (n, side, miss))
+        return p
+    ARM = 1.5
+    lean = lambda a, jaw, off=(0, 0, 0), claws=-22, **k: planted(off, body=(a, 0, 0), spine=(a * .4, 0, 0), chest=(a * .3, 0, 0), neck=(-a * .5, 0, 0), head=(-a * 1.05, 0, 0), jaw=(jaw, 0, 0), claws=claws, **curl((a * .3, 0), (-a * .35, 0)))  # noqa: E731
+    rise = pose(name=n, at=(0, 12, 3), body=(-8, 0, 0), spine=(-6, 0, 0), chest=(-8, 0, 0), neck=(2, 0, 0), head=(10, 0, 0), jaw=(6, 0, 0), arms=(-74, 0, -30), fores=(-30, 0, 0), claws=-10, **curl((-3, 0), (6, 0)))
+    set_ = lean(34, 12)
+    fire = lean(40, 60)
+    keys = [(0, REST, 'io'), (400, rise, 'out'), (700, set_, 'in'), (1100, lean(32, 20), 'io'),
+            # The charge: one long breath in.
+            (2000, lean(23, 38, (0, 0, 4)), 'io'), (2720, lean(14, 50, (0, -1, 8)), 'io'), (2860, lean(11, 30, (0, -2, 10)), 'io'),
+            (3000, fire, 'in'), (3130, lean(28, 66, (0, 1, 2)), 'out'), (3500, lean(39, 62), 'io'), (4000, lean(35, 62, (0, 0, .6)), 'io'), (4460, lean(39, 60), 'io'),
+            # Spent: she sags on her arms, and lets go of the ground.
+            (4800, lean(40, 26, (0, -9, 2)), 'io'), (5250, lean(36, 18, (0, -6, 2)), 'io'), (5900, REST, 'io')]
+    clip(n, 5900, keys, {700: 'planted', 1100: 'in place', 2800: 'the eye', 3000: 'contact', 4500: 'spent'}, shake=[(1600, 2990, 1.6), (2995, 4470, 2.6)], blendIn=80)
     return there
 
 
