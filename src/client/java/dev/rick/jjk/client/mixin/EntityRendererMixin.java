@@ -36,8 +36,10 @@ public abstract class EntityRendererMixin {
             dev.rick.jjk.client.mahito.Flesh.extract(le, state);
             float now = le.level().getGameTime() + partialTicks;
             PoseFrame f = ClientAnimations.compute(le, now);
-            state.setData(PoseKeys.FRAME, f);
+            state.setData(PoseKeys.FRAME, dev.rick.jjk.client.render.RikaGrip.extract(le, state, f, partialTicks));
             state.setData(PoseKeys.ENTITY, le.getId());
+            // Two sorcerers in a clash are seen by their own light: in the dark of their domains they were two black shapes.
+            if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.CLASHING)) state.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
             int visual = 0;
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.BLINDFOLD)) visual |= PoseKeys.BLINDFOLD;
             if (dev.rick.jjk.core.combat.Combat.has(le, dev.rick.jjk.core.combat.CombatStatus.AWAKENED)) visual |= PoseKeys.AWAKENED;

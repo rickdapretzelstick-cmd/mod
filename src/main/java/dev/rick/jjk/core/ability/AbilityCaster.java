@@ -546,6 +546,11 @@ public final class AbilityCaster {
         }
 
         if (!owner.isAlive() || owner.isSpectator()) return refuse("dead");
+        // Not learned yet: the press is nothing, also as part of another move's combination.
+        if (slot != AbilitySlot.ULTIMATE && !dev.rick.jjk.progression.tree.Trees.allows(owner, ability.id)) {
+            dev.rick.jjk.progression.tree.Trees.hint(owner);
+            return refuse("unlearned");
+        }
         CombatState state = Combat.state(owner);
 
         if (ability.kind() == Ability.Kind.TOGGLE && ability.isToggled(this)) {
@@ -587,7 +592,8 @@ public final class AbilityCaster {
                 lastRefusal = null;
                 return true;
             }
-            dev.rick.jjk.sanctum.Lessons.hint(owner);
+            if (!dev.rick.jjk.progression.mastery.Mastery.unlocked(owner, character.id + ".awakening")) dev.rick.jjk.progression.tree.Trees.hint(owner);
+            else dev.rick.jjk.sanctum.Lessons.hint(owner);
             return refuse("mastery");
         }
         float meterCost = ability.awakeningCost(this);
@@ -861,7 +867,9 @@ public final class AbilityCaster {
             ch[s.ordinal()] = charges[i];
             Ability a = ability(s);
             if (s.ordinal() > 0) ids.append(',');
-            if (a != null) ids.append(a.id);
+            // (What isn't learned yet isn't on the HUD.)
+            if (a != null && dev.rick.jjk.progression.tree.Trees.allows(owner, s == AbilitySlot.ULTIMATE && !usingTool() && !awakened && character != null
+                    ? character.id + ".awakening" : a.id)) ids.append(a.id);
         }
         JJKCharacter shown = activeKit();
         return new CasterSyncPayload(shown == null ? "" : shown.id, energy, maxEnergy(), cd, maxCd, ch, flags,

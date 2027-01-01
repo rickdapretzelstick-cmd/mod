@@ -102,7 +102,7 @@ public final class StillMoonRenderer {
         float R = d.radius;
         float yaw = facing(d);
         Vec3 look = Vec3.directionFromRotation(0, yaw);
-        float size = R * 0.26f;
+        float size = R * (Cubes.on() ? 0.34f : 0.26f);
         Vec3 m = new Vec3(-look.x * R * 0.66, R * 0.06 + size * (0.25 + 0.75 * rise), -look.z * R * 0.66);
         boolean shown = DomainSpace.onSide(d, d.center.add(m));
         if (shown && gone < 1) {
@@ -122,7 +122,8 @@ public final class StillMoonRenderer {
                 ps.pushPose();
                 float fall = gone * gone * size * (h < 0 ? 1.6f : 0.5f);
                 ps.translate(h * slip * Mth.cos(CUT) - h * open * Mth.sin(CUT), h * slip * Mth.sin(CUT) + h * open * Mth.cos(CUT) - fall, 0);
-                c.submitCustomGeometry(ps, MOON, (pose, buf) -> half(pose, buf, size, hh, shade));
+                if (Cubes.on()) DomainRooms.moon(c, ps, size, hh, CUT, shade, DISC);
+                else c.submitCustomGeometry(ps, MOON, (pose, buf) -> half(pose, buf, size, hh, shade));
                 ps.popPose();
             }
             if (cut > -1 && cut < 9) {
@@ -139,7 +140,7 @@ public final class StillMoonRenderer {
             ps.popPose();
             glitter(c, ps, d, m, rel, size, time, rise * calm, part);
         }
-        if (!DomainSpace.split(d)) {
+        if (!DomainSpace.split(d) && !Cubes.on()) {
             // The faintest sheen, so the water has a surface.
             ps.pushPose();
             ps.translate(0, WATER, 0);
@@ -148,7 +149,8 @@ public final class StillMoonRenderer {
             ps.popPose();
         }
         ripples(c, ps, d, now, time, calm);
-        if (ending) pieces(c, ps, d, time - d.phaseStartTick);
+        // (In cubes it comes down in {@link DomainCubes#collapse}.)
+        if (ending && !Cubes.on()) pieces(c, ps, d, time - d.phaseStartTick);
     }
 
     /** One half of the moon (h: 1 above the cut, -1 below), the texture staying where it was. */
@@ -174,6 +176,11 @@ public final class StillMoonRenderer {
         float reach = (float) Math.min(len - 0.5, d.radius * 1.25);
         ps.pushPose();
         ps.translate(m.x, WATER + 0.02f, m.z);
+        if (Cubes.on()) {
+            DomainRooms.glitter(c, ps, d, m, (float) dx, (float) dz, reach, size, time, strength, part);
+            ps.popPose();
+            return;
+        }
         int n = 70;
         Random rnd = new Random(d.id * 57L);
         for (int i = 0; i < n; i++) {

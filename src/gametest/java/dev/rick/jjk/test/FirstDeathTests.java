@@ -278,6 +278,7 @@ public class FirstDeathTests {
             h.runAfterDelay(t.lead + t.length(s) + 3, () -> {
                 h.assertTrue(FirstDeath.phaseOf(p) == 0 && p.isAlive() && p.getHealth() >= p.getMaxHealth() / 2, "back on their feet");
                 h.assertTrue(!FirstDeath.stopped(foe) && t.id.equals(id(p)), "and " + t.id + " from here on");
+                h.assertTrue(dev.rick.jjk.progression.tree.Trees.progress(p, t.id) != null, "with the rest of it still to learn");
                 h.assertTrue(!dev.rick.jjk.core.anim.Anim.isHolding(p), "no pose left held");
                 h.assertTrue(p.position().distanceTo(s.hero(t.length(s))) < 0.5, "where the scene left them");
                 h.assertTrue(h.getLevel().getEntitiesOfClass(Entity.class, new AABB(p.blockPosition()).inflate(12), e -> e instanceof dev.rick.jjk.yuta.RikaEntity).isEmpty(), "nobody left behind");

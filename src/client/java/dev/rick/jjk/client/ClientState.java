@@ -61,6 +61,8 @@ public final class ClientState {
         public float[] annex = new float[0];
         /** The phase before the current one (-1 none): a domain that just sealed went FORMING → ACTIVE. */
         public int prevPhase = -1;
+        /** The way its owner looked as it opened. */
+        public float facing;
     }
 
     /** Inside a sealed Idle Death Gamble (its endless white room). */
@@ -210,6 +212,7 @@ public final class ClientState {
         d.split = p.split();
         d.splitWith = p.splitWith();
         d.annex = p.annex();
+        d.facing = p.facing();
         // Late joiners see the formation where it actually is, not from the start.
         if (p.phase() == DomainPayload.FORMING) d.phaseStartTick = now - p.age();
         d.lastUpdateTick = now;

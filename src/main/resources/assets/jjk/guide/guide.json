@@ -16,6 +16,8 @@
       {"step": "4", "p": "Go inside. Its story plays, and ends with an **item** in your hand."},
       {"step": "5", "p": "Go home through a **standing gate**, or with your second talisman."},
       {"step": "6", "p": "**Die carrying it.** Let a mob or player land the killing blow. Your **first death** plays instead, and you rise as that fighter."},
+      {"step": "7", "p": "You begin with **two moves**. The rest are on your **tree**: press {tree}."},
+      {"link": "tree", "p": "How to learn the rest"},
       {"tip": "Falls, fire and lava just kill you, and so does the Ender Dragon. A totem stops it. Using the item does nothing."},
       {"tip": "There is one of each place and one of each item in a world. Playing with friends? Decide who gets who."},
       {"h": "In Creative"},
@@ -37,6 +39,7 @@
       {"move": "guard", "name": "Block", "p": "Hold it. Tap it just before a hit lands to **parry**."},
       {"move": "dash", "name": "Dash", "p": "Also gets you up out of a ragdoll."},
       {"move": "switch_moveset", "name": "Switch moveset", "p": "Between your technique and a cursed tool."},
+      {"move": "tree", "name": "Your tree", "p": "What you can still learn."},
       {"move": "character_menu", "name": "Choose fighter", "p": "Creative only, while first deaths are on."},
       {"h": "Building and mining"},
       {"p": "In Combat Mode your clicks are punches. To mine and build: **pause menu > JJK Settings > Combat Mode**, or bind a key for it in Controls."},
@@ -218,9 +221,23 @@
       {"tip": "Lose an item to lava or let it vanish, and it is back in its place. Seen a scene already? Escape skips it, and you still get the item."}
     ]},
 
+    {"id": "tree", "title": "Your tree", "icon": "minecraft:amethyst_cluster", "color": "7A4FC0", "blocks": [
+      {"title": "Your tree"},
+      {"p": "A new fighter has moves 1 and 2. Press {tree} to see everything else there is to learn."},
+      {"h": "Insight"},
+      {"p": "Beat a **kind of foe you have never beaten** as this fighter. Each kind counts **once**, so go and find new ones."},
+      {"list": ["Most monsters: **1**", "Tough ones, 40 health or more: **2**", "Another fighter: **3**", "The biggest, 80 health or more: **4**"]},
+      {"h": "Learning"},
+      {"p": "Point at something ringed by cubes and **hold it down**. A move costs 4, a twist on one 2. With all your moves you can learn your **awakening**, for 6."},
+      {"p": "The **tabs** at the top, or the arrow keys, show everybody else's tree."},
+      {"tip": "Were you a fighter before there were trees? Then all of it is yours."},
+      {"tip": "In Creative everything on it is free, in any order. **Start over** takes you back to two moves."}
+    ]},
+
     {"id": "awakening", "title": "Awakening", "icon": "minecraft:nether_star", "color": "B8862A", "blocks": [
       {"title": "Awakening"},
       {"p": "Every fighter has a second, far stronger self. In Survival it has to be **earned**."},
+      {"p": "First learn all your moves, and then the awakening itself, on your tree ({tree})."},
       {"step": "1", "p": "Fill the meter and press {ultimate}. The first time, it **goes wrong**. Stand somewhere open, away from your friends."},
       {"step": "2", "p": "Small **flames** now lead the way, seen only by you: always in the Hush, and at night at home."},
       {"step": "3", "p": "Follow them to a place that wasn't there before. Walk in, and see it through."},
@@ -228,6 +245,7 @@
       {"h": "The short way"},
       {"recipe": ["minecraft:nether_star"], "use": true},
       {"p": "Use a **nether star** as any fighter. It takes you straight to your scene, and brings you back after. It is used up."},
+      {"p": "**Yuji** has to beat the **Finger Bearer** first. Lose, and you wake up at home with your star."},
       {"tip": "If Sukuna gets out, get away. What he levels mends itself; you don't."}
     ]},
 
@@ -271,7 +289,7 @@
       {"h": "Wounds"},
       {"p": "Hits leave marks that close as you heal. Not for you? Type **/jjkwounds**."},
       {"h": "Slow computer?"},
-      {"p": "**/jjkvoxels** switches the effects made of cubes off and on. JJK Settings turns down blur, shake and camera work."},
+      {"p": "**/jjkvoxels** switches the effects made of cubes, and Rika's new look, off and on. JJK Settings turns down blur, shake and camera work."},
       {"h": "Something looks stuck?"},
       {"list": ["Clicks do nothing? Combat Mode may be off, or on when you want to mine.", "Hold on: a button showing a number is still cooling down.", "Lost in the Hush? Climb, and look for a gate's light."]},
       {"tip": "Lost this book? A book and a lump of coal make another."},

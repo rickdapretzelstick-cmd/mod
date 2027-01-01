@@ -106,6 +106,7 @@ public class HushClientTest implements FabricClientGameTest {
     }
 
     private static int rival;
+    private static net.minecraft.world.entity.Mob attacker;
     private static double[] mark;
     private static final boolean FILMING = System.getenv("JJK_FILM") != null;
 
@@ -114,6 +115,41 @@ public class HushClientTest implements FabricClientGameTest {
     }
 
     /** One line in the middle of a film: nothing that takes a tick of its own. */
+    private static void play(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext ctx, String clip) {
+        ctx.runOnClient(mc -> {
+            for (var e : mc.level.entitiesForRendering()) {
+                if (e instanceof dev.rick.jjk.yuta.RikaEntity) dev.rick.jjk.client.anim.ClientAnimations.play(e.getId(), clip, 1f, mc.level.getGameTime());
+            }
+        });
+    }
+
+    /** The nearest Finger Bearer is up to this for so many ticks ("LOOM 60"), or is struck from where the player stands ("HIT 10"). */
+    private static dev.rick.jjk.bearer.Bout bout;
+
+    private static void bearer(net.minecraft.server.MinecraftServer srv, String what) {
+        String[] a = what.split(" ");
+        var p = srv.getPlayerList().getPlayers().getFirst();
+        // (Its own hall, round where they stand.)
+        if (a[0].equals("BOUT")) {
+            if (bout == null) net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+                if (bout != null) bout.step();
+            });
+            bout = dev.rick.jjk.bearer.Bout.open(p, p.level(), dev.rick.jjk.bearer.Bout.under(p.level(), p.blockPosition()));
+            p.teleportTo(p.level(), bout.start().x, bout.start().y, bout.start().z, java.util.Set.of(), 0, 0, true);
+            return;
+        }
+        for (var e : p.level().getEntitiesOfClass(dev.rick.jjk.bearer.FingerBearer.class, p.getBoundingBox().inflate(40))) {
+            if (a[0].equals("HIT")) e.hurtServer(p.level(), dev.rick.jjk.registry.ModDamageTypes.source(p.level(), dev.rick.jjk.registry.ModDamageTypes.MELEE, p, p), Float.parseFloat(a[1]));
+            else if (a[0].equals("MINDS")) e.setMinds(Boolean.parseBoolean(a[1]));
+            else if (a[0].equals("COLD")) e.setCold(Boolean.parseBoolean(a[1]));
+            else if (a[0].equals("RUSH")) e.rush(dev.rick.jjk.bearer.FingerBearer.Mood.valueOf(a[1]));
+            else if (a[0].equals("HEALTH")) e.setHealth(Float.parseFloat(a[1]));
+            else if (a[0].equals("MEND")) dev.rick.jjk.core.world.WorldRestoration.restoreAllNow(p.level());
+            else if (a[0].equals("PHASE")) e.phase(Integer.parseInt(a[1]));
+            else e.set(dev.rick.jjk.bearer.FingerBearer.Mood.valueOf(a[0]), Integer.parseInt(a[1]));
+        }
+    }
+
     private static void during(ClientGameTestContext ctx, TestServerContext server, String line) {
         String[] w = line.split("\\s+", 2);
         switch (w[0]) {
@@ -126,7 +162,8 @@ public class HushClientTest implements FabricClientGameTest {
             case "cam" -> {
                 String[] a = w[1].split(" ");
                 if (a[0].equals("off")) ShowcaseCamera.off();
-                else ShowcaseCamera.set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+                else if (a[0].equals("hold")) ShowcaseCamera.frozen = true;
+                else ShowcaseCamera.cut(a);
             }
             case "key2" -> ctx.getInput().pressKey(o -> java.util.Arrays.stream(o.keyMappings).filter(m -> m.getName().equals("key.jjk." + w[1])).findFirst().orElseThrow());
             case "use" -> {
@@ -135,7 +172,39 @@ public class HushClientTest implements FabricClientGameTest {
             }
             case "leaf" -> ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
             case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
+            case "play" -> play(ctx, w[1]);
+            case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
+            // A first death: somebody who is nobody yet, with what was that fighter's on them and a zombie in front ("nobody yuta");
+            // struck down by it ("struck"); and who they think of ("answer yuta").
+            case "nobody" -> server.runOnServer(srv -> {
+                var p = srv.getPlayerList().getPlayers().getFirst();
+                dev.rick.jjk.core.character.CharacterService.assign(p, null);
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.getInventory().clearContent();
+                p.getInventory().add(new net.minecraft.world.item.ItemStack(dev.rick.jjk.firstdeath.Keepsakes.of(dev.rick.jjk.firstdeath.Thought.valueOf(w[1].toUpperCase(java.util.Locale.ROOT)))));
+                var m = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("zombie")).create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                var at = p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, p.getYRot()).scale(1.7));
+                m.setPos(at);
+                m.setYRot(p.getYRot() + 180);
+                m.setYHeadRot(p.getYRot() + 180);
+                m.setYBodyRot(p.getYRot() + 180);
+                m.setNoAi(true);
+                m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARVED_PUMPKIN));
+                p.level().addFreshEntity(m);
+                attacker = m;
+            });
+            case "struck" -> server.runOnServer(srv -> {
+                var p = srv.getPlayerList().getPlayers().getFirst();
+                var foe = attacker;
+                System.out.println("[hush] struck: " + p.position() + " by " + foe.position() + " gone " + foe.getRemovalReason());
+                dev.rick.jjk.config.JJKConfig.get().firstDeath.enabled = true;
+                p.hurtServer(p.level(), p.damageSources().mobAttack(foe), 1000);
+                dev.rick.jjk.config.JJKConfig.get().firstDeath.enabled = false;
+                foe.setNoAi(false);
+            });
+            case "answer" -> server.runOnServer(srv -> dev.rick.jjk.firstdeath.FirstDeath.answer(srv.getPlayerList().getPlayers().getFirst(),
+                    dev.rick.jjk.firstdeath.Thought.valueOf(w[1].toUpperCase(java.util.Locale.ROOT)).ordinal()));
             default -> server.runCommand("execute as @p at @s run " + line);
         }
     }
@@ -398,11 +467,14 @@ public class HushClientTest implements FabricClientGameTest {
                         ctx.waitTick();
                     }
                 }
+                // What the Finger Bearer is up to, for so many ticks ("bearer LOOM 60").
+                case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
                 case "cam" -> {
                     String[] a = w[1].split(" ");
                     ctx.runOnClient(mc -> {
                         if (a[0].equals("off")) ShowcaseCamera.off();
-                        else ShowcaseCamera.set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+                        else if (a[0].equals("hold")) ShowcaseCamera.frozen = true;
+                        else ShowcaseCamera.cut(a);
                     });
                 }
                 case "nuke" -> server.runOnServer(srv -> {
@@ -411,6 +483,11 @@ public class HushClientTest implements FabricClientGameTest {
                     dev.rick.jjk.gojo.UnlimitedPurple.start(p.level(), p, dev.rick.jjk.entity.BlueEntity.spawn(p.level(), p, there, dev.rick.jjk.entity.BlueEntity.Params.max()));
                 });
                 // Gojo's Blue, Red and Purple in cubes, or as they are.
+                // The game's own camera moves, on or off.
+                case "work" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.cameraWork = Integer.parseInt(w[1]));
+                // One of her clips on Rika, here and now ("play rika_idle_peer").
+                case "play" -> play(ctx, w[1]);
+                case "rika" -> ctx.runOnClient(mc -> dev.rick.jjk.client.render.RikaRenderer.voxel = w[1].equals("draft"));
                 case "voxel" -> ctx.runOnClient(mc -> dev.rick.jjk.config.JJKConfig.get().client.voxels = w[1].equals("on"));
                 case "fov" -> ctx.runOnClient(mc -> mc.options.fov().set(Integer.parseInt(w[1])));
                 case "hud" -> ctx.runOnClient(mc -> mc.gui.hud.toggle());

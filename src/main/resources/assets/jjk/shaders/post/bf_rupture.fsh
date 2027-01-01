@@ -2,7 +2,7 @@
 #extension GL_ARB_separate_shader_objects : require
 
 // Space ruptured around a Black Flash: the frame smeared outward from the centre (radial streaks, the speed of the
-// blow), its colour split into red and cyan toward the edges, pushed toward crimson and crushed black at the rim.
+// blow), its colour split into red and cyan toward the edges, a little darker at the rim (and as crimson as Params.z: not at all now).
 // The centre (the fighters) stays sharp.
 
 uniform sampler2D InSampler;
@@ -44,7 +44,7 @@ void main() {
     float l = dot(col, vec3(0.299, 0.587, 0.114));
     vec3 crimson = vec3(l * 1.25, l * 0.18, l * 0.2);
     col = mix(col, crimson, Params.z * (0.35 + 0.65 * edge));
-    // a red-black rim
+    // a dark rim
     col *= 1.0 - smoothstep(0.38, 0.95, r) * Params.w;
     fragColor = vec4(col, 1.0);
 }

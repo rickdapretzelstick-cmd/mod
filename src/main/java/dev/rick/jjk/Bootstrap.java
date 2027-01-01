@@ -67,6 +67,8 @@ public final class Bootstrap {
         dev.rick.jjk.firstdeath.FirstDeath.init();
         dev.rick.jjk.sanctum.Sanctums.init();
         dev.rick.jjk.hush.HushRules.init();
+        dev.rick.jjk.bearer.Flung.init();
+        dev.rick.jjk.bearer.Bout.init();
         dev.rick.jjk.core.domain.structure.DomainStructures.init();
         dev.rick.jjk.core.world.WorldRestoration.init();
         dev.rick.jjk.core.fx.BlackFlash.init();

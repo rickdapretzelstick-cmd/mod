@@ -40,7 +40,9 @@
       "dev.rick.jjk.test.HushRuinTests",
       "dev.rick.jjk.test.HushPlaceTests",
       "dev.rick.jjk.test.BackfireTests",
-      "dev.rick.jjk.test.GuideTests"
+      "dev.rick.jjk.test.GuideTests",
+      "dev.rick.jjk.test.FingerBearerTests",
+      "dev.rick.jjk.test.TreeTests"
     ],
     "fabric-client-gametest": [
       "dev.rick.jjk.test.AnimFrameworkClientTest",

@@ -83,7 +83,8 @@ public final class ClashTerritory {
         BlockState t = s.spec.targetAt(dx, dy, dz);
         if (t == null) return NONE;
         if (t == s.spec.shell()) return SHELL;
-        if (t.isAir()) return AIR;
+        // (What stands inside one of them is part of its open space.)
+        if (t.isAir() || t == s.spec.propAt(dx, dy, dz)) return AIR;
         return FLOOR;
     }
 
@@ -139,7 +140,10 @@ public final class ClashTerritory {
         StructureSpec spec = owner.spec;
         return switch (kind) {
             case SHELL -> spec.shell();
-            case AIR -> Blocks.AIR.defaultBlockState();
+            case AIR -> {
+                BlockState stands = spec.propAt(p.getX() - owner.center.getX(), p.getY() - owner.center.getY(), p.getZ() - owner.center.getZ());
+                yield stands != null ? stands : Blocks.AIR.defaultBlockState();
+            }
             case FLOOR -> spec.pattern() != null ? spec.pattern().at(p.getX() - owner.center.getX(), p.getZ() - owner.center.getZ(), spec.floor()) : spec.floor();
             default -> own;
         };

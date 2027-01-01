@@ -52,9 +52,12 @@ public final class GambleDomainRenderer {
             return;
         }
         // The room glows: its walls bloom into a white haze, and so does everything standing in it.
-        Glow.sphere(c, ps, r * 0.97f, 1f, 1f, 1f, 0.45f * calm, toCam, true);
-        Glow.sphere(c, ps, r * 0.9f, 1f, 0.98f, 0.95f, 0.12f * calm, toCam, false);
+        if (!Cubes.on()) {
+            Glow.sphere(c, ps, r * 0.97f, 1f, 1f, 1f, 0.45f * calm, toCam, true);
+            Glow.sphere(c, ps, r * 0.9f, 1f, 0.98f, 0.95f, 0.12f * calm, toCam, false);
+        }
         kiosks(c, ps, camRot, d, b, r, calm);
+        if (Cubes.on()) DomainRooms.gamble(c, ps, d, r, time);
         ClientState.Gamble gamble = ClientState.GAMBLES.get(d.id);
         GamblePayload p = gamble != null ? gamble.p : null;
         // The giant counters and the winding train play the Riichi out.
@@ -210,6 +213,11 @@ public final class GambleDomainRenderer {
             ps.translate(0, -0.45 * scale, 0);
         }
         ps.scale(scale, scale, scale);
+        if (Cubes.on()) {
+            DomainRooms.car(c, ps);
+            ps.popPose();
+            return;
+        }
         // The model runs from x=-1 to x=2; center it along its length and width, base on the path.
         ps.translate(-0.5, 0, -0.5);
         c.submitMovingBlock(ps, b.state(ModBlocks.PropBlock.TRAIN_CAR), 0);
@@ -278,9 +286,12 @@ public final class GambleDomainRenderer {
         BlockPos at = BlockPos.containing(d.center);
         Blocks b = new Blocks(level, at, level.getBiome(at));
         Vector3f toCam = new Vector3f((float) (cam.x - d.center.x), (float) (cam.y - d.center.y), (float) (cam.z - d.center.z));
-        Glow.sphere(c, ps, d.radius * 0.97f, 1f, 1f, 1f, 0.45f, toCam, true);
-        Glow.sphere(c, ps, d.radius * 0.9f, 1f, 0.98f, 0.95f, 0.12f, toCam, false);
+        if (!Cubes.on()) {
+            Glow.sphere(c, ps, d.radius * 0.97f, 1f, 1f, 1f, 0.45f, toCam, true);
+            Glow.sphere(c, ps, d.radius * 0.9f, 1f, 0.98f, 0.95f, 0.12f, toCam, false);
+        }
         kiosks(c, ps, camRot, d, b, d.radius, 1);
+        if (Cubes.on()) DomainRooms.gamble(c, ps, d, d.radius, time);
         snakeTrain(c, ps, d, b, d.radius, time);
         counters(c, ps, cam, d, b, d.radius, (float) Math.atan2(behind.z, behind.x), 0.92f, digits, spins, won ? JADE : !spins[1] ? signal(1, time) : null, time, 1);
     }
@@ -298,6 +309,14 @@ public final class GambleDomainRenderer {
         float[][] seg = {
                 {0, h / 2 - t / 2, hl, t}, {w / 2 - t / 2, h / 4, t, vl}, {w / 2 - t / 2, -h / 4, t, vl},
                 {0, -h / 2 + t / 2, hl, t}, {-w / 2 + t / 2, -h / 4, t, vl}, {-w / 2 + t / 2, h / 4, t, vl}, {0, 0, hl, t}};
+        if (Cubes.on()) {
+            // Lamps, the dark ones showing too.
+            float now = (System.nanoTime() / 50_000_000L) % 100_000;
+            Cubes.draw(c, ps, pen -> {
+                for (int s = 0; s < 7; s++) DomainRooms.lamps(pen, seg[s][0], seg[s][1], seg[s][2], seg[s][3], (mask & 1 << s) != 0, 0xFF2A2E, now);
+            });
+            return;
+        }
         for (int s = 0; s < 7; s++) {
             if ((mask & 1 << s) == 0) continue;
             float[] g = seg[s];

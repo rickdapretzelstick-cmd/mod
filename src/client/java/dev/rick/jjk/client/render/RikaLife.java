@@ -22,8 +22,8 @@ import java.util.Map;
 /**
  * What no clip of Rika's can know: who she is looking at, how fast she is flying and turning, and what her own last blow did
  * to the long loose parts of her. Laid over whatever she is playing: her head follows whoever matters, she leans into her
- * flight and banks through turns, her tail, crests and fingers trail behind it all and whip on after she stops. Left alone she
- * finds something to do (the {@code rika_idle_*} clips, tools/gen_rika_anims.py).
+ * flight and banks through turns, her tail and fingers trail behind it all and whip on after she stops. Left alone she
+ * finds something to do (the {@code rika_idle_*} clips, tools/rika_moves.py).
  */
 final class RikaLife {
     private static final String[] BORED = {"rika_idle_peer", "rika_idle_claws", "rika_idle_snarl", "rika_idle_stretch"};
@@ -47,13 +47,13 @@ final class RikaLife {
 
     private final Spring lookYaw = new Spring(0.10f, 0.48f), lookPitch = new Spring(0.10f, 0.50f), tilt = new Spring(0.06f, 0.36f);
     private final Spring lean = new Spring(0.07f, 0.40f), bank = new Spring(0.07f, 0.36f), swing = new Spring(0.05f, 0.24f), lift = new Spring(0.05f, 0.26f);
-    private final Spring crest = new Spring(0.16f, 0.30f), chase = new Spring(0.35f, 0.70f);
+    private final Spring chase = new Spring(0.35f, 0.70f);
     /** The tail: each half a beat behind the one above it. */
-    private final float[] hair = new float[5], sway = new float[5];
     private final float[] trailYaw = new float[12], trailPitch = new float[12];
     private float last = Float.NaN, yawWas, twistWas, bowWas, busy, seen;
     private long next = Long.MIN_VALUE;
     private int act = -1;
+    private boolean changed;
     private float arrival = -1;
 
     private RikaLife() {}
@@ -68,6 +68,22 @@ final class RikaLife {
         AnimPlayer p = ClientAnimations.player(e.getId());
         RikaLife l = of(e);
         long t = (long) now;
+        // (Changing, she drops whatever she was toying with; and once she has, everyone is told.)
+        String doing = ClientAnimations.current(e.getId());
+        if (RikaForm.changing(e)) {
+            l.changed = true;
+            if (doing != null && doing.startsWith("rika_idle_")) ClientAnimations.play(e.getId(), "rika_idle", 1f, now);
+            return;
+        }
+        if (l.changed) {
+            l.changed = false;
+            l.next = t + 200;
+            if ("rika_idle".equals(doing) && !e.has(RikaEntity.PILOTED) && !e.has(RikaEntity.BUSY) && AnimLibrary.get("rika_idle_snarl") != null) {
+                ClientAnimations.play(e.getId(), "rika_idle_snarl", 1f, now);
+                ClientFx.sound("rika_move", e.position().add(0, 2, 0), 0.7f, 0.6f);
+            }
+            return;
+        }
         boolean free = p != null && !e.has(RikaEntity.PILOTED) && !e.has(RikaEntity.BUSY) && e.carried().isAir() && e.getDeltaMovement().horizontalDistanceSqr() < 0.01
                 && "rika_idle".equals(ClientAnimations.current(e.getId())) && !dev.rick.jjk.client.firstdeath.FirstDeathClient.filming();
         if (!free || l.next == Long.MIN_VALUE || l.next > t + 400) {
@@ -94,7 +110,7 @@ final class RikaLife {
         step(e, f, clip, now, partial);
         BbModel.Posing under = RikaRenderer.posing(f);
         float w = now * 0.21f, move = busy;
-        return new BbModel.Posing() {
+        return RikaHair.over(e, RikaForm.over(e, new BbModel.Posing() {
             @Override
             public float @Nullable [] rot(String bone) {
                 float[] base = under.rot(bone);
@@ -105,15 +121,6 @@ final class RikaLife {
                     // In her moves nothing else keeps it going: a wave of its own, and always what it trails behind.
                     x = trailPitch[i] + move * 3f * k * Mth.sin(w * 1.7f - i * 0.55f);
                     y = trailYaw[i] + move * 7f * k * Mth.sin(w - i * 0.5f);
-                } else if (bone.contains("_crest_")) {
-                    int i = bone.charAt(bone.length() - 1) - '0', m = bone.startsWith("right") ? 1 : -1;
-                    x = crest.x * (1 - i * 0.08f) + move * 4 * Mth.sin(w * 2.3f - i * 0.7f);
-                    z = m * move * 3 * Mth.sin(w * 1.9f - i * 0.6f) - swing.x * 0.25f;
-                } else if (bone.contains("_strand_")) {
-                    // The hair, length by length, each later than the one it hangs off.
-                    int n = bone.length(), i = bone.charAt(n - 3) - '0', k = bone.charAt(n - 1) - '0', m = bone.startsWith("right") ? 1 : -1;
-                    x = 2.6f * Mth.sin(w * 0.62f - k * 0.75f - i * 0.5f) + hair[k] * (0.75f - i * 0.05f) + move * 4 * Mth.sin(w * 2.1f - k * 0.9f - i * 0.6f);
-                    z = 1.8f * m * Mth.sin(w * 0.45f - k * 0.6f - i * 0.8f) + sway[k] * 0.6f;
                 } else if (move > 0 && bone.contains("_finger_")) {
                     int i = bone.charAt(bone.length() - 1) - '0';
                     x = move * 7 * Mth.sin(w * 1.8f + i * 0.8f);
@@ -168,7 +175,7 @@ final class RikaLife {
             public float @Nullable [] scale(String bone) {
                 return under.scale(bone);
             }
-        };
+        }, now, lookYaw.x, lookPitch.x), now, partial);
     }
 
     private void step(RikaEntity e, @Nullable PoseFrame f, String clip, float now, float partial) {
@@ -207,13 +214,6 @@ final class RikaLife {
             chase.step(Mth.clamp(-turned * 1.5f, -30, 30), s);
             swing.step(Mth.clamp(-(turned + whip) * 2.4f - (float) right * 60, -60, 60), s);
             lift.step(Mth.clamp((float) ahead * 70 + nod * 1.6f - (float) v.y * 60, -50, 60), s);
-            // (Hair, not horns: it lifts off her back and streams, and never stands on end.)
-            crest.step(Mth.clamp((float) ahead * 40 + nod * 0.9f + (float) v.y * -30, -14, 26), s);
-            for (int n = 1; n < 5; n++) {
-                float q = Math.min(1, 0.5f * s);
-                hair[n] = Mth.clamp(hair[n] + ((n == 1 ? crest.x * 0.4f : hair[n - 1] * 0.9f) - hair[n]) * q, -6, 10);
-                sway[n] = Mth.clamp(sway[n] + ((n == 1 ? -swing.x * 0.25f : sway[n - 1] * 0.9f) - sway[n]) * q, -10, 10);
-            }
             for (int i = 0; i < 12; i++) {
                 // (A tail an arm's length behind the hips takes longer to hear of it.)
                 float ty = i == 0 ? swing.x * 0.12f : trailYaw[i - 1], tx = i == 0 ? lift.x * 0.10f : trailPitch[i - 1], q = Math.min(1, 0.42f * s);

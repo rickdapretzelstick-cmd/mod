@@ -416,6 +416,9 @@ A low, sinister laugh escapes him.
 
 **0:32–0:44 — The Difference**
 
+*(As built: nobody ever sees the curse run. It is suddenly behind him, sure that it is the faster one, and he has it by the wrist without
+looking. He pulls it round in front of him, and then comes the punch. The last time it tries, it is cut where it arrives.)*
+
 The curse charges.
 
 The possessed sorcerer doesn't even bother dodging normally.

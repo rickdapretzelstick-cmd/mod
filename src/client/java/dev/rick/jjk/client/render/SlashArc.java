@@ -32,6 +32,10 @@ public final class SlashArc {
     public static void draw(OrderedSubmitNodeCollector dark, OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] tip, Vector3f[] base, float head, float tail, float wear, float[] col, float depth, float alpha, long seed) {
         if (alpha <= 0.01f || head - tail < 0.02f || tip.length < 3) return;
         Vector3f[][] path = even(tip, base);
+        if (Cubes.on()) {
+            cubes(c, ps, path, head, tail, wear, col, depth, alpha, seed);
+            return;
+        }
         Vector3f[] edge = new Vector3f[ALONG];
         Vector3f[][] at = new Vector3f[ALONG][LANES + 1];
         float[][] a = new float[ALONG][LANES + 1];
@@ -74,6 +78,71 @@ public final class SlashArc {
         });
         Glow.inkBand(c, ps, edge, line, 0.7f, 1f, 1f, 1f, ia);
         Glow.ribbon(c, ps, edge, glow, ga, col[0], col[1], col[2]);
+    }
+
+    /**
+     * The same crescent built of cubes, in rows along the path: a white row at the edge, the cut's colour behind it and its
+     * deep shade inside, full behind the head and broken toward the tail. Worn, the inner rows go first, and what comes
+     * loose drifts off the way the blade went.
+     */
+    private static void cubes(OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[][] path, float head, float tail, float wear, float[] col, float depth, float alpha, long seed) {
+        float length = 0, span = 0;
+        for (int i = 0; i < path[0].length; i++) {
+            if (i > 0) length += path[0][i].distance(path[0][i - 1]);
+            span += path[0][i].distance(path[1][i]) / path[0].length;
+        }
+        if (length < 1e-3f) return;
+        float cell = Math.max(length / 72, Mth.clamp(span * 0.055f, 0.03f, 0.16f));
+        int along = Math.max(6, (int) (length / cell)), white = 0xFFFFFF, mid = Cubes.rgb(col[0], col[1], col[2]),
+                deep = col[0] > col[1] ? Cubes.rgb(col[0] * 0.62f, col[1] * 0.28f, col[2] * 0.52f) : Cubes.rgb(col[0] * 0.32f, col[1] * 0.42f, col[2] * 0.62f);
+        int rows = Mth.clamp((int) (span * depth / cell), 2, 7);
+        float way = span * depth;
+        Cubes.draw(c, ps, pen -> {
+            for (int i = 0; i < along; i++) {
+                float v = (i + 0.5f) / along;
+                if (v < tail || v > head) continue;
+                float s = (v - tail) / Math.max(1e-3f, head - tail), th = (float) Math.pow(Math.max(0, Mth.sin(Mth.PI * (float) Math.pow(s, 1.6))), 0.85);
+                if (th < 0.05f) continue;
+                Vector3f e = sample(path[0], v), b = sample(path[1], v), on = sample(path[0], Math.min(1, v + 0.02f)).sub(e);
+                if (on.lengthSquared() > 1e-10f) on.normalize();
+                Vector3f in = new Vector3f(b).sub(e);
+                if (in.lengthSquared() > 1e-10f) in.normalize();
+                for (int j = 0; j < rows; j++) {
+                    float q = j / (float) rows, far = j * cell * 0.95f;
+                    if (far > way * th) break;
+                    float n = hash(seed + j * 131L, i);
+                    if (j > 0 && n < 0.9f * q + 0.9f * wear * (0.4f + q) + 0.35f * (1 - s)) continue;
+                    float loose = wear * wear * cell * (1 + 5 * hash(seed + j * 17L, i + 5)), h = cell * 0.5f * (j == 0 ? 0.62f + 0.38f * th : 0.96f - 0.35f * q) * Math.min(1, th * 2.5f) * (1 - 0.65f * wear) * Mth.sqrt(Math.min(1, alpha));
+                    pen.cube(e.x + in.x * far + on.x * loose, e.y + in.y * far + on.y * loose, e.z + in.z * far + on.z * loose, h,
+                            j == 0 ? white : Cubes.shade(j == 1 ? dev.rick.jjk.client.fx.Voxels.mix(white, mid, 0.55f) : q < 0.55f ? mid : deep, n));
+                }
+            }
+        });
+    }
+
+    /** A blade of light between its edge and its back, in cubes: white along the edge, its colour behind, thinning out. */
+    static void slab(OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] edge, Vector3f[] in, float[] th, float line, float[] col, float alpha) {
+        if (alpha < 0.03f) return;
+        float length = 0, wide = 0;
+        for (int i = 0; i < edge.length; i++) {
+            if (i > 0) length += edge[i].distance(edge[i - 1]);
+            wide = Math.max(wide, edge[i].distance(in[i]));
+        }
+        float cell = Math.max(length / 90, Mth.clamp(Math.max(line * 1.6f, wide * 0.2f), 0.03f, 0.2f)), k = Mth.sqrt(Math.min(1, alpha));
+        int along = Math.max(4, (int) (length / cell)), mid = Cubes.rgb(col[0], col[1], col[2]);
+        Cubes.draw(c, ps, pen -> {
+            for (int i = 0; i < along; i++) {
+                float v = (i + 0.5f) / along, x = v * (th.length - 1), t = Mth.lerp(x - (int) x, th[(int) x], th[Math.min(th.length - 1, (int) x + 1)]);
+                if (t < 0.06f) continue;
+                Vector3f e = sample(edge, v), b = sample(in, v);
+                int rows = Math.max(1, Math.min(6, Math.round(e.distance(b) / cell) + 1));
+                for (int j = 0; j < rows; j++) {
+                    float q = j / (float) rows, n = Cubes.hash(i, j + 7);
+                    if (j > 0 && n < q * 0.8f + 0.5f * (1 - alpha)) continue;
+                    pen.cube(Mth.lerp(q, e.x, b.x), Mth.lerp(q, e.y, b.y), Mth.lerp(q, e.z, b.z), cell * 0.5f * k * (1 - 0.4f * q) * Math.min(1, 0.3f + t), j == 0 ? 0xFFFFFF : Cubes.shade(mid, n));
+                }
+            }
+        });
     }
 
     /** White at the edge, through its colour, to a deep shade of it at the inside. */

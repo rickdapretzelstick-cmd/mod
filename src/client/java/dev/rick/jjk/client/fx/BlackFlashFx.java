@@ -20,7 +20,7 @@ import static dev.rick.jjk.client.fx.ClientFx.*;
  * One look, the anime frame ({@link #fractured}): black arcs down the arm, a blinding contact, huge black fractures bursting
  * from it with crimson energy between them, speed lines out through the target, embers and scorch lines (drawn, never placed).
  * Yuta's plays at full size; everyone else's is the same turned down: smaller, fewer fractures, less of everything round them.
- * The lethal one escalates it: longer frames, a slowed-time look, the world washed crimson, a build-up and a launch.
+ * The lethal one escalates it: longer frames, a slowed-time look, a build-up and a launch.
  *
  * <p>Everything is drawn along a nearly level blow, so a punch aimed down doesn't bury its effects in the floor. Reduced
  * Flashes keeps the shapes but drops the impact frames, the screen wash and the strobing, and dims every flash; Reduced
@@ -34,6 +34,13 @@ final class BlackFlashFx {
     static final float[] PALE = {0.92f, 0.9f, 0.94f};
 
     private BlackFlashFx() {}
+
+    private static final java.util.Set<String> OWN = java.util.Set.of("bf_impact", "bf_lethal", "bf_fizzle", "bf_amp", "bf_launch", "bf_cam");
+
+    /** Whether an effect is a Black Flash's (core/fx/BlackFlash), not a broken awakening's. */
+    static boolean owns(String id) {
+        return OWN.contains(id.endsWith("_x") ? id.substring(0, id.length() - 2) : id);
+    }
 
     static boolean reducedFlashes() {
         return JJKConfig.get().client.reducedFlashes;
@@ -148,7 +155,8 @@ final class BlackFlashFx {
      * between them over a swirling red-black haze, hold a beat crackling, and collapse back into the contact
      * ({@link dev.rick.jjk.client.render.BlackFlashFracture}). Around it, kept from the classic one: the charged arm, the
      * speed lines driven through the target, embers and scorch. No ground ring and no bolt cone: the fractures are the
-     * whole statement. Impact frames: white-out, the crimson silhouettes, then the rupture (chromatic split and streaks).
+     * whole statement. Impact frames: white-out, then the rupture (chromatic split and streaks). The red is
+     * in the fractures: the screen itself is never turned red.
      */
     private static void fractured(Minecraft mc, ClientLevel level, Vec3 pos, Vec3 d, float s, boolean mine, long now, double dist, boolean lethal,
                                   boolean drawn, Vec3 shoulder, float dial) {
@@ -170,10 +178,9 @@ final class BlackFlashFx {
                     (lethal ? 1.2f : Math.min(1.3f, 0.85f + 0.2f * s)) * (0.4f + 0.6f * dial));
             if (lethal) {
                 ImpactFrames.slowMotion(1500);
-                ScreenEffects.tint(0x70B00010, 34);
             }
         }
-        if (reduced && mine) ScreenEffects.flash(0x30400008, 8);
+        if (reduced && mine) ScreenEffects.flash(0x30181818, 8);
 
         // Speed lines driven forward through the target (the push's lines only: its rings would read as a shockwave).
         Vec3 side = d.cross(new Vec3(0, 1, 0));
@@ -214,7 +221,7 @@ final class BlackFlashFx {
     /**
      * The lethal Black Flash's build-up, every other tick while the body is held in the contact: "the user amps the power
      * up, creating intense sparks" (JJS). Crackling black and crimson arcs round the contact, spark showers thrown out,
-     * motes of cursed energy drawn in, a crimson pulse now and then, the world kept washed red; {@code s} grows with it.
+     * motes of cursed energy drawn in, a crimson pulse now and then; {@code s} grows with it.
      */
     private static void amp(Minecraft mc, ClientLevel level, Vec3 pos, Vec3 d, float s, boolean mine, long now, double dist, boolean drawn,
                             boolean full) {
@@ -244,9 +251,8 @@ final class BlackFlashFx {
                 add(level, from, Vec3.ZERO, Sprite.GLOW, i % 2 == 0 ? RED : INK, 0.8f, 0.18f, 0.04f, 10).attract(pos, 0.07);
             }
         }
-        // The world held red, the view straining in toward it.
+        // The view straining in toward it.
         if (dist < 26) {
-            ScreenEffects.tint(0x58A00010, 6);
             ScreenEffects.shake(0.12f + 0.12f * k, 4);
             if (mine) ScreenEffects.fovPunch(-0.01f * k);
         }
@@ -265,9 +271,8 @@ final class BlackFlashFx {
         if (!reduced && (mine || dist < 24)) {
             ImpactFrames.play(ImpactFrames.Style.BLACK_FLASH_LAUNCH, 1.2f);
             ImpactFrames.slowMotion(900);
-            ScreenEffects.tint(0x80B00010, 26);
         }
-        if (reduced && mine) ScreenEffects.flash(0x30400008, 10);
+        if (reduced && mine) ScreenEffects.flash(0x30181818, 10);
         // The blast at the contact.
         Flashes.flash(pos, 0.5f, 4.5f * dial, WHITE_HOT, dim(1f), 5, now);
         Flashes.flash(pos, 5.5f * dial, 0.6f, RED, dim(0.9f), 12, now);

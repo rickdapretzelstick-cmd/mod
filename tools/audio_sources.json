@@ -2803,6 +2803,62 @@
    "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
    "downloaded": "2026-12-27",
    "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_wood_breaking_02.ogg"
+  },
+  "menacing-otherworld/ruskerdax_-_menacing_otherworld.mp3": {
+   "entry": "https://opengameart.org/content/menacing-otherworld",
+   "title": "Menacing Otherworld",
+   "author": "ruskerdax",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "ruskerdax_-_menacing_otherworld.mp3",
+   "download_sha256": "106cc25da6e28378a08cea346483a704e7dc7f8e9e5d77093ead6e515de3a2ef",
+   "downloaded": "2027-01-01",
+   "member": "menacing-otherworld/ruskerdax_-_menacing_otherworld.mp3"
+  },
+  "heavy-boss-battle-2/heavy_boss_battle_2_bpm110_0.ogg": {
+   "entry": "https://opengameart.org/content/heavy-boss-battle-2",
+   "title": "Heavy Boss Battle 2",
+   "author": "mintodog",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heavy_boss_battle_2_bpm110_0.ogg",
+   "download_sha256": "7c13288e62674ba3023079c3e6fe48be304a5a0371c6fa6f0b3b62e4f703b75c",
+   "downloaded": "2027-01-01",
+   "member": "heavy-boss-battle-2/heavy_boss_battle_2_bpm110_0.ogg"
+  },
+  "heavy-boss-battle-1/heavy_boss_battle_1_bpm200_0.ogg": {
+   "entry": "https://opengameart.org/content/heavy-boss-battle-1",
+   "title": "Heavy Boss Battle 1",
+   "author": "mintodog",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heavy_boss_battle_1_bpm200_0.ogg",
+   "download_sha256": "4db07e3d7c7ed1bc662cea9481b87d53ad29c105dd921d1006373242bf459b8d",
+   "downloaded": "2027-01-01",
+   "member": "heavy-boss-battle-1/heavy_boss_battle_1_bpm200_0.ogg"
+  },
+  "evil-laugh/laugh-evil-1_0.ogg": {
+   "entry": "https://opengameart.org/content/evil-laugh",
+   "title": "Evil Laugh",
+   "author": "antumdeluge",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "laugh-evil-1_0.ogg",
+   "download_sha256": "2662d484fd3f174145de1ac7527994d153b109ff8f1ee3ac83591beec58d62e4",
+   "downloaded": "2027-01-01",
+   "member": "evil-laugh/laugh-evil-1_0.ogg"
   }
  },
  "files": {
@@ -10252,6 +10308,50 @@
     }
    ],
    "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "bearer_music_play.ogg": {
+   "event": "bearer_music_play",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "menacing-otherworld/ruskerdax_-_menacing_otherworld.mp3",
+     "start_s": 24.0
+    }
+   ],
+   "processing": "a part of it, its end laid over its beginning, levelled"
+  },
+  "bearer_music_cold.ogg": {
+   "event": "bearer_music_cold",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "heavy-boss-battle-2/heavy_boss_battle_2_bpm110_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "bearer_music_open.ogg": {
+   "event": "bearer_music_open",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "heavy-boss-battle-1/heavy_boss_battle_1_bpm200_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "bearer_laugh.ogg": {
+   "event": "bearer_laugh",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "evil-laugh/laugh-evil-1_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, layered with itself, room added, levelled"
   }
  }
 }

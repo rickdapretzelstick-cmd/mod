@@ -15,10 +15,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntUnaryOperator;
 
-/** A smooth thing of a scene's, by its named parts (assets/jjk/meshes, written by tools/gen_bullet_train.py). */
-final class SceneMesh {
+/** A thing of a scene's, by its named parts (assets/jjk/meshes, written by tools/gen_bullet_train.py and tools/voxel_train.py). */
+public final class SceneMesh {
     /** How a face is lit: by the sky outside, by the lamps within, by itself. */
-    static final int OUT = 0, IN = 1, LIT = 2;
+    public static final int OUT = 0, IN = 1, LIT = 2;
     private static final int STRIDE = 8;
     private static final Map<Identifier, SceneMesh> READ = new HashMap<>();
 
@@ -33,7 +33,7 @@ final class SceneMesh {
         READ.clear();
     }
 
-    static SceneMesh get(String name) {
+    public static SceneMesh get(String name) {
         return READ.computeIfAbsent(JJK.id("meshes/" + name + ".bin"), SceneMesh::read);
     }
 
@@ -67,7 +67,7 @@ final class SceneMesh {
      * Puts one kind of a part's faces down, moved along by {@code x} (and turned end for end with {@code back}). Nothing is drawn
      * further than {@code reach} from the middle. {@code light}: what falls on a face at so many blocks along.
      */
-    void put(PoseStack.Pose pose, VertexConsumer b, String part, int how, float x, boolean back, float reach, IntUnaryOperator light) {
+    public void put(PoseStack.Pose pose, VertexConsumer b, String part, int how, float x, boolean back, float reach, IntUnaryOperator light) {
         Part p = parts.get(part);
         if (p == null) return;
         float[] f = p.faces[how];

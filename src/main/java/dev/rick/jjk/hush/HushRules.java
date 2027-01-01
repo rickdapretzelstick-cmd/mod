@@ -20,6 +20,7 @@ public final class HushRules {
         HushPlaces.init();
         StarCall.init();
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.JOIN.register(StarCall::joined);
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(StarCall::left);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Talisman.tick(server);
             Curtain.tick(server);

@@ -34,7 +34,7 @@ import java.util.List;
 public final class RikaThrowAbility extends Ability {
     public static final String ID = "rika_throw";
     /** She picks him up, then winds back. */
-    static final int PICKUP = 8, THROW = 18;
+    static final int GRIP = 3, PICKUP = 8, THROW = 18;
 
     public RikaThrowAbility() {
         super(ID);
@@ -102,9 +102,12 @@ public final class RikaThrowAbility extends Ability {
                 Statuses.apply(user, CombatStatus.HOVER, 3);
                 Vec3 f = HakariCombat.flat(user);
                 if (rika != null) rika.moveTo(anchor.subtract(f.scale(1.4)).add(0, -0.4, 0), 1.6, 2);
-                // In her hand: lifted a little, then drawn back over her shoulder.
-                Vec3 hand = age < PICKUP ? anchor.add(0, 0.2 + 0.1 * age, 0) : anchor.subtract(f.scale(0.9)).add(0, 1.6, 0);
-                if (age >= 2) Motion.set(user, hand.subtract(user.position()).scale(0.5));
+                // Her fist closes round his waist, lifts him and draws him back over her shoulder.
+                if (rika != null && age >= GRIP) {
+                    if (age == GRIP) rika.grip(user, RikaEntity.HOLD_WAIST);
+                    Vec3 at = rika.fist(RikaHands.THROW, age + 1, f).add(0, -0.95, 0);
+                    Motion.set(user, at.subtract(user.position()).scale(0.8));
+                }
                 if (age == PICKUP) setPhase(1, THROW - PICKUP);
                 return;
             }
@@ -112,6 +115,7 @@ public final class RikaThrowAbility extends Ability {
                 vel = user.getLookAngle().normalize().scale(cfg.throwSpeed);
                 start = user.position();
                 flying = 0;
+                if (rika != null) rika.grip(null, 0);
                 YutaCombat.free(user);
                 setPhase(2, cfg.throwMaxAirtime);
                 Fx.play(level, "rika_throw", user.position().add(0, 1, 0), vel, 1f, user.getId());
@@ -184,6 +188,7 @@ public final class RikaThrowAbility extends Ability {
 
         @Override
         public void end() {
+            if (rika != null) rika.grip(null, 0);
             YutaCombat.free(user);
         }
     }

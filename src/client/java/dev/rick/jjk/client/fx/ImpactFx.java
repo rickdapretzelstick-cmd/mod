@@ -34,6 +34,9 @@ final class ImpactFx {
                 ImpactFrames.Style[] styles = ImpactFrames.Style.values();
                 ImpactFrames.play(styles[Math.floorMod((int) Math.round(dir.x), styles.length)], s);
             }
+            case "impact_freeze" -> {
+                if (mine) FreezeFrame.play(s);
+            }
             case "impact_finisher_cam" -> {
                 // A finisher's cinematic: dir.x the curse, dir.y its length (ms).
                 // (The finisher camera went with the survival system: archived.)

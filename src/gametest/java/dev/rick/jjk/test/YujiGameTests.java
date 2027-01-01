@@ -532,4 +532,35 @@ public class YujiGameTests {
             h.succeed();
         });
     }
+
+    /** The one shrine: behind him, solid, with nobody shut up in its walls, and gone without a trace after. */
+    @GameTest(maxTicks = 200, padding = 24)
+    public void theShrineStandsSolidBehindHim(GameTestHelper h) {
+        floor(h, 14);
+        TrainingDummy far = dummy(h, 7.5, 9.5);
+        TrainingDummy g = yuji(h, 7.5, 7.5, far);
+        Casters.get(g).enterAwakening();
+        // Right where its hall comes up.
+        float facing = dev.rick.jjk.yuji.ShrineShape.facing(g.getYRot());
+        Vec3 behind = Vec3.directionFromRotation(0, facing).scale(-dev.rick.jjk.yuji.ShrineShape.back(6));
+        TrainingDummy caught = h.spawn(ModEntities.TRAINING_DUMMY, h.relativeVec(g.position().add(behind)));
+        caught.setMode(TrainingDummy.Mode.STAND);
+        h.assertTrue(press(g, AbilitySlot.SKILL_4), "Malevolent Shrine (" + Casters.get(g).lastRefusal + ")");
+        java.util.List<net.minecraft.core.BlockPos> stood = new java.util.ArrayList<>();
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(DomainManager.ownedBy(g) != null && DomainManager.ownedBy(g).phase() == dev.rick.jjk.core.domain.DomainInstance.Phase.ACTIVE, "open"))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(g.blockPosition().offset(-7, 0, -7), g.blockPosition().offset(7, 7, 7)))
+                        if (h.getLevel().getBlockState(p).is(dev.rick.jjk.registry.ModBlocks.SHRINE_SOLID)) stood.add(p.immutable());
+                    h.assertTrue(stood.size() >= 6, "the shrine is solid (" + stood.size() + " blocks)");
+                    h.assertTrue(h.getLevel().noCollision(caught, caught.getBoundingBox().deflate(0.05)), "nobody is stuck in it (" + caught.position() + ")");
+                    h.assertTrue(h.getLevel().noCollision(g, g.getBoundingBox().deflate(0.05)), "he stands in front of it");
+                    DomainManager.cancel(DomainManager.ownedBy(g), dev.rick.jjk.core.domain.DomainInstance.EndReason.CANCELLED);
+                })
+                .thenWaitUntil(() -> {
+                    for (net.minecraft.core.BlockPos p : stood) h.assertTrue(!h.getLevel().getBlockState(p).is(dev.rick.jjk.registry.ModBlocks.SHRINE_SOLID), "it is gone again");
+                })
+                .thenSucceed();
+    }
 }

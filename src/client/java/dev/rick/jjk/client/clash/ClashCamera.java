@@ -74,15 +74,16 @@ public final class ClashCamera {
         double span = ab.length();
         if (span < 0.5) return null;
         Vec3 n = ab.scale(1 / span);
-        Vec3 front = a.center.add(b.center.subtract(a.center).scale(0.5 + v.shownMeter * 0.35)).add(0, 1.4, 0);
+        Vec3 front = a.center.add(b.center.subtract(a.center).scale(0.5 + v.shownMeter * 0.35)).add(0, 1.9, 0);
         Vec3 mine = v.local == 1 ? b.center : a.center;
         Vec3 side = new Vec3(-n.z, 0, n.x);
         // Look along -side: screen-right is then (side.z, 0, -side.x); put your own domain on the right.
         Vec3 right = new Vec3(side.z, 0, -side.x);
         if (mine.subtract(front).dot(right) < 0) side = side.reverse();
         ClientState.Domain[] domains = {a, b};
-        for (double dist = Math.min(18, span * 0.8 + 6); dist >= 4; dist -= 1) {
-            Vec3 pos = front.add(side.scale(dist)).add(0, 2 + dist * 0.2, 0);
+        // Up and well back, looking a little over their heads: both places, whole, one each side.
+        for (double dist = Math.min(15, span * 0.62 + 6); dist >= 4; dist -= 1) {
+            Vec3 pos = front.add(side.scale(dist)).add(0, 1.2 + dist * 0.17, 0);
             if (clear(mc, pos, domains)) return new Vec3[] {pos, front};
         }
         return new Vec3[] {front.add(side.scale(4)).add(0, 2.5, 0), front};

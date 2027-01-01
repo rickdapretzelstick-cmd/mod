@@ -22,6 +22,8 @@ public final class ModBlocks {
     /** Malevolent Shrine: a black void over a shallow pool of blood. */
     public static final Block SHRINE_BARRIER = register("shrine_barrier", 0);
     public static final Block SHRINE_FLOOR = register("shrine_floor", 10);
+    /** The shrine itself: what makes it solid. Never seen; the client draws the shrine. */
+    public static final Block SHRINE_SOLID = registerUnseen("shrine_solid");
     /** Authentic Mutual Love: a pale stone platform under a black sky. */
     public static final Block AML_BARRIER = register("aml_barrier", 0);
     public static final Block AML_FLOOR = register("aml_floor", 9);
@@ -46,6 +48,24 @@ public final class ModBlocks {
                 .lightLevel(s -> light).pushReaction(PushReaction.IMMOVEABLE));
     }
 
+    private static Block registerUnseen(String name) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JJK.id(name));
+        return Blocks.register(key, UnseenBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).noLootTable()
+                .noOcclusion().isSuffocating((s, l, p) -> false).pushReaction(PushReaction.IMMOVEABLE));
+    }
+
+    /** Solid, and not drawn. */
+    public static final class UnseenBlock extends Block {
+        public UnseenBlock(BlockBehaviour.Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState s) {
+            return net.minecraft.world.level.block.RenderShape.INVISIBLE;
+        }
+    }
+
     private static PropBlock registerProp() {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JJK.id("idg_prop"));
         return (PropBlock) Blocks.register(key, PropBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f)
@@ -53,7 +73,7 @@ public final class ModBlocks {
     }
 
     public static boolean isDomainBlock(net.minecraft.world.level.block.state.BlockState s) {
-        return s.is(DOMAIN_BARRIER) || s.is(DOMAIN_FLOOR) || s.is(IDG_BARRIER) || s.is(IDG_FLOOR) || s.is(SHRINE_BARRIER) || s.is(SHRINE_FLOOR)
+        return s.is(DOMAIN_BARRIER) || s.is(DOMAIN_FLOOR) || s.is(IDG_BARRIER) || s.is(IDG_FLOOR) || s.is(SHRINE_BARRIER) || s.is(SHRINE_FLOOR) || s.is(SHRINE_SOLID)
                 || s.is(AML_BARRIER) || s.is(AML_FLOOR) || s.is(MOON_BARRIER) || s.is(MOON_FLOOR);
     }
 

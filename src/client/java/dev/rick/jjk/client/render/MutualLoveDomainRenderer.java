@@ -3,8 +3,6 @@ package dev.rick.jjk.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.rick.jjk.client.ClientState;
-import dev.rick.jjk.client.model.BbModel;
-import dev.rick.jjk.client.model.BbModels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -49,13 +47,16 @@ public final class MutualLoveDomainRenderer {
         if (level == null) return;
         float time = now + partial;
         // The purple sheen at the top of the black sky.
+        if (!Cubes.on()) {
         ps.pushPose();
         ps.translate(0, r * 0.75f, 0);
         ps.scale(1, 0.25f, 1);
         Glow.sphere(c, ps, r * 0.7f, 0.45f, 0.1f, 0.5f, 0.18f, new Vector3f(0, -50, 0), false);
         ps.popPose();
+        }
         crosses(c, ps, d, r, time);
-        ropes(c, ps, d, r, time);
+        if (Cubes.on()) DomainRooms.rope(c, ps, d, r, time);
+        else ropes(c, ps, d, r, time);
         rika(c, ps, d, r, level, time);
     }
 
@@ -84,7 +85,8 @@ public final class MutualLoveDomainRenderer {
             ps.rotate(Axis.YP.rotationDegrees(turn));
             ps.rotate(Axis.ZP.rotationDegrees(lean));
             ps.scale(scale, scale, scale);
-            c.submitCustomGeometry(ps, YutaGear.TYPE, (pose, buf) -> {
+            if (Cubes.on()) DomainRooms.cross(c, ps, i * 57 + d.id);
+            else c.submitCustomGeometry(ps, YutaGear.TYPE, (pose, buf) -> {
                 YutaGear.box(pose, buf, -1.2f, 0, -1.2f, 1.2f, 30, 1.2f, YutaGear.RING, 0xF000F0);
                 YutaGear.box(pose, buf, -8f, 19, -1.2f, 8f, 22.5f, 1.2f, YutaGear.RING, 0xF000F0);
                 YutaGear.box(pose, buf, -2f, 0, -2f, 2f, 2f, 2f, YutaGear.CHAIN, 0xF000F0);
@@ -122,19 +124,19 @@ public final class MutualLoveDomainRenderer {
 
     /** Rika, enormous and grey, looming in the dark behind where Yuta faced as he opened it. */
     private static void rika(SubmitNodeCollector c, PoseStack ps, ClientState.Domain d, float r, ClientLevel level, float time) {
-        BbModel model = BbModels.get("rika");
-        if (model == null) return;
         float yaw = facing(d, level);
         Vec3 look = Vec3.directionFromRotation(0, yaw);
         float back = r * 0.7f;
         if (!DomainSpace.onSide(d, d.center.add(-look.x * back, 0, -look.z * back))) return;
-        ps.pushPose();
-        ps.translate(-look.x * back, -1 + Mth.sin(time * 0.02f) * 0.4f, -look.z * back);
-        ps.rotate(Axis.YP.rotationDegrees(180f - yaw));
-        float s = RikaRenderer.SCALE * Mth.clamp(r / 6f, 1.5f, 4f);
-        ps.scale(s, s, s);
-        c.submitCustomGeometry(ps, GHOST,
-                (pose, buf) -> model.render(pose, buf, BbModel.Posing.REST, 0xF000F0, 0xB8DCDCE4));
-        ps.popPose();
+        // (She breathes, as slowly as something that size would.)
+        dev.rick.jjk.client.anim.Clip idle = RikaRenderer.voxel() ? dev.rick.jjk.client.anim.AnimLibrary.get("rika_idle") : null;
+        dev.rick.jjk.client.anim.PoseFrame frame = null;
+        if (idle != null) {
+            dev.rick.jjk.client.anim.AnimPlayer p = new dev.rick.jjk.client.anim.AnimPlayer();
+            p.play(idle, 1);
+            p.advance(200 + time % 24000 * 22);
+            frame = p.sample(new dev.rick.jjk.client.anim.PoseFrame());
+        }
+        RikaScene.draw(c, ps, Vec3.ZERO, -200 - d.id, frame, new Vec3(-look.x * back, -1 + Mth.sin(time * 0.02f) * 0.4f, -look.z * back), yaw, Mth.clamp(r / 6f, 1.5f, 4f), 1, time, GHOST, GHOST, 0xF000F0, 0xB8DCDCE4);
     }
 }

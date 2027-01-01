@@ -1599,6 +1599,119 @@ def king_takes_over():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
+def detention_hall():
+    """What the curse has made of the inside of the detention centre: one hall that can't be in there, tier on tier of cells looking down into it,
+    pipes as thick as a man where there should be sky, and the fronts of other buildings hanging out of its ceiling the wrong way up. Nobody
+    walks into it: bearer/Bout.java puts it under the corridor for a fight, whole again each time. Its floor is 37 across."""
+    b, R = Build(), random.Random(714)
+    X, H = 18, 17
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    log = lambda m, a='y': f'{m}[axis={a}]'
+    bars = lambda a: 'iron_bars[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    light = lambda n: f'light[level={n},waterlogged=false]'
+    WALL = lambda: R.choices(['light_gray_concrete', 'andesite', 'stone', 'cracked_stone_bricks', 'light_gray_concrete_powder'], [14, 4, 3, 2, 2])[0]
+    LOW = lambda: R.choices(['cyan_terracotta', 'gray_concrete', 'light_gray_terracotta'], [12, 2, 1])[0]
+    FLOOR = lambda: R.choices(['smooth_stone', 'polished_andesite', 'andesite', 'cobblestone'], [12, 6, 2, 1])[0]
+    DARK = lambda: R.choices(['deepslate_tiles', 'cracked_deepslate_tiles', 'gray_concrete', 'polished_deepslate'], [5, 2, 5, 3])[0]
+    PIPE = lambda: R.choices(['waxed_oxidized_copper', 'waxed_weathered_copper', 'waxed_exposed_copper'], [7, 4, 1])[0]
+
+    def fill(x0, y0, z0, x1, y1, z1, m):
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(min(y0, y1), max(y0, y1) + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    b.set(x, y, z, m() if callable(m) else m)
+
+    E = X + 5
+    # (The outermost of it is nothing a blow goes through: nobody is knocked out of there.)
+    fill(-E, -4, -E, E, H + 3, E, 'reinforced_deepslate'), fill(1 - E, -3, 1 - E, E - 1, H + 2, E - 1, 'stone'), fill(-X, 0, -X, X, H, X, 'air'), fill(-X, -1, -X, X, -1, X, FLOOR)
+    fill(-X, H + 1, -X, X, H + 1, X, DARK)
+    # Three tiers of it on every side: a cell, a pier, a cell; the upper two with a gallery in front.
+    for side in range(4):
+        def put(u, y, d, m, turned=None):       # (u along the wall, d out of the hall into it)
+            x, z = ((u, -X - d), (X + d, u), (-u, X + d), (-X - d, -u))[side]
+            b.set(x, y, z, m)
+        across = 'x' if side % 2 == 0 else 'z'
+        for u in range(-X, X + 1):
+            for y in range(0, H + 1):
+                put(u, y, 1, LOW() if y < 2 else WALL())
+        for tier, y0 in enumerate((0, 6, 12)):
+            for i, u0 in enumerate(range(-16, 15, 5)):
+                skew = R.choice((0, 0, 0, 1)) if tier else 0
+                for u in range(u0, u0 + 4):
+                    for y in range(y0, y0 + 4):
+                        gone = tier and R.random() < 0.05
+                        put(u, y, 1, 'air' if gone else bars(across))
+                        for d in (2, 3):
+                            put(u, y, d, 'air')
+                        put(u, y, 4, DARK())
+                    for d in (1, 2, 3):
+                        put(u, y0 - 1, d, 'iron_block' if d == 1 else FLOOR())
+                    put(u, y0 + 4 - skew, 1, 'iron_block')
+                put(u0, y0, 3, slab('smooth_stone', 'top')), put(u0 + 1, y0, 3, slab('smooth_stone', 'top'))
+                put(u0 + 3, y0, 3, 'cauldron' if R.random() < 0.5 else 'air')
+                if (i + tier + side) % 3 == 0:
+                    put(u0 + 2, y0 + 3, 2, light(9))
+            if tier:
+                for u in range(-X, X + 1):
+                    for d in (0, -1):
+                        put(u, y0 - 1, d, 'air' if R.random() < 0.03 else R.choice(['polished_andesite', 'andesite', slab('polished_andesite', 'top')]))
+                    if abs(u) < X - 1 and R.random() > 0.07:
+                        put(u, y0, -1, bars(across))
+                for u in (-12, 0, 12):
+                    put(u, y0 - 2, 0, light(10))
+    # Eight of these hold it up, for as long as anybody lets them.
+    for x, z in ((-10, -5), (-10, 4), (9, -5), (9, 4), (-5, -10), (4, -10), (-5, 9), (4, 9)):
+        for y in range(0, H + 1):
+            for dx in (0, 1):
+                for dz in (0, 1):
+                    b.set(x + dx, y, z + dz, 'polished_andesite' if y in (0, 5, 11, H) else LOW() if y < 2 else WALL())
+    # Pipes: round under the ceiling, two across, and down two corners.
+    def pipe(at, axis, lo, hi):
+        for t in range(lo, hi + 1):
+            for i, j in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                p = {'x': (t, at[0] + i, at[1] + j), 'y': (at[0] + i, t, at[1] + j), 'z': (at[0] + i, at[1] + j, t)}[axis]
+                b.set(*p, log('polished_basalt', axis) if t % 7 == 0 else PIPE())
+    pipe((15, -8), 'x', -X, X), pipe((15, 7), 'x', -X, X), pipe((-3, 13), 'z', -X, X), pipe((12, 13), 'z', -X, X)
+    pipe((-X, -X), 'y', 0, H), pipe((X - 1, X - 1), 'y', 0, H)
+    # Other buildings, out of the ceiling, upside down: a front with its windows, some of them lit.
+    for x0, z0, w, d, h in ((-15, -15, 7, 6, 7), (8, -14, 6, 7, 5), (-14, 9, 6, 6, 5), (7, 8, 8, 6, 8), (-3, -3, 7, 6, 4)):
+        brick = R.choice(['white_terracotta', 'light_gray_terracotta', 'mud_bricks'])
+        for x in range(x0, x0 + w):
+            for z in range(z0, z0 + d):
+                for y in range(H - h + 1, H + 1):
+                    edge = x in (x0, x0 + w - 1) or z in (z0, z0 + d - 1)
+                    up = H - y
+                    if y == H - h + 1:
+                        b.set(x, y, z, slab('deepslate_tile', 'top') if edge else 'deepslate_tiles')
+                    elif edge:
+                        u = x if z in (z0, z0 + d - 1) else z
+                        pane = up % 3 == 1 and (u - (x0 if z in (z0, z0 + d - 1) else z0)) % 2 == 1
+                        b.set(x, y, z, R.choice(['yellow_stained_glass', 'gray_stained_glass', 'gray_stained_glass', 'black_stained_glass']) if pane else brick)
+                    else:
+                        b.set(x, y, z, light(9) if y == H - 1 else 'air')
+        b.set(x0 + w // 2, H - h, z0 + d // 2, light(12))
+    # Lamps on long chains, not all of them straight down any more; and something to see by.
+    for x, z, n in ((-7, 0, 6), (7, 1, 7), (0, -8, 7), (1, 7, 6), (-13, -1, 9), (14, 0, 9), (0, 14, 9), (1, -14, 9)):
+        for y in range(n + 1, H + 1):
+            if b.get(x, y, z) == 'air':
+                b.set(x, y, z, 'iron_chain[axis=y,waterlogged=false]')
+        b.set(x, n, z, 'sea_lantern'), b.set(x, n - 1, z, light(14))
+    for x in (-12, -4, 4, 12):
+        for z in (-12, -4, 4, 12):
+            if b.get(x, 3, z) == 'air':
+                b.set(x, 3, z, light(9))
+    for _ in range(90):
+        x, z = R.randint(-17, 17), R.randint(-17, 17)
+        b.set(x, -1, z, R.choice(['cracked_stone_bricks', 'cobblestone', 'cobbled_deepslate', 'gravel']))
+    for _ in range(34):
+        x, z = R.choice([-1, 1]) * R.randint(14, 17), R.randint(-16, 16)
+        x, z = (x, z) if R.random() < 0.5 else (z, x)
+        if b.get(x, 0, z) == 'air':
+            b.set(x, 0, z, R.choice(['cobblestone', 'andesite', slab('smooth_stone'), slab('cobblestone'), 'cobweb']))
+    lo = b.save('detention_hall')
+    print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
 def last_course():
     """A chrome and neon diner and barbershop at the end of a long pier, one table on its terrace still set: the shore and the pier
     on -z, the diner round the heart, the terrace and the open sea on +z. (sanctum/LastCourse.java is staged on it.)"""
@@ -2132,6 +2245,7 @@ if __name__ == '__main__':
     last_crossing()
     pure_love()
     king_takes_over()
+    detention_hall()
     last_course()
     the_fever()
     sweetest_satisfaction()

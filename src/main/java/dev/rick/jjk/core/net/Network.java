@@ -20,6 +20,7 @@ public final class Network {
         c2s.register(AbilityInputPayload.TYPE, AbilityInputPayload.CODEC);
         c2s.register(ClashInputPayload.TYPE, ClashInputPayload.CODEC);
         c2s.register(CharacterSelectPayload.TYPE, CharacterSelectPayload.CODEC);
+        c2s.register(dev.rick.jjk.progression.tree.TreeLearnPayload.TYPE, dev.rick.jjk.progression.tree.TreeLearnPayload.CODEC);
         c2s.register(MovesetSwitchPayload.TYPE, MovesetSwitchPayload.CODEC);
         c2s.register(CombatModePayload.TYPE, CombatModePayload.CODEC);
         c2s.register(UtilityInputPayload.TYPE, UtilityInputPayload.CODEC);
@@ -66,6 +67,14 @@ public final class Network {
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, (p, ctx) -> dev.rick.jjk.mahito.Shapes.handle(ctx.player(), p));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, (p, ctx) ->
                 dev.rick.jjk.sanctum.Sanctums.skip(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.progression.tree.TreeLearnPayload.TYPE, (p, ctx) -> {
+            if (p.node().isEmpty()) {
+                dev.rick.jjk.progression.tree.Trees.over(ctx.player(), p.kit());
+                return;
+            }
+            String why = dev.rick.jjk.progression.tree.Trees.learn(ctx.player(), p.kit(), p.node());
+            if (why != null) ctx.player().sendOverlayMessage(net.minecraft.network.chat.Component.literal(why).withStyle(net.minecraft.ChatFormatting.GRAY));
+        });
         ServerPlayNetworking.registerGlobalReceiver(MovesetSwitchPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.progression.tool.kit.CursedKits.switchMoveset(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (p, ctx) ->

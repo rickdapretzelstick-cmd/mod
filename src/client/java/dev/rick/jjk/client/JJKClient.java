@@ -44,6 +44,8 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TRAINING_DUMMY, DummyRenderer::new);
         EntityRendererRegistry.register(ModEntities.RIKA, dev.rick.jjk.client.render.RikaRenderer::new);
         EntityRendererRegistry.register(ModEntities.SOUL_BEAST, dev.rick.jjk.client.mahito.SoulBeastRenderer::new);
+        EntityRendererRegistry.register(ModEntities.KO_GUY, dev.rick.jjk.client.curse.KoGuyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.rick.jjk.client.bearer.FingerBearerRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(dev.rick.jjk.client.mahito.SoulBeastRenderer.LAYER, dev.rick.jjk.client.mahito.SoulBeastRenderer::layer);
         EntityRendererRegistry.register(ModEntities.DOMAIN_BLADE, dev.rick.jjk.client.render.DomainBladeRenderer::new);
         EntityRendererRegistry.register(ModEntities.PACHINKO_BALL, dev.rick.jjk.client.render.HakariRenderers.ball());
@@ -189,6 +191,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
+            dev.rick.jjk.client.bearer.BearerMusic.clear();
             dev.rick.jjk.client.hush.HushCurtains.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
@@ -356,6 +359,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.cinematic.DomainCinematic.tick(mc);
         dev.rick.jjk.client.fx.UnlimitedPurpleFx.tick(mc);
         dev.rick.jjk.client.fx.Voxels.tick(mc);
+        dev.rick.jjk.client.bearer.Craters.tick(mc);
         dev.rick.jjk.client.fx.BackfireFx.tick(mc);
         dev.rick.jjk.client.wounds.BodyDamage.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
@@ -365,6 +369,7 @@ public class JJKClient implements ClientModInitializer {
         }
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
+        dev.rick.jjk.client.bearer.BearerMusic.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);
         dev.rick.jjk.client.hush.HushCurtains.tick(mc);
         dev.rick.jjk.client.fx.MiwaFx.tick(mc);
@@ -412,7 +417,7 @@ public class JJKClient implements ClientModInitializer {
                     }
                     if ((blue.tickCount + blue.getId()) % 30 == 0) ClientFx.sound("blue_hum", core, 1.2f, 1f);
                 }
-            } else if (e instanceof LivingEntity le && Combat.has(le, CombatStatus.AWAKENED) && !dev.rick.jjk.client.fx.VoxelJackpot.has(le)) {
+            } else if (e instanceof LivingEntity le && Combat.has(le, CombatStatus.AWAKENED) && !dev.rick.jjk.client.fx.VoxelJackpot.has(le) && dev.rick.jjk.client.fx.VoxelAura.of(le) == null) {
                 awakenedAura(mc, le);
             }
             // Rough Energy's wind-up (JJS GIF): green, black-edged cursed energy boiling up the right arm, growing.

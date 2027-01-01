@@ -65,6 +65,8 @@ public final class TrueLoveBeamAbility extends Ability {
     public static final String ID = "true_love_beam";
     /** Ticks a countering Rika takes from the press to the release. */
     public static final int COUNTER_WINDUP = 10;
+    /** Ticks into her clip that her fists reach the ground. */
+    private static final int PLANT = 14;
 
     public TrueLoveBeamAbility() {
         super(ID);
@@ -202,7 +204,8 @@ public final class TrueLoveBeamAbility extends Ability {
                     finish();
                     return;
                 }
-                Anim.playOn(rika, "rika_beam");
+                // (Hurried: her fists are in the ground as it leaves her.)
+                Anim.playOn(rika, "rika_beam", 1.4f);
                 fireAt = COUNTER_WINDUP;
                 plantRika(cfg, counterAt);
                 fireEnd = fireAt + hold + collapse;
@@ -295,6 +298,12 @@ public final class TrueLoveBeamAbility extends Ability {
                 Fx.play(level, "beam_fizzle", origin, dir, 1f, user.getId());
                 stop();
                 return;
+            }
+            if (!quick && rika != null && age == (counterAt != null ? COUNTER_WINDUP : PLANT)) {
+                // Her fists go into the ground either side of her, and hold her there.
+                double yaw = (counterAt != null ? rikaYaw : user.getYRot()) * Mth.DEG_TO_RAD;
+                Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), across = new Vec3(ahead.z, 0, -ahead.x);
+                for (int i = -1; i <= 1; i += 2) Fx.play(level, "rika_slam", rika.position().add(ahead.scale(0.7)).add(across.scale(1.5 * i)).add(0, 0.1, 0), new Vec3(0, -1, 0), 0.45f, rika.getId());
             }
             if (!quick && counterAt == null && age < conjure) {
                 // Conjuring: he holds still and aims; she rises behind him, energy pouring in round them both.

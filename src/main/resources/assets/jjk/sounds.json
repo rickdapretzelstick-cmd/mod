@@ -2654,5 +2654,34 @@
         "volume": 1.0
       }
     ]
+  },
+  "bearer_music_play": {
+    "sounds": [
+      {
+        "name": "jjk:bearer_music_play",
+        "stream": true
+      }
+    ]
+  },
+  "bearer_music_cold": {
+    "sounds": [
+      {
+        "name": "jjk:bearer_music_cold",
+        "stream": true
+      }
+    ]
+  },
+  "bearer_music_open": {
+    "sounds": [
+      {
+        "name": "jjk:bearer_music_open",
+        "stream": true
+      }
+    ]
+  },
+  "bearer_laugh": {
+    "sounds": [
+      "jjk:bearer_laugh"
+    ]
   }
 }

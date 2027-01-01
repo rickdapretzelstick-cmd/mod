@@ -870,12 +870,15 @@ wide = lambda k: mix(lord, head=(-38 + k, 0, 3), chest=(-18 + 1.3 * k, 0, 0), ra
 clip('king_ease', 8200, [(0, mix(lord, head=(0, 0, 8)), LIN), (450, mix(lord, chest=(-4, 20, -10), ra=(24, 0, 24), rf=-30, head=(-4, -14, 10)), IO), (950, mix(lord, chest=(-4, -20, 10), la=(24, 0, -24), lf=-30, head=(-4, 14, -10)), IO), (1450, mix(lord, head=(4, 0, -32)), IO), (1800, mix(lord, head=(4, 0, 32)), IO),
     (2500, turned(0), IO), (3100, turned(80), IO), (3650, turned(-20), IO), (3850, dict(turned(-20), chest={'rot': [6, 0, 0]}), LIN), (4000, turned(-20), LIN), (4150, dict(turned(-20), chest={'rot': [8, 0, 0]}), LIN),
     (4500, over(0), IO), (4640, over(8), LIN), (4780, over(0), LIN), (4920, over(9), LIN), (5060, over(0), LIN), (5200, over(8), LIN), (5500, wide(0), OE), (5660, wide(9), LIN), (5820, wide(0), LIN), (5980, wide(9), LIN), (6140, wide(0), LIN), (6300, wide(7), LIN), (6500, wide(0), LIN), (7200, mix(lord, head=(2, 0, 14)), IO), (8200, mix(lord, head=(2, 0, 18)), IO)], hold=True, blendIn=120)
-# A lean to one side, hands down, while it goes by, his head going round after it; then once, with everything behind it. He looks at the
-# fist that did that; opens it, shuts it; shakes it out; and at where it went, his head on the other side.
-lean_ = mix(lord, head=(-6, 26, -16), chest=(-10, 10, -20), hips=(0, 0, -8), ra=(8, 0, 26), la=(10, 0, -8), rl=(-10, 0, 16), rs=10, ll=(4, 0, 2), ls=20)
-clip('king_slip', 2200, [(0, mix(lord, head=(2, 0, 18)), LIN), (260, lean_, OE), (900, dict(lean_, head={'rot': [-6, 32, -10]}), IO), (2200, mix(lord, head=(-4, 20, 0)), IO)], hold=True, blendIn=40)
+# It is behind him; he doesn't look. One hand, back over his own shoulder, and its wrist is in it. Then he looks: first at the hand, and
+# then at what is on the end of it. Round it comes. And he looks at the fist that did that; opens it, shuts it; shakes it out; and at
+# where it went, his head on the other side.
+catch_ = reach(mix(lord, head=(2, 0, 16), chest=(-5, -12, 0), ra=(6, 0, 12), la=(-150, 0, -10), lf=-60), 'left', (-5.6, 27.5, -4.2))
+sees = lambda y, r: dict(catch_, head={'rot': [-4, y, r]})
 cocked = mix(lord, head=(-2, -34, 0), chest=(4, 48, 0), hips=(0, 20, 0), ra=(38, 0, 34), rf=-104, la=(-60, 10, -6), lf=-40, rl=(20, 0, 7), rs=34, ll=(-30, 0, -7), ls=40)
 through = mix(lord, head=(2, 30, 0), chest=(18, -46, 0), hips=(6, -18, 0), ra=(-98, -24, 0), rf=-2, la=(36, 0, -20), lf=-70, rl=(32, 0, 7), rs=12, ll=(-46, 0, -7), ls=52)
+round_ = mix(lord, head=(4, 10, 0), chest=(14, 26, 0), hips=(0, 10, 0), ra=(30, 0, 26), rf=-70, la=(-92, 30, -10), lf=-14, rl=(20, 0, 7), rs=30, ll=(-26, 0, -7), ls=34)
+clip('king_catch', 2800, [(0, mix(lord, head=(2, 0, 18)), LIN), (190, catch_, OE), (250, dict(catch_, chest={'rot': [-1, -12, 0]}), OE), (420, catch_, IO), (800, sees(0, 16), LIN), (1250, sees(-52, 6), IO), (1700, sees(-56, 16), IO), (2120, dict(sees(-44, 4), chest={'rot': [-6, -24, 0]}), IO), (2380, round_, OE), (2560, cocked, IO), (2800, cocked, LIN)], hold=True, blendIn=30)
 fist = reach(mix(lord, head=(20, -16, 6), chest=(0, -6, 0), ra=(-60, -10, 8), rf=-90), 'right', (3.6, 20.5, 8.0))
 shake = lambda a: dict(mix(lord, head=(-4, 0, -20), chest=(-6, 0, 0), ra=(-26, 0, 22), rf=-50), rightHand={'rot': [a, 0, 0]})
 clip('king_punch', 3600, [(0, cocked, LIN), (180, dict(cocked, chest={'rot': [2, 54, 0]}), LIN), (300, through, OE), (900, dict(through, chest={'rot': [20, -50, 0]}), OE), (1400, through, IO), (2050, fist, IO), (2350, dict(fist, rightHand={'rot': [0, 60, 0]}), IO), (2650, dict(fist, rightHand={'rot': [0, -10, 0]}), IO),

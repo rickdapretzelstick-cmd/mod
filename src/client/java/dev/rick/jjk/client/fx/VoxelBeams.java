@@ -29,6 +29,8 @@ import java.util.function.DoubleUnaryOperator;
 public final class VoxelBeams {
     static final Voxels.Look LOVE = new Voxels.Look(0xFFF6FF, 0xFFC4FF, 0xFF86F6, 0xF23CE4, 0xB81CC4, 0x6A0A80);
     static final Voxels.Look DROP = new Voxels.Look(0xF4FCFF, 0xB4E4FF, 0x64BCFF, 0x2480F8, 0x1450D0, 0x0A2684);
+    /** Cursed energy with nothing done to it: nearly white, and then nearly black. */
+    private static final Voxels.Look RAW = new Voxels.Look(0xF8FFFF, 0xC2E6FA, 0x6AA6E0, 0x274C9C, 0x10163E, 0x04040C);
     private static final Voxels.Look SHELL = new Voxels.Look(0xFFFAF0, 0xFFE0A0, 0xFFB040, 0xFF7A18, 0xC84A08, 0x6A2004);
     /** Blocks a tick the cubes travel. */
     private static final float SPEED = 1.35f;
@@ -57,7 +59,23 @@ public final class VoxelBeams {
     public static void torrent(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f side, Vector3f up, float len, double half, DoubleUnaryOperator at,
                                @Nullable java.util.function.DoubleFunction<Vector3f> offset, float t, boolean love, float wave, float press, double dist, Vector3f eye,
                                boolean source, float strike) {
-        Voxels.Look look = love ? LOVE : DROP;
+        torrent(c, ps, n, side, up, len, half, at, offset, t, love ? LOVE : DROP, wave, press, dist, eye, source, strike);
+    }
+
+    /** What the Finger Bearer lets go of, round its palm: {@code open} 0 to 1 is how wide it is by now. */
+    public static void raw(SubmitNodeCollector c, PoseStack ps, Vector3f n, float len, double half, float open, float t, Vector3f eye, boolean hits) {
+        Vector3f side = new Vector3f(n).cross(0, 1, 0).normalize(), up = new Vector3f(side).cross(n).normalize();
+        torrent(c, ps, n, side, up, len, half, s -> half * open * Mth.clamp(0.16 + s / 3.4, 0.16, 1) * (1 + 0.07 * Math.sin(s * 1.9 - t * 2.6)), null, t, RAW, t * SPEED * 2, 0, 10, eye, false, hits ? len : -1);
+    }
+
+    /** What is in its hand before that: {@code r} blocks across the half of it. */
+    public static void held(SubmitNodeCollector c, PoseStack ps, float r, float t, Vector3f eye) {
+        c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> Voxels.seen(new Vec3(eye.x, eye.y, eye.z), () -> Voxels.ball(pose, buf, r, 7, t * 2.2f, 5, RAW, 0.3f, 0.8f, 0.35f)));
+    }
+
+    private static void torrent(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f side, Vector3f up, float len, double half, DoubleUnaryOperator at,
+                                @Nullable java.util.function.DoubleFunction<Vector3f> offset, float t, Voxels.Look look, float wave, float press, double dist, Vector3f eye,
+                                boolean source, float strike) {
         float cell = (float) Math.max(0.2, half / 5) * (dist > 90 ? 2 : 1);
         Quaternionf turn = along(n, side, up);
         Vector3f lens = new Quaternionf(turn).conjugate().transform(new Vector3f(eye));

@@ -133,4 +133,95 @@ public class GuideTests {
         h.assertTrue(!StarCall.away(p) && p.getMainHandItem().getCount() == 2, "Nothing happens");
         h.succeed();
     }
+
+    /** Yuji's star, as far as the hall; then {@code there} once a tick. */
+    private static boolean[] fight(GameTestHelper h, ServerPlayer p, java.util.function.Consumer<dev.rick.jjk.bearer.Bout> there) {
+        ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var place = HushPlaces.call(hush, Sanctum.KING_TAKES_OVER);
+        // (A test server's ticks don't wait for anybody to look for a place.)
+        hush.getServer().managedBlock(place::isDone);
+        String why = StarCall.begin(p, p.getMainHandItem());
+        h.assertTrue(why == null, "Refused: " + why);
+        boolean[] was = {false, false};
+        h.onEachTick(() -> {
+            if (!was[1] && place.isDone()) {
+                was[1] = true;
+                ChunkPos c = ChunkPos.containing(place.join().heart());
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) hush.getChunk(c.x() + x, c.z() + z);
+            }
+            var b = dev.rick.jjk.bearer.Bout.of(p);
+            if (b != null && b.curse() != null) {
+                // (A test server runs only the one chunk a player stands in; any other has the whole hall within its simulation distance.)
+                hush.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, ChunkPos.containing(b.curse().blockPosition()), 4);
+                if (!was[0]) {
+                    h.assertTrue(Hush.is(p.level()) && p.level().getBlockState(p.blockPosition().below()).isSolidRender(), "On a floor, in the Hush");
+                    h.assertTrue(!Sanctums.playing(p), "No scene yet");
+                }
+                was[0] = true;
+                there.accept(b);
+            }
+        });
+        return was;
+    }
+
+    private static void blow(net.minecraft.world.entity.LivingEntity to, net.minecraft.world.entity.LivingEntity by, float damage) {
+        ServerLevel l = (ServerLevel) to.level();
+        to.hurtServer(l, dev.rick.jjk.registry.ModDamageTypes.source(l, dev.rick.jjk.registry.ModDamageTypes.MELEE, by, by), damage);
+    }
+
+    /** What a star brings Yuji to: the Finger Bearer; and when that is beaten, the scene; and then home. (One after the other: there is one hall. Lost first.) */
+    @GameTest(maxTicks = 3000)
+    public void aStarTakesYujiToTheFingerBearer(GameTestHelper h) {
+        ServerPlayer p = holder(h, "yuji", 100);
+        Vec3 from = p.position();
+        int[] part = {0};
+        boolean[] scene = {false};
+        String[] when = {""};
+        boolean[] was = fight(h, p, b -> {
+            if (part[0] == 0) {
+                part[0] = 1;
+                p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+                p.hasChangedDimension();
+                float had = p.getHealth();
+                blow(p, b.curse(), 9999);
+                h.assertTrue(p.isAlive() && p.getHealth() > 1, "Nobody dies of it");
+                h.assertTrue(p.getHealth() < p.getMaxHealth() * 0.6, "But that was it: " + had + " " + p.getHealth() + " of " + p.getMaxHealth());
+            } else if (part[0] == 2) {
+                part[0] = 3;
+                when[0] += " second fight at " + h.getTick();
+                b.curse().setCold(true);
+                blow(b.curse(), p, 9999);
+                h.assertTrue(b.curse().mood() == dev.rick.jjk.bearer.FingerBearer.Mood.DOWN, "On its knees: " + b.curse().mood());
+            }
+        });
+        h.onEachTick(() -> {
+            if (part[0] == 1 && !StarCall.away(p)) {
+                h.assertTrue(p.level() == h.getLevel() && p.position().distanceTo(from) < 1.5, "Home again");
+                h.assertTrue(p.getMainHandItem().getCount() == 2, "With both stars: " + p.getMainHandItem());
+                h.assertTrue(!Lessons.learned(p, "yuji"), "And none the wiser");
+                part[0] = 2;
+                when[0] += " home at " + h.getTick();
+                String why = StarCall.begin(p, p.getMainHandItem());
+                h.assertTrue(why == null, "Refused: " + why);
+            }
+            if (!scene[0] && Sanctums.playing(p)) {
+                h.assertTrue(part[0] == 3, "Not before it is beaten");
+                scene[0] = true;
+                h.runAfterDelay(5, () -> Sanctums.skip(p));
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(was[0] && scene[0], "The fight, and the scene: " + was[0] + " " + part[0] + " " + StarCall.away(p) + " " + p.level().dimension() + " " + p.position() + " " + when[0] + " " + state(p));
+            h.assertTrue(!StarCall.away(p) && p.level() == h.getLevel(), "They are home");
+            h.assertTrue(p.getMainHandItem().getCount() == 1, "One star it cost");
+            h.assertTrue(Lessons.learned(p, "yuji"), "And they know it");
+        });
+    }
+
+    /** What has become of their fight, for when it doesn't end. */
+    private static String state(ServerPlayer p) {
+        var b = dev.rick.jjk.bearer.Bout.of(p);
+        var c = b == null ? null : b.curse();
+        return c == null ? "no curse, " + b : c.mood() + " " + c.getHealth() + " ticked " + c.tickCount + " ticking here: " + ((ServerLevel) c.level()).isPositionEntityTicking(c.blockPosition());
+    }
 }

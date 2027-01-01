@@ -57,8 +57,13 @@ public final class MalevolentShrine implements DomainDefinition {
     @Override
     public StructureSpec structure(LivingEntity owner) {
         JJKConfig.Domain cfg = JJKConfig.get().domain;
-        return new StructureSpec(JJKConfig.get().yuji.shrineRadius, Math.max(1, cfg.shellThickness), ModBlocks.SHRINE_BARRIER.defaultBlockState(),
-                ModBlocks.SHRINE_FLOOR.defaultBlockState(), cfg.clearInterior);
+        double r = JJKConfig.get().yuji.shrineRadius;
+        int thick = Math.max(1, cfg.shellThickness);
+        float facing = ShrineShape.facing(owner.getYRot());
+        var solid = ModBlocks.SHRINE_SOLID.defaultBlockState();
+        return new StructureSpec(r, thick, ModBlocks.SHRINE_BARRIER.defaultBlockState(),
+                ModBlocks.SHRINE_FLOOR.defaultBlockState(), cfg.clearInterior, null,
+                (x, y, z) -> ShrineShape.solid(x, y, z, r - thick, facing) ? solid : null);
     }
 
     @Override

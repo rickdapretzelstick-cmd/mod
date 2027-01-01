@@ -19,6 +19,9 @@ public final class ShowcaseCamera {
     /** How far ahead of the player the shot is centred. */
     public static volatile float lookAhead = 3f;
 
+    /** How far above the ground, and to the player's right, the shot is centred. */
+    public static volatile float lift = 1.1f, side;
+
     /** Holds the current shot still (for moves that cross the arena, like teleports). */
     public static volatile boolean frozen;
 
@@ -41,8 +44,18 @@ public final class ShowcaseCamera {
         ShowcaseCamera.distance = distance;
         ShowcaseCamera.height = height;
         ShowcaseCamera.lookAhead = lookAhead;
+        lift = 1.1f;
+        side = 0;
         enabled = true;
         frozen = false;
+    }
+
+    /** "angle distance height lookAhead [lift [side]]": a cut to that shot. */
+    static void cut(String[] a) {
+        set(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2]), Float.parseFloat(a[3]));
+        if (a.length > 4) lift = Float.parseFloat(a[4]);
+        if (a.length > 5) side = Float.parseFloat(a[5]);
+        smoothPos = smoothFocus = null;
     }
 
     public static void off() {
@@ -68,7 +81,7 @@ public final class ShowcaseCamera {
         float yaw = (float) Math.toRadians(p.getYRot(partial));
         Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
-        Vec3 focus = base.add(fwd.scale(lookAhead)).add(0, 1.1, 0);
+        Vec3 focus = base.add(fwd.scale(lookAhead)).add(right.scale(side)).add(0, lift, 0);
         double back = distance;
         if (pair > 0) {
             Vec3 foe = null;

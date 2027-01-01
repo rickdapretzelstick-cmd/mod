@@ -16,9 +16,16 @@ import java.util.List;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererPostMixin {
     @Shadow @Final private List<Identifier> requestedPostEffects;
+    @Shadow @Final private com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget;
 
     @Inject(method = "update", at = @At("TAIL"))
     private void jjk$impactFrames(DeltaTracker deltaTracker, CallbackInfo ci) {
         requestedPostEffects.addAll(dev.rick.jjk.client.fx.ImpactFrames.current());
+    }
+
+    /** A blow that stops the picture ({@link dev.rick.jjk.client.fx.FreezeFrame}). */
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;applyPostEffects()V", shift = At.Shift.AFTER))
+    private void jjk$freezeFrame(CallbackInfo ci) {
+        dev.rick.jjk.client.fx.FreezeFrame.draw(mainRenderTarget);
     }
 }
