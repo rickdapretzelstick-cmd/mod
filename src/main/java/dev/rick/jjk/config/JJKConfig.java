@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 25;
+    public static final int CURRENT_VERSION = 26;
     public int version;
 
     public General general = new General();
@@ -1325,8 +1325,10 @@ public final class JJKConfig {
         public boolean mansionBattleRooms = true;
         public boolean iglooBattleRooms = true;
         /** The Finger Bearer, the curse waiting in each battle room: its health and a scale on every hit it lands. */
-        public double fingerBearerHealth = 300;
+        public double fingerBearerHealth = 230;
         public float fingerBearerDamage = 1f;
+        /** On top of that, once it has stopped playing: whoever fights it has a base kit, and is to live through more than two of them. */
+        public float fingerBearerSeriousDamage = 0.7f;
         /**
          * The old per-village character storylines (four events ending in a character Essence). Retired: a character's
          * catalyst now comes from a Grade 1 guardian's essence captured with an Exorcism Seal. On only for old worlds that

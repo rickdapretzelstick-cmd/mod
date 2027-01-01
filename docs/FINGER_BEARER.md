@@ -95,11 +95,15 @@ When it mends, the plates lie down again and the cracks close. (The Impact Frame
    blows: this part is frightening, but it is not trying to kill you, and you can tell.
    **The turn:** the first time you really hurt it (a stagger, or a wound down to the ring). It stops in the middle of what it was doing. It looks
    down at the hole, puts a hand to it, looks at the hand, and then at you. It does not smile again. (Built: at seven tenths of its health.)
+   That moment makes you whole again: from here on it can kill you, and it starts fair.
 2. **It wants you dead.** Blinks one after another, the push, walls coming down. Wounds close slower.
 3. **The ring is open** (built: at three tenths). You can see the finger. It is at its fastest and it bursts when crowded, but the ring is a place to hit now.
 4. **It goes down.** On its knees; looks at its hands; and comes apart, top first. (In the hall it gets up instead, nothing you do hurts it, and the scene starts from there.)
 
 (In the show Yuji never beats it, Sukuna does: that is the scene. So parts 2 and 3, and its wounds closing, are made up.)
+
+**The numbers** (`progression.fingerBearer…` in the config) are for Yuji's base kit, 17 health and no armour: it has 230, and what it lands once it means
+it is seven tenths of what the moves say, so three to five of them kill.
 
 ## How it is made
 - **The model:** `tools/voxel_finger_bearer.py`. **Standing, walking, the scene's moves:** `tools/finger_bearer_moves.py`.

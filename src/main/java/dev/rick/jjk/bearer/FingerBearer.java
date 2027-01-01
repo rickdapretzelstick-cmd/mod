@@ -562,7 +562,11 @@ public class FingerBearer extends PathfinderMob {
                 b.run();
             }
         } else if (m == Mood.TURN) {
-            if (did == 50) setCold(true);
+            if (did == 50) {
+                setCold(true);
+                // (From here on it can kill them: that starts with all of them, whatever was left when it was still a game.)
+                if (who != null) who.setHealth(Math.max(who.getHealth(), who.getMaxHealth()));
+            }
             if (left <= 0) {
                 // (And that is the first you hear of the new one.)
                 if (who != null) go(Spot.BEHIND, 1, Mood.SWAT);
@@ -750,7 +754,7 @@ public class FingerBearer extends PathfinderMob {
     /** What is left of a blow, as long as it is only playing: it never takes the last of you. */
     private float pulls(LivingEntity who, float damage) {
         damage *= JJKConfig.get().progression.fingerBearerDamage;
-        return cold() ? damage : Math.max(0, Math.min(damage, who.getHealth() - who.getMaxHealth() * 0.15f));
+        return cold() ? damage * JJKConfig.get().progression.fingerBearerSeriousDamage : Math.max(0, Math.min(damage, who.getHealth() - who.getMaxHealth() * 0.15f));
     }
 
     private void lands(ServerLevel level, LivingEntity who, Mood m) {

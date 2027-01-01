@@ -227,6 +227,23 @@ public class FingerBearerTests {
         });
     }
 
+    /** What it lands when it means it: worse than while it plays, and not more than a third of a Yuji at a time. */
+    @GameTest(maxTicks = 60)
+    public void isMeantToBeLivedThrough(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = near(h, it);
+        d.setHealth(d.getMaxHealth());
+        float had = d.getHealth();
+        it[0].setMinds(false);
+        it[0].setCold(true);
+        it[0].set(FingerBearer.Mood.SWAT, FingerBearer.Mood.SWAT.ticks);
+        h.runAfterDelay(FingerBearer.Mood.SWAT.lands + 10, () -> {
+            float took = had - d.getHealth();
+            if (took < 3.5f || took > 17 / 3f) h.fail("it took " + took);
+            h.succeed();
+        });
+    }
+
     /** Hurt it enough and it stops playing; and it only goes down when it has shown that it does. */
     @GameTest(maxTicks = 220)
     public void stopsPlayingAndThenGoesDown(GameTestHelper h) {
@@ -235,11 +252,13 @@ public class FingerBearerTests {
         it[0].setMinds(false);
         h.runAfterDelay(3, () -> {
             if (it[0].cold()) h.fail("so soon?");
+            d.setHealth(1);
             hit(h, d, it[0], it[0].getMaxHealth() * 0.35f);
             if (it[0].mood() != FingerBearer.Mood.TURN) h.fail("that was to change its mind, not " + it[0].mood());
         });
         h.runAfterDelay(FingerBearer.Mood.TURN.ticks + 6, () -> {
             if (!it[0].cold()) h.fail("it is still playing");
+            if (d.getHealth() < d.getMaxHealth()) h.fail("and that starts with all of them, not " + d.getHealth());
             hit(h, d, it[0], 9999);
             if (it[0].mood() != FingerBearer.Mood.DOWN || !it[0].isAlive()) h.fail("on its knees first");
         });

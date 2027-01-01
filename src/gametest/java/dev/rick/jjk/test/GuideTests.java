@@ -151,6 +151,8 @@ public class GuideTests {
             }
             var b = dev.rick.jjk.bearer.Bout.of(p);
             if (b != null && b.curse() != null) {
+                // (A test server runs only the one chunk a player stands in; any other has the whole hall within its simulation distance.)
+                hush.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, ChunkPos.containing(b.curse().blockPosition()), 4);
                 if (!was[0]) {
                     h.assertTrue(Hush.is(p.level()) && p.level().getBlockState(p.blockPosition().below()).isSolidRender(), "On a floor, in the Hush");
                     h.assertTrue(!Sanctums.playing(p), "No scene yet");
@@ -174,6 +176,7 @@ public class GuideTests {
         Vec3 from = p.position();
         int[] part = {0};
         boolean[] scene = {false};
+        String[] when = {""};
         boolean[] was = fight(h, p, b -> {
             if (part[0] == 0) {
                 part[0] = 1;
@@ -185,6 +188,7 @@ public class GuideTests {
                 h.assertTrue(p.getHealth() < p.getMaxHealth() * 0.6, "But that was it: " + had + " " + p.getHealth() + " of " + p.getMaxHealth());
             } else if (part[0] == 2) {
                 part[0] = 3;
+                when[0] += " second fight at " + h.getTick();
                 b.curse().setCold(true);
                 blow(b.curse(), p, 9999);
                 h.assertTrue(b.curse().mood() == dev.rick.jjk.bearer.FingerBearer.Mood.DOWN, "On its knees: " + b.curse().mood());
@@ -196,6 +200,7 @@ public class GuideTests {
                 h.assertTrue(p.getMainHandItem().getCount() == 2, "With both stars: " + p.getMainHandItem());
                 h.assertTrue(!Lessons.learned(p, "yuji"), "And none the wiser");
                 part[0] = 2;
+                when[0] += " home at " + h.getTick();
                 String why = StarCall.begin(p, p.getMainHandItem());
                 h.assertTrue(why == null, "Refused: " + why);
             }
@@ -206,10 +211,17 @@ public class GuideTests {
             }
         });
         h.succeedWhen(() -> {
-            h.assertTrue(was[0] && scene[0], "The fight, and the scene: " + was[0] + " " + part[0] + " " + StarCall.away(p) + " " + p.level().dimension() + " " + p.position() + " " + dev.rick.jjk.bearer.Bout.of(p));
+            h.assertTrue(was[0] && scene[0], "The fight, and the scene: " + was[0] + " " + part[0] + " " + StarCall.away(p) + " " + p.level().dimension() + " " + p.position() + " " + when[0] + " " + state(p));
             h.assertTrue(!StarCall.away(p) && p.level() == h.getLevel(), "They are home");
             h.assertTrue(p.getMainHandItem().getCount() == 1, "One star it cost");
             h.assertTrue(Lessons.learned(p, "yuji"), "And they know it");
         });
+    }
+
+    /** What has become of their fight, for when it doesn't end. */
+    private static String state(ServerPlayer p) {
+        var b = dev.rick.jjk.bearer.Bout.of(p);
+        var c = b == null ? null : b.curse();
+        return c == null ? "no curse, " + b : c.mood() + " " + c.getHealth() + " ticked " + c.tickCount + " ticking here: " + ((ServerLevel) c.level()).isPositionEntityTicking(c.blockPosition());
     }
 }
