@@ -89,6 +89,7 @@ public final class StarCall {
         if (away(p) || Sanctums.playing(p)) return "It has already heard you.";
         Sanctum s = Lessons.scene(p);
         if (s == null) return "Nobody answers. You have to be a fighter first.";
+        if (!dev.rick.jjk.progression.tree.Trees.allows(p, s.gives.id + ".awakening")) return "Not yet. There is more of your tree to learn first.";
         ServerLevel hush = p.level().getServer().getLevel(Hush.KEY);
         if (hush == null || !JJKConfig.get().hush.enabled || !JJKConfig.get().sanctums.enabled) return "Nothing answers.";
         if (p.isPassenger() || CharacterService.switchBlocked(p) != null) return "Not now. Get clear of the fight first.";

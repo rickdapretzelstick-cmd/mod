@@ -56,6 +56,9 @@ import java.util.Locale;
  * /jjk sanctum <name> [play]         builds one to the south of you / plays its scene
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
+ * /jjk tree start [insight]           your fighter from the beginning: two moves, and so much insight
+ * /jjk tree insight <n>               so much more insight (or less)
+ * /jjk tree all                       everything your fighter has, as if there were no tree
  * /jjk config reload                   reload config/jjk.json
  * </pre>
  */
@@ -209,6 +212,17 @@ public final class JJKCommand {
                     c.getSource().sendFailure(Component.literal("Pick a fighter first (/jjk character), and not while awakened"));
                     return 0;
                 }))
+                .then(Commands.literal("tree")
+                        .then(Commands.literal("start").executes(c -> tree(c, true, 0))
+                                .then(Commands.argument("insight", IntegerArgumentType.integer(0, 999)).executes(c -> tree(c, true, IntegerArgumentType.getInteger(c, "insight")))))
+                        .then(Commands.literal("insight").then(Commands.argument("n", IntegerArgumentType.integer(-999, 999))
+                                .executes(c -> tree(c, false, IntegerArgumentType.getInteger(c, "n")))))
+                        .then(Commands.literal("all").executes(c -> {
+                            ServerPlayer p = c.getSource().getPlayerOrException();
+                            dev.rick.jjk.progression.tree.Trees.all(p, p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.CHARACTER, ""));
+                            c.getSource().sendSuccess(() -> Component.literal("All of it is yours."), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("sanctum")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(s -> s.id), b))
@@ -272,6 +286,25 @@ public final class JJKCommand {
             return 0;
         }
         dev.rick.jjk.sanctum.Sanctums.play(p, stage);
+        return 1;
+    }
+
+    private static int tree(CommandContext<CommandSourceStack> c, boolean start, int insight) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        String kit = p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.CHARACTER, "");
+        if (dev.rick.jjk.progression.tree.Trees.of(kit) == null) {
+            c.getSource().sendFailure(Component.literal("Be a fighter first (/jjk character)"));
+            return 0;
+        }
+        if (start) dev.rick.jjk.progression.tree.Trees.begin(p, kit);
+        dev.rick.jjk.progression.tree.Trees.insight(p, kit, insight);
+        var at = dev.rick.jjk.progression.tree.Trees.progress(p, kit);
+        if (at == null) {
+            c.getSource().sendFailure(Component.literal("There is nothing for you to earn: /jjk tree start begins it"));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("Insight to spend: " + at.free(dev.rick.jjk.progression.tree.Trees.of(kit))
+                + (p.isCreative() ? " (in Creative everything is free)" : "")), false);
         return 1;
     }
 

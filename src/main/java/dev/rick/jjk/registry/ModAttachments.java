@@ -15,6 +15,10 @@ public final class ModAttachments {
     /** Set once they have been through the scene that teaches what is on a kit's Awakening key, by the scene ({@link dev.rick.jjk.sanctum.Lessons}). */
     public static final AttachmentType<java.util.List<String>> LESSONS = AttachmentRegistry.create(JJK.id("lessons"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** How far they have come on each fighter's tree ({@link dev.rick.jjk.progression.tree.Trees}); no entry: nothing to earn. */
+    public static final AttachmentType<java.util.Map<String, dev.rick.jjk.progression.tree.TreeProgress>> TREES = AttachmentRegistry.create(JJK.id("trees"),
+            b -> b.persistent(dev.rick.jjk.progression.tree.TreeProgress.ALL).copyOnDeath()
+                    .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(dev.rick.jjk.progression.tree.TreeProgress.ALL).cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
     /** Where they stood when they used a nether star, while it has them away in the Hush ({@link dev.rick.jjk.hush.StarCall}). */
     public static final AttachmentType<net.minecraft.core.GlobalPos> STAR_HOME = AttachmentRegistry.create(JJK.id("star_home"),
             b -> b.persistent(net.minecraft.core.GlobalPos.CODEC));

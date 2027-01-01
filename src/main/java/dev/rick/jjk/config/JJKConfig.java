@@ -67,6 +67,7 @@ public final class JJKConfig {
     public FirstDeath firstDeath = new FirstDeath();
     public Sanctums sanctums = new Sanctums();
     public Backfire backfire = new Backfire();
+    public Tree tree = new Tree();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -84,6 +85,14 @@ public final class JJKConfig {
         public boolean copyBuilds = true;
         /** After how many (real) days without anybody there a chunk is made anew. */
         public double refreshDays = 7;
+    }
+
+    /** Each fighter's tree (docs/SKILL_TREE.md). */
+    public static class Tree {
+        /** Whether somebody who becomes a fighter in Survival starts with two moves and learns the rest. Off: the whole kit at once, for everybody. */
+        public boolean enabled = true;
+        /** How fast Ryu cools by himself until he has Restyle (Overheat a second). */
+        public float ryuCoolPerSecond = 5f;
     }
 
     public static class Sanctums {
@@ -1882,5 +1891,6 @@ public final class JJKConfig {
         if (realms == null) realms = new Realms();
         if (training == null) training = new Training();
         if (clearance == null) clearance = new Clearance();
+        if (tree == null) tree = new Tree();
     }
 }
