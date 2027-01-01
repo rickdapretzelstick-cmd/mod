@@ -45,7 +45,7 @@ public final class Alive {
         public boolean still;
         /** How fast a clip gets hold of it (a tick). */
         public float grip = 0.45f;
-        /** Right over somebody, bending down to them. */
+        /** Right over somebody, looking straight down at them. It doesn't bend to anybody. */
         public boolean loom;
         /** The ground under a place near its feet. */
         public UnaryOperator<Vec3> ground = v -> v;
@@ -91,7 +91,9 @@ public final class Alive {
     private final Spring hipX = new Spring(0.16f, 0.62f), hipY = new Spring(0.22f, 0.60f), hipZ = new Spring(0.16f, 0.62f);
     private final Spring lean = new Spring(0.10f, 0.50f), sway = new Spring(0.10f, 0.46f), twist = new Spring(0.14f, 0.55f), roll = new Spring(0.12f, 0.52f);
     private final Spring headY = new Spring(0.34f, 0.88f), headX = new Spring(0.34f, 0.88f), headZ = new Spring(0.16f, 0.62f), chestY = new Spring(0.06f, 0.42f);
-    private final Spring jaw = new Spring(0.30f, 0.80f), bend = new Spring(0.05f, 0.40f);
+    /** How it holds itself: chest out (degrees back), and its chin stays where it was. */
+    private static final float PROUD = 6;
+    private final Spring jaw = new Spring(0.30f, 0.80f);
     private final Spring[] armX = pair(0.09f, 0.34f), armZ = pair(0.08f, 0.34f), fore = pair(0.10f, 0.36f), wristX = pair(0.12f, 0.26f), wristZ = pair(0.11f, 0.26f), shoulder = pair(0.16f, 0.60f);
     private final Spring cloth = new Spring(0.07f, 0.20f), clothTip = new Spring(0.09f, 0.20f), back = new Spring(0.07f, 0.20f), backTip = new Spring(0.09f, 0.20f);
     private final float[][] curl = new float[2][6], tip = new float[2][6];
@@ -274,7 +276,7 @@ public final class Alive {
         float m = i == L ? 1 : -1;
         // (At ease, the leg that isn't bearing it is out to the side and a little behind.)
         float idle = weight * m > 0 ? 0 : 1;
-        return at.add(out(m * (2.5f + 0.7f * idle) * wide * SIZE, 0, (0.6f + 1.7f * idle * (wide > 0.9f ? 1 : 0)) * SIZE));
+        return at.add(out(m * (2.4f + 0.3f * idle) * wide * SIZE, 0, (0.4f + 0.9f * idle * (wide > 0.9f ? 1 : 0)) * SIZE));
     }
 
     private void tick(World w, Vec3 at, Vec3 jolt, float h) {
@@ -306,11 +308,10 @@ public final class Alive {
         float carry = (moving ? 1.0f - 0.6f * hurry : 1.15f) * side;
         Vector3f lie = in(push.scale(1 / SIZE));
         hipX.to(carry + lie.x * 4 + drift(0.045f, 1) * 0.16f, h);
-        // (Bent right over, its hips go back to keep it up.)
-        hipZ.to(-hurry * 1.2f + bend.x * 0.05f + lie.z * 4 + drift(0.038f, 5) * 0.14f, h);
+        hipZ.to(-hurry * 0.5f + lie.z * 4 + drift(0.038f, 5) * 0.14f, h);
         push = push.scale(Math.pow(0.86, h));
-        // As high as its planted legs reach, and no higher; lower the more it means it.
-        float low = 0.35f + 1.9f * hurry + 1.3f * w.fear + bend.x * 0.085f + (moving ? 0.5f : 0), room = 0;
+        // As high as its planted legs reach, and no higher. (Afraid, it draws itself up; it doesn't get any smaller.)
+        float low = 0.1f + 0.9f * hurry + (moving ? 0.35f : 0), room = 0;
         Vec3 pelvis = at.add(out(hipX.x * SIZE, 0, hipZ.x * SIZE));
         for (int i = 0; i < 2; i++) {
             Foot f = feet[i];
@@ -327,7 +328,7 @@ public final class Alive {
         // ---- And what stands on them.
         Vector3f v = in(speed), j = in(jolt);
         boolean swingL = a.up, swingR = b.up;
-        lean.to(Mth.clamp(-v.z * 46, -7, 30) + 3 * w.fear + bend.x + j.z * 60 * -0.4f, h);
+        lean.to(Mth.clamp(-v.z * 30, -6, 9) - 3 * w.fear + j.z * 60 * -0.4f, h);
         sway.to(Mth.clamp(-v.x * 30, -8, 8) + (moving ? 0 : weight * 2.4f) + j.x * 26, h);
         // (The hip of a leg in the air hangs, and the one it stands on is pushed up.)
         roll.to((swingL == swingR ? moving ? 0 : weight * 3.6f : swingL ? -3.2f : 3.2f) * (1 - 0.3f * hurry), h);
@@ -348,7 +349,6 @@ public final class Alive {
         back.v += j.z * 60 * h;
         clothTip.to(-cloth.x * 0.5f - cloth.v * 2.2f, h);
         backTip.to(-back.x * 0.5f - back.v * 2.2f, h);
-        bend.to(w.loom ? 32 : 0, h);
     }
 
     // ---- Its feet.
@@ -363,6 +363,8 @@ public final class Alive {
             f.since += h;
             if (f.up) {
                 f.t += h;
+                // (It has stopped, a stride further on than its feet: they are there at once. It doesn't stand about in a lunge.)
+                if (fast < 0.05f && f.from.distanceTo(f.to) > 0.5) f.len = Math.min(f.len, 3.5f);
                 float k = Math.min(1, f.t / f.len);
                 // (Where it will be by the time the foot gets there, and as far again beyond.)
                 if (k < 0.72f) {
@@ -398,10 +400,11 @@ public final class Alive {
             // (Standing, the one that bears it stays down unless it must; going, the one further behind goes first.)
             float others = (float) -o.at.subtract(home(1 - i, at, wide)).multiply(1, 0, 1).dot(dir);
             boolean turnOf = fast < 0.02f ? o.since > 3 : o.up || behind >= others;
-            if (late && free && turnOf && f.since > 1) {
+            boolean left = fast < 0.05f && away > 0.5f;
+            if (left || late && free && turnOf && f.since > 1) {
                 f.up = true;
                 f.t = 0;
-                f.len = airs * (fast < 0.02f ? some(0.9f, 1.25f) : 1);
+                f.len = left ? 3.5f : airs * (fast < 0.02f ? some(0.9f, 1.25f) : 1);
                 f.from = f.at;
                 f.fromYaw = f.yaw;
                 f.fromPitch = f.pitch;
@@ -442,7 +445,7 @@ public final class Alive {
             dartX = back ? 0 : some(-3, 7);
             dartNext = still || staring > 0 ? some(30, 60) : some(5, 26);
         }
-        float seenY = headY.x + chestY.x, seenX = headX.x + bend.x * 0.6f;
+        float seenY = headY.x + chestY.x, seenX = headX.x;
         for (int i = 0; i < 4; i++) {
             // One of them, now and then, goes off on its own.
             stray[i] -= h;
@@ -470,7 +473,8 @@ public final class Alive {
         }
         chestY.to(Mth.clamp(headGoalY * 0.34f, -34, 34), h);
         headY.to(headGoalY - chestY.x, h);
-        headX.to(headGoalX - bend.x * 0.6f - lean.x * 0.75f + (float) breathing() * -0.9f, h);
+        // (Down at you it looks with its eyes first: its chin stays up.)
+        headX.to((headGoalX > 0 && !w.loom && hurtLook <= 0 ? headGoalX * 0.72f : headGoalX) - lean.x * 0.75f + (float) breathing() * -0.9f, h);
         tiltNext -= h;
         if (tiltNext < 0 && !still) {
             // (Over on one side to have a look at you; the more afraid it is, the straighter it holds it.)
@@ -580,13 +584,12 @@ public final class Alive {
             float m = i == L ? 1 : -1, slack = weight * m > 0 ? 0 : 1;
             boolean mine = habitSide == i;
             // An arm goes with the other side's leg, and the harder it goes the more it is bent.
-            float x = 3 + 3 * slack + stride * m * (moving ? 21 + 20 * hurry : 5) - lean.x * 0.55f, z = 5 + 4 * slack + 7 * hurry + 10 * w.fear;
-            float e = -15 - 7 * slack - 62 * hurry - 26 * w.fear + Math.min(0, -stride * m * 14) * (moving ? 1 : 0), up = (float) breathing() * (0.16f + 0.3f * effort) + 0.5f * w.fear;
+            float x = 3 + 3 * slack + stride * m * (moving ? 21 + 20 * hurry : 5) - lean.x * 0.55f, z = 5 + 4 * slack + 7 * hurry + 3 * w.fear;
+            float e = -15 - 7 * slack - 62 * hurry - 8 * w.fear + Math.min(0, -stride * m * 14) * (moving ? 1 : 0), up = (float) breathing() * (0.16f + 0.3f * effort) + 0.5f * w.fear;
             float wx = 6 - 12 * w.fear, wz = 0;
             if (w.loom) {
-                x -= 4 + 20 * slack;
-                e -= 18 + 26 * slack;
-                z += 5;
+                x += 4;
+                z += 3;
             }
             float k = habitLen <= 0 ? 0 : Mth.clamp(habitT / habitLen, 0, 1), hump = Mth.sin(Mth.PI * k) * habitK;
             if (habit == Habit.SHRUG) {
@@ -705,14 +708,14 @@ public final class Alive {
     private void body(World w, BbModel model) {
         float b = (float) breathing(), deep = 0.5f + effort;
         float peer = habit == Habit.PEER ? smooth(Mth.sin(Mth.PI * Mth.clamp(habitT / habitLen, 0, 1)) * 2) * habitK : 0;
-        float pitch = lean.x * 0.45f + 5 * peer, yaw = twist.x, tip = roll.x;
-        pos.put("body", new float[] {-hipX.x, hipY.x - 0.9f * peer, hipZ.x - 1.0f * peer});
+        float pitch = lean.x * 0.45f, yaw = twist.x, tip = roll.x;
+        pos.put("body", new float[] {-hipX.x, hipY.x, hipZ.x});
         rot("body", pitch, yaw, tip);
-        rot("torso", lean.x * 0.55f + 11 * peer + 1.0f * b * deep + 2, chestY.x - yaw * 2.1f, sway.x - tip * 1.7f);
+        rot("torso", lean.x * 0.55f - PROUD - 5 * peer + 1.0f * b * deep, chestY.x - yaw * 2.1f, sway.x - tip * 1.7f);
         // (The ribs open: it is the one thing about it that never quite stops.)
         float in = 1 + 0.011f * (b + 1) * (0.8f + deep);
         scale.put("torso", new float[] {in, 1 + (in - 1) * 0.3f, 1 + (in - 1) * 1.9f});
-        float hx = headX.x - 13 * peer, hy = headY.x + yaw * 1.1f, hz = headZ.x - sway.x * 0.5f + tip * 0.4f;
+        float hx = headX.x + PROUD + 5 * peer, hy = headY.x + yaw * 1.1f, hz = headZ.x - sway.x * 0.5f + tip * 0.4f;
         rot("neck", hx * 0.4f, hy * 0.42f, hz * 0.38f);
         rot("head", hx * 0.6f, hy * 0.58f, hz * 0.62f);
         rot("jaw", jaw.x, 0, 0);

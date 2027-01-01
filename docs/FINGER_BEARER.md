@@ -63,7 +63,7 @@ little as will do; and then it is dead still again. Only the extreme ones are a 
 | hide behind your guard | taps on it, twice, and flicks it out of the way | goes through it with the back of its hand |
 | run | is there before you, with a fist that stops at the end of your nose | the same, and it doesn't stop |
 | turn your back | is at your ear | is behind you, arm already back |
-| eat, crouch, or are nearly done for | bends down to have a look at you | comes and hits you |
+| eat, crouch, or are nearly done for | has a look at you down its nose, hands behind its back | comes and hits you |
 | just stand there | beckons; throws its arms wide and lets you have one; then blasts you | blasts you, or jabs |
 
 The blast, the jab and the back of the hand go where they were going once they are on their way: that is how you get out of them. Playing,

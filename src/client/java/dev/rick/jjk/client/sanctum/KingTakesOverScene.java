@@ -232,7 +232,56 @@ final class KingTakesOverScene extends Scene {
         return k;
     }
 
-    /** He has it by the wrist: wherever that hand of his is, there is its wrist, and the rest of it has to make do. */
+    /** He has it by the wrist: its arm comes down to where that hand of his is. The rest of it stays as tall as it was. */
+    private static BbModel.Posing reached(BbModel model, BbModel.Posing p, Vec3 at, float t) {
+        float k = ramp(t, CAUGHT - 2, 2) * (1 - ramp(t, PULLED + 1, 4));
+        var me = Minecraft.getInstance().player;
+        if (k <= 0 || me == null) return p;
+        double high = (HandPos.of(me, 1, false, 0).y - at.y) / Alive.SCALE;
+        float best = 0;
+        double miss = Double.MAX_VALUE;
+        float[] was = p.rot("arm_left");
+        if (was == null) return p;
+        // (In front of it, somewhere between its hip and its eyes; never round the back.)
+        for (int to = -112; to <= -40; to += 2) {
+            float d = (float) Math.toRadians(to) - was[0];
+            Vector3f wrist = model.locate("hand_left", arm(p, d), new Vector3f());
+            if (wrist == null) return p;
+            double off = Math.abs(wrist.y - high) + 0.2 * Math.abs(d);
+            if (off < miss) {
+                miss = off;
+                best = d;
+            }
+        }
+        return arm(p, best * k);
+    }
+
+    private static BbModel.Posing arm(BbModel.Posing p, float more) {
+        return new BbModel.Posing() {
+            @Override
+            public float[] rot(String bone) {
+                float[] r = p.rot(bone);
+                return bone.equals("arm_left") && r != null ? new float[] {r[0] + more, r[1], r[2]} : r;
+            }
+
+            @Override
+            public float[] pos(String bone) {
+                return p.pos(bone);
+            }
+
+            @Override
+            public float[] scale(String bone) {
+                return p.scale(bone);
+            }
+
+            @Override
+            public BbModel.Warp warp(String bone) {
+                return p.warp(bone);
+            }
+        };
+    }
+
+    /** And it stands where that is its wrist. */
     private static Vec3 held(BbModel model, BbModel.Posing pose, Vec3 at, float t) {
         float k = ramp(t, CAUGHT - 2, 2) * (1 - ramp(t, PULLED + 1, 4));
         var me = Minecraft.getInstance().player;
@@ -240,7 +289,7 @@ final class KingTakesOverScene extends Scene {
         Vector3f wrist = model.locate("hand_left", pose, new Vector3f());
         if (wrist == null) return Vec3.ZERO;
         wrist.mul(Alive.SCALE).rotateY((float) Math.toRadians(180 - alive.facing()));
-        Vec3 off = HandPos.of(me, 1, false, 0).subtract(at.add(wrist.x, wrist.y, wrist.z));
+        Vec3 off = HandPos.of(me, 1, false, 0).subtract(at.add(wrist.x, wrist.y, wrist.z)).multiply(1, 0, 1);
         return off.length() > 1.2 ? off.normalize().scale(1.2 * k) : off.scale(k);
     }
 
@@ -277,7 +326,7 @@ final class KingTakesOverScene extends Scene {
         Vec3 where = dev.rick.jjk.sanctum.KingTakesOver.curse(t);
         PoseFrame f = look == PLAIN ? clips(t, look) : null;
         if (model == null || look == PLAIN && f == null) return;
-        BbModel.Posing pose = look == PLAIN ? RikaRenderer.posing(f) : live(level, s, model, where, t);
+        BbModel.Posing pose = look == PLAIN ? RikaRenderer.posing(f) : reached(model, live(level, s, model, where, t), s.at(where), t);
         if (look == PLAIN && (t >= COMES - 40 && t < COMES || t < REARS)) where = where.add(0, 0.03 * Math.abs(Math.sin(t * 0.3)), 0);
         int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(s.at(where.x, 1.5, where.z - 1.5)));
         at(ps, cam, s, where);
