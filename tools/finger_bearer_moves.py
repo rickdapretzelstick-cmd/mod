@@ -74,7 +74,8 @@ def legs(p, seed):
         x, y, z, pitch, turn = p['foot_' + s]
         # (Up on its toes the ankle is higher, and further on.)
         a = math.radians(max(pitch, 0))
-        goal[s] = np.array([HOME[s][0] + m * x, 1.2 + y + 2.6 * math.sin(a), HOME[s][2] + z - 2.6 * (1 - math.cos(a))])
+        on, out_ = 2.6 * (1 - math.cos(a)), math.radians(turn)
+        goal[s] = np.array([HOME[s][0] + m * (x + on * math.sin(out_)), 1.2 + y + 2.6 * math.sin(a), HOME[s][2] + z - on * math.cos(out_)])
     hips = {s: c + T @ (at('leg_' + s) - c) + shift * (-1, 1, 1) * (-1, 1, 1) for s in SIDES}
     most = 16.3
     low = 0.0
@@ -104,9 +105,39 @@ def legs(p, seed):
     return out
 
 
-def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, travel=0.0):
+# ---- A blow, from the floor up. It steps, and the foot is down before the fist is there; the back leg pushes, up on the ball of its
+# foot, which turns with it; the hip goes, then the shoulder on that side, and the arm last, straight behind its knuckles.
+
+def foot(out=0.0, ahead=0.0, turn=10.0, heel=0.0, up=0.0):
+    """A foot by where the ball of it is: turning, or with its heel off the floor, it stays there."""
+    a = math.radians(turn)
+    return (out - 2.6 * math.sin(a), up, -(ahead + 2.6 * (1 - math.cos(a))), heel, turn)
+
+
+def aim(p, side, to, bend=4.0, out=0.0):
+    """Its fist to a place (to its left, up, ahead), or as near as that arm goes, its elbow bent so far and held so far out."""
+    got = legs(p, {})['body']
+    T = M('body', got['rot'])
+    chest = T @ M('torso', p['torso'])
+    c = at('body') + np.array([-got['pos'][0], got['pos'][1], got['pos'][2]])
+    a, f, w = 'arm_' + side, 'forearm_' + side, 'wrist_' + side
+    m = 1 if side == 'left' else -1
+    s = c + T @ (at('torso') - at('body')) + chest @ (at(a) - at('torso'))
+    low = M(f, (-bend, 0, 0)) @ (at(w) - at(f))
+    want = np.array([to[0], to[1], -to[2]], float) - s
+
+    def miss(v):
+        d = chest @ M(a, v) @ (at(f) - at(a) + low)
+        # (Which way, before how far.)
+        return np.concatenate([(d / np.linalg.norm(d) - want / np.linalg.norm(want)) * 30, [.02 * (v[2] - m * out)]])
+    v = least_squares(miss, (-75, 0, m * out), bounds=((-175, -100, -100), (60, 100, 100))).x
+    return dict(p) | {a: [float(x) for x in v], f: [-bend, 0, 0]}
+
+
+def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, travel=0.0, late=1.0, step=STEP, planted=False):
     """keys: [(time, pose)]. shake: [(from, to, how much)]. travel: how fast the ground goes by under it (units a second,
-    for the cloth). drum: how much its fingers fidget, degrees."""
+    for the cloth). drum: how much its fingers fidget, degrees. late: how much later than its hips the rest of it is, of what is usual (a blow
+    says itself what goes when). planted: where its feet are goes with it, and the game puts them there, on whatever the ground is."""
     keys = sorted(keys, key=lambda k: k[0])
     if loop:
         keys = [(t - ms, p) for t, p in keys] + keys + [(t + ms, p) for t, p in keys]
@@ -114,10 +145,10 @@ def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, 
     line = {n: PchipInterpolator(times, np.array([p[n] for _, p in keys], float), extrapolate=False) for n in REST}
 
     def value(n, t):
-        t = t - LATE.get(n.split('_')[0], 0)
+        t = t - LATE.get(n.split('_')[0], 0) * late
         return line[n](t if loop else min(max(t, times[0]), times[-1]))
     seed, out, swing, speed, was = {}, [], [0.0, 0.0], [0.0, 0.0], None
-    around = list(range(0, ms + 1, STEP))
+    around = list(range(0, ms + 1, step))
     wrist = {s: np.zeros((2, 2)) for s in SIDES}        # (how far its hand is behind its arm, and how fast that is changing)
     arm_was = {}
     for lap in range(2 if loop else 1):     # (The cloth has to have been swinging already.)
@@ -147,15 +178,16 @@ def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, 
                 arm, fore, hand = [np.array(p[n + s], float) for n in ('arm_', 'forearm_', 'hand_')]
                 # A hand is loose on the end of its arm: left behind when the arm goes, and thrown on past it when the arm stops.
                 now = np.array([arm[0] + fore[0], arm[2] + fore[2]])
-                v = (now - arm_was.get(s, now)) / (STEP / 1000)
+                v = (now - arm_was.get(s, now)) / (step / 1000)
                 arm_was[s] = now
                 for _ in range(5):
-                    h = STEP / 5000
+                    h = step / 5000
                     wrist[s][1] += ((np.clip(-v * .075, -38, 38) - wrist[s][0]) * 190 - wrist[s][1] * 15) * h
                     wrist[s][0] += wrist[s][1] * h
-                late = np.clip(wrist[s][0], -42, 42)
+                # (A fist is not: it is straight on the end of its arm.)
+                loose = np.clip(wrist[s][0], -42, 42) * (1 - .9 * float(np.clip((p['curl_' + s][0] - 50) / 30, 0, 1)) * planted)
                 got['arm_' + s], got['forearm_' + s] = {'rot': arm}, {'rot': fore}
-                got['wrist_' + s] = {'rot': hand + (late[0], 0, late[1] * .7)}
+                got['wrist_' + s] = {'rot': hand + (loose[0], 0, loose[1] * .7)}
                 got['hand_' + s] = {'rot': [0, -m * p['twist_' + s][0], 0]}
                 for i in range(1, 6):
                     # They close from the little one in, and open the same way; the ends of them last.
@@ -166,25 +198,29 @@ def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, 
                     # (Pointing, the first one stays out of it.)
                     near, far = [q * (1 - float(np.clip(value('point_' + s, t - 60)[0], 0, 1.1)) * (i == 1)) for q in (near, far)]
                     fid = drum * max(0, math.sin(beat)) ** 3
-                    k = np.clip(near * (1 + .10 * (i - 2.5) if i < 5 else .6) + fid - late[0] * .35, -12, 88)
-                    e = np.clip(far * (1.15 if i < 5 else 1) + fid * .6 - late[0] * .5, -6, 95)
+                    k = np.clip(near * (1 + .10 * (i - 2.5) if i < 5 else .6) + fid - loose[0] * .35, -12, 88)
+                    e = np.clip(far * (1.15 if i < 5 else 1) + fid * .6 - loose[0] * .5, -6, 95)
                     got['finger_%s_%d' % (s, i)] = {'rot': [-k, 0, m * sp * ((2.5 - i) * .55 if i < 5 else 1.0)]}
                     got['claw_%s_%d' % (s, i)] = {'rot': [-e, 0, 0]}
             # The cloth: down is down, whatever its hips do; it trails; and a knee lifts it.
             here = np.array(got['body']['pos'])[2]
-            v = (0 if was is None else (here - was) / (STEP / 1000)) - travel
+            v = (0 if was is None else (here - was) / (step / 1000)) - travel
             was = here
             for i in range(2):
                 aim = -v * .42 - p['body'][0]
                 knees = [got['leg_' + s]['rot'][0] - 3 for s in SIDES]
-                speed[i] += ((aim - swing[i]) * 60 - speed[i] * 8) * STEP / 1000
-                swing[i] += speed[i] * STEP / 1000
+                speed[i] += ((aim - swing[i]) * 60 - speed[i] * 8) * step / 1000
+                swing[i] += speed[i] * step / 1000
                 edge = min(knees) * .85 if i == 0 else max(knees) * .8
                 if i == 0 and swing[i] > edge or i == 1 and swing[i] < edge:
                     swing[i], speed[i] = edge, 0
             got['cloth'], got['cloth_back'] = {'rot': [swing[0], 0, 0]}, {'rot': [swing[1], 0, 0]}
             hang = lambda a, k: {'rot': [float(np.clip(-a * .55 - k * .04, -50, 50)), 0, 0]}  # noqa: E731
             got['cloth_tip'], got['cloth_back_tip'] = hang(swing[0], speed[0]), hang(swing[1], speed[1])
+            if planted:
+                for s, m in (('left', 1), ('right', -1)):
+                    x, y, z, pitch, turn = p['foot_' + s]
+                    got['plant_' + s] = {'pos': [HOME[s][0] + m * x, y, HOME[s][2] + z], 'rot': [pitch, turn * m, 0]}
             out.append((t, {n: {c: [float(x) for x in v] for c, v in ch.items()} for n, ch in got.items()}))
     if loop:
         out[-1] = (ms, out[0][1])
@@ -194,6 +230,27 @@ def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, 
 # ---------------------------------------------------------------- the poses
 
 LOOSE = dict(arm=(4, 0, 5), forearm=(-14, 0, 0), hand=(6, 0, 0), curl=16, foot=(.7, 0, 0, 0, 12))
+
+
+def blow(**k):
+    """A pose of a blow: its eyes stay on you, whichever way the rest of it is turned; fists where nothing else is said."""
+    p = pose(**dict(curl=84, at=(0, -.3, 0)) | k)
+    p['head'][1] = float(np.clip(-(p['body'][1] + p['torso'][1]) * .96, -66, 66))
+    return p
+
+
+def _of(p):
+    return {n: tuple(v) for n, v in p.items()}
+
+
+# A fist that isn't busy: up by its ribs, where the next one comes from.
+def chamber(side, far=0.0):
+    m = 1 if side == 'left' else -1
+    return {'arm_' + side: (22 + far, 0, m * 13), 'forearm_' + side: (-104, 0, 0)}
+
+
+def guard(side):
+    return {'arm_' + side: (-34, 0, 4 if side == 'left' else -4), 'forearm_' + side: (-112, 0, 0)}
 
 
 def idle():
@@ -219,13 +276,13 @@ def taunt():
 def blast():
     """One hand, in no hurry, palm out; its fingers spread as what it has gathers there; and it lets go. It lets go at 900."""
     R_ = dict(arm_left=(6, 0, 7), forearm_left=(-20, 0, 0), curl_left=26, foot_left=(1.0, 0, 1.2, 0, 24), foot_right=(.9, 0, -2.4, 0, 8))
-    draw = pose(**LOOSE | R_ | dict(at=(-.4, -.7, .5), body=(-2, 10, 0), torso=(-3, 14, 2), head=(4, -22, 6), arm_right=(-38, 0, -10), forearm_right=(-78, 0, 0), hand_right=(10, 0, 0), curl_right=58, twist_right=40))
-    out = pose(**LOOSE | R_ | dict(at=(-.2, -.9, -.5), body=(2, -8, 0), torso=(-4, -14, -2), head=(10, 20, 15), arm_right=(-84, 0, 6), forearm_right=(-8, 0, 0), hand_right=(-66, 0, 0), curl_right=20, spread_right=6, twist_right=86, jaw=4))
-    full = pose(**LOOSE | R_ | dict(at=(-.2, -1.1, -.6), body=(3, -9, 0), torso=(-5, -17, -2), head=(10, 23, 24), arm_right=(-86, 0, 6), forearm_right=(-6, 0, 0), hand_right=(-74, 0, 0), curl_right=-2, spread_right=17, twist_right=86, jaw=11))
-    kick = pose(**LOOSE | R_ | dict(at=(0, -1.5, 1.2), body=(-5, 0, 0), torso=(-9, 4, 2), head=(6, 4, 10), arm_right=(-97, 0, -2), forearm_right=(-30, 0, 0), hand_right=(-78, 0, 0), curl_right=6, spread_right=20, twist_right=86, jaw=26))
-    lean = pose(**LOOSE | R_ | dict(at=(-.1, -1.3, .1), body=(1, -5, 0), torso=(-5, -10, 0), head=(9, 14, 14), arm_right=(-88, 0, 4), forearm_right=(-14, 0, 0), hand_right=(-72, 0, 0), curl_right=4, spread_right=17, twist_right=86, jaw=18))
+    draw = pose(**LOOSE | R_ | dict(at=(-.4, -.7, .5), body=(-2, -10, 0), torso=(-3, -16, 2), head=(4, 25, 6), arm_right=(-38, 14, -10), forearm_right=(-78, 0, 0), hand_right=(10, 0, 0), curl_right=58, twist_right=40))
+    out = pose(**LOOSE | R_ | dict(at=(-.2, -.9, -.5), body=(2, 9, 0), torso=(-4, 15, -2), head=(10, -23, 15), arm_right=(-84, -22, 0), forearm_right=(-8, 0, 0), hand_right=(-66, 0, 0), curl_right=20, spread_right=6, twist_right=86, jaw=4))
+    full = pose(**LOOSE | R_ | dict(at=(-.2, -1.1, -.6), body=(3, 11, 0), torso=(-5, 19, -2), head=(10, -28, 24), arm_right=(-86, -27, 0), forearm_right=(-6, 0, 0), hand_right=(-74, 0, 0), curl_right=-2, spread_right=17, twist_right=86, jaw=11))
+    kick = pose(**LOOSE | R_ | dict(at=(0, -1.5, 1.2), body=(-5, 0, 0), torso=(-9, -4, 2), head=(6, 4, 10), arm_right=(-97, 4, -2), forearm_right=(-30, 0, 0), hand_right=(-78, 0, 0), curl_right=6, spread_right=20, twist_right=86, jaw=26))
+    lean = pose(**LOOSE | R_ | dict(at=(-.1, -1.3, .1), body=(1, 5, 0), torso=(-5, 10, 0), head=(9, -14, 14), arm_right=(-88, -13, 0), forearm_right=(-14, 0, 0), hand_right=(-72, 0, 0), curl_right=4, spread_right=17, twist_right=86, jaw=18))
     drop = pose(**LOOSE | R_ | dict(at=(0, -.5, .2), torso=(-3, 2, 0), head=(9, 0, -14), arm_right=(-30, 0, -8), forearm_right=(-34, 0, 0), hand_right=(24, 0, 0), curl_right=30, twist_right=20, jaw=3))
-    return clip('blast', 2000, [(0, pose(**LOOSE | R_)), (260, draw), (520, out), (800, full), (880, full), (960, kick), (1120, lean), (1350, lean), (1700, drop), (2000, pose(**LOOSE | R_))], shake=[(520, 900, .9), (950, 1350, 1.4)], breath=.3, blend=100)
+    return clip('blast', 2000, [(0, pose(**LOOSE | R_)), (260, draw), (520, out), (800, full), (880, full), (960, kick), (1120, lean), (1350, lean), (1700, drop), (2000, pose(**LOOSE | R_))], shake=[(520, 900, .9), (950, 1350, 1.4)], breath=.3, blend=100, planted=True)
 
 
 def gait(ms, stride, lift, lean, arms, bounce, run=False, back=False):
@@ -278,12 +335,15 @@ def doubt():
 
 
 def swipe():
-    """A hand like a hook, from behind its hip and right through; and it was not there. It goes on round after it."""
-    wind = pose(body=(0, 22, 0), at=(-.4, -.3, .5), torso=(-4, 36, -6), head=(0, -48, 0), jaw=30, arm_right=(28, 0, -66), forearm_right=(-50, 0, 0), curl_right=34, spread_right=14, hand_right=(-30, 0, 0), arm_left=(-52, 0, 10), forearm_left=(-60, 0, 0), foot_left=(1.1, 0, -2.6, 0, 8), foot_right=(1.2, 0, 2.2, 16, 24))
-    hit = pose(body=(2, -18, 0), at=(.4, -.4, -.8), torso=(2, -34, 4), head=(4, 30, 0), jaw=46, arm_right=(-78, 18, -16), forearm_right=(-16, 0, 0), curl_right=20, spread_right=10, arm_left=(26, 0, 30), forearm_left=(-40, 0, 0), foot_left=(1.1, 0, -2.6, 0, 8), foot_right=(1.2, 0, 2.2, 38, 24))
-    past = pose(body=(3, -30, -3), at=(.6, -.5, -1.0), torso=(5, -48, 8), head=(-4, 46, -6), jaw=34, arm_right=(-52, 52, 0), forearm_right=(-34, 0, 0), curl_right=40, arm_left=(44, 0, 42), forearm_left=(-24, 0, 0), foot_left=(1.1, 0, -2.6, 0, 8), foot_right=(1.2, 0, 2.2, 50, 24))
-    turn = pose(body=(2, -20, 0), at=(.5, -.4, -.8), torso=(0, -26, 2), head=(-4, 44, -10), jaw=12, arm_right=(-28, 24, -6), forearm_right=(-36, 0, 0), curl_right=30, arm_left=(10, 0, 18), forearm_left=(-36, 0, 0), foot_left=(1.1, 0, -2.6, 0, 8), foot_right=(1.2, 0, 2.2, 20, 24))
-    return clip('swipe', 1600, [(0, wind), (90, wind), (210, hit), (360, past), (620, past), (1600, turn)], breath=.3, blend=80)
+    """A hand like a hook, from behind its hip and right through, its back foot turning with it; and it was not there. It goes on round after it."""
+    front = foot(.6, 4.6, 8)
+    wind = blow(at=(-.4, -.7, 1.3), body=(0, -20, 0), torso=(-4, -34, 4), head=(0, 0, 0), jaw=30, arm_right=(28, 0, -66), forearm_right=(-50, 0, 0), curl_right=34, spread_right=14, hand_right=(-30, 0, 0), arm_left=(-52, 0, 10), forearm_left=(-60, 0, 0), foot_left=front, foot_right=foot(1.0, -3.4, 48))
+    hips = blow(**_of(wind) | dict(at=(.1, -.9, -1.2), body=(1, 14, 0), torso=(-2, -20, 2), head=(3, 0, 0), jaw=40, arm_right=(4, 0, -72), forearm_right=(-46, 0, 0), foot_right=foot(1.0, -3.4, 26, 22)))
+    hit = blow(at=(.5, -1.2, -2.8), body=(2, 28, 0), torso=(2, 22, -2), head=(4, 0, 0), jaw=46, **chamber('left'), foot_left=front, foot_right=foot(1.0, -3.4, 4, 38))
+    hit = aim(hit, 'right', (0, 24, 22), 22, 40) | dict(curl_right=[20], spread_right=[10])
+    past = blow(at=(.8, -1.4, -3.1), body=(3, 40, 2), torso=(3, 46, -4), head=(-4, 0, -6), jaw=34, arm_right=(-62, 30, 0), forearm_right=(-40, 0, 0), curl_right=40, **chamber('left', 14), foot_left=front, foot_right=foot(1.0, -3.4, -6, 46))
+    turn = blow(at=(.5, -.6, -1.4), body=(1, 20, 0), torso=(-2, 24, -2), head=(-4, 0, -10), jaw=12, arm_right=(-28, 10, -6), forearm_right=(-36, 0, 0), curl_right=30, arm_left=(10, 0, 18), forearm_left=(-36, 0, 0), curl_left=40, foot_left=front, foot_right=foot(1.0, -3.0, 14, 16))
+    return clip('swipe', 1600, [(0, wind), (90, wind), (150, hips), (210, hit), (330, past), (620, past), (1600, turn)], breath=.3, blend=80, late=.15, step=25)
 
 
 def seize():
@@ -349,55 +409,73 @@ def beckon():
 
 def poke():
     """You are behind your arms. It taps on them, as on a door; twice; has a look at what that did; and then flicks them out of the way, at 1000."""
-    ready = dict(torso=(-3, 8, 0), head=(16, -8, 20), jaw=2, arm_right=(-60, 10, 0), forearm_right=(-52, 0, 0), twist_right=10, curl_right=84, point_right=1.0)
-    tap = dict(ready) | dict(torso=(0, -3, 0), head=(14, 2, 20), arm_right=(-70, 18, 0), forearm_right=(-20, 0, 0))
-    look = dict(ready) | dict(torso=(-7, 6, 0), head=(18, -6, -24), jaw=8)
-    cock = dict(ready) | dict(point_right=0, arm_right=(-66, 10, 0), forearm_right=(-34, 0, 0), hand_right=(-30, 0, 0), jaw=3)
-    flick = dict(ready) | dict(torso=(1, -6, 0), head=(13, 6, 14), arm_right=(-72, 20, 0), forearm_right=(-14, 0, 0), hand_right=(14, 0, 0), curl_right=0, spread_right=14, jaw=20)
+    ready = dict(torso=(-3, -8, 0), head=(16, 8, 20), jaw=2, arm_right=(-60, 24, 0), forearm_right=(-52, 0, 0), twist_right=10, curl_right=84, point_right=1.0)
+    tap = dict(ready) | dict(torso=(0, 7, 0), head=(14, -7, 20), arm_right=(-70, 10, 0), forearm_right=(-20, 0, 0))
+    look = dict(ready) | dict(torso=(-7, -6, 0), head=(18, 6, -24), jaw=8)
+    cock = dict(ready) | dict(point_right=0, arm_right=(-66, 24, 0), forearm_right=(-34, 0, 0), hand_right=(-30, 0, 0), jaw=3)
+    flick = dict(ready) | dict(torso=(1, 10, 0), head=(13, -10, 14), arm_right=(-72, 8, 0), forearm_right=(-14, 0, 0), hand_right=(14, 0, 0), curl_right=0, spread_right=14, jaw=20)
     P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
     return clip('poke', 1600, [(0, pose(**LOOSE)), (230, P_(ready)), (330, P_(tap)), (430, P_(ready)), (520, P_(ready)), (600, P_(tap)), (690, P_(ready)), (820, P_(look)), (900, P_(cock)), (965, P_(cock)), (1010, P_(flick)), (1200, P_(flick)), (1600, pose(**LOOSE))], breath=.1, blend=60)
 
 
 def stop():
-    """A punch with all of it behind it, and it isn't one: it stops at the end of your nose. It waits to see what you make of that; and
-    then, at 1000, one finger."""
-    wind = dict(torso=(-5, 30, -3), head=(9, -30, 0), jaw=12, arm_right=(34, 0, -24), forearm_right=(-96, 0, 0), curl_right=84, arm_left=(-34, 0, 8), forearm_left=(-40, 0, 0))
-    out = dict(torso=(-1, -28, 2), head=(10, 28, 0), jaw=2, arm_right=(-80, 41, 0), forearm_right=(-4, 0, 0), curl_right=86, arm_left=(18, 0, 16), forearm_left=(-40, 0, 0))
-    hold = dict(out) | dict(head=(13, 26, 26), jaw=7)
-    laugh = dict(out) | dict(head=(9, 26, 30), jaw=18)
-    flick = dict(hold) | dict(curl_right=2, spread_right=12, hand_right=(16, 0, 0), jaw=22)
-    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('stop', 1700, [(0, P_(wind)), (110, P_(wind)), (200, P_(out)), (480, P_(out)), (660, P_(hold)), (780, P_(laugh)), (880, P_(hold)), (960, P_(hold)), (1010, P_(flick)), (1220, P_(flick)), (1700, pose(**LOOSE))], breath=.1, blend=20)
+    """A punch with all of it behind it, back heel to knuckles, and it isn't one: it stops at the end of your nose, and every bit of it with it. It
+    waits to see what you make of that; and then, at 1000, one finger."""
+    front = foot(.4, 3.6, 8)
+    wind = blow(at=(-.5, -.7, 1.3), body=(0, -16, 0), torso=(-4, -26, 0), head=(8, 0, 0), jaw=12, foot_left=front, foot_right=foot(.9, -3.6, 48), **chamber('right', 8), **guard('left'))
+    push = blow(at=(.1, -.8, -.9), body=(1, 14, 0), torso=(-3, -14, 0), head=(8, 0, 0), jaw=8, foot_left=front, foot_right=foot(.9, -3.6, 28, 20), **chamber('right'), **guard('left'))
+    out = blow(at=(.5, -1.1, -2.7), body=(2, 27, 0), torso=(1, 26, 0), head=(10, 0, 0), jaw=2, foot_left=front, foot_right=foot(.9, -3.6, 6, 38), **guard('left'))
+    out = aim(out, 'right', (0, 25, 24), 3)
+    hold = dict(out) | dict(head=[13, out['head'][1], 20], jaw=[7])
+    laugh = dict(out) | dict(head=[9, out['head'][1], 24], jaw=[18])
+    flick = dict(hold) | dict(curl_right=[2], spread_right=[12], hand_right=[16, 0, 0], jaw=[22])
+    away = blow(at=(.3, -.4, -.8), body=(0, 8, 0), torso=(-5, 4, 0), head=(12, 0, 12), jaw=10, foot_left=front, foot_right=foot(.9, -1.6, 16, 10, up=.8), arm=(-10, 0, 8), forearm=(-40, 0, 0), curl=24)
+    return clip('stop', 1700, [(0, wind), (90, wind), (150, push), (210, out), (480, out), (660, hold), (780, laugh), (880, hold), (960, hold), (1010, flick), (1220, flick), (1460, away), (1700, pose(**LOOSE))], breath=.1, blend=20, late=.1, step=25, planted=True)
 
 
 def jab():
-    """Nothing; and then a fist, with no going back for it that anybody would call a wind-up. It is there at 300."""
-    sink = dict(torso=(-4, 22, -2), head=(6, -22, 0), jaw=0, arm_left=(-30, 0, 4), forearm_left=(-104, 0, 0), curl_left=88, arm_right=(8, 0, -12), forearm_right=(-60, 0, 0), curl_right=80)
-    hit = dict(torso=(2, 34, 2), head=(9, -34, 0), jaw=0, arm_left=(-82, -46, 0), forearm_left=(0, 0, 0), curl_left=88, arm_right=(30, 0, -20), forearm_right=(-70, 0, 0), curl_right=80)
-    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('jab', 900, [(0, pose(**LOOSE)), (110, P_(sink | dict(torso=(-4, -20, -2), head=(12, 20, 0)))), (220, P_(sink | dict(torso=(-4, -24, -2), head=(12, 24, 0)))), (300, P_(hit)), (460, P_(hit)), (900, pose(**LOOSE))], breath=.1, blend=20)
+    """Nothing; and then a fist, with no going back for it that anybody would call a wind-up. It pushes off its back foot, the front one comes
+    down, and the fist is there with that, at 300: one straight line from its heel to its knuckles. And back the way it went."""
+    back = foot(.7, -2.6, 42)
+    load = blow(at=(-.5, -.5, .9), body=(0, 7, 0), torso=(-3, 11, 0), head=(6, 0, 0), foot_left=foot(.3, 1.2, 6, up=.5), foot_right=back, **guard('right'), **guard('left'))
+    push = blow(at=(.1, -.7, -1.6), body=(1, -13, 0), torso=(-3, 1, 0), head=(6, 0, 0), foot_left=foot(.2, 5.6, 4, up=.5), foot_right=foot(.7, -2.6, 32, 18), **guard('right'), arm_left=(-46, 0, 7), forearm_left=(-84, 0, 0))
+    hit = blow(at=(.3, -1.0, -3.0), body=(2, -22, 0), torso=(1, -25, 0), head=(8, 0, 0), foot_left=foot(.2, 6.2, 4), foot_right=foot(.7, -2.6, 22, 32), **guard('right'))
+    hit = aim(hit, 'left', (0, 23.5, 24), 3)
+    sink = aim(blow(**_of(hit) | dict(at=(.3, -1.2, -3.3))), 'left', (0, 23.5, 24), 4)
+    snap = blow(at=(.2, -.8, -2.0), body=(0, -12, 0), torso=(-2, -8, 0), head=(10, 0, 4), foot_left=foot(.2, 6.2, 4), foot_right=foot(.7, -2.6, 30, 12), **guard('right'), arm_left=(-52, 0, 6), forearm_left=(-78, 0, 0))
+    step = blow(at=(-.3, -.4, .2), torso=(-4, 0, 0), head=(12, 0, 8), foot_left=foot(.5, 2.8, 8, up=1.0), foot_right=foot(.7, -2.0, 34), arm=(-8, 0, 8), forearm=(-50, 0, 0), curl=50)
+    return clip('jab', 900, [(0, pose(**LOOSE)), (100, load), (210, push), (290, hit), (400, sink), (530, snap), (690, step), (900, pose(**LOOSE))], breath=.1, blend=20, late=.15, step=25, planted=True)
 
 
 def swat():
-    """The back of its hand: its arm goes across it, slowly; stays there; and comes back through you at 500."""
-    across = dict(torso=(-4, 34, 4), head=(4, -34, 12), jaw=3, arm_right=(-58, 52, 0), forearm_right=(-88, 0, 0), hand_right=(-20, 0, 0), curl_right=30, arm_left=(8, 0, 12), forearm_left=(-24, 0, 0))
-    more = dict(across) | dict(torso=(-5, 40, 5), head=(13, -40, 16), jaw=8)
-    hit = dict(torso=(-1, -26, -6), head=(9, 26, 0), jaw=22, arm_right=(-78, -14, -30), forearm_right=(-6, 0, 0), hand_right=(10, 0, 0), curl_right=10, spread_right=12, arm_left=(-16, 0, 20), forearm_left=(-34, 0, 0))
-    past = dict(torso=(-5, -46, -8), head=(4, 44, -8), jaw=12, arm_right=(-40, -10, -84), forearm_right=(-10, 0, 0), hand_right=(24, 0, 0), curl_right=24, arm_left=(-24, 0, 18), forearm_left=(-40, 0, 0))
-    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('swat', 1400, [(0, pose(**LOOSE)), (220, P_(across)), (430, P_(more)), (505, P_(hit)), (590, P_(past)), (820, P_(past)), (1400, pose(**LOOSE))], breath=.1, blend=40)
+    """The back of its hand: its arm goes across it, slowly, and it sits back on the other leg; stays there; and then it steps through, its hips open, and
+    the arm comes round after them like the end of a whip. That is you, at 500."""
+    far = foot(.8, -1.8, 20)
+    across = blow(at=(.9, -.5, .7), body=(0, 12, 0), torso=(-4, 26, 2), head=(6, 0, 10), jaw=3, foot_left=far, foot_right=foot(.3, .6, 4, 16), arm_right=(-58, 52, 0), forearm_right=(-92, 0, 0), hand_right=(-16, 0, 0), curl_right=34, **chamber('left'))
+    more = blow(at=(1.1, -.8, 1.1), body=(0, 17, 0), torso=(-5, 33, 3), head=(13, 0, 15), jaw=8, foot_left=far, foot_right=foot(.3, .6, 4, 24), arm_right=(-60, 56, 0), forearm_right=(-98, 0, 0), hand_right=(-18, 0, 0), curl_right=30, **chamber('left'))
+    step = blow(at=(.1, -.8, -1.3), body=(0, -3, 0), torso=(-3, 26, 1), head=(10, 0, 4), jaw=14, foot_left=foot(.8, -1.8, 12, 12), foot_right=foot(.6, 5.0, 14, up=.35), arm_right=(-70, 48, 0), forearm_right=(-74, 0, 0), hand_right=(-22, 0, 0), curl_right=24, **chamber('left'))
+    hit = blow(at=(-.4, -1.1, -2.7), body=(1, -19, 0), torso=(-1, 2, -3), head=(9, 0, 0), jaw=22, foot_left=foot(.8, -1.8, 2, 28), foot_right=foot(.6, 5.4, 24), **chamber('left'))
+    hit = aim(hit, 'right', (-1, 25, 22), 8, 24) | dict(hand_right=[10, 0, 0], curl_right=[10], spread_right=[12])
+    past = blow(at=(-.7, -1.2, -2.9), body=(1, -32, 0), torso=(-4, -32, -5), head=(4, 0, -6), jaw=12, foot_left=foot(.8, -1.8, -8, 36), foot_right=foot(.6, 5.4, 32), arm_right=(-62, -18, -52), forearm_right=(-10, 0, 0), hand_right=(22, 0, 0), curl_right=24, **guard('left'))
+    rest = dict(past) | dict(torso=[-5, -28, -4], arm_right=[-44, -12, -50])
+    home = blow(at=(-.2, -.4, -.8), body=(0, -10, 0), torso=(-4, -8, -2), head=(10, 0, 4), jaw=4, foot_left=foot(.8, .2, 10, 12, up=.8), foot_right=foot(.6, 3.2, 20), arm=(-4, 0, 12), forearm=(-36, 0, 0), curl=24)
+    return clip('swat', 1400, [(0, pose(**LOOSE)), (220, across), (400, more), (455, step), (500, hit), (590, past), (820, rest), (1120, home), (1400, pose(**LOOSE))], breath=.1, blend=40, late=.15, step=25, planted=True)
 
 
 def catch():
-    """That is your fist, in its hand. It looks at it; it looks at you; and it gives you back, hard, at 900."""
-    out = dict(torso=(-5, 6, 0), head=(12, -6, 0), jaw=4, arm_left=(-58, -16, 0), forearm_left=(-22, 0, 0), hand_left=(-44, 0, 0), curl_left=18, spread_left=12, twist_left=60)
+    """That is your fist, in its hand. It looks at it; it looks at you; it sits back on its other leg, and gives you back, from there, at 900."""
+    still = dict(foot_left=foot(.4, 2.2, 8), foot_right=foot(.9, -2.8, 40))
+    out = dict(still) | dict(at=(0, -.4, 0), body=(0, -6, 0), torso=(-5, -6, 0), head=(12, 12, 0), jaw=4, arm_left=(-62, -2, 0), forearm_left=(-22, 0, 0), hand_left=(-44, 0, 0), curl_left=18, spread_left=12, twist_left=60)
     shut = dict(out) | dict(curl_left=58, spread_left=4)
-    look = dict(shut) | dict(head=(24, -14, 10), jaw=2)
-    you = dict(shut) | dict(head=(14, -6, -26), jaw=10)
-    load = dict(shut) | dict(torso=(-7, -12, 0), head=(4, 12, -20), arm_left=(-44, -10, 0), forearm_left=(-66, 0, 0))
-    give = dict(torso=(1, 22, 0), head=(10, -22, -10), jaw=24, arm_left=(-76, -34, 0), forearm_left=(-2, 0, 0), hand_left=(-70, 0, 0), curl_left=-4, spread_left=16, twist_left=70)
+    look = dict(shut) | dict(head=(24, 4, 10), jaw=2)
+    you = dict(shut) | dict(head=(14, 12, -26), jaw=10)
+    load = dict(shut) | dict(at=(-.5, -.8, 1.5), body=(0, 12, 0), torso=(-5, 20, 0), head=(6, -31, -14), arm_left=(-44, -10, 0), forearm_left=(-88, 0, 0), **chamber('right'))
+    push = dict(load) | dict(at=(.1, -.8, -.8), body=(1, -12, 0), torso=(-3, 8, 0), head=(8, 4, -10), foot_left=foot(.4, 4.4, 6, up=.5), foot_right=foot(.9, -2.8, 28, 20))
+    give = pose(**LOOSE | dict(at=(.3, -1.1, -2.8), body=(2, -24, 0), torso=(1, -26, 0), head=(10, 48, -6), jaw=24, curl_right=84, curl_left=-4, spread_left=16, twist_left=70, hand_left=(-70, 0, 0), foot_left=foot(.4, 5.2, 4), foot_right=foot(.9, -2.8, 8, 36)) | chamber('right', 8))
+    give = aim(give, 'left', (0, 23, 24), 4)
+    home = blow(at=(-.2, -.4, -.4), torso=(-4, -4, 0), head=(12, 0, 6), jaw=6, foot_left=foot(.5, 2.8, 8, up=.9), foot_right=foot(.9, -2.0, 24, 6), arm=(-6, 0, 8), forearm=(-36, 0, 0), curl=24)
     P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('catch', 1500, [(0, P_(out)), (60, P_(out)), (140, P_(shut)), (320, P_(look)), (480, P_(look)), (580, P_(you)), (740, P_(you)), (840, P_(load)), (905, P_(give)), (1100, P_(give)), (1500, pose(**LOOSE))], breath=.1, blend=10)
+    return clip('catch', 1500, [(0, P_(out)), (60, P_(out)), (140, P_(shut)), (320, P_(look)), (480, P_(look)), (580, P_(you)), (710, P_(you)), (810, P_(load)), (855, P_(push)), (900, give), (1100, give), (1300, home), (1500, pose(**LOOSE))], breath=.1, blend=10, late=.15, step=25, planted=True)
 
 
 def peer():
@@ -463,43 +541,54 @@ def sever():
 
 
 def punch():
-    """All of it goes into one fist, held back behind it, and it looks at you over its shoulder all the while. It goes at 1000; at 1300 that lands. Its
-    arm stays where it put it."""
-    feet = dict(foot_left=(1.0, 0, -2.6, 0, 8), foot_right=(1.3, 0, 2.6, 10, 26))
-    back = dict(feet) | dict(body=(0, 16, 0), at=(-.3, -.6, .8), torso=(-7, 34, -4), head=(14, -48, 0), jaw=4, arm_right=(40, 0, -30), forearm_right=(-92, 0, 0), curl_right=88, arm_left=(-62, 0, 12), forearm_left=(-20, 0, 0), curl_left=8, spread_left=14)
-    full = dict(back) | dict(torso=(-10, 42, -5), head=(16, -56, 4), jaw=16, arm_right=(50, 0, -34), at=(-.4, -.9, 1.1))
-    hit = dict(feet) | dict(body=(2, -16, 0), at=(.2, -1.0, -1.6), torso=(0, -36, 3), head=(12, 46, 0), jaw=32, arm_right=(-66, 38, 0), forearm_right=(-2, 0, 0), curl_right=90, arm_left=(36, 0, 26), forearm_left=(-44, 0, 0), foot_right=(1.3, 0, 2.6, 34, 26))
-    stay = dict(hit) | dict(torso=(-2, -32, 2), head=(18, 38, 12), jaw=6)
-    look = dict(hit) | dict(torso=(-4, -28, 2), head=(22, 30, -10), jaw=2)
-    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('punch', 2500, [(0, pose(**LOOSE)), (260, P_(back)), (700, P_(full)), (1150, P_(full)), (1260, P_(hit)), (1500, P_(hit)), (1750, P_(stay)), (2050, P_(look)), (2500, pose(**LOOSE))], shake=[(500, 1150, 1.1), (1260, 1450, 1.6)], breath=.1, blend=60)
+    """All of it goes into one fist, held back behind it, its weight down on that leg, and it looks at you over its shoulder all the while. It goes at
+    1120: it steps, its back leg drives, its hips come round, and its shoulder; and at 1300, last, its fist, with all of that behind it. Its arm stays
+    where it put it."""
+    there = foot(.5, 7.0, 6)
+    set_ = blow(at=(-.3, -.7, 1.2), body=(0, -18, 0), torso=(-6, -26, 0), head=(12, 0, 0), jaw=4, foot_left=foot(.3, 3.4, 8), foot_right=foot(1.1, -3.6, 52), **chamber('right', 10), arm_left=(-76, 34, 0), forearm_left=(-14, 0, 0), curl_left=8, spread_left=14)
+    full = blow(at=(-.6, -1.5, 2.4), body=(-1, -24, 0), torso=(-8, -34, 0), head=(14, 0, 4), jaw=16, foot_left=foot(.3, 3.4, 8, 10), foot_right=foot(1.1, -3.6, 54), **chamber('right', 26), arm_left=(-80, 42, 0), forearm_left=(-8, 0, 0), curl_left=4, spread_left=16)
+    step = blow(at=(-.1, -1.2, -.4), body=(1, -14, 0), torso=(-5, -36, 0), head=(10, 0, 0), jaw=22, foot_left=foot(.5, 6.4, 6, up=.9), foot_right=foot(1.1, -3.6, 42, 18), **chamber('right', 22), arm_left=(-66, 26, 0), forearm_left=(-40, 0, 0), curl_left=40)
+    hips = blow(at=(.3, -1.5, -2.6), body=(2, 20, 0), torso=(-2, -18, 0), head=(10, 0, 0), jaw=28, foot_left=there, foot_right=foot(1.1, -3.6, 18, 34), **chamber('right'), arm_left=(-36, 0, 8), forearm_left=(-90, 0, 0))
+    hit = blow(at=(.5, -1.9, -4.0), body=(4, 34, 0), torso=(3, 30, 0), head=(8, 0, 0), jaw=34, curl_right=90, foot_left=there, foot_right=foot(1.1, -3.6, 2, 46), **chamber('left', 6))
+    hit = aim(hit, 'right', (0, 21, 24), 2)
+    deep = blow(**_of(hit) | dict(at=(.6, -2.2, -4.5), body=(5, 38, 0), torso=(4, 36, 0)))
+    deep = aim(deep, 'right', (1.5, 20, 24), 3)
+    stay = dict(deep) | dict(head=[16, deep['head'][1] + 6, 12], jaw=[6])
+    look = dict(hit) | dict(head=[20, hit['head'][1] + 10, -10], jaw=[2])
+    home = blow(at=(.3, -.5, -1.2), body=(0, 10, 0), torso=(-4, 6, 0), head=(14, 0, -6), jaw=2, foot_left=foot(.5, 7.0, 10), foot_right=foot(.8, 1.0, 14, 14, up=1.1), arm=(-8, 0, 10), forearm=(-36, 0, 0), curl=34)
+    return clip('punch', 2500, [(0, pose(**LOOSE)), (260, set_), (700, full), (1110, full), (1190, step), (1240, hips), (1295, hit), (1380, deep), (1560, deep), (1750, stay), (2000, look), (2250, home), (2500, pose(**LOOSE))], shake=[(500, 1110, 1.1), (1300, 1480, 1.6)], breath=.1, blend=60, late=.15, step=25, planted=True)
 
 
 def pour():
     """As its blast; only it doesn't stop. From 800 to 3000 it leans on it, and its other arm opens: look at that, will you."""
     R_ = dict(foot_left=(1.0, 0, 1.2, 0, 24), foot_right=(1.1, 0, -2.4, 0, 8))
-    draw = dict(R_) | dict(at=(-.4, -.7, .5), body=(-2, 10, 0), torso=(-4, 14, 2), head=(6, -22, 6), arm_right=(-38, 0, -10), forearm_right=(-78, 0, 0), hand_right=(10, 0, 0), curl_right=64, twist_right=40, arm_left=(6, 0, 7))
-    full = dict(R_) | dict(at=(-.2, -1.1, -.4), body=(2, -9, 0), torso=(-6, -17, -2), head=(12, 23, 24), arm_right=(-86, 0, 6), forearm_right=(-6, 0, 0), hand_right=(-74, 0, 0), curl_right=-2, spread_right=17, twist_right=86, jaw=8, arm_left=(6, 0, 10))
-    kick = dict(full) | dict(at=(0, -1.5, 1.3), body=(-5, 0, 0), torso=(-11, 2, 2), head=(8, 6, 10), arm_right=(-97, 0, -2), forearm_right=(-28, 0, 0), hand_right=(-78, 0, 0), jaw=28)
-    a = dict(full) | dict(at=(0, -1.2, .4), body=(-1, -4, 0), torso=(-9, -9, 2), head=(10, 13, 16), arm_right=(-90, 0, 3), forearm_right=(-14, 0, 0), hand_right=(-74, 0, 0), jaw=22, arm_left=(0, 0, 52), forearm_left=(-20, 0, 10), curl_left=12, spread_left=15)
-    b = dict(a) | dict(torso=(-11, -6, -3), head=(6, 10, -14), jaw=36, arm_left=(4, 0, 68), forearm_left=(-10, 0, 16))
+    draw = dict(R_) | dict(at=(-.4, -.7, .5), body=(-2, -10, 0), torso=(-4, -16, 2), head=(6, 25, 6), arm_right=(-38, 14, -10), forearm_right=(-78, 0, 0), hand_right=(10, 0, 0), curl_right=64, twist_right=40, arm_left=(6, 0, 7))
+    full = dict(R_) | dict(at=(-.2, -1.1, -.4), body=(2, 11, 0), torso=(-6, 19, -2), head=(12, -28, 24), arm_right=(-86, -27, 0), forearm_right=(-6, 0, 0), hand_right=(-74, 0, 0), curl_right=-2, spread_right=17, twist_right=86, jaw=8, arm_left=(6, 0, 10))
+    kick = dict(full) | dict(at=(0, -1.5, 1.3), body=(-5, 0, 0), torso=(-11, -2, 2), head=(8, 2, 10), arm_right=(-97, 2, -2), forearm_right=(-28, 0, 0), hand_right=(-78, 0, 0), jaw=28)
+    a = dict(full) | dict(at=(0, -1.2, .4), body=(-1, 4, 0), torso=(-9, 9, 2), head=(10, -13, 16), arm_right=(-90, -12, 0), forearm_right=(-14, 0, 0), hand_right=(-74, 0, 0), jaw=22, arm_left=(0, 0, 52), forearm_left=(-20, 0, 10), curl_left=12, spread_left=15)
+    b = dict(a) | dict(torso=(-11, 6, -3), head=(6, -10, -14), jaw=36, arm_left=(4, 0, 68), forearm_left=(-10, 0, 16))
     drop = dict(R_) | dict(at=(0, -.5, .2), torso=(-4, 2, 0), head=(12, 0, -14), arm_right=(-30, 0, -8), forearm_right=(-34, 0, 0), hand_right=(24, 0, 0), curl_right=30, twist_right=20, jaw=4)
     P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('pour', 3800, [(0, pose(**LOOSE)), (230, P_(draw)), (480, P_(full)), (760, P_(full)), (860, P_(kick)), (1100, P_(a)), (1700, P_(b)), (2250, P_(a)), (2800, P_(b)), (3000, P_(a)), (3350, P_(drop)), (3800, pose(**LOOSE))], shake=[(480, 800, .9), (850, 3000, 1.7)], breath=.2, blend=80)
+    return clip('pour', 3800, [(0, pose(**LOOSE)), (230, P_(draw)), (480, P_(full)), (760, P_(full)), (860, P_(kick)), (1100, P_(a)), (1700, P_(b)), (2250, P_(a)), (2800, P_(b)), (3000, P_(a)), (3350, P_(drop)), (3800, pose(**LOOSE))], shake=[(480, 800, .9), (850, 3000, 1.7)], breath=.2, blend=80, planted=True)
 
 
 def drive():
-    """A hand out of nowhere, at 300, and it has you up by the collar; its head goes over on one side: well? At 850 they are both gone; and at 950 there
-    was a wall. It lets you drop off it, and lets its hand hang open."""
-    feet = dict(foot_left=(1.0, 0, -1.8, 0, 8), foot_right=(1.2, 0, 2.0, 14, 24))
-    reach = dict(torso=(-3, 20, 0), head=(10, -20, 0), jaw=2, arm_left=(-30, 0, 6), forearm_left=(-80, 0, 0), hand_left=(-20, 0, 0), curl_left=4, spread_left=16, arm_right=(6, 0, -8))
-    has = dict(torso=(-3, 16, 0), head=(10, -16, 0), jaw=4, arm_left=(-98, -18, 0), forearm_left=(-10, 0, 0), hand_left=(-16, 0, 0), curl_left=62, spread_left=4, arm_right=(8, 0, -10))
-    well = dict(has) | dict(torso=(-7, 12, 3), head=(8, -10, 28), jaw=18)
-    go = dict(has) | dict(feet) | dict(at=(0, -.8, -1.2), body=(6, 0, 0), torso=(4, 24, 0), head=(4, -22, 0), jaw=30, arm_left=(-96, -26, 0), forearm_left=(0, 0, 0))
-    there = dict(go) | dict(at=(0, -1.0, -1.6), torso=(2, 28, 2), jaw=40)
-    done = dict(feet) | dict(torso=(-7, 6, 0), head=(20, -6, 14), jaw=8, arm_left=(-58, -6, 0), forearm_left=(-26, 0, 0), hand_left=(22, 0, 0), curl_left=2, spread_left=15)
-    P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('drive', 2100, [(0, pose(**LOOSE)), (170, P_(reach)), (270, P_(has)), (420, P_(has)), (620, P_(well)), (770, P_(well)), (860, P_(go)), (950, P_(there)), (1200, P_(there)), (1550, P_(done)), (2100, pose(**LOOSE))], shake=[(930, 1200, 1.5)], breath=.1, blend=30)
+    """A hand out of nowhere, a step behind it, at 300, and it has you up by the collar; its head goes over on one side: well? It sits back; at 850 they
+    are both gone, off its back leg; and at 950 there was a wall. It lets you drop off it, and lets its hand hang open."""
+    feet = dict(foot_left=foot(.4, 4.0, 6), foot_right=foot(.9, -2.8, 38))
+    reach = blow(at=(-.4, -.5, .6), body=(0, 6, 0), torso=(-3, 12, 0), head=(10, 0, 0), jaw=2, foot_left=foot(.4, 2.4, 6, up=.7), foot_right=foot(.9, -2.8, 42), arm_left=(-34, 0, 6), forearm_left=(-84, 0, 0), hand_left=(-20, 0, 0), curl_left=4, spread_left=16, **chamber('right'))
+    has = blow(at=(.2, -.9, -1.6), body=(0, -16, 0), torso=(-3, -14, 0), head=(10, 0, 0), jaw=4, foot_left=feet['foot_left'], foot_right=foot(.9, -2.8, 24, 18), **chamber('right'))
+    has = aim(has, 'left', (0, 28, 22), 10) | dict(hand_left=[-16, 0, 0], curl_left=[62], spread_left=[4])
+    well = blow(**_of(has) | feet | dict(at=(0, -.5, .2), body=(0, -10, 0), torso=(-7, -8, 3), head=(8, 0, 28), jaw=18))
+    well = aim(well, 'left', (0, 30, 22), 12)
+    back = blow(**_of(well) | dict(at=(-.5, -1.1, 1.6), body=(0, -2, 0), torso=(-6, -2, 0), head=(8, 0, 10), jaw=10))
+    back = aim(back, 'left', (0, 29, 20), 34)
+    go = blow(**_of(has) | dict(at=(.3, -1.5, -3.2), body=(4, -24, 0), torso=(3, -22, 0), head=(4, 0, 0), jaw=30, foot_left=foot(.4, 6.6, 4), foot_right=foot(.9, -2.8, 6, 42)))
+    go = aim(go, 'left', (0, 28, 24), 2)
+    there = blow(**_of(go) | dict(at=(.3, -1.8, -3.8), body=(5, -28, 0), torso=(4, -26, 0), jaw=40))
+    there = aim(there, 'left', (0, 27, 24), 6)
+    done = blow(at=(0, -.5, -.9), body=(0, -6, 0), torso=(-7, -6, 0), head=(20, 0, 14), jaw=8, foot_left=foot(.4, 5.0, 8), foot_right=foot(.9, -.6, 22, 8), arm_left=(-58, 8, 0), forearm_left=(-26, 0, 0), hand_left=(22, 0, 0), curl_left=2, spread_left=15, arm_right=(8, 0, -10), forearm_right=(-34, 0, 0), curl_right=30)
+    return clip('drive', 2100, [(0, pose(**LOOSE)), (150, reach), (285, has), (420, has), (600, well), (710, well), (800, back), (860, go), (950, there), (1200, there), (1550, done), (2100, pose(**LOOSE))], shake=[(930, 1200, 1.5)], breath=.1, blend=30, late=.15, step=25, planted=True)
 
 
 def burst():
@@ -510,7 +599,7 @@ def burst():
     out = dict(feet) | dict(at=(0, .1, .3), body=(-4, 0, 0), torso=(-19, 0, 0), head=(-20, 0, 0), jaw=54, arm=(6, 0, 96), forearm=(-4, 0, 6), hand=(-14, 0, 0), curl=-4, spread=18, twist=-80)
     hold = dict(out) | dict(torso=(-15, 0, 0), head=(-10, 0, 4), jaw=40, arm=(4, 0, 84))
     P_ = lambda d: pose(**LOOSE | d)  # noqa: E731
-    return clip('burst', 2200, [(0, pose(**LOOSE)), (260, P_(draw)), (760, P_(hard)), (850, P_(hard)), (920, P_(out)), (1150, P_(out)), (1500, P_(hold)), (2200, pose(**LOOSE))], shake=[(350, 860, 1.6), (900, 1500, 1.8)], breath=.1, blend=60)
+    return clip('burst', 2200, [(0, pose(**LOOSE)), (260, P_(draw)), (760, P_(hard)), (850, P_(hard)), (920, P_(out)), (1150, P_(out)), (1500, P_(hold)), (2200, pose(**LOOSE))], shake=[(350, 860, 1.6), (900, 1500, 1.8)], breath=.1, blend=60, planted=True)
 
 
 def again():
