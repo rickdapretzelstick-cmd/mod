@@ -24,6 +24,10 @@ import java.util.Map;
 final class RikaHair {
     /** How steeply a length of it can ever point upward (1 is straight up). */
     private static final float UP = 0.28f;
+    /** How firmly the first lengths are combed down where they grow (1: they go where her head goes); the rest hang. */
+    private static final float[] THIN = {1, 0.8f, 0.2f}, MANE = {0.55f, 0.12f};
+    /** The furthest any length turns in a tick (radians): heavy hair swings, it doesn't flick. */
+    private static final float QUICK = 0.75f;
     /** Pixels a tick, each tick (a Minecraft block falling, near enough, at her size). */
     private static final float FALL = 1.35f, SCALE = 0.85f / 16;
     private static final Map<Integer, RikaHair> ALL = new HashMap<>();
@@ -32,6 +36,8 @@ final class RikaHair {
     private static final class Lock {
         final String[] bones;
         final Vector3f[] rest, at, speed;
+        /** How each length is turned, from rest: carried on from moment to moment, so it never has to choose a way round. */
+        final Quaternionf[] turn;
         final float[] hold;
         final float thick;
         final boolean mane;
@@ -45,6 +51,8 @@ final class RikaHair {
             this.mane = mane;
             at = new Vector3f[rest.length];
             speed = new Vector3f[rest.length];
+            turn = new Quaternionf[bones.length];
+            for (int i = 0; i < turn.length; i++) turn[i] = new Quaternionf();
             for (int i = 0; i < rest.length; i++) {
                 at[i] = new Vector3f(rest[i]);
                 speed[i] = new Vector3f();
@@ -63,6 +71,8 @@ final class RikaHair {
     private final Map<String, float[]> turned = new HashMap<>();
     private float last = Float.NaN, yawWas;
     private Vec3 was = Vec3.ZERO;
+    private Vector3f[] ballsWas;
+    private Quaternionf skullWas = new Quaternionf();
 
     private RikaHair(String name, BbModel m) {
         model = name;
@@ -122,7 +132,8 @@ final class RikaHair {
 
     private void step(Vec3 here, float yaw, float scale, BbModel m, BbModel.Posing pose, float now) {
         float dt = now - last;
-        if (dt >= 0 && dt < 0.02f) return;
+        // (Asked again in the same moment, or for one just gone: as it was. Only a clock that was set back starts it over.)
+        if (dt > -3 && dt < 0.02f) return;
         boolean fresh = Float.isNaN(last) || dt < 0 || dt > 20 || here.distanceToSqr(was) > 36;
         // The world stays where it was while she moves: what hung in the air is that much further back, in her own terms.
         Matrix4f back = new Matrix4f().rotateY(-(180 - yaw) * Mth.DEG_TO_RAD);
@@ -134,18 +145,29 @@ final class RikaHair {
         Matrix4f head = m.frame("head", pose);
         if (head == null) return;
         Matrix4f unhead = new Matrix4f(head).invert();
-        Quaternionf skull = head.getNormalizedRotation(new Quaternionf());
+        Quaternionf skull = head.getUnnormalizedRotation(new Quaternionf());
+        // (Coming out of the ground, all of her is small at first.)
+        Vector3f grown = head.getScale(new Vector3f());
+        float whole = (grown.x + grown.y + grown.z) / 3;
         Vector3f[] balls = new Vector3f[BODY.length];
         for (int i = 0; i < BODY.length; i++) {
             Matrix4f f = m.frame(BODY[i].bone, pose);
             balls[i] = f == null ? null : f.transformPosition(new Vector3f(BODY[i].middle));
         }
-        float whole = fresh ? 30 : dt;
-        int n = Math.max(1, Mth.ceil(whole / 0.34f));
-        float h = whole / n;
+        // What it lies on moves through the moment as well, and so does her head.
+        Vector3f[] ballsFrom = new Vector3f[balls.length];
+        for (int i = 0; i < balls.length; i++) {
+            ballsFrom[i] = fresh || ballsWas == null || ballsWas[i] == null || balls[i] == null ? balls[i] : back.transformPosition(new Vector3f(ballsWas[i]));
+        }
+        ballsWas = balls;
+        Quaternionf skullFrom = fresh ? new Quaternionf(skull) : new Quaternionf(veer).mul(skullWas);
+        skullWas = skull;
+        float time = fresh ? 30 : dt;
+        int n = Math.max(1, Mth.ceil(time / 0.25f));
+        float h = time / n;
         for (Lock l : locks) {
             float[] s = pose.scale(l.bones[0]);
-            float size = s == null ? 1 : s[1];
+            float size = (s == null ? 1 : s[1]) * whole;
             if (size < 0.04f) {
                 l.out = false;
                 for (String b : l.bones) turned.remove(b);
@@ -165,72 +187,114 @@ final class RikaHair {
                     veer.transform(l.speed[k]);
                 }
             }
+            for (Quaternionf q : l.turn) {
+                if (start) q.set(skull);
+                else q.premul(veer);
+            }
             Vector3f from = new Vector3f(l.at[0]);
-            for (int i = 1; i <= n; i++) hang(l, new Vector3f(from).lerp(root, i / (float) n), skull, head, unhead, balls, size, h, now);
+            Vector3f[] lie = new Vector3f[balls.length];
+            for (int i = 1; i <= n; i++) {
+                float u = i / (float) n;
+                for (int b = 0; b < balls.length; b++) lie[b] = balls[b] == null ? null : new Vector3f(ballsFrom[b]).lerp(balls[b], u);
+                hang(l, new Vector3f(from).lerp(root, u), new Quaternionf(skullFrom).slerp(skull, u), head, unhead, lie, size, whole, h, now);
+            }
             bend(l, skull);
         }
     }
 
-    private static void hang(Lock l, Vector3f root, Quaternionf skull, Matrix4f head, Matrix4f unhead, Vector3f[] balls, float size, float h, float now) {
+    private static void hang(Lock l, Vector3f root, Quaternionf skull, Matrix4f head, Matrix4f unhead, Vector3f[] balls, float size, float whole, float h, float now) {
         l.at[0].set(root);
-        Quaternionf turn = new Quaternionf(skull);
-        float slow = (float) Math.pow(0.84, h);
+        float slow = (float) Math.pow(0.84, h), soft = Math.min(1, 0.5f * h);
+        Vector3f behind = skull.transform(new Vector3f(l.rest[0].x * 0.3f, 0, 6));
+        behind.y = 0;
+        if (behind.lengthSquared() > 1e-4f) behind.normalize();
         for (int k = 1; k < l.at.length; k++) {
             Vector3f rest = new Vector3f(l.rest[k]).sub(l.rest[k - 1]), x = l.at[k], v = l.speed[k], before = new Vector3f(x);
             float len = rest.length() * size;
-            Vector3f way = turn.transform(new Vector3f(rest)).normalize(), want = new Vector3f(way).mul(len).add(l.at[k - 1]);
+            rest.normalize();
+            // It would lie as the length before it does.
+            Quaternionf above = k == 1 ? skull : l.turn[k - 2];
+            Vector3f way = above.transform(new Vector3f(rest)), want = new Vector3f(way).mul(len).add(l.at[k - 1]);
             float hold = l.hold[k - 1];
             v.add((want.x - x.x) * hold * h, ((want.y - x.y) * hold - FALL) * h, (want.z - x.z) * hold * h);
             // (A breath of air, no more: it is never dead still.)
             v.x += 0.035f * Mth.sin(now * 0.09f + l.rest[0].x * 1.3f + k * 0.8f) * h;
             v.mul(slow);
             x.add(v.x * h, v.y * h, v.z * h);
-            // It lies on her, not in her; and not across her face.
-            for (int pass = 0; pass < 2; pass++) {
+            float[] combed = l.mane ? MANE : THIN;
+            float comb = k <= combed.length ? combed[k - 1] : 0;
+            if (comb > 0) x.lerp(want, 1 - (float) Math.pow(1 - comb, h));
+            boolean loose = comb < 0.5f;
+            reach(l, k, x, len, way, loose ? behind : null);
+            v.set(x).sub(before).mul(1 / h);
+            // It lies on her, not in her: put out of her without being thrown, and what slides over her is slowed.
+            for (int pass = 0; loose && pass < 2; pass++) {
                 for (int b = 0; b < balls.length; b++) {
                     if (balls[b] == null) continue;
                     Vector3f out = new Vector3f(x).sub(balls[b]);
-                    float r = BODY[b].r + l.thick, d = out.length();
-                    if (d < r && d > 1e-3f) x.add(out.mul((r - d) / d));
+                    float r = (BODY[b].r + l.thick) * whole, d = out.length();
+                    if (d >= r || d < 1e-3f) continue;
+                    out.mul(1 / d);
+                    x.add(new Vector3f(out).mul(r - d));
+                    float in = v.dot(out);
+                    if (in < 0) v.sub(out.mul(in));
+                    v.mul(1 - 0.25f * soft);
                 }
-                if (l.mane || k > 1) {
-                    Vector3f in = unhead.transformPosition(new Vector3f(x));
-                    float front = l.mane ? -4.5f : -6;
-                    if (in.z < front && in.y > 34) {
-                        in.z = front;
-                        x.set(head.transformPosition(in));
-                    }
-                }
-                Vector3f to = new Vector3f(x).sub(l.at[k - 1]);
-                float d = to.length();
-                if (d < 1e-3f) to.set(way);
-                else to.mul(1 / d);
-                // Thrown up, it fans out; it is too heavy to stand on end.
-                if (to.y > UP) {
-                    float flat = Mth.sqrt(to.x * to.x + to.z * to.z), k2 = Mth.sqrt(1 - UP * UP);
-                    if (flat > 1e-3f) to.set(to.x / flat * k2, UP, to.z / flat * k2);
-                    else {
-                        Vector3f out = skull.transform(new Vector3f(l.rest[0].x * 0.3f, 0, 6)).normalize();
-                        to.set(out.x * k2, UP, out.z * k2);
-                    }
-                }
-                x.set(to).mul(len).add(l.at[k - 1]);
+                reach(l, k, x, len, way, behind);
             }
-            v.set(x).sub(before).mul(1 / h);
+            // Nor across her face: drawn aside, not put there.
+            if (loose) {
+                Vector3f in = unhead.transformPosition(new Vector3f(x));
+                float front = l.mane ? -4.5f : -6, high = Mth.clamp((in.y - 32) / 5, 0, 1);
+                if (in.z < front && high > 0) {
+                    in.z += (front - in.z) * soft * high;
+                    x.set(head.transformPosition(in));
+                    reach(l, k, x, len, way, behind);
+                    v.mul(1 - 0.5f * soft * high);
+                }
+            }
+            // Turned on from how it was by just as much as it has moved; what twist that leaves in it comes out slowly.
+            Quaternionf q = l.turn[k - 1];
+            Vector3f to = new Vector3f(x).sub(l.at[k - 1]).normalize(), was = q.transform(new Vector3f(rest));
+            float far = was.angle(to), most = QUICK * h;
+            if (comb < 0.7f && far > most) {
+                to = new Quaternionf().slerp(new Quaternionf().rotationTo(was, to), most / far).transform(was).normalize();
+                x.set(to).mul(len).add(l.at[k - 1]);
+                v.mul(most / far);
+            }
             if (v.length() > 14) v.normalize(14);
-            turn.premul(new Quaternionf().rotationTo(way, new Vector3f(x).sub(l.at[k - 1]).normalize()));
+            q.slerp(new Quaternionf().rotationTo(way, to).mul(above), Math.min(1, 0.06f * h) * (0.5f + 0.5f * way.dot(to)));
+            q.premul(new Quaternionf().rotationTo(q.transform(new Vector3f(rest)), to)).normalize();
         }
+    }
+
+    /** Puts its end as far from its root as it is long; and thrown up, it fans out: it is too heavy to stand on end. */
+    private static void reach(Lock l, int k, Vector3f x, float len, Vector3f way, @Nullable Vector3f behind) {
+        Vector3f to = new Vector3f(x).sub(l.at[k - 1]);
+        float d = to.length();
+        if (d < 1e-3f) to.set(way);
+        else to.mul(1 / d);
+        if (behind != null && to.y > UP) {
+            float over = (to.y - UP) * 0.6f, fx = to.x + behind.x * over, fz = to.z + behind.z * over, flat = Mth.sqrt(fx * fx + fz * fz);
+            if (flat > 1e-3f) {
+                float w = Mth.sqrt(1 - UP * UP) / flat;
+                to.set(fx * w, UP, fz * w);
+            }
+        }
+        x.set(to).mul(len).add(l.at[k - 1]);
     }
 
     /** Where the lock lies, as its bones' own rotations. */
     private void bend(Lock l, Quaternionf skull) {
-        Quaternionf above = new Quaternionf(skull);
+        Quaternionf above = skull;
         for (int k = 0; k < l.bones.length; k++) {
-            Vector3f rest = new Vector3f(l.rest[k + 1]).sub(l.rest[k]).normalize(), to = new Vector3f(l.at[k + 1]).sub(l.at[k]).normalize();
-            Quaternionf own = new Quaternionf().rotationTo(rest, new Quaternionf(above).conjugate().transform(to));
-            Vector3f a = own.get(new Matrix3f()).getEulerAnglesZYX(new Vector3f());
-            turned.put(l.bones[k], new float[] {-a.x, -a.y, a.z});
-            above.mul(own);
+            Quaternionf own = new Quaternionf(above).conjugate().mul(l.turn[k]);
+            // (By hand: joml's own gives no number at all when a length points straight to the side.)
+            Matrix3f m = own.normalize().get(new Matrix3f());
+            float flat = Mth.sqrt(m.m12 * m.m12 + m.m22 * m.m22), y = (float) Math.atan2(-m.m02, flat);
+            float x = flat < 1e-4f ? 0 : (float) Math.atan2(m.m12, m.m22), z = flat < 1e-4f ? (float) Math.atan2(-m.m10, m.m11) : (float) Math.atan2(m.m01, m.m00);
+            turned.put(l.bones[k], new float[] {-x, -y, z});
+            above = l.turn[k];
         }
     }
 }
