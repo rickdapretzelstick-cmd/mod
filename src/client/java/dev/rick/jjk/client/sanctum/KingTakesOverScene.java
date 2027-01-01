@@ -8,6 +8,8 @@ import dev.rick.jjk.client.anim.Clip;
 import dev.rick.jjk.client.anim.HandPos;
 import dev.rick.jjk.client.anim.PoseFrame;
 import dev.rick.jjk.client.model.BbModel;
+import dev.rick.jjk.client.bearer.Alive;
+import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.client.render.Glow;
 import dev.rick.jjk.client.render.LessonLayer;
@@ -44,9 +46,15 @@ import static dev.rick.jjk.sanctum.KingTakesOver.*;
 
 /** What moves in "The King Takes Over": lamps that can't make up their minds; the curse of the place, there and then in slices; two walls. */
 final class KingTakesOverScene extends Scene {
-    private static final RenderType WHOLE = RenderTypes.entityCutout(JJK.id("textures/entity/finger_bearer.png")), THIN = RenderTypes.entityTranslucent(JJK.id("textures/entity/finger_bearer.png"));
-    /** Its model's pixels to blocks: it only just fits. */
-    private static final float SIZE = 2.75f / 16;
+    /** What it looks like: its model (its clips go by the same name), and the model's pixels to blocks. It only just fits. */
+    private record Look(String name, RenderType whole, RenderType thin, float size) {
+        static Look of(String name, float size) {
+            var skin = JJK.id("textures/entity/" + name + ".png");
+            return new Look(name, RenderTypes.entityCutout(skin), RenderTypes.entityTranslucent(skin), size / 16);
+        }
+    }
+
+    private static final Look CUBES = Look.of("finger_bearer_voxel", 2.3f), PLAIN = Look.of("finger_bearer", 2.75f);
     private static final int KING = 0xFFFF5A48;
     private static final int[] LAMPS = {-14, -8, -2, 4, 10, 16};
     private static final BlockState[] BITS = {Blocks.CONCRETE.pick(DyeColor.LIGHT_GRAY).defaultBlockState(), Blocks.ANDESITE.defaultBlockState(), Blocks.STONE.defaultBlockState(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState()};
@@ -158,37 +166,76 @@ final class KingTakesOverScene extends Scene {
         }
     }
 
-    private static final Object[][] ACTS = {{0, "walk"}, {REARS, "rear"}, {MARKS + 26, "doubt"}, {HANDS - 40, "walk"}, {COMES - 8, "charge"}, {MISSES - 4, "swipe"}, {HITS, "flung"}, {STANDS, "rise"}, {RAISE + 2, "charge"}};
+    private static final Object[][] ACTS = {{0, "walk"}, {REARS, "rear"}, {MARKS + 26, "doubt"}, {HANDS - 40, "back"}, {COMES - 8, "charge"}, {MISSES - 4, "swipe"}, {HITS, "flung"}, {STANDS, "rise"}, {RAISE + 2, "charge"}};
 
-    private static BbModel.Posing pose(float t) {
+    private static Look look() {
+        return Voxels.on() && BbModels.get(CUBES.name) != null ? CUBES : PLAIN;
+    }
+
+    /** It stops with everything else, both fists up; and where it is cut. */
+    private static float its(float t) {
+        return Math.min(t < QUIET ? t : t < WAKES + 20 ? QUIET : t, CUT);
+    }
+
+    private static Alive alive = new Alive(7);
+    private static float aliveAt;
+
+    /** Where it only walks, backs away or comes running, it does that itself; what happens to it, or what it means to do, is a clip over that. */
+    private static BbModel.Posing live(ClientLevel level, Stage s, BbModel model, Vec3 where, float t) {
+        // (The world's clock is put right now and then, a tick or two back: that is not the scene beginning again.)
+        if (t < aliveAt - 10) {
+            alive = new Alive(7);
+            aliveAt = t;
+        }
+        aliveAt = Math.max(t, aliveAt);
+        PoseFrame f = clips(t, CUBES);
+        String act = null;
+        for (Object[] a : ACTS) if (its(t) >= (int) a[0]) act = (String) a[1];
+        boolean own = act == null || act.equals("walk") || act.equals("back") || act.equals("charge");
+        Alive.World w = new Alive.World();
+        w.at = s.at(where);
+        w.yaw = s.yaw() + 180;
+        w.look = s.at(SCRIPT.hero(t)).add(0, 1.6, 0);
+        // (It knows, now, that this isn't who it was playing with.)
+        w.fear = ramp(t, MARKS + 20, 60) * 0.85f;
+        w.step = (at, hard) -> {
+            if (own) ScenePieces.play(level, s, where.x, 0, where.z, SoundEvents.RAVAGER_STEP, 0.5f + 0.5f * hard, 0.5f);
+        };
+        return alive.live(w, model, its(aliveAt), f, !own, true);
+    }
+
+    /** What its clips make of it by now; null without them. */
+    private static PoseFrame clips(float t, Look look) {
         AnimPlayer clips = new AnimPlayer();
-        // (It stops with everything else, both fists up; and where it is cut.)
-        float now = t < QUIET ? t : t < WAKES + 20 ? QUIET : t;
-        now = Math.min(now, CUT);
+        float now = its(t);
         for (int i = 0; i < ACTS.length && now >= (int) ACTS[i][0]; i++) {
-            Clip clip = AnimLibrary.get("finger_bearer_" + ACTS[i][1]);
+            Clip clip = AnimLibrary.get(look.name + "_" + (look == PLAIN && ACTS[i][1].equals("back") ? "walk" : ACTS[i][1]));
             if (clip == null) return null;
             clips.play(clip, 1);
             float to = i + 1 < ACTS.length ? Math.min(now, (int) ACTS[i + 1][0]) : now;
             if (i == 1 && now >= WAKES) to -= WAKES + 20 - QUIET;
             clips.advance((to - (int) ACTS[i][0]) * 50);
         }
-        return RikaRenderer.posing(clips.sample(new PoseFrame()));
+        return clips.sample(new PoseFrame());
     }
 
     private static void curse(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, float t) {
-        BbModel model = BbModels.get("finger_bearer");
-        BbModel.Posing pose = model == null ? null : pose(t);
-        if (pose == null) return;
+        Look look = look();
+        BbModel model = BbModels.get(look.name);
         Vec3 where = dev.rick.jjk.sanctum.KingTakesOver.curse(t);
-        if (t >= COMES - 40 && t < HITS || t < REARS) where = where.add(0, 0.03 * Math.abs(Math.sin(t * 0.3)), 0);
+        PoseFrame f = look == PLAIN ? clips(t, look) : null;
+        if (model == null || look == PLAIN && f == null) return;
+        BbModel.Posing pose = look == PLAIN ? RikaRenderer.posing(f) : live(level, s, model, where, t);
+        if (look == PLAIN && (t >= COMES - 40 && t < HITS || t < REARS)) where = where.add(0, 0.03 * Math.abs(Math.sin(t * 0.3)), 0);
         int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(s.at(where.x, 2.5, where.z - 1.5)));
         at(ps, cam, s, where);
         // (The planes of the cuts are the place's own, about where it stands: they don't turn with it.)
         Matrix4f here = new Matrix4f(ps.last().pose()).rotateY((float) Math.toRadians(-s.yaw())), back = new Matrix4f(here).invert();
-        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-        ps.scale(SIZE, SIZE, SIZE);
-        if (t < CUT) c.submitCustomGeometry(ps, WHOLE, (p, b) -> model.render(p, b, pose, light, -1));
+        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(look == PLAIN ? -s.yaw() : 180 - alive.facing())));
+        ps.scale(look.size, look.size, look.size);
+        // (The cubes have their light and shade drawn on them.)
+        boolean drawn = look == CUBES;
+        if (t < CUT) c.submitCustomGeometry(ps, look.whole, (p, b) -> model.render(p, b, pose, light, -1, OverlayTexture.NO_OVERLAY, drawn));
         else {
             float k = Math.max(0, t - APART), away = 1 - Mth.clamp((k - 24) / 50, 0, 1), first = Math.min(1, (t - CUT) / (APART - CUT));
             int color = Math.round(255 * away) << 24 | 0xFFFFFF, inside = Math.round(255 * away) << 24 | 0x16060C;
@@ -200,7 +247,7 @@ final class KingTakesOverScene extends Scene {
                 float x = slide * side * Mth.cos(lean) * (1 + 0.1f * i), y = -Math.min(slide * Math.abs(Mth.sin(lean)) + 0.004f * k * k * i * 0.45f, 0.62f * i) + out * 0.4f, z = i % 2 == 0 ? 0.01f * k : -0.012f * k;
                 x = Mth.clamp(x, -2.2f, 2.2f);
                 Matrix4f to = new Matrix4f(here).translate(x, y, z).rotateZ(-side * Math.min(0.9f, 0.0009f * k * k) * (i > 0 ? 1 : 0)).mul(back);
-                c.submitCustomGeometry(ps, away < 0.99f ? THIN : WHOLE, (p, b) -> model.render(p, new Slabs(b, under, over, to, inside), pose, light, color));
+                c.submitCustomGeometry(ps, away < 0.99f ? look.thin : look.whole, (p, b) -> model.render(p, new Slabs(b, under, over, to, inside), pose, light, color, OverlayTexture.NO_OVERLAY, drawn));
             }
         }
         ps.popPose();
@@ -333,11 +380,11 @@ final class KingTakesOverScene extends Scene {
         var r = level.getRandom();
         Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position(), me = SCRIPT.hero(t), it = dev.rick.jjk.sanctum.KingTakesOver.curse(t);
         lamps(level, s, t, was);
-        boolean still = t >= QUIET && t < WAKES;
-        // It drags itself; the irons drag after it.
+        boolean still = t >= QUIET && t < WAKES, irons = look() == PLAIN;
+        // It drags itself; the irons drag after it. (The one in cubes wears none, and its steps are its own.)
         if (t < REARS && t % 20 == 10 || t > HANDS - 40 && t < COMES - 8 && t % 20 == 0) {
-            ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.RAVAGER_STEP, 1f, 0.5f);
-            ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_STEP, 0.9f, 0.6f);
+            if (irons) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.RAVAGER_STEP, 1f, 0.5f);
+            if (irons) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_STEP, 0.9f, 0.6f);
             for (int i = 0; i < 6; i++) {
                 Vec3 p = s.at(-2.5 + 5 * r.nextDouble(), 5.6, it.z - 3 + 5 * r.nextDouble());
                 level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, BITS[0]), p.x, p.y, p.z, 0, 0, 0);
@@ -357,7 +404,7 @@ final class KingTakesOverScene extends Scene {
         if (at(was, t, SHOULDERS + 12) || at(was, t, SHOULDERS + 24)) ScenePieces.play(level, s, 0, 1.6, 0, SoundEvents.BONE_BLOCK_BREAK, 0.4f, 1.2f);
         if (at(was, t, SHOULDERS + 36) || at(was, t, SHOULDERS + 43)) ScenePieces.play(level, s, 0, 1.7, 0, SoundEvents.BONE_BLOCK_BREAK, 0.5f, 1.5f);
         if (at(was, t, COMES - 6)) ScenePieces.play(level, s, 0, 3, it.z, SoundEvents.RAVAGER_ROAR, 1f, 0.7f);
-        if ((t >= COMES && t < MISSES || t > RAISE + 2 && t < CUT) && t % 6 == 0) {
+        if (irons && (t >= COMES && t < MISSES || t > RAISE + 2 && t < CUT) && t % 6 == 0) {
             ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.RAVAGER_STEP, 1f, 0.6f);
             ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_FALL, 0.8f, 0.7f);
         }
@@ -391,7 +438,7 @@ final class KingTakesOverScene extends Scene {
             ScenePieces.play(level, s, 0, 0, 33, SoundEvents.DEEPSLATE_BREAK, 1f, 0.5f);
         }
         if (t >= LIES + 45 && t < RAISE - 30 && (t - LIES) % 13 == 6) ScenePieces.play(level, s, me.x, 0, me.z, SoundEvents.STONE_STEP, 0.7f, 0.7f);
-        if (at(was, t, STANDS + 10)) ScenePieces.play(level, s, 0, 1, 33, SoundEvents.CHAIN_STEP, 1f, 0.5f);
+        if (irons && at(was, t, STANDS + 10)) ScenePieces.play(level, s, 0, 1, 33, SoundEvents.CHAIN_STEP, 1f, 0.5f);
         if (at(was, t, STANDS + 62)) ScenePieces.play(level, s, 0, 3, 33, SoundEvents.RAVAGER_ROAR, 1f, 0.6f);
         if (at(was, t, CUT)) {
             mod(level, s, me, "dismantle_slash", 1f, 1f);
@@ -406,7 +453,7 @@ final class KingTakesOverScene extends Scene {
             ScenePieces.play(level, s, 0, 2, it.z, SoundEvents.WARDEN_DEATH, 0.8f, 0.7f);
             ScenePieces.play(level, s, 0, 2, it.z, SoundEvents.SOUL_ESCAPE.value(), 1f, 0.5f);
         }
-        if (at(was, t, APART + 16)) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_FALL, 1f, 0.5f);
+        if (irons && at(was, t, APART + 16)) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_FALL, 1f, 0.5f);
         if (t > APART && t < APART + 80) for (int i = 0; i < 4; i++) {
             Vec3 p = s.at(-1.8 + 3.6 * r.nextDouble(), 0.2 + 2.6 * r.nextDouble(), it.z - 1.2 + 2.4 * r.nextDouble());
             level.addParticle(i == 0 ? new DustParticleOptions(0x8A1018, 1.2f) : ParticleTypes.SQUID_INK, p.x, p.y, p.z, 0, 0.05, 0);
@@ -436,7 +483,7 @@ final class KingTakesOverScene extends Scene {
         // Down the corridor, past them, to what is coming; them; its face; fists that won't stay up; how large it is.
         cut.to(50, 60, k -> cut.f(v(-1.9, 1.9 - 0.2 * k, -4.6 + 0.8 * ease(k)), v(0.2, 1.7, 8)));
         cut.to(86, 38, k -> cut.f(v(0.75, 1.15, 2.1 - 0.15 * k), v(0, 1.25, 0)));
-        cut.to(FISTS, 40, k -> cut.f(v(-1.2, 0.7, 6.2 - 0.8 * k), v(0.1, 3.0, 11.6 - 2.8 * k)));
+        cut.to(FISTS, 40, k -> cut.f(v(-1.2, 0.7, 5.2 - 1.2 * k), v(0.1, 3.1 + 0.2 * k, 11.2 - 2.8 * k)));
         cut.to(REARS + 2, 34, k -> cut.f(v(-0.9 + 0.1 * k, 1.4, 1.75), v(0, 1.35, 0.1)));
         cut.to(LOOK, 66, k -> cut.f(shook(v(1.7, 0.5, -2.2 + 0.2 * k), k, 0.02), v(-0.2, 2.4 + 0.5 * k, 5)));
         // A hand; a face; and nothing moves.
@@ -458,7 +505,7 @@ final class KingTakesOverScene extends Scene {
         cut.to(LIES + 14, 66, k -> cut.f(shook(v(-2.2, 2.6 + 0.2 * k, 13 + 6 * ease(k)), k, 0.09 * (1 - k)), v(0, 1.9, 28)));
         cut.to(LIES + 48, 30, k -> cut.f(v(0.6, 1.1, 3.9 - 0.15 * k), v(-0.5, 1.3, 1.2)));
         cut.to(STANDS + 42, 44, k -> cut.f(v(1.3 - 0.4 * k, 0.8, 9.4 + 2.2 * k), v(-0.1, 1.35, 3 + 4 * k)));
-        cut.to(RAISE - 14, 50, k -> cut.f(shook(v(-2.6, 0.9, 28.5 + 0.6 * k), k, 0.01 + 0.03 * k), v(0, 1.4 + 1.3 * ease(k), 34)));
+        cut.to(RAISE - 14, 50, k -> cut.f(shook(v(-2.6, 0.9, 27.6 + 0.4 * k), k, 0.01 + 0.03 * k), v(0, 1.4 + 1.9 * ease(k), 34)));
         // One hand. That is all.
         cut.to(RAISE + 14, 32, k -> cut.f(v(1.15 - 0.1 * k, 1.45, 11.4), v(-0.1, 1.45, 9.5)));
         cut.to(CUT - 6, 58, k -> cut.f(shook(v(-1.6, 1.9, 7.2), k, 0.04), v(0.3, 1.8, 20)));

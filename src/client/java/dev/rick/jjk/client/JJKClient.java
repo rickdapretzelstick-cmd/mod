@@ -44,6 +44,7 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TRAINING_DUMMY, DummyRenderer::new);
         EntityRendererRegistry.register(ModEntities.RIKA, dev.rick.jjk.client.render.RikaRenderer::new);
         EntityRendererRegistry.register(ModEntities.SOUL_BEAST, dev.rick.jjk.client.mahito.SoulBeastRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.rick.jjk.client.bearer.FingerBearerRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(dev.rick.jjk.client.mahito.SoulBeastRenderer.LAYER, dev.rick.jjk.client.mahito.SoulBeastRenderer::layer);
         EntityRendererRegistry.register(ModEntities.DOMAIN_BLADE, dev.rick.jjk.client.render.DomainBladeRenderer::new);
         EntityRendererRegistry.register(ModEntities.PACHINKO_BALL, dev.rick.jjk.client.render.HakariRenderers.ball());

@@ -51,6 +51,10 @@ public final class ModEntities {
     public static final EntityType<dev.rick.jjk.mahito.SoulBeast> SOUL_BEAST = register("soul_beast",
             EntityType.Builder.<dev.rick.jjk.mahito.SoulBeast>of(dev.rick.jjk.mahito.SoulBeast::new, MobCategory.MISC).sized(1.0f, 2.0f).clientTrackingRange(10).noLootTable());
 
+    /** The curse with a finger in it (dev.rick.jjk.bearer). */
+    public static final EntityType<dev.rick.jjk.bearer.FingerBearer> FINGER_BEARER = register("finger_bearer",
+            EntityType.Builder.<dev.rick.jjk.bearer.FingerBearer>of(dev.rick.jjk.bearer.FingerBearer::new, MobCategory.MISC).sized(1.4f, 4.6f).eyeHeight(4.4f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+
     private ModEntities() {}
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -61,5 +65,6 @@ public final class ModEntities {
     public static void init() {
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
         FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
+        FabricDefaultAttributeRegistry.register(FINGER_BEARER, dev.rick.jjk.bearer.FingerBearer.attributes());
     }
 }

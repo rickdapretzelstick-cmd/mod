@@ -177,6 +177,12 @@ public final class BbModel {
         return m == null ? null : m.transformPosition(new Vector3f(bones.get(bone).origin).add(offset));
     }
 
+    /** Where a bone turns, and how it is turned at rest (radians); null for an unknown bone. */
+    public Vector3f @Nullable [] bone(String name) {
+        Group g = bones.get(name);
+        return g == null ? null : new Vector3f[] {new Vector3f(g.origin), new Vector3f(g.rot)};
+    }
+
     /** Where a bone's own space is in the model's, with the given pose; null for an unknown bone. */
     @Nullable
     public Matrix4f frame(String bone, Posing pose) {

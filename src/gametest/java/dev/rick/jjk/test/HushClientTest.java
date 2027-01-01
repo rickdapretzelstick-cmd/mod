@@ -123,6 +123,16 @@ public class HushClientTest implements FabricClientGameTest {
         });
     }
 
+    /** The nearest Finger Bearer is up to this for so many ticks ("LOOM 60"), or is struck from where the player stands ("HIT 10"). */
+    private static void bearer(net.minecraft.server.MinecraftServer srv, String what) {
+        String[] a = what.split(" ");
+        var p = srv.getPlayerList().getPlayers().getFirst();
+        for (var e : p.level().getEntitiesOfClass(dev.rick.jjk.bearer.FingerBearer.class, p.getBoundingBox().inflate(40))) {
+            if (a[0].equals("HIT")) e.hurtServer(p.level(), p.damageSources().playerAttack(p), Float.parseFloat(a[1]));
+            else e.set(dev.rick.jjk.bearer.FingerBearer.Mood.valueOf(a[0]), Integer.parseInt(a[1]));
+        }
+    }
+
     private static void during(ClientGameTestContext ctx, TestServerContext server, String line) {
         String[] w = line.split("\\s+", 2);
         switch (w[0]) {
@@ -146,6 +156,7 @@ public class HushClientTest implements FabricClientGameTest {
             case "leaf" -> ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
             case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
             case "play" -> play(ctx, w[1]);
+            case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
             // A first death: somebody who is nobody yet, with what was that fighter's on them and a zombie in front ("nobody yuta");
             // struck down by it ("struck"); and who they think of ("answer yuta").
@@ -439,6 +450,8 @@ public class HushClientTest implements FabricClientGameTest {
                         ctx.waitTick();
                     }
                 }
+                // What the Finger Bearer is up to, for so many ticks ("bearer LOOM 60").
+                case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
                 case "cam" -> {
                     String[] a = w[1].split(" ");
                     ctx.runOnClient(mc -> {
