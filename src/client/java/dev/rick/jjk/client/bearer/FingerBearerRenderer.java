@@ -317,7 +317,15 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
                         gust(face, face.subtract(w.at).multiply(1, 0, 1).normalize(), e.getRandom(), 1);
                         ClientFx.distanceShake(face, 4, 0.35f);
                     }
-                    if (i == 20) crack(level, face.subtract(0, 1, 0), "kit_hit_light", 0.9f, 1.5f);
+                    if (i == 18) crack(level, w.at.add(0, 1.2, 0), "bearer_laugh", 0.9f, 1.05f);
+                    if (i == Mood.STOP.lands) crack(level, face.subtract(0, 1, 0), "kit_hit_light", 0.9f, 1.5f);
+                }
+                case LOOM -> {
+                    // (Right in your ear.)
+                    if (i == 11) crack(level, w.at.add(0, 1, 0), "bearer_laugh", 0.45f, 0.62f);
+                }
+                case PEER, TAUNT -> {
+                    if (i == 14) crack(level, w.at.add(0, 1.2, 0), "bearer_laugh", 0.55f, mood == Mood.PEER ? 0.7f : 0.95f);
                 }
                 case POKE -> {
                     if (i == 20) crack(level, face.subtract(0, 1, 0), "swing_heavy", 0.8f, 1.5f);
@@ -335,7 +343,10 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
                 }
                 case CATCH -> {
                     if (i == 1) crack(level, face.subtract(0, 1, 0), "clash_hit", 0.9f, 1.3f);
-                    if (i == 17) crack(level, w.at, "overwhelm_swing", 1.1f, 0.9f);
+                    if (i == FingerBearer.LIFTS) crack(level, w.at.add(0, 1.5, 0), "face_grater_drag", 0.35f, 0.55f);
+                    if (i == FingerBearer.SHAKES) crack(level, w.at.add(0, 1.8, 0), "side_dash", 0.7f, 1.3f);
+                    if (i == FingerBearer.SHAKES + 5) crack(level, w.at.add(0, 2, 0), "bearer_laugh", 0.8f, 0.9f);
+                    if (i == FingerBearer.DROPS) crack(level, w.at, "overwhelm_swing", 1.1f, 0.9f);
                 }
                 case LAUGH -> {
                     if (i == 13) crack(level, w.at.add(0, 1, 0), "bearer_laugh", 1.6f, 1f);

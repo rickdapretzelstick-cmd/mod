@@ -222,6 +222,26 @@ def main():
         k = 1 if i % 2 else -1
         s.add(t, shifted(low, root=(0.12 * k, 0.16 * k, 0)), 'EASE_IN_OUT', overlap=False)
     write('reaction_braced', s, loop=(130, 760), blendIn=60)
+
+    # Held up by one fist (bearer/FingerBearer.dangles): all of them hangs off that arm; the other hand pulls at what has it; they kick, and it does
+    # nothing, and they kick less.
+    dg = pose(body(lean=-4, crouch=0, head_down=-10), arm('left', -162, 0, -4, -4), arm('right', -138, 0, -16, -46),
+              leg('right', -8, 22, 5), leg('left', 4, 14, 5), {'root': {'rot': [0, 0, 7], 'pos': [0, 0, 0]}})
+    s = Seq(2000)
+    s.add(0, dg, overlap=False)
+    for i, t in enumerate(range(110, 2001, 135)):
+        k = (1 if i % 2 else -1) * (1, 1, .9, .8, .5, .25, .15, .3, .8, 1, .7, .4, .2, .15, .6)[i]
+        s.add(t, shifted(dg, rightThigh=(-30 * k, 0, 0), leftThigh=(28 * k, 0, 0), rightShin=(20 * abs(k), 0, 0), leftShin=(22 * abs(k), 0, 0), rightArm=(7 * k, 0, 4 * k),
+                         chest=(0, 5 * k, 0), head=(3 * k, 4 * k, 3 * k), root=(0, 0, 0)), 'EASE_IN_OUT', overlap=False)
+    write('reaction_dangle', s, loop=(110, 2000), blendIn=160, tremble=1)
+
+    # Too frightened to move (bearer/FingerBearer.toys): shoulders up, weight on the heels, hands half way to a guard that never gets there, shaking.
+    dr = pose(body(lean=-1, crouch=0.4, head_down=-3), arm('right', -34, 0, 10, -78), arm('left', -26, 0, 12, -66), leg('right', -12, 14, 5), leg('left', 10, 10, 4))
+    s = Seq(1200)
+    s.add(0, dr, overlap=False).add(60, shifted(dr, chest=(-3, 0, 0), head=(-3, 0, 0), rightArm=(-12, 0, 0), leftArm=(-10, 0, 0)), 'EASE_OUT', marker='contact', overlap=False)
+    s.add(240, dr, 'EASE_IN_OUT', overlap=False)
+    breathe(s, dr, 240, 480, 2, amp=1.6, tremble=1.6)
+    write('reaction_dread', s, loop=(240, 1200), tremble=2.5, blendIn=50)
     print('wrote the hit reactions')
 
 

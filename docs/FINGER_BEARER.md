@@ -21,6 +21,11 @@ a player, no more.
 ## What makes it alive
 It isn't played back; it is worked out every frame (`client/bearer/Alive.java`), so no two minutes of it are the same.
 - **Its feet are put down and stay down.** They are planted in the world until it has to take a step. Its hips are carried by them, over whichever one bears it.
+- **While it is playing, it makes you watch.** The fake punch, the taps on your guard, its finger, its arms wide, it at your back: for a second or two
+  you are too frightened to move and the view is not yours (`toys` on the server says who and when; `client/bearer/BearerCamera` has the shots). The fake
+  and the taps always do it, the rest at most once in 11 seconds; anybody hurting you ends it at once. Once it means it there are no more games, but
+  `CATCH` keeps the view for as long as you hang there. Camera Work below Full, or Reduced Camera Motion: your own view throughout. While you hang, your
+  own game holds you in its hand (`hangs`), so that it doesn't lag.
 - **Its blows come up from the floor.** It steps; the front foot is down; the back leg pushes, up on the ball of a foot that turns with it; then the hip, the shoulder on that
   side, and last the fist, straight behind its knuckles, there on the tick it lands. Its head stays up and on you. `blow`, `foot` and `aim` in `tools/finger_bearer_moves.py` build
   them, and the game puts its feet where the clip says (`Alive.plants`).
@@ -60,7 +65,7 @@ little as will do; and then it is dead still again. Only the extreme ones are a 
 | You | While it is playing | When it isn't |
 |---|---|---|
 | swing at it | its top half isn't there; the **next** swing is yours | the same, more often |
-| land a few in a row | has your fist in its hand, looks at it, and gives you back | the same, and it hurts |
+| land a few in a row | has your fist in its hand, looks at it, and **lifts you off the floor by it**: you hang there face to face, kicking, while it puts its head on one side and then the other, shakes you, laughs, and punches you away. Nothing you press does anything; somebody else hurting it enough gets you down. Once in 13 seconds at most | the same, and it hurts |
 | swing at nothing | wags a finger | blasts you |
 | begin a move of yours | now and then is behind you before that gets anywhere | nearly always, and hits you |
 | swing and swing | two fingers, and there is no feeling in your hand | the same, for longer |

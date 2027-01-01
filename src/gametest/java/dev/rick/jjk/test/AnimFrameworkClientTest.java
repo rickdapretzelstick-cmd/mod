@@ -86,7 +86,7 @@ public class AnimFrameworkClientTest implements FabricClientGameTest {
         for (String n : List.of("reaction_hit_front", "reaction_hit_front_b", "reaction_hit_front_heavy", "reaction_hit_back",
                 "reaction_hit_back_heavy", "reaction_hit_left", "reaction_hit_right", "reaction_hit_launched", "reaction_spiked",
                 "reaction_knockdown", "reaction_getup", "reaction_overload", "reaction_guard_broken", "reaction_pulled",
-                "reaction_flung", "reaction_skid", "reaction_braced")) {
+                "reaction_flung", "reaction_skid", "reaction_dangle", "reaction_dread", "reaction_braced")) {
             if (AnimLibrary.get(n) == null) missing.add(n);
         }
         check(missing.isEmpty(), "clips missing for " + missing);

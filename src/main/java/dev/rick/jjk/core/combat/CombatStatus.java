@@ -105,6 +105,14 @@ public final class CombatStatus {
     /** Driven back behind their guard, on their feet, heels dug in (informational). */
     public static final CombatStatus BRACED = register(builder("braced"));
 
+    /** Held up off the ground by one arm (informational: GRABBED goes with it). */
+    public static final CombatStatus DANGLING = register(builder("dangling"));
+
+    /** The Finger Bearer is having its fun with them, and they are made to see it (informational: whose view that is). */
+    public static final CombatStatus TOYED = register(builder("toyed"));
+    /** Too frightened to move. */
+    public static final CombatStatus DREAD = register(builder("dread").lockMovement().lockActions().lockTechniques());
+
     public final String id;
     public final int index;
     public final boolean locksMovement;

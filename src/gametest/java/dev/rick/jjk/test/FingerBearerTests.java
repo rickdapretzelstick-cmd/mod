@@ -361,6 +361,64 @@ public class FingerBearerTests {
         });
     }
 
+    /** Your fist in its hand: up you go by it, there you hang, and then it has had enough of you. */
+    @GameTest(maxTicks = 100)
+    public void holdsThemUp(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.CATCH, true);
+        float health = d.getHealth();
+        for (int t : new int[] {FingerBearer.UP + 4, FingerBearer.DROPS - 3}) h.runAfterDelay(t, () -> {
+            double y = h.relativeVec(d.position()).y;
+            h.assertTrue(y > 1 + FingerBearer.HANGS_UP - 0.15, "Off the floor: " + y);
+            h.assertTrue(d.distanceTo(it[0]) < 1.6, "And in its hand: " + d.distanceTo(it[0]));
+            var state = dev.rick.jjk.core.combat.Combat.state(d);
+            h.assertTrue(state.has(dev.rick.jjk.core.combat.CombatStatus.DANGLING) && state.has(dev.rick.jjk.core.combat.CombatStatus.GRABBED), "With nothing they can do about it");
+            h.assertTrue(d.getHealth() >= health, "It hasn't hurt them yet");
+        });
+        h.runAfterDelay(FingerBearer.Mood.CATCH.lands + 8, () -> {
+            h.assertTrue(!dev.rick.jjk.core.combat.Combat.state(d).has(dev.rick.jjk.core.combat.CombatStatus.DANGLING), "It let go");
+            h.assertTrue(d.getHealth() < health, "And that hurt");
+            h.assertTrue(d.distanceTo(it[0]) > 3, "And they are on their way: " + d.distanceTo(it[0]));
+            h.succeed();
+        });
+    }
+
+    /** A punch that isn't one: until it has had its laugh they can't move. When it isn't playing it doesn't do that. */
+    @GameTest(maxTicks = 100)
+    public void toysWithThem(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.STOP, false);
+        float health = d.getHealth();
+        var state = dev.rick.jjk.core.combat.Combat.state(d);
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD) && state.has(dev.rick.jjk.core.combat.CombatStatus.TOYED), "Too frightened to move");
+            h.assertTrue(d.getHealth() >= health, "It never touched them");
+        });
+        h.runAfterDelay(FingerBearer.Mood.STOP.lands + 1, () -> h.assertTrue(!state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD) && !state.has(dev.rick.jjk.core.combat.CombatStatus.TOYED), "And then they can"));
+        h.runAfterDelay(FingerBearer.Mood.STOP.ticks + 4, () -> {
+            it[0].setCold(true);
+            it[0].set(FingerBearer.Mood.TAUNT, FingerBearer.Mood.TAUNT.ticks);
+        });
+        h.runAfterDelay(FingerBearer.Mood.STOP.ticks + 16, () -> {
+            h.assertTrue(!state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD), "No more games");
+            h.succeed();
+        });
+    }
+
+    /** Somebody else can make it let go. */
+    @GameTest(maxTicks = 100)
+    public void letsGoWhenItIsStopped(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.CATCH, true);
+        h.runAfterDelay(FingerBearer.UP + 4, () -> it[0].set(FingerBearer.Mood.REEL, 20));
+        h.runAfterDelay(FingerBearer.UP + 16, () -> {
+            var state = dev.rick.jjk.core.combat.Combat.state(d);
+            h.assertTrue(!state.has(dev.rick.jjk.core.combat.CombatStatus.DANGLING) && !state.has(dev.rick.jjk.core.combat.CombatStatus.GRABBED), "It has nobody");
+            h.assertTrue(h.relativeVec(d.position()).y < 1.1, "And they are back on their feet");
+            h.succeed();
+        });
+    }
+
     /** All of it behind one fist: step out of the way and it is the floor that gets it. */
     @GameTest(maxTicks = 100)
     public void itsFistGoesIntoTheFloor(GameTestHelper h) {
