@@ -129,6 +129,7 @@ public class HushClientTest implements FabricClientGameTest {
         var p = srv.getPlayerList().getPlayers().getFirst();
         for (var e : p.level().getEntitiesOfClass(dev.rick.jjk.bearer.FingerBearer.class, p.getBoundingBox().inflate(40))) {
             if (a[0].equals("HIT")) e.hurtServer(p.level(), p.damageSources().playerAttack(p), Float.parseFloat(a[1]));
+            else if (a[0].equals("PHASE")) e.phase(Integer.parseInt(a[1]));
             else e.set(dev.rick.jjk.bearer.FingerBearer.Mood.valueOf(a[0]), Integer.parseInt(a[1]));
         }
     }

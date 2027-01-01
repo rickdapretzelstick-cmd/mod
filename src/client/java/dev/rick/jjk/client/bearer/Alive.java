@@ -23,8 +23,10 @@ import java.util.function.UnaryOperator;
  * <p>Moves that are clips (a blow, a taunt) are laid over this by how much they have hold of it.
  */
 public final class Alive {
+    /** Its model's pixels to blocks, as big as it was worked out for; and how much of that it is: a head taller than a player. */
+    private static final float SIZE = 2.3f / 16, K = 0.471f;
     /** Its model's pixels to blocks. */
-    public static final float SIZE = 2.3f / 16;
+    public static final float SCALE = SIZE * K;
     private static final int L = 0, R = 1;
     private static final String[] SIDE = {"left", "right"};
     private static final float LEG = 16.3f, SOLE = 1.2f;
@@ -37,6 +39,8 @@ public final class Alive {
         public float yaw;
         /** 0 at ease, 1 afraid for its life. */
         public float fear;
+        /** 0 to 1: how much it is enjoying this; and how much it has stopped pretending to. */
+        public float glee, cold;
         /** Right over somebody, bending down to them. */
         public boolean loom;
         /** The ground under a place near its feet. */
@@ -68,7 +72,7 @@ public final class Alive {
     }
 
     /** A habit of its: for a while, one thing, a little different every time. */
-    private enum Habit { DRUM, CLENCH, TICK, SHRUG, NECK, PEER, JAW, FLICK, STILL, GLANCE }
+    private enum Habit { DRUM, CLENCH, TICK, SHRUG, NECK, PEER, JAW, FLICK, STILL, GLANCE, GRIN }
 
     private final RandomSource random;
     private final Foot[] feet = {new Foot(), new Foot()};
@@ -93,7 +97,16 @@ public final class Alive {
     private final float[][] strayTo = new float[4][2];
     private float dartY, dartX, dartNext, headGoalY, headGoalX, headWait, tilt, tiltNext = 30;
 
+    private final Spring[] smile = pair(0.13f, 0.56f);
+    private final Spring sneer = new Spring(0.16f, 0.6f), lowLid = new Spring(0.2f, 0.75f);
+    private final float[] lid = new float[4];
+    private float blink = 99, blinkNext = 50, gleeFor = -1, slyFor, slyNext = 20, sly;
+    private int lead;
+    private boolean oneEye;
+
     private float breath, effort;
+    /** How far open its mouth is, whoever says so. */
+    private float mouth;
     private float weight = 1, weightNext = 60;
 
     @Nullable private Habit habit;
@@ -122,7 +135,7 @@ public final class Alive {
     /** It has been struck: {@code from} there, {@code high} blocks up it, {@code power} 0 to 1. Its body goes with it, and it looks at the place, and then at whoever did that. */
     public void struck(Vec3 dir, float high, float power) {
         Vector3f d = in(dir.scale(1 / Math.max(0.001, dir.length())));
-        float upper = Mth.clamp(high / SIZE / 30, 0.2f, 1), k = 9 + 17 * power;
+        float upper = Mth.clamp(high / SCALE / 30, 0.2f, 1), k = 9 + 17 * power;
         // (A push toward its back bends its top half back; to one side, over to that side.)
         lean.v -= d.z * k * (1.5f - upper * 0.4f) * 0.55f;
         sway.v -= d.x * k * 0.55f;
@@ -140,6 +153,34 @@ public final class Alive {
         habitNext = 34;
         hurtLook = 15;
         staring = 50;
+    }
+
+    /** It is turned that way now, whether it likes it or not. */
+    public void turned(float yaw) {
+        facing = Mth.wrapDegrees(yaw);
+    }
+
+    /** It is here, all at once, having come that way: it has yet to stop. */
+    public void arrived(World w, Vec3 way) {
+        World here = new World();
+        here.at = w.at.scale(1 / K);
+        here.yaw = w.yaw;
+        here.ground = v -> w.ground.apply(v.scale(K)).scale(1 / K);
+        start(here);
+        Vector3f d = in(way);
+        lean.x = -d.z * 16;
+        sway.x = -d.x * 16;
+        hipY.x = -3.2f;
+        push = way.scale(0.35);
+        habit = null;
+        habitNext = 30;
+        staring = 40;
+        headWait = 0;
+        for (int i = 0; i < 2; i++) {
+            armX[i].x = -d.z * 34;
+            armZ[i].x = 16;
+        }
+        cloth.x = back.x = -d.z * 40;
     }
 
     /** A direction in the world, in its model's own. */
@@ -170,7 +211,18 @@ public final class Alive {
     // ---------------------------------------------------------------- living
 
     /** What it looks like now, {@code now} in ticks of its own (never the world's time, which the server puts right now and then); with a clip over it. */
-    public BbModel.Posing live(World w, BbModel model, float now, @Nullable PoseFrame clip, boolean acting, boolean whole) {
+    public BbModel.Posing live(World real, BbModel model, float now, @Nullable PoseFrame clip, boolean acting, boolean whole) {
+        // (Everything in here is in its own measure.)
+        World w = new World();
+        w.at = real.at.scale(1 / K);
+        w.look = real.look == null ? null : real.look.scale(1 / K);
+        w.yaw = real.yaw;
+        w.fear = real.fear;
+        w.loom = real.loom;
+        w.glee = real.glee;
+        w.cold = real.cold;
+        w.ground = v -> real.ground.apply(v.scale(K)).scale(1 / K);
+        w.step = (v, hard) -> real.step.accept(v.scale(K), hard);
         float dt = now - last;
         // (Not seen for a while, or put somewhere else altogether: it starts again from there.)
         if (Float.isNaN(last) || Math.abs(dt) > 25 || w.at.distanceTo(was) > 5) {
@@ -277,8 +329,10 @@ public final class Alive {
         Vector3f fl = in(a.at.subtract(at).scale(1 / SIZE)), fr = in(b.at.subtract(at).scale(1 / SIZE));
         float stride = Mth.clamp((fr.z - fl.z) / 9f, -1.3f, 1.3f);        // (+1: the left one is ahead)
         twist.to(-stride * (moving ? 9 : 4), h);
+        twist.x += (-stride * 11 - twist.x) * Math.min(1, h * 0.6f * hurry * hurry);
 
         breathe(w, h, hurry, still);
+        face(w, h, hurry, still);
         arms(w, h, v, j, stride, moving, hurry, still);
 
         // ---- The cloth: down is down; it is left behind; a knee lifts it.
@@ -289,14 +343,14 @@ public final class Alive {
         back.v += j.z * 60 * h;
         clothTip.to(-cloth.x * 0.5f - cloth.v * 2.2f, h);
         backTip.to(-back.x * 0.5f - back.v * 2.2f, h);
-        bend.to(w.loom ? 46 : 0, h);
+        bend.to(w.loom ? 32 : 0, h);
     }
 
     // ---- Its feet.
 
     private void walk(World w, Vec3 at, float h, float fast, float hurry) {
-        float half = fast < 0.02f ? 0.26f : Mth.clamp(0.34f + fast * 1.5f, 0.34f, 1.15f), wide = fast < 0.02f ? 1 : Mth.lerp(hurry, 0.86f, 0.5f);
-        float airs = Mth.lerp(hurry, 9.5f, 4.6f);
+        float half = fast < 0.02f ? 0.26f : Mth.clamp(0.34f + fast * 1.5f, 0.34f, 1.42f), wide = fast < 0.02f ? 1 : Mth.lerp(hurry, 0.86f, 0.5f);
+        float airs = Mth.lerp(hurry, 9.5f, 6.0f), reach = Mth.lerp(hurry, 0.92f, 0.62f), leave = Mth.lerp(hurry, 0.9f, 1.15f);
         Vec3 dir = fast < 0.005f ? Vec3.ZERO : speed.multiply(1, 0, 1).scale(1 / fast);
         for (int i = 0; i < 2; i++) {
             Foot f = feet[i], o = feet[1 - i];
@@ -307,17 +361,19 @@ public final class Alive {
                 float k = Math.min(1, f.t / f.len);
                 // (Where it will be by the time the foot gets there, and as far again beyond.)
                 if (k < 0.72f) {
-                    f.to = home(i, at.add(speed.scale(f.len - f.t)), wide).add(dir.scale(fast < 0.02f ? 0 : half * 0.92));
+                    f.to = home(i, at.add(speed.scale(f.len - f.t)), wide).add(dir.scale(fast < 0.02f ? 0 : half * reach));
                     f.to = w.ground.apply(f.to);
                     f.toYaw = toe;
                 }
                 // A foot is picked up, hangs a moment, and is put down: fast in the middle.
                 float e = smooth(Mth.clamp((k - 0.06f) / 0.88f, 0, 1));
                 Vec3 p = f.from.lerp(f.to, e);
-                f.at = new Vec3(p.x, p.y + f.high * Math.pow(Mth.sin(Mth.PI * Math.min(1, k * 0.94f + 0.03f)), 1.25) * (1.12 - 0.3 * k), p.z);
+                // (Running, the heel goes up behind it first, and then the whole leg swings through low.)
+                float soon = Mth.lerp(hurry, 1, 0.72f);
+                f.at = new Vec3(p.x, p.y + f.high * Math.pow(Mth.sin(Mth.PI * (float) Math.pow(Math.min(1, k * 0.94f + 0.03f), soon)), 1.25) * (1.12 - 0.3 * k), p.z);
                 f.yaw = f.fromYaw + Mth.wrapDegrees(f.toYaw - f.fromYaw) * e;
-                float land = fast < 0.03f ? 4 : Mth.lerp(hurry, -13, 12);
-                f.pitch = k < 0.35f ? Mth.lerp(smooth(k / 0.35f), f.fromPitch, 30 + 34 * hurry) : Mth.lerp(smooth((k - 0.35f) / 0.65f), 30 + 34 * hurry, land);
+                float land = fast < 0.03f ? 4 : Mth.lerp(hurry, -13, 2);
+                f.pitch = k < 0.35f ? Mth.lerp(smooth(k / 0.35f), f.fromPitch, 30 + 52 * hurry) : Mth.lerp(smooth((k - 0.35f) / 0.6f), 30 + 52 * hurry, land);
                 if (k >= 1) {
                     f.up = false;
                     f.at = f.to;
@@ -332,8 +388,8 @@ public final class Alive {
             // The heel comes up as it is left behind; flat again soon after it lands.
             float heel = fast < 0.02f ? 0 : 44 * smooth((behind / half - 0.25f) / 0.9f);
             f.pitch += (heel - f.pitch) * Math.min(1, h * (f.pitch < 0 ? 0.7f : 0.5f));
-            boolean free = !o.up || hurry > 0.35f && o.t / o.len > Mth.lerp(hurry, 1, 0.42f);
-            boolean late = fast < 0.02f ? away > half || turn > 24 || away > 0.10f && f.since > 24 : behind > half * 0.9f || away > half * 1.35f || turn > 34;
+            boolean free = !o.up || hurry > 0.35f && o.t / o.len > Mth.lerp(hurry, 1, 0.70f);
+            boolean late = fast < 0.02f ? away > half || turn > 24 || away > 0.10f && f.since > 24 : behind > half * leave || away > half * 1.5f || turn > 34;
             // (Standing, the one that bears it stays down unless it must; going, the one further behind goes first.)
             float others = (float) -o.at.subtract(home(1 - i, at, wide)).multiply(1, 0, 1).dot(dir);
             boolean turnOf = fast < 0.02f ? o.since > 3 : o.up || behind >= others;
@@ -344,7 +400,7 @@ public final class Alive {
                 f.from = f.at;
                 f.fromYaw = f.yaw;
                 f.fromPitch = f.pitch;
-                f.high = fast < 0.02f ? 0.10f + 0.12f * Math.min(1, away) : Mth.lerp(hurry, 0.26f, 0.72f) * some(0.9f, 1.1f);
+                f.high = fast < 0.02f ? 0.10f + 0.12f * Math.min(1, away) : Mth.lerp(hurry, 0.26f, 1.05f) * some(0.95f, 1.05f);
             }
         }
     }
@@ -390,7 +446,7 @@ public final class Alive {
                 strayTo[i][0] = some(-15, 15);
                 strayTo[i][1] = some(-9, 9);
             }
-            float ty = stray[i] > 0 ? strayTo[i][0] : Mth.clamp((gy + dartY - seenY) * 0.62f, -17, 17), tx = stray[i] > 0 ? strayTo[i][1] : Mth.clamp((gx + dartX - seenX) * 0.5f, -10, 10);
+            float ty = stray[i] > 0 ? strayTo[i][0] : Mth.clamp((gy + dartY - seenY) * 0.62f + sly, -17, 17), tx = stray[i] > 0 ? strayTo[i][1] : Mth.clamp((gx + dartX - seenX) * 0.5f, -10, 10);
             // (An eye doesn't glide: it waits, and is there.)
             if (Math.hypot(ty - eye[i][0], tx - eye[i][1]) > 2.5) eyeWait[i] -= h;
             else eyeWait[i] = i * 0.45f + 0.3f;
@@ -449,6 +505,69 @@ public final class Alive {
         }
     }
 
+    // ---- What it thinks of you: its mouth, and its eyes with it.
+
+    private void face(World w, float h, float hurry, boolean still) {
+        boolean glad = w.glee > 0.4f;
+        if (glad && gleeFor < 0) {
+            gleeFor = 0;
+            lead = random.nextInt(2);
+        }
+        gleeFor = glad ? gleeFor + h : -1;
+        boolean hurt = hurtLook > 0, grins = habit == Habit.GRIN;
+        float k = habitLen <= 0 ? 0 : Mth.clamp(habitT / habitLen, 0, 1), own = grins ? smooth(k / 0.45f) * smooth((1 - k) / 0.12f) * habitK : 0;
+        // (A laugh pulls at it every time its jaw goes.)
+        float laugh = Mth.clamp(mouth - 4, 0, 14) * 0.022f, wide = Mth.clamp((mouth - 20) / 25, 0, 1);
+        for (int i = 0; i < 2; i++) {
+            // One corner goes first, slowly; then the other thinks of it too. It is never quite the same on both sides.
+            boolean first = glad ? i == lead : habitSide == i;
+            float to = 0.10f + 0.20f * drift(0.021f, 40 + i * 5);
+            if (glad) to = Mth.lerp(smooth((gleeFor - (first ? 0 : 8)) / 11), to, (first ? 1.12f : 0.90f) * w.glee + laugh + 0.06f * drift(0.09f, 44 + i * 3));
+            if (grins) to += own * (first ? 0.95f : 0.28f);
+            to = Mth.lerp(w.cold, to, -0.35f);
+            if (hurt) to = -0.95f;
+            else if (staring > 0 && !glad) to = -0.45f;
+            to = Mth.lerp(Mth.clamp(w.fear * 1.1f, 0, 1), to, -1) - 0.35f * wide;
+            if (still && !glad) to = smile[i].x;
+            smile[i].to(to, h);
+        }
+        sneer.to(0.35f * (glad ? w.glee : 0) + 0.5f * own + 0.9f * wide + 0.15f * w.fear, h);
+
+        // It looks away as if you weren't worth it, and back out of the corner of its eye.
+        slyNext -= h;
+        if (slyFor > 0) slyFor -= h;
+        else if (slyNext < 0 && (glad || grins)) {
+            slyFor = some(7, 13);
+            slyNext = slyFor + some(16, 40);
+            sly = (random.nextBoolean() ? 1 : -1) * some(13, 20);
+        }
+        if (slyFor <= 0) sly = 0;
+        // Lids: half down when it is pleased, right up when it isn't.
+        float open = Mth.clamp(0.07f * drift(0.03f, 60) + (glad ? 0.36f * w.glee : 0) + 0.36f * own + (sly != 0 ? 0.14f : 0), -0.2f, 0.7f);
+        open = Mth.lerp(w.cold, open, -0.34f);
+        if (hurtLook > 11) open = 0.95f;
+        else if (staring > 0 && !glad) open = -0.38f;
+        open = Mth.lerp(w.fear, open, -0.48f);
+        blinkNext -= h;
+        blink += h;
+        if (blinkNext < 0 && !still && staring <= 0 && w.cold < 0.5f) {
+            blink = 0;
+            oneEye = random.nextInt(5) == 0;
+            blinkNext = random.nextInt(5) == 0 ? some(5, 8) : some(38, 170) * (1 + w.fear);
+        }
+        for (int i = 0; i < 4; i++) {
+            lid[i] += (open + (i % 2 == lead ? 0.10f : 0) * (glad ? 1 : 0) - lid[i]) * Math.min(1, h * (hurtLook > 11 ? 1.2f : 0.30f));
+        }
+        lowLid.to(Mth.clamp(0.5f * (smile[0].x + smile[1].x) * 0.7f, -0.15f, 0.8f) + (hurtLook > 11 ? 0.5f : 0), h);
+    }
+
+    /** Down quicker than up; the lower two a moment after the others, and now and then only one side of them. */
+    private float shut(int eye) {
+        float t = blink - (eye > 1 ? 0.7f : 0);
+        if (oneEye && eye % 2 != lead || t < 0 || t > 4.4f) return 0;
+        return t < 1.4f ? smooth(t / 1.4f) : 1 - smooth((t - 1.7f) / 2.7f);
+    }
+
     // ---- Its arms, which mostly just hang there.
 
     private void arms(World w, float h, Vector3f v, Vector3f j, float stride, boolean moving, float hurry, boolean still) {
@@ -456,8 +575,8 @@ public final class Alive {
             float m = i == L ? 1 : -1, slack = weight * m > 0 ? 0 : 1;
             boolean mine = habitSide == i;
             // An arm goes with the other side's leg, and the harder it goes the more it is bent.
-            float x = 3 + 3 * slack + stride * m * (moving ? 21 + 34 * hurry : 5) - lean.x * 0.55f, z = 5 + 4 * slack + 7 * hurry + 10 * w.fear;
-            float e = -15 - 7 * slack - 46 * hurry - 26 * w.fear + Math.min(0, -stride * m * 14) * (moving ? 1 : 0), up = (float) breathing() * (0.16f + 0.3f * effort) + 0.5f * w.fear;
+            float x = 3 + 3 * slack + stride * m * (moving ? 21 + 20 * hurry : 5) - lean.x * 0.55f, z = 5 + 4 * slack + 7 * hurry + 10 * w.fear;
+            float e = -15 - 7 * slack - 62 * hurry - 26 * w.fear + Math.min(0, -stride * m * 14) * (moving ? 1 : 0), up = (float) breathing() * (0.16f + 0.3f * effort) + 0.5f * w.fear;
             float wx = 6 - 12 * w.fear, wz = 0;
             if (w.loom) {
                 x -= 4 + 20 * slack;
@@ -485,6 +604,8 @@ public final class Alive {
             armX[i].v += (j.z * 62 - twist.v * m * 0.02f) * h;
             armZ[i].v += (j.x * 50 * m + Math.abs(facingRate()) * 0.03f) * h;
             armX[i].to(x + drift(0.05f, 20 + i) * 1.5f, h);
+            // (Running, an arm is swung, not left to hang: it keeps time with the other side's leg.)
+            armX[i].x += (x - armX[i].x) * Math.min(1, h * 0.75f * hurry * hurry);
             armZ[i].to(Math.max(z, -2), h);
             fore[i].to(Math.min(-4, e + drift(0.06f, 24 + i) * 2), h);
             fore[i].x = Math.min(2, fore[i].x);
@@ -553,6 +674,7 @@ public final class Alive {
             case FLICK -> some(14, 22);
             case STILL -> some(30, 85);
             case GLANCE -> some(12, 28);
+            case GRIN -> some(38, 80);
         };
     }
 
@@ -662,6 +784,13 @@ public final class Alive {
 
     private BbModel.Posing posing() {
         Map<String, float[]> r = Map.copyOf(rot), p = Map.copyOf(pos), s = Map.copyOf(scale);
+        mouth = rot.containsKey("jaw") ? rot.get("jaw")[0] : jaw.x;
+        float[] face = new float[Face.ALL];
+        face[Face.LEFT] = Mth.clamp(smile[L].x, -1.1f, 1.35f);
+        face[Face.RIGHT] = Mth.clamp(smile[R].x, -1.1f, 1.35f);
+        face[Face.SNEER] = sneer.x;
+        for (int i = 0; i < 4; i++) face[Face.LID + i] = Mth.lerp(shut(i), lid[i], 1.05f);
+        face[Face.LOW] = lowLid.x;
         return new BbModel.Posing() {
             @Override
             public float @Nullable [] rot(String bone) {
@@ -676,6 +805,11 @@ public final class Alive {
             @Override
             public float @Nullable [] scale(String bone) {
                 return s.get(bone);
+            }
+
+            @Override
+            public BbModel.@Nullable Warp warp(String bone) {
+                return Face.of(bone, face);
             }
         };
     }

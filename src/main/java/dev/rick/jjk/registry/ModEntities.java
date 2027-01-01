@@ -53,7 +53,7 @@ public final class ModEntities {
 
     /** The curse with a finger in it (dev.rick.jjk.bearer). */
     public static final EntityType<dev.rick.jjk.bearer.FingerBearer> FINGER_BEARER = register("finger_bearer",
-            EntityType.Builder.<dev.rick.jjk.bearer.FingerBearer>of(dev.rick.jjk.bearer.FingerBearer::new, MobCategory.MISC).sized(1.4f, 4.6f).eyeHeight(4.4f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+            EntityType.Builder.<dev.rick.jjk.bearer.FingerBearer>of(dev.rick.jjk.bearer.FingerBearer::new, MobCategory.MISC).sized(0.8f, 2.3f).eyeHeight(2.1f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
 
     private ModEntities() {}
 

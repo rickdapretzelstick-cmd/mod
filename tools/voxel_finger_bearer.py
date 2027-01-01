@@ -361,7 +361,7 @@ def jaw():
 
 def teeth(up):
     """A row of them: each its own, tall, square with the corners taken off, and dark between. The low ones stand in red."""
-    sizes = ((.165, .58), (.15, .54), (.125, .42), (.08, .26)) if up else ((.15, .36), (.14, .33), (.115, .26), (.08, .16))
+    sizes = ((.165, .58), (.15, .54), (.125, .42), (.08, .26), (.08, .24)) if up else ((.15, .36), (.14, .33), (.115, .26), (.08, .16), (.08, .16))
 
     def shape(p, more=0.0):
         u, y, best, x = round_it(p), p[:, 1], np.full(len(p), 9.0), .05
@@ -376,10 +376,11 @@ def teeth(up):
     def solid(p):
         s = shape(p)
         # (Rounded to the front as well: less far out toward its edges.)
-        return np.max([skull(p) + .05 + .9 * np.clip(.07 + s, 0, .07), s, -skull(p) - .42, mouth(p) - .05], 0)
+        # (A little past the corners of its mouth too, in under the skin: they show when it grins.)
+        return np.max([skull(p) + .05 + .9 * np.clip(.07 + s, 0, .07) + .09 * step(0, .06, mouth(p)), s, -skull(p) - .42, mouth(p) - .17], 0)
 
     def gum(p):
-        return np.max([skull(p) + .17, -skull(p) - .46, mouth(p) - .10, np.abs(p[:, 1] - parting(round_it(p)) - (.52 if up else -.52)) - .55, (.02 - (p[:, 1] - parting(round_it(p)))) if up else (p[:, 1] - parting(round_it(p))) + .02], 0)
+        return np.max([skull(p) + .17, -skull(p) - .46, mouth(p) - .2, np.abs(p[:, 1] - parting(round_it(p)) - (.52 if up else -.52)) - .55, (.02 - (p[:, 1] - parting(round_it(p)))) if up else (p[:, 1] - parting(round_it(p))) + .02], 0)
     q = Part((-1.5, 28.5, -2.3), (1.5, 30.4, .0)).add(GUM, gum, lambda p: -.42 + .42 * (0 if up else 1) * step(29.24, 29.18, p[:, 1] - .28 * np.minimum(1, round_it(p)) ** 2)).add(TOOTH, solid, lambda p: .10 - .42 * step(-.03, -.012, shape(p)))
     q.cell = .055
     return q

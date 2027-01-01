@@ -212,6 +212,18 @@ def taunt():
     return clip('taunt', 2900, out, breath=.3, drum=10, blend=180)
 
 
+def blast():
+    """One hand, in no hurry, palm out; its fingers spread as what it has gathers there; and it lets go. It lets go at 900."""
+    R_ = dict(arm_left=(6, 0, 7), forearm_left=(-20, 0, 0), curl_left=26, foot_left=(1.0, 0, 1.2, 0, 24), foot_right=(.9, 0, -2.4, 0, 8))
+    draw = pose(**LOOSE | R_ | dict(at=(-.4, -.7, .5), body=(-2, 10, 0), torso=(-3, 14, 2), head=(4, -22, 6), arm_right=(-38, 0, -10), forearm_right=(-78, 0, 0), hand_right=(10, 0, 0), curl_right=58, twist_right=40))
+    out = pose(**LOOSE | R_ | dict(at=(-.2, -.9, -.5), body=(2, -8, 0), torso=(3, -14, -2), head=(3, 20, 15), arm_right=(-84, 0, 6), forearm_right=(-8, 0, 0), hand_right=(-66, 0, 0), curl_right=20, spread_right=6, twist_right=86, jaw=4))
+    full = pose(**LOOSE | R_ | dict(at=(-.2, -1.1, -.6), body=(3, -9, 0), torso=(4, -17, -2), head=(1, 23, 24), arm_right=(-86, 0, 6), forearm_right=(-6, 0, 0), hand_right=(-74, 0, 0), curl_right=-2, spread_right=17, twist_right=86, jaw=11))
+    kick = pose(**LOOSE | R_ | dict(at=(0, -1.5, 1.2), body=(-5, 0, 0), torso=(-9, 4, 2), head=(6, 4, 10), arm_right=(-97, 0, -2), forearm_right=(-30, 0, 0), hand_right=(-78, 0, 0), curl_right=6, spread_right=20, twist_right=86, jaw=26))
+    lean = pose(**LOOSE | R_ | dict(at=(-.1, -1.3, .1), body=(1, -5, 0), torso=(1, -10, 0), head=(3, 14, 14), arm_right=(-88, 0, 4), forearm_right=(-14, 0, 0), hand_right=(-72, 0, 0), curl_right=4, spread_right=17, twist_right=86, jaw=18))
+    drop = pose(**LOOSE | R_ | dict(at=(0, -.5, .2), torso=(4, 2, 0), head=(4, 0, -14), arm_right=(-30, 0, -8), forearm_right=(-34, 0, 0), hand_right=(24, 0, 0), curl_right=30, twist_right=20, jaw=3))
+    return clip('blast', 2000, [(0, pose(**LOOSE | R_)), (260, draw), (520, out), (800, full), (880, full), (960, kick), (1120, lean), (1350, lean), (1700, drop), (2000, pose(**LOOSE | R_))], shake=[(520, 900, .9), (950, 1350, 1.4)], breath=.3, blend=100)
+
+
 def gait(ms, stride, lift, lean, arms, bounce, run=False, back=False):
     """Two steps. A foot is down for half of it (less if it runs), going back with the ground, and then comes through."""
     keys, n, down = [], 16, .36 if run else .6
@@ -270,6 +282,28 @@ def swipe():
     return clip('swipe', 1600, [(0, wind), (90, wind), (210, hit), (360, past), (620, past), (1600, turn)], breath=.3, blend=80)
 
 
+def seize():
+    """One hand, from high up behind it, for the back of a neck. It stops short at 300: somebody has it by the wrist. It looks at that; it
+    pulls; it pulls with all it has."""
+    stand = dict(foot_left=(1.2, 0, -2.6, 0, 10), foot_right=(1.4, 0, 2.8, 14, 20), arm_right=(18, 0, -14), forearm_right=(-44, 0, 0), curl_right=36)
+    high = pose(**stand | dict(body=(-2, 14, 0), at=(0, -.6, .8), torso=(-8, 20, -4), head=(8, -24, 0), jaw=20, arm_left=(-158, 0, 22), forearm_left=(-52, 0, 0), hand_left=(-24, 0, 0), curl_left=30, spread_left=15))
+    stop = pose(**stand | dict(body=(8, -8, 0), at=(0, -1.6, -1.0), torso=(18, -14, 0), head=(-10, 14, 0), jaw=24, arm_left=(-86, 0, 4), forearm_left=(-14, 0, 0), hand_left=(-26, 0, 0), curl_left=18, spread_left=13))
+    sees = pose(**stand | dict(body=(4, -6, 0), at=(0, -1.2, -.4), torso=(10, -12, 2), head=(14, 12, 16), jaw=5, arm_left=(-84, 0, 4), forearm_left=(-20, 0, 0), hand_left=(-14, 0, 0), curl_left=4, spread_left=17))
+    pull = pose(**stand | dict(body=(-6, 6, 0), at=(0, -2.0, 1.6), torso=(-10, 10, 4), head=(20, -6, -6), jaw=10, arm_left=(-90, 0, 4), forearm_left=(-4, 0, 0), curl_left=50, arm_right=(-20, 0, -22), forearm_right=(-60, 0, 0), spread_right=12))
+    slack = pose(**stand | dict(body=(0, 0, 0), at=(0, -1.4, .5), torso=(2, 0, 2), head=(16, 2, 10), jaw=6, arm_left=(-88, 0, 4), forearm_left=(-14, 0, 0), curl_left=20))
+    hard = pose(**stand | dict(body=(-10, 12, 2), at=(0, -3.0, 2.4), torso=(-16, 16, 6), head=(26, -10, -12), jaw=22, arm_left=(-94, 0, 2), forearm_left=(-2, 0, 0), curl_left=62, arm_right=(-58, 0, 16), forearm_right=(-50, 0, 0), curl_right=50))
+    return clip('seize', 2300, [(0, high), (170, high), (290, stop), (380, stop), (820, sees), (1000, sees), (1130, pull), (1300, slack), (1560, slack), (1720, hard), (2300, hard)], shake=[(1680, 2300, 1.2)], breath=.3, blend=40)
+
+
+def pulled():
+    """Off its feet and round by one arm; down on a knee and a hand, in front of him; and it looks up."""
+    off = pose(body=(30, 0, 12), at=(0, -2, 0), torso=(26, 0, 8), head=(-18, 0, -14), jaw=30, arm_left=(-128, 0, 8), forearm_left=(-4, 0, 0), curl_left=10, arm_right=(40, 0, -50), forearm_right=(-20, 0, 0), spread_right=15, foot_left=(1, 4.5, 6.5, 50, 0), foot_right=(1.8, 6.5, 9, 60, 0))
+    down = pose(body=(26, -4, 0), at=(0, -8.4, .2), torso=(34, 0, 0), head=(10, 0, 8), jaw=16, arm_left=(-44, 0, 14), forearm_left=(-26, 0, 0), arm_right=(-50, 0, -14), forearm_right=(-16, 0, 0), curl=12, spread=14, foot_left=(1.4, 0, -4.8, 0, 12), foot_right=(1.0, 0, 3.8, 46, 8))
+    up = {k: list(v) for k, v in down.items()}
+    up['torso'], up['head'], up['at'], up['jaw'] = [20, 0, 0], [-26, 0, -8], [0, -7.4, .2], [8]
+    return clip('pulled', 900, [(0, off), (230, off), (400, down), (500, down), (680, up), (900, up)], breath=.3, blend=60)
+
+
 def flung():
     """Bent round the blow, arms and legs left behind it; two walls; and then flat."""
     fold = pose(body=(24, 0, 0), at=(0, 1.0, 3), torso=(40, 0, 0), head=(26, 0, 0), jaw=54, arm=(-94, 0, 14), forearm=(-12, 0, 0), curl=6, spread=14, foot=(.6, 8.5, -9.0, 34, 0))
@@ -292,7 +326,7 @@ def rise(lie):
 
 def build():
     f, lie = flung()
-    return {'idle': idle(), 'taunt': taunt(), 'walk': gait(1850, 12.5, 2.4, 7, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'charge': gait(620, 15.5, 6.5, 38, 52, 1.1, run=True), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'flung': f, 'rise': rise(lie)}
+    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, 7, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
 
 
 def snaps(c):
