@@ -552,6 +552,12 @@ live by its stance (below). Whether a tool is drawn is synced, so other players 
     overpowered by a fresh full-power beam; Maximum Output meets one on even terms (the full, doubled duel).
 
 
+## The tree
+
+Somebody who becomes a fighter in Survival starts with **moves 1 and 2** and learns the rest on their tree (**J**): 3, 4, R, a few twists
+on them, and last the awakening. It is paid for with insight, which comes from beating a kind of foe for the first time. In Creative
+everything on it is free, in any order. Fighters from before there were trees keep everything. See [docs/SKILL_TREE.md](docs/SKILL_TREE.md).
+
 ## HUD and Vanilla Minecraft mode
 
 The HUD is painted in ink, laid out the same for every character, in that character's colours. The moves sit right of the

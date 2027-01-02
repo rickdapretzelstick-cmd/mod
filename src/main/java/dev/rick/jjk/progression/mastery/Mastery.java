@@ -5,15 +5,15 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Mastery's stand-in. The mastery system (skill trees, unlocks and number tweaks, bought with contract rewards) is
- * archived under archive/survival; with it gone every move and every cursed-tool move comes whole and unmodified.
- * Abilities still ask these two questions, and the answers are now fixed.
+ * archived under archive/survival; with it gone no number is tweaked and every cursed-tool move comes whole. What a fighter's
+ * moves ask here (whether they have something yet) is answered by their tree ({@code progression/tree}).
  */
 public final class Mastery {
     private Mastery() {}
 
-    /** Every gated behaviour is available. */
+    /** Whether {@code e} has it: for a Survival fighter, what is on their tree has to be learned ({@link dev.rick.jjk.progression.tree.Trees}). */
     public static boolean unlocked(@Nullable LivingEntity e, String key) {
-        return true;
+        return dev.rick.jjk.progression.tree.Trees.allows(e, key);
     }
 
     /** No move's number is scaled. */

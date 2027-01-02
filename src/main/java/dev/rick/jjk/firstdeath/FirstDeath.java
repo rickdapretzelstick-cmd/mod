@@ -421,6 +421,7 @@ public final class FirstDeath {
         // Their item first (scene time below 0), then the scene.
         p.start = p.level.getGameTime() + t.lead;
         p.used = Keepsakes.use(p.hero, t);
+        dev.rick.jjk.progression.tree.Trees.begin(p.hero, t.id);
         CharacterService.assign(p.hero, Characters.get(t.id));
         p.play = new Scenes.Play(p);
         float yaw = p.staging.yaw();

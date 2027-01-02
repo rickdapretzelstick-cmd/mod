@@ -254,7 +254,10 @@ public final class CursedStrikesAbility extends Ability {
             List<LivingEntity> hits = HitboxQuery.targets(user, HitShape.capsule(feet, feet.add(dir.scale(1.6)), 1.0), 0.3, false);
             if (!hits.isEmpty()) {
                 LivingEntity t = hits.getFirst();
-                if (YujiCombat.finishable(t)) {
+                if (YujiCombat.finishable(t) && !dev.rick.jjk.progression.mastery.Mastery.unlocked(user, "divergent_fist.black_flash")) {
+                    // (No Black Flash of any kind before he has learned it.)
+                    YujiCombat.execute(user, t, ID, "hit_slam");
+                } else if (YujiCombat.finishable(t)) {
                     // A Black Flash surges as it lands, confirming the kill (shown from what the blow actually did).
                     var kill = YujiCombat.execute(user, t, ID, "black_flash_finisher");
                     dev.rick.jjk.core.fx.BlackFlash.land(level, user, t, kill, t.getBoundingBox().getCenter(), dir, 1.6f);

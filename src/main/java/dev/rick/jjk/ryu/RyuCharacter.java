@@ -184,6 +184,8 @@ public final class RyuCharacter extends JJKCharacter {
                 s.savedFood = -1;
             }
             float cool = RyuCombat.cfg().heatCoolPerSecond;
+            // (Without Restyle nothing else would ever cool him.)
+            if (!dev.rick.jjk.progression.tree.Trees.allows(e, "restyle")) cool = Math.max(cool, dev.rick.jjk.config.JJKConfig.get().tree.ryuCoolPerSecond);
             if (cool > 0 && e.tickCount % 20 == 0 && s.heat > 0) RyuCombat.addHeat(e, -cool);
             if (s.overheated() && e.tickCount % 12 == 0 && e.level() instanceof ServerLevel level) {
                 Fx.play(level, "ryu_smoke", e.getEyePosition().add(0, 0.45, 0), Vec3.ZERO, 0.6f, e.getId());

@@ -46,7 +46,9 @@ public final class ModSounds {
             "talk_bright_a", "talk_bright_e", "talk_bright_i", "talk_bright_o", "talk_bright_u", "talk_soft_a", "talk_soft_e", "talk_soft_i", "talk_soft_o", "talk_soft_u",
             "talk_rough_a", "talk_rough_e", "talk_rough_i", "talk_rough_o", "talk_rough_u",
             // The Finger Bearer's laugh, and what its fight is set to (tools/gen_bearer_sounds.py)
-            "bearer_laugh", "bearer_music_play", "bearer_music_cold", "bearer_music_open"
+            "bearer_laugh", "bearer_music_play", "bearer_music_cold", "bearer_music_open",
+            // Ko-Guy: insects, and things that are wet.
+            "ko_guy_chitter", "ko_guy_rasp", "ko_guy_buzz", "ko_guy_scream", "ko_guy_hurt", "ko_guy_spit", "ko_guy_splat", "ko_guy_chew"
     };
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 

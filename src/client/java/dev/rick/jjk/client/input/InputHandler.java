@@ -37,6 +37,8 @@ public final class InputHandler {
     private static KeyMapping modeKey;
     /** Opens the character select screen. */
     private static KeyMapping characterKey;
+    /** Opens the fighter's tree. */
+    private static KeyMapping treeKey;
     /** Switches between the innate technique's moveset and the equipped cursed tool's. */
     private static KeyMapping switchKey;
 
@@ -66,6 +68,7 @@ public final class InputHandler {
         bind(AbilitySlot.GUARD, "guard", InputConstants.KEY_F);
         bind(AbilitySlot.DASH, "dash", InputConstants.KEY_Q);
         characterKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.character_menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
+        treeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.tree", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
         switchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.switch_moveset", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CATEGORY));
         modeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jjk.combat_mode", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
     }
@@ -145,6 +148,9 @@ public final class InputHandler {
             if (dev.rick.jjk.core.character.CharacterService.menuLocked(player)) {
                 player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Your first death decides who you are."));
             } else if (mc.gui.screen() == null) mc.gui.setScreen(new dev.rick.jjk.client.hud.CharacterSelectScreen(null));
+        }
+        while (treeKey.consumeClick()) {
+            if (mc.gui.screen() == null) mc.gui.setScreen(new dev.rick.jjk.client.tree.TreeScreen());
         }
         if (!dev.rick.jjk.client.CombatMode.enabled()) {
             // Vanilla Minecraft mode: the combat keys do nothing (swallowed so nothing fires later), but the Special and
@@ -284,6 +290,10 @@ public final class InputHandler {
         return best != null ? best.getId() : -1;
     }
 
+
+    public static KeyMapping treeKey() {
+        return treeKey;
+    }
 
     public static KeyMapping key(AbilitySlot slot) {
         return KEYS.get(slot);

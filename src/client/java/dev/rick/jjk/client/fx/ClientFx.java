@@ -115,6 +115,12 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
+        // A Fly Head: knocked out of the air, into something, or to pieces.
+        if (p.id().startsWith("fly_")) {
+            if (p.id().equals("fly_pop")) dev.rick.jjk.client.curse.FlyHeadRenderer.pop(p.entityId(), pos, dir);
+            else dev.rick.jjk.client.curse.FlyHeadRenderer.chips(p.entityId(), pos, p.id().equals("fly_splat") ? dir.scale(-1) : dir, 9, 0.14);
+            return;
+        }
         // The Finger Bearer: a blow that went in, and the last of it.
         if (p.id().equals("bearer_hurt")) {
             dev.rick.jjk.client.bearer.Wounds.tell(p.entityId(), pos, dir, s);
@@ -130,6 +136,11 @@ public final class ClientFx {
         }
         if (p.id().equals("bearer_sever")) {
             dev.rick.jjk.client.bearer.FingerBearerRenderer.severed(pos, dir);
+            return;
+        }
+        // Ko-Guy, and what he does to the place.
+        if (p.id().startsWith("ko_")) {
+            dev.rick.jjk.client.curse.KoGuyFx.play(p.id(), level, pos, dir, s, p.entityId());
             return;
         }
         // An awakening gone wrong. (A Black Flash's own are bf_ too: BlackFlashFx's.)

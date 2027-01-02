@@ -28,6 +28,7 @@ public final class HushRules {
             HushBuilds.tick(server);
             HushPlaces.tick(server);
             StarCall.tick(server);
+            dev.rick.jjk.curse.Haunts.tick(server);
             dev.rick.jjk.backfire.Trail.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -37,6 +38,7 @@ public final class HushRules {
             HushBuilds.clear();
             HushPlaces.clear();
             StarCall.clear();
+            dev.rick.jjk.curse.Haunts.clear();
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!Hush.is(level) || player.isSpectator() || player.isSecondaryUseActive() && !player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;

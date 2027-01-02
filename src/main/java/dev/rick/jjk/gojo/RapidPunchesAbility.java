@@ -132,10 +132,10 @@ public final class RapidPunchesAbility extends Ability {
                     Statuses.remove(victim, CombatStatus.GRABBED);
                     GojoState gs = GojoState.of(user);
                     if (GojoCombat.finishable(victim)) {
-                        // The finisher: the final punch lands as a Black Flash.
+                        // The finisher: the final punch lands as a Black Flash, once that is learned.
                         gs.punchesKilled = true;
                         var kill = GojoCombat.execute(user, victim, ID, "finisher");
-                        dev.rick.jjk.core.fx.BlackFlash.land(level, user, victim, kill, victim.getBoundingBox().getCenter(), HakariCombat.flat(user), 1.6f);
+                        if (dev.rick.jjk.progression.mastery.Mastery.unlocked(user, "rapid_punches.black_flash")) dev.rick.jjk.core.fx.BlackFlash.land(level, user, victim, kill, victim.getBoundingBox().getCenter(), HakariCombat.flat(user), 1.6f);
                     } else {
                         double kb = cfg.punchesFinalKnockback * (wokeUp ? 1.9 : 1);
                         HitResolver.resolve(GojoCombat.strike(user, ID, cfg.punchesFinalDamage, true)
