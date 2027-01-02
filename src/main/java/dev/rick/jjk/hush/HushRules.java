@@ -29,6 +29,7 @@ public final class HushRules {
             HushBuilds.tick(server);
             HushPlaces.tick(server);
             StarCall.tick(server);
+            Seek.tick(server);
             dev.rick.jjk.curse.Lairs.tick(server);
             dev.rick.jjk.curse.Haunts.tick(server);
             dev.rick.jjk.backfire.Trail.tick(server);
@@ -42,6 +43,7 @@ public final class HushRules {
             HushLairs.clear();
             dev.rick.jjk.curse.Lairs.clear();
             StarCall.clear();
+            Seek.clear();
             dev.rick.jjk.curse.Haunts.clear();
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

@@ -31,8 +31,7 @@ A move 4, a twist 2, the awakening 6 and only once 3, 4 and R are learned: 18 to
 | Miwa | Three-Beat, Evening Moon | Piercing Advance, Crosscut Pursuit, Batto Circle | Rising Moon, Batto Rush |
 | Mahito | what is made of him (2 and R) | nothing until the rest is made | |
 
-What an awakened fighter does comes whole with the awakening. That goes as before: the first one breaks, and the flames lead to the scene.
-The nether star does nothing until the awakening is learned.
+What an awakened fighter does comes whole with the awakening. That goes as before: the first one breaks, and the flames lead to the Finger Bearer, and past it to the scene.
 
 ## Who has one
 - Whoever becomes a fighter by a first death. It starts again with a new first death.
@@ -51,5 +50,4 @@ Tests: `TreeTests`; `TreeClientTest` (opt-in) plays it by hand and takes picture
 
 ## Still open
 - The Finger Bearer is balanced for Yuji's base kit, and he comes to it with all his moves, but perhaps without Black Flash, which is a twist.
-- When the nether star goes, the way to the Finger Bearer has to move to the end of the flames.
 - Curses in the Hush, and whether the numbers feel right: nobody has played this yet.

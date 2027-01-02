@@ -10,4 +10,4 @@ One of each in a world, in the Hush, 380-900 blocks from the spawn (`hush/HushLa
 - A room is only occupied for a fighter who hasn't beaten that curse. Until then they hear the next place from afar (`lairs.callsEvery`).
 - A kind beaten at home may then come for you anywhere in the Hush, worth 1 (`lairs.again`). Fly Heads roam as before; the Finger Bearer is unchanged.
 - `/jjk place empty_building`, `/jjk place meiji_jingumae`. `lairs.enabled: false` brings the old roaming back.
-- Built from written descriptions, not stills. The boy himself isn't there, only his voice. Not yet looked at in game.
+- Built from written descriptions, not stills. The boy himself isn't there, only his voice. Looked at in game, with the curses in them: both hold up; the building got its lights, the shop its runner and its name for it.

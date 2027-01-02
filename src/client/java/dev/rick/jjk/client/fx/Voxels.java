@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.rick.jjk.client.ClientState;
 import dev.rick.jjk.client.render.Flashes;
 import dev.rick.jjk.client.render.Glow;
+import dev.rick.jjk.client.render.Sides;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.entity.HollowPurpleEntity;
 import dev.rick.jjk.gojo.HollowPurpleAbility;
@@ -1195,24 +1196,13 @@ public final class Voxels {
             if (d < 0) return;
             h = Math.min(h, d * 0.07f);
         }
-        float a = x - h, b = x + h, c = y - h, d = y + h, e = z - h, f = z + h;
+        faces &= Sides.seen(pose, x, y, z, h);
+        // What glows is lit nearly the same all round.
+        float bright = Math.max(rgb >> 16 & 255, rgb & 255) / 255f * (rgb >> 8 & 255) / 255f;
         for (int k = 0; k < 6; k++) {
             if ((faces >> k & 1) == 0) continue;
-            // What glows is lit nearly the same all round.
-            float bright = Math.max(rgb >> 16 & 255, rgb & 255) / 255f * (rgb >> 8 & 255) / 255f, lit = Mth.lerp(bright * 0.6f, LIT[k], 1f);
-            int col = 0xFF000000 | (int) ((rgb >> 16 & 255) * lit) << 16 | (int) ((rgb >> 8 & 255) * lit) << 8 | (int) ((rgb & 255) * lit);
-            switch (k) {
-                case 0 -> quad(pose, buf, col, a, d, e, a, d, f, b, d, f, b, d, e);
-                case 1 -> quad(pose, buf, col, a, c, e, b, c, e, b, c, f, a, c, f);
-                case 2 -> quad(pose, buf, col, b, c, e, b, d, e, b, d, f, b, c, f);
-                case 3 -> quad(pose, buf, col, a, c, e, a, c, f, a, d, f, a, d, e);
-                case 4 -> quad(pose, buf, col, a, c, f, b, c, f, b, d, f, a, d, f);
-                default -> quad(pose, buf, col, a, c, e, a, d, e, b, d, e, b, c, e);
-            }
+            float lit = Mth.lerp(bright * 0.6f, LIT[k], 1f);
+            Sides.put(pose, buf, x, y, z, h, k, 0xFF000000 | (int) ((rgb >> 16 & 255) * lit) << 16 | (int) ((rgb >> 8 & 255) * lit) << 8 | (int) ((rgb & 255) * lit));
         }
-    }
-
-    private static void quad(PoseStack.Pose pose, VertexConsumer buf, int col, float... p) {
-        for (int i = 0; i < 12; i += 3) buf.addVertex(pose, p[i], p[i + 1], p[i + 2]).setColor(col);
     }
 }

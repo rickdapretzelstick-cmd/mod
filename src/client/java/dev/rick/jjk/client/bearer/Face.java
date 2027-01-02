@@ -23,6 +23,8 @@ final class Face implements BbModel.Warp {
     /** How far each corner of each cube goes for each of those, worked out once. */
     private static final class Learnt {
         float[] by = new float[0];
+        /** (Most of a head never moves.) */
+        boolean[] moves = new boolean[0];
         int n;
     }
 
@@ -44,6 +46,7 @@ final class Face implements BbModel.Warp {
     @Override
     public void at(int i, Vector3f v) {
         if (i >= learnt.n) learn(i, v);
+        if (!learnt.moves[i]) return;
         int k = i * ALL * 3;
         float x = 0, y = 0, z = 0;
         for (int f = 0; f < ALL; f++, k += 3) {
@@ -67,6 +70,7 @@ final class Face implements BbModel.Warp {
     private void learn(int i, Vector3f v) {
         int width = ALL * 3;
         if (learnt.by.length < (i + 1) * width) learnt.by = Arrays.copyOf(learnt.by, Math.max((i + 1) * width, learnt.by.length * 2));
+        if (learnt.moves.length <= i) learnt.moves = Arrays.copyOf(learnt.moves, Math.max(i + 1, learnt.moves.length * 2));
         learnt.n = i + 1;
         float[] by = learnt.by;
         int o = i * width;
@@ -92,6 +96,7 @@ final class Face implements BbModel.Warp {
             lid(by, o + (LID + e) * 3, -upper * gap * 0.86f, vx, vy, vz, far, q);
             lid(by, o + LOW * 3, lower * gap * 0.55f, vx, vy, vz, far, q);
         }
+        for (int k = o; k < o + width; k++) learnt.moves[i] |= Math.abs(by[k]) > 1e-5f;
     }
 
     /** That much down (or up), and as far out as it has to be to stay on the ball. */

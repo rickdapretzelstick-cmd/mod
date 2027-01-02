@@ -8,6 +8,7 @@ import dev.rick.jjk.registry.ModAttachments;
 import dev.rick.jjk.sanctum.Lessons;
 import dev.rick.jjk.sanctum.Sanctum;
 import dev.rick.jjk.sanctum.Sanctums;
+import dev.rick.jjk.sanctum.Stage;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -35,10 +36,12 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * A stand-in, until there is a proper way to earn it: a fighter who uses a nether star is taken to their awakening scene in the
- * Hush, goes through it, and is brought back to where they stood ({@code sanctums.netherStar}). Yuji has the Finger Bearer to get past first
- * ({@code bearer/Bout}): beaten, they are home again with their star. To replace it, take this class
- * out: nothing else knows of it but {@link Sanctums}, which leaves whoever is on their way alone.
+ * What stands between a fighter and their awakening scene: the Finger Bearer, whoever they are ({@code bearer/Bout},
+ * {@code sanctums.bearerFight}). Whoever walks into the place the flames led them to ({@link #walkIn}) is taken under it, to the curse's
+ * hall. Once it is beaten the scene plays; if it beats them they are back where they stood, and may try again.
+ *
+ * <p>The short way there, for servers that want it ({@code sanctums.netherStar}, off): a fighter who uses a nether star is taken to all
+ * that from anywhere, and brought home after; beaten, they are home again with their star.
  */
 public final class StarCall {
     /** Ticks at the place before its scene begins (their game has to be shown it first), and after it before they go home. */
@@ -48,12 +51,13 @@ public final class StarCall {
     private static final class Trip {
         final Sanctum to;
         final CompletableFuture<HushPlaces.Place> place;
-        final boolean paid;
+        final boolean paid, walked;
         int age, there = -1, over = -1;
         boolean played, fought;
         @Nullable Bout bout;
 
-        Trip(Sanctum to, CompletableFuture<HushPlaces.Place> place, boolean paid) {
+        Trip(Sanctum to, CompletableFuture<HushPlaces.Place> place, boolean paid, boolean walked) {
+            this.walked = walked;
             this.to = to;
             this.place = place;
             this.paid = paid;
@@ -74,8 +78,22 @@ public final class StarCall {
         });
     }
 
-    private static boolean fights(Trip t) {
-        return t.to == Sanctum.KING_TAKES_OVER && !t.fought && JJKConfig.get().sanctums.bearerFight;
+    private static boolean fights(ServerPlayer p, Trip t) {
+        return !t.fought && JJKConfig.get().sanctums.bearerFight && Lessons.facing(p, t.to);
+    }
+
+    /** {@code p} has walked into the place of their awakening: whether the curse has to be got past first (then they are on their way to it). */
+    public static boolean walkIn(ServerPlayer p, Stage s) {
+        if (!JJKConfig.get().sanctums.bearerFight || !Hush.is(p.level()) || p.gameMode.getGameModeForPlayer().isCreative() || !Lessons.facing(p, s.sanctum())) return false;
+        ServerLevel hush = p.level();
+        HushPlaces.Place place = HushPlaces.near(hush, s.heart(), 4);
+        if (place == null || place.sanctum() != s.sanctum()) return false;
+        // (Somebody else is at it: their turn comes.)
+        if (Sanctums.busy(hush, place.stage()) || Bout.busy(hush, Bout.under(hush, place.heart()))) return true;
+        TRIPS.put(p.getUUID(), new Trip(s.sanctum(), CompletableFuture.completedFuture(place), false, true));
+        Curtain.show(hush, p.position(), curtain(p), HushPayload.FALL);
+        p.sendOverlayMessage(Component.literal("Something got here before you.").withStyle(ChatFormatting.DARK_RED));
+        return true;
     }
 
     /** Whether they are on their way to a scene, or home from one. */
@@ -99,7 +117,7 @@ public final class StarCall {
         // (The server's own word on the mode, not what the player says of itself.)
         boolean paid = !p.gameMode.getGameModeForPlayer().isCreative();
         if (paid) star.shrink(1);
-        TRIPS.put(p.getUUID(), new Trip(s, place, paid));
+        TRIPS.put(p.getUUID(), new Trip(s, place, paid, false));
         Curtain.show(p.level(), p.position(), curtain(p), HushPayload.FALL);
         p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 0.6f);
         p.sendOverlayMessage(Component.literal(s.title).withStyle(ChatFormatting.AQUA));
@@ -132,7 +150,7 @@ public final class StarCall {
                 Landing.ask(hush, to);
                 Landing.ask(hush, heart);
             }
-            boolean fight = fights(t);
+            boolean fight = fights(p, t);
             BlockPos floor = Bout.under(hush, at.heart());
             if (fight) {
                 if (t.age % 20 == 1 || t.age == Curtain.TAKE) Bout.corners(floor).forEach(c -> Landing.ask(hush, c));
@@ -141,7 +159,7 @@ public final class StarCall {
             if (t.age < Curtain.TAKE || !Landing.ready(hush, to) || !Landing.ready(hush, heart) || Sanctums.busy(hush, at.stage())) return true;
             // (Kept with the player: whoever leaves the game on the way is still brought home when they come back.)
             p.setAttached(ModAttachments.STAR_HOME, GlobalPos.of(p.level().dimension(), p.blockPosition()));
-            t.bout = fight ? Bout.open(p, hush, floor) : null;
+            t.bout = fight ? Bout.open(p, hush, floor, t.to == Sanctum.KING_TAKES_OVER) : null;
             if (t.bout != null) cross(p, hush, t.bout.start(), t.bout.yaw());
             else cross(p, hush, to, at.stage().heroYaw(0));
             t.there = t.age;
@@ -156,13 +174,17 @@ public final class StarCall {
                     if (p.isAlive()) {
                         home(p);
                         back(p, t);
-                        p.sendSystemMessage(Component.literal("It let you go. It wasn't finished playing. You still have your star.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                        if (t.walked) Sanctums.lost(p, t.place.join().stage());
+                        p.sendSystemMessage(Component.literal("It let you go. It wasn't finished playing. " + (t.walked ? "Step outside, and walk in again when you are ready." : "You still have your star.")).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
                     }
                     return false;
                 }
                 case WON -> {
-                    // (It got up again, and here it is.)
+                    // (Yuji's got up again, and here it is.)
                     t.bout = null;
+                    Lessons.faced(p, t.to);
+                    // (They walked here: this is where they stay.)
+                    if (t.walked) p.removeAttached(ModAttachments.STAR_HOME);
                     t.fought = true;
                     t.there = t.age - LOOK;
                 }
@@ -222,7 +244,13 @@ public final class StarCall {
 
     /** Somebody who left the game half way. */
     static void joined(ServerPlayer p) {
-        if (!away(p)) home(p);
+        if (away(p)) return;
+        GlobalPos was = p.getAttached(ModAttachments.STAR_HOME);
+        HushPlaces.Place at = was == null || was.dimension() != Hush.KEY || !(p.level().getServer().getLevel(Hush.KEY) instanceof ServerLevel hush) ? null
+                : HushPlaces.near(hush, Vec3.atBottomCenterOf(was.pos()), 40);
+        home(p);
+        // (They left in the middle of it: not straight back in.)
+        if (at != null) Sanctums.lost(p, at.stage());
     }
 
     private static void cross(ServerPlayer p, ServerLevel to, Vec3 at, float yaw) {

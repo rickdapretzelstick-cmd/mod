@@ -112,6 +112,7 @@ public final class Duel {
 
     /** Armour points take {@code after} of {@code amount}: in a duel a full set only takes so much off. */
     public static float throughArmor(LivingEntity target, DamageSource source, float amount, float after) {
+        if (cursed(source)) return Math.max(after, amount * (1 - cfg().curseArmor * Math.min(1f, target.getArmorValue() / 20f)));
         boolean plain = plain(target, source);
         if (!landing && !plain) return after;
         after = Math.max(after, amount * (1 - cfg().playerArmor * Math.min(1f, target.getArmorValue() / 20f)));
@@ -121,8 +122,18 @@ public final class Duel {
         return after * cfg().playerDamage;
     }
 
-    /** The same for enchantments and potions. */
+    /** A curse's doing: armour is next to nothing to it. */
+    private static boolean cursed(DamageSource source) {
+        return source.getEntity() instanceof dev.rick.jjk.curse.Curse;
+    }
+
+    /** The same for enchantments and potions. (Against a curse only what is on the armour counts for nothing; a potion of Resistance does its work.) */
     public static float throughProtection(LivingEntity target, DamageSource source, float amount, float after) {
+        if (cursed(source)) {
+            var r = target.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            float left = r == null ? 1 : Math.max(0, 1 - 0.2f * (r.getAmplifier() + 1));
+            return Math.max(after, amount * left * (1 - cfg().curseArmor));
+        }
         return landing || plain(target, source) ? Math.max(after, amount * (1 - cfg().playerProtection)) : after;
     }
 }

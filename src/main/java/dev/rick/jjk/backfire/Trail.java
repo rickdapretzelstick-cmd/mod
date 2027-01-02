@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The way to the scene, once the awakening has gone wrong ({@link Backfire}): small blue flames along the ground in front of whoever
  * it is for, seen by nobody else, always a little further on, to where their place has come to stand in the Hush. In the Hush they
- * are always there; in the world only at night, and there they come to a ring where nothing stands: it is on the other side.
+ * are always there (lit by {@code client/hush/HushGuide}, unless {@code hush.guide} is off); in the world only at night, and there they come to a ring where nothing stands: it is on the other side.
  */
 public final class Trail {
     private static final int EVERY = 8, AHEAD = 26;
@@ -40,7 +40,7 @@ public final class Trail {
             HushPlaces.Place at = HushPlaces.call(hush, s).getNow(null);
             if (at == null) continue;
             ServerLevel level = p.level();
-            if (level == hush || level.dimension() == net.minecraft.world.level.Level.OVERWORLD && level.isDarkOutside()) show(level, p, at, level == hush);
+            if (level == hush && !dev.rick.jjk.config.JJKConfig.get().hush.guide || level.dimension() == net.minecraft.world.level.Level.OVERWORLD && level.isDarkOutside()) show(level, p, at, level == hush);
         }
     }
 

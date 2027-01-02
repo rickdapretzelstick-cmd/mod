@@ -270,6 +270,13 @@ public final class JJKCommand {
         if (hush != null) for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
             if (name != null ? o.sanctum().id.equals(name) : at == null || o.heart().distToCenterSqr(p.position()) < at.heart().distToCenterSqr(p.position())) at = o;
         }
+        // (The place of an awakening comes to be when somebody's has broken, or when an operator asks for it.)
+        if (at == null && hush != null && name != null) for (var k : dev.rick.jjk.sanctum.Sanctum.values()) {
+            if (!k.teaches || !k.id.equals(name)) continue;
+            var call = dev.rick.jjk.hush.HushPlaces.call(hush, k);
+            hush.getServer().managedBlock(call::isDone);
+            at = call.isCompletedExceptionally() ? null : call.join();
+        }
         if (at == null) {
             c.getSource().sendFailure(Component.literal(name == null ? "Nothing stands in the Hush" : "No " + name + " stands in the Hush"));
             return 0;

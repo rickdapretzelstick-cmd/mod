@@ -121,6 +121,38 @@ public class DuelTests {
         h.succeed();
     }
 
+    /** Full netherite, Protection IV on all of it, and every curse still hits for what it hits for; a zombie doesn't. */
+    @GameTest(maxTicks = 20, structure = "jjk-test:arena20", environment = "jjk-test:kit_d")
+    public void armourIsNextToNothingToACurse(GameTestHelper h) {
+        floor(h);
+        var iv = h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION);
+        for (String kit : new String[] {"yuji", null}) {
+            ServerPlayer b = player(h, 6, 4, kit);
+            var set = java.util.Map.of(EquipmentSlot.HEAD, Items.NETHERITE_HELMET, EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE, EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS, EquipmentSlot.FEET, Items.NETHERITE_BOOTS);
+            set.forEach((slot, item) -> {
+                ItemStack s = new ItemStack(item);
+                s.enchant(iv, 4);
+                b.setItemSlot(slot, s);
+            });
+            b.doTick();
+            h.assertTrue(b.getArmorValue() == 20, "All of it on: " + b.getArmorValue());
+            for (var type : List.of(ModEntities.FINGER_BEARER, ModEntities.KO_GUY, ModEntities.SHAGGY, ModEntities.MANNEQUIN, ModEntities.FLY_HEAD)) {
+                LivingEntity curse = h.spawn(type, new Vec3(12, 1, 12));
+                b.setHealth(b.getMaxHealth());
+                float took = lost(b, () -> HitResolver.resolve(blow(curse, 10), b));
+                h.assertTrue(took > 9 && took <= 10.01f, "10 from " + curse.getType() + " on " + kit + ": " + took);
+                curse.discard();
+            }
+            b.setHealth(b.getMaxHealth());
+            LivingEntity zombie = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new Vec3(12, 1, 12));
+            float took = lost(b, () -> HitResolver.resolve(blow(zombie, 10), b));
+            h.assertTrue(took < 3, "Anything else it stops as ever: " + took);
+            zombie.discard();
+            gone(h, b);
+        }
+        h.succeed();
+    }
+
     @GameTest(maxTicks = 40, structure = "jjk-test:arena20", environment = "jjk-test:kit_d")
     public void aFullStomachDoesNotHealThroughAFight(GameTestHelper h) {
         floor(h);

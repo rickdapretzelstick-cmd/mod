@@ -1,4 +1,4 @@
-# The Finger Bearer: Yuji's fight (built: the curse, the fight, the hall, the music, and the way into the scene)
+# The Finger Bearer: the fight before every awakening (built: the curse, the fight, the hall, the music, and the way into the scene)
 
 **In one line:** the special grade from the detention centre, in small cubes, fought in a place that gets smashed to pieces
 as you go; faster than it has any right to be, and made so you feel every hit you get in. Beat it, and it gets back up: that is where "The King Takes Over" begins.
@@ -120,7 +120,7 @@ Your own game does the moving (the game's own friction and air drag, turned down
 (In the show Yuji never beats it, Sukuna does: that is the scene. So parts 2 and 3, and its wounds closing, are made up.)
 
 **The numbers** (`progression.fingerBearer…` in the config) are for Yuji's base kit, 17 health and no armour: it has 230, and what it lands once it means
-it is seven tenths of what the moves say, so three to five of them kill.
+it is seven tenths of what the moves say, so three to five of them kill. Armour takes a twentieth off at most (`general.curseArmor`; the same for every curse).
 
 ## How it is made
 - **The model:** `tools/voxel_finger_bearer.py`. **Standing, walking, the scene's moves:** `tools/finger_bearer_moves.py`.
@@ -133,8 +133,9 @@ it is seven tenths of what the moves say, so three to five of them kill.
   of cells round one hall, pipes, other buildings hanging out of the ceiling. It is put under the scene's corridor, whole again for every fight.
 
 ## The way in
-Yuji's nether star (`hush/StarCall.java`) takes him there first. Beaten, the curse goes to its knees, laughs, and gets up; and that is the scene. If it beats him
-he doesn't die: he is home, with half his health and his star. Leaving the game does the same. `sanctums.bearerFight` off: straight to the scene, as before.
+Every fighter comes to it at the end of their flames (`docs/AWAKENING_BACKFIRES.md`): they walk into the place of their scene and are taken under it. Beaten as Yuji, the
+curse goes to its knees, laughs, and gets up, and that is his scene; for anybody else it comes apart, and then theirs plays. Whoever it beats doesn't die: they are back where
+they stood, with half their health. Leaving the game does the same. `sanctums.bearerFight` off: straight to the scene, as before.
 
 ## Rules it keeps
 Nothing drops. Everything broken mends. There is nothing to farm. Losing costs nothing.

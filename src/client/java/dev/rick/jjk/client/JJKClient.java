@@ -117,6 +117,7 @@ public class JJKClient implements ClientModInitializer {
                 if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) vanilla.extractRenderState(g, delta);
             });
         }
+        HudElementRegistry.addLast(JJK.id("hush_guide"), (g, delta) -> dev.rick.jjk.client.hush.HushGuide.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("hush"), (g, delta) -> dev.rick.jjk.client.hush.HushCurtains.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("sanctum"), (g, delta) -> dev.rick.jjk.client.sanctum.SanctumHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("first_death"), (g, delta) -> dev.rick.jjk.client.firstdeath.FirstDeathHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
@@ -196,6 +197,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
+            dev.rick.jjk.client.hush.HushGuide.clear();
             dev.rick.jjk.client.bearer.BearerMusic.clear();
             dev.rick.jjk.client.hush.HushCurtains.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
@@ -217,6 +219,11 @@ public class JJKClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.GojoGrabPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.utility.GojoGrabClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(CasterSyncPayload.TYPE, (p, ctx) -> ClientState.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hush.HushCurtains.on(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.Way.TYPE, (p, ctx) -> dev.rick.jjk.client.hush.HushGuide.on(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.Ask.TYPE, (p, ctx) -> {
+            // (Not over something they have open.)
+            if (ctx.client().gui.screen() == null) ctx.client().gui.setScreen(new dev.rick.jjk.client.hud.SeekScreen(p));
+        });
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.Gates.TYPE, (p, ctx) -> dev.rick.jjk.client.hush.HushLook.lights = p.lights());
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.YutaPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.YutaHud.apply(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.core.net.RyuPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.hud.RyuHud.apply(p));
@@ -378,6 +385,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
         dev.rick.jjk.client.bearer.BearerMusic.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);
+        dev.rick.jjk.client.hush.HushGuide.tick(mc);
         dev.rick.jjk.client.hush.HushCurtains.tick(mc);
         dev.rick.jjk.client.fx.MiwaFx.tick(mc);
         dev.rick.jjk.client.clash.ClashCamera.tick(mc);

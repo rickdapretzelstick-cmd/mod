@@ -129,12 +129,20 @@ public class HushClientTest implements FabricClientGameTest {
     private static void bearer(net.minecraft.server.MinecraftServer srv, String what) {
         String[] a = what.split(" ");
         var p = srv.getPlayerList().getPlayers().getFirst();
+        // (Into the place of a scene, as if they had walked in: "INTO the_fever".)
+        if (a[0].equals("INTO")) {
+            var hush = srv.getLevel(dev.rick.jjk.hush.Hush.KEY);
+            for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
+                if (o.sanctum().id.equals(a[1])) p.teleportTo(hush, o.heart().getX() + 0.5, o.heart().getY(), o.heart().getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+            }
+            return;
+        }
         // (Its own hall, round where they stand.)
         if (a[0].equals("BOUT")) {
             if (bout == null) net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
                 if (bout != null) bout.step();
             });
-            bout = dev.rick.jjk.bearer.Bout.open(p, p.level(), dev.rick.jjk.bearer.Bout.under(p.level(), p.blockPosition()));
+            bout = dev.rick.jjk.bearer.Bout.open(p, p.level(), dev.rick.jjk.bearer.Bout.under(p.level(), p.blockPosition()), a.length > 1);
             p.teleportTo(p.level(), bout.start().x, bout.start().y, bout.start().z, java.util.Set.of(), 0, 0, true);
             return;
         }
@@ -172,6 +180,31 @@ public class HushClientTest implements FabricClientGameTest {
             }
             case "leaf" -> ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
             case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
+            // On the screen that asks who one wants to become ("pick gojo": points at them; "pick" clicks).
+            case "pick" -> {
+                if (w.length < 2) {
+                    ctx.getInput().pressMouse(0);
+                    return;
+                }
+                double[] to = ctx.computeOnClient(mc -> {
+                    int[] c = ((dev.rick.jjk.client.hud.SeekScreen) mc.gui.screen()).cardCenter(w[1]);
+                    double k = mc.getWindow().getGuiScale();
+                    return new double[] {c[0] * k, c[1] * k};
+                });
+                ctx.getInput().setCursorPos(to[0], to[1]);
+            }
+            // Turns some of the way to where the Hush leads them.
+            case "face" -> {
+                float to = server.computeOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var d = dev.rick.jjk.hush.Seek.goal(p.level(), p).at().subtract(p.position());
+                    return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                });
+                ctx.runOnClient(mc -> {
+                    mc.player.setYRot(net.minecraft.util.Mth.rotLerp(Float.parseFloat(w[1]), mc.player.getYRot(), to));
+                    mc.player.setXRot(net.minecraft.util.Mth.lerp(Float.parseFloat(w[1]), mc.player.getXRot(), -4));
+                });
+            }
             case "play" -> play(ctx, w[1]);
             case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());

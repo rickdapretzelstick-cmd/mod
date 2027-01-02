@@ -388,12 +388,12 @@ public final class HushPlaces {
 
     // ---------------------------------------------------------------- how one finds them
 
-    /** A bell, now and then: from where the nearest place is that still keeps something, for whoever is nobody yet. */
+    /** A bell, now and then: from the place they are going to, for whoever is nobody yet ({@link Seek}). */
     static void tick(MinecraftServer server) {
         ServerLevel hush = server.getLevel(Hush.KEY);
         if (hush == null || server.getTickCount() % 20 != 0) return;
         for (ServerPlayer p : hush.players()) {
-            Place at = FirstDeath.isNobody(p) ? nearest(hush, p.position(), true) : null;
+            Place at = JJKConfig.get().hush.guide ? Seek.place(hush, p) : FirstDeath.isNobody(p) ? nearest(hush, p.position(), true) : null;
             if (at == null) continue;
             Vec3 to = Vec3.atCenterOf(at.heart).subtract(p.position());
             double far = to.length();

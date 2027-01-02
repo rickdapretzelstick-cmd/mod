@@ -240,23 +240,8 @@ public final class VoxelShrine {
                     int g = ((rgb >> 16 & 255) + (rgb >> 8 & 255) + (rgb & 255)) / 3;
                     rgb = g * 0x010101;
                 }
-                face(pose, buf, x, h, z, half, side, 0xFF000000 | rgb);
+                Sides.put(pose, buf, x, h, z, half, side, 0xFF000000 | rgb);
             }
         });
-    }
-
-    private static void face(PoseStack.Pose p, VertexConsumer b, float x, float y, float z, float h, int side, int col) {
-        for (int i = 0; i < 4; i++) {
-            float u = i == 0 || i == 3 ? -h : h, v = i < 2 ? -h : h;
-            switch (side) {
-                case 0 -> b.addVertex(p, x + v, y + h, z + u);
-                case 1 -> b.addVertex(p, x + u, y - h, z + v);
-                case 2 -> b.addVertex(p, x + h, y + u, z + v);
-                case 3 -> b.addVertex(p, x - h, y + v, z + u);
-                case 4 -> b.addVertex(p, x + u, y + v, z + h);
-                default -> b.addVertex(p, x + v, y + u, z - h);
-            }
-            b.setColor(col);
-        }
     }
 }

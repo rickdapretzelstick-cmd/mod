@@ -32,7 +32,11 @@ public final class Network {
         c2s.register(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, dev.rick.jjk.mahito.SoulWheelPayload.CODEC);
         c2s.register(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, dev.rick.jjk.sanctum.SanctumPayload.Skip.CODEC);
 
+        c2s.register(dev.rick.jjk.hush.HushPayload.Pick.TYPE, dev.rick.jjk.hush.HushPayload.Pick.CODEC);
+
         var s2c = PayloadTypeRegistry.clientboundPlay();
+        s2c.register(dev.rick.jjk.hush.HushPayload.Way.TYPE, dev.rick.jjk.hush.HushPayload.Way.CODEC);
+        s2c.register(dev.rick.jjk.hush.HushPayload.Ask.TYPE, dev.rick.jjk.hush.HushPayload.Ask.CODEC);
         s2c.register(dev.rick.jjk.hush.HushPayload.TYPE, dev.rick.jjk.hush.HushPayload.CODEC);
         s2c.register(dev.rick.jjk.hush.HushPayload.Gates.TYPE, dev.rick.jjk.hush.HushPayload.Gates.CODEC);
         s2c.register(dev.rick.jjk.sanctum.SanctumPayload.TYPE, dev.rick.jjk.sanctum.SanctumPayload.CODEC);
@@ -64,6 +68,7 @@ public final class Network {
 
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.firstdeath.FirstDeathAnswerPayload.TYPE, (p, ctx) ->
                 dev.rick.jjk.firstdeath.FirstDeath.answer(ctx.player(), p.thought()));
+        ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.Pick.TYPE, (p, ctx) -> dev.rick.jjk.hush.Seek.pick(ctx.player(), p.id()));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, (p, ctx) -> dev.rick.jjk.mahito.Shapes.handle(ctx.player(), p));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, (p, ctx) ->
                 dev.rick.jjk.sanctum.Sanctums.skip(ctx.player()));

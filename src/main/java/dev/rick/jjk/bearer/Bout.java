@@ -36,6 +36,8 @@ public final class Bout {
     private static final int HEART_X = 23, HEART_Y = 4, UNDER = 46, FLOOR = 18, WHOLE = 23, HIGH = 20;
     /** You are in there a moment before it is; and, beaten, a moment longer. */
     private static final int COMES = 40, BEATEN = 45;
+    /** How long there is nothing but what is left of it. */
+    private static final int GONE = 60;
 
     private static final List<Bout> ALL = new ArrayList<>();
 
@@ -43,10 +45,12 @@ public final class Bout {
     private final ServerLevel level;
     private final BlockPos floor;
     @Nullable private FingerBearer curse;
-    private int age, over;
+    private final boolean rises;
+    private int age, over, fell;
     private How how = How.ON;
 
-    private Bout(ServerPlayer hero, ServerLevel level, BlockPos floor) {
+    private Bout(ServerPlayer hero, ServerLevel level, BlockPos floor, boolean rises) {
+        this.rises = rises;
         this.hero = hero;
         this.level = level;
         this.floor = floor;
@@ -63,7 +67,7 @@ public final class Bout {
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
             Bout b = of(e);
-            return b == null || b.over == 0 && b.how == How.ON || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+            return b == null || b.over == 0 && b.fell == 0 && b.how == How.ON || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(ALL).forEach(Bout::close));
     }
@@ -95,12 +99,13 @@ public final class Bout {
         return new AABB(floor).inflate(FLOOR + 5, 0, FLOOR + 5).setMinY(floor.getY() - 3).setMaxY(floor.getY() + HIGH);
     }
 
-    /** Puts the hall there, as if nobody ever had been in it; null if there is none to put. The player is still to be taken to {@link #start}. */
+    /** Puts the hall there, as if nobody ever had been in it; null if there is none to put. The player is still to be taken to {@link #start}.
+     * {@code rises}: beaten, it gets up again (for the one scene it is in); otherwise that is the end of it. */
     @Nullable
-    public static Bout open(ServerPlayer hero, ServerLevel level, BlockPos floor) {
+    public static Bout open(ServerPlayer hero, ServerLevel level, BlockPos floor, boolean rises) {
         var template = level.getServer().getStructureTemplateManager().get(JJK.id(HALL)).orElse(null);
         if (template == null) return null;
-        Bout b = new Bout(hero, level, floor);
+        Bout b = new Bout(hero, level, floor, rises);
         AABB all = new AABB(floor).inflate(WHOLE + 1, HIGH + 2, WHOLE + 1);
         WorldRestoration.forget(level, all);
         for (FingerBearer old : level.getEntitiesOfClass(FingerBearer.class, all)) old.discard();
@@ -125,7 +130,7 @@ public final class Bout {
     }
 
     private void lose() {
-        if (over > 0 || how != How.ON) return;
+        if (over > 0 || fell > 0 || how != How.ON) return;
         over = age;
         Combat.state(hero).clearAll();
         if (curse != null) {
@@ -145,6 +150,7 @@ public final class Bout {
             hero.teleportTo(level, start().x, start().y, start().z, Set.of(), hero.getYRot(), hero.getXRot(), true);
             Motion.set(hero, Vec3.ZERO);
         }
+        if (fell > 0) return age - fell > GONE ? end(How.WON) : How.ON;
         if (curse == null) {
             if (age < COMES) return How.ON;
             curse = ModEntities.FINGER_BEARER.create(level, EntitySpawnReason.EVENT);
@@ -153,7 +159,10 @@ public final class Bout {
             curse.snapTo(at.x, at.y, at.z, 180, 0);
             curse.setOnly(hero);
             curse.setPersistenceRequired();
-            curse.setBeaten(() -> end(How.WON));
+            curse.setBeaten(() -> {
+                if (rises) end(How.WON);
+                else fell = age;
+            }, rises);
             level.addFreshEntity(curse);
         } else if (curse.isRemoved()) return end(How.LOST);
         else if (!hall().contains(curse.position())) curse.setPos(Vec3.atBottomCenterOf(floor));

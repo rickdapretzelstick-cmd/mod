@@ -147,3 +147,7 @@ stretches it out and squashes it again by how hard it lands; legs fold as a frog
 - The dummies do nothing, are worth nothing, and fall apart at a touch. When it dies all of them do.
 - **Where:** in the Hush, one time in three instead of Fly Heads, with 3 to 5 dummies, behind you. Grey like everything there, until it has eyes.
 - 70 health, worth 2 insight. `mannequin` in the config: health, damage, haunts. About 1,700 faces. Its creaks are the game's armour stands, pitched down.
+
+## Armour
+Next to nothing to any of them: a full set and its enchantments each take a twentieth off at most (`general.curseArmor`; whoever implements
+`curse/Curse` is one). A potion of Resistance works as ever. Blocking and dodging are what helps.

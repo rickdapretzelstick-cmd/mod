@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  * An arm of the shaggy curse's, lying where it came off ({@link Shaggy}). It is still its arm: what is done to it is done to the curse, wherever
  * that is by now. Once.
  */
-public class ShaggyArm extends PathfinderMob {
+public class ShaggyArm extends PathfinderMob implements Curse {
     private static final EntityDataAccessor<Boolean> SPENT = SynchedEntityData.defineId(ShaggyArm.class, EntityDataSerializers.BOOLEAN);
     @Nullable private Shaggy of;
     private int gone = -1;

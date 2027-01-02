@@ -44,7 +44,7 @@ import java.util.Set;
  * it does then is its answer to that: as little as will do, and back to standing dead still. Until you have really hurt it, all of that is play, and it
  * pulls its blows. After that it is not.
  */
-public class FingerBearer extends PathfinderMob {
+public class FingerBearer extends PathfinderMob implements dev.rick.jjk.curse.Curse {
     /** What it is up to; its clip, if that is one; how long that takes; and when in it something lands (ticks). */
     public enum Mood {
         /** Dead still, with its eyes on you. */
@@ -152,6 +152,7 @@ public class FingerBearer extends PathfinderMob {
     private @org.jspecify.annotations.Nullable Vec3 takes;
     /** What is to be done when it has gone down, instead of it being over: then it gets up again. */
     @Nullable private Runnable beaten;
+    private boolean rises;
     /** How many you have landed in a row; and how long ago the last was; how much it has had in a short time. */
     private int landed, sinceLanded;
     /** How often they have swung at it without much of a pause. */
@@ -242,9 +243,10 @@ public class FingerBearer extends PathfinderMob {
         only = who;
     }
 
-    /** It doesn't come apart when it goes down: it gets up again, and then this happens. */
-    public void setBeaten(@Nullable Runnable then) {
+    /** What happens once it is beaten. {@code rises}: it doesn't come apart when it goes down but gets up again, and then that happens. */
+    public void setBeaten(@Nullable Runnable then, boolean rises) {
         beaten = then;
+        this.rises = rises;
     }
 
     /** It does this now, for so many ticks. */
@@ -571,10 +573,13 @@ public class FingerBearer extends PathfinderMob {
         Mood m = mood();
         if (m == Mood.DOWN) {
             if (left <= 0 && !finished) {
-                if (beaten != null) {
+                if (beaten != null && rises) {
                     setHealth(getMaxHealth());
                     set(Mood.RISE);
-                } else end(level, who);
+                } else {
+                    end(level, who);
+                    if (beaten != null) beaten.run();
+                }
             }
         } else if (m == Mood.RISE) {
             if (left <= 0 && beaten != null) {

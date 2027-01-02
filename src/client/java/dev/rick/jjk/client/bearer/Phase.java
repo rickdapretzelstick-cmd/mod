@@ -2,6 +2,7 @@ package dev.rick.jjk.client.bearer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.client.model.Faces;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -44,7 +45,7 @@ final class Phase extends Faces {
     }
 
     @Override
-    void face() {
+    protected void face() {
         float y = 0, along = 0;
         for (float[] p : v) {
             float x = p[0] - from.x, h = p[1] - from.y, z = p[2] - from.z;
@@ -59,7 +60,10 @@ final class Phase extends Faces {
         // (Every so often one is a long way out.)
         off = look.slide * off * (hash(slice, look.seed + 5) > 0.8f ? 2.2f : 0.8f) + along * look.smear;
         for (float[] p : v) {
-            put(p, p[0] + way.x * off, p[1] + way.y * off, p[2] + way.z * off);
+            p[0] += way.x * off;
+            p[1] += way.y * off;
+            p[2] += way.z * off;
         }
+        if (looks(v)) for (float[] p : v) put(p, p[0], p[1], p[2]);
     }
 }

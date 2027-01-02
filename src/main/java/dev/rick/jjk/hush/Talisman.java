@@ -50,7 +50,8 @@ public final class Talisman extends Item {
     static {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JJK.id("hush_talisman"));
         ItemLore lore = new ItemLore(List.of(
-                Component.literal("Hold it and stand still. What is close comes with you.").withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false))));
+                Component.literal("Hold it and stand still. What is close comes with you.").withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false)),
+                Component.literal("Sneak and use it to pick who you want to become.").withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false))));
         ITEM = Registry.register(BuiltInRegistries.ITEM, key, new Talisman(new Item.Properties().setId(key).stacksTo(16).rarity(Rarity.UNCOMMON)
                 .component(DataComponents.LORE, lore)));
     }
@@ -82,6 +83,8 @@ public final class Talisman extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        // (Sneaking: who do they want to become? For somebody who is somebody it is only a talisman.)
+        if (player.isSecondaryUseActive() && player instanceof ServerPlayer p && Seek.ask(p)) return InteractionResult.SUCCESS_SERVER;
         if (player instanceof ServerPlayer p) {
             Component why = p.isPassenger() ? Component.translatable("message.jjk.hush.still") : Curtain.refusal(p.level());
             if (why == null && !p.hasInfiniteMaterials() && count(p) < cost()) why = Component.translatable("message.jjk.hush.more", cost());

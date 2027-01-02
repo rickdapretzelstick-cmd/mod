@@ -1,4 +1,6 @@
-# Earning the awakening: "The unfinished place" (an idea, waiting for a yes; nothing of it is built)
+# Earning the awakening: "The unfinished place" (an idea that was not taken)
+
+What was: the flames lead to the Finger Bearer, and beating it opens the scene (`AWAKENING_BACKFIRES.md`).
 
 **In one line:** after your awakening breaks for the first time, the place where its scene happens is out in the Hush, but it is
 only a door standing in an empty field. Every *first* you manage as that character puts another piece of it there. When it is

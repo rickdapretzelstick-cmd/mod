@@ -12,7 +12,7 @@ import java.util.List;
  * What is left of a model of boxes between two planes, closed where it was cut: the model is drawn into this, and only that slab of it
  * comes out, wherever {@code to} has taken it. (Every six faces that come in are one box.)
  */
-final class Slabs implements VertexConsumer {
+final class Slabs implements VertexConsumer, dev.rick.jjk.client.model.Moves {
     /** The side of it that {@code n} points to is beyond it. */
     record Plane(Vector3f n, float d) {
         float side(float[] p) {
