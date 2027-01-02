@@ -103,8 +103,9 @@ Pictures: `ShaggyClientTest` (opt-in). Sculpted with stills of the episode besid
 - Where it stands: Fly Heads, the mannequin, **this one**, Ko-Guy, the Finger Bearer. 70 health; worth 2 insight, once a fighter. It is the first
   that comes for you in the Hush (`curse/Haunts`); once you have beaten it, mostly Ko-Guy does. `shaggy` in the config: health, damage.
 
-**The fight** (`curse/Shaggy`). It is a coward with long arms, and its arms are what undoes it. It taking a hostage, its arm coming off, its
-running, and the arm being struck to reach it are the show's; the rolling, the pleading and the rest are this mod's.
+**The fight** (`curse/Shaggy`). It is a coward with long arms, and its arms are what undoes it. It taking a hostage, its arm coming off and its
+running are the show's. (There Nobara's nail through the arm is the end of it. Owner: no fighter may be needed for a fight, so that is left for
+when she is playable, as something only she can do on top.) The rolling, the pleading and the rest are this mod's.
 
 | What it does | What you do about it |
 |---|---|
@@ -115,8 +116,8 @@ running, and the arm being struck to reach it are the show's; the rolling, the p
 | Rolls itself up and comes at you | Step aside: into a wall it goes, and lies there nearly three seconds |
 | "Don't hurt me": both hands over its eyes, once, under half its health | Stay away and hit it from there. Come near and it bites |
 | **12 damage while it reaches or holds** | **Its arm comes off, and it runs for it** |
-| Gets 24 blocks away from you, with one arm | It is gone, and so is what it was worth |
-| Its arm is still lying there | Strike that: spikes come out of it wherever it has got to, for 22. Once |
+| Runs, one arm short; every three hops it has to stop for breath | Catch it up (a sprint does it) and finish it with whatever you have |
+| Gets 24 blocks away from you, and stays there 8 seconds | It is gone, and so is what it was worth |
 
 Stunned for about 70 ticks or 26 damage on end, it gets loose.
 

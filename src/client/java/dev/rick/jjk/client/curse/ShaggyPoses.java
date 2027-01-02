@@ -10,7 +10,7 @@ import org.joml.Vector3f;
 final class ShaggyPoses {
     private ShaggyPoses() {}
 
-    record Now(Mood mood, float t, boolean armed, float yaw, Vec3 speed, boolean ground, boolean spiked) {}
+    record Now(Mood mood, float t, boolean armed, float yaw, Vec3 speed, boolean ground) {}
 
     private static float hump(float t, float from, float to) {
         return t <= from || t >= to ? 0 : Mth.sin(Mth.PI * (t - from) / (to - from));
@@ -64,7 +64,6 @@ final class ShaggyPoses {
             case PLEAD -> plead(b, g, t);
             case REEL -> {
                 float k = 1 - ease(t, 8, 24);
-                if (n.spiked && t < 60) k = Math.max(k, 1 - ease(t, 40, 58));
                 g.body[0] = 15 * k;
                 g.body[2] = 7 * k * b.drift(0.3f, 2);
                 g.hip[2] = 2.5f * k;
@@ -75,10 +74,19 @@ final class ShaggyPoses {
                 g.looks = 1 - 0.8f * k;
                 g.jaw = 1.1f * k;
                 g.trunk = 0.8f;
-                if (n.spiked) shake(b, g, 2.2f * k);
             }
             case MAIMED -> maimed(b, g, t);
             case FLEE -> flee(b, n, g);
+            case PANT -> {
+                // (Bent over its knees, all of it going up and down.)
+                float k = ease(t, 0, 6) * (1 - ease(t, 30, 36)), breath = Mth.sin(t * 0.85f);
+                g.body[0] = (17 + 6 * breath) * k;
+                g.hip[1] -= (1.6f - 1.1f * breath) * k;
+                g.jaw = (0.8f + 0.35f * breath) * k;
+                wide(g, 1 - 0.45f * k);
+                g.looks = 1 - 0.6f * k;
+                g.trunk = 0.8f;
+            }
             case DOWN -> down(b, n, g, t);
             default -> {}
         }

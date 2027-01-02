@@ -40,7 +40,7 @@ import java.util.List;
  * The shaggy curse of the empty building in Roppongi (season 1, episode 3; docs/CURSES.md): a great deal of fur, a grin, and a coward, and
  * not stupid. It hops about after you; rakes at you with arms longer than you thought; rolls over you; and would like best to have you in front
  * of it, its claws at your head, where nobody else dares hit it. But it has to reach for you to do that: hit it while it does, and its arm comes
- * off, and then it runs for it. What is left lying there is still its arm. Strike that, and it feels it wherever it has got to.
+ * off, and then it runs for it, as far as its breath goes: anybody can catch it up, and finish it with whatever they have.
  *
  * <p>How it moves is the client's ({@code client/curse/ShaggyBody}): here is only where it is and what it is at.
  */
@@ -68,6 +68,8 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
         MAIMED(34, 0),
         /** As far as it gets. */
         FLEE(400, 0),
+        /** It bleeds, and it is fat: every so often it has to stop for breath. */
+        PANT(36, 0),
         DOWN(52, 0);
 
         public final int ticks, lands;
@@ -89,13 +91,11 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
 
     private static final EntityDataAccessor<Integer> WATCHED = SynchedEntityData.defineId(Shaggy.class, EntityDataSerializers.INT), MOOD = SynchedEntityData.defineId(Shaggy.class, EntityDataSerializers.INT);
     /** Whether it still has both its arms; and whether what finished it came from its own arm. */
-    private static final EntityDataAccessor<Boolean> ARMED = SynchedEntityData.defineId(Shaggy.class, EntityDataSerializers.BOOLEAN), SPIKED = SynchedEntityData.defineId(Shaggy.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ARMED = SynchedEntityData.defineId(Shaggy.class, EntityDataSerializers.BOOLEAN);
 
     public static final double SEES = 32, REACH = 3.7, BITES = 2.7;
     /** How much its arm holds. */
     public static final float ARM = 12;
-    /** What a blow to the arm on the floor does to it. */
-    public static final float FELT = 22;
 
     @Nullable private LivingEntity only, prey, hurtBy;
     private int left = 24, did, hurtByFor, alone;
@@ -130,7 +130,6 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
         b.define(WATCHED, 0);
         b.define(MOOD, 0);
         b.define(ARMED, true);
-        b.define(SPIKED, false);
     }
 
     @Override
@@ -151,10 +150,6 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
 
     public boolean armed() {
         return entityData.get(ARMED);
-    }
-
-    public boolean spiked() {
-        return entityData.get(SPIKED);
     }
 
     public void setOnly(@Nullable LivingEntity who) {
@@ -274,6 +269,8 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
             }
             default -> {
                 still(m == Mood.REEL ? 0.8 : 0.6);
+                // (Are you still there?)
+                if (m == Mood.PANT) face(who.position(), 16);
                 if (left <= 0) settle();
             }
         }
@@ -488,6 +485,9 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
 
     // ---------------------------------------------------------------- away
 
+    /** How often it has sprung since it last had its breath back. */
+    private int ran;
+
     private void flee(ServerLevel level, @Nullable LivingEntity who) {
         LivingEntity from = who != null ? who : hurtBy;
         if (onGround() && did % 9 == 5) {
@@ -503,6 +503,12 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
                     most = worth;
                     best = w;
                 }
+            }
+            if (++ran > 3) {
+                ran = 0;
+                still(0.2);
+                set(Mood.PANT);
+                return;
             }
             springs(level, best, 0.66, 0.5);
             setYRot((float) (Mth.atan2(-best.x, best.z) * Mth.RAD_TO_DEG));
@@ -536,22 +542,6 @@ public class Shaggy extends PathfinderMob implements Enemy, Curse {
         }
         Combat.state(this).clearAll();
         set(Mood.MAIMED);
-    }
-
-    /** Somebody has struck its arm, back there. It knew they would. */
-    void feels(ServerLevel level, @Nullable LivingEntity by) {
-        if (finished || mood() == Mood.DOWN || !isAlive()) return;
-        if (by != null) {
-            hurtBy = by;
-            hurtByFor = 400;
-        }
-        boolean last = getHealth() <= FELT;
-        entityData.set(SPIKED, true);
-        Fx.play(level, "sh_spikes", position().add(0, 1, 0), Vec3.ZERO, 1, getId());
-        Fx.shake(level, position(), 18, 0.6f, 10);
-        setHealth(Math.max(1, getHealth() - FELT));
-        still(0);
-        set(last ? Mood.DOWN : Mood.REEL, last ? Mood.DOWN.ticks : 60);
     }
 
     // ---------------------------------------------------------------- hitting, and being hit

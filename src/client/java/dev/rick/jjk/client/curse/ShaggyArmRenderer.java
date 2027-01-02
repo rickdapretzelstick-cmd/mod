@@ -39,7 +39,7 @@ public class ShaggyArmRenderer extends EntityRenderer<ShaggyArm, ShaggyArmRender
     public void extractRenderState(ShaggyArm e, State s, float partial) {
         super.extractRenderState(e, s, partial);
         s.yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
-        s.still = e.spent();
+        s.still = e.tickCount > 240;
     }
 
     @Override
