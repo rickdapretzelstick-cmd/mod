@@ -1,5 +1,6 @@
 package dev.rick.jjk.hush;
 
+import dev.rick.jjk.registry.ModSounds;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -7,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -65,8 +65,8 @@ public final class Curtain {
         ALL.add(c);
         Landing.ask(to, at);
         show(from, at, c.id, HushPayload.FALL);
-        from.playSound(null, at.x, at.y + 3, at.z, SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.9f, 0.55f);
-        from.playSound(null, at.x, at.y + 1, at.z, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.4f, 0.5f);
+        from.playSound(null, at.x, at.y + 3, at.z, ModSounds.get("real_flap"), SoundSource.PLAYERS, 0.9f, 0.55f);
+        from.playSound(null, at.x, at.y + 1, at.z, ModSounds.get("real_cloth"), SoundSource.PLAYERS, 1.4f, 0.5f);
         return true;
     }
 
@@ -131,7 +131,7 @@ public final class Curtain {
             p.resetFallDistance();
         }
         show(to, base, id, HushPayload.ARRIVE);
-        to.playSound(null, base.x, base.y + 1, base.z, SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.6f, 0.7f);
+        to.playSound(null, base.x, base.y + 1, base.z, ModSounds.get("real_flap"), SoundSource.PLAYERS, 0.6f, 0.7f);
     }
 
     /** What to tell somebody a talisman won't work for, or null. */

@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.guide;
 
+import dev.rick.jjk.registry.ModSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.rick.jjk.JJK;
@@ -15,7 +16,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -445,7 +445,7 @@ public class GuideScreen extends Screen {
         from = open;
         open = last = page;
         turned = JJKConfig.get().client.reducedCameraMotion ? 0 : System.nanoTime() / 1000000L;
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.get("real_page"), 1f));
     }
 
     /** To the first page of a chapter. */

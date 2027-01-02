@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool.kit;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.core.ability.AbilityCaster;
 import dev.rick.jjk.core.ability.Casters;
 import dev.rick.jjk.core.character.JJKCharacter;
@@ -15,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -111,13 +111,13 @@ public final class CursedKits {
                 // The draw or the holster: a quick clip and the sound of it.
                 String where = want.grip().holster == GripProfile.Holster.BACK ? "back" : "hip";
                 dev.rick.jjk.core.anim.Anim.play(p, (drawn ? "kit_draw_" : "kit_holster_") + where);
-                Fx.sound(level, p.position(), drawn ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6f, drawn ? 1.2f : 0.9f);
+                Fx.sound(level, p.position(), drawn ? ModSounds.get("real_metal") : ModSounds.get("real_leather"), 0.6f, drawn ? 1.2f : 0.9f);
             }
         }
         if (had == want) return;
         c.setToolKit(want);
         if (want != null && p.level() instanceof ServerLevel level) {
-            Fx.sound(level, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.8f, 0.7f);
+            Fx.sound(level, p.position(), ModSounds.get("real_metal_heavy"), 0.8f, 0.7f);
             String how = c.character() == null ? "drawn (X holsters it)" : "X draws it";
             p.sendOverlayMessage(Component.literal(want.def.displayName() + " equipped: " + how + ".").withStyle(ChatFormatting.DARK_PURPLE));
         }
@@ -150,7 +150,7 @@ public final class CursedKits {
         p.setAttached(ModAttachments.TOOL_MOVESET, c.toolSelected());
         if (p.level() instanceof ServerLevel level) {
             Fx.play(level, "kit_switch", p.position().add(0, 1, 0), p.getLookAngle(), c.usingTool() ? 1f : 0f, p.getId());
-            Fx.sound(level, p.position(), c.usingTool() ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.3f);
+            Fx.sound(level, p.position(), c.usingTool() ? ModSounds.get("real_metal") : ModSounds.get("real_shimmer"), 0.7f, 1.3f);
         }
         JJKCharacter k = c.activeKit();
         p.sendOverlayMessage(Component.literal(k == null ? want(p) + " holstered" : k.displayName()).withStyle(c.usingTool() ? ChatFormatting.DARK_PURPLE : ChatFormatting.AQUA));

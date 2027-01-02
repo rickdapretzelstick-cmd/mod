@@ -1,10 +1,10 @@
 package dev.rick.jjk.client.curse;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.curse.FlyHead;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -46,7 +46,7 @@ public final class FlyBuzz {
         private float much;
 
         Buzz(FlyHead of) {
-            super(SoundEvents.BEE_LOOP, SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
+            super(ModSounds.get("real_buzz"), SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
             this.of = of;
             own = 1.35f + 0.25f * ((of.getId() * 7 & 15) / 15f);
             looping = true;

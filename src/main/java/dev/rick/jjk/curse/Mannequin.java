@@ -1,5 +1,6 @@
 package dev.rick.jjk.curse;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.Combat;
@@ -17,7 +18,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -233,7 +233,7 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
                 } else if (did >= m.ticks) {
                     faces(who, 180);
                     set(Mood.STRIKE);
-                    says(SoundEvents.ARMOR_STAND_HIT, 1, 0.6f);
+                    says(ModSounds.get("real_wood_knock"), 1, 0.6f);
                     if (who.distanceTo(this) < 2.7) hits(level, who, "mannequin_strike", 5, 0.9, 0.3f, 0.7f);
                 }
             }
@@ -249,8 +249,8 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
                 if (did == 24) {
                     entityData.set(EYES, true);
                     Fx.play(level, "mann_crack", getEyePosition(), Vec3.directionFromRotation(0, getYRot()), 1, getId());
-                    says(SoundEvents.ARMOR_STAND_BREAK, 1.2f, 0.6f);
-                    says(SoundEvents.VEX_CHARGE, 0.8f, 0.5f);
+                    says(ModSounds.get("real_wood_break"), 1.2f, 0.6f);
+                    says(ModSounds.get("real_scream_small"), 0.8f, 0.5f);
                 }
                 if (did >= m.ticks) set(Mood.HOLD);
             }
@@ -315,8 +315,8 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
             if (!Targeting.canTarget(this, who)) return;
             faces(who, 180);
             set(Mood.RAISE);
-            says(SoundEvents.ARMOR_STAND_PLACE, 1.1f, 0.5f);
-            says(SoundEvents.ARMOR_STAND_HIT, 1f, 0.5f);
+            says(ModSounds.get("real_joint"), 1.1f, 0.5f);
+            says(ModSounds.get("real_wood_knock"), 1f, 0.5f);
             return;
         }
         // Now and then it is another one of them.
@@ -336,7 +336,7 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
         if (hops(level, who, Math.min(HOP, far - 1.5))) {
             poses();
             faces(who, 180);
-            says(SoundEvents.ARMOR_STAND_HIT, 0.5f, 0.7f + 0.2f * getRandom().nextFloat());
+            says(ModSounds.get("real_wood_knock"), 0.5f, 0.7f + 0.2f * getRandom().nextFloat());
         }
     }
 
@@ -377,12 +377,12 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
         int k = getRandom().nextInt(100);
         if (can && far < AROUND - 0.3 && k < (was == Mood.WIND ? 25 : 62)) {
             set(was = Mood.WIND);
-            says(SoundEvents.ARMOR_STAND_PLACE, 1.1f, 0.7f);
+            says(ModSounds.get("real_joint"), 1.1f, 0.7f);
             return;
         }
         if (can && far < LUNGES - 0.8 && k < 78 && clear(this, position().add(0, 1.3, 0), who.position().add(0, 1, 0))) {
             set(was = Mood.DRAW);
-            says(SoundEvents.ARMOR_STAND_PLACE, 1.1f, 0.5f);
+            says(ModSounds.get("real_joint"), 1.1f, 0.5f);
             return;
         }
         // Round them, or after them; and like something else again.
@@ -398,7 +398,7 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
         poses();
         faces(who, 180);
         set(Mood.HOLD);
-        says(SoundEvents.ARMOR_STAND_HIT, 0.7f, 0.8f + 0.3f * getRandom().nextFloat());
+        says(ModSounds.get("real_wood_knock"), 0.7f, 0.8f + 0.3f * getRandom().nextFloat());
     }
 
     private void lunge(ServerLevel level, Mood m) {
@@ -426,7 +426,7 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
         else {
             set(Mood.OPEN);
             Fx.play(level, "mann_arm", position().add(way.scale(0.8)).add(0, 1.3, 0), way, 1, getId());
-            says(SoundEvents.ARMOR_STAND_FALL, 1.2f, 0.7f);
+            says(ModSounds.get("real_wood_fall"), 1.2f, 0.7f);
         }
     }
 
@@ -478,11 +478,11 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
         if (!super.hurtServer(level, source, amount)) return false;
         if (!isAlive()) return true;
         Fx.play(level, "mann_hit", getBoundingBox().getCenter().add(0, 0.4, 0).subtract(dir.scale(0.25)), dir, Math.min(2, amount / 5), getId());
-        says(SoundEvents.ARMOR_STAND_HIT, 1, 1.1f);
+        says(ModSounds.get("real_wood_knock"), 1, 1.1f);
         if (breaks && getHealth() <= getMaxHealth() * BREAKS) {
             entityData.set(POSE, PLAIN);
             set(Mood.CRACK);
-            says(SoundEvents.ARMOR_STAND_BREAK, 0.8f, 1.3f);
+            says(ModSounds.get("real_wood_break"), 0.8f, 1.3f);
         } else if (eyes() && amount >= 9 && m != Mood.OPEN && m != Mood.LUNGE) set(Mood.REEL);
         return true;
     }
@@ -491,8 +491,8 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
     public void falls(ServerLevel level, Vec3 dir) {
         if (isRemoved()) return;
         Fx.play(level, "mann_fall", position(), dir, 1, getId());
-        says(SoundEvents.ARMOR_STAND_BREAK, 1, 0.9f);
-        says(SoundEvents.ARMOR_STAND_FALL, 1, 0.8f);
+        says(ModSounds.get("real_wood_break"), 1, 0.9f);
+        says(ModSounds.get("real_wood_fall"), 1, 0.8f);
         discard();
     }
 
@@ -506,8 +506,8 @@ public class Mannequin extends PathfinderMob implements Enemy, Curse {
         if (!(level() instanceof ServerLevel level) || isRemoved()) return;
         Vec3 dir = source.getEntity() == null ? new Vec3(0, 0, 1) : position().subtract(source.getEntity().position()).multiply(1, 0, 1).add(0, 0.01, 0).normalize();
         Fx.play(level, "mann_ends", position(), dir, 1, getId());
-        says(SoundEvents.ARMOR_STAND_BREAK, 1.3f, 0.6f);
-        says(SoundEvents.SLIME_SQUISH, 1.2f, 0.7f);
+        says(ModSounds.get("real_wood_break"), 1.3f, 0.6f);
+        says(ModSounds.get("real_squish"), 1.2f, 0.7f);
         // (And there is nothing to hold up the others.)
         for (Mannequin o : level.getEntitiesOfClass(Mannequin.class, getBoundingBox().inflate(24), o -> o != this && o.lifeless())) o.falls(level, o.position().subtract(position()).add(0, 0.01, 0).normalize());
         remove(RemovalReason.KILLED);

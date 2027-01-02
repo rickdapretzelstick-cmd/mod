@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool.rifle;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.ability.Casters;
 import dev.rick.jjk.core.clash.BeamClashManager;
@@ -22,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -204,7 +204,7 @@ public final class RifleServer {
      */
     public static void guardImpact(ServerPlayer p, boolean parry) {
         if (!(p.level() instanceof ServerLevel level)) return;
-        Fx.sound(level, p.getEyePosition(), SoundEvents.ANVIL_LAND, parry ? 0.55f : 0.35f, parry ? 1.7f : 1.35f);
+        Fx.sound(level, p.getEyePosition(), ModSounds.get("real_metal_heavy"), parry ? 0.55f : 0.35f, parry ? 1.7f : 1.35f);
     }
 
     /** Whether the rifle is busy with a phase a kit move would interrupt. */
@@ -268,7 +268,7 @@ public final class RifleServer {
         if (p.getCooldowns().isOnCooldown(stack)) return;
         float cost = RifleRules.shotCost(p);
         if (energy(p) < cost) {
-            Fx.sound(level, p.getEyePosition(), SoundEvents.DISPENSER_FAIL, 0.6f, 1.6f);
+            Fx.sound(level, p.getEyePosition(), ModSounds.get("real_latch"), 0.6f, 1.6f);
             p.sendOverlayMessage(Component.literal("The rifle's reserve is empty. Let it refill.").withStyle(ChatFormatting.GRAY));
             return;
         }
@@ -279,8 +279,8 @@ public final class RifleServer {
         LivingEntity target = aim.target();
         Vec3 muzzle = aim.muzzle(), end = aim.point(), dir = aim.dir();
         Fx.play(level, "rifle_shot", muzzle, end.subtract(muzzle), target != null ? 1f : 0f, p.getId());
-        Fx.sound(level, muzzle, SoundEvents.FIREWORK_ROCKET_BLAST, 1.6f, 0.55f);
-        Fx.sound(level, muzzle, SoundEvents.GENERIC_EXPLODE, 0.35f, 1.9f);
+        Fx.sound(level, muzzle, ModSounds.get("real_bang"), 1.6f, 0.55f);
+        Fx.sound(level, muzzle, ModSounds.get("real_boom"), 0.35f, 1.9f);
         if (target != null) {
             float dmg = RifleRules.shotDamage(p);
             HitResolver.resolve(Hit.builder(p, "rifle_shot").damage(dmg).tag(AttackTag.PROJECTILE).knockback(Knockback.directional(dir, 0.35, 0.08))
@@ -312,7 +312,7 @@ public final class RifleServer {
         float output = RifleRules.output(p);
         s.beam = new RifleBeam(p, level, output);
         set(p, s, Phase.DEPLOY, cfg().deployTicks);
-        Fx.sound(level, p.getEyePosition(), SoundEvents.PISTON_EXTEND, 0.8f, 0.7f);
+        Fx.sound(level, p.getEyePosition(), ModSounds.get("real_piston"), 0.8f, 0.7f);
         // The counter opportunity begins the moment it starts charging.
         BeamClashManager.threaten(s.beam, level.getGameTime() + cfg().deployTicks + RifleRules.chargeTicks(p));
     }
@@ -350,7 +350,7 @@ public final class RifleServer {
         }
         if (why != null) p.sendOverlayMessage(Component.literal(why).withStyle(ChatFormatting.GRAY));
         set(p, s, Phase.RETRACT, cfg().retractTicks);
-        Fx.sound(level, p.getEyePosition(), SoundEvents.PISTON_CONTRACT, 0.7f, 0.8f);
+        Fx.sound(level, p.getEyePosition(), ModSounds.get("real_piston"), 0.7f, 0.8f);
     }
 
     /**
@@ -418,7 +418,7 @@ public final class RifleServer {
                     if (s.age >= s.duration) {
                         set(p, s, Phase.READY, 0);
                         Fx.play(level, "rifle_ready", muzzle(p, p.getLookAngle()), p.getLookAngle(), s.beam == null ? 0.45f : s.beam.output(), p.getId());
-                        Fx.sound(level, p.getEyePosition(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.6f);
+                        Fx.sound(level, p.getEyePosition(), ModSounds.get("real_rise"), 1.2f, 1.6f);
                         // Ready and held: still answerable, for as long as it is held.
                         if (s.beam != null) BeamClashManager.threaten(s.beam, level.getGameTime() + 40);
                         // Already let go: straight out.

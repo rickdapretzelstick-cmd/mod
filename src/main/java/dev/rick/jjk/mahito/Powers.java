@@ -1,11 +1,11 @@
 package dev.rick.jjk.mahito;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.mixin.MobAccessor;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -112,41 +112,41 @@ public final class Powers {
                 if (m.getType() == EntityTypes.PARCHED) a.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600));
                 a.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
                 shoot(level, p, a, 2.2f);
-                sound(p, SoundEvents.SKELETON_SHOOT, 1);
+                sound(p, ModSounds.get("real_whoosh"), 1);
             }
             case TRIDENT -> {
                 ThrownTrident t = new ThrownTrident(level, p, new ItemStack(Items.TRIDENT));
                 t.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
                 shoot(level, p, t, 2f);
-                sound(p, SoundEvents.DROWNED_SHOOT, 1);
+                sound(p, ModSounds.get("real_whoosh"), 1);
             }
             case FIREBALL -> {
                 level.addFreshEntity(at(new SmallFireball(level, p, look), mouth));
-                sound(p, SoundEvents.BLAZE_SHOOT, 1);
+                sound(p, ModSounds.get("real_ignite"), 1);
             }
             case GREAT_FIREBALL -> {
                 level.addFreshEntity(at(new LargeFireball(level, p, look, 1), eye.add(look.scale(p.getBbWidth() * 0.8))));
-                sound(p, SoundEvents.GHAST_SHOOT, 1);
+                sound(p, ModSounds.get("real_ignite"), 1);
             }
             case SNOWBALL -> {
                 shoot(level, p, new Snowball(level, p, new ItemStack(Items.SNOWBALL)), 1.6f);
-                sound(p, SoundEvents.SNOW_GOLEM_SHOOT, 1);
+                sound(p, ModSounds.get("real_whoosh"), 1);
             }
             case SPIT -> {
                 LlamaSpit s = new LlamaSpit(EntityTypes.LLAMA_SPIT, level);
                 s.setOwner(p);
                 shoot(level, p, at(s, mouth), 1.5f);
-                sound(p, SoundEvents.LLAMA_SPIT, 1);
+                sound(p, ModSounds.get("real_hiss"), 1);
             }
             case WIND -> {
                 WindCharge w = new WindCharge(p, level, mouth.x, mouth.y, mouth.z);
                 shoot(level, p, w, 1.5f);
-                sound(p, SoundEvents.BREEZE_SHOOT, 1);
+                sound(p, ModSounds.get("real_flap"), 1);
             }
             case POTION -> {
                 ItemStack brew = PotionContents.createItemStack(Items.SPLASH_POTION, p.getHealth() < p.getMaxHealth() * 0.4f && p.getXRot() > 60 ? Potions.HEALING : Potions.HARMING);
                 shoot(level, p, new ThrownSplashPotion(level, p, brew), 0.9f);
-                sound(p, SoundEvents.WITCH_THROW, 1);
+                sound(p, ModSounds.get("real_whoosh"), 1);
             }
             case FANGS -> {
                 float yaw = p.getYRot() * Mth.DEG_TO_RAD + Mth.HALF_PI;
@@ -155,7 +155,7 @@ public final class Powers {
                     var ground = level.clip(new ClipContext(new Vec3(x, p.getY() + 1.5, z), new Vec3(x, p.getY() - 3, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
                     if (ground.getType() == HitResult.Type.BLOCK) level.addFreshEntity(new EvokerFangs(level, x, ground.getLocation().y, z, yaw, i, p));
                 }
-                sound(p, SoundEvents.EVOKER_CAST_SPELL, 1);
+                sound(p, ModSounds.get("real_rise"), 1);
             }
             // The body is gone with it: they are themselves again.
             case EXPLODE -> {
@@ -166,10 +166,10 @@ public final class Powers {
                 var hit = level.clip(new ClipContext(eye, eye.add(look.scale(28)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
                 Vec3 to = hit.getLocation().subtract(look.scale(p.getBbWidth()));
                 if (hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == net.minecraft.core.Direction.UP) to = hit.getLocation();
-                sound(p, SoundEvents.ENDERMAN_TELEPORT, 1);
+                sound(p, ModSounds.get("real_flap"), 1);
                 if (level.noCollision(p, p.getDimensions(p.getPose()).makeBoundingBox(to.add(0, 0.01, 0)))) p.teleportTo(to.x, to.y, to.z);
                 p.resetFallDistance();
-                sound(p, SoundEvents.ENDERMAN_TELEPORT, 1);
+                sound(p, ModSounds.get("real_flap"), 1);
             }
             case LEVITATE -> {
                 for (LivingEntity e : ahead(p, 16, 0.94)) {
@@ -177,19 +177,19 @@ public final class Powers {
                     e.hurtServer(level, level.damageSources().mobAttack(p), 4);
                     break;
                 }
-                sound(p, SoundEvents.SHULKER_SHOOT, 2);
+                sound(p, ModSounds.get("real_bang"), 2);
             }
             case BEAM -> {
                 for (LivingEntity e : ahead(p, 15, 0.96)) {
                     Vec3 to = e.getBoundingBox().getCenter();
                     for (double d = 0.5; d < to.distanceTo(eye); d += 0.4) {
                         Vec3 at = eye.add(to.subtract(eye).normalize().scale(d));
-                        level.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y, at.z, 2, 0.04, 0.04, 0.04, 0);
+                        dev.rick.jjk.core.fx.Fx.puff(level, null, ParticleTypes.BUBBLE_POP, at.x, at.y, at.z, 2, 0.04, 0.04);
                     }
                     e.hurtServer(level, level.damageSources().indirectMagic(p, p), m.getType() == EntityTypes.ELDER_GUARDIAN ? 8 : 6);
                     break;
                 }
-                sound(p, SoundEvents.GUARDIAN_ATTACK, 1);
+                sound(p, ModSounds.get("real_drone"), 1);
             }
             case CHARGE -> {
                 push(p, look.multiply(1, Traits.flies(m) || p.isInWater() ? 1 : 0, 1).normalize().scale(1.5).add(0, 0.12, 0));
@@ -205,22 +205,22 @@ public final class Powers {
                 for (LivingEntity e : ahead(p, 3.5 + p.getBbWidth(), 0.3)) if (e.hurtServer(level, level.damageSources().playerAttack(p), (float) Math.max(4, Traits.value(m, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.2)))
                     push(e, look.multiply(1, 0, 1).normalize().scale(0.6).add(0, 0.7, 0));
                 p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-                sound(p, SoundEvents.IRON_GOLEM_ATTACK, 1);
+                sound(p, ModSounds.get("real_thud"), 1);
             }
             case INK -> {
                 var ink = m.getType() == EntityTypes.GLOW_SQUID ? ParticleTypes.GLOW_SQUID_INK : ParticleTypes.SQUID_INK;
-                level.sendParticles(ink, p.getX(), p.getY() + 0.5, p.getZ(), 60, 0.5, 0.4, 0.5, 0.08);
+                dev.rick.jjk.core.fx.Fx.puff(level, null, ink, p.getX(), p.getY() + 0.5, p.getZ(), 60, 0.5, 0.4);
                 for (LivingEntity e : around(p, 5)) e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80), p);
                 push(p, look.scale(1));
-                sound(p, SoundEvents.SQUID_SQUIRT, 1);
+                sound(p, ModSounds.get("real_squish"), 1);
             }
             case PUFF -> {
                 for (LivingEntity e : around(p, 2.5)) if (e.hurtServer(level, level.damageSources().mobAttack(p), 3)) e.addEffect(new MobEffectInstance(MobEffects.POISON, 100), p);
-                sound(p, SoundEvents.PUFFER_FISH_BLOW_UP, 1);
+                sound(p, ModSounds.get("real_hiss"), 1);
             }
             case EGG -> {
                 p.spawnAtLocation(level, new ItemStack(Items.EGG));
-                sound(p, SoundEvents.CHICKEN_EGG, 1);
+                sound(p, ModSounds.get("real_squish_small"), 1);
             }
             case CALL -> cry(p, m);
         }

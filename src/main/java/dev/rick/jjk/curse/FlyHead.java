@@ -1,5 +1,6 @@
 package dev.rick.jjk.curse;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.Combat;
@@ -18,7 +19,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -337,7 +337,7 @@ public class FlyHead extends PathfinderMob implements Enemy, Curse {
             return;
         }
         set(Mood.AIM, others.isEmpty() ? ALONE : AIMS);
-        says(SoundEvents.VEX_CHARGE, 0.7f, 1.75f + 0.2f * getRandom().nextFloat());
+        says(ModSounds.get("real_scream_small"), 0.7f, 1.75f + 0.2f * getRandom().nextFloat());
     }
 
     private void aim(LivingEntity who) {
@@ -356,7 +356,7 @@ public class FlyHead extends PathfinderMob implements Enemy, Curse {
 
     private void dive(ServerLevel level, @Nullable LivingEntity who) {
         if (did > 1 && (horizontalCollision || verticalCollision)) {
-            says(SoundEvents.SLIME_SQUISH_SMALL, 1, 0.8f);
+            says(ModSounds.get("real_squish_small"), 1, 0.8f);
             Fx.play(level, "fly_splat", getBoundingBox().getCenter(), goal, 1, getId());
             drops(goal.scale(-0.16).add(0, 0.1, 0), DAZE);
             return;
@@ -385,7 +385,7 @@ public class FlyHead extends PathfinderMob implements Enemy, Curse {
             set(Mood.CLING, HOLDS);
         } else if (o != HitResult.Outcome.WHIFF && o != HitResult.Outcome.INVALID) {
             // (Off your guard, and down it goes.)
-            says(SoundEvents.SLIME_SQUISH_SMALL, 1, 1.1f);
+            says(ModSounds.get("real_squish_small"), 1, 1.1f);
             drops(goal.scale(-0.32).add(0, 0.24, 0), DAZE);
         }
     }
@@ -417,7 +417,7 @@ public class FlyHead extends PathfinderMob implements Enemy, Curse {
         if (off || did >= lasts) {
             Vec3 out = at.subtract(who.position()).multiply(1, 0, 1).normalize();
             if (off) {
-                says(SoundEvents.SLIME_SQUISH_SMALL, 0.8f, 1.3f);
+                says(ModSounds.get("real_squish_small"), 0.8f, 1.3f);
                 drops(out.scale(0.42).add(0, 0.3, 0), DAZE);
             } else {
                 spot = at.add(out.scale(1.2)).add(0, 0.8, 0);
@@ -429,7 +429,7 @@ public class FlyHead extends PathfinderMob implements Enemy, Curse {
         if (did % 5 == 1) who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 9, Math.max(0, on(level, who).size() - 1), true, false, false), this);
         if (did % 32 == 0) {
             bites(who, 1, 0);
-            says(SoundEvents.PHANTOM_BITE, 0.5f, 1.7f);
+            says(ModSounds.get("real_bite"), 0.5f, 1.7f);
         }
     }
 
@@ -502,8 +502,8 @@ public class FlyHead extends PathfinderMob implements Enemy, Curse {
         if (!(level() instanceof ServerLevel level) || isRemoved()) return;
         Vec3 mid = getBoundingBox().getCenter(), way = source.getEntity() == null ? new Vec3(0, 1, 0) : mid.subtract(source.getEntity().getEyePosition());
         Fx.play(level, "fly_pop", mid, way.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : way.normalize(), 1, getId());
-        says(SoundEvents.SLIME_SQUISH, 0.9f, 1.25f);
-        says(SoundEvents.TURTLE_EGG_BREAK, 0.9f, 0.8f);
+        says(ModSounds.get("real_squish"), 0.9f, 1.25f);
+        says(ModSounds.get("real_squish_small"), 0.9f, 0.8f);
         for (FlyHead f : others(level)) {
             if (f.distanceTo(this) > 10 || f.mood() != Mood.HOVER && f.mood() != Mood.AIM) continue;
             f.set(Mood.SCATTER, 22 + getRandom().nextInt(16));

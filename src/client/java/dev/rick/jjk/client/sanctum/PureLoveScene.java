@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.AnimLibrary;
@@ -25,7 +26,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -397,57 +397,57 @@ final class PureLoveScene extends Scene {
     void tick(ClientLevel level, Stage s, int was, int t) {
         var r = level.getRandom();
         Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position(), foe = new Vec3(0, 0, FAR);
-        if (t < LIT && t % 60 == 8) ScenePieces.play(level, s, 0, 6, FAR, SoundEvents.PORTAL_AMBIENT, 0.35f, 0.5f);
-        if (t < LOOK && t % 28 == 12) ScenePieces.play(level, s, 0, 1.5, 0, SoundEvents.PLAYER_BREATH, 0.4f, 1.0f);
-        if (at(was, t, 74)) ScenePieces.play(level, s, 0, 0, 0, SoundEvents.GRAVEL_STEP, 1f, 0.7f);
-        if (at(was, t, 128)) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7f, 0.9f);
+        if (t < LIT && t % 60 == 8) ScenePieces.play(level, s, 0, 6, FAR, ModSounds.get("real_drone"), 0.35f, 0.5f);
+        if (t < LOOK && t % 28 == 12) ScenePieces.play(level, s, 0, 1.5, 0, ModSounds.get("real_breath"), 0.4f, 1.0f);
+        if (at(was, t, 74)) ScenePieces.play(level, s, 0, 0, 0, ModSounds.get("real_step_earth"), 1f, 0.7f);
+        if (at(was, t, 128)) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_leather"), 0.7f, 0.9f);
         // Four notes of something, high up, when she is thought of; the same four, low, when she is there.
         int[] tune = {8, 11, 15, 13};
         for (int i = 0; i < 4; i++) {
-            if (at(was, t, HEARD + 13 * i)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), tune[i], 0.4f);
-            if (at(was, t, WHOLE + 24 * i)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), tune[i] - 5, 0.8f);
-            if (at(was, t, LAST + 14 * i)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), tune[i], 0.3f);
+            if (at(was, t, HEARD + 13 * i)) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), tune[i], 0.4f);
+            if (at(was, t, WHOLE + 24 * i)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), tune[i] - 5, 0.8f);
+            if (at(was, t, LAST + 14 * i)) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), tune[i], 0.3f);
         }
-        if (at(was, t, HEARD - 14)) ScenePieces.play(level, s, 0, 5, -9, SoundEvents.WARDEN_HEARTBEAT, 0.8f, 0.6f);
+        if (at(was, t, HEARD - 14)) ScenePieces.play(level, s, 0, 5, -9, ModSounds.get("real_heart"), 0.8f, 0.6f);
         if (at(was, t, LIT)) {
             mod(level, s, Vec3.ZERO, "true_love_ring", 0.9f, 1f);
             lamp(level, s, 0, 2, 1, 9);
         }
         if (at(was, t, COMES)) {
             mod(level, s, HER, "true_love_start", 1f, 0.8f);
-            ScenePieces.play(level, s, 0, 0, -3, SoundEvents.WARDEN_EMERGE, 1f, 0.7f);
+            ScenePieces.play(level, s, 0, 0, -3, ModSounds.get("real_roar"), 1f, 0.7f);
         }
         if (at(was, t, COMES + 30)) mod(level, s, HER, "rika_voice", 1f, 0.7f);
         if (t >= COMES && t < WHOLE) {
-            if (t % 12 == 0) ScenePieces.play(level, s, r.nextInt(12) - 6, 0, r.nextInt(12) - 4, SoundEvents.DEEPSLATE_BREAK, 0.8f, 0.5f);
+            if (t % 12 == 0) ScenePieces.play(level, s, r.nextInt(12) - 6, 0, r.nextInt(12) - 4, ModSounds.get("real_stone_break"), 0.8f, 0.5f);
             for (int i = 0; i < 4; i++) {
                 double a = r.nextDouble() * 6.283, d = 1 + 7 * r.nextDouble();
                 Vec3 p = s.at(d * Math.cos(a), 0.1, d * Math.sin(a));
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, BITS[r.nextInt(3)]), p.x, p.y, p.z, 0, 0.3, 0);
                 if (t < OVER) {
                     Vec3 q = s.at(HER.x + 2.4 * (r.nextDouble() - 0.5), 0.2, HER.z + 2 * (r.nextDouble() - 0.5));
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, q.x, q.y, q.z, 0.12 * (r.nextDouble() - 0.5), 0.12, 0.12 * (r.nextDouble() - 0.5));
+                    Puffs.add(level, ParticleTypes.LARGE_SMOKE, q.x, q.y, q.z, 0.12 * (r.nextDouble() - 0.5), 0.12, 0.12 * (r.nextDouble() - 0.5));
                 }
             }
         }
-        if (at(was, t, OVER)) ScenePieces.play(level, s, 0, 0, 1, SoundEvents.ANVIL_LAND, 0.5f, 0.5f);
+        if (at(was, t, OVER)) ScenePieces.play(level, s, 0, 0, 1, ModSounds.get("real_metal_heavy"), 0.5f, 0.5f);
         if (at(was, t, GATHER)) mod(level, s, HEART, "tlb_charge", 1f, 1f);
         if (at(was, t, BRACE)) mod(level, s, HEART, "tlb_power", 1f, 0.9f);
         if (t >= GATHER && t < LOOSE && (t - GATHER) % 20 == 0) lamp(level, s, 0, 3, 3, 9 + Math.min(6, (t - GATHER) / 25));
-        if (t >= GATHER && t < LOOSE - 20 && (t - GATHER) % (t < BRACE ? 26 : 16) == 6) ScenePieces.play(level, s, 0, 2, 1, SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.9f);
-        if (at(was, t, LOOSE - 14)) ScenePieces.play(level, s, 0, 2, 1, SoundEvents.BEACON_DEACTIVATE, 0.6f, 1.6f);
+        if (t >= GATHER && t < LOOSE - 20 && (t - GATHER) % (t < BRACE ? 26 : 16) == 6) ScenePieces.play(level, s, 0, 2, 1, ModSounds.get("real_heart"), 0.9f, 0.9f);
+        if (at(was, t, LOOSE - 14)) ScenePieces.play(level, s, 0, 2, 1, ModSounds.get("real_fall"), 0.6f, 1.6f);
         if (at(was, t, LOOSE)) {
             mod(level, s, HEART, "tlb_small", 1f, 0.6f);
             mod(level, s, HEART, "ripple_bomb", 1f, 0.55f);
-            ScenePieces.play(level, s, 0, 2, 2, SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, 2, 2, ModSounds.get("real_thunder"), 1f, 0.6f);
             for (int z = 4; z <= 24; z += 5) lamp(level, s, 0, 3, z, 15);
         }
         if (at(was, t, MET)) mod(level, s, foe, "ripple_bomb", 1f, 0.8f);
-        if (t > MET && t < GIVES && t % 7 == 0) ScenePieces.play(level, s, 0, 3, FAR - 4, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.3f + 0.4f * (t - MET) / (GIVES - MET));
+        if (t > MET && t < GIVES && t % 7 == 0) ScenePieces.play(level, s, 0, 3, FAR - 4, ModSounds.get("real_thunder"), 0.5f, 1.3f + 0.4f * (t - MET) / (GIVES - MET));
         if (at(was, t, GIVES)) {
-            ScenePieces.play(level, s, 0, 3, FAR, SoundEvents.GLASS_BREAK, 1f, 0.5f);
-            ScenePieces.play(level, s, 0, 3, FAR, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.5f);
-            ScenePieces.play(level, s, 0, 3, FAR, SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 3, FAR, ModSounds.get("real_glass"), 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 3, FAR, ModSounds.get("real_boom"), 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 3, FAR, ModSounds.get("real_thunder"), 1f, 0.5f);
         }
         if (t >= LOOSE && t < DUST - 20 && t % 22 == 0) mod(level, s, HEART, "tlb_power", 0.7f, 0.6f);
         // (The trough is dug as the light goes over it, so that nobody sees it done.)
@@ -457,21 +457,21 @@ final class PureLoveScene extends Scene {
         if (t >= LOOSE && t < DUST) for (int i = 0; i < 5; i++) {
             double z = 3 + 11 * r.nextDouble(), side = r.nextBoolean() ? 1 : -1;
             Vec3 p = s.at(side * 3.4, 0.2, z), v = s.at(new Vec3(side, 0, 0.6)).subtract(s.at(Vec3.ZERO));
-            level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, v.x * 0.3, 0.1, v.z * 0.3);
+            Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, v.x * 0.3, 0.1, v.z * 0.3);
             level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, BITS[r.nextInt(4)]), p.x, p.y, p.z, v.x * 3, 2.5, v.z * 3);
         }
         if (at(was, t, DUST - 34)) {
-            ScenePieces.play(level, s, 0, 2, 2, SoundEvents.BEACON_DEACTIVATE, 0.8f, 0.6f);
+            ScenePieces.play(level, s, 0, 2, 2, ModSounds.get("real_fall"), 0.8f, 0.6f);
             for (int z = 4; z <= 24; z += 5) lamp(level, s, 0, 3, z, 0);
             lamp(level, s, 0, 3, 3, 6);
         }
         if (t >= DUST - 30 && t < END - 40 && t % 2 == 0) {
             Vec3 p = s.at(-6 + 12 * r.nextDouble(), 0.3 + 1.5 * r.nextDouble(), 3 + 14 * r.nextDouble());
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.02, 0.01, 0);
+            Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.02, 0.01, 0);
         }
         if (at(was, t, GOES)) {
             mod(level, s, HER, "rika_voice", 0.35f, 1.1f);
-            ScenePieces.play(level, s, 0, 3, -2, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.4f, 0.7f);
+            ScenePieces.play(level, s, 0, 3, -2, ModSounds.get("real_shimmer"), 0.4f, 0.7f);
         }
     }
 

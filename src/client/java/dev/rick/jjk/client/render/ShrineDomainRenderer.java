@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.render;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -306,7 +307,7 @@ public final class ShrineDomainRenderer {
         if (progress < 0.2f) {
             for (int i = 0; i < 6; i++) {
                 double a = rnd.nextDouble() * Math.PI * 2, v = 0.06 + rnd.nextDouble() * 0.12;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c0.x, c0.y + 0.3 + rnd.nextDouble(), c0.z,
+                Puffs.add(level, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c0.x, c0.y + 0.3 + rnd.nextDouble(), c0.z,
                         Math.cos(a) * v, 0.02, Math.sin(a) * v);
             }
         }
@@ -316,14 +317,14 @@ public final class ShrineDomainRenderer {
             for (int i = 0; i < n; i++) {
                 double a = rnd.nextDouble() * Math.PI * 2;
                 double x = c0.x + Math.cos(a) * rad, z = c0.z + Math.sin(a) * rad;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, floorY + 0.15, z, Math.cos(a) * 0.05, 0.05, Math.sin(a) * 0.05);
-                if (i % 3 == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.CRIMSON_SPORE, x, floorY + 0.3, z, 0, 0.02, 0);
+                Puffs.add(level, net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, floorY + 0.15, z, Math.cos(a) * 0.05, 0.05, Math.sin(a) * 0.05);
+                if (i % 3 == 0) Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CRIMSON_SPORE, x, floorY + 0.3, z, 0, 0.02, 0);
             }
         } else if (progress < dev.rick.jjk.core.domain.structure.DomainFormation.CEILING_END) {
             for (int i = 0; i < 12; i++) {
                 double a = rnd.nextDouble() * Math.PI * 2, y = rnd.nextDouble() * R * 0.8;
                 double rr = Math.sqrt(Math.max(0, R * R - y * y)) - 1;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c0.x + Math.cos(a) * rr, c0.y + y, c0.z + Math.sin(a) * rr,
+                Puffs.add(level, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c0.x + Math.cos(a) * rr, c0.y + y, c0.z + Math.sin(a) * rr,
                         -Math.cos(a) * 0.04, 0.03, -Math.sin(a) * 0.04);
             }
         }

@@ -546,7 +546,7 @@ final class YujiFx {
                                 0.9f, 0.5f, 0.1f, 20 + RNG.nextInt(12));
                     }
                     burst(level, g.add(0, 1, 0), q(20), 0.3, Sprite.SMOKE, GREY, 1.2f, 40);
-                    for (int i = 0; i < q(20); i++) level.addParticle(ParticleTypes.FLAME, g.x + gauss(r * 0.5), g.y + 0.2, g.z + gauss(r * 0.5), 0, 0.1, 0);
+                    for (int i = 0; i < q(20); i++) Puffs.add(level, ParticleTypes.FLAME, g.x + gauss(r * 0.5), g.y + 0.2, g.z + gauss(r * 0.5), 0, 0.1, 0);
                 }
                 distanceShake(pos, 48, 1.2f);
                 if (mc.player != null && mc.player.position().distanceTo(pos) < 30) ScreenEffects.flash(0x60FF8020, 10);

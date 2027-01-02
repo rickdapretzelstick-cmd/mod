@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.render;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.rick.jjk.client.ClientState;
@@ -89,7 +90,7 @@ public final class GambleDomainRenderer {
             for (int i = 0; i < 8; i++) {
                 double a = rnd.nextDouble() * Math.PI * 2;
                 double v = 0.08 + rnd.nextDouble() * 0.18;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, c0.x, c0.y + 0.4 + rnd.nextDouble(), c0.z,
+                Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CLOUD, c0.x, c0.y + 0.4 + rnd.nextDouble(), c0.z,
                         Math.cos(a) * v, 0.02 + rnd.nextDouble() * 0.05, Math.sin(a) * v);
             }
         }
@@ -101,9 +102,9 @@ public final class GambleDomainRenderer {
             for (int i = 0; i < n; i++) {
                 double a = rnd.nextDouble() * Math.PI * 2;
                 double x = c0.x + Math.cos(a) * rad, z = c0.z + Math.sin(a) * rad;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, floorY + 0.15, z,
+                Puffs.add(level, net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, floorY + 0.15, z,
                         Math.cos(a) * 0.08, 0.06 + rnd.nextDouble() * 0.08, Math.sin(a) * 0.08);
-                if (i % 3 == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, x, floorY + 0.3, z, 0, 0.03, 0);
+                if (i % 3 == 0) Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CLOUD, x, floorY + 0.3, z, 0, 0.03, 0);
             }
         } else if (progress < dev.rick.jjk.core.domain.structure.DomainFormation.CEILING_END) {
             // White smoke rolling up the rising walls.
@@ -111,7 +112,7 @@ public final class GambleDomainRenderer {
                 double a = rnd.nextDouble() * Math.PI * 2;
                 double y = rnd.nextDouble() * R * 0.8;
                 double rr = Math.sqrt(Math.max(0, R * R - y * y)) - 1;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, c0.x + Math.cos(a) * rr, c0.y + y, c0.z + Math.sin(a) * rr,
+                Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CLOUD, c0.x + Math.cos(a) * rr, c0.y + y, c0.z + Math.sin(a) * rr,
                         -Math.cos(a) * 0.05, 0.04, -Math.sin(a) * 0.05);
             }
         }

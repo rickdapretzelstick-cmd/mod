@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool.kit;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.core.ability.Ability;
 import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.ability.AbilityInstance;
@@ -20,7 +21,6 @@ import dev.rick.jjk.core.hitbox.HitboxQuery;
 import dev.rick.jjk.hakari.HakariCombat;
 import dev.rick.jjk.progression.tool.CursedTools;
 import dev.rick.jjk.util.Motion;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -79,7 +79,7 @@ public final class SlaughterDemonKit extends CursedToolKit {
         user.fallDistance = 0;
         if (user.level() instanceof net.minecraft.server.level.ServerLevel level) {
             Fx.play(level, "tool_quickstep", from, dir.scale(go), 1f, user.getId());
-            Fx.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.5f);
+            Fx.sound(level, from, ModSounds.get("real_whoosh"), 1f, 1.5f);
         }
         return met;
     }
@@ -231,7 +231,7 @@ public final class SlaughterDemonKit extends CursedToolKit {
                         HitResult r = HakariCombat.hit(b.build(), t);
                         if (last && r.connected() && !rising) Statuses.apply(t, CombatStatus.HITSTUN, 18);
                     }
-                    Fx.sound(level, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.3f + done * 0.1f);
+                    Fx.sound(level, user.position(), ModSounds.get("real_whoosh"), 0.8f, 1.3f + done * 0.1f);
                 }
                 if (age >= hits * 4 + 6) finish();
             }
@@ -363,7 +363,7 @@ public final class SlaughterDemonKit extends CursedToolKit {
                 if (attacker != null && riposteAt < 0) {
                     riposteAt = age;
                     Anim.play(user, "sd_riposte");
-                    Fx.sound(level, user.position(), SoundEvents.SHIELD_BLOCK.value(), 1f, 1.6f);
+                    Fx.sound(level, user.position(), ModSounds.get("real_shield"), 1f, 1.6f);
                     if (attacker.isAlive() && attacker.distanceToSqr(user) < 8 * 8) {
                         // Behind them, and the cut.
                         Vec3 behind = attacker.position().subtract(HakariCombat.flat(attacker).scale(1.4));
@@ -461,7 +461,7 @@ public final class SlaughterDemonKit extends CursedToolKit {
                         HakariCombat.hit(strike(user, cfg().sdDrawCutDamage).knockback(Knockback.directional(dir, 0.45, 0.1)).hitstun(12)
                                 .origin(user.getEyePosition()).fx("tool_flurry", 0.8f).build(), t);
                     }
-                    Fx.sound(level, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.7f);
+                    Fx.sound(level, user.position(), ModSounds.get("real_whoosh"), 1f, 1.7f);
                 }
                 if (age >= 8) finish();
             }
@@ -522,7 +522,7 @@ public final class SlaughterDemonKit extends CursedToolKit {
             public void start() {
                 setPhase(0, victims.size() * 5 + 12);
                 Fx.play(level, "kit_ultimate", chest(user), HakariCombat.flat(user), 1f, user.getId());
-                Fx.sound(level, user.position(), SoundEvents.WARDEN_SONIC_CHARGE, 0.9f, 1.6f);
+                Fx.sound(level, user.position(), ModSounds.get("real_rise"), 0.9f, 1.6f);
             }
 
             @Override

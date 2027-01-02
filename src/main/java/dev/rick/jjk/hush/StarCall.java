@@ -1,5 +1,6 @@
 package dev.rick.jjk.hush;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.bearer.Bout;
 import dev.rick.jjk.config.JJKConfig;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -119,7 +119,7 @@ public final class StarCall {
         if (paid) star.shrink(1);
         TRIPS.put(p.getUUID(), new Trip(s, place, paid, false));
         Curtain.show(p.level(), p.position(), curtain(p), HushPayload.FALL);
-        p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 0.6f);
+        p.level().playSound(null, p.blockPosition(), ModSounds.get("real_rise"), SoundSource.PLAYERS, 0.8f, 0.6f);
         p.sendOverlayMessage(Component.literal(s.title).withStyle(ChatFormatting.AQUA));
         return null;
     }

@@ -1,5 +1,6 @@
 package dev.rick.jjk.hush;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.JJK;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -9,7 +10,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -171,7 +171,7 @@ public final class HushGates {
             IN_VEIL.put(p.getUUID(), been = new int[] {0, now});
             Landing.ask(home, p.position());
             ServerPlayNetworking.send(p, new HushPayload(HushPayload.VEIL, 0, p.position()));
-            level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 1f, 0.5f);
+            level.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.get("real_step_soft"), SoundSource.PLAYERS, 1f, 0.5f);
         } else if (been[1] == now) return;
         been[0]++;
         been[1] = now;

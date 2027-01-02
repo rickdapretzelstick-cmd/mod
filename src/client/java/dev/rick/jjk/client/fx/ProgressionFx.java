@@ -48,7 +48,7 @@ final class ProgressionFx {
                             .attract(to, 0.025).fadeIn();
                 }
                 for (int i = 0; i < q(6); i++) {
-                    level.addParticle(ParticleTypes.SOUL, pos.x + RNG.nextGaussian() * 0.2, pos.y, pos.z + RNG.nextGaussian() * 0.2, 0, 0.04, 0);
+                    Puffs.add(level, ParticleTypes.SOUL, pos.x + RNG.nextGaussian() * 0.2, pos.y, pos.z + RNG.nextGaussian() * 0.2, 0, 0.04, 0);
                 }
                 burst(level, pos, q(4), 0.02, Sprite.SMOKE, CURSED_DEEP, 0.35f, 20);
                 Flashes.flash(pos, 0.2f, 0.7f, SOUL, 0.6f, 6, now);

@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.AnimLibrary;
@@ -25,7 +26,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -585,7 +585,7 @@ final class SweetestSatisfactionScene extends Scene {
         Random q = new Random(t * 91L);
         Vec3 me = SCRIPT.hero(t), him = yuta(t), her = rika(t);
         // A city with nobody in it.
-        if (t < DRAWS && t % 50 == 6) ScenePieces.play(level, s, 0, 8, 10, SoundEvents.ELYTRA_FLYING, 0.10f, 0.5f);
+        if (t < DRAWS && t % 50 == 6) ScenePieces.play(level, s, 0, 8, 10, ModSounds.get("real_wind"), 0.10f, 0.5f);
         if (at(was, t, 20)) mod(level, s, her, "rika_voice", 0.5f, 0.75f);
         if (at(was, t, 80)) mod(level, s, me, "ryu_comb", 0.9f, 1f);
         if (at(was, t, 183)) ScenePieces.play(level, s, him.x, 1, him.z, ModSounds.get("miwa_draw"), 0.7f, 1.1f);
@@ -598,11 +598,11 @@ final class SweetestSatisfactionScene extends Scene {
         if (at(was, t, SHIELD - 8)) mod(level, s, her, "rika_move", 1f, 0.9f);
         if (at(was, t, SHIELD)) mod(level, s, her, "ryu_granite_hit", 1f, 0.8f);
         if (t >= SHIELD && t < BURSTS) {
-            if (t % 9 == 0) ScenePieces.play(level, s, 0, 2, 5, SoundEvents.TRIDENT_THUNDER.value(), 0.35f, 1.6f);
+            if (t % 9 == 0) ScenePieces.play(level, s, 0, 2, 5, ModSounds.get("real_thunder"), 0.35f, 1.6f);
             for (int i = 0; i < 2; i++) fling(new Vec3(3 * (q.nextDouble() - 0.5), 0.2, 4 + 2 * q.nextDouble()), new Vec3((q.nextBoolean() ? 1 : -1) * (0.12 + 0.2 * q.nextDouble()), 0.2 + 0.2 * q.nextDouble(), 0.1 + 0.25 * q.nextDouble()), BITS[q.nextInt(BITS.length)], 0.14f + 0.2f * q.nextFloat(), t, q);
         }
         if (at(was, t, BURSTS)) {
-            ScenePieces.play(level, s, 0, 1, 5, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.7f);
+            ScenePieces.play(level, s, 0, 1, 5, ModSounds.get("real_boom"), 1f, 0.7f);
             mod(level, s, her, "ryu_ult_hit", 0.9f, 1.1f);
             for (int side = -1; side <= 1; side += 2) bowl(level, s, side * 3.4, 4.6, 2.1, 1, t);
             for (int i = 0; i < 46; i++) {
@@ -612,23 +612,23 @@ final class SweetestSatisfactionScene extends Scene {
             for (int z = -6; z <= 4; z += 5) lamp(level, s, 0, 3, z, 0);
             for (int z = -3; z <= 13; z++) panes(level, s, z, 0.1, t);
         }
-        if (at(was, t, BURSTS + 12)) ScenePieces.play(level, s, 4, 0, 6, SoundEvents.GRAVEL_FALL, 1f, 0.6f);
+        if (at(was, t, BURSTS + 12)) ScenePieces.play(level, s, 4, 0, 6, ModSounds.get("real_gravel"), 1f, 0.6f);
         if (at(was, t, ROARS + 6)) mod(level, s, her, "rika_voice", 1.3f, 0.7f);
         // Both of them.
         if (at(was, t, CHARGE)) mod(level, s, her, "rika_move", 1f, 1.1f);
-        if (t >= CHARGE && t < CLASH && t % 5 == 0) ScenePieces.play(level, s, him.x, 0, him.z, SoundEvents.STONE_STEP, 0.7f, 1.2f);
+        if (t >= CHARGE && t < CLASH && t % 5 == 0) ScenePieces.play(level, s, him.x, 0, him.z, ModSounds.get("real_step_stone"), 0.7f, 1.2f);
         if (at(was, t, CLASH)) {
             mod(level, s, me, "clash_hit", 1f, 1f);
-            ScenePieces.play(level, s, 0, 1, -8, SoundEvents.ANVIL_LAND, 0.6f, 1.5f);
+            ScenePieces.play(level, s, 0, 1, -8, ModSounds.get("real_metal_heavy"), 0.6f, 1.5f);
         }
-        if (t > CLASH && t < 470 && t % 6 == 0) ScenePieces.play(level, s, 0, 1, -8, SoundEvents.GRINDSTONE_USE, 0.25f, 1.6f);
+        if (t > CLASH && t < 470 && t % 6 == 0) ScenePieces.play(level, s, 0, 1, -8, ModSounds.get("real_slide_stone"), 0.25f, 1.6f);
         if (at(was, t, SWEEP - 3)) mod(level, s, me, "rika_haymaker", 0.9f, 1f);
         if (at(was, t, SWEEP)) mod(level, s, me, "ryu_dodge", 1f, 0.9f);
         if (at(was, t, SLASH - 1)) mod(level, s, me, "resolute_slash", 0.8f, 1.1f);
         if (at(was, t, SLASH + 1)) mod(level, s, me, "ryu_weave", 1f, 1f);
         if (at(was, t, SLAM - 9)) mod(level, s, me, "ryu_dodge", 0.9f, 1.1f);
         if (at(was, t, SLAM)) {
-            ScenePieces.play(level, s, 0, 0, -9, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.9f);
+            ScenePieces.play(level, s, 0, 0, -9, ModSounds.get("real_boom"), 0.8f, 0.9f);
             mod(level, s, new Vec3(0, 0, -9), "ryu_after_slam", 1f, 0.8f);
             bowl(level, s, 0, -9, 2.4, 2, t);
             for (int i = 0; i < 26; i++) {
@@ -640,7 +640,7 @@ final class SweetestSatisfactionScene extends Scene {
         // Back; down; and in.
         if (at(was, t, LEAP)) mod(level, s, me, "ryu_after_dash", 1f, 1f);
         for (int hit : new int[] {LANDS, STAMP, STAMP2}) if (at(was, t, hit)) {
-            ScenePieces.play(level, s, 0, 0, BACK, SoundEvents.DEEPSLATE_BREAK, 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 0, BACK, ModSounds.get("real_stone_break"), 1f, 0.5f);
             mod(level, s, me, "ryu_after_slam", hit == LANDS ? 1f : 0.7f, hit == LANDS ? 0.9f : 1.1f);
             for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
                 double d = Math.hypot(x, z);
@@ -649,13 +649,13 @@ final class SweetestSatisfactionScene extends Scene {
             for (int i = 0; i < 24; i++) {
                 double a = r.nextDouble() * 6.283;
                 Vec3 p = s.at(1.2 * Math.cos(a), 0.1, BACK + 1.2 * Math.sin(a));
-                level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, 0.16 * Math.cos(a), 0.03, 0.16 * Math.sin(a));
+                Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, 0.16 * Math.cos(a), 0.03, 0.16 * Math.sin(a));
             }
         }
         if (at(was, t, STAMP2 + 6)) mod(level, s, me, "ryu_ult_start", 1f, 1f);
         if (at(was, t, POWER)) {
             mod(level, s, me, "ryu_invited_full_charge", 1f, 0.7f);
-            ScenePieces.play(level, s, 0, 2, BACK, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 0.7f);
+            ScenePieces.play(level, s, 0, 2, BACK, ModSounds.get("real_thunder"), 0.8f, 0.7f);
             for (int z = (int) BACK - 8; z <= BACK + 12; z++) panes(level, s, z, 0, t);
         }
         if (t >= STAMP2 && t < LOOSE) {
@@ -668,7 +668,7 @@ final class SweetestSatisfactionScene extends Scene {
             }
         }
         if (at(was, t, SPHERE)) mod(level, s, me, "tlb_charge", 1f, 0.85f);
-        if (t >= SPHERE && t < LOOSE - 10 && (t - SPHERE) % 14 == 0) ScenePieces.play(level, s, 0, 1, BACK, SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.8f + 0.005f * (t - SPHERE));
+        if (t >= SPHERE && t < LOOSE - 10 && (t - SPHERE) % 14 == 0) ScenePieces.play(level, s, 0, 1, BACK, ModSounds.get("real_heart"), 0.9f, 0.8f + 0.005f * (t - SPHERE));
         // The last of it.
         if (at(was, t, MEETS - 4)) {
             mod(level, s, him, "true_love_start", 1.1f, 1f);
@@ -687,7 +687,7 @@ final class SweetestSatisfactionScene extends Scene {
         if (at(was, t, LOOSE)) {
             mod(level, s, me, "ryu_ult_fire", 1.2f, 1f);
             mod(level, s, me, "ripple_bomb", 1f, 0.6f);
-            ScenePieces.play(level, s, 0, 2, BACK, SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, 2, BACK, ModSounds.get("real_thunder"), 1f, 0.6f);
             for (int z = -16; z <= 1; z += 4) lamp(level, s, 0, 4, z, 15);
         }
         if (t >= LOOSE && t <= MEETS) for (int n = (t - LOOSE) * 4; n < (t - LOOSE) * 4 + 4 && n < 19; n++) {
@@ -706,28 +706,28 @@ final class SweetestSatisfactionScene extends Scene {
             mod(level, s, meeting(t), "ryu_granite_hit", 1.2f, 0.7f);
         }
         if (t >= MEETS && t < DUST) {
-            if (t > BREAKS && (t - BREAKS) % 9 == 0) ScenePieces.play(level, s, (t / 9 % 2 * 2 - 1) * 12, 4, -10 + q.nextInt(8), SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 0.5f + 0.3f * q.nextFloat());
+            if (t > BREAKS && (t - BREAKS) % 9 == 0) ScenePieces.play(level, s, (t / 9 % 2 * 2 - 1) * 12, 4, -10 + q.nextInt(8), ModSounds.get("real_boom"), 0.9f, 0.5f + 0.3f * q.nextFloat());
             through(level, s, t, q);
             // What their heels do to the road.
             for (int x : new int[] {-1, 0, 2}) SanctumClient.set(level, s, x, -1, (int) Math.round(him.z + 0.4), Blocks.COBBLED_DEEPSLATE.defaultBlockState());
             for (int i = 0; i < 4; i++) {
                 double z = -16 + 17 * r.nextDouble(), side = r.nextBoolean() ? 1 : -1;
                 Vec3 p = s.at(side * 3, 0.2, z), v = s.at(new Vec3(side, 0, 0.6)).subtract(s.at(Vec3.ZERO));
-                level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, v.x * 0.3, 0.1, v.z * 0.3);
+                Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, v.x * 0.3, 0.1, v.z * 0.3);
             }
         }
         if (at(was, t, DUST - 14)) {
-            ScenePieces.play(level, s, 0, 1, BACK, SoundEvents.BEACON_DEACTIVATE, 0.8f, 0.6f);
+            ScenePieces.play(level, s, 0, 1, BACK, ModSounds.get("real_fall"), 0.8f, 0.6f);
             for (int z = -16; z <= 1; z += 4) lamp(level, s, 0, 4, z, 0);
             lamp(level, s, 0, 3, (int) BACK + 2, 0);
         }
-        if (t > DUST - 10 && t < CLEARS + 40 && t % 13 == 0) ScenePieces.play(level, s, q.nextInt(20) - 10, 2, 5 + q.nextInt(24), q.nextBoolean() ? SoundEvents.GRAVEL_FALL : SoundEvents.STONE_BREAK, 0.6f, 0.5f + 0.3f * q.nextFloat());
+        if (t > DUST - 10 && t < CLEARS + 40 && t % 13 == 0) ScenePieces.play(level, s, q.nextInt(20) - 10, 2, 5 + q.nextInt(24), q.nextBoolean() ? ModSounds.get("real_gravel") : ModSounds.get("real_stone_break"), 0.6f, 0.5f + 0.3f * q.nextFloat());
         if (t >= DUST && t < END - 30 && t % 2 == 0) {
             Vec3 p = s.at(-8 + 16 * r.nextDouble(), 0.2 + r.nextDouble(), -10 + 40 * r.nextDouble());
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.01, 0.02, 0);
+            Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.01, 0.02, 0);
             // (And the hair smokes, a little.)
             Vec3 h = s.at(me.add(0, 2.0, 0.35));
-            if (t < SECONDS && t % 6 == 0) level.addParticle(ParticleTypes.SMOKE, h.x, h.y, h.z, 0, 0.03, 0.01);
+            if (t < SECONDS && t % 6 == 0) Puffs.add(level, ParticleTypes.SMOKE, h.x, h.y, h.z, 0, 0.03, 0.01);
         }
         if (at(was, t, 1040)) ScenePieces.play(level, s, him.x, 1, him.z, ModSounds.get("resolute_slash"), 0.3f, 1.4f);
         if (at(was, t, HIPS + 4)) mod(level, s, me, "ryu_sweet", 0.9f, 1f);
@@ -759,8 +759,8 @@ final class SweetestSatisfactionScene extends Scene {
                 for (int y = low; y < Math.min(27, low + (lap == 2 ? 16 : 8 + q.nextInt(4))); y++) smash(level, s, side * x, y, z, new Vec3(-side * (0.05 + 0.15 * q.nextDouble()), -0.05, 0), 0.10f, t, q);
             }
             Vec3 p = s.at(side * x, 2 + 8 * q.nextDouble(), z0);
-            for (int i = 0; i < 3; i++) level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x + q.nextGaussian(), p.y + q.nextGaussian(), p.z + q.nextGaussian(), 0, 0.01, 0);
-            if (t % 3 == 0) level.addParticle(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 0, 0);
+            for (int i = 0; i < 3; i++) Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x + q.nextGaussian(), p.y + q.nextGaussian(), p.z + q.nextGaussian(), 0, 0.01, 0);
+            if (t % 3 == 0) Puffs.add(level, ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 0, 0);
         }
     }
 

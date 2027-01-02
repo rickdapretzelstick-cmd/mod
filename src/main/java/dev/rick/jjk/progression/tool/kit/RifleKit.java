@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool.kit;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.core.ability.Ability;
 import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.ability.AbilityInstance;
@@ -18,7 +19,6 @@ import dev.rick.jjk.progression.tool.CursedTools;
 import dev.rick.jjk.progression.tool.rifle.RifleRules;
 import dev.rick.jjk.progression.tool.rifle.RifleServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -316,7 +316,7 @@ public final class RifleKit extends CursedToolKit {
                 public void start() {
                     // Startup: the rifle cants on its side to bring a lens to bear; the flash on the marked tick.
                     Anim.play(user, "rf_flare");
-                    Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.SPYGLASS_USE, 1f, 1.6f);
+                    Fx.sound(ctx.level(), user.getEyePosition(), ModSounds.get("real_latch"), 1f, 1.6f);
                     setPhase(0, FLARE_END);
                 }
 
@@ -335,7 +335,7 @@ public final class RifleKit extends CursedToolKit {
                     var clip = ctx.level().clip(new ClipContext(eye, eye.add(look.scale(32)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
                     Vec3 at = clip.getLocation();
                     Fx.play(ctx.level(), "rifle_flare", RifleServer.muzzle(p, look), at.subtract(RifleServer.muzzle(p, look)), 1f, p.getId());
-                    Fx.sound(ctx.level(), at, SoundEvents.BEACON_POWER_SELECT, 1.4f, 2f);
+                    Fx.sound(ctx.level(), at, ModSounds.get("real_rise"), 1.4f, 2f);
                     for (LivingEntity t : HitboxQuery.targets(p, HitShape.sphere(at, 4.0 * param(p, "radius")), 0, false)) {
                         t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false));
                         Statuses.apply(t, CombatStatus.HITSTUN, 16);
@@ -374,7 +374,7 @@ public final class RifleKit extends CursedToolKit {
                 @Override
                 public void start() {
                     Anim.play(user, "rf_bash");
-                    Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.9f, 0.7f);
+                    Fx.sound(ctx.level(), user.getEyePosition(), ModSounds.get("real_leather"), 0.9f, 0.7f);
                     setPhase(0, 9);
                 }
 
@@ -382,7 +382,7 @@ public final class RifleKit extends CursedToolKit {
                 public void tick() {
                     if (age == 2) {
                         Vec3 dir = HakariCombat.flat(user);
-                        Fx.sound(ctx.level(), user.getEyePosition(), SoundEvents.SHIELD_BLOCK.value(), 0.8f, 0.6f);
+                        Fx.sound(ctx.level(), user.getEyePosition(), ModSounds.get("real_shield"), 0.8f, 0.6f);
                         for (LivingEntity t : HakariCombat.front(user, 2.2, 1.6, 2.0)) {
                             HakariCombat.hit(strike(user, 3f).origin(user.getEyePosition()).knockback(Knockback.directional(dir, 1.1, 0.25)).hitstun(12)
                                     .fx("hit_light", 0.9f).build(), t);

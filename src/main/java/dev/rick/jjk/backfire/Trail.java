@@ -1,5 +1,6 @@
 package dev.rick.jjk.backfire;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.hush.Hush;
 import dev.rick.jjk.hush.HushPlaces;
 import dev.rick.jjk.sanctum.Lessons;
@@ -11,7 +12,6 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -69,7 +69,7 @@ public final class Trail {
         // And now and then their bell.
         if (beat % 75 == 0) {
             Vec3 from = p.getEyePosition().add(dir.scale(14));
-            p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_RESONATE), SoundSource.AMBIENT, from.x, from.y, from.z, 0.5f, 0.7f, Util.getMillis()));
+            p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.get("real_bell_rings")), SoundSource.AMBIENT, from.x, from.y, from.z, 0.5f, 0.7f, Util.getMillis()));
         }
     }
 
@@ -91,7 +91,7 @@ public final class Trail {
             if (stands(level, at.set(bx, feet + up - 1, bz)) && !stands(level, at.set(bx, feet + up, bz))) y = feet + up;
         }
         if (Double.isNaN(y)) y = Math.min(p.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz));
-        level.sendParticles(p, ParticleTypes.SOUL_FIRE_FLAME, true, false, x, y + 0.35, z, 3, 0.06, 0.1, 0.06, 0.004);
-        level.sendParticles(p, ParticleTypes.SOUL, false, false, x, y + 0.2, z, 1, 0.1, 0.05, 0.1, 0.01);
+        dev.rick.jjk.core.fx.Fx.puff(level, p, ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.35, z, 3, 0.06, 0.1);
+        dev.rick.jjk.core.fx.Fx.puff(level, p, ParticleTypes.SOUL, x, y + 0.2, z, 1, 0.1, 0.05);
     }
 }

@@ -1,5 +1,6 @@
 package dev.rick.jjk.hush;
 
+import dev.rick.jjk.registry.ModSounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.rick.jjk.JJK;
@@ -19,7 +20,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -399,7 +399,7 @@ public final class HushPlaces {
             double far = to.length();
             if (far < 40 || (hush.getGameTime() / 20) % ((far > LONG_WAY ? SELDOM : TOLL) / 20) != 0) continue;
             Vec3 from = p.getEyePosition().add(to.normalize().scale(14));
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK), SoundSource.AMBIENT,
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.get("real_bell")), SoundSource.AMBIENT,
                     from.x, from.y, from.z, (float) Math.max(0.35, 0.9 - 0.55 * far / LONG_WAY), 0.5f, p.getRandom().nextLong()));
         }
     }

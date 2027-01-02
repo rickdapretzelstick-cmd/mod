@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.fx;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.client.particle.EnergyParticle.Sprite;
 import dev.rick.jjk.client.render.ClientBeam;
 import dev.rick.jjk.client.render.Flashes;
@@ -8,7 +9,6 @@ import dev.rick.jjk.client.rifle.RifleClient;
 import dev.rick.jjk.core.net.FxPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -215,7 +215,7 @@ final class RifleFx {
                 Vec3 f = pos.add(d.scale(0.45));
                 Flashes.flash(f.add(side), 0.06f, 0.2f, EYE, 1f, 7, now);
                 Flashes.flash(f.subtract(side), 0.06f, 0.2f, EYE, 1f, 7, now);
-                if (RNG.nextInt(2) == 0) level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.SKELETON_STEP, SoundSource.HOSTILE, 0.5f, 0.5f, false);
+                if (RNG.nextInt(2) == 0) level.playLocalSound(pos.x, pos.y, pos.z, ModSounds.get("real_joint"), SoundSource.HOSTILE, 0.5f, 0.5f, false);
             }
             default -> {}
         }
