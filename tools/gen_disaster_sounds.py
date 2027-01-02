@@ -119,6 +119,15 @@ S = {
     'water_torrent': ([[('water', 'loop_water_01.ogg', at(0.8), 0, 0), ('surf1', None, cut(1, 4) + ',' + at(0.7), 0, 0), ('muffled', None, cut(0, 2), 0, -4)]], -14, 3.1),
     'fish_throw': ([[('swish', f'swish-{i}.wav', at(0.8), 0, 0), ('water', f'splash_{j}.ogg', at(1.0), 0, -4)] for i, j in ((4, '09'), (8, '10'), (12, '15'))], -20, 0.8),
     'fish_bite': ([[('creature', f'eat_0{i}.ogg', at(0.95), 0, 0), ('water', f'splash_{j}.ogg', at(1.05), 20, -3), ('wood', 'wood_misc_02.ogg', at(1.1), 0, -8)] for i, j in ((1, '06'), (2, '14'), (4, '10'))], -18, 0.8),
+    # ---- what each of them has that the others haven't
+    'finger_snap': ([[('wood', 'wood_misc_08.ogg', at(1.9), 0, 0), ('flare', None, at(1.3) + ',' + cut(0, 0.6), 25, -3)], [('wood', 'wood_misc_04.ogg', at(2.0), 0, 0), ('flame', None, at(1.5) + ',' + cut(0, 0.6), 25, -2)]], -16, 0.7),
+    'brand_hiss': ([[('flare', None, at(1.05), 0, 0), ('crackle', None, cut(0.1, 1.4), 40, 0), ('chunky', None, cut(0, 0.5) + ',' + at(1.5), 0, -6)]], -16, 1.5),
+    'fire_jet': ([[('blast3', None, at(0.95), 0, -2), ('firespell', None, cut(0.3, 1.9) + ',' + at(1.25), 0, 0), ('fire', None, cut(9, 10.5), 0, 0)], [('blast', None, cut(0, 0.9) + ',' + at(1.15), 0, -2), ('firespell', None, cut(2.6, 4.2) + ',' + at(1.3), 0, 0)]], -15, 1.5),
+    'wood_shut': ([[('wood', 'wood_squeak_01.ogg', at(0.5), 0, -2), ('wood', 'wood_slam_01.ogg', at(0.6), 260, 0), ('wood', 'wood_slam_03.ogg', at(0.55), 430, 1), ('breaking', 'bfh1_wood_hit_02.ogg', at(0.6), 640, 3), ('earth', None, cut(0, 1.1), 0, -4)]], -15, 1.8),
+    'cloth_rip': ([[('swish', 'swish-7.wav', at(1.3), 0, 0), ('tree', None, cut(0.9, 1.7) + ',' + at(1.9) + ',highpass=f=1400', 20, 3), ('swish', 'swish-11.wav', at(0.9), 180, -3)]], -16, 1.1),
+    'flower_cannon': ([[('chunky', None, at(0.85), 0, 0), ('muffled', None, cut(0, 3), 0, 0), ('roar', None, cut(0.3, 2.6) + ',' + at(1.35), 20, -4), ('tree', None, cut(0.9, 2.7) + ',' + at(0.7), 90, -2), ('morning', None, cut(30, 33) + ',highpass=f=900,' + out(2, 1), 900, -2)]], -11, 4),
+    'serpent_cry': ([[('roar', None, cut(0.2, 3.0) + ',' + at(0.72), 0, 0), ('creature', 'scream_02.ogg', at(0.5), 60, -7), ('surf4', None, cut(0.6, 2.8), 200, -5)]], -13, 3),
+    'dagon_born': ([[('roar', None, cut(0.2, 3.4) + ',' + at(0.82) + ',' + ROOM, 0, 0), ('troll', None, cut(1.6, 4.4) + ',' + at(0.9), 60, -3), ('chunky', None, cut(0, 2.4) + ',' + at(0.7), 0, -2), ('splash1', None, cut(0.5, 2.3) + ',' + at(0.7), 120, -2)]], -11, 4),
     # ---- what there is to be heard in their domains (they go round)
     'coffin_ambient': ([[('boil', None, at(0.5) + ',lowpass=f=1100,' + cut(2, 12), 0, 0), ('fire', None, cut(8, 18), 0, -3), ('loops', 'ambient_01.ogg', 'aloop=-1:size=300000,' + cut(0, 10), 0, -4)]], -22, 10),
     'grove_ambient': ([[('morning', None, cut(8, 28), 0, 0)]], -24, 20),

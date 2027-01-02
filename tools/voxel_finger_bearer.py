@@ -751,7 +751,7 @@ def picture(m, rgb, out, poses, yaws, cell=620, zoom=40.0, face=False):
             nz = N[:, 0] * math.sin(a) + N[:, 2] * math.cos(a)
             im, order = np.full((cell, cell, 3), (30, 31, 36), 'uint8'), np.argsort(-z, kind='stable')
             order = order[nz[order] <= .05]
-            px, py, r = (cell * .5 + u * s).astype(int), (cell * .90 - (v + z * .12) * s).astype(int), int(math.ceil((.10 if face else CELL) * s)) + 1
+            px, py, r = (cell * .5 + u * s).astype(int), (cell * (.90 if not face else .5) - (v + z * .12) * s).astype(int), int(math.ceil((.10 if face else CELL) * s)) + 1
             # (Each point's whole square at once, or the far ones' edges would lie over the near ones.)
             dx, dy = [d.ravel() for d in np.meshgrid(np.arange(r), np.arange(r))]
             x, y, col = (px[order][:, None] + dx).ravel(), (py[order][:, None] + dy).ravel(), np.repeat(B[order], r * r, 0)

@@ -3443,5 +3443,47 @@
     "sounds": [
       "jjk:real_note_drum"
     ]
+  },
+  "finger_snap": {
+    "sounds": [
+      "jjk:finger_snap_1",
+      "jjk:finger_snap_2"
+    ]
+  },
+  "brand_hiss": {
+    "sounds": [
+      "jjk:brand_hiss"
+    ]
+  },
+  "fire_jet": {
+    "sounds": [
+      "jjk:fire_jet_1",
+      "jjk:fire_jet_2"
+    ]
+  },
+  "wood_shut": {
+    "sounds": [
+      "jjk:wood_shut"
+    ]
+  },
+  "cloth_rip": {
+    "sounds": [
+      "jjk:cloth_rip"
+    ]
+  },
+  "flower_cannon": {
+    "sounds": [
+      "jjk:flower_cannon"
+    ]
+  },
+  "serpent_cry": {
+    "sounds": [
+      "jjk:serpent_cry"
+    ]
+  },
+  "dagon_born": {
+    "sounds": [
+      "jjk:dagon_born"
+    ]
   }
 }

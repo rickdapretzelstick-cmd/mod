@@ -148,7 +148,7 @@ def main(name, make, cell=.19):
             clip = json.load(open(os.path.join(ASSETS, 'animations', name, name + '_' + v[1] + '.json')))
             poses = [fb.sampled(clip, int(t)) for t in v[2].split(',')]
         yaws = v[3] if len(v) > 3 else v[1] if len(v) == 2 else '0,-40,180'
-        fb.picture(m, rgb, v[0], poses, [int(y) for y in yaws.split(',')], face=face)
+        fb.picture(m, rgb, v[0], poses, [int(y) for y in yaws.split(',')], zoom=46.0, face=face)
         return
     f = os.path.join(ASSETS, 'models/bb/%s.bbmodel' % name)
     json.dump(m, open(f, 'w'), separators=(',', ':'))

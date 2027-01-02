@@ -252,9 +252,9 @@
     {"id": "disasters", "title": "The three disasters", "icon": "minecraft:magma_block", "color": "C0481E", "blocks": [
       {"title": "The three disasters"},
       {"p": "Once you have **awakened**, something worse is waiting in the Hush. Your name for it, its distance and the **lights** lead you there, as before."},
-      {"kv": "Jogo", "item": "minecraft:lava_bucket", "p": "On the road by the lake. **Fire**: cones out of the ground, a beam, and a mountain from the sky."},
-      {"kv": "Hanami", "item": "minecraft:flowering_azalea", "p": "In the wood behind Jujutsu High. **Roots**, buds, and a field of flowers that makes you forget to fight."},
-      {"kv": "Dagon", "item": "minecraft:tropical_fish", "p": "In Shibuya Station. **Water**: waves, pillars, and fish that don't stop coming."},
+      {"kv": "Jogo", "item": "minecraft:lava_bucket", "p": "On the road by the lake. **Fire**: insects that wait their turn, mouths that open beside you, and a mountain from the sky. If his hand lights you up, **hit him** before it goes off."},
+      {"kv": "Hanami", "item": "minecraft:flowering_azalea", "p": "In the wood behind Jujutsu High. **Roots** it rides over you, balls that turn to spikes, and a field of flowers that makes you forget to fight. When it shuts itself in, **break the shell** or back off. Its bare arm fires once."},
+      {"kv": "Dagon", "item": "minecraft:tropical_fish", "p": "In Shibuya Station. **Water**: a small thing under a sheet, until you hurt it enough. Then a shoal that guards him, a sea serpent, and himself, from three sides."},
       {"h": "How to beat one"},
       {"list": ["Whatever is coming shows on the **ground** first. Move.", "A wave or a ring: **jump** it, or block.", "After something big it is **spent** and hangs its head. That is when it takes the most.", "It opens a **domain** once. Hurt it enough in there and it loses it."]},
       {"p": "Each one beaten in its own place gives everybody who was there **a heart more, for good**."},

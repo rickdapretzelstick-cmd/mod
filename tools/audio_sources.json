@@ -17219,6 +17219,204 @@
     }
    ],
    "processing": "pitched, cut, layered, levelled"
+  },
+  "finger_snap_1.ogg": {
+   "event": "finger_snap",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "flare-ignition/ignition.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "finger_snap_2.ogg": {
+   "event": "finger_snap",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "brand_hiss.ogg": {
+   "event": "brand_hiss",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "flare-ignition/ignition.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "fire-crackling/fire-1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fire_jet_1.ogg": {
+   "event": "fire_jet",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion3.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "fireplace-sound-loop/fire.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fire_jet_2.ogg": {
+   "event": "fire_jet",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "wood_shut.ogg": {
+   "event": "wood_shut",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "earth-element-magic-spell/Earth Element Magic Spell_3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "cloth_rip.ogg": {
+   "event": "cloth_rip",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-7.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "tree-chop-fall-thud/chop-tree-fall.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "swishes-sound-pack/swish-11.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "flower_cannon.ogg": {
+   "event": "flower_cannon",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "tree-chop-fall-thud/chop-tree-fall.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "amb-morning-sounds-perfect-loop/amb_morning_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "serpent_cry.ogg": {
+   "event": "serpent_cry",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creature-sfx/scream_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "dagon_born.ogg": {
+   "event": "dagon_born",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "big-scary-troll-sounds/troll-roars_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "water-splash-and-sand-footsteps/splash1_0.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
   }
  }
 }

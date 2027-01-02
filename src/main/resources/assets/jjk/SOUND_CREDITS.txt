@@ -5,7 +5,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - 10 Book Page Flips by starninjas  <https://opengameart.org/content/10-book-page-flips>
     used in: real_page_1, real_page_2, real_page_3, real_page_4, real_page_5
 - 100 CC0 metal and wood SFX by rubberduck  <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>
-    used in: bough_snap, bud_shot_1, bud_shot_2, bud_shot_3, fish_bite_1, fish_bite_2, fish_bite_3, hanami_cry, hanami_hurt_1, hanami_hurt_2, real_bone_1, real_joint_1, real_joint_2, real_joint_3, real_shield_1, real_shield_2, real_thud_3, real_wood_break_1, real_wood_break_2, real_wood_break_3, real_wood_fall_1, real_wood_fall_2, real_wood_knock_1, real_wood_knock_2, real_wood_knock_3, root_burst_1, root_burst_2, root_creak_1, root_creak_2, root_run, wood_ball_1, wood_ball_2, wood_hit_1, wood_hit_2, wood_hit_3, yuta_hit_3
+    used in: bough_snap, bud_shot_1, bud_shot_2, bud_shot_3, finger_snap_1, finger_snap_2, fish_bite_1, fish_bite_2, fish_bite_3, hanami_cry, hanami_hurt_1, hanami_hurt_2, real_bone_1, real_joint_1, real_joint_2, real_joint_3, real_shield_1, real_shield_2, real_thud_3, real_wood_break_1, real_wood_break_2, real_wood_break_3, real_wood_fall_1, real_wood_fall_2, real_wood_knock_1, real_wood_knock_2, real_wood_knock_3, root_burst_1, root_burst_2, root_creak_1, root_creak_2, root_run, wood_ball_1, wood_ball_2, wood_hit_1, wood_hit_2, wood_hit_3, wood_shut, yuta_hit_3
 - 100 CC0 SFX by rubberduck  <https://opengameart.org/content/100-cc0-sfx>
     used in: real_bang_1, real_bolt, real_click_1, real_door_close_2, real_glass_2, real_glass_3, real_glass_tap_1, real_glass_tap_2, real_iron_door, real_latch_3, real_metal_1, real_metal_3, real_metal_heavy_1, real_metal_heavy_2, real_note_drum, real_piston, real_shield_1, real_shield_2, real_step_huge_1, real_step_huge_2, real_thud_1, real_thud_2
 - 100 CC0 SFX #2 by rubberduck  <https://opengameart.org/content/100-cc0-sfx-2>
@@ -37,13 +37,13 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - 50 RPG sound effects by kenney  <https://opengameart.org/content/50-rpg-sound-effects>
     used in: real_cloth_1, real_cloth_2, real_cloth_3, real_cloth_4, real_creak_1, real_creak_2, real_door_close_1, real_door_close_3, real_door_open_1, real_door_open_2, real_flap_1, real_flap_2, real_latch_1, real_leather_1, real_leather_2, real_leather_3, real_step_wood_1, real_step_wood_2, real_step_wood_3, real_step_wood_4, real_step_wood_5, real_step_wood_6
 - 75 CC0 breaking / falling / hit sfx by rubberduck  <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>
-    used in: bough_snap, lava_burst_1, lava_burst_2, lava_burst_3, lava_rumble_1, lava_rumble_2, meteor_land, real_bone_2, real_boom_2, real_step_huge_1, real_step_huge_2, real_stone_break_1, real_stone_break_2, real_stone_break_3, real_wood_break_2, real_wood_fall_3, real_wood_knock_4, root_burst_1, root_burst_2, root_creak_1, root_run, water_spout_1, water_spout_2, wood_hit_1, wood_hit_2, wood_hit_3
+    used in: bough_snap, lava_burst_1, lava_burst_2, lava_burst_3, lava_rumble_1, lava_rumble_2, meteor_land, real_bone_2, real_boom_2, real_step_huge_1, real_step_huge_2, real_stone_break_1, real_stone_break_2, real_stone_break_3, real_wood_break_2, real_wood_fall_3, real_wood_knock_4, root_burst_1, root_burst_2, root_creak_1, root_run, water_spout_1, water_spout_2, wood_hit_1, wood_hit_2, wood_hit_3, wood_shut
 - 75-cc0-breaking-falling-hit-sfx by rubberduck  <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>
     used in: aml_glass, aml_sword_ground_1, aml_sword_ground_2, aml_sword_ground_3, ball_ricochet_1, ball_ricochet_2, ball_ricochet_3, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, blue_cast_1, blue_cast_2, blue_collapse, blue_hum_1, blue_hum_2, blue_spawn_1, blue_spawn_2, clash_perfect, crushing_charge, cursed_strikes_slide, fakeout_burst, finisher, ground_impact_1, guard_break, jackpot_heal, kokusen, manji_slam, max_blue_absorb, max_blue_collapse, max_blue_hum_1, max_blue_hum_2, max_blue_wind, max_red_charge, max_red_fire, purple_form, purple_fusion, red_amplified, red_charge, red_compress, red_fire_1, red_fire_2, red_max_blackflash, rika_launch, rough_air, rough_impact, rush_slam, rushdown_grab, ryu_dessert_slide, ryu_dessert_start, ryu_granite_charge, ryu_noidea_start, ryu_ult_fire, teleport_in, unlimited_purple_start, zero_two_boost_2
 - 8 wet squish, slurp impacts by qubodup  <https://opengameart.org/content/8-wet-squish-slurp-impacts>
     used in: mahito_beast_1, mahito_beast_3, mahito_burst, mahito_change, mahito_keep, mahito_mark_1, mahito_mark_2, mahito_reach, mahito_squish_1, mahito_squish_2, mahito_squish_3, mahito_touch_1, mahito_touch_2, real_squish_1, real_squish_2, real_squish_3, real_squish_4, rush_break, severing_hit_4
 - 80 CC0 creature SFX by rubberduck  <https://opengameart.org/content/80-cc0-creature-sfx>
-    used in: dagon_hurt_1, dagon_hurt_2, dagon_laugh_2, dagon_roar, ember_buzz_1, ember_buzz_2, ember_buzz_3, fish_bite_1, fish_bite_2, fish_bite_3, jogo_hurt_1, jogo_hurt_2, jogo_hurt_3, jogo_laugh_2, jogo_rage, ko_guy_chew_1, ko_guy_chew_2, ko_guy_chew_3, ko_guy_hurt_1, ko_guy_hurt_2, ko_guy_hurt_3, ko_guy_hurt_4, ko_guy_scream_2, ko_guy_spit_1, ko_guy_spit_2, real_breath_1, real_breath_2, real_scream_small_1, real_scream_small_3, shaggy_chuckle_1, shaggy_chuckle_2, shaggy_chuckle_3, shaggy_grunt_1, shaggy_grunt_2, shaggy_grunt_3, shaggy_scream_1, shaggy_scream_2
+    used in: dagon_hurt_1, dagon_hurt_2, dagon_laugh_2, dagon_roar, ember_buzz_1, ember_buzz_2, ember_buzz_3, fish_bite_1, fish_bite_2, fish_bite_3, jogo_hurt_1, jogo_hurt_2, jogo_hurt_3, jogo_laugh_2, jogo_rage, ko_guy_chew_1, ko_guy_chew_2, ko_guy_chew_3, ko_guy_hurt_1, ko_guy_hurt_2, ko_guy_hurt_3, ko_guy_hurt_4, ko_guy_scream_2, ko_guy_spit_1, ko_guy_spit_2, real_breath_1, real_breath_2, real_scream_small_1, real_scream_small_3, serpent_cry, shaggy_chuckle_1, shaggy_chuckle_2, shaggy_chuckle_3, shaggy_grunt_1, shaggy_grunt_2, shaggy_grunt_3, shaggy_scream_1, shaggy_scream_2
 - 80 CC0 creture SFX #2 by rubberduck  <https://opengameart.org/content/80-cc0-creture-sfx-2>
     used in: dagon_hurt_1, dagon_hurt_2, ember_buzz_4, hanami_hurt_1, hanami_hurt_2, real_roar_1, real_roar_2, real_scream_small_2
 - 80 CC0 RPG SFX by rubberduck  <https://opengameart.org/content/80-cc0-rpg-sfx>
@@ -53,7 +53,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - air-whoosh by pyranostudios  <https://opengameart.org/content/air-whoosh>
     used in: blue_cast_1, blue_cast_2, blue_collapse, blue_spawn_1, blue_spawn_2, max_blue_absorb, max_blue_collapse, max_blue_wind, max_charge, max_red_fire, red_fire_1, red_fire_2, zero_two_slowdown
 - AMB Morning Sounds (Perfect Loop) by kresiek-the-furry  <https://opengameart.org/content/amb-morning-sounds-perfect-loop>
-    used in: bloom, grove_ambient, real_birds_1, real_birds_2
+    used in: bloom, flower_cannon, grove_ambient, real_birds_1, real_birds_2
 - Battle at sea by thimras  <https://opengameart.org/content/battle-at-sea>
     used in: black_flash_1, black_flash_2, black_flash_heavy, clash_win, elbow_hit, finisher, jacobs_ladder, max_blue_absorb, max_blue_collapse, open_explode, purple_end, red_max_blackflash, unlimited_purple_explode, unlimited_purple_start, yuta_heavy_hit, yuta_slam
 - Battle Sound Effects by ogrebane  <https://opengameart.org/content/battle-sound-effects>
@@ -61,11 +61,11 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - battle-at-sea by thimras  <https://opengameart.org/content/battle-at-sea>
     used in: aml_glass, awaken_grab, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, blue_collapse, blue_spawn_1, blue_spawn_2, clash_start, clash_win, fakeout_burst, finisher, jacobs_ladder, kokusen, max_blue_absorb, max_blue_collapse, max_charge, max_red_fire, purple_fusion, red_amplified, red_compress, red_fire_1, red_fire_2, red_max_blackflash, resolute_bf_finish, rika_launch, rika_throw_finish, rough_impact, rush_slam, rush_start, ryu_dessert_long_hit, ryu_invited_full_charge, ryu_ult_fire
 - Beach Ocean Waves by qubodup  <https://opengameart.org/content/beach-ocean-waves>
-    used in: shore_ambient, water_splash, water_swell_1, water_swell_2, water_torrent, water_wave_1, water_wave_2
+    used in: serpent_cry, shore_ambient, water_splash, water_swell_1, water_swell_2, water_torrent, water_wave_1, water_wave_2
 - Bell dings/chimes by pwl  <https://opengameart.org/content/bell-dingschimes>
     used in: real_bell, real_bell_rings, real_shimmer_1, real_shimmer_2
 - Big scary troll sounds by darsycho  <https://opengameart.org/content/big-scary-troll-sounds>
-    used in: dagon_laugh_1, jogo_rage, real_roar_2
+    used in: dagon_born, dagon_laugh_1, jogo_rage, real_roar_2
 - boiling water loops by tinyworlds  <https://opengameart.org/content/boiling-water-loops>
     used in: coffin_ambient, lava_rumble_1, lava_rumble_2
 - Boss Battle #6 Metal by nene  <https://opengameart.org/content/boss-battle-6-metal>
@@ -81,11 +81,11 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - Carnage & Boss battle (Centurion of war vs nene) by glitchart  <https://opengameart.org/content/carnage-boss-battle-centurion-of-war-vs-nene>
     used in: disaster_music_water
 - Catching fire by themightyglider  <https://opengameart.org/content/catching-fire>
-    used in: ember_burst_1, ember_buzz_1, ember_buzz_2, ember_buzz_3, ember_buzz_4, fire_run_2, real_ignite_2
+    used in: ember_burst_1, ember_buzz_1, ember_buzz_2, ember_buzz_3, ember_buzz_4, finger_snap_2, fire_run_2, real_ignite_2
 - CC0 Deep Monster Roar by trazzz123  <https://opengameart.org/content/cc0-deep-monster-roar>
-    used in: bloom_beam, dagon_roar, hanami_cry, real_growl_1, real_roar_1
+    used in: bloom_beam, dagon_born, dagon_roar, flower_cannon, hanami_cry, real_growl_1, real_roar_1, serpent_cry
 - Chunky Explosion by joth  <https://opengameart.org/content/chunky-explosion>
-    used in: fire_palm, meteor_land, real_boom_1, real_boom_2, water_splash
+    used in: brand_hiss, dagon_born, fire_palm, flower_cannon, meteor_land, real_boom_1, real_boom_2, water_splash
 - Cicada sounds by syncopika  <https://opengameart.org/content/cicada-sounds>
     used in: ko_guy_buzz_1, ko_guy_buzz_2, ko_guy_buzz_3
 - Dark Ambiences by ogrebane  <https://opengameart.org/content/dark-ambiences>
@@ -93,7 +93,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - Deep Bone Crack/Break SFX by zane-little-music  <https://opengameart.org/content/deep-bone-crackbreak-sfx>
     used in: mahito_change, mahito_touch_1, mahito_touch_2
 - Earth Element Magic Spell by qubodup  <https://opengameart.org/content/earth-element-magic-spell>
-    used in: bloom_beam, root_burst_3, root_run
+    used in: bloom_beam, root_burst_3, root_run, wood_shut
 - earthquake-and-open-sesame by mieki256  <https://opengameart.org/content/earthquake-and-open-sesame>
     used in: blue_hum_1, blue_hum_2, crushing_charge, heavy_charge, max_blue_hum_1, max_blue_hum_2, max_charge, max_red_charge, purple_form, purple_fusion, red_charge, rika_summon, rough_charge, ryu_granite_charge, ryu_noidea_start, ryu_ult_fire, unlimited_purple_start
 - Electricity Game Sound Pack by faxcorp  <https://opengameart.org/content/electricity-game-sound-pack>
@@ -107,7 +107,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - Explosion somewhere far by pauliuw  <https://opengameart.org/content/explosion-somewhere-far>
     used in: lava_rumble_1, lava_rumble_2
 - Explosions by ezduzziteh  <https://opengameart.org/content/explosions-4>
-    used in: ember_burst_1, ember_burst_2, lava_burst_1, lava_burst_2, lava_burst_3, meteor_land, real_bang_2, real_boom_1
+    used in: ember_burst_1, ember_burst_2, fire_jet_1, fire_jet_2, lava_burst_1, lava_burst_2, lava_burst_3, meteor_land, real_bang_2, real_boom_1
 - Fantasy Weapons and Apparel SFX Library by vehicle  <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library>
     used in: outburst_swing, yuta_swing_2, yuta_swing_3
 - fantasy-weapons-and-apparel-sfx-library by vehicle  <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library>
@@ -115,15 +115,15 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - Fantozzi's Footsteps (Grass/Sand & Stone) by qubodup  <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone>
     used in: real_step_earth_1, real_step_earth_2, real_step_earth_3, real_step_earth_4, real_step_earth_5, real_step_earth_6, real_step_stone_1, real_step_stone_2, real_step_stone_3, real_step_stone_4, real_step_stone_5, real_step_stone_6
 - Fire Crackling by antumdeluge  <https://opengameart.org/content/fire-crackling>
-    used in: ember_burst_2, real_fire_2
+    used in: brand_hiss, ember_burst_2, real_fire_2
 - Fire Staff Sound Effects by legit-audio  <https://opengameart.org/content/fire-staff-sound-effects>
     used in: elbow_teleport
 - Fireball by diligentcircle  <https://opengameart.org/content/fireball-1>
     used in: cursed_strikes_start, open_arrow, open_clap, open_hands, open_idle
 - Fireplace Sound loop by pagdev  <https://opengameart.org/content/fireplace-sound-loop>
-    used in: coffin_ambient, fire_stream, lava_burst_3, real_fire_1
+    used in: coffin_ambient, fire_jet_1, fire_stream, lava_burst_3, real_fire_1
 - Flare ignition by qubodup  <https://opengameart.org/content/flare-ignition>
-    used in: fire_run_1, real_ignite_1
+    used in: brand_hiss, finger_snap_1, fire_run_1, real_ignite_1
 - flash bang sound by teeeece  <https://opengameart.org/content/flash-bang-sound>
     used in: purple_collision
 - Fleshy Bone Break/Snap SFX by zane-little-music  <https://opengameart.org/content/fleshy-bone-breaksnap-sfx>
@@ -161,7 +161,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - metal-impact-sounds by bmaczero  <https://opengameart.org/content/metal-impact-sounds>
     used in: ball_hit
 - Muffled Distant Explosion by nenadsimic  <https://opengameart.org/content/muffled-distant-explosion>
-    used in: bloom_beam, blue_collapse, blue_spawn_1, blue_spawn_2, fire_stream, infinity_off, infinity_ripple, water_torrent
+    used in: bloom_beam, blue_collapse, blue_spawn_1, blue_spawn_2, fire_stream, flower_cannon, infinity_off, infinity_ripple, water_torrent
 - Please Help Somebody by NocturnalVanguard  <https://opengameart.org/content/please-help-somebody>
     used in: lost_child_1, lost_child_2
 - Rain (loopable) by ylmir  <https://opengameart.org/content/rain-loopable>
@@ -185,13 +185,13 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - swish-bamboo-stick-weapon-swhoshes by qubodup  <https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes>
     used in: aml_run_slash, ball_throw, black_flash_windup, block_1, block_2, block_3, cursed_strikes_spin, dash_1, dash_2, dismantle_finish, dismantle_spin, face_grater_throw, fakeout_swing, fever_hit, fever_kick, guard_break, manji_dodge, manji_slam, manji_startup, manji_swing, overwhelm_swing, parry, resolute_grab, resolute_swing, rika_haymaker, rika_move, rika_throw_finish, rushdown_grab, ryu_after_dash, ryu_after_swing, ryu_dessert_start, ryu_dodge_1, ryu_dodge_2, ryu_helping_air, ryu_sweet, ryu_unsat_dash, ryu_weave_1, ryu_weave_2, severing_swing_1, severing_swing_2, severing_swing_3, side_dash_1, side_dash_2, surge_appear, surge_dash, surge_vanish, teleport_in, veilstep, yuta_swing_1, yuta_swing_4, zero_two_hit_1
 - Swishes Sound Pack by artisticdude  <https://opengameart.org/content/swishes-sound-pack>
-    used in: bloom, bud_shot_1, bud_shot_2, bud_shot_3, fish_throw_1, fish_throw_2, fish_throw_3, mahito_reach, real_flap_1, real_flap_2, real_whoosh_1, real_whoosh_2, real_whoosh_3, real_whoosh_4, real_whoosh_5, swing_heavy, wood_ball_1, wood_ball_2
+    used in: bloom, bud_shot_1, bud_shot_2, bud_shot_3, cloth_rip, fish_throw_1, fish_throw_2, fish_throw_3, mahito_reach, real_flap_1, real_flap_2, real_whoosh_1, real_whoosh_2, real_whoosh_3, real_whoosh_4, real_whoosh_5, swing_heavy, wood_ball_1, wood_ball_2
 - Synthesized Fire Sound Effect by spring-spring  <https://opengameart.org/content/synthesized-fire-sound-effect>
-    used in: fire_palm, fire_run_1, fire_run_2, fire_stream, jogo_rage, lava_burst_1, lava_burst_2, meteor_fall
+    used in: fire_jet_1, fire_jet_2, fire_palm, fire_run_1, fire_run_2, fire_stream, jogo_rage, lava_burst_1, lava_burst_2, meteor_fall
 - Tiny Naval Battle Sounds Set by qubodup  <https://opengameart.org/content/tiny-naval-battle-sounds-set>
     used in: aml_clairvoyance, aml_dismantle, divergent, open_explode, purple_fire, purple_travel, resolute_bf_land, rush_hit, ryu_after_hit, ryu_dessert_hit, ryu_helping_hit, ryu_invited_hit, ryu_invited_power_dash, surge_hit_3, tlb_small
 - tree chop fall thud by kheetor  <https://opengameart.org/content/tree-chop-fall-thud>
-    used in: bough_snap, root_burst_3
+    used in: bough_snap, cloth_rip, flower_cannon, root_burst_3
 - Tree Creaking by antumdeluge  <https://opengameart.org/content/tree-creaking>
     used in: real_creak_3, real_creak_4
 - tree-creaking by antumdeluge  <https://opengameart.org/content/tree-creaking>
@@ -203,7 +203,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - various-sound-effects-0 by spring-spring  <https://opengameart.org/content/various-sound-effects-0>
     used in: blue_spawn_1, blue_spawn_2, ground_impact_1, manji_slam, max_blue_absorb, max_charge, red_amplified, rough_air, rush_slam, unlimited_purple_start
 - Water Splash and sand footsteps by peludo  <https://opengameart.org/content/water-splash-and-sand-footsteps>
-    used in: real_splash_big_1, real_splash_big_2, water_splash, water_spout_1, water_spout_2, water_wave_1, water_wave_2
+    used in: dagon_born, real_splash_big_1, real_splash_big_2, water_splash, water_spout_1, water_spout_2, water_wave_1, water_wave_2
 
 3 sounds play Minecraft's own sounds (not shipped in this jar).
 46 domain expansion, theme and voice clips are earlier recordings kept by the author and are not covered by the licence above.
