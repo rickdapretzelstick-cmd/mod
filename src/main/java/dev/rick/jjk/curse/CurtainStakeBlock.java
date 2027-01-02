@@ -25,8 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** The stake in the floor of B2F that holds the curtain up ({@link Lairs}). Nothing breaks it but whoever has beaten what guards it. */
 public final class CurtainStakeBlock extends Block {
     public static final BooleanProperty BROKEN = BooleanProperty.create("broken");
-    public static final Block BLOCK = register();
     private static final VoxelShape WHOLE = Block.box(4, 0, 4, 12, 24, 12), STUMP = Block.box(4, 0, 4, 12, 6, 12);
+    public static final Block BLOCK = register();
 
     private CurtainStakeBlock(BlockBehaviour.Properties p) {
         super(p);

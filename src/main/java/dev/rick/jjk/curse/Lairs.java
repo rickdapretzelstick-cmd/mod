@@ -168,7 +168,7 @@ public final class Lairs {
         }
         if (stay.awake) return;
         boolean wakes = stay.real.getHealth() < stay.real.getMaxHealth();
-        for (ServerPlayer p : here) wakes |= !p.isCreative() && d.room.holds(at.heart(), p.position()) && !beaten(p, d.kind);
+        for (ServerPlayer p : here) wakes |= !p.gameMode.getGameModeForPlayer().isCreative() && d.room.holds(at.heart(), p.position()) && !beaten(p, d.kind);
         if (!wakes) {
             // (One hears him eat from a floor further up.)
             if (d == Den.KO_GUY && hush.getGameTime() % 50 < TICK) hush.playSound(null, stay.real.blockPosition(), ModSounds.get(hush.getRandom().nextInt(3) == 0 ? "ko_guy_chitter" : "ko_guy_chew"), SoundSource.HOSTILE, 1.7f, 0.9f);
@@ -267,7 +267,7 @@ public final class Lairs {
         if (s.getValue(CurtainStakeBlock.BROKEN) || !(p.level() instanceof ServerLevel level)) return;
         boolean home = Hush.is(level) && HushLairs.all(level).isDone() && HushLairs.find(level, Lair.MEIJI_JINGUMAE).heart().offset(0, -16, 0).equals(pos);
         Vec3 at = Vec3.atBottomCenterOf(pos).add(0, 0.8, 0);
-        if (home && !p.isCreative() && (in(Den.KO_GUY) != null || !beaten(p, Den.KO_GUY.kind))) {
+        if (home && !p.gameMode.getGameModeForPlayer().isCreative() && (in(Den.KO_GUY) != null || !beaten(p, Den.KO_GUY.kind))) {
             p.sendOverlayMessage(Component.literal(in(Den.KO_GUY) != null ? "Not while it is being guarded" : "It doesn't give").withStyle(ChatFormatting.GRAY));
             Fx.play(level, "stake_holds", at, Vec3.ZERO, 1, 0);
             return;
@@ -279,7 +279,7 @@ public final class Lairs {
         stands(level, place, true);
         curtain(level, place, level.players());
         String kit = p.getAttached(ModAttachments.CHARACTER);
-        if (kit == null || p.isCreative() || HushPlaces.so(level.getServer(), mark(p, "stake"))) return;
+        if (kit == null || p.gameMode.getGameModeForPlayer().isCreative() || HushPlaces.so(level.getServer(), mark(p, "stake"))) return;
         remember(p, "stake");
         if (Trees.progress(p, kit) == null) return;
         Trees.insight(p, kit, 2);
