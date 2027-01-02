@@ -49,6 +49,8 @@ public abstract class HumanoidModelMixin {
         }
         Integer id = state.getData(PoseKeys.ENTITY);
         if (id != null) dev.rick.jjk.client.bearer.Grip.pose(id, leftArm);
+        if (id != null && dev.rick.jjk.client.sanctum.SanctumClient.cast(id)) dev.rick.jjk.client.render.BodySmear.posed((HumanoidModel<?>) (Object) this, id, state, solved ? jjk$bones : null);
+        else dev.rick.jjk.client.render.BodySmear.rest((HumanoidModel<?>) (Object) this);
         if (id != null) HandPos.record(id, rightArm, leftArm, solved ? jjk$bones : null);
         if (id != null) dev.rick.jjk.client.debug.AnimTrace.frame(id, solved ? jjk$bones : null);
     }

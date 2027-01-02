@@ -99,6 +99,7 @@ public final class SanctumClient {
         SCENES.clear();
         ACTORS.clear();
         REAL.clear();
+        dev.rick.jjk.client.render.BodySmear.clear();
         last = -1;
         rain = -1;
     }
@@ -136,6 +137,11 @@ public final class SanctumClient {
     /** Whether {@code id} is in one (their poses are the scene's). */
     public static boolean cast(int id) {
         return !SCENES.isEmpty() && (SCENES.containsKey(id) || ACTORS.containsKey(id));
+    }
+
+    /** Whether that is some beast of the world's that has nothing to do with the scene one is in. */
+    public static boolean stray(net.minecraft.world.entity.Entity e) {
+        return mine() && !cast(e.getId()) && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft");
     }
 
     /** What the hero has in their hand. */
@@ -258,6 +264,7 @@ public final class SanctumClient {
         }
         ACTORS.clear();
         REAL.clear();
+        dev.rick.jjk.client.render.BodySmear.clear();
         last = -1;
         rain = -1;
     }

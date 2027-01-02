@@ -34,10 +34,14 @@ public final class Drag implements VertexConsumer, Moves {
 
     /** {@code half}, {@code before}: from where anything of it is now to where that was; {@code mid}: its middle. {@code out} itself if it hardly moved. */
     public static VertexConsumer of(VertexConsumer out, Matrix4f half, Matrix4f before, Vector3f mid, int seed) {
+        return of(out, half, before, mid, seed, LEAST, FULL);
+    }
+
+    public static VertexConsumer of(VertexConsumer out, Matrix4f half, Matrix4f before, Vector3f mid, int seed, float least, float full) {
         Vector3f d = before.transformPosition(new Vector3f(mid)).sub(mid);
         float far = d.length();
-        if (far < LEAST || far > 9) return out;
-        return new Drag(out, half, before, mid, d.div(far), Math.min(1, (far - LEAST) / (FULL - LEAST)), seed);
+        if (far < least || far > 9) return out;
+        return new Drag(out, half, before, mid, d.div(far), Math.min(1, (far - least) / (full - least)), seed);
     }
 
     public static boolean moved(Matrix4f before, Vector3f mid) {

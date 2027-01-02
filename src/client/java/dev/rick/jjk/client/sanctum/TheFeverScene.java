@@ -862,21 +862,29 @@ final class TheFeverScene extends Scene {
         }
 
         // --- eight blows, and he has the song to think about
-        if (at(was, t, BACK + 2)) {
+        if (at(was, t, BACK + 6)) {
             mod(level, s, it, "surge_dash", 0.9f, 1.2f);
             ScenePieces.play(level, s, 18, 1, 6, ModSounds.get("real_thunder"), 0.5f, 1.6f);
         }
-        if (t >= BACK && t < BLOWS - 1 || t >= RUSH && t < RUSH + 13) {
+        if (t >= BACK + 7 && t < BLOWS - 1 || t >= RUSH + 7 && t < RUSH + 13) {
             Vec3 a = s.at(it.add(0, 1, 0)), b = s.at(foe(t - 1).add(0, 1, 0));
             Flashes.bolt(b, a, 0.09f, VOLT, 0.9f, 5, now);
             Flashes.flash(a, 1.1f, VOLT, 4, now);
         }
-        if (t >= BLOWS && t < SMILES - 2 && (t - BLOWS) % 8 == 2) {
-            int n = (t - BLOWS) / 8;
-            Vec3 on = v(-0.55, n % 3 == 2 ? 0.95 : 1.15 + 0.5 * (n % 2), 6 + 0.25 * (n % 2 * 2 - 1));
-            volt(level, s, on.add(0.7, 0.1, 0), on, 1f, now);
-            mod(level, s, me, n % 3 == 2 ? "kit_hit_heavy" : "kit_hit_light", 0.8f, 0.9f + 0.05f * n);
-            ScenePieces.play(level, s, 0, 1, 6, ModSounds.get("real_thunder"), 0.25f, 1.8f);
+        for (int n = 0; n < FLURRY.length; n++) if (at(was, t, BLOWS + FLURRY[n][0])) {
+            int how = FLURRY[n][1];
+            Vec3 on = v(-0.5, how == 2 && n % 2 == 0 ? 1.0 : 1.4, 6 + 0.2 * (n % 2 * 2 - 1));
+            if (how == 0) {
+                mod(level, s, me, n % 2 == 0 ? "ryu_dodge" : "ryu_weave", 0.8f, 1.1f + 0.03f * n);
+                ScenePieces.play(level, s, 0, 1, 6, ModSounds.get("real_whoosh"), 0.6f, 1.4f);
+            } else if (how == 1) {
+                mod(level, s, me, "kit_hit_light", 0.9f, 1.1f);
+                volt(level, s, on.add(0.5, 0.05, 0), on.add(0.15, 0, 0), 0.6f, now);
+            } else {
+                mod(level, s, me, "kit_hit_heavy", 0.9f, 0.95f + 0.02f * n);
+                volt(level, s, on.add(0.7, 0.1, 0), on, 1.1f, now);
+                ScenePieces.play(level, s, 0, 1, 6, ModSounds.get("real_thunder"), 0.25f, 1.8f);
+            }
         }
         if (at(was, t, SMILES + 15)) {
             Vec3 a = s.at(v(1.6, 1, 6)), b = s.at(v(-0.9, 1, 4.7));
@@ -905,12 +913,16 @@ final class TheFeverScene extends Scene {
             blow(level, s, v(-0.9, 1.6, -3.7), v(0, 0, 1), 1.1f, VOLT, now);
         }
         if (at(was, t, ELBOW + 4)) mends(level, s, me.add(0, 1.6, 0), now);
-        if (t >= LANE && t < DOOR - 11 && (t - LANE) % 8 == 2) {
-            boolean his = (t - LANE) / 8 % 2 == 1;
+        // (Four in every twelve ticks: stopped, gone by, stopped, gone by.)
+        if (t >= LANE && t < DOOR - 11 && (t - LANE) % 3 == 1) {
+            int n = (t - LANE) / 3 % 4;
             Vec3 mid = me.lerp(it, 0.5).add(0.2 * (r.nextDouble() - 0.5), 1.4, 0);
-            mod(level, s, me, his ? "kit_hit_light" : "lucky_hit", 0.8f, 0.9f + 0.2f * r.nextFloat());
-            if (his) volt(level, s, it.add(0, 1.3, 0), mid, 0.8f, now);
-            else blow(level, s, mid, v(0, 0, 1), 0.8f, JADE, now);
+            if (n % 2 == 1) mod(level, s, me, n == 1 ? "ryu_weave" : "ryu_dodge", 0.7f, 1.2f);
+            else {
+                mod(level, s, me, n == 2 ? "kit_hit_light" : "lucky_hit", 0.8f, 0.95f + 0.2f * r.nextFloat());
+                if (n == 2) volt(level, s, it.add(0, 1.3, 0), mid, 0.8f, now);
+                else blow(level, s, mid, v(0, 0, 1), 0.7f, JADE, now);
+            }
         }
         if (at(was, t, DOOR - 13)) for (int z = -6; z <= -4; z++) for (int y = 0; y <= 2; y++) {
             // (What was the end of that box is about to be in his hands.)
@@ -970,7 +982,7 @@ final class TheFeverScene extends Scene {
             ScenePieces.play(level, s, -0.9, 1, -4, ModSounds.get("real_bolt"), 1f, 0.8f);
             ScenePieces.play(level, s, -0.9, 1, 4, ModSounds.get("real_thunder"), 0.8f, 1.2f);
         }
-        if (at(was, t, RUSH)) mod(level, s, it, "surge_dash", 1f, 1.1f);
+        if (at(was, t, RUSH + 6)) mod(level, s, it, "surge_dash", 1f, 1.1f);
         if (at(was, t, GROWS)) {
             mod(level, s, me, "jackpot_heal", 1f, 1f);
             Flashes.lens(s.at(me.add(0.4, 1.3, 0)), 1.6f, 0.3f, JADE, 0.9f, 14, now);

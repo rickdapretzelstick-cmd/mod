@@ -37,6 +37,7 @@ public final class Rig {
         /** (vanilla overlay, a piece of it on a lower segment): the piece copies the overlay's visibility. */
         final List<ModelPart[]> overlays = new ArrayList<>();
         public final boolean jointed;
+        final Map<ModelPart, Bone> byBone = new java.util.IdentityHashMap<>();
 
         Parts(HumanoidModel<?> m) {
             head = m.head;
@@ -80,6 +81,11 @@ public final class Rig {
             for (int s = 0; s < 2; s++) {
                 chainMesh(armBones[s], arm[s], fore[s], hand[s]);
                 chainMesh(legBones[s], leg[s], shin[s], foot[s]);
+            }
+
+            for (Mesh m2 : meshes) {
+                byBone.put(m2.part, m2.bone);
+                DRIVEN.add(m2.part);
             }
 
             // Overlay pieces riding the lower segments (sleeves, pants, jacket).
@@ -135,6 +141,18 @@ public final class Rig {
             out.add(m);
         }
         return out;
+    }
+
+    /** Which bone each part of it goes by. */
+    public static Map<ModelPart, Bone> bones(Parts p) {
+        return p.byBone;
+    }
+
+    private static final java.util.Set<ModelPart> DRIVEN = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Whether that part has a bone of its own. */
+    public static boolean driven(ModelPart part) {
+        return DRIVEN.contains(part);
     }
 
     private static final Map<HumanoidModel<?>, Parts> PARTS = new WeakHashMap<>();
