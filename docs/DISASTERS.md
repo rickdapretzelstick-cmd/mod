@@ -22,13 +22,32 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 - It never does the same thing twice running, and moving or talking is rest enough (`DisasterTests` lets each fight by itself and holds it to that).
 - At nothing it kneels, and then goes: to embers, petals or water.
 
-**What each does.** Nothing is shared between them but how they stand, throw and are hurt; there is no beam.
+**What each does.** Nothing is shared between them but how they stand, throw and are hurt.
 
 | | Its own | Answer |
 |---|---|---|
 | **Jogo** | `SWARM` ember insects out of his crater that hang about him and go for you one by one, whatever he is doing; `TOUCH` past you, his hand on your shoulder, and 34 ticks later it goes off; `JETS` a snap, and mouths open beside you; `FLAME` one palm, short and wide, swept across; lava that stays where it ran; `RAISE` he goes up on the fire under his boots: Maximum: Meteor | Hit him and the brand goes out. Every blow makes him hotter: at the top he erupts (crater and both ears) and has nothing left |
 | **Hanami** | `RIDE` on the crest of its roots, through you; burrs that hang in the air and are all spikes; `COMBO` three, from the floor up; flowers, and then it is behind you; `WARD` shut in its roots, then out of them; `UNVEIL` and `CANNON` the arm under the cloth, one shot | Break the shell and it is spent. Hit its boughs (the face). The cannon stops following 7 ticks before it goes |
 | **Dagon** | First the womb: `SPEW`, slaps, small waves. At 67% `EVOLVE`: he has a name. Then `SWARM` a shoal that guards him (30% less) until it is sent; `SWIM` three blows from three sides; `SERPENT` in and out of the ground; `PILLAR` walls of water that fall outward; `DIVE` | He is spent after a dive that misses |
+
+**What they are called disasters for** (`Disaster.greats`). Each as large as an awakening, every 21, 16 or 11 seconds by phase, and oftener in its own domain. All of them are on the ground before they are there.
+
+| | | What it is | Answer |
+|---|---|---|---|
+| **Jogo** | `PYRE` | All his fire, 44 blocks of it, and it throws him back: he digs in and leans on it. It follows slowly and eats what it meets | Step aside; or **answer it with a beam of your own** |
+| | `ERUPT` | A volcano under the fight, 19 across; bombs and lines of lava out of it while it stands | Off the cracks; then mind the rings |
+| | `RAISE` | Maximum: Meteor, 22 across, and what breaks off it | Run, and then take him: he is spent |
+| **Hanami** | `FOREST` | Vines as thick as a house out of the blocks, four times, as it moves its arms; each comes down on a ring | Keep moving between the rings |
+| | `CRUSH` | A cage of thorns shuts on you | Out between the roots before they meet |
+| | `RIDE` | On a wave of vines 5 blocks up; it can steer, a little | To one side, late |
+| | `CANNON` | (the arm bare) the flower, poured out | As his fire: aside, or a **beam** |
+| **Dagon** | `TIDE` | A wave 11 high and 36 wide | There is one low place in it: go there |
+| | `SHOAL` | Death Swarm: a storm of them that hunts for 6 seconds | It is slower than you |
+| | `DEEP` | The shadow under you is a leviathan; it leaps 15 up, and comes down somewhere else | Off the shadow, and out of the far ring |
+
+**Clashes** (`DisasterBeam`, a `ClashBeam`). True Love Beam, Every Last Drop, a rifle at Maximum Output: whatever answers a beam answers these two, by the same checks. It plays better the further the fight is (`botSkill` .52, .64, .76). Lose, and the rest of it goes over you; win, and it has it back (7%) and is spent for 7 seconds.
+
+**What is on their faces** (`DisasterRenderer.face`): five numbers for each act, and moment of it: upper lids, lower lids, slant, how it shakes, how wild the eyes are. Jogo and both Dagons have lids (`disaster_body.lid`); Hanami's boughs say it, like ears.
 
 **How fast they are.** They don't run. `Disaster.slips` puts one somewhere else along a `Route` round whatever is in the way, `GONE` tells the clients, and `bearer/Phasing` draws it as long as that way for a moment, with its own colours, and what it leaves burning, growing or wet. What strikes is smeared by itself (`curse/Drag`): each arm is where it is, where it was, and everywhere between.
 

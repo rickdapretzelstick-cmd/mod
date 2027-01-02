@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 public class Dagon extends Disaster {
     private static final Blow FISH = new Blow(3.2f, 0.35, 0.1, 0.6f, "dagon_fish"), SPOUT = new Blow(6.5f, 0.3, 1.1, 1.0f, "dagon_spout"), WAVE = new Blow(8, 1.6, 0.45, 1.2f, "dagon_wave"),
             WHIRL = new Blow(6, 0.9, 0.5, 1.0f, "dagon_whirl"), FIST = new Blow(11, 2.2, 0.5, 1.7f, "dagon_fist"), DIVE = new Blow(13, 1.8, 0.8, 1.8f, "dagon_dive"), SWARM = new Blow(4.5f, 0.5, 0.2, 0.9f, "dagon_swarm"),
+            TIDE = new Blow(20, 3.0, 0.9, 2.2f, "dagon_tide"), SHOAL = new Blow(4, 0.35, 0.16, 0.6f, "dagon_swarm"), DEEP = new Blow(19, 1.7, 1.3, 2.1f, "dagon_serpent"),
             SLAP = new Blow(5, 1.0, 0.3, 0.9f, "dagon_fist"), SWIM = new Blow(6.5f, 0.6, 0.15, 1.0f, "dagon_fist"), SERPENT = new Blow(12, 1.9, 0.8, 1.6f, "dagon_serpent"), PILLAR = new Blow(3, 1.1, 0.2, 0.8f, "dagon_spout");
     private static final EntityDimensions SMALL = EntityDimensions.scalable(1.15f, 2.0f).withEyeHeight(1.6f);
     private int swarm;
@@ -86,6 +87,26 @@ public class Dagon extends Disaster {
             Vec3 from = who.position().add(Vec3.directionFromRotation(0, getRandom().nextFloat() * 360).scale(10)).add(0, 3 + 3 * getRandom().nextDouble(), 0), at = soon(who, 10).add(0, 0.9, 0);
             sets(level, Kind.FLY, from, at.subtract(from), 1.1, SWARM);
         }
+    }
+
+    @Override
+    protected boolean greats(ServerLevel level, LivingEntity who, double far) {
+        if (form() == 0) return false;
+        int n = great++ % 3;
+        set(n == 0 ? Act.TIDE : n == 1 ? Act.DEEP : Act.SHOAL, "great");
+        return true;
+    }
+
+    /** The sea, from behind him, over him, and as far as there is anything. */
+    private void tide(ServerLevel level, Vec3 way) {
+        Vec3 from = position().subtract(way.scale(9)), g = Hazard.ground(level, from, 4, 10);
+        if (g == from) g = Hazard.ground(level, position(), 0.5, 8);
+        sets(level, Kind.TIDE, g, way.scale(44), 18, TIDE);
+    }
+
+    @Override
+    void dwells(ServerLevel level, Hazard h, LivingEntity e) {
+        strikes(level, e, SHOAL, flat(e.position().subtract(Hazard.roams(h.at, h.way, h.age - h.kind.wait))).yRot(1.2f), false);
     }
 
     @Override
@@ -176,6 +197,21 @@ public class Dagon extends Disaster {
                 double far = Math.max(18, soon(who, 12).subtract(at).horizontalDistance() * 2);
                 sets(level, Kind.SERPENT, at, d.scale(far), 1.0, SERPENT);
                 if (stage() > 2) later(16, () -> sets(level, Kind.SERPENT, at.add(d.yRot(1.4f).scale(5)), flat(who.position().subtract(at.add(d.yRot(1.4f).scale(5)))).scale(22), 1.0, SERPENT));
+            }
+            case TIDE -> {
+                Vec3 d = flat(who.position().subtract(position()));
+                tide(level, d);
+                // (And when he has nothing left to lose it doesn't come from one side only.)
+                if (stage() > 2) later(64, () -> tide(level, flat(who.position().subtract(position()))));
+            }
+            case SHOAL -> {
+                Vec3 d = flat(who.position().subtract(position()));
+                sets(level, Kind.STORM, position(), d.scale(Math.max(8, who.distanceTo(this))), 4.2, SHOAL);
+            }
+            case DEEP -> {
+                Vec3 at = soon(who, 16), d = flat(who.position().subtract(position())).yRot((getRandom().nextFloat() - 0.5f) * 1.2f);
+                sets(level, Kind.LEAP, at, d.scale(20), 2.3, DEEP);
+                if (stage() > 2) later(62, () -> sets(level, Kind.LEAP, soon(who, 16), d.yRot(1.7f).scale(20), 2.3, DEEP));
             }
             case PILLAR -> {
                 Vec3 g = Hazard.ground(level, position(), 0.5, 8);

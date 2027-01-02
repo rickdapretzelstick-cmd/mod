@@ -88,7 +88,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     private static final float WHITE = 511.5f / 512;
 
     public static class State extends EntityRenderState {
-        float yaw, into, gauge, whole;
+        float yaw, into, gauge, whole, beam;
         int id, seed;
         Act act = Act.WATCH;
         Kind kind = Kind.JOGO;
@@ -123,6 +123,10 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         final Map<String, float[]> loose = new HashMap<>();
         /** Where its eye is going, and how long it stays shut. */
         float eyeX, eyeY, goX, goY, blink = 30, shut;
+        /** What is on its face now ({@link DisasterRenderer#face}). */
+        final float[] face = new float[5];
+        float beam;
+        int poured;
 
         Known(Disaster e, Kind k) {
             kind = k;
@@ -184,7 +188,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     @Override
     protected boolean affectedByCulling(T e) {
         return switch (e.act()) {
-            case FLAME, RIDE, WARD, PILLAR, EVOLVE, CANNON, RAISE -> false;
+            case FLAME, RIDE, WARD, PILLAR, EVOLVE, CANNON, RAISE, PYRE, PRESS, TIDE -> false;
             default -> e.tickCount - e.goneAt > 12;
         };
     }
@@ -282,6 +286,10 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         s.into = t;
         s.gauge = e.gauge();
         s.whole = e.getBbHeight();
+        float beam = e.beam();
+        k.beam = beam <= 0 ? 0 : k.beam <= 0 ? Math.min(beam, 3) : k.beam + (beam - k.beam) * Math.min(1, 0.6f * dt);
+        s.beam = k.beam;
+        k.poured = beam <= 0 ? 0 : k.poured;
         s.under = dev.rick.jjk.disaster.Hazard.ground(level, w.at, 0.5, 9).subtract(w.at);
         s.right = bone(k, model, "hand_right", 0, -2, 0).subtract(w.at);
         s.left = bone(k, model, "hand_left", 0, -2, 0).subtract(w.at);
@@ -296,6 +304,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         if (tick) gathers(e, k, model, act, t);
         if (tick && s.smeared) DisasterFx.swept(e, kind, w.at, s.right, s.left);
         if (tick) smoulders(e, k, model, act, t);
+        if (tick && beam > 0) DisasterFx.poured(e, level, kind, w.at, kind == Kind.HANAMI ? s.left : s.right.add(s.left).scale(0.5), s.aim, s.beam, ++k.poured);
     }
 
     // ---------------------------------------------------------------- what is its own
@@ -319,18 +328,21 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             k.goX = (e.getRandom().nextFloat() - 0.5f) * 0.16f;
             k.goY = (e.getRandom().nextFloat() - 0.5f) * 0.26f;
         }
-        boolean wild = act == Act.RAGE || act == Act.REEL;
+        float[] face = face(e, k, act, t, dt);
+        boolean wild = face[4] > 0.55f;
         k.eyeX += ((wild ? Mth.sin(now * 2.3f) * 0.12f : k.goX) - k.eyeX) * Math.min(1, 0.6f * dt);
         k.eyeY += ((wild ? Mth.sin(now * 3.1f) * 0.2f : k.goY) - k.eyeY) * Math.min(1, 0.6f * dt);
-        float lid = Mth.sin(Mth.PI * Mth.clamp(k.shut / 5, 0, 1)), wide = wild || act == Act.ENTER ? -0.22f : act == Act.SPENT ? 0.55f : act == Act.DOWN ? 0.8f : e.stage() > 1 ? 0.16f : 0.05f;
+        float lid = Mth.sin(Mth.PI * Mth.clamp(k.shut / 5, 0, 1)), shiver = face[3] * Mth.sin(now * 2.9f) * 0.035f;
+        if (shiver != 0) more.put("jaw", new float[] {shiver, 0, shiver * 0.6f});
         switch (kind) {
             case JOGO -> {
                 more.put("eye", new float[] {k.eyeX, k.eyeY, 0});
-                more.put("lid", new float[] {Math.max(wide, lid * 0.95f), 0, 0});
-                more.put("lid_low", new float[] {-Math.max(wide * 0.4f, lid * 0.5f), 0, 0});
+                more.put("lid", new float[] {Math.max(eased(face[0]), lid * 0.95f) + shiver, 0, face[2]});
+                more.put("lid_low", new float[] {-Math.max(eased(face[1]), lid * 0.5f) - shiver, 0, face[2] * 0.5f});
                 more.put("fleece", new float[] {spring(k, "fleece", -fore * 0.3f + rise * 0.2f, 0.09f, 0.72f, dt), 0, spring(k, "fleece_z", side * 0.25f, 0.09f, 0.72f, dt)});
                 // His cape: it fills going up, trails, and never quite settles. (Hot, it lifts of itself.)
-                float hot = act == Act.RAGE || act == Act.RAISE ? 0.5f : 0.10f * e.gauge();
+                // (And it stands straight out behind him in front of a fire like that.)
+                float hot = k.beam > 0 ? 1.15f + 0.12f * Mth.sin(now * 2.2f) : act == Act.RAGE || act == Act.RAISE || act == Act.ERUPT && t > act.lands ? 0.5f : 0.10f * e.gauge();
                 for (String c : new String[] {"cape_left", "cape_right", "cape_back"}) {
                     float m = c.equals("cape_back") ? 1 : -1, o = c.length() * 1.3f, x = spring(k, c, -fore * 0.9f - rise * 0.7f * m + (m > 0 ? hot : 0), 0.05f, 0.80f, dt), z = spring(k, c + "z", side * 0.8f, 0.05f, 0.80f, dt), flap = Mth.sin(now * 0.07f + o) * (0.03f + 0.08f * hot);
                     // (Backward is away from him behind, and into him before: there it opens to its side instead.)
@@ -341,12 +353,14 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             case HANAMI -> {
                 float d = Mth.sin(now * 0.045f) * 0.02f;
                 float x = spring(k, "bough", -fore * 0.45f - rise * 0.5f, 0.16f, 0.66f, dt), z = spring(k, "bough_z", side * 0.5f, 0.16f, 0.66f, dt), snapped = act == Act.SPENT ? 0.25f : 0;
-                more.put("bough_left", new float[] {x + d + snapped, 0, z - d - snapped});
-                more.put("bough_right", new float[] {x - d + snapped * 0.3f, 0, z + d});
+                // (It has no eyes to say it with. They are as good as a cat's ears: back when it strains, up and out when it is sure, and hanging when it isn't.)
+                float back = -0.75f * face[1] + 0.35f * Math.max(0, face[0]) + shiver, out = 0.9f * face[2] + 0.25f * Math.max(0, -face[0]);
+                more.put("bough_left", new float[] {x + d + snapped + back, 0, z - d - snapped - out});
+                more.put("bough_right", new float[] {x - d + snapped * 0.3f + back, 0, z + d + out});
                 more.put("wrap_shoulder", new float[] {spring(k, "shawl", -fore * 0.3f + rise * 0.2f, 0.06f, 0.8f, dt), 0, spring(k, "shawl_z", side * 0.3f, 0.06f, 0.8f, dt)});
                 more.put("sash", new float[] {spring(k, "sash", fore * 0.8f, 0.05f, 0.84f, dt) + Mth.sin(now * 0.05f) * 0.03f, 0, spring(k, "sash_z", side * 0.7f, 0.05f, 0.84f, dt)});
                 // The flower on its arm opens when that is what is coming.
-                float wake = act == Act.CANNON ? Mth.clamp(t / 30, 0, 1) * (t > act.lands ? 0.4f : 1) : 0;
+                float wake = act == Act.CANNON ? Mth.clamp(t / 30, 0, 1) * (t > act.lands && k.beam <= 0 ? 0.4f : 1) : act == Act.PRESS ? 1 : 0;
                 more.put("flower", new float[] {-0.5f * wake, Mth.sin(now * 0.8f) * 0.1f * wake, 0});
             }
             default -> {
@@ -357,6 +371,11 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
                     more.put(c, v);
                     more.put(c + "_tip", new float[] {v[0] * 0.8f + a1, 0, v[2] * 0.8f});
                 }
+                float close = Math.max(face[0], lid) + shiver, low = Math.max(face[1], lid * 0.6f) + shiver, slant = face[2];
+                more.put("lid", new float[] {close, 0, -slant});
+                more.put("lid_2", new float[] {kind == Kind.HUSK && lid > 0 ? Math.max(face[0], lid * 0.4f) : close, 0, slant});
+                more.put("lid_low", new float[] {-low, 0, -slant * 0.4f});
+                more.put("lid_low_2", new float[] {-low, 0, slant * 0.4f});
                 more.put("eye", new float[] {k.eyeX, k.eyeY, 0});
                 more.put("eye_2", kind == Kind.HUSK ? new float[] {-k.eyeX * 1.4f, k.eyeY * 0.5f - 0.1f, 0} : new float[] {k.eyeX, k.eyeY, 0});
                 for (int i = 1; i <= 8; i++) {
@@ -372,10 +391,47 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
                 }
                 for (int i = 0; i < 2; i++) for (int j = 1; j <= 2; j++) {
                     float m = i == 0 ? 1 : -1;
-                    more.put("fin_" + (i == 0 ? "left_" : "right_") + j, new float[] {spring(k, "fin" + j, fore * 0.6f, 0.1f, 0.75f, dt) + Mth.sin(now * 0.08f - j * 0.9f) * 0.10f, m * (0.12f * Mth.sin(now * 0.08f - j * 0.9f + 0.6f) + (act == Act.RAGE || act == Act.PILLAR || act == Act.SWARM || act == Act.EVOLVE ? 0.45f : 0)), 0});
+                    more.put("fin_" + (i == 0 ? "left_" : "right_") + j, new float[] {spring(k, "fin" + j, fore * 0.6f, 0.1f, 0.75f, dt) + Mth.sin(now * 0.08f - j * 0.9f) * 0.10f, m * (0.12f * Mth.sin(now * 0.08f - j * 0.9f + 0.6f) + (act == Act.RAGE || act == Act.PILLAR || act == Act.SWARM || act == Act.EVOLVE || act == Act.TIDE || act == Act.SHOAL || act == Act.DEEP ? 0.45f : 0)), 0});
                 }
             }
         }
+    }
+
+    /**
+     * What is on its face: how far its upper lids are down (less than nothing: wide open), how far the lower ones are up, how they slant
+     * (more than nothing: down to the middle, which is anger), how much it shakes with what it is holding, and how wild its eyes are.
+     */
+    private static float[] face(Disaster e, Known k, Act act, float t, float dt) {
+        int lands = act.lands;
+        float[] to = switch (act) {
+            // (Looking forward to it.)
+            case LAUGH -> new float[] {0.30f, 0.62f, -0.12f, 0, 0};
+            case ENTER, TAUNT -> t < 14 ? new float[] {0.42f, 0.10f, 0.05f, 0, 0} : t < 34 ? new float[] {-0.10f, 0.05f, -0.10f, 0, 0} : new float[] {0.40f, 0.40f, 0.12f, 0, 0};
+            case RAGE -> t < lands - 3 ? new float[] {0.45f, 0.50f, 0.34f, 1, 0} : new float[] {-0.34f, 0.05f, 0.34f, 0.6f, 1};
+            // All of it goes through him: he sees it coming, it hits him, he shuts his teeth and everything else on it, and then he has it, and likes it.
+            case PYRE, CANNON -> t < lands - 8 ? new float[] {0.30f, 0.35f, 0.26f, 0.2f, 0} : t < lands + 2 ? new float[] {-0.30f, 0, 0.20f, 0, 0.3f} : t < lands + 9 ? new float[] {0.72f, 0.60f, -0.18f, 1, 0}
+                    : t < lands + 32 ? new float[] {0.52f, 0.58f, 0.34f, 1, 0} : t < lands + 78 && e.beam() > 0 ? new float[] {-0.26f, 0.30f, 0.34f, 0.7f, 0.6f} : new float[] {0.20f, 0.10f, -0.20f, 0, 0};
+            case PRESS -> Mth.sin(t * 0.157f) > 0.1f ? new float[] {-0.24f, 0.28f, 0.36f, 1, 0.5f} : new float[] {0.60f, 0.62f, 0.10f, 1, 0};
+            // (It is heavy; and there it is.)
+            case ERUPT, TIDE, DEEP, CRUSH, EVOLVE, PILLAR -> {
+                int up = switch (act) { case ERUPT -> 40; case TIDE, CRUSH -> 62; case DEEP -> 58; default -> lands; };
+                yield t < up - 2 ? new float[] {0.42f, 0.50f, 0.28f, Mth.clamp(t / up, 0, 1), 0} : t < up + 14 ? new float[] {-0.34f, 0.05f, 0.26f, 0, 0.8f} : new float[] {0.16f, 0.46f, 0.02f, 0, 0};
+            }
+            case RAISE, SHOAL, SWARM, FOREST, SIGN, UNVEIL -> t < lands - 3 ? new float[] {0.34f, 0.16f, 0.16f, 0.15f, 0} : new float[] {-0.24f, 0.30f, 0.22f, 0, 0.3f};
+            case COMBO, SWAT, PALM, SWIM, STOMP, DIVE, TOUCH, RIDE, SERPENT -> new float[] {-0.06f, 0.26f, 0.32f, 0, 0.1f};
+            case REEL -> t < 7 ? new float[] {-0.36f, -0.10f, -0.30f, 0, 1} : new float[] {0.50f, 0.45f, -0.10f, 0.5f, 0};
+            case SPENT -> new float[] {0.50f + 0.12f * Mth.sin(t * 0.11f), 0.10f, -0.32f, 0, 0};
+            case DOWN -> t < 30 ? new float[] {-0.30f, 0, -0.36f, 0.3f, 0.6f} : new float[] {0.46f, 0.12f, -0.34f, 0.2f, 0};
+            // Nobody in particular, to begin with; and later somebody who has annoyed it.
+            default -> e.stage() > 1 ? new float[] {0.18f, 0.20f, 0.24f, 0, 0} : new float[] {0.16f, 0.04f, 0.04f, 0, 0};
+        };
+        for (int i = 0; i < to.length; i++) k.face[i] += (to[i] - k.face[i]) * Math.min(1, (act == Act.REEL && t < 7 ? 0.9f : 0.34f) * dt);
+        return k.face;
+    }
+
+    /** His is a large eye: it takes a good deal for him to shut it. */
+    private static float eased(float v) {
+        return v > 0.5f ? v : v > 0 ? v * v * 1.6f + v * 0.2f - 0.05f : v - 0.05f;
     }
 
     /** Something hanging: {@code to} is where it is being pulled. */
@@ -410,7 +466,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             size.put("eye", new float[] {out, out, out});
         } else if (k.kind == Kind.HANAMI) {
             if (e.form() > 0) for (String b : new String[] {"wrap_shoulder", "wrap_arm", "wrap_forearm"}) size.put(b, NOTHING);
-            float wake = act == Act.CANNON ? Mth.clamp(t / act.lands, 0, 1) * (t > act.lands ? Mth.clamp(1 - (t - act.lands) / 16, 0, 1) : 1) : 0, big = 1 + 0.7f * wake;
+            float wake = act == Act.CANNON ? Mth.clamp(t / act.lands, 0, 1) * (t > act.lands && k.beam <= 0 ? Mth.clamp(1 - (t - act.lands - 56) / 16, 0, 1) : 1) : act == Act.PRESS ? 1 : 0, big = 1 + 0.7f * wake;
             size.put("flower", new float[] {big, big, big});
         } else return p;
         return new BbModel.Posing() {
@@ -494,10 +550,10 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
 
     /** What it is about to let go of comes to its hands. */
     private void gathers(T e, Known k, BbModel model, Act act, float t) {
-        if (act.lands <= 0 || t > act.lands || act == Act.GLIDE || act == Act.DIVE || act == Act.STOMP || act == Act.RAGE || act == Act.WARD || act == Act.UNVEIL || act == Act.EVOLVE || act == Act.PILLAR || act == Act.SPEW) return;
+        if (act.lands <= 0 || t > act.lands || act == Act.GLIDE || act == Act.DIVE || act == Act.STOMP || act == Act.RAGE || act == Act.WARD || act == Act.UNVEIL || act == Act.EVOLVE || act == Act.PILLAR || act == Act.SPEW || act == Act.PYRE || act == Act.ERUPT || act == Act.RIDE) return;
         var r = e.getRandom();
         int[] c = GATHERS[e.element().ordinal()];
-        boolean both = act == Act.PUSH || act == Act.RAISE || act == Act.SIGN || act == Act.VOLLEY || act == Act.SWARM;
+        boolean both = act == Act.PUSH || act == Act.RAISE || act == Act.SIGN || act == Act.VOLLEY || act == Act.SWARM || act == Act.FOREST || act == Act.CRUSH || act == Act.TIDE || act == Act.SHOAL || act == Act.DEEP;
         for (int h = 0; h < (both ? 2 : 1); h++) {
             Vec3 to = bone(k, model, h == 0 && act != Act.CANNON ? "hand_right" : "hand_left", 0, -2, 0);
             int n = act == Act.RAISE ? 6 : 3;
@@ -514,13 +570,13 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         switch (kind) {
             case JOGO -> {
                 // The crater: a thread of smoke, and the hotter he gets the more; at the last it is running over.
-                float hot = act == Act.RAGE ? 1 : act == Act.SPENT ? 0 : e.gauge();
+                float hot = act == Act.RAGE || k.beam > 0 || act == Act.ERUPT ? 1 : act == Act.SPENT ? 0 : e.gauge();
                 Vec3 top = bone(k, model, "head", 0, 9.8f, 0);
                 if (r.nextFloat() < (act == Act.SPENT ? 0.8f : 0.2f + 0.6f * hot))
                     Voxels.loose(top.add(r.nextGaussian() * 0.06, 0, r.nextGaussian() * 0.06), new Vec3(r.nextGaussian() * 0.008, 0.035 + 0.05 * hot, r.nextGaussian() * 0.008), 0.05f + 0.05f * r.nextFloat(), act == Act.SPENT ? 0xC8C4C0 : Voxels.mix(0x6A6460, 0x2A1A16, hot), 0x8C8884, 26 + r.nextInt(16), -0.0012f, null);
                 if (r.nextFloat() < hot * 1.1f) Voxels.loose(top.add(r.nextGaussian() * 0.07, 0, r.nextGaussian() * 0.07), new Vec3(r.nextGaussian() * 0.03, 0.06 + 0.16 * hot * r.nextDouble(), r.nextGaussian() * 0.03), 0.03f + 0.05f * r.nextFloat() * (0.5f + hot), r.nextInt(3) == 0 ? 0xFFF0A0 : 0xFF8A1E, 0x8A1E08, 16 + r.nextInt(12), 0.014f, null);
                 // Out of both his ears: the corks don't hold it.
-                boolean goes = act == Act.RAGE && t > 12 && t < 36;
+                boolean goes = act == Act.RAGE && t > 12 && t < 36 || k.beam > 0 || act == Act.ERUPT && t > 15 && t < 44;
                 if (goes || hot > 0.6f && r.nextInt(4) == 0) for (int m = -1; m <= 1; m += 2) for (int i = 0; i < (goes ? 7 : 1); i++) {
                     Vec3 ear = bone(k, model, "head", m * 4.2f, 4.4f, 0.4f), out = ear.subtract(bone(k, model, "head", 0, 4.4f, 0.4f)).normalize();
                     Voxels.loose(ear, out.scale((goes ? 0.28 : 0.07) * (0.6 + 0.8 * r.nextDouble())).add(r.nextGaussian() * 0.03, 0.05, r.nextGaussian() * 0.03), (goes ? 0.06f : 0.03f) + 0.06f * r.nextFloat(), i % 3 == 0 ? 0xFFF0A0 : goes ? 0xFF8A1E : 0xB0AAA4, goes ? 0x8A1E08 : 0x6A6460, 9 + r.nextInt(8), -0.003f, null);

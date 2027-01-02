@@ -83,6 +83,8 @@ public final class BeamClashManager {
                     switch (beam.beamKind()) {
                         case "tlb" -> "TRUE LOVE BEAM";
                         case "rifle" -> "CURSED RIFLE";
+                        case "jogo" -> "DISASTER FLAMES";
+                        case "hanami" -> "DISASTER PLANTS";
                         default -> "EVERY LAST DROP";
                     }, c.name()));
         }

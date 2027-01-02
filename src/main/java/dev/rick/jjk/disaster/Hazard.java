@@ -42,7 +42,21 @@ public final class Hazard {
         /** One great long thing, in and out of the ground, over all of {@code way} ({@link #winds}). {@code size}: half across. */
         SERPENT(14, 0),
         /** All of it at once, along {@code way}; {@code size}: half across. */
-        BLAST(0, 8);
+        BLAST(0, 8),
+        /** A mountain, where there wasn't one; {@code size}: half across at its foot. And it is a live one. */
+        MOUNT(38, 150),
+        /** What that throws: up, and down at the end of {@code way}. */
+        BOMB(0, 0),
+        /** One root as thick as a tree ({@link #vine}): out of the ground at {@code at}, over, and down at the end of {@code way}. {@code size}: half across. */
+        VINE(20, 0),
+        /** They come up all round, and over, and then there is no more room in there. {@code size}: how far off they come up. */
+        CAGE(48, 12),
+        /** The sea, {@code size} to both sides, {@link #TIDE_HIGH} high. There is one place where it is low ({@link #gap}). */
+        TIDE(36, 0),
+        /** More fish than anybody could count, going round and round; and it wanders ({@link #roams}). {@code size}: half across. */
+        STORM(28, 130),
+        /** Out of the ground under you, over, and into it again ({@link #leaps}). {@code size}: half across. */
+        LEAP(36, 0);
 
         /** Until it does anything, and for how long it does (ticks; 0: as long as it takes to get there). */
         public final int wait, lasts;
@@ -55,8 +69,11 @@ public final class Hazard {
 
     public static final double LINE_FAST = 0.85, RING_FAST = 0.5, WAVE_FAST = 0.5, FLY_FAST = 0.72, SERPENT_FAST = 0.9;
     /** How long that one is. */
-    public static final double SERPENT_LONG = 8;
+    public static final double SERPENT_LONG = 8, LEAP_LONG = 22;
     /** As high as a ring is, a line, and a wave. */
+    public static final double TIDE_HIGH = 11, TIDE_FAST = 0.62, GAP = 2.1, LEAP_FAST = 1.15, LEAP_HIGH = 15, MOUNT_HIGH = 1.15;
+    /** How long a bomb is in the air; how long one of those roots takes to come down. */
+    public static final int BOMB_FOR = 30, VINE_FOR = 15;
     public static final double RING_HIGH = 0.85, LINE_HIGH = 2.4, WAVE_HIGH = 3.2, COLUMN_HIGH = 6;
 
     /** What it does to whoever it gets. {@code push}: how hard they go, {@code up}: and how high. */
@@ -99,6 +116,10 @@ public final class Hazard {
             case WAVE -> Mth.ceil(way.length() / WAVE_FAST);
             case RING -> Mth.ceil(size / RING_FAST);
             case SERPENT -> Mth.ceil((way.length() + SERPENT_LONG) / SERPENT_FAST);
+            case TIDE -> Mth.ceil(way.length() / TIDE_FAST);
+            case LEAP -> Mth.ceil((leap(way) + LEAP_LONG) / LEAP_FAST);
+            case BOMB -> BOMB_FOR;
+            case VINE -> VINE_FOR;
             case FLY -> Math.max(6, Mth.ceil(way.length() / FLY_FAST));
             default -> k.lasts;
         };
@@ -121,6 +142,52 @@ public final class Hazard {
         return at.add(dir.scale(s)).add(side.scale(Math.sin(k * Math.PI * 2) * 2.6 * ((seed & 1) == 0 ? 1 : -1))).add(0, 2.9 * Math.sin(k * Math.PI * 3 + Math.PI) * (0.6 + 0.4 * near) * (Math.sin(k * Math.PI * 3 + Math.PI) < 0 ? 0.55 : 1) + 0.5, 0);
     }
 
+    /** Where a bomb is, {@code k} (0 to 1) of the way. */
+    public static Vec3 lobs(Vec3 at, Vec3 way, double k) {
+        return at.add(way.scale(k)).add(0, 4 * (5 + way.horizontalDistance() * 0.45) * k * (1 - k), 0);
+    }
+
+    /** One of those roots, {@code k} (0 to 1) of the way along it: up first, leaning out to one side, and then over. */
+    public static Vec3 vine(Vec3 at, Vec3 way, int seed, double k) {
+        double far = way.length(), high = 4 + far * 0.55;
+        Vec3 side = new Vec3(-way.z, 0, way.x).normalize();
+        return at.add(way.scale(Math.pow(k, 1.35))).add(side.scale(Math.sin(k * Math.PI) * far * 0.2 * Math.sin(seed * 2.1))).add(0, high * Math.sin(Math.PI * Math.pow(k, 0.8)) - 0.6 * (1 - k), 0);
+    }
+
+    /** How much of it is out, {@code t} ticks after it broke the ground: up, a moment in which it looks at you, and down. */
+    public static double reaches(double t) {
+        double q = Mth.clamp(t / VINE_FOR, 0, 1);
+        return q < 0.45 ? 0.5 * Math.sin(q / 0.45 * Math.PI / 2) : q < 0.6 ? 0.5 + 0.1 * (q - 0.45) : 0.515 + 0.485 * Math.pow((q - 0.6) / 0.4, 1.6);
+    }
+
+    /** How far to one side of its middle that much water has a hole in it. (Never straight ahead of you, and never further than you can run.) */
+    public static double gap(int id) {
+        return ((id & 1) == 0 ? 1 : -1) * (4.6 + 2.6 * (id * 7919 % 100) / 100.0);
+    }
+
+    /** How high it stands, so far to one side of its middle. */
+    public static double tide(int id, double size, double off) {
+        double k = Math.abs(off) / size, g = Math.abs(off - gap(id)), low = g < GAP ? 0.03 : Mth.clamp(0.03 + (g - GAP) / 2.2, 0, 1);
+        return k > 1 ? 0 : TIDE_HIGH * (1 - 0.35 * k * k) * low;
+    }
+
+    /** Where the middle of that many fish is, {@code t} ticks after they came: out to where you were, round, and back, and out again. */
+    public static Vec3 roams(Vec3 at, Vec3 way, double t) {
+        double u = t / 130 * Math.PI * 3;
+        return at.add(way.scale(0.55 - 0.55 * Math.cos(u))).add(new Vec3(-way.z, 0, way.x).scale(0.45 * Math.sin(u)));
+    }
+
+    /** How long a way that is. */
+    public static double leap(Vec3 way) {
+        return way.length() + LEAP_HIGH * 1.45;
+    }
+
+    /** Where that is which is {@code s} along ({@link #leap}). {@code at} is on the ground, and it comes from well under it. */
+    public static Vec3 leaps(Vec3 at, Vec3 way, double s) {
+        double k = s / leap(way), u = k * 1.16 - 0.08;
+        return at.add(way.scale(u)).add(0, LEAP_HIGH * 4 * u * (1 - u), 0);
+    }
+
     /** Between coming and going, what one of them has sent for hangs about it: the {@code i}th of {@code n}, {@code t} ticks on. */
     public static Vec3 orbits(Element e, Vec3 at, double high, int i, int n, float t) {
         float out = 1 - (1 - Mth.clamp((t - i * 1.5f) / 14, 0, 1)) * (1 - Mth.clamp((t - i * 1.5f) / 14, 0, 1)), a = Mth.TWO_PI * i / n + t * (e == Element.FIRE ? 0.13f : 0.17f);
@@ -137,6 +204,17 @@ public final class Hazard {
     public static Vec3 ground(Level level, Vec3 v, double up, double down) {
         var hit = level.clip(new ClipContext(v.add(0, up, 0), v.add(0, -down, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
         return hit.getType() == HitResult.Type.MISS ? v : hit.getLocation();
+    }
+
+    /** The same, for what is wider than any hole they have made in it: it stands on the rim of that, and not at the bottom. */
+    static Vec3 rim(Level level, Vec3 v, double wide) {
+        Vec3 g = ground(level, v, 3, 8);
+        double high = g.y;
+        for (int i = 0; i < 10; i++) {
+            Vec3 p = new Vec3(v.x, g.y, v.z).add(Vec3.directionFromRotation(0, i * 36).scale(wide * (i % 2 == 0 ? 1 : 0.6))), q = ground(level, p, 5, 2);
+            if (q != p && q.y < p.y + 4.9) high = Math.max(high, q.y);
+        }
+        return new Vec3(v.x, high, v.z);
     }
 
     void tick(ServerLevel level) {
@@ -220,6 +298,84 @@ public final class Hazard {
             }
             case BLAST -> {
                 if (t == 0) along(level, 1, size);
+            }
+            case MOUNT -> {
+                if (t == 0) {
+                    dev.rick.jjk.bearer.Blows.ground(level, by, at, Vec3.ZERO, 2.6f);
+                    for (LivingEntity e : near(level, new AABB(at, at).inflate(size, 6, size))) if (e.position().subtract(at).horizontalDistance() < size * 0.9) gets(level, e, out(e, at));
+                } else if (t % 14 == 0) {
+                    // (It is hot, and it is steep.)
+                    had.clear();
+                    for (LivingEntity e : near(level, new AABB(at, at).inflate(size, size * MOUNT_HIGH, size))) {
+                        double d = e.position().subtract(at).horizontalDistance();
+                        if (d < size * 0.8 && e.getY() - at.y < (size - d) * MOUNT_HIGH) by.dwells(level, this, e);
+                    }
+                }
+                by.goesOn(level, this, t);
+            }
+            case BOMB -> {
+                if (t < lasts) return;
+                over = true;
+                Vec3 p = at.add(way);
+                Fx.play(level, "dis_bombed_" + by.element().id, p, way.normalize(), size, id);
+                dev.rick.jjk.util.Destruction.sphere(level, p, size * 0.75, 40, 22, by, s -> true, "finger_bearer");
+                for (LivingEntity e : near(level, new AABB(p, p).inflate(size + 1))) if (e.position().distanceTo(p) < size + 0.5) gets(level, e, out(e, p));
+            }
+            case VINE -> {
+                if (t == 0) dev.rick.jjk.util.Destruction.sphere(level, at, size * 1.5, 40, 30, by, s -> true, "finger_bearer");
+                if (t > lasts - 6 && t < lasts) {
+                    Vec3 p = vine(at, way, id, reaches(t));
+                    for (LivingEntity e : near(level, new AABB(p, p).inflate(size + 0.6))) gets(level, e, way.normalize());
+                }
+                if (t != lasts) return;
+                Vec3 p = at.add(way);
+                dev.rick.jjk.util.Destruction.sphere(level, ground(level, p, 2, 4), size * 1.7, 40, 40, by, s -> true, "finger_bearer");
+                Fx.play(level, "dis_slams_" + by.element().id, p, way.normalize(), size, id);
+                for (LivingEntity e : near(level, new AABB(p, p).inflate(size * 2.4))) if (e.position().subtract(p).horizontalDistance() < size * 2.1 && Math.abs(e.getY() - p.y) < 3) gets(level, e, out(e, p));
+            }
+            case CAGE -> {
+                if (t != 0) return;
+                Fx.play(level, "dis_crushed_" + by.element().id, at, Vec3.ZERO, size, id);
+                dev.rick.jjk.util.Destruction.sphere(level, at, 2.6, 40, 60, by, s -> true, "finger_bearer");
+                for (LivingEntity e : near(level, new AABB(at, at).inflate(size, size * 1.6, size))) if (e.position().subtract(at).horizontalDistance() < size * 0.72) gets(level, e, out(e, at));
+            }
+            case TIDE -> {
+                Vec3 dir = way.normalize(), side = new Vec3(-dir.z, 0, dir.x), m = at.add(dir.scale(t * TIDE_FAST));
+                for (LivingEntity e : near(level, new AABB(m, m).inflate(size + 1, TIDE_HIGH + 2, size + 1))) {
+                    Vec3 d = e.position().subtract(m);
+                    double along = d.dot(dir), off = d.dot(side);
+                    if (along > -1.4 && along < 1.1 && d.y > -3 && d.y < tide(id, size, off) - 1) gets(level, e, dir);
+                }
+                // What is in its way isn't afterwards.
+                if (t % 3 == 0) {
+                    double off = (by.getRandom().nextDouble() * 2 - 1) * size * 0.9;
+                    Vec3 p = m.add(side.scale(off)), g = ground(level, p, 4, 6);
+                    if (tide(id, size, off) > 4) dev.rick.jjk.util.Destruction.sphere(level, g.add(0, 0.6, 0), 2.1, 40, 26, by, s -> true, "finger_bearer");
+                }
+            }
+            case STORM -> {
+                if (t % 7 != 0) return;
+                had.clear();
+                Vec3 m = roams(at, way, t);
+                for (LivingEntity e : near(level, new AABB(m, m).inflate(size + 1, 9, size + 1))) if (e.position().subtract(m).horizontalDistance() < size && e.getY() - at.y < 9) by.dwells(level, this, e);
+            }
+            case LEAP -> {
+                double head = t * LEAP_FAST, all = leap(way);
+                if (t == 2) {
+                    dev.rick.jjk.util.Destruction.sphere(level, at, 4, 40, 220, by, s -> true, "finger_bearer");
+                    for (LivingEntity e : near(level, new AABB(at, at).inflate(size + 2, 5, size + 2))) if (e.position().subtract(at).horizontalDistance() < size + 1.4) gets(level, e, way.normalize());
+                }
+                for (double s = head; s > head - LEAP_LONG * 0.8; s -= 1.6) {
+                    if (s < 0 || s > all) continue;
+                    Vec3 p = leaps(at, way, s);
+                    if (p.y > at.y - 1) for (LivingEntity e : near(level, new AABB(p, p).inflate(size + 0.2))) gets(level, e, way.normalize());
+                }
+                if (head >= all * 0.93 && head - LEAP_FAST < all * 0.93) {
+                    Vec3 p = ground(level, at.add(way), 3, 6);
+                    dev.rick.jjk.bearer.Blows.ground(level, by, p, Vec3.ZERO, 3);
+                    Fx.play(level, "dis_fell_" + by.element().id, p, Vec3.ZERO, 7, id);
+                    for (LivingEntity e : near(level, new AABB(p, p).inflate(5.5))) if (e.position().distanceTo(p) < 5.5) gets(level, e, out(e, p));
+                }
             }
             case FIELD -> {
                 if (t % 10 != 0) return;

@@ -24,7 +24,10 @@ import org.jetbrains.annotations.Nullable;
 public class Jogo extends Disaster {
     private static final Blow EMBER = new Blow(4.5f, 0.5, 0.2, 0.7f, "jogo_ember"), MOUTH = new Blow(7, 0.4, 0.9, 1.0f, "jogo_volcano"), LAVA = new Blow(6, 0.6, 0.35, 0.9f, "jogo_lava"),
             RUN = new Blow(7, 0.9, 0.4, 1.0f, "jogo_fire"), PALM = new Blow(9, 1.9, 0.5, 1.4f, "jogo_palm"), METEOR = new Blow(26, 2.2, 0.8, 2f, "jogo_meteor"),
-            TOUCH = new Blow(11, 1.3, 0.55, 1.4f, "jogo_touch"), JET = new Blow(7, 1.3, 0.3, 1.0f, "jogo_volcano"), FLAME = new Blow(2.6f, 0.25, 0.03, 0.5f, "jogo_flame"), POOL = new Blow(1.6f, 0, 0, 0.3f, "jogo_lava");
+            TOUCH = new Blow(11, 1.3, 0.55, 1.4f, "jogo_touch"), JET = new Blow(7, 1.3, 0.3, 1.0f, "jogo_volcano"), FLAME = new Blow(2.6f, 0.25, 0.03, 0.5f, "jogo_flame"), POOL = new Blow(1.6f, 0, 0, 0.3f, "jogo_lava"),
+            PYRE = new Blow(5.4f, 0.55, 0.06, 0.6f, "jogo_pyre"), MOUNT = new Blow(13, 1.5, 1.25, 1.8f, "jogo_volcano"), SLOPE = new Blow(3, 0.9, 0.3, 0.6f, "jogo_lava"), BOMB = new Blow(8, 0.9, 0.5, 1.2f, "jogo_volcano");
+    /** When the last of that fire is out of him. */
+    public static final int PYRED = 130;
     /** How long it takes what his hand left to go off. */
     public static final int BRAND = 34;
     private int near, brand;
@@ -73,6 +76,30 @@ public class Jogo extends Disaster {
         if (act() == Act.RAGE && what.equals("blows") && left == 1) {
             gauge(0);
             spends(95);
+        }
+    }
+
+    @Override
+    protected boolean greats(ServerLevel level, LivingEntity who, double far) {
+        int n = great++ % (stage() > 1 ? 3 : 2);
+        // (From somewhere he can see you burn.)
+        if (n == 0 && far < 9) slips(level, who.position().add(flat(position().subtract(who.position())).scale(13)));
+        set(n == 0 ? Act.PYRE : n == 1 ? Act.ERUPT : Act.RAISE, "great");
+        return true;
+    }
+
+    @Override
+    void goesOn(ServerLevel level, Hazard h, int t) {
+        Vec3 top = h.at.add(0, h.size * Hazard.MOUNT_HIGH * 0.9, 0);
+        if (t > 6 && t < 136 && t % 7 == 0) {
+            // One in three is for somebody.
+            LivingEntity who = t % 21 == 0 && watched() instanceof LivingEntity e ? e : null;
+            Vec3 to = who != null ? soon(who, 16) : h.at.add(Vec3.directionFromRotation(0, getRandom().nextFloat() * 360).scale(h.size + 1 + 9 * getRandom().nextDouble()));
+            sets(level, Kind.BOMB, top, Hazard.ground(level, to, 4, 12).subtract(top), 2.2, BOMB);
+        }
+        if (t == 16 || t == 62 || t == 108) for (int i = 0; i < 5; i++) {
+            Vec3 d = Vec3.directionFromRotation(0, t * 3 + i * 72);
+            sets(level, Kind.LINE, h.at.add(d.scale(h.size * 0.7)), d.scale(13), 1.2, RUN);
         }
     }
 
@@ -134,6 +161,7 @@ public class Jogo extends Disaster {
     @Override
     protected void works(ServerLevel level, LivingEntity who, Act a) {
         super.works(level, who, a);
+        if (a == Act.PYRE) pours(level, who, a.lands, PYRED, () -> new DisasterBeam(this, level, "jogo", 2.0, PYRE));
         if (a != Act.FLAME) return;
         if (did == 1) turnsTo = getRandom().nextBoolean() ? 1 : -1;
         if (did < a.lands - 5) {
@@ -156,7 +184,8 @@ public class Jogo extends Disaster {
 
     @Override
     void dwells(ServerLevel level, Hazard h, LivingEntity e) {
-        if (e.getY() - h.at.y < 0.6) strikes(level, e, POOL, flat(e.position().subtract(h.at)), false);
+        if (h.kind == Kind.MOUNT) strikes(level, e, SLOPE, flat(e.position().subtract(h.at)), false);
+        else if (e.getY() - h.at.y < 0.6) strikes(level, e, POOL, flat(e.position().subtract(h.at)), false);
     }
 
     /** A mouth beside where they will be, facing them: in the wall there, if there is one. */
@@ -223,7 +252,17 @@ public class Jogo extends Disaster {
                 swings(level, 3.1, 0.35, PALM);
                 Fx.play(level, "dis_palm_fire", position().add(facing().scale(1.3)).add(0, 1.3, 0), facing(), 1, getId());
             }
-            case RAISE -> sets(level, Kind.FALL, soon(who, 30), Vec3.ZERO, 8.5, METEOR);
+            case ERUPT -> sets(level, Kind.MOUNT, soon(who, 14), Vec3.ZERO, 9.5, MOUNT);
+            case RAISE -> {
+                Vec3 at = soon(who, 30);
+                sets(level, Kind.FALL, at, Vec3.ZERO, 11, METEOR);
+                // What is left of it goes everywhere; and where it came down it burns.
+                later(Kind.FALL.wait + 1, () -> {
+                    Vec3 g = Hazard.ground(level, at, 3, 8);
+                    for (int i = 0; i < 9; i++) sets(level, Kind.BOMB, g.add(0, 1, 0), Hazard.ground(level, g.add(Vec3.directionFromRotation(0, i * 40).scale(9 + 7 * getRandom().nextDouble())), 4, 10).subtract(g.add(0, 1, 0)), 1.9, BOMB);
+                    for (int i = 0; i < 3; i++) sets(level, Kind.FIELD, g.add(Vec3.directionFromRotation(0, i * 120).scale(3)), Vec3.ZERO, 3, POOL);
+                });
+            }
             case RAGE -> {
                 Fx.play(level, "dis_rage_fire", position().add(0, getBbHeight(), 0), facing(), what.equals("blows") ? 1.6f : 1, getId());
                 sets(level, Kind.RING, position(), Vec3.ZERO, 9, LAVA);

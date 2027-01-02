@@ -32,6 +32,7 @@ public final class VoxelBeams {
     /** Cursed energy with nothing done to it: nearly white, and then nearly black. */
     private static final Voxels.Look RAW = new Voxels.Look(0xF8FFFF, 0xC2E6FA, 0x6AA6E0, 0x274C9C, 0x10163E, 0x04040C);
     private static final Voxels.Look SHELL = new Voxels.Look(0xFFFAF0, 0xFFE0A0, 0xFFB040, 0xFF7A18, 0xC84A08, 0x6A2004);
+    private static final Voxels.Look FIRE = new Voxels.Look(0xFFFBE0, 0xFFE07A, 0xFFA62E, 0xFF5A14, 0xC02A08, 0x4A1206), BLOOM = new Voxels.Look(0xFFFFF4, 0xFFF0B0, 0xFFD0DE, 0xFF8FB8, 0x8A6A3C, 0x3E2E1C);
     /** Blocks a tick the cubes travel. */
     private static final float SPEED = 1.35f;
     private static final Random R = new Random();
@@ -39,6 +40,8 @@ public final class VoxelBeams {
     private VoxelBeams() {}
 
     private static Voxels.Look look(String kind) {
+        if ("jogo".equals(kind)) return FIRE;
+        if ("hanami".equals(kind)) return BLOOM;
         return "eld".equals(kind) ? DROP : "rifle".equals(kind) ? SHELL : LOVE;
     }
 

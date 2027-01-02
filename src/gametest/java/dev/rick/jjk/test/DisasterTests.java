@@ -112,6 +112,97 @@ public class DisasterTests {
         reaches(h, ModEntities.DAGON, Act.SWARM, Act.SERPENT, Act.SWIM, Act.PILLAR);
     }
 
+    /** What they are called disasters for. */
+    @GameTest(maxTicks = 1700)
+    public void jogosDisastersReachYou(GameTestHelper h) {
+        reaches(h, ModEntities.JOGO, Act.PYRE, Act.ERUPT);
+    }
+
+    @GameTest(maxTicks = 1700)
+    public void hanamisDisastersReachYou(GameTestHelper h) {
+        reaches(h, ModEntities.HANAMI, Act.FOREST, Act.CRUSH, Act.RIDE);
+    }
+
+    @GameTest(maxTicks = 1700)
+    public void dagonsDisastersReachYou(GameTestHelper h) {
+        reaches(h, ModEntities.DAGON, Act.TIDE, Act.SHOAL, Act.DEEP);
+    }
+
+    /** His fire can be answered with a beam; and it costs whoever it goes against. */
+    private static void answered(GameTestHelper h, EntityType<? extends Disaster> type, Act act, String kind, boolean wins) {
+        Bout b = bout(h, type);
+        b.them.discard();
+        Vec3 o = b.at.add(3.5, 1, -1);
+        TrainingDummy ryu = h.spawn(ModEntities.TRAINING_DUMMY, h.relativeVec(o));
+        ryu.setMode(TrainingDummy.Mode.STAND);
+        ryu.setAutoHeal(false);
+        b.p.snapTo(o.x, o.y, o.z - 3, 0, 0);
+        dev.rick.jjk.core.character.CharacterService.assign(ryu, dev.rick.jjk.core.character.Characters.get(dev.rick.jjk.ryu.RyuCharacter.ID));
+        var caster = dev.rick.jjk.core.ability.Casters.get(ryu);
+        caster.setNoCost(true);
+        caster.setAwakening(caster.maxAwakening());
+        dev.rick.jjk.core.clash.BeamClashSession[] seen = {null};
+        String[] kinds = {""};
+        float[] had = {0};
+        int[] t = {0};
+        boolean[] held = {false}, gave = {false}, went = {false};
+        h.onEachTick(() -> {
+            held[0] |= b.it.act() == Act.PRESS;
+            // (And it goes on over where they were.)
+            went[0] |= gave[0] && b.it.beam() > 0 && dev.rick.jjk.core.clash.BeamClashManager.sessionOf(b.it) == null;
+            if (t[0]++ == 5) {
+                b.it.does(act, "");
+                had[0] = b.it.getHealth();
+            }
+            if (t[0] == 5 + act.lands - 16) {
+                RifleTests.face(ryu, b.it.getBoundingBox().getCenter());
+                // (Whether the checks get to run hangs on how busy the machine is; who is the better at them doesn't.)
+                dev.rick.jjk.core.domain.clash.ClashManager.setBotSkill(b.it, wins ? 1 : 0);
+                dev.rick.jjk.core.domain.clash.ClashManager.setBotSkill(ryu, wins ? 0 : 1);
+                h.assertTrue(dev.rick.jjk.core.clash.BeamClashManager.windowOpen(ryu), "It can be answered (" + dev.rick.jjk.core.clash.BeamClashManager.lastMiss + ")");
+                h.assertTrue(caster.input(dev.rick.jjk.core.ability.AbilitySlot.ULTIMATE, true, 0, 0, null), "Every Last Drop (" + caster.lastRefusal + ")");
+            }
+            var s = dev.rick.jjk.core.clash.BeamClashManager.sessionOf(b.it);
+            // (Theirs has still to come out, to begin with.)
+            if (s != null && seen[0] == null && s.beam(0) != null && s.beam(1) != null) {
+                seen[0] = s;
+                // (The checks go by the clock on the wall, and this world runs faster than that: nobody is ever ahead here. So they give out.)
+                if (wins) h.runAfterDelay(40, () -> {
+                    gave[0] = true;
+                    ryu.discard();
+                });
+                kinds[0] = s.beam(0).beamKind() + "/" + s.beam(1).beamKind();
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(seen[0] != null, "A clash (" + dev.rick.jjk.core.clash.BeamClashManager.lastMiss + "); " + b.it.act());
+            h.assertTrue(kinds[0].contains(kind) && kinds[0].contains("eld"), "Of those two: " + kinds[0]);
+            h.assertTrue(seen[0].phase() == dev.rick.jjk.core.clash.BeamClashSession.Phase.ENDED && b.it.act() != Act.PRESS, "Over: " + seen[0].phase() + ", " + b.it.act());
+            h.assertTrue(held[0], "It held on");
+            if (wins) h.assertTrue(went[0] && b.it.beam() == 0 && b.it.getHealth() >= had[0] - 1, "It is none the worse: " + b.it.getHealth() + " of " + had[0]);
+            else h.assertTrue(b.it.act() == Act.SPENT && b.it.getHealth() < had[0], "It had it all back: " + b.it.act() + ", " + b.it.getHealth());
+            b.p.discard();
+            ryu.discard();
+            b.it.discard();
+        });
+    }
+
+    @GameTest(maxTicks = 900)
+    public void jogosFireIsAnsweredAndHeWins(GameTestHelper h) {
+        answered(h, ModEntities.JOGO, Act.PYRE, "jogo", true);
+    }
+
+    @GameTest(maxTicks = 900)
+    public void jogosFireIsAnsweredAndHeLoses(GameTestHelper h) {
+        answered(h, ModEntities.JOGO, Act.PYRE, "jogo", false);
+    }
+
+    @GameTest(maxTicks = 900)
+    public void hanamisFlowerIsAnsweredAndItLoses(GameTestHelper h) {
+        answered(h, ModEntities.HANAMI, Act.CANNON, "hanami", false);
+    }
+
+
     /** Left to itself it has something on its way most of the time, whether they stand close or well off. */
     private static void keepsAtIt(GameTestHelper h, EntityType<? extends Disaster> type, double off) {
         Bout b = bout(h, type);

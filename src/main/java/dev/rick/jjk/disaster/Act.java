@@ -38,16 +38,24 @@ public enum Act {
     JETS("snap", 26, 12),
     /** Fire from one palm, short and wide, and brought round from one side of him to the other. */
     FLAME("flame", 64, 14),
+    /** All the fire he has, both palms, and he has to hold on to the ground to do it ({@link DisasterBeam}). */
+    PYRE("pyre", 150, 52),
+    /** Both hands into the floor, and out of it comes a mountain. */
+    ERUPT("erupt", 72, 30),
 
     // ---- Hanami's
     COMBO("combo", 50, 9, 20, 34),
     /** On the crest of its roots, over you. */
-    RIDE("ride", 54, 12),
+    RIDE("ride", 92, 16),
     /** Shut up in them; and when that opens it opens outward. */
     WARD("ward", 70, 58),
     /** What it keeps under that cloth. */
     UNVEIL("unveil", 56, 30),
-    CANNON("cannon", 84, 58),
+    CANNON("cannon", 112, 58),
+    /** It lifts its arms, and the ground is a wood; it moves them, and the wood goes where they do. */
+    FOREST("forest", 104, 22, 40, 58, 76),
+    /** Its hands close, and what is round you closes with them. */
+    CRUSH("crush", 84, 14),
 
     // ---- Dagon's
     /** Round you, as a fish goes round: three times from nowhere. */
@@ -57,7 +65,16 @@ public enum Act {
     PILLAR("pillar", 64, 44),
     SPEW("spew", 34, 12, 16, 20),
     /** He has a name. */
-    EVOLVE("evolve", 78, 46);
+    EVOLVE("evolve", 78, 46),
+    /** As high as a house, and as wide as the place is. */
+    TIDE("tide", 92, 26),
+    /** Every fish there is. */
+    SHOAL("shoal", 76, 24),
+    /** There is something under there, and he calls it. */
+    DEEP("deep", 82, 22),
+
+    /** One beam against another: it holds on ({@link Disaster#presses}). */
+    PRESS("press", 1200);
 
     public final String clip;
     public final int ticks, lands;

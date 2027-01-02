@@ -29,6 +29,8 @@ public final class BeamClashHud {
     /** A beam's colour, from its kind ("tlb", "eld") or its display name. */
     public static int colorOf(String kind) {
         if ("rifle".equals(kind) || kind.contains("RIFLE")) return RIFLE;
+        if ("jogo".equals(kind) || kind.contains("FLAMES")) return 0xFFFF6A1E;
+        if ("hanami".equals(kind) || kind.contains("PLANTS")) return 0xFFFFD86A;
         return "eld".equals(kind) || kind.contains("DROP") ? ELD : TLB;
     }
 
@@ -38,6 +40,8 @@ public final class BeamClashHud {
             case "eld" -> "EVERY LAST DROP";
             case "tlb" -> "TRUE LOVE BEAM";
             case "rifle" -> "CURSED RIFLE";
+            case "jogo" -> "DISASTER FLAMES";
+            case "hanami" -> "DISASTER PLANTS";
             default -> kind.toUpperCase(java.util.Locale.ROOT);
         };
     }

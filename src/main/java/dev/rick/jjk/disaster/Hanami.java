@@ -28,7 +28,9 @@ import org.jetbrains.annotations.Nullable;
 public class Hanami extends Disaster {
     private static final Blow ROOT = new Blow(7, 0.5, 0.75, 1.0f, "hanami_root"), LASH = new Blow(7, 1.1, 0.4, 1.1f, "hanami_lash"), BUD = new Blow(3, 0.2, 0.05, 0.5f, "hanami_bud"),
             BALL = new Blow(7, 0.9, 0.35, 1.0f, "hanami_ball"), ARM = new Blow(11, 2.3, 0.5, 1.7f, "hanami_arm"), TREE = new Blow(22, 1.6, 1.0, 2f, "hanami_tree"), NONE = new Blow(0, 0, 0, 0, "hanami_field"),
-            JAB = new Blow(5.5f, 0.35, 0.05, 0.8f, "hanami_arm"), RIDE = new Blow(10, 1.7, 0.7, 1.5f, "hanami_ride"), BURR = new Blow(7.5f, 1.0, 0.35, 1.0f, "hanami_ball"), CANNON = new Blow(25, 2.6, 0.6, 2.2f, "hanami_cannon");
+            JAB = new Blow(5.5f, 0.35, 0.05, 0.8f, "hanami_arm"), RIDE = new Blow(14, 2.0, 0.9, 1.9f, "hanami_ride"), BURR = new Blow(7.5f, 1.0, 0.35, 1.0f, "hanami_ball"), CANNON = new Blow(10f, 0.9, 0.12, 0.9f, "hanami_cannon"), VINE = new Blow(12, 1.5, 0.7, 1.7f, "hanami_vine"), CRUSH = new Blow(24, 1.2, 1.1, 2f, "hanami_crush");
+    /** When the last of that is out of its arm. */
+    public static final int CANNONED = 90;
     private int boughs = 2;
     /** What it has had to put up with lately; and what its shell has. */
     private float worn, shell;
@@ -124,6 +126,19 @@ public class Hanami extends Disaster {
     }
 
     @Override
+    protected boolean greats(ServerLevel level, LivingEntity who, double far) {
+        int n = great++ % (form() > 0 ? 4 : 3);
+        set(n == 0 ? Act.FOREST : n == 1 ? Act.CRUSH : n == 2 ? Act.RIDE : Act.CANNON, "great");
+        return true;
+    }
+
+    /** One of them: from so far off to one side of somebody, and down on them. */
+    private void vine(ServerLevel level, LivingEntity who, float round, double off, double thick, double ahead) {
+        Vec3 to = Hazard.ground(level, soon(who, ahead), 3, 8), from = Hazard.ground(level, to.add(Vec3.directionFromRotation(0, round).scale(off)), 4, 8);
+        sets(level, Kind.VINE, from, to.subtract(from), thick, VINE);
+    }
+
+    @Override
     protected void last(ServerLevel level, LivingEntity who, boolean first) {
         if (form() == 0) set(Act.UNVEIL);
         else set(Act.CANNON);
@@ -132,18 +147,14 @@ public class Hanami extends Disaster {
     @Override
     protected void works(ServerLevel level, LivingEntity who, Act a) {
         super.works(level, who, a);
-        if (a == Act.CANNON) {
-            Vec3 mid = who.position().add(0, who.getBbHeight() * 0.5, 0), from = palms(position(), did < 8 ? flat(who.position().subtract(position())) : aim());
-            // (And for the last of it, it doesn't.)
-            if (did < a.lands - 7) aims(mid.subtract(from), did < 8 ? 180 : 3.2f);
-        }
+        if (a == Act.CANNON) pours(level, who, a.lands, CANNONED, () -> new DisasterBeam(this, level, "hanami", 1.7, CANNON));
         if (a == Act.RIDE && did == a.lands) runs = flat(who.position().subtract(position()));
         if (a == Act.RIDE && did > a.lands && did < a.ticks - 12) {
             // (It can turn that; not much.)
             Vec3 d = flat(who.position().subtract(position()));
-            if (d.dot(runs) > 0.3) runs = flat(runs.add(d.scale(0.07)));
+            if (d.dot(runs) > 0.3) runs = flat(runs.add(d.scale(0.11)));
             setYRot((float) (Mth.atan2(-runs.x, runs.z) * Mth.RAD_TO_DEG));
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.7, 3.2, 1.7), e -> e != this && e.isAlive() && !ran.contains(e))) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.1, 6.5, 3.1), e -> e != this && e.isAlive() && !ran.contains(e))) {
                 if (e.getY() > getY() + 1) continue;
                 ran.add(e);
                 strikes(level, e, RIDE, flat(runs.add(flat(e.position().subtract(position())).scale(0.5))), false);
@@ -161,7 +172,7 @@ public class Hanami extends Disaster {
 
     @Override
     protected double lifts(Act a) {
-        return a == Act.RIDE && did > 6 && did < a.ticks - 10 ? 2.3 : 0;
+        return a == Act.RIDE && did > 6 && did < a.ticks - 10 ? 5.5 : 0;
     }
 
     @Override
@@ -215,14 +226,20 @@ public class Hanami extends Disaster {
                 form(1);
                 Fx.play(level, "dis_unveil_wood", position().add(0, getBbHeight() * 0.7, 0), facing(), 1, getId());
             }
-            case CANNON -> {
-                Vec3 aim = aim(), from = palms(position(), aim);
-                double far = clear(from, aim);
-                sets(level, Kind.BLAST, from, aim.scale(far), 1.5, CANNON);
-                if (far < REACH - 0.1) {
-                    Vec3 end = from.add(aim.scale(far + 0.3));
-                    dev.rick.jjk.util.Destruction.sphere(level, end, 2.6, 40, 90, this, s -> true, "finger_bearer");
+            case FOREST -> {
+                // Every time it moves its arms: some for you, and the rest because it can.
+                float turn = getRandom().nextFloat() * 360;
+                int k = 2 + stage();
+                for (int i = 0; i < k; i++) vine(level, who, turn + i * 360f / k, 10 + 3 * getRandom().nextDouble(), i == 0 ? 1.25 : 0.95, 16);
+                for (int i = 0; i < 2; i++) {
+                    Vec3 o = position().add(Vec3.directionFromRotation(0, getRandom().nextFloat() * 360).scale(6 + 10 * getRandom().nextDouble()));
+                    sets(level, Kind.VINE, o, Vec3.directionFromRotation(0, getRandom().nextFloat() * 360).scale(9 + 5 * getRandom().nextDouble()), 1.1, VINE);
                 }
+            }
+            case CRUSH -> {
+                sets(level, Kind.CAGE, soon(who, 12), Vec3.ZERO, 6.5, CRUSH);
+                // (And should you have got out of it, which you will have on one side or the other:)
+                if (stage() > 1) later(Kind.CAGE.wait + 2, () -> vine(level, who, getYRot(), 11, 1.2, 14));
             }
             case RAISE -> sets(level, Kind.FALL, soon(who, 30), Vec3.ZERO, 8, TREE);
             case RAGE -> {
