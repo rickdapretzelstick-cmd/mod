@@ -80,6 +80,19 @@ def moves(name):
     else:           # (He spreads himself, and his chest fills.)
         say = dict(torso=(-14, 0, 0), head=(-8, 0, 0), arm=(4, 0, 74), forearm=(-20, 0, 10), curl=8, spread=16, twist=-70, foot=(2.2, 0, 0, 0, 22))
         out['taunt'] = clip('taunt', 2600, [(0, P()), (500, P(**say | dict(torso=(4, 0, 0), head=(10, 0, 0), arm=(-14, 0, 22), curl=70))), (900, P(**say)), (1500, P(**say | dict(torso=(-18, 3, 0), head=(-16, 6, 4), jaw=20))), (2000, P(**say | dict(torso=(-16, -3, 0), head=(-12, -6, -4), jaw=12))), (2600, P())], shake=[(850, 2000, 1.2)], blend=160)
+    # The first of it there ever is (Act.ARRIVE): hung up by nothing, head down, while it is put together; then it has itself, all at once; holds that for
+    # as long as anybody cares to look; and comes down on its feet.
+    limp = hang(0, 0, torso=(5, 0, 0), head=(30, 0, 0), arm=(4, 0, 12), forearm=(-10, 0, 0), curl=34, jaw=0)
+    wake = hang(.3, 0, torso=(2, 0, 0), head=(22, 0, 0), arm=(-16, -14, 16), forearm=(-64, 0, 0), curl=84, jaw=2)
+    if jogo:        # (Palms up, as if somebody ought to clap; and then the look over his shoulder at you.)
+        open_, vain = dict(torso=(-20, 0, 0), head=(-24, 0, 0), arm=(-8, 0, 78), forearm=(-22, 0, 14), twist=-90, curl=6, spread=18, jaw=52), dict(torso=(-8, -8, 0), head=(4, 12, 14), arm=(-10, 0, 56), forearm=(-36, 0, 10), twist=-100, curl=14, spread=12, jaw=24)
+    elif hanami:    # (It opens like something that has been waiting for the spring.)
+        open_, vain = dict(torso=(-14, 0, 0), head=(-20, 0, 0), arm=(-34, 0, 62), forearm=(-26, 0, 0), twist=-96, curl=2, spread=18, jaw=26), dict(torso=(-8, 0, 2), head=(-4, 0, -10), arm=(-22, 0, 50), forearm=(-30, 0, 0), twist=-90, curl=10, spread=12, jaw=6)
+    else:           # (Up out of the deep, with everything he has thrown wide.)
+        open_, vain = dict(torso=(-22, 0, 0), head=(-20, 0, 0), arm=(-20, 0, 104), forearm=(-24, 0, 20), twist=-60, curl=4, spread=20, jaw=50), dict(torso=(-14, 6, 0), head=(-6, -8, 4), arm=(-8, 0, 72), forearm=(-30, 0, 12), twist=-70, curl=12, spread=14, jaw=22)
+    stood = P(at=(0, -1.5, -.3), torso=(4, 0, 0), head=(2, 0, 0), arm=(8, 0, 26), forearm=(-26, 0, 0), curl=30, foot=(1.5, 0, 0, 0, 18))
+    out['arrive'] = clip('arrive', 9800, [(0, limp), (4200, hang(.4, 0, **dict(torso=(6, 2, 2), head=(32, 3, 3), arm=(6, 0, 15), forearm=(-12, 0, 0), curl=30))), (5300, limp), (5820, wake), (5980, hang(1, -4, **open_)), (6900, hang(1.2, -5, **open_)),
+                                          (7500, hang(.8, -2, **vain)), (8350, hang(.6, 0, **vain | dict(jaw=8))), (8780, stood), (9200, stood), (9800, P())], shake=[(5500, 5900, 1.2), (5960, 6900, 2.0)], breath=.5, blend=0, late=.5)
     k = [(0, P()), (300, P(head=(8, 0, 0), torso=(2, 0, 0)))]
     for i in range(8):
         h, e = i % 2, 1 - i / 12

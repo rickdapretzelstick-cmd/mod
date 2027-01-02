@@ -2,24 +2,5 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "jjk:item/cursed_ring"
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        -80,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        1.5,
-        -2.5
-      ],
-      "scale": [
-        0.32,
-        0.32,
-        0.32
-      ]
-    }
   }
 }

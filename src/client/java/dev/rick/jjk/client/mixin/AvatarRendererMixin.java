@@ -119,7 +119,6 @@ public abstract class AvatarRendererMixin {
         Rig.resetSegments(parts);
         Rig.syncOverlays(parts);
         dev.rick.jjk.client.wounds.BodyDamage.hand(poseStack, collector, light, arm, arm == ((AvatarRenderer<?>) (Object) this).getModel().rightArm, parts);
-        if (arm == ((AvatarRenderer<?>) (Object) this).getModel().rightArm) dev.rick.jjk.client.render.RestLayer.hand(poseStack, collector, light, arm);
     }
 
     /** What is on your arms, you see. */

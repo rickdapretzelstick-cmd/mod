@@ -105,4 +105,30 @@ public class RestTests {
             h.succeed();
         });
     }
+
+    /** All six of them lie on a pedestal of their own, and let themselves be pulled at; and a mark of one is none of another. */
+    @GameTest(maxTicks = 400)
+    public void everyOneOfThemRestsSomewhere(GameTestHelper h) {
+        ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var all = HushPlaces.all(hush);
+        hush.getServer().managedBlock(all::isDone);
+        java.util.Set<BlockPos> where = new java.util.HashSet<>();
+        for (Rest r : Rest.values()) {
+            HushPlaces.Place place = HushPlaces.find(hush, r.memory);
+            h.assertTrue(place != null && place.rest() == r && !place.set(), "One is led to where it lies: " + r + ", " + place);
+            BlockPos at = r.pedestal(place.heart());
+            HushBuilds.now(hush, ChunkPos.containing(at));
+            h.assertTrue(hush.getBlockState(at).is(RestBlock.BLOCK), r + "'s pedestal stands: " + hush.getBlockState(at));
+            h.assertTrue(where.add(at), "Each its own");
+            if (r == Rest.FINGER) continue;
+            ServerPlayer p = one(h, hush, at);
+            HushPlaces.giveBack(hush.getServer(), r.memory);
+            h.assertTrue(Pulls.take(p, at), "They have hold of it: " + r);
+            Pulls.of(p).life(0.15f);
+            Pulls.hold(p, false);
+            for (Rest o : Rest.values()) h.assertTrue(Mark.of(p, o).n() == (o == r ? 1 : 0), r + " marks for itself: " + o);
+            p.discard();
+        }
+        h.succeed();
+    }
 }

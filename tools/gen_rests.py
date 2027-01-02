@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the small places the fighters' items rest in (docs/RESTS.md, rest/Rest.java): their templates, the pedestal, and what it does to
-the hand that pulls. Run: python3 -B tools/gen_rests.py
+"""Builds the small places the fighters' items rest in (docs/RESTS.md, rest/Rest.java): their templates, the pedestal, and what closes in. Run: python3 -B tools/gen_rests.py
 
 As in gen_sanctums.py: a place's own coordinates, y 0 is where feet stand on the ground outside, one comes in along +z."""
 import json
@@ -228,131 +227,10 @@ def pedestal():
                                             (15.0, 10.2, 8.2, 15.15, 15.1, 10.2, None, 0), (4.4, 15.0, 1.6, 6.4, 15.12, 5.6, ('y', 11.25), 3), (10.6, 15.0, 10.2, 12.6, 15.12, 14.2, ('y', -22.5), 0)):
         parts.append(cube(x0, y0, z0, x1, y1, z1, 'paper', turn, paper(i)))
     json.dump({'textures': {'all': 'jjk:block/sealed_pedestal', 'particle': 'jjk:block/sealed_pedestal'}, 'elements': parts}, open(os.path.join(RES, 'models/block/sealed_pedestal.json'), 'w'), separators=(',', ':'))
-    json.dump({'variants': {'': {'model': 'jjk:block/sealed_pedestal'}}}, open(os.path.join(RES, 'blockstates/sealed_pedestal.json'), 'w'))
+    # (Which looks like what is gen_rest_places.py's business.)
 
 
-def finger():
-    """The finger itself, as it stands in the cleft: joints, a wrap round the middle one, a nail longer than anybody's ought to be; a little bent,
-    dried out. Slices of it from the root up, each a cross of boxes, so that it is round; standing in the middle of a block, 15 of its 16 high."""
-    R = random.Random(5)
-    im = Image.new('RGB', (16, 16))
-    base = {0: (126, 104, 116), 1: (98, 78, 90), 2: (70, 52, 64), 3: (204, 186, 140), 4: (148, 26, 30), 5: (24, 15, 22), 6: (56, 42, 56), 7: (152, 130, 142)}
-    for x in range(16):
-        for y in range(16):
-            k = R.uniform(0.84, 1.14)
-            im.putpixel((x, y), tuple(min(255, int(v * k)) for v in base[y // 2]))
-    im.save(os.path.join(RES, 'textures/item/sanctum/finger_whole.png'))
-    parts = []
-
-    def box(cx, y0, cz, wx, h, wz, tone):
-        u, v = R.randint(0, 11), tone * 2
-        f = {s: {'uv': [u, v, u + 4, v + 2], 'texture': '#a'} for s in ('north', 'south', 'east', 'west', 'up', 'down')}
-        parts.append({'from': [round(cx - wx / 2, 3), round(y0, 3), round(cz - wz / 2, 3)], 'to': [round(cx + wx / 2, 3), round(y0 + h, 3), round(cz + wz / 2, 3)], 'faces': f})
-    for i in range(24):
-        t, y = i / 23, i * 0.5
-        joint = max(0, 1 - abs(t - 0.30) / 0.10) + max(0, 1 - abs(t - 0.66) / 0.08)
-        w = 3.5 - 0.75 * t + 0.55 * joint - (0.7 if i == 23 else 0.25 if i == 22 else 0)
-        z = 8 - 1.5 * max(0, t - 0.3) ** 1.5 * 1.7
-        wrap = 9 <= i <= 12
-        if wrap:
-            w += 0.5
-        tone = (4 if i == 11 else 3) if wrap else 2 if joint > 0.75 or i == 0 else 1 if joint > 0.3 or R.random() < 0.25 else 0 if R.random() < 0.8 else 7
-        box(8, y, z, w, 0.5, w * 0.66, tone), box(8, y, z, w * 0.66, 0.5, w, tone)
-        if not wrap:
-            box(8, y, z, w * 0.88, 0.5, w * 0.88, 1 if tone == 0 else tone)
-        if joint > 0.75:
-            box(8, y + 0.1, z + w * 0.5, w * 0.5, 0.2, 0.2, 5)          # (a crease over the knuckle)
-    # The nail: on its far side, out past the end of it, to a point.
-    for i in range(10):
-        w = 2.0 - (0.0 if i < 5 else 0.36 * (i - 4))
-        box(8, 9.4 + i * 0.5, 7.35 + 1.22 - 0.05 * i, w, 0.5, 0.45, 5 if i else 6)
-    box(8.35, 10.2, 8.65, 0.35, 1.6, 0.3, 6)
-    json.dump({'textures': {'a': 'jjk:item/sanctum/finger_whole', 'particle': 'jjk:item/sanctum/finger_whole'}, 'elements': parts}, open(os.path.join(RES, 'models/item/sanctum/finger_whole.json'), 'w'), separators=(',', ':'))
-    json.dump({'model': {'type': 'minecraft:model', 'model': 'jjk:item/sanctum/finger_whole'}}, open(os.path.join(RES, 'items/finger_whole.json'), 'w'))
-
-
-# ------------------------------------------------------------------ what it does to the hand
-FRAMES, K = 10, 16
-
-
-def arms():
-    """Sukuna's marks as they come up the arm that pulls, a frame at a time, out of the hand: bands round it, and what runs from one to the next
-    ahead of them. In a skin's own layout, {K} to its pixel: the right arm's four sides, one strip 16 px round. Each with what glows at its edge.
-    And what is left of them afterwards: one, two, three burnt rings."""
-    os.makedirs(os.path.join(RES, 'textures/entity/rest'), exist_ok=True)
-    W, H, X0, Y0 = 16 * K, 12 * K, 40 * K, 20 * K
-    yy, xx = np.mgrid[0:H, 0:W]
-    a = xx / W * 2 * math.pi
-    ink = np.zeros((H, W))
-    first = np.zeros((H, W))                                             # (how far up it has to have come for this to be there)
-
-    def line(points, w0, w1):
-        """Drawn from the hand up, thick to thin, round the arm and on."""
-        n = len(points)
-        im = Image.new('L', (W * 3, H), 0)
-        d = ImageDraw.Draw(im)
-        for i in range(n - 1):
-            w = w0 + (w1 - w0) * i / (n - 1)
-            for s in (0, W, 2 * W):
-                d.line((points[i][0] + s, points[i][1], points[i + 1][0] + s, points[i + 1][1]), fill=255, width=max(1, round(w)))
-                d.ellipse((points[i][0] + s - w / 2, points[i][1] - w / 2, points[i][0] + s + w / 2, points[i][1] + w / 2), fill=255)
-        m = np.asarray(im)[:, W:2 * W] / 255
-        np.maximum(ink, m, out=ink)
-
-    R = random.Random(20)
-    wave = lambda y, amp, n, ph: [(x, y + amp * math.sin(x / W * 2 * math.pi * n + ph)) for x in range(0, W + 1, 4)]
-    for y, w in ((10.55, 9), (9.75, 4), (7.9, 11), (7.1, 4), (4.9, 10), (4.15, 4), (1.9, 12), (1.05, 4)):
-        line(wave(y * K, 1.6, 2, R.random() * 6), w, w)
-    # From each pair of bands up to the next: horns, and hooks between them.
-    for y0, y1 in ((9.5, 8.2), (6.9, 5.2), (3.95, 2.2), (0.8, 0.0)):
-        for i in range(4):
-            x0, s = W * (i + 0.5) / 4 + R.uniform(-6, 6), 1 if i % 2 else -1
-            h = (y0 - y1) * K
-            line([(x0 + s * 15 * math.sin(t * math.pi * 0.8), y0 * K - h * 1.15 * t) for t in np.linspace(0, 1, 14)], 9, 1.5)
-            line([(x0 - s * (4 + 11 * t), y0 * K - h * 0.6 * t ** 0.7) for t in np.linspace(0, 1, 9)], 6, 1.5)
-    # Down over the back of the hand to its edge.
-    for i in range(5):
-        x0 = W * (i + 0.3) / 5
-        line([(x0 + 4 * math.sin(t * 3 + i), (10.7 + 1.3 * t) * K) for t in np.linspace(0, 1, 8)], 7, 3)
-    ink = np.asarray(Image.fromarray((ink * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))) / 255
-
-    rag = 9 * np.sin(a * 2 + 1) + 7 * np.sin(a * 5 + 2.2) + 4 * np.sin(a * 9)
-    for f in range(FRAMES):
-        top = H - (H + 34) * (f + 1) / FRAMES + rag
-        on = np.clip((yy - top) / 5, 0, 1)
-        edge = np.clip(1 - np.abs(yy - top - 8) / 20, 0, 1) if f < FRAMES - 1 else 0 * on
-        out, glow = np.zeros((64 * K, 64 * K, 4), np.uint8), np.zeros((64 * K, 64 * K, 4), np.uint8)
-        al = ink * on
-        # The skin round it goes dark and red, as round something that burns.
-        halo = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))) / 255 * 0.75
-        rgb = np.where(al[..., None] > 0.35, [18, 8, 12], [96, 16, 20])
-        part = np.dstack([rgb, np.maximum(al, halo) * 255]).astype(np.uint8)
-        g = np.dstack([np.full_like(al, 255), 70 + 90 * edge, np.full_like(al, 46), np.clip(al * edge * 1.2 + halo * edge * 0.5, 0, 1) * 255]).astype(np.uint8)
-        for o, p in ((out, part), (glow, g)):
-            o[Y0:Y0 + H, X0:X0 + W] = p
-            o[Y0 + 16 * K:Y0 + 16 * K + H, X0:X0 + W] = p                # (and over a sleeve, if they wear one)
-            # The end of the hand (the arm's bottom face, 4 x 4): all of it marked once it has begun.
-            e = p[H - 4 * K:H, 4 * K:8 * K]
-            o[16 * K:20 * K, 48 * K:52 * K] = e[::-1]
-        Image.fromarray(out).save(os.path.join(RES, f'textures/entity/rest/finger_{f}.png'), optimize=True)
-        Image.fromarray(glow).save(os.path.join(RES, f'textures/entity/rest/finger_glow_{f}.png'), optimize=True)
-
-    r = np.random.default_rng(3)
-    for n in (1, 2, 3):
-        out = np.zeros((64 * K, 64 * K, 4), np.uint8)
-        al, deep = np.zeros((H, W)), np.zeros((H, W))
-        for i in range(n):
-            y = (10.2 - 1.55 * i) * K + 2.4 * np.sin(a * 2 + i * 2) + 1.3 * np.sin(a * 7 + i)
-            w = 4.6 + 1.7 * np.sin(a * 3 + i * 1.7)
-            d = np.abs(yy - y)
-            deep = np.maximum(deep, np.clip(w - d, 0, 1))
-            al = np.maximum(al, np.clip((w + 5.5 - d) / 5.5, 0, 1) ** 1.6 * 0.72)
-        skin = np.where(deep[..., None] > 0.4, [44, 16, 18], [142, 52, 46]) * r.uniform(0.85, 1.15, (H, W, 1))
-        out[Y0:Y0 + H, X0:X0 + W] = np.dstack([np.clip(skin, 0, 255), np.maximum(al, deep * 0.95) * 255]).astype(np.uint8)
-        out[Y0 + 16 * K:Y0 + 16 * K + H, X0:X0 + W] = out[Y0:Y0 + H, X0:X0 + W]
-        Image.fromarray(out).save(os.path.join(RES, f'textures/entity/rest/scar_{n}.png'), optimize=True)
-
-
+# ------------------------------------------------------------------ what closes in
 def dark():
     """What closes in: black from every side, its edge running in like veins. White, tinted where it is drawn; alpha is how black."""
     n = 512
@@ -360,8 +238,8 @@ def dark():
     r, a = np.hypot(x, y), np.arctan2(y, x)
     wob = sum(math.sin(1.7 * k) * 0.030 * np.sin(a * k + 2.1 * k) for k in (3, 5, 8, 13)) + 0.05 * np.abs(np.sin(a * 11 + 3 * np.sin(a * 3))) * np.clip(r - 0.35, 0, 1)
     al = np.clip((r + wob - 0.40) / 0.52, 0, 1) ** 1.5
-    Image.fromarray(np.dstack([np.full((n, n, 3), 255), al * 255]).astype(np.uint8)).save(os.path.join(RES, 'textures/gui/rest_dark.png'), optimize=True)
+    Image.fromarray(np.dstack([np.full((n, n, 3), 255), al * 255]).astype(np.uint8)).save(os.path.join(RES, 'textures/gui/rest_dark_finger.png'), optimize=True)
 
 
 if __name__ == '__main__':
-    finger_rest(), pedestal(), finger(), arms(), dark()
+    finger_rest(), pedestal(), dark()

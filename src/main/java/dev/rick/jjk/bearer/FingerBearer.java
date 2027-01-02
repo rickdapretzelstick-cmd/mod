@@ -83,7 +83,9 @@ public class FingerBearer extends PathfinderMob implements dev.rick.jjk.curse.Cu
         /** Crowded, it draws everything in, and lets it out on all sides. */
         BURST("burst", 44, 18),
         /** That was not the end of it. */
-        RISE("again", 80, 0);
+        RISE("again", 80, 0),
+        /** It wasn't there; only what it is the bearer of was ({@link Bout#built}). */
+        ARRIVE("arrive", Bout.GIVEN, 0);
 
         public final String clip;
         public final int ticks, lands;

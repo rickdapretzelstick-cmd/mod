@@ -407,7 +407,7 @@ final class BrokenMileScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HERS = 0xFFFF8A80;
+    static final int HERS = 0xFFFF8A80;
 
     @Override
     Voice voice(int color) {

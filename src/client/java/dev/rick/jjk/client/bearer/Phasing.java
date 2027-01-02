@@ -6,6 +6,7 @@ import dev.rick.jjk.bearer.Route;
 import dev.rick.jjk.client.fx.ClientFx;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.model.BbModel;
+import dev.rick.jjk.client.model.Gathers;
 import dev.rick.jjk.client.render.Glow;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -252,6 +253,16 @@ public final class Phasing {
 
     private static void one(PoseStack ps, SubmitNodeCollector c, BbModel model, BbModel.Posing pose, Vec3 off, float yaw, Phase.@Nullable Look look, RenderType type, int light, int color) {
         one(ps, c, model, pose, off, yaw, look, type, light, color, Alive.SCALE);
+    }
+
+    /** It isn't all there yet ({@link Gathers}). */
+    static void gathers(PoseStack ps, SubmitNodeCollector c, BbModel model, BbModel.Posing pose, float yaw, Gathers.Look look, RenderType type, int light) {
+        Matrix4f here = new Matrix4f(ps.last().pose());
+        ps.pushPose();
+        ps.rotate(Axis.YP.rotationDegrees(180 - yaw));
+        ps.scale(Alive.SCALE, Alive.SCALE, Alive.SCALE);
+        c.submitCustomGeometry(ps, type, (p, b) -> model.render(p, new Gathers(b, here, look), pose, light, -1, OverlayTexture.NO_OVERLAY, true));
+        ps.popPose();
     }
 
     /** One of those, as large as that. */

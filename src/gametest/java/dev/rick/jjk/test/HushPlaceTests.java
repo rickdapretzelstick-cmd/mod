@@ -25,6 +25,13 @@ public class HushPlaceTests {
         return h.getLevel().getServer().getLevel(Hush.KEY);
     }
 
+    /** Where a scene plays: nobody is led there, so nobody has looked it up yet. */
+    private static HushPlaces.Place scene(GameTestHelper h, Sanctum s) {
+        var call = HushPlaces.call(hush(h), s);
+        h.getLevel().getServer().managedBlock(call::isDone);
+        return call.join();
+    }
+
     private static HushPlaces.Place place(GameTestHelper h) {
         // (Where the finger is remembered; where it lies is {@link RestTests}'.)
         var call = HushPlaces.call(hush(h), Sanctum.OLD_COLLECTION);
@@ -196,7 +203,7 @@ public class HushPlaceTests {
     /** Hakari's station: it stands, its scene ends with the ticket in hand. */
     @GameTest(maxTicks = 1500)
     public void theStationGivesTheTicket(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.EVENING_LINE);
+        HushPlaces.Place at = scene(h, Sanctum.EVENING_LINE);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -220,7 +227,7 @@ public class HushPlaceTests {
     /** Yuta's crash site: it stands, its scene ends with the ring in hand. */
     @GameTest(maxTicks = 1500)
     public void theCrashSiteGivesTheRing(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.BROKEN_MILE);
+        HushPlaces.Place at = scene(h, Sanctum.BROKEN_MILE);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -243,7 +250,7 @@ public class HushPlaceTests {
     /** The resort, where it stands: over, and the blindfold is in their hand. */
     @GameTest(maxTicks = 1500)
     public void sevenPalmsEndsWithTheBlindfold(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.SEVEN_PALMS);
+        HushPlaces.Place at = scene(h, Sanctum.SEVEN_PALMS);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -266,7 +273,7 @@ public class HushPlaceTests {
     /** The dojo, where it stands: over, and the worn sword is in their hand. */
     @GameTest(maxTicks = 1500)
     public void theStillYardEndsWithTheSword(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.STILL_YARD);
+        HushPlaces.Place at = scene(h, Sanctum.STILL_YARD);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -289,7 +296,7 @@ public class HushPlaceTests {
     /** The diner, where it stands: over, and the comb is in their hand. */
     @GameTest(maxTicks = 1500)
     public void theLastCourseEndsWithTheComb(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.LAST_COURSE);
+        HushPlaces.Place at = scene(h, Sanctum.LAST_COURSE);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));

@@ -5,7 +5,10 @@ import dev.rick.jjk.bearer.ChamberPayload;
 import dev.rick.jjk.bearer.FingerBearer;
 import dev.rick.jjk.client.camera.CameraDirector;
 import dev.rick.jjk.client.camera.Frame;
+import dev.rick.jjk.client.cinematic.TitleCard;
+import dev.rick.jjk.client.fx.FreezeFrame;
 import dev.rick.jjk.client.fx.ScreenEffects;
+import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -123,19 +126,39 @@ public final class ChamberClient {
             }
             case ChamberPayload.ENTERS -> {
                 p.setDeltaMovement(0, p.getDeltaMovement().y, 0);
-                float turn = 0;
-                // (It isn't in front of them any more. They look; and they know.)
-                if (age > Bout.NOWHERE) turn = 24 * Mth.sin(Math.min(1, (age - Bout.NOWHERE) / 12f) * (float) Math.PI * 1.5f) * Math.max(0, 1 - (age - Bout.NOWHERE) / 26f);
                 p.setYRot(0);
                 p.setYBodyRot(0);
-                p.setYHeadRot(turn);
-                p.setXRot(age > Bout.NOWHERE + 26 ? -4 : 0);
+                p.setYHeadRot(0);
                 curse = mc.level.getEntitiesOfClass(FingerBearer.class, p.getBoundingBox().inflate(40)).stream().findFirst().orElse(null);
-                if (age == Bout.LIT || age == Bout.NEARER + 3 || age == Bout.NOWHERE + 3) sound(mc, ear, "real_latch", 1f, 0.7f);
-                if (age == Bout.NEARER - 3 || age == Bout.NOWHERE - 3 || age == Bout.GIVEN - 4) sound(mc, ear, "real_latch", 1.3f, 0.5f);
-                if (age == Bout.LIT + 2) sound(mc, floor.add(0, 2, 13), "real_drone", 0.9f, 0.45f);
-                if (age == Bout.NOWHERE + 18) sound(mc, ear.add(0, 0.3, -1), "real_breath", 1.6f, 0.45f);
-                if (age > Bout.LIT && age % Math.max(7, 24 - age / 8) == 0) sound(mc, ear, "real_heart", 0.5f + age / 140f, 0.8f + age / 600f);
+                Vec3 mid = floor.add(0, Bout.HANGS + 1.3, Bout.AT);
+                p.setXRot(age < Bout.LANDS ? -14 : Mth.lerp(0.3f, p.getXRot(), -4));
+                if (age == 2) sound(mc, mid, "real_drone", 1.3f, 0.45f);
+                if (age == Bout.LIT) sound(mc, mid, "real_growl", 0.9f, 0.5f);
+                if (age < Bout.WAKES && age % Math.max(6, 20 - age / 7) == 0) sound(mc, ear, "real_heart", 0.6f + age / 130f, 0.8f + age / 500f);
+                if (age == Bout.GATHERS) sound(mc, mid, "real_breath", 1.2f, 0.5f);
+                // (It shuts, a joint at a time.)
+                if (age > Bout.GATHERS && age < Bout.WAKES - 6 && age % 6 == 0) sound(mc, mid, age % 12 == 0 ? "real_bone" : "real_squish", 0.7f, 0.6f + 0.006f * (age - Bout.GATHERS));
+                if (age == Bout.WAKES - 12) sound(mc, ear, "real_rise", 0.9f, 1.1f);
+                if (age < Bout.WAKES - 8) for (int i = 0; i < 6; i++) {
+                    double a = mc.level.getRandom().nextDouble() * Math.PI * 2, r = 3 + 4 * mc.level.getRandom().nextDouble();
+                    Voxels.loose(floor.add(Math.cos(a) * r, 0.1, Bout.AT + Math.sin(a) * r), new Vec3(-Math.sin(a) * 0.14, 0.03, Math.cos(a) * 0.14), 0.04f + 0.06f * mc.level.getRandom().nextFloat(), i % 3 == 0 ? 0xC01838 : 0x5A0C58, 0x14040E, 24, 0, mid);
+                }
+                if (age == Bout.WAKES) {
+                    sound(mc, mid, "real_roar", 1.8f, 1.15f);
+                    sound(mc, mid, "real_scream_small", 1.2f, 0.6f);
+                    sound(mc, mid, "real_boom", 1.3f, 0.8f);
+                    ScreenEffects.shake(1.5f, 30);
+                    FreezeFrame.play(1.5f);
+                    for (int i = 0; i < 220; i++) {
+                        Vec3 v = new Vec3(mc.level.getRandom().nextGaussian(), mc.level.getRandom().nextGaussian(), mc.level.getRandom().nextGaussian()).normalize().scale(0.25 + 0.4 * mc.level.getRandom().nextDouble());
+                        Voxels.loose(mid.add(v), v, 0.05f + 0.09f * mc.level.getRandom().nextFloat(), i % 4 == 0 ? 0xFF6A78 : i % 2 == 0 ? 0xC01838 : 0x5A0C58, 0x14040E, 12 + i % 12, 0.01f, null);
+                    }
+                }
+                if (age == Bout.LANDS) {
+                    sound(mc, floor.add(0, 0, Bout.AT), "real_step_huge", 1.3f, 0.9f);
+                    ScreenEffects.shake(0.8f, 9);
+                }
+                if (age == Bout.LANDS + 8) sound(mc, mid, "bearer_laugh", 1.3f, 1);
                 if (age == Bout.GIVEN) {
                     face(p, 0, 0);
                     p.setOldPosAndRot();
@@ -224,23 +247,39 @@ public final class ChamberClient {
         }
         FingerBearer e = curse;
         if (e == null) return new Frame(me.add(-0.9, 1.9, -2.6), me.add(0, 1.6, 8));
-        Vec3 head = e.getPosition(partial).add(0, 2.05, 0);
-        if (t < Bout.NEARER) {
-            // Past their shoulder, all the way down the hall: nobody has moved.
-            double k = ease((t - Bout.LIT) / (Bout.NEARER - Bout.LIT));
-            fov = (float) Mth.lerp(k, 44, 17);
-            return new Frame(me.add(-0.75 + sx, 1.72 + sy, -1.9), head.add(0, -0.75 + 0.5 * k, 0));
+        Vec3 at = e.getPosition(partial);
+        if (t < Bout.GATHERS + 4) {
+            // Somebody small, and at the far end a finger, and everything in the place going to it.
+            double k = ease(t / (Bout.GATHERS + 4));
+            fov = (float) Mth.lerp(k, 56, 42);
+            return new Frame(me.add(-1.5 + 0.5 * k + sx, 0.5 + 0.5 * k + sy, -2.9 + 0.9 * k), floor.add(0, 3.1 + 0.3 * k, Bout.AT));
         }
-        if (t < Bout.NOWHERE) {
-            // From the floor at its feet, up it.
-            double k = ease((t - Bout.NEARER) / (Bout.NOWHERE - Bout.NEARER));
-            fov = (float) Mth.lerp(k, 52, 40);
-            return new Frame(e.getPosition(partial).add(0.75 + sx, 0.7 + 0.5 * k + sy, -2.5 + 0.5 * k), head.add(0, -0.35 + 0.2 * k, 0));
+        if (t < 74) {
+            double k = ease((t - Bout.GATHERS - 4) / 18);
+            fov = 50;
+            return new Frame(at.add(1.3 - 0.4 * k + sx, -0.8 + 0.5 * k + sy, -2.0), at.add(0, 0.25 + 0.5 * k, 0));
         }
-        // Their face again; and over their shoulder, that.
-        double k = ease((t - Bout.NOWHERE - 6) / 40);
-        fov = (float) Mth.lerp(k, 58, 40);
-        return new Frame(me.add(1.45 - 0.1 * k + sx, 1.72 + sy, 2.35 - 0.3 * k), me.add(0.12, 1.72 + 0.1 * k, -0.35));
+        if (t < 92) {
+            // A hand, as it gets its fingers.
+            double k = ease((t - 74) / 18);
+            fov = 40;
+            return new Frame(at.add(-1.7 + 0.4 * k + sx, 0.75 + 0.3 * k + sy, -1.5), at.add(0, 1.0 + 0.3 * k, 0));
+        }
+        if (t < Bout.WAKES) {
+            // And its face: shut; and then it isn't.
+            double k = ease((t - 92) / (Bout.WAKES - 92));
+            fov = (float) Mth.lerp(k, 44, 30);
+            return new Frame(at.add(0.55 - 0.4 * k + sx, 1.55 + 0.25 * k + sy, -2.3 + 0.2 * k), at.add(0, 1.98, 0));
+        }
+        if (t < Bout.LANDS - 2) {
+            double k = (t - Bout.WAKES) / (Bout.LANDS - Bout.WAKES), out = ease((t - Bout.WAKES) / 5);
+            fov = (float) (Mth.lerp(out, 66, 56) - 6 * k);
+            return new Frame(at.add(-0.9 + 1.8 * k + sx, -1.25 + sy, -3.2 - 1.3 * out + 0.5 * k), at.add(0, 0.75, 0));
+        }
+        // Down; and over their shoulder, till it is their own eyes.
+        double k = ease((t - Bout.LANDS + 2) / (Bout.GIVEN - Bout.LANDS + 2));
+        fov = (float) Mth.lerp(k, 50, 68);
+        return new Frame(me.add(-0.95 + 0.85 * k + sx, 1.74 + sy, -2.3 + 1.6 * k), at.add(0, Mth.lerp(k, 1.3, 1.8), 0));
     }
 
     public static void hud(GuiGraphicsExtractor g, float partial) {
@@ -250,18 +289,12 @@ public final class ChamberClient {
             case ChamberPayload.WALK -> t < 6 ? 1 - Math.abs(t - 3) / 3 : t < LAST_LIGHT - 6 ? 0 : t < LAST_LIGHT ? 0.42f : t < LAST_LIGHT + 6 ? 0.74f : 1;
             case ChamberPayload.DARK -> t < 2 ? 0.45f : t < 6 ? 0.2f : t < 10 ? 0.75f : 1;
             case ChamberPayload.THERE -> t < 14 ? 1 : t < 18 ? 0.4f : t < 21 ? 0.85f : Math.max(0, 0.4f - (t - 21) / 20);
-            // It goes, and comes; and goes.
-            default -> t < Bout.LIT || in(t, Bout.NEARER) || in(t, Bout.NOWHERE) || in(t, Bout.GIVEN) ? 1 : in(t, Bout.LIT + 5) || in(t, Bout.NEARER + 7) ? 0.55f : 0;
+            // (And for a moment there is none at all, before it opens its eyes.)
+            default -> t < Bout.LIT ? 1 - 0.9f * t / Bout.LIT : t > Bout.WAKES - 5 && t < Bout.WAKES ? 0.75f * (t - Bout.WAKES + 5) / 5 : 0;
         };
-        if (filming() && t > 3) {
-            int bar = Math.round(h * 0.1f);
-            g.fill(0, 0, w, bar, 0xFF000000);
-            g.fill(0, h - bar, w, h, 0xFF000000);
-        }
         if (dark > 0) g.fill(0, 0, w, h, Math.round(Mth.clamp(dark, 0, 1) * 255) << 24);
-    }
-
-    private static boolean in(float t, int at) {
-        return t >= at - 3 && t < at + 3;
+        if (!filming()) return;
+        TitleCard.bars(g, kind == ChamberPayload.WALK ? (t - 2) / 3 : Math.min(1, (Bout.GIVEN - t) / 8));
+        if (kind == ChamberPayload.ENTERS) TitleCard.draw(g, "FINGER BEARER", "It ate what nobody should", 0xFF5A68, t - Bout.WAKES - 8, Bout.LANDS - Bout.WAKES - 10);
     }
 }

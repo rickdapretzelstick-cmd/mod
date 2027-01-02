@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
@@ -40,9 +41,12 @@ public final class Bout {
     /** How long there is nothing but what is left of it. */
     private static final int GONE = 60;
 
-    /** The first time anybody sees it ({@code client/bearer/ChamberClient} has the pictures): it stands at the far end; the light goes, and it
-     * is nearer; the light goes, and it isn't there. It is behind them. Then they have their own eyes back, and there it is. */
-    public static final int LIT = 16, NEARER = 58, NOWHERE = 88, GIVEN = 138;
+    /** The first time anybody sees it ({@code client/bearer/ChamberClient} has the pictures): there is a finger hanging in the air at the far end, and all
+     * there is of spite in the place comes down and goes round it; round that it puts itself together; it is awake, and screams; it is down on
+     * the floor. Then they have their own eyes back, and there it is. */
+    public static final int LIT = 12, GATHERS = 52, WAKES = 113, LANDS = 158, GIVEN = 176;
+    /** How high up that is, and where (from the middle of the floor). */
+    public static final double HANGS = 1.9, AT = 4;
 
     private static final List<Bout> ALL = new ArrayList<>();
 
@@ -162,22 +166,34 @@ public final class Bout {
         if (curse == null) return;
         switch (age) {
             case 1 -> curse.setMinds(false);
-            case NEARER -> stand(3, 180, FingerBearer.Mood.WATCH, 40);
-            case NOWHERE -> stand(-8.55, 0, FingerBearer.Mood.LOOM, 50);
             case GIVEN - 1 -> {
-                stand(4, 180, FingerBearer.Mood.TAUNT, FingerBearer.Mood.TAUNT.ticks);
+                stand(0);
+                curse.setNoGravity(false);
+                curse.set(FingerBearer.Mood.TAUNT, FingerBearer.Mood.TAUNT.ticks);
                 curse.setMinds(true);
+                return;
             }
             default -> {}
         }
+        if (age >= GIVEN) return;
+        if (curse.mood() != FingerBearer.Mood.ARRIVE) curse.set(FingerBearer.Mood.ARRIVE, GIVEN);
+        double k = Mth.clamp((LANDS - age) / 7.0, 0, 1);
+        stand(HANGS * k * (2 - k));
     }
 
-    private void stand(double z, float yaw, FingerBearer.Mood mood, int ticks) {
-        Vec3 at = Vec3.atBottomCenterOf(floor).add(0, 0, z);
-        curse.snapTo(at.x, at.y, at.z, yaw, 0);
-        curse.setYHeadRot(yaw);
-        curse.setYBodyRot(yaw);
-        curse.set(mood, ticks);
+    /** How much of it there is, {@code t} ticks in. */
+    public static float built(float t) {
+        return Mth.clamp((t - GATHERS) / 56, 0, 1);
+    }
+
+    private void stand(double up) {
+        Vec3 at = Vec3.atBottomCenterOf(floor).add(0, up, AT);
+        curse.setNoGravity(up > 0);
+        curse.setDeltaMovement(Vec3.ZERO);
+        curse.setPos(at);
+        curse.setYRot(180);
+        curse.setYHeadRot(180);
+        curse.setYBodyRot(180);
     }
 
     private void lose() {
@@ -206,7 +222,7 @@ public final class Bout {
             if (met && age < COMES) return How.ON;
             curse = ModEntities.FINGER_BEARER.create(level, EntitySpawnReason.EVENT);
             if (curse == null) return end(How.LOST);
-            Vec3 at = Vec3.atBottomCenterOf(floor.offset(0, 0, met ? 4 : 13));
+            Vec3 at = Vec3.atBottomCenterOf(floor).add(0, met ? 0 : HANGS, AT);
             curse.snapTo(at.x, at.y, at.z, 180, 0);
             curse.setOnly(hero);
             curse.setPersistenceRequired();
@@ -214,6 +230,11 @@ public final class Bout {
                 if (rises) end(How.WON);
                 else fell = age;
             }, rises);
+            if (!met) {
+                curse.setMinds(false);
+                curse.setNoGravity(true);
+                curse.set(FingerBearer.Mood.ARRIVE, GIVEN);
+            }
             level.addFreshEntity(curse);
         } else if (curse.isRemoved()) return end(How.LOST);
         else if (!hall().contains(curse.position())) curse.setPos(Vec3.atBottomCenterOf(floor));

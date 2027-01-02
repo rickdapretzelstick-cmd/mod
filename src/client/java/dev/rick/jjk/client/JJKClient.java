@@ -79,7 +79,6 @@ public class JJKClient implements ClientModInitializer {
                 helper.register(new dev.rick.jjk.client.render.PompadourLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.SignHands(renderer));
                 helper.register(new dev.rick.jjk.client.render.LessonLayer(renderer));
-                helper.register(new dev.rick.jjk.client.render.RestLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
                 helper.register(new dev.rick.jjk.client.gear.CursedGearLayer(renderer));
             }
@@ -118,23 +117,24 @@ public class JJKClient implements ClientModInitializer {
                 // The chat would sit over the gauges (it comes back, unread lines and all, when the check is over).
                 net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT)) {
             HudElementRegistry.replaceElement(id, vanilla -> (g, delta) -> {
-                if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine() && !dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine()) vanilla.extractRenderState(g, delta);
+                if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine() && !dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) vanilla.extractRenderState(g, delta);
             });
         }
         HudElementRegistry.addLast(JJK.id("hush_guide"), (g, delta) -> {
-            if (!dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine()) dev.rick.jjk.client.hush.HushGuide.hud(g, delta.getGameTimeDeltaPartialTick(false));
+            if (!dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) dev.rick.jjk.client.hush.HushGuide.hud(g, delta.getGameTimeDeltaPartialTick(false));
         });
         HudElementRegistry.replaceElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
-            if (!dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine()) vanilla.extractRenderState(g, delta);
+            if (!dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) vanilla.extractRenderState(g, delta);
         });
         HudElementRegistry.addLast(JJK.id("chamber"), (g, delta) -> dev.rick.jjk.client.bearer.ChamberClient.hud(g, delta.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.addLast(JJK.id("arrives"), (g, delta) -> dev.rick.jjk.client.disaster.DisasterCamera.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("rest"), (g, delta) -> dev.rick.jjk.client.sanctum.RestClient.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("hush"), (g, delta) -> dev.rick.jjk.client.hush.HushCurtains.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("sanctum"), (g, delta) -> dev.rick.jjk.client.sanctum.SanctumHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("first_death"), (g, delta) -> dev.rick.jjk.client.firstdeath.FirstDeathHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
             // (Off, it still has its exit to make: HudShow.)
-            if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine()) CombatHud.render(g, delta);
+            if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) CombatHud.render(g, delta);
         });
         HudElementRegistry.addLast(JJK.id("worn_hud"), (g, delta) -> dev.rick.jjk.client.mahito.WornClient.hud(g));
         HudElementRegistry.addLast(JJK.id("gamble_hud"), (g, delta) -> {

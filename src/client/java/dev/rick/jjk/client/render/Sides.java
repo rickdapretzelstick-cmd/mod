@@ -14,6 +14,12 @@ public final class Sides {
 
     private Sides() {}
 
+    /** As {@link #put}, into the silhouette buffer (RenderTypes.outline): that has a texture too. */
+    public static void mark(PoseStack.Pose pose, VertexConsumer buf, float x, float y, float z, float h, int side, int mark) {
+        float[] at = AT[side];
+        for (int i = 0; i < 12; i += 3) buf.addVertex(pose, x + at[i] * h, y + at[i + 1] * h, z + at[i + 2] * h).setUv(0.5f, 0.5f).setColor(mark);
+    }
+
     /** One side of a cube: its middle, half its edge. */
     public static void put(PoseStack.Pose pose, VertexConsumer buf, float x, float y, float z, float h, int side, int argb) {
         Matrix4f m = pose.pose();

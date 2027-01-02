@@ -337,6 +337,42 @@ public final class Growth {
     }
 
     /**
+     * What one of them is made out of, where there was nothing ({@link Act#ARRIVE}): it heaps up off the ground, higher than a house; goes, from below, as it
+     * is used up; and what is left of it lies round the spot till it comes down there.
+     */
+    static void heap(ClientLevel level, dev.rick.jjk.disaster.Element e, Vec3 at, int id) {
+        Growth g = new Growth(level, at, id * 7919);
+        BlockPos m = BlockPos.containing(at.add(0, 0.1, 0));
+        float left = Act.ARRIVE.beats[1] - 4;
+        // (What is left of it lies behind it, as whoever it came for sees it: nothing in between.)
+        var eyes = Minecraft.getInstance().player;
+        Vec3 to = eyes == null ? new Vec3(0, 0, 1) : eyes.position().subtract(at).multiply(1, 0, 1).normalize();
+        if (e == dev.rick.jjk.disaster.Element.WOOD) {
+            // Out of the ground all round, over, and wound about one another.
+            for (int w = 0; w < 7; w++) {
+                double a0 = w * Math.PI * 2 / 7 + id, out = 5.2 + 1.6 * Cubes.hash(w, id), first = 3 + w * 1.5;
+                g.along(k -> {
+                    double a = a0 + k * 3.4, r = Mth.lerp(Math.pow(k, 0.7), out, 1.3);
+                    return at.add(Math.cos(a) * r, -0.6 + 6.2 * Math.pow(k, 1.5) + 1.2 * Math.sin(k * Math.PI), Math.sin(a) * r);
+                }, 11, k -> 0.95 - 0.35 * k, k -> first + k * 38, k -> k < 0.3 && Math.cos(a0 + k * 3.4) * to.x + Math.sin(a0 + k * 3.4) * to.z < 0.1 ? left + 8 * k : 62 + 38 * k);
+            }
+            return;
+        }
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) for (int y = 0; y <= 6; y++) {
+            BlockPos p = m.offset(x, y, z);
+            double lump = 0.5 * Math.sin(x * 1.3 + id) * Math.cos(z * 1.1) + 0.3 * Math.sin(y * 1.7 + x), d = Math.sqrt((x * x + z * z) / 8.4 + (y - 2.9) * (y - 2.9) / 12.5) + lump * 0.14, far = Math.sqrt(x * x + z * z);
+            float v = g.hash(p, 141);
+            boolean rim = y == 0 && far > 2.2 && far < 5.6 && v < 1.25f - far * 0.19f || y == 1 && far > 2.6 && far < 4 && v < 0.3f;
+            if (!rim && (d > 1 || d < 0.66)) continue;
+            // (It runs down it in veins.)
+            double an = Math.atan2(z, x);
+            boolean vein = Math.abs(Math.sin(an * 2.5 + y * 0.8 + id)) < 0.34;
+            BlockState st = vein || v < 0.12f ? Blocks.MAGMA_BLOCK.defaultBlockState() : v < 0.42f ? Blocks.BLACKSTONE.defaultBlockState() : v < 0.7f ? log(Blocks.BASALT, new Vec3(0, 1, 0)) : Blocks.SMOOTH_BASALT.defaultBlockState();
+            g.put(p, st, new Vec3(0, -1, 0), 4 + y * 6 + 5 * v, rim ? (x * to.x + z * to.z < 0.25 * far ? left : 98) + 7 * v : 53 + y * 4.5f + 6 * v);
+        }
+    }
+
+    /**
      * It grows, and it is standing on the end of it. Up under its feet first; then on, out ahead of it, wherever it goes; down from that, every few
      * blocks, another into the ground; and all of that stays where it is.
      */

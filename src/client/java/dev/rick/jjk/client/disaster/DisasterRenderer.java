@@ -11,6 +11,7 @@ import dev.rick.jjk.client.bearer.Wounds;
 import dev.rick.jjk.client.fx.ClientFx;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.model.BbModel;
+import dev.rick.jjk.client.model.Gathers;
 import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.disaster.Act;
 import dev.rick.jjk.disaster.Disaster;
@@ -186,9 +187,14 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     }
 
     @Override
+    public boolean shouldRender(T e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z, float partial) {
+        return !e.hides() && super.shouldRender(e, f, x, y, z, partial);
+    }
+
+    @Override
     protected boolean affectedByCulling(T e) {
         return switch (e.act()) {
-            case FLAME, RIDE, WARD, PILLAR, EVOLVE, CANNON, RAISE, PYRE, PRESS, TIDE -> false;
+            case FLAME, RIDE, WARD, PILLAR, EVOLVE, CANNON, RAISE, PYRE, PRESS, TIDE, ARRIVE -> false;
             default -> e.tickCount - e.goneAt > 12;
         };
     }
@@ -247,11 +253,11 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         // (It floats because it pleases it to, and that takes a moment to begin and to stop.)
         float dt = Float.isNaN(k.was) ? 1 : Mth.clamp(mine - k.was, 0, 4);
         k.was = mine;
-        boolean off = e.hover() > 0 && !e.down() || act == Act.DIVE || act == Act.RAISE && e.position().y - dev.rick.jjk.disaster.Hazard.ground(level, e.position(), 0.5, 8).y > 0.6;
+        boolean off = e.hover() > 0 && !e.down() || act == Act.DIVE || act == Act.ARRIVE && t < Act.ARRIVE.beats[1] || act == Act.RAISE && e.position().y - dev.rick.jjk.disaster.Hazard.ground(level, e.position(), 0.5, 8).y > 0.6;
         k.air = Mth.approach(k.air, off ? 1 : 0, dt * 0.16f);
         w.air = k.air;
         w.still = act == Act.WATCH && who != null && e.hover() <= 0;
-        w.glee = act == Act.LAUGH || act == Act.TAUNT || act == Act.ENTER ? 1 : 0.2f;
+        w.glee = act == Act.LAUGH || act == Act.TAUNT || act == Act.ENTER || act == Act.ARRIVE && t > 145 ? 1 : 0.2f;
         w.cold = e.stage() > 1 ? 1 : 0;
         w.fear = act == Act.DOWN ? 0.9f : act == Act.SPENT ? 0.5f : 0;
         w.grip = act == Act.REEL || act == Act.PALM || act == Act.DIVE || act == Act.COMBO || act == Act.SWIM ? 1.1f : 0.5f;
@@ -406,6 +412,8 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         float[] to = switch (act) {
             // (Looking forward to it.)
             case LAUGH -> new float[] {0.30f, 0.62f, -0.12f, 0, 0};
+            // (Shut, till there is somebody in there.)
+            case ARRIVE -> t < 106 ? new float[] {1, 0.5f, 0, 0, 0} : t < 114 ? new float[] {0.42f, 0.30f, 0.34f, 1, 0} : t < 146 ? new float[] {-0.34f, 0.05f, 0.34f, 0.6f, 0.5f} : new float[] {0.30f, 0.44f, 0.10f, 0, 0};
             case ENTER, TAUNT -> t < 14 ? new float[] {0.42f, 0.10f, 0.05f, 0, 0} : t < 34 ? new float[] {-0.10f, 0.05f, -0.10f, 0, 0} : new float[] {0.40f, 0.40f, 0.12f, 0, 0};
             case RAGE -> t < lands - 3 ? new float[] {0.45f, 0.50f, 0.34f, 1, 0} : new float[] {-0.34f, 0.05f, 0.34f, 0.6f, 1};
             // All of it goes through him: he sees it coming, it hits him, he shuts his teeth and everything else on it, and then he has it, and likes it.
@@ -648,6 +656,18 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
 
     private static void whole(State s, PoseStack ps, SubmitNodeCollector c, BbModel model, boolean smeared, RenderType type, int light, int color) {
         if (!s.now.there()) return;
+        if (s.act == Act.ARRIVE && s.into < 118) {
+            float built = Disaster.built(s.into);
+            if (built <= 0) return;
+            Matrix4f here = new Matrix4f(ps.last().pose());
+            Gathers.Look look = new Gathers.Look(s.whole, built, 2.6f, s.kind == Kind.JOGO ? new int[] {0xFFF0B0, 0xFF8A1E, 0xA82408} : s.kind == Kind.HANAMI ? new int[] {0xF6FFC0, 0x9AD04A, 0x4E6A2A} : new int[] {0xFFFFFF, 0x8AD4FA, 0x2A70C8}, WHITE, WHITE, s.id);
+            ps.pushPose();
+            ps.rotate(Axis.YP.rotationDegrees(180 - s.yaw));
+            ps.scale(s.kind.scale, s.kind.scale, s.kind.scale);
+            c.submitCustomGeometry(ps, type, (p, b) -> model.render(p, new Gathers(b, here, look), s.pose, light, color, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, true));
+            ps.popPose();
+            return;
+        }
         if (!smeared || s.now.look() != null) {
             Phasing.one(ps, c, model, s.pose, Vec3.ZERO, s.yaw, s.now.look(), type, light, color, s.kind.scale);
             return;

@@ -355,6 +355,17 @@ def gait(ms, stride, lift, lean, arms, bounce, run=False, back=False):
 SCREAM = dict(body=(-4, 0, 0), at=(0, -.3, .3), torso=(-16, 0, 0), head=(-12, 0, 0), jaw=48, arm=(-20, 0, 66), forearm=(-52, 0, 46), hand=(-8, 0, 10), twist=-70, curl=8, spread=17, foot=(1.5, 0, 0, 0, 20))
 
 
+def arrive():
+    """It comes together round what was hanging there (Bout.entrance): limp, its toes down; its head comes up; and it screams; and then it stands on the floor."""
+    feet = dict(foot_left=(.3, 2.2, 1.4, 44, 10), foot_right=(.6, 3.8, 3.0, 56, 12))
+    limp = pose(**LOOSE | feet | dict(torso=(6, 0, 0), head=(34, 0, 0), arm=(4, 0, 9), forearm=(-8, 0, 0), curl=30, jaw=0))
+    sway = pose(**LOOSE | feet | dict(torso=(7, 3, 2), head=(36, 4, 4), arm=(6, 0, 12), forearm=(-10, 0, 0), curl=26, jaw=0))
+    up = pose(**LOOSE | feet | dict(torso=(0, 0, 0), head=(6, 0, 9), arm=(-6, 0, 16), forearm=(-40, 0, 0), curl=80, jaw=10))
+    wide = pose(**SCREAM | feet | dict(torso=(-20, 0, 0), head=(-18, 0, 0), jaw=56, arm=(-20, 0, 78)))
+    lands = pose(**LOOSE | dict(at=(0, -1.2, -.3), torso=(3, 0, 0), head=(10, 0, 0), arm=(6, 0, 22), forearm=(-20, 0, 0), foot=(1.3, 0, 0, 0, 18)))
+    return clip('arrive', 8800, [(0, limp), (3600, sway), (4700, limp), (5200, up), (5500, up), (5650, wide), (6500, pose(**SCREAM | feet | dict(torso=(-22, 3, 2), head=(-20, -4, 3), jaw=58, arm=(-20, 0, 82)))), (7350, wide), (7900, lands), (8250, lands), (8800, pose(**LOOSE))], shake=[(5620, 7300, 1.9)], blend=0, late=.5)
+
+
 def rear():
     """It draws itself up, fists shut, looking down at you; and then opens, all of it at once, and screams."""
     small = pose(at=(0, 0, 0), torso=(-6, 0, 0), head=(22, 0, 0), arm=(4, 0, 9), forearm=(-26, 0, 0), curl=84, jaw=0, foot=(1.2, 0, 0, 0, 18))
@@ -697,7 +708,7 @@ def rise(lie):
 
 def build():
     f, lie = flung()
-    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, -4, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'slip_left': slip(1), 'slip_right': slip(-1), 'slip_back': slip_back(), 'wag': wag(), 'beckon': beckon(), 'poke': poke(), 'stop': stop(), 'jab': jab(), 'swat': swat(), 'catch': catch(), 'peer': peer(), 'reel': reel(), 'turn': turn(), 'kneel': kneel(), 'laugh': laugh(), 'sever': sever(), 'punch': punch(), 'pour': pour(), 'drive': drive(), 'burst': burst(), 'again': again(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
+    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, -4, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'arrive': arrive(), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'slip_left': slip(1), 'slip_right': slip(-1), 'slip_back': slip_back(), 'wag': wag(), 'beckon': beckon(), 'poke': poke(), 'stop': stop(), 'jab': jab(), 'swat': swat(), 'catch': catch(), 'peer': peer(), 'reel': reel(), 'turn': turn(), 'kneel': kneel(), 'laugh': laugh(), 'sever': sever(), 'punch': punch(), 'pour': pour(), 'drive': drive(), 'burst': burst(), 'again': again(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
 
 
 def snaps(c):

@@ -60,6 +60,7 @@ public final class Lairs {
         final Mob real;
         final List<Mob> all;
         boolean awake;
+        int waited;
 
         Stay(Mob real, List<Mob> all) {
             this.real = real;
@@ -187,7 +188,10 @@ public final class Lairs {
         }
         if (stay.awake) return;
         boolean wakes = stay.real.getHealth() < stay.real.getMaxHealth();
-        for (ServerPlayer p : here) wakes |= !p.gameMode.getGameModeForPlayer().isCreative() && d.room.holds(at.heart(), p.position()) && waits(p, d);
+        for (ServerPlayer p : here) if (!p.gameMode.getGameModeForPlayer().isCreative() && d.room.holds(at.heart(), p.position()) && waits(p, d)) {
+            // (It lets them come right up to where there is nothing; but it doesn't wait for ever.)
+            wakes |= !(stay.real instanceof Disaster i && i.hides()) || p.distanceTo(stay.real) < 18 || (stay.waited += TICK) > 240;
+        }
         if (!wakes) {
             // (One hears him eat from a floor further up.)
             if (d == Den.KO_GUY && hush.getGameTime() % 50 < TICK) hush.playSound(null, stay.real.blockPosition(), ModSounds.get(hush.getRandom().nextInt(3) == 0 ? "ko_guy_chitter" : "ko_guy_chew"), SoundSource.HOSTILE, 1.7f, 0.9f);
@@ -244,6 +248,8 @@ public final class Lairs {
                 // (Looking the way one comes.)
                 i.snapTo(p.x, p.y, p.z, (float) Math.toDegrees(Math.atan2(p.x - at.door().getX(), at.door().getZ() - p.z)), 0);
                 i.setMinds(false);
+                // (Whoever has never seen it comes into a room with nothing in it.)
+                for (ServerPlayer q : hush.players()) if (q.position().distanceTo(p) < ABOUT && waits(q, d) && !Disaster.seen(q, i.element())) i.hide();
                 i.home(Vec3.atBottomCenterOf(at.heart()), d == Den.DAGON ? 20 : 24);
                 return hush.addFreshEntity(i) ? List.of(i) : List.of();
             }

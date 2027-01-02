@@ -389,7 +389,7 @@ final class EveningLineScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HERS = 0xFFF2C35A;
+    static final int HERS = 0xFFF2C35A;
 
     @Override
     Voice voice(int color) {

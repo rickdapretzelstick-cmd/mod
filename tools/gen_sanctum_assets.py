@@ -356,16 +356,6 @@ def solids():
     Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).convert('RGBA').save(os.path.join(ASSETS, 'textures/entity/sanctum/solids.png'))
 
 
-def finger_held():
-    """The finger as the scene shows it in the hand: between the fingertips, its face to whoever looks at them."""
-    import json
-    A = 'src/main/resources/assets/jjk/'
-    json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'jjk:item/cursed_finger'}, 'display': {
-        'thirdperson_righthand': {'rotation': [0, 0, 45], 'translation': [0, 0, 0.6], 'scale': [0.42, 0.42, 0.42]}}},
-        open(A + 'models/item/sanctum/finger_held.json', 'w'), indent=2)
-    json.dump({'model': {'type': 'minecraft:model', 'model': 'jjk:item/sanctum/finger_held'}}, open(A + 'items/finger_held.json', 'w'), indent=2)
-
-
 if __name__ == '__main__':
     made = [student_a(), student_b(), student_c(), commuter_her(), *commuters(), mile_her(), *palm_people()]
     palm_things()
@@ -376,7 +366,6 @@ if __name__ == '__main__':
     paper('paper_seal', 0xD9CBA2, 0x6A1C1C, 13, seal=True)
     cord()
     bundle()
-    finger_held()
     solids()
     if len(sys.argv) > 1:
         films.preview(made, sys.argv[1])

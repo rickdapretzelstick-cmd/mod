@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "jjk:block/sealed_pedestal"}}}
+{"variants": {"look=0": {"model": "jjk:block/sealed_pedestal"}, "look=1": {"model": "jjk:block/sealed_pedestal_blindfold"}, "look=2": {"model": "jjk:block/sealed_pedestal_ring"}, "look=3": {"model": "jjk:block/sealed_pedestal_ticket"}, "look=4": {"model": "jjk:block/sealed_pedestal_comb"}, "look=5": {"model": "jjk:block/sealed_pedestal_sword"}}}

@@ -65,7 +65,7 @@
     {"id": "gojo", "title": "Gojo", "portrait": "gojo", "color": "2F86C8", "side": "left", "blocks": [
       {"hero": "gojo", "name": "Satoru Gojo", "sub": "Honored One"},
       {"p": "Pulls people in, blows them away, and is never where you swing. Strong at every range. **Good first fighter.**"},
-      {"kv": "Item", "item": "jjk:blindfold", "p": "Blindfold, from **Seven Palms**, a hotel by the sea"},
+      {"kv": "Item", "item": "jjk:blindfold", "p": "Blindfold, from **The Unfallen Dome**. It has to be pulled out"},
       {"h": "Moves"},
       {"move": "skill_1", "name": "Lapse Blue", "p": "Drags the one you are looking at to your feet and kicks them. Not if they are blocking."},
       {"move": "skill_2", "name": "Reversal Red", "p": "An orb that flies far and bursts."},
@@ -108,7 +108,7 @@
     {"id": "yuta", "title": "Yuta", "portrait": "yuta", "color": "B04A9A", "side": "left", "blocks": [
       {"hero": "yuta", "name": "Yuta Okkotsu", "sub": "Cursed Partners"},
       {"p": "A swordsman, and Rika. You play them both. More to learn than most, and worth it."},
-      {"kv": "Item", "item": "jjk:cursed_ring", "p": "Promise Ring, from **The Broken Mile**, where a car went off the road"},
+      {"kv": "Item", "item": "jjk:cursed_ring", "p": "Promise Ring, from **The Roadside Vow**. It has to be pulled out"},
       {"h": "Moves"},
       {"move": "skill_1", "name": "Severing Path", "p": "A long slide into three cuts. Walking backwards, it rolls you away."},
       {"move": "skill_2", "name": "Resolute Slash", "p": "Vanishes and cuts at the neck. Can't be blocked."},
@@ -135,7 +135,7 @@
     {"id": "hakari", "title": "Hakari", "portrait": "hakari", "color": "1E9A68", "side": "left", "blocks": [
       {"hero": "hakari", "name": "Kinji Hakari", "sub": "Restless Gambler"},
       {"p": "Everything is a bet. Win it, and for a while nothing can kill you."},
-      {"kv": "Item", "item": "jjk:scratch_off_ticket", "p": "Scratch-Off Ticket, from **Evening Line Station**"},
+      {"kv": "Item", "item": "jjk:scratch_off_ticket", "p": "Scratch-Off Ticket, from **The Gate of Odds**. It has to be pulled out"},
       {"h": "Moves"},
       {"move": "skill_1", "name": "Reserve Balls", "p": "A steel ball that bounces and stuns."},
       {"move": "skill_2", "name": "Shutter Doors", "p": "Doors that shut on them from far off. Missed? Jump on them to bounce."},
@@ -159,7 +159,7 @@
     {"id": "ryu", "title": "Ryu", "portrait": "ryu", "color": "3476C4", "side": "left", "blocks": [
       {"hero": "ryu", "name": "Ryu Ishigori", "sub": "True Cannon"},
       {"p": "The cannon is his hair. He hits like a truck from far off, and has to keep cool."},
-      {"kv": "Item", "item": "jjk:comb", "p": "Comb, from **The Last Course**, a diner at the end of a pier"},
+      {"kv": "Item", "item": "jjk:comb", "p": "Comb, from **The Cold Counter**. It has to be pulled out"},
       {"h": "Keeping cool"},
       {"p": "Blasts fill the **Overheat** bar. At the top they shut off. {skill_5} cools him down."},
       {"h": "Moves"},
@@ -181,7 +181,7 @@
     {"id": "miwa", "title": "Miwa", "portrait": "miwa", "color": "4A62A8", "side": "left", "blocks": [
       {"hero": "miwa", "name": "Kasumi Miwa", "sub": "New Shadow Style"},
       {"p": "One sword, no cursed technique, and very good timing. She spends no energy, only patience."},
-      {"kv": "Item", "item": "jjk:worn_katana", "p": "Worn Katana, from **The Still Yard**, an old dojo"},
+      {"kv": "Item", "item": "jjk:worn_katana", "p": "Worn Katana, from **The Cut Grove**. It has to be pulled out"},
       {"h": "Moves"},
       {"move": "skill_1", "name": "Three-Beat Form", "p": "Three cuts, the last lifts them."},
       {"move": "skill_2", "name": "Evening Moon", "p": "Slips under a blow and cuts, even under a block."},
@@ -212,17 +212,17 @@
       {"list": ["**Nothing comes home** but what you brought, and a fighter's item.", "Blocks there drop nothing. Chests are empty.", "What you break there never touches the real world.", "Beds, portals and ender chests don't work.", "Climb. The fog is thinner high up."]},
       {"h": "The six places"},
       {"p": "Each is 1000 to 2500 blocks from the world's spawn, in a direction of its own. You are led to the one you picked. **Sneak and use** a talisman in the Hush to pick another. Once you have an item, the lights stop: go home."},
-      {"kv": "Gojo", "item": "jjk:blindfold", "p": "Seven Palms"},
+      {"kv": "Gojo", "item": "jjk:blindfold", "p": "The Unfallen Dome"},
       {"kv": "Yuji", "item": "jjk:cursed_finger", "p": "The Sealed Shrine"},
-      {"kv": "Yuta", "item": "jjk:cursed_ring", "p": "The Broken Mile"},
-      {"kv": "Hakari", "item": "jjk:scratch_off_ticket", "p": "Evening Line Station"},
-      {"kv": "Ryu", "item": "jjk:comb", "p": "The Last Course"},
-      {"kv": "Miwa", "item": "jjk:worn_katana", "p": "The Still Yard"},
+      {"kv": "Yuta", "item": "jjk:cursed_ring", "p": "The Roadside Vow"},
+      {"kv": "Hakari", "item": "jjk:scratch_off_ticket", "p": "The Gate of Odds"},
+      {"kv": "Ryu", "item": "jjk:comb", "p": "The Cold Counter"},
+      {"kv": "Miwa", "item": "jjk:worn_katana", "p": "The Cut Grove"},
       {"tip": "Lose an item to lava or let it vanish, and it is back in its place. Seen a scene already? Escape skips it, and you still get the item."},
-      {"h": "Pulling the finger"},
-      {"p": "Yuji's finger isn't just given. Go there with full hearts, **hold** the use key on the pedestal, and don't let go until you are nearly dead. It marks your hand."},
+      {"h": "Pulling it out"},
+      {"p": "None of them is just given. Each lies on a **pedestal**. Go there with full hearts, **hold** the use key on the pedestal, and don't let go until you are nearly dead. Every time you do, something lets go of it."},
       {"p": "Let go too soon and it was for nothing. Hold on too long and it kills you, and takes a mark back. Nothing you eat or wear helps. Listen to your heart."},
-      {"p": "After each mark it is cold until the next day. With **three marks**, the fourth pull brings it out."}
+      {"p": "After each mark it is cold until the next day. With **three marks**, the fourth pull brings it out, and you see what it remembers."}
     ]},
 
     {"id": "tree", "title": "Your tree", "icon": "minecraft:amethyst_cluster", "color": "7A4FC0", "blocks": [

@@ -224,9 +224,9 @@ public class DisasterTests {
                 did.merge(a, 1, Integer::sum);
                 told.append(' ').append(h.getTick()).append(a);
             }
-            n[1] = a.lands > 0 || b.it.hazards() > 0 || a == Act.ENTER || a == Act.SPENT ? 0 : n[1] + 1;
+            n[1] = a.lands > 0 || b.it.hazards() > 0 || a == Act.ENTER || a == Act.ARRIVE || a == Act.SPENT ? 0 : n[1] + 1;
             n[2] = Math.max(n[2], n[1]);
-            if (++n[0] < 700) return;
+            if (++n[0] < 880) return;
             long ways = did.keySet().stream().filter(x -> x.lands > 0).count();
             h.assertTrue(ways >= 3 && n[2] < 120, type + " at " + off + ": " + ways + " ways, " + n[2] + " ticks of nothing, now watching " + b.it.watched() + " of " + b.p.isAlive() + b.p.position().subtract(b.at) + ", is at " + b.it.position().subtract(b.at) + ":" + told);
             b.p.discard();
@@ -235,38 +235,38 @@ public class DisasterTests {
         });
     }
 
-    @GameTest(maxTicks = 760)
+    @GameTest(maxTicks = 940)
     public void jogoKeepsAtIt(GameTestHelper h) {
         keepsAtIt(h, ModEntities.JOGO, 6);
     }
 
-    @GameTest(maxTicks = 760)
+    @GameTest(maxTicks = 940)
     public void jogoKeepsAtItFromAfar(GameTestHelper h) {
         keepsAtIt(h, ModEntities.JOGO, 26);
     }
 
-    @GameTest(maxTicks = 760)
+    @GameTest(maxTicks = 940)
     public void hanamiKeepsAtIt(GameTestHelper h) {
         keepsAtIt(h, ModEntities.HANAMI, 6);
     }
 
-    @GameTest(maxTicks = 760)
+    @GameTest(maxTicks = 940)
     public void hanamiKeepsAtItFromAfar(GameTestHelper h) {
         keepsAtIt(h, ModEntities.HANAMI, 26);
     }
 
-    @GameTest(maxTicks = 760)
+    @GameTest(maxTicks = 940)
     public void dagonKeepsAtIt(GameTestHelper h) {
         keepsAtIt(h, ModEntities.DAGON, 6);
     }
 
-    @GameTest(maxTicks = 760)
+    @GameTest(maxTicks = 940)
     public void dagonKeepsAtItFromAfar(GameTestHelper h) {
         keepsAtIt(h, ModEntities.DAGON, 26);
     }
 
     /** Hurt enough he says who he is, and is somebody else from then on. */
-    @GameTest(maxTicks = 240)
+    @GameTest(maxTicks = 440)
     public void dagonIsGivenAName(GameTestHelper h) {
         Bout b = bout(h, ModEntities.DAGON);
         h.assertTrue(b.it.form() == 0, "Not yet");
@@ -406,6 +406,42 @@ public class DisasterTests {
             h.assertTrue(b.it.isRemoved(), "Gone");
             b.p.discard();
             h.succeed();
+        });
+    }
+
+    /** Not to be seen, nor touched, until somebody comes who never saw one; puts itself together before them; and never again for them. */
+    @GameTest(maxTicks = 520)
+    public void arrivesOnceForEverybody(GameTestHelper h) {
+        Bout b = bout(h, ModEntities.HANAMI);
+        // (Players made for a test pass for creative ones: it only has eyes for those once they have struck it.)
+        hit(h, b.it, b.p);
+        b.it.setHealth(b.it.getMaxHealth());
+        float whole = b.it.getHealth();
+        h.assertTrue(!Disaster.seen(b.p, b.it.element()), "They haven't met");
+        b.it.hide();
+        hit(h, b.it, b.p);
+        h.assertTrue(b.it.hides() && !b.it.isPickable() && b.it.getHealth() == whole, "There is nothing there to hit: " + b.it.getHealth());
+        b.it.set(Act.ENTER);
+        b.it.setMinds(true);
+        int[] n = {0, 0};
+        h.onEachTick(() -> {
+            b.p.setHealth(b.p.getMaxHealth());
+            if (b.it.act() == Act.ARRIVE) {
+                n[0]++;
+                h.assertTrue(n[1] == 0, "Once");
+                h.assertTrue(!b.it.hides() && Disaster.seen(b.p, b.it.element()), "They have seen it now");
+                hit(h, b.it, b.p);
+                h.assertTrue(b.it.getHealth() == whole && b.p.getHealth() == b.p.getMaxHealth(), "And nobody is hurt meanwhile");
+            } else if (n[0] > 0) {
+                if (n[1]++ == 0) {
+                    h.assertTrue(Math.abs(n[0] - Act.ARRIVE.ticks) <= 2, "All of it: " + n[0]);
+                    b.it.set(Act.ENTER);
+                } else if (n[1] > 40) {
+                    b.p.discard();
+                    b.it.discard();
+                    h.succeed();
+                }
+            }
         });
     }
 }

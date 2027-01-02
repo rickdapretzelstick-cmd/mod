@@ -8,8 +8,13 @@ public enum Act {
     WATCH("", 16),
     /** From one place to another: it gathers itself, and is there ({@link Disaster#slips}). */
     GLIDE("glide", 15, 5),
-    /** The first you see of it. */
-    ENTER("taunt", 56), TAUNT("taunt", 54), LAUGH("laugh", 42),
+    /** You have met. */
+    ENTER("taunt", 24),
+    /**
+     * The first anybody ever sees of it: there is nothing there, and the fire, the wood, the sea comes up out of the ground and heaps up; out of that
+     * it puts itself together ({@link Disaster#built}); at the first of these it is there, and says so; and at the second it comes down to you.
+     */
+    ARRIVE("arrive", 196, 120, 176), TAUNT("taunt", 54), LAUGH("laugh", 42),
     /** One hand. */
     CAST("cast", 20, 10),
     /** Hand after hand. */

@@ -260,6 +260,18 @@ public final class SanctumClient {
     static LivingEntity ghost(ClientLevel level, Scene.Person who, int id, Vec3 at, float yaw) {
         if (!(EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.EVENT) instanceof LivingEntity body)) return null;
         dress(body, who);
+        return stands(level, body, id, at, yaw);
+    }
+
+    /** Oneself, seen from outside. */
+    @Nullable
+    static LivingEntity self(ClientLevel level, net.minecraft.client.player.LocalPlayer me, int id, Vec3 at, float yaw) {
+        if (!(EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.EVENT) instanceof LivingEntity body)) return null;
+        body.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(me.getGameProfile()));
+        return stands(level, body, id, at, yaw);
+    }
+
+    private static LivingEntity stands(ClientLevel level, LivingEntity body, int id, Vec3 at, float yaw) {
         body.setId(id);
         body.setNoGravity(true);
         body.noPhysics = true;

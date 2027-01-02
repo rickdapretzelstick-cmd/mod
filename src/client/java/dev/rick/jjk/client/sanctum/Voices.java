@@ -37,10 +37,14 @@ public final class Voices {
 
     /** The next letter of {@code l}, if one came out since {@code was} that makes a sound. */
     static boolean line(ClientLevel level, Scene scene, Scene.Line l, int was, int t) {
+        return line(level, scene.voice(l.color()), l, was, t);
+    }
+
+    static boolean line(ClientLevel level, Scene.Voice voice, Scene.Line l, int was, int t) {
         for (int i = l.said(was); i < l.said(t); i++) {
             char c = Character.toLowerCase(l.text().charAt(i));
             if (!Character.isLetter(c)) continue;
-            blip(level, scene.voice(l.color()), c, l.text(), i);
+            blip(level, voice, c, l.text(), i);
             return true;
         }
         return false;

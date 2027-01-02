@@ -82,6 +82,11 @@ final class ScenePieces {
 
     /** A thing lying, standing or flying there, turned by {@code turn} (within the place), {@code size} blocks across. */
     static void item(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, ItemStack stack, Vec3 where, Quaternionfc turn, float size) {
+        item(c, ps, cam, level, s, stack, where, turn, size, 0);
+    }
+
+    /** {@code mark}: what it goes into the silhouette buffer as (hush/HushLook.mark); 0: not at all. */
+    static void item(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, ItemStack stack, Vec3 where, Quaternionfc turn, float size, int mark) {
         Vec3 at = s.at(where);
         ItemStackRenderState r = new ItemStackRenderState();
         Minecraft.getInstance().getItemModelResolver().updateForTopItem(r, stack, ItemDisplayContext.NONE, level, null, 0);
@@ -90,7 +95,7 @@ final class ScenePieces {
         ps.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())).mul(turn));
         ps.scale(size, size, size);
-        r.submit(ps, c, light, OverlayTexture.NO_OVERLAY, 0);
+        r.submit(ps, c, light, OverlayTexture.NO_OVERLAY, mark);
         ps.popPose();
     }
 

@@ -71,6 +71,8 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             GAUGE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT), WHOLE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT),
             /** How far what it is pouring out gets, just now; 0: it isn't. */
             BEAM = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT);
+    /** There is nothing there, yet. */
+    private static final EntityDataAccessor<Boolean> HIDES = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.BOOLEAN);
 
     protected int left = 20, did, rest;
     /** What an act is for, this time. */
@@ -149,6 +151,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         b.define(GAUGE, 0f);
         b.define(WHOLE, 1f);
         b.define(BEAM, 0f);
+        b.define(HIDES, false);
     }
 
     @Override
@@ -230,6 +233,30 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     public void setMinds(boolean m) {
         minds = m;
         if (m && !met) set(Act.ENTER);
+    }
+
+    /** Nobody is to see it before it arrives. */
+    public void hide() {
+        entityData.set(HIDES, true);
+    }
+
+    public boolean hides() {
+        return entityData.get(HIDES);
+    }
+
+    /** Whether {@code p} has seen one of them arrive. */
+    public static boolean seen(Player p, Element e) {
+        return p.getAttachedOrElse(ModAttachments.TAUNTED, List.of()).contains("disaster/" + e.id);
+    }
+
+    /** How much of it has put itself together, {@code t} into {@link Act#ARRIVE}. */
+    public static float built(float t) {
+        return Mth.clamp((t - 54) / 62, 0, 1);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !hides() && super.isPickable();
     }
 
     public boolean minds() {
@@ -378,6 +405,10 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (hides() && !minds) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         LivingEntity who = level.getNearestPlayer(getX(), getY(), getZ(), SEES, e -> e instanceof Player p && p.isAlive() && !p.isSpectator() && (!p.isCreative() || !minds || hurtBy == p));
         entityData.set(WATCHED, who == null ? 0 : who.getId());
         entityData.set(WHOLE, getHealth() / getMaxHealth());
@@ -396,7 +427,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             if (down()) loses(level);
             else sends(level, who);
             double far = who.position().subtract(position()).horizontalDistance();
-            if (a == Act.ENTER) enters(who);
+            if (a == Act.ENTER || a == Act.ARRIVE) enters(who);
             else works(level, who, a);
             if (left <= 0 && act() == a && turnOver(a)) {
                 if (!minds) set(Act.WATCH);
@@ -416,17 +447,20 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void enters(LivingEntity who) {
         met = true;
         if (did != 1 || !(who instanceof Player)) return;
-        String mark = "disaster/" + element().id;
-        List<String> seen = who.getAttachedOrElse(ModAttachments.TAUNTED, List.of());
-        if (seen.contains(mark)) {
-            left = 24;
-            return;
+        boolean hid = hides(), first = false;
+        if (act() == Act.ARRIVE) return;
+        // (Everybody who is there for it sees it, and every one of them only once.)
+        for (Player p : level().players()) {
+            if (p.distanceTo(this) > SEES || !p.isAlive() || p.isSpectator() || seen(p, element())) continue;
+            first = true;
+            List<String> all = new ArrayList<>(p.getAttachedOrElse(ModAttachments.TAUNTED, List.of()));
+            all.add("disaster/" + element().id);
+            p.setAttached(ModAttachments.TAUNTED, List.copyOf(all));
+            Statuses.apply(p, CombatStatus.TOYED, Act.ARRIVE.ticks);
+            Statuses.apply(p, CombatStatus.DREAD, Act.ARRIVE.ticks);
         }
-        List<String> all = new ArrayList<>(seen);
-        all.add(mark);
-        who.setAttached(ModAttachments.TAUNTED, List.copyOf(all));
-        Statuses.apply(who, CombatStatus.TOYED, Act.ENTER.ticks);
-        Statuses.apply(who, CombatStatus.DREAD, Act.ENTER.ticks);
+        if (first || hid) set(Act.ARRIVE);
+        entityData.set(HIDES, false);
     }
 
     /** Whatever it has in hand. */
@@ -551,7 +585,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void moves(ServerLevel level, @Nullable LivingEntity who) {
         Act a = act();
         Vec3 v = Vec3.ZERO;
-        double over = down() ? 0 : Math.max(hover(), lifts(a));
+        double over = down() ? 0 : a == Act.ARRIVE ? hangs(did) : Math.max(hover(), lifts(a));
         if (a == Act.GLIDE) {
             if (did == a.lands) slips(level, to);
         } else if (a == Act.DIVE && who != null) {
@@ -580,7 +614,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         double up = g == from ? -4 : g.y + over - getY();
         // (Over an edge it comes down like anybody.)
         double vy = Math.abs(up) < 0.02 ? 0 : Mth.clamp(up * 0.35, down() ? -0.7 : -0.45, 0.4);
-        if (lifts(a) > 0) vy = Mth.clamp(up * 0.3, -0.45, 0.75);
+        if (lifts(a) > 0 || a == Act.ARRIVE) vy = Mth.clamp(up * 0.3, -0.45, 0.75);
         setDeltaMovement(v.x, vy, v.z);
         resetFallDistance();
     }
@@ -594,6 +628,12 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private int coming(Act a) {
         for (int b : a.beats) if (b >= did) return b - did + 1;
         return 0;
+    }
+
+    /** It hangs in the air while it is being made, and for as long as it is looked at; then it comes down. */
+    private double hangs(int t) {
+        double k = Mth.clamp((t - 30) / 50.0, 0, 1) * Mth.clamp((Act.ARRIVE.beats[1] + 8 - t) / 12.0, 0, 1);
+        return Mth.lerp(k * k * (3 - 2 * k), hover(), 2.2);
     }
 
     /** How far off the ground it takes itself for that. */
@@ -784,7 +824,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, amount);
         Act a = act();
         Entity by = source.getEntity();
-        if (a == Act.DOWN || finished || by == this || by instanceof Disaster || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_DROWNING)) return false;
+        if (a == Act.DOWN || a == Act.ARRIVE || hides() || finished || by == this || by instanceof Disaster || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_DROWNING)) return false;
         if (a == Act.RAGE || a == Act.ENTER) amount *= 0.35f;
         if (a == Act.SPENT) amount *= 1.4f;
         else amount = takes(level, source, by, amount);

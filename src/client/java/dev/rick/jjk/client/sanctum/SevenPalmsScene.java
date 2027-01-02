@@ -366,7 +366,7 @@ final class SevenPalmsScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HIS = 0xFFFFC890, HERS = 0xFFBFE0FF, THEIRS = 0xFFF09080;
+    static final int HIS = 0xFFFFC890, HERS = 0xFFBFE0FF, THEIRS = 0xFFF09080;
 
     @Override
     Voice voice(int color) {

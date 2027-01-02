@@ -254,11 +254,7 @@ public final class Pulls {
         tell(q, counts ? RestPayload.MARKED : RestPayload.LET_GO);
         if (!there || !q.p.isAlive()) return;
         Anim.play(q.p, counts ? "rest_marked" : q.age < GRIP ? "" : "rest_slip");
-        if (counts) say(q.p, switch (q.marks) {
-            case 0 -> "It has burned something into your hand. It sits a little looser.";
-            case 1 -> "A second mark. It knows your grip now.";
-            default -> "The third. It will come, if you don't let go again.";
-        });
+        if (counts) say(q.p, q.rest.says(q.marks));
         else if (q.age >= GRIP && q.marks < Mark.WHOLE) say(q.p, "You let go too soon. It never noticed you.");
     }
 

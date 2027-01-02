@@ -2,24 +2,5 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "jjk:item/cursed_finger"
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        -90,
-        0,
-        45
-      ],
-      "translation": [
-        0,
-        1.5,
-        -2.5
-      ],
-      "scale": [
-        0.4,
-        0.4,
-        0.4
-      ]
-    }
   }
 }

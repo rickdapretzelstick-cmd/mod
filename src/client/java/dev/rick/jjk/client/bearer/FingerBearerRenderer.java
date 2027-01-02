@@ -2,6 +2,7 @@ package dev.rick.jjk.client.bearer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
+import dev.rick.jjk.bearer.Bout;
 import dev.rick.jjk.bearer.FingerBearer;
 import dev.rick.jjk.bearer.FingerBearer.Mood;
 import dev.rick.jjk.client.anim.ClientAnimations;
@@ -10,6 +11,8 @@ import dev.rick.jjk.client.fx.ClientFx;
 import dev.rick.jjk.client.fx.VoxelBeams;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.model.BbModel;
+import dev.rick.jjk.client.model.Gathers;
+import dev.rick.jjk.client.render.Cubes;
 import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.registry.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -50,7 +53,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         /** Where what is in its hand is, from its feet; how much of that there is; and, once it has let go, which way and how far. */
         @org.jetbrains.annotations.Nullable public Vec3 hand;
         public Vec3 aim = Vec3.ZERO, eye = Vec3.ZERO;
-        public float held, open, length, clock;
+        public float held, open, length, clock, arrives;
         public boolean hits;
         @org.jetbrains.annotations.Nullable Wounds wounds;
     }
@@ -103,7 +106,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
     @Override
     protected boolean affectedByCulling(FingerBearer e) {
         Known k = known.get(e.getId());
-        return k == null || k.gone == e.gone && k.phasing.over() && e.mood() != Mood.BLAST && e.mood() != Mood.POUR;
+        return k == null || k.gone == e.gone && k.phasing.over() && e.mood() != Mood.BLAST && e.mood() != Mood.POUR && e.mood() != Mood.ARRIVE;
     }
 
     @Override
@@ -130,9 +133,10 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         w.loom = mood == Mood.LOOM && far < FingerBearer.NEAR + 0.6;
         float since = e.tickCount + partial - k.still;
         boolean cold = e.cold();
+        s.arrives = mood == k.mood ? since : 0;
         w.still = mood == Mood.WATCH && who != null || mood == Mood.TURN;
         // (Dead still it goes on smiling at you. Until it doesn't.)
-        w.glee = mood == Mood.LAUGH || mood == Mood.RISE ? 1 : cold || mood == Mood.TURN || mood == Mood.REEL || mood == Mood.DOWN || mood == Mood.PHASE ? 0 : mood == Mood.TAUNT && since > 52 || mood == Mood.BLAST && since > FingerBearer.FIRES ? 0.3f : mood == Mood.WATCH ? who == null ? 0 : 0.72f : mood == Mood.STROLL || mood == Mood.BLAST ? 0.75f : 1;
+        w.glee = mood == Mood.LAUGH || mood == Mood.RISE || mood == Mood.ARRIVE && since > Bout.WAKES ? 1 : mood == Mood.ARRIVE ? 0 : cold || mood == Mood.TURN || mood == Mood.REEL || mood == Mood.DOWN || mood == Mood.PHASE ? 0 : mood == Mood.TAUNT && since > 52 || mood == Mood.BLAST && since > FingerBearer.FIRES ? 0.3f : mood == Mood.WATCH ? who == null ? 0 : 0.72f : mood == Mood.STROLL || mood == Mood.BLAST ? 0.75f : 1;
         w.cold = mood == Mood.PHASE || cold || mood == Mood.TURN ? 1 : 0;
         w.fear = mood == Mood.DOWN ? 0.9f : 0;
         w.grip = mood == Mood.SLIP || mood == Mood.JAB || mood == Mood.STOP || mood == Mood.CATCH || mood == Mood.REEL ? 1.1f : 0.5f;
@@ -431,12 +435,49 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         if (hard > 0.6f) ClientFx.distanceShake(at, 12, 0.18f * hard);
     }
 
+    /** One of Sukuna's fingers, in the air; and what comes down to it, goes round it, and is used up. {@code ps}: where it will stand. */
+    private static void spite(SubmitNodeCollector c, PoseStack ps, float t) {
+        float in = Mth.clamp((t - 8) / 34, 0, 1), built = Bout.built(t), thin = 1 - Mth.clamp((t - 84) / 24, 0, 1);
+        Cubes.draw(c, ps, pen -> {
+            // It: three joints, bent a little, and the nail.
+            float y0 = 1.25f, beat = 1 + 0.10f * Math.max(0, Mth.sin(t * 0.55f));
+            if (built < 0.75f) for (int i = 0; i < 9; i++) {
+                float y = i * 0.055f, x = 0.035f * Mth.sin(i * 0.5f) * 2, w = i == 2 || i == 5 ? 0.052f : 0.045f - 0.0015f * i;
+                pen.cube(x, y0 + y, 0, w * beat, i % 3 == 2 ? 0x8A2A34 : 0xC05048);
+                if (i > 6) pen.cube(x, y0 + y, -0.030f, w * 0.7f, 0x140408);
+            }
+            if (thin <= 0 || in <= 0) return;
+            for (int w = 0; w < 6; w++) {
+                // Down out of the dark up there, and round, and in.
+                for (float k = 0; k < in; k += 0.012f) {
+                    float a = w * 1.0472f + k * 7.5f - t * 0.10f, r = 0.55f + 3.4f * (1 - k) * (1 - k) + 0.12f * Mth.sin(k * 20 - t * 0.5f), y = 1.45f + 9 * (1 - k) * (1 - k) * (1 - k) + 0.5f * Mth.sin(w * 2 + t * 0.07f) * k, v = Cubes.hash(Mth.floor(k * 84 + t * 0.9f) * 7 + w, 161), h = (0.07f + 0.11f * k) * thin * (0.7f + 0.6f * v);
+                    pen.cube(Mth.cos(a) * r, y, Mth.sin(a) * r, h, v < 0.14f ? 0xFF6A78 : v < 0.45f ? 0xC01838 : v < 0.74f ? 0x5A0C58 : 0x14040E);
+                }
+            }
+            // What has come already goes round it.
+            int n = 260;
+            for (int i = 0; i < n * in; i++) {
+                float v = Cubes.hash(i, 162), y = 1 - 2 * (i + 0.5f) / n, r = Mth.sqrt(1 - y * y), a = i * 2.39996f - t * (0.10f + 0.10f * v);
+                if (0.5f - 0.5f * y < built || v < 0.25f) continue;
+                float rr = (1.15f + 0.16f * Mth.sin(a * 3 + t * 0.4f)) * in;
+                pen.cube(Mth.cos(a) * r * rr, 1.4f - y * rr * 1.15f, Mth.sin(a) * r * rr, 0.05f + 0.07f * v, v > 0.9f ? 0xFF6A78 : v > 0.66f ? 0xC01838 : v > 0.45f ? 0x5A0C58 : 0x14040E);
+            }
+        });
+    }
+
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
         BbModel model = BbModels.get(NAME);
         if (model == null) return;
         // (As pale as it is, it is the one thing you can make out in the dark.)
         int light = net.minecraft.util.LightCoordsUtil.pack(Math.max(11, net.minecraft.util.LightCoordsUtil.block(s.lightCoords)), net.minecraft.util.LightCoordsUtil.sky(s.lightCoords));
+        if (s.mood == Mood.ARRIVE && s.arrives < Bout.WAKES) {
+            float built = Bout.built(s.arrives);
+            spite(c, ps, s.arrives);
+            if (built > 0) Phasing.gathers(ps, c, model, s.pose, s.yaw, new Gathers.Look(2.3f, built, 2.2f, new int[] {0xFFD0C0, 0xE02840, 0x5A0A40}, WHITE_U, WHITE_V, 77), SKIN, light);
+            super.submit(s, ps, c, cam);
+            return;
+        }
         Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
         // (Its shape, for an impact frame: whose fist it was.)
         Grip.own(s.mood, s.at, ps, c, light);

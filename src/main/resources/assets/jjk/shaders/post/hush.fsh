@@ -54,6 +54,8 @@ vec3 grade(vec3 c, float kept) {
 // A body that keeps its colour is marked with how far off it is: none of it shows on a wall it is behind.
 float kept(vec2 uv, float far) {
     vec4 m = texture(MaskSampler, uv);
+    // (What can be seen through has no depth of its own: what is behind it, or it, is what is there.)
+    if (m.a > 0.5 && m.g > 0.5) return 0.9 * smoothstep(1.1, 0.7, m.r * 255.0 / 4.0 - far);
     return m.a < 0.5 ? 0.0 : 1.0 - smoothstep(1.3, 1.9, abs(far - m.r * 255.0 / 4.0));
 }
 

@@ -90,8 +90,12 @@ public final class HushLook {
 
     /** The mark {@code e} goes into the silhouette buffer as: how far off it is. 0: it goes grey with the rest. */
     public static int mark(Entity e, float partial) {
-        if (!keeps(e)) return 0;
-        double d = e.getPosition(partial).add(0, e.getBbHeight() / 2, 0).distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position());
+        return keeps(e) ? mark(e.getPosition(partial).add(0, e.getBbHeight() / 2, 0)) : 0;
+    }
+
+    /** As that, for something that is only drawn, at {@code at}. */
+    public static int mark(Vec3 at) {
+        double d = at.distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position());
         return d > KEEPS ? 0 : 0xFF000000 | Mth.clamp((int) Math.round(d * 4), 1, 255) << 16;
     }
 

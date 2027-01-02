@@ -2,24 +2,5 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "jjk:item/comb"
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        165,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        -1.5,
-        0
-      ],
-      "scale": [
-        0.42,
-        0.42,
-        0.42
-      ]
-    }
   }
 }
