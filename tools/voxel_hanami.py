@@ -228,6 +228,79 @@ def shin():
 AT = dict(D.LEGS) | {'torso': (0, 20.2, .4), 'neck': (0, 27.4, .4), 'head': (0, 29.3, .0), 'jaw': (0, 30.5, -.9), 'arm_left': (4.45, 26.6, .4), 'forearm_left': (5.5, 20.6, .6), 'hand_left': (6.05, 14.6, -.1)}
 
 
+def veins(flesh, seed, forks):
+    """Like lightning down it, or a root: one from end to end that never goes straight, and others off that, each thinner than what it came from."""
+    def on(p):
+        a, y = np.arctan2(p[:, 0], -p[:, 2]), p[:, 1]
+        jag = lambda v, k: k * (2 * np.abs((v * .42 + seed) % 1 - .5) - .5) + .18 * np.sin(v * 3.1 + seed)  # noqa: E731
+        near = lambda b, w: np.abs((a - b + np.pi) % (2 * np.pi) - np.pi) * np.hypot(p[:, 0], p[:, 2]) - w  # noqa: E731
+        d = np.minimum(near(.7 + jag(y, .9), .20), near(-2.2 + jag(y + 1.1, .9), .17))
+        if forks:
+            for i in range(5):
+                top = -.2 - 1.35 * i
+                down = top - y
+                side = 1 if i % 2 else -1
+                for root in (.7, -2.2):
+                    went = np.clip(down, 0, 2)
+                    b = root + jag(np.full_like(y, top), .9) + side * (went * .62 + .16 * np.sin(went * 5 + i))
+                    d = np.minimum(d, np.where((down > 0) & (down < 1.9), near(b, .15 - .05 * went), 9))
+        return d
+    return lambda p: np.maximum(flesh(p) - .03, on(p))
+
+
+BUD = (4.9, 28.3, .5)
+
+
+def cup():
+    """What it grows out of: wood, in leaves."""
+    def leaf(p):
+        d = np.full(len(p), 9.)
+        for i in range(5):
+            a = i * 1.257 + .3
+            x, z = p[:, 0] * np.cos(a) + p[:, 2] * np.sin(a), -p[:, 0] * np.sin(a) + p[:, 2] * np.cos(a)
+            k = np.clip((p[:, 1] + .2) / 1.1, 0, 1)
+            d = np.minimum(d, np.max([np.hypot(x - 1.05 - .30 * np.sin(k * 3), z * .8) - .52 * (1 - k * .8), -.3 - p[:, 1], p[:, 1] - .9], 0))
+        return d
+    q = Part((-2.2, -1.9, -2.2), (2.2, 1.6, 2.2)).add(WOOD, lambda p: join(ball(p, (0, -.5, 0), (1.15, .85, 1.15)), rod(p, (-.3, -1.8, 0), (0, -.4, 0), 1.2, .8), k=.5), lambda p: .05 - .4 * groove(np.arctan2(p[:, 0], p[:, 2]) * 1.4, .7, .2))
+    q.add(OLIVE, leaf, -.45)
+    q.cell = .14
+    return q
+
+
+# The flower itself is the one that hangs in the lush caves, the other way up and red: four wide petals with a point. Each is in three pieces with a hinge
+# between them, so that it can be shut (client/disaster/DisasterRenderer) round what is in the middle of it.
+PETAL_AT = (0, 1.25, 2.45, 3.6)
+_half = PchipInterpolator([-.3, 0, .5, 1.1, 1.6, 2.2, 2.9, 3.35, 3.62], [.45, .62, 1.12, 1.42, 1.36, .98, .58, .30, .10])
+
+
+def petal(i):
+    """One of those pieces, its hinge at 0: outward is ahead of it, and it is hollow on the inside."""
+    low, high = PETAL_AT[i], PETAL_AT[i + 1]
+
+    def form(p):
+        y = p[:, 1] + low
+        edge = (np.abs(p[:, 0]) - _half(np.clip(y, -.3, 3.62))) * .8
+        skin = np.abs(p[:, 2] + .55 - .26 * p[:, 0] ** 2) - .15
+        return np.max([edge, skin, low - .12 - y, y - high - (.10 if i < 2 else 0)], 0)
+
+    def tone(p):
+        y, x = p[:, 1] + low, np.abs(p[:, 0])
+        rim = _half(np.clip(y, -.3, 3.62)) - x
+        t = np.interp(y, [0, .7, 1.4, 2.5, 3.6], [-.95, -.75, -.42, -.18, -.35]) - .30 * (rim < .24) + .16 * ((x > .34) & (x < .72)) - .12 * (x < .14)
+        return t + .05 * noise(p, 3)
+    q = Part((-1.7, -.4, -1.1), (1.7, high - low + .3, .6)).add(PETAL, form, tone)
+    q.cell = .15
+    return q
+
+
+def stamens():
+    def form(p):
+        return np.min([rod(p, (0, -.1, 0), (.42 * np.cos(a), 1.0, .42 * np.sin(a)), .10, .07) for a in np.arange(5) * 1.257] + [np.minimum(9, ball(p, (.42 * np.cos(a), 1.05, .42 * np.sin(a)), .17)) for a in np.arange(5) * 1.257] + [ball(p, (0, 0, 0), .42)], 0)
+    q = Part((-.9, -.5, -.9), (.9, 1.4, .9)).add(WRAP, form, -.1)
+    q.cell = .12
+    return q
+
+
 def sculpt():
     trunk = {'body': hips(), 'torso': torso(), 'neck': neck(), 'head': head(), 'jaw': bigger(fb.jaw()), 'teeth': bigger(fb.teeth(True)), 'teeth_low': bigger(fb.teeth(False))}
     trunk['jaw'].forms = [(c, f, t) for c, f, t in trunk['jaw'].forms if c != PINK]
@@ -238,25 +311,34 @@ def sculpt():
     hang = [('wrap_shoulder', 'torso', (1.5, 27, .4), fb._moved(shawl(), np.array([-1.5, -27, -.4]))), ('cloth', 'body', (-.3, 19.0, -2.75), tail(3.6, False, False)), ('cloth_tip', 'cloth', (-.3, 15.4, -2.75), tail(3.4, True, False)), ('sash', 'body', (-.9, 19.0, -2.7), fb.slim(tail(4.6, True, False), .8))]
     limbs = dict(arm=limb(fb.upper, 1.42, .7), forearm=limb(fb.fore, 1.45, 2.9), hand=lambda: fist(), big=1.34, leg=lambda: trousers(fb.slim(fb.thigh(), 1.06, 1.08), .55), shin=shin, foot=lambda: fb.slim(fb.foot(), 1.12))
     bones, parts = D.sculpt(AT, D.REST, trunk, limbs, hang, face)
-    # The arm it keeps under that cloth is wood from the shoulder down, and there is a bud in the back of it.
-    for n in ('arm_left', 'forearm_left', 'hand_left'):
+    # The arm it keeps under that cloth is the other way about: black, from the shoulder to the ends of its claws, and what is drawn on it is white.
+    for i, n in enumerate(('arm_left', 'forearm_left', 'hand_left')):
         q = parts[n][0]
-        bark = lambda p: .10 - .45 * groove(np.arctan2(p[:, 0], p[:, 2]) * 1.3 + .35 * np.sin(p[:, 1] * 1.1), .62, .2) + .08 * noise(p, 3)  # noqa: E731
-        q.forms = [(WOOD, f, bark) for c, f, t in q.forms if c == SKIN]
+        flesh = next(f for c, f, t in q.forms if c == SKIN)
+        q.forms = [(INK, flesh, lambda p: .16 - .22 * groove(np.arctan2(p[:, 0], p[:, 2]) * 1.3 + .35 * np.sin(p[:, 1] * 1.1), .62, .2) + .05 * noise(p, 3))]
+        q.add(WRAP, veins(flesh, 4.0 + 1.7 * i, n != 'hand_left'), .05)
     for n in bones:
         if n.endswith(tuple('123456')) and '_left_' in n:
             q = parts[n][0]
-            q.forms = [(WOOD, f, t) for c, f, t in q.forms]
+            q.forms = [(INK, f, t) for c, f, t in q.forms]
     for n, to, low in (('arm_left', 'forearm_left', False), ('forearm_left', 'hand_left', True)):
         a = np.array(AT[n])
         bones['wrap_' + n[:-5]] = (tuple(a), (0, 0, 0), n)
         parts['wrap_' + n[:-5]] = (wrap(float(np.linalg.norm(np.array(AT[to]) - a)), low), parts[n][1], a)
-    at = np.array(AT['hand_left']) + (.5, 1.1, .5)
-    petal = lambda p: np.min([ball(p - .34 * np.array([np.sin(i * 1.257), np.cos(i * 1.257), 0]), (0, 0, .1), (.30, .30, .20)) for i in range(5)], 0)  # noqa: E731
-    bud = Part((-.9, -.9, -.6), (.9, .9, .7)).add(OLIVE, lambda p: ball(p, (0, 0, 0), (.62, .62, .25))).add(PETAL, petal, .12).add(WRAP, lambda p: ball(p, (0, 0, .24), .18), .1)
-    bud.cell = .10
-    bones['flower'] = (tuple(at), (0, 0, 0), 'forearm_left')
-    parts['flower'] = (bud, np.eye(3), at)
+    # And what stands on that shoulder: shut, until it has been given something.
+    at = np.array(BUD)
+    bones['bud'] = (tuple(at), (0, 0, 0), 'torso')
+    parts['bud'] = (cup(), np.eye(3), at)
+    c = at + (0, .5, 0)
+    bones['flower'] = (tuple(c), (0, 0, 0), 'bud')
+    parts['flower'] = (stamens(), np.eye(3), c)
+    for i in range(4):
+        up = 'flower'
+        for j, n in enumerate(('', '_mid', '_tip')):
+            o = c + (0, PETAL_AT[j], 0)
+            bones['petal_%d%s' % (i + 1, n)] = (tuple(o), (0, 45 + 90 * i, 0) if j == 0 else (0, 0, 0), up)
+            parts['petal_%d%s' % (i + 1, n)] = (petal(j), np.eye(3), o)
+            up = 'petal_%d%s' % (i + 1, n)
     return bones, parts
 
 

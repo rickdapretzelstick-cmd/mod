@@ -47,6 +47,8 @@ public final class Alive {
         public boolean still;
         /** It has eyes for nobody else: none of its habits now. */
         public boolean minds;
+        /** It faces that way now (degrees), its feet and all, whatever it would rather; if it is a number. */
+        public float whirl = Float.NaN;
         /** How fast a clip gets hold of it (a tick). */
         public float grip = 0.45f;
         /** Right over somebody, looking straight down at them. It doesn't bend to anybody. */
@@ -101,7 +103,7 @@ public final class Alive {
 
     private float last = Float.NaN, clock, facing, over;
     private Vec3 was = Vec3.ZERO, speed = Vec3.ZERO, push = Vec3.ZERO;
-    private boolean turning;
+    private boolean turning, whirling;
     private float waited;
 
     private final Spring hipX = new Spring(0.16f, 0.62f), hipY = new Spring(0.22f, 0.60f), hipZ = new Spring(0.16f, 0.62f);
@@ -250,6 +252,7 @@ public final class Alive {
         w.fear = real.fear;
         w.loom = real.loom;
         w.minds = real.minds;
+        w.whirl = real.whirl;
         w.glee = real.glee;
         w.still = real.still;
         w.cold = real.cold;
@@ -267,6 +270,7 @@ public final class Alive {
         // (Asked twice in no time: the same answer.)
         if (dt > 0.01f) {
             last = now;
+            whirls(w, dt);
             Vec3 v = w.at.subtract(was).scale(1 / dt);
             Vec3 from = was, sped = speed;
             was = w.at;
@@ -285,6 +289,50 @@ public final class Alive {
         body(w, model);
         if (clip == null || over < 0.01f) return posing();
         return mixed(model, clip, over, whole);
+    }
+
+    /** Round it goes, all of it at once, on the balls of its feet: they don't step. Its eyes stay where they are. */
+    private void whirls(World w, float dt) {
+        if (Float.isNaN(w.whirl)) {
+            whirling = false;
+            return;
+        }
+        float by = Mth.wrapDegrees(w.whirl - facing);
+        facing = Mth.wrapDegrees(w.whirl);
+        for (Foot f : feet) {
+            if (f.up) {
+                f.up = false;
+                f.at = w.ground.apply(f.to);
+            }
+            Vector3f d = f.at.subtract(w.at).toVector3f().rotateY(-by * Mth.DEG_TO_RAD);
+            f.at = w.at.add(d.x, d.y, d.z);
+            f.yaw += by;
+            f.since = 0;
+        }
+        float seen = headY.x + chestY.x, left = seen - by, k = Math.abs(seen) < 1 || left * seen < 0 ? 0 : Math.min(1, left / seen);
+        if (Math.abs(by) > 2 * dt) {
+            headY.x *= k;
+            chestY.x *= k;
+            headY.v = chestY.v = 0;
+        }
+        boolean fast = Math.abs(by) > 14 * dt;
+        if (fast && !whirling) {
+            // Everything that hangs off it flies out.
+            for (int i = 0; i < 2; i++) {
+                armZ[i].v += 11;
+                fore[i].v -= 5;
+            }
+            cloth.v -= 9;
+            back.v += 9;
+        }
+        if (fast) for (Foot f : feet) f.pitch += (7 - f.pitch) * Math.min(1, dt * 0.8f);
+        if (!fast && whirling) {
+            // And there it stands.
+            hipY.v -= 1.1f;
+            for (int i = 0; i < 2; i++) armZ[i].v -= 6;
+            w.step.accept(feet[by < 0 ? L : R].at, 0.9f);
+        }
+        whirling = fast;
     }
 
     private void start(World w) {
@@ -317,7 +365,7 @@ public final class Alive {
         float off = Mth.wrapDegrees(w.yaw - facing);
         waited = Math.abs(off) > 14 ? waited + h : 0;
         if (Math.abs(off) > 40 || waited > 26 || moving && Math.abs(off) > 8) turning = true;
-        if (Math.abs(off) < 3) turning = false;
+        if (Math.abs(off) < 3 || !Float.isNaN(w.whirl)) turning = false;
         if (turning) facing = Mth.wrapDegrees(facing + Mth.clamp(off * 0.16f, -11, 11) * h);
 
         habits(w, h, moving);

@@ -9,20 +9,29 @@ import dev.rick.jjk.client.render.Cubes;
 import dev.rick.jjk.disaster.Act;
 import dev.rick.jjk.disaster.Disaster;
 import dev.rick.jjk.disaster.Element;
+import dev.rick.jjk.disaster.Hanami;
 import dev.rick.jjk.disaster.Hazard;
 import dev.rick.jjk.disaster.Hazard.Kind;
 import dev.rick.jjk.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What the three disasters set going ({@link Hazard}), in cubes: lava, roots, the sea. Where each is at any moment is the server's own reckoning, so
@@ -33,6 +42,8 @@ public final class DisasterFx {
     private static final int BARK = 0x6A4A30, BARK_PALE = 0xA98258, BARK_DARK = 0x3A2818, MOSS = 0x5E9A3E;
     private static final int SEA = 0x3A92E0, SEA_PALE = 0x8AD4FA, SEA_DEEP = 0x1C5CB0, FOAM = 0xF0FCFF;
     private static final int[] PETALS = {0xFFB9D4, 0xFFFFFF, 0xFFE27A, 0xC7A6FF, 0xFF8FB8};
+    /** (What stands on its shoulder, and all that comes out of it.) */
+    private static final int[] REDS = {0xA8193F, 0xFFF0F2, 0xE4557A, 0xCC2F54, 0x7A0F2C};
 
     /** One of them, going. */
     private static final class Going {
@@ -187,6 +198,12 @@ public final class DisasterFx {
             }
             case "unveil" -> {
                 // (That cloth, in strips; it takes its time coming down.)
+                for (int k = 0; k < 15; k++) {
+                    // Each of them one behind the other, so that it is a ribbon for as long as it is in the air.
+                    Vec3 from = pos.add(some(0.35)), go = dir.scale(-0.10 - 0.16 * R.nextDouble()).add(some(0.11)).add(-dir.z * 0.10, 0.10 + 0.08 * R.nextDouble(), dir.x * 0.10), curl = some(0.022);
+                    int n = 7 + R.nextInt(8), life = 46 + R.nextInt(36);
+                    for (int i = 0; i < n; i++) Voxels.loose(from.subtract(go.scale(i * 0.55)), go.add(curl.scale(i * 0.35)), 0.105f - 0.005f * i, i % 4 == 3 ? 0xCFCBC0 : 0xF6F4EC, 0xD8D4C8, life - i, 0.0062f, null);
+                }
                 for (int i = 0; i < 90; i++) Voxels.loose(pos.add(some(0.4)), dir.scale(-0.05).add(some(0.13)).add(-dir.z * 0.1, 0.10, dir.x * 0.1), 0.05f + 0.08f * R.nextFloat(), i % 4 == 0 ? 0xC8C4B8 : 0xF6F4EC, 0xD8D4C8, 40 + R.nextInt(40), 0.007f, null);
                 sound(level, pos, "cloth_rip", 2f, 1);
                 sound(level, pos, "hanami_cry", 1.6f, 1.1f);
@@ -521,6 +538,7 @@ public final class DisasterFx {
         Element e = d.element();
         if (t == 0) sound(level, at, "real_drone", 1.1f, 0.5f);
         if (t == Entrance.HEARS + 6) sound(level, mouth, of(e, "lava_rumble", "root_creak", "water_swell"), 1.2f, 0.7f);
+        dev.rick.jjk.client.camera.Entrances.whirls(level, t, at, d.getBbHeight() / 2);
         if (t == Entrance.STANDS) sound(level, mouth, "real_breath", 1f, 0.6f);
         if (t % 3 == 0 && t < Act.ARRIVE.beats[1]) about(level, e, at, 1);
         if (t == Act.ARRIVE.lands) {
@@ -808,12 +826,12 @@ public final class DisasterFx {
                 for (int i = 0; i < 240; i++) {
                     double q = R.nextDouble();
                     Vec3 out = some(1).cross(g.dir).normalize();
-                    Voxels.loose(g.at.lerp(end, q).add(out.scale(0.8)), out.scale(0.06 + 0.12 * R.nextDouble()).add(g.dir.scale(0.25)), 0.05f + 0.07f * R.nextFloat(), i % 4 == 0 ? MOSS : PETALS[R.nextInt(5)], 0xFFF6DC, 30 + R.nextInt(40), 0.004f, null, (int) (q * 3));
+                    Voxels.loose(g.at.lerp(end, q).add(out.scale(0.8)), out.scale(0.06 + 0.12 * R.nextDouble()).add(g.dir.scale(0.25)), 0.05f + 0.07f * R.nextFloat(), i % 4 == 0 ? MOSS : REDS[R.nextInt(5)], 0xFFF6DC, 30 + R.nextInt(40), 0.004f, null, (int) (q * 3));
                 }
                 for (int i = 0; i < 80; i++) {
                     Vec3 o = some(1).normalize().subtract(g.dir.scale(0.7));
                     if (i % 2 == 0) Voxels.chip(end, o.scale(0.3).add(0, 0.15, 0), 0.08f + 0.12f * R.nextFloat(), i % 4 == 0 ? 0x6E6E76 : pick(g.e), 60);
-                    else Voxels.loose(end, o.scale(0.4), 0.12f + 0.14f * R.nextFloat(), 0xFFFFF0, 0xFFB9D4, 14 + R.nextInt(10), 0, null);
+                    else Voxels.loose(end, o.scale(0.4), 0.12f + 0.14f * R.nextFloat(), 0xFFFFF0, 0xE4557A, 14 + R.nextInt(10), 0, null);
                 }
                 sound(level, end, "meteor_land", 1.6f, 1.3f);
             }
@@ -1329,7 +1347,7 @@ public final class DisasterFx {
             int n = Math.max(3, Math.round(Mth.TWO_PI * r / 0.55f)), row = Math.round(s / 0.42f);
             for (int i = 0; i < n && r > 0.05f; i++) {
                 float an = Mth.TWO_PI * i / n + row * 0.5f + a * 0.7f, v = g.hash(row * 11 + i, 97);
-                b.cube(s, Mth.cos(an) * r, Mth.sin(an) * r, 0.20f * Math.min(1, open + 0.2f), v < 0.45f ? 0xFFFFF4 : v < 0.7f ? 0xFFF0B0 : PETALS[(int) (v * 4.99f)]);
+                b.cube(s, Mth.cos(an) * r, Mth.sin(an) * r, 0.20f * Math.min(1, open + 0.2f), v < 0.45f ? 0xFFFFF4 : v < 0.7f ? 0xFFF0B0 : REDS[(int) (v * 4.99f)]);
             }
             // Three roots, round and round it; and they stay longest.
             float live = 1 - Mth.clamp((a - 5) / 10, 0, 1);
@@ -1345,7 +1363,7 @@ public final class DisasterFx {
             float r = g.size * (1 + 0.42f * age), h = 0.16f * (1 - Mth.clamp(age / 9, 0, 1));
             for (int p = 0; p < 6; p++) for (int i = 0; i < 4; i++) for (int m = -1; m <= 1; m++) {
                 float an = p * 1.047f + f * 0.4f + m * 0.16f * Mth.sin(i * 0.9f + 0.4f);
-                b.cube(s - 0.1f * i, Mth.cos(an) * r * (0.6f + 0.16f * i), Mth.sin(an) * r * (0.6f + 0.16f * i), h, i == 0 ? 0xFFE27A : PETALS[f % 2 == 0 ? 0 : 1]);
+                b.cube(s - 0.1f * i, Mth.cos(an) * r * (0.6f + 0.16f * i), Mth.sin(an) * r * (0.6f + 0.16f * i), h, i == 0 ? 0xFFE27A : REDS[f % 2 == 0 ? 0 : 1]);
             }
         }
     }
@@ -1409,6 +1427,52 @@ public final class DisasterFx {
             Voxels.loose(at.add(h).add(some(0.10)), some(0.03), 0.035f + 0.05f * R.nextFloat(), pick(e.element()), cold(e.element()), 6 + R.nextInt(5), 0.004f, null);
     }
 
+    private record Dry(ClientLevel in, BlockState was, BlockState now, int until) {}
+
+    /** What has had the life taken out of it, and for how long. Nobody's world is any different for it: it is only what you see. */
+    private static final Map<BlockPos, Dry> DRY = new HashMap<>();
+    private static int clock;
+    private static final int STAYS = 420;
+
+    /** What is left of that. */
+    private static @Nullable BlockState dried(BlockState s) {
+        if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.MOSS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) return Blocks.COARSE_DIRT.defaultBlockState();
+        if (s.is(Blocks.MOSS_CARPET)) return Blocks.PALE_MOSS_CARPET.defaultBlockState();
+        if (s.is(BlockTags.LEAVES) && !s.is(Blocks.PALE_OAK_LEAVES)) return Blocks.PALE_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        if (s.is(BlockTags.SMALL_FLOWERS) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN) || s.is(BlockTags.SAPLINGS)) return Blocks.DEAD_BUSH.defaultBlockState();
+        return null;
+    }
+
+    /** What is alive round it goes into that hand ({@code q} of the way there): first what is nearest. */
+    static void drains(Disaster e, Level level, Vec3 at, Vec3 hand, float q) {
+        if (!(level instanceof ClientLevel here)) return;
+        double reach = 2 + (Hanami.DRAWS - 2) * Math.min(1, q * 1.15);
+        for (int i = 0; i < 90; i++) {
+            double an = R.nextDouble() * Math.PI * 2, r = reach * Math.sqrt(R.nextDouble());
+            BlockPos p = BlockPos.containing(at.x + Math.cos(an) * r, at.y + 5 - R.nextInt(8), at.z + Math.sin(an) * r);
+            BlockState s = here.getBlockState(p), to = DRY.containsKey(p) ? null : dried(s);
+            if (to == null || s.isSolidRender() && here.getBlockState(p.above()).isSolidRender()) continue;
+            DRY.put(p, new Dry(here, s, to, clock + STAYS + R.nextInt(160)));
+            here.setBlock(p, to, 2 | 16, 0);
+            Vec3 c = Vec3.atCenterOf(p).add(0, s.isSolidRender() ? 0.55 : 0, 0);
+            for (int k = 0; k < 2; k++) Voxels.loose(c.add(some(0.3)), new Vec3(0, 0.10 + 0.1 * R.nextDouble(), 0).add(some(0.05)), 0.05f + 0.05f * R.nextFloat(), k == 0 ? 0x9CDC68 : 0x5E9A3E, 0xF4FFD0, 14 + R.nextInt(8), 0, hand);
+        }
+    }
+
+    /** And it comes back. */
+    public static void regrows(@Nullable ClientLevel level) {
+        clock++;
+        if (DRY.isEmpty()) return;
+        DRY.entrySet().removeIf(d -> {
+            Dry v = d.getValue();
+            if (v.in != level) return true;
+            if (v.until > clock) return false;
+            // (Unless somebody has done something to it since.)
+            if (level.hasChunkAt(d.getKey()) && level.getBlockState(d.getKey()) == v.now) level.setBlock(d.getKey(), v.was, 2 | 16, 0);
+            return true;
+        });
+    }
+
     /** With {@code ps} where it stands. */
     static void about(SubmitNodeCollector c, PoseStack ps, DisasterRenderer.State s) {
         float t = s.into;
@@ -1428,7 +1492,7 @@ public final class DisasterFx {
                 case PILLAR -> walls(pen, s, t);
                 case CANNON -> {
                     bud(pen, s, t);
-                    if (s.beam > 0) bloom(pen, s.left.add(s.aim.scale(0.4)), s.aim, s.beam, t, s.id);
+                    if (s.beam > 0) bloom(pen, s.bloom.add(s.aim.scale(0.3)), s.aim, s.beam, t, s.id);
                 }
                 case PYRE -> {
                     if (t < act.lands) ball(pen, s, t / act.lands, t);
@@ -1437,7 +1501,7 @@ public final class DisasterFx {
                 case PRESS -> {
                     if (s.beam <= 0) return;
                     if (s.kind == DisasterRenderer.Kind.JOGO) blaze(pen, s.right.add(s.left).scale(0.5).add(s.aim.scale(0.25)), s.aim, s.beam, t, s.id);
-                    else bloom(pen, s.left.add(s.aim.scale(0.4)), s.aim, s.beam, t, s.id);
+                    else bloom(pen, s.bloom.add(s.aim.scale(0.3)), s.aim, s.beam, t, s.id);
                 }
                 default -> drop(pen, s, t);
             }
@@ -1552,12 +1616,12 @@ public final class DisasterFx {
             float q = (f * 5 + t * 1.1f) % far, age = (t * 0.045f + f * 0.37f) % 1, r = 1.2f + 1.9f * age, h = 0.19f * (1 - age);
             for (int p = 0; p < 6; p++) for (int i = 0; i < 4; i++) for (int m = -1; m <= 1; m++) {
                 float an = p * 1.047f + f * 0.4f + m * 0.16f * Mth.sin(i * 0.9f + 0.4f);
-                b.cube(q - 0.1f * i, Mth.cos(an) * r * (0.6f + 0.16f * i), Mth.sin(an) * r * (0.6f + 0.16f * i), h, i == 0 ? 0xFFE27A : PETALS[f % 5]);
+                b.cube(q - 0.1f * i, Mth.cos(an) * r * (0.6f + 0.16f * i), Mth.sin(an) * r * (0.6f + 0.16f * i), h, i == 0 ? 0xFFE27A : REDS[f % 5]);
             }
         }
         for (int i = 0; i < 60; i++) {
             float an = i * 2.4f, v = Cubes.hash(i, seed + 3), age = (t * 0.09f + v * 5) % 1, rr = (0.5f + 3.0f * age) * (0.7f + 0.6f * v);
-            b.cube(far - 1.4f * age * age, Mth.cos(an) * rr, Mth.sin(an) * rr, (0.30f - 0.18f * age) * (0.7f + 0.5f * v), age < 0.3f ? 0xFFFFF4 : PETALS[i % 5]);
+            b.cube(far - 1.4f * age * age, Mth.cos(an) * rr, Mth.sin(an) * rr, (0.30f - 0.18f * age) * (0.7f + 0.5f * v), age < 0.3f ? 0xFFFFF4 : REDS[i % 5]);
         }
     }
 
@@ -1577,7 +1641,7 @@ public final class DisasterFx {
         for (int i = 0; i < 9; i++) {
             Vec3 p = at.add(hands).add(d.scale(far * R.nextDouble())).add(some(0.8));
             if (fire) Voxels.loose(p, d.scale(0.25).add(some(0.05)).add(0, 0.10 * R.nextDouble(), 0), 0.07f + 0.12f * R.nextFloat(), i % 4 == 0 ? 0x4A3E3A : pick(Element.FIRE), i % 4 == 0 ? 0x8A827C : 0x3A0A06, 14 + R.nextInt(16), -0.004f, null);
-            else Voxels.loose(p, d.scale(0.14).add(some(0.05)), 0.05f + 0.07f * R.nextFloat(), i % 3 == 0 ? MOSS : PETALS[R.nextInt(5)], 0xFFF6DC, 26 + R.nextInt(26), 0.004f, null);
+            else Voxels.loose(p, d.scale(0.14).add(some(0.05)), 0.05f + 0.07f * R.nextFloat(), i % 3 == 0 ? MOSS : REDS[R.nextInt(5)], 0xFFF6DC, 26 + R.nextInt(26), 0.004f, null);
         }
         Vec3 end = at.add(hands).add(d.scale(far));
         for (int i = 0; i < 4; i++) Voxels.chip(end, some(0.2).subtract(d.scale(0.25)).add(0, 0.2, 0), 0.08f + 0.14f * R.nextFloat(), i % 2 == 0 ? 0x6E6E76 : fire ? ROCK_DARK : pick(Element.WOOD), 50);
@@ -1841,33 +1905,22 @@ public final class DisasterFx {
         }
     }
 
-    /** What is opening in its palm; and what has hold of the floor. */
+    /** What opens on its shoulder, once that arm has given it enough; and what has hold of the floor. */
     private static void bud(Cubes.Pen pen, DisasterRenderer.State s, float t) {
+        boolean set = t > Act.CANNON.lands - 7;
         float q = Mth.clamp((t - 10) / (Act.CANNON.lands - 10), 0, 1), gone = Mth.clamp((t - Act.CANNON.lands) / 4, 0, 1);
         if (q <= 0) return;
-        float size = (0.15f + 0.85f * q * (q > 0.9f ? 0.75f : 1)) * (1 - gone);
-        Body b = body(pen, s.left.add(s.aim.scale(0.35)), s.aim, 1);
-        // Rows of petals, each opening after the last.
-        for (int row = 0; row < 3; row++) {
-            float open = Mth.clamp(q * 2.2f - row * 0.45f, 0, 1), lie = Mth.lerp(open, 0.25f, 1.25f - 0.22f * row);
-            for (int p = 0; p < 7; p++) {
-                float an = p * 0.8976f + row * 0.45f + t * 0.02f * (row % 2 == 0 ? 1 : -1);
-                for (int i = 1; i <= 5; i++) {
-                    float l = size * (0.24f * i) * (1 - 0.18f * row), out = Mth.sin(lie) * l, on = Mth.cos(lie) * l;
-                    int m = i > 1 && i < 5 ? 1 : 0;
-                    for (int j = -m; j <= m; j++) b.cube(on, Mth.cos(an + j * 0.17f) * out, Mth.sin(an + j * 0.17f) * out, size * 0.085f, i == 5 ? 0xFFFFFF : row == 1 ? 0xFF8FB8 : row == 2 ? 0xFFE27A : 0xFFB9D4);
-                }
-            }
-        }
-        for (int i = 0; i < 20; i++) {
+        float full = Mth.clamp(DisasterRenderer.opened(t / Act.CANNON.lands) * 1.4f - 0.4f, 0, 1), size = full <= 0 ? 0 : (0.2f + 0.42f * full * (set ? 0.8f : 1)) * (1 - gone);
+        Body b = body(pen, s.bloom.add(s.aim.scale(0.05)), s.aim, 1);
+        // (Its petals are its own: DisasterRenderer. This is what is in the middle of them.)
+        for (int i = 0; i < 20 && size > 0; i++) {
             float y = 1 - 2 * (i + 0.5f) / 20, r = Mth.sqrt(1 - y * y), an = i * 2.39996f + t * 0.3f, rr = size * 0.22f * (1 + 0.15f * Mth.sin(t * 1.7f));
-            b.cube(size * 0.28f + y * rr, Mth.cos(an) * r * rr, Mth.sin(an) * r * rr, size * 0.085f, i % 3 == 0 ? 0xFFF0B0 : 0xFFFFF4);
+            b.cube(y * rr, Mth.cos(an) * r * rr, Mth.sin(an) * r * rr, size * 0.085f, i % 3 == 0 ? 0xFFF0B0 : 0xFFFFF4);
         }
         // Where it is going. (It stops following you a moment before.)
-        boolean set = t > Act.CANNON.lands - 7;
         for (int i = 0; i < 42 && gone <= 0; i++) {
             float x = 1.2f + i * 0.8f, an = x * 0.5f - t * 0.25f, rr = Mth.lerp(q, 1.5f, set ? 0.15f : 0.5f);
-            for (int w = 0; w < 2; w++) b.cube(x, Mth.cos(an + w * Mth.PI) * rr, Mth.sin(an + w * Mth.PI) * rr, 0.035f + 0.02f * q, set ? 0xFFF0B0 : w == 0 ? 0x9CDC68 : 0xFFB9D4);
+            for (int w = 0; w < 2; w++) b.cube(x, Mth.cos(an + w * Mth.PI) * rr, Mth.sin(an + w * Mth.PI) * rr, 0.035f + 0.02f * q, set ? 0xFFF0B0 : w == 0 ? 0x9CDC68 : 0xE4557A);
         }
         for (int i = 0; i < 9; i++) {
             float an = i * 0.698f, k = Math.min(1, q * 3);

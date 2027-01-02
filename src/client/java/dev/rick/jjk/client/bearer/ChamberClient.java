@@ -140,6 +140,7 @@ public final class ChamberClient {
                 if (age < Entrance.SHOWS && age % 18 == 6) sound(mc, ear, "real_heart", 0.5f + age / 200f, 0.8f + age / 500f);
                 if (age == Entrance.HEARS + 4) sound(mc, mid, "real_bone", 0.8f, 0.6f);
                 if (age == Entrance.HEARS + 12) sound(mc, mid, "real_growl", 0.8f, 0.55f);
+                dev.rick.jjk.client.camera.Entrances.whirls(mc.level, age, at, 1);
                 if (age == Entrance.STANDS) sound(mc, mid, "real_breath", 1.2f, 0.5f);
                 if (age == Entrance.SHOWS) {
                     sound(mc, mid, "real_roar", 1.8f, 1.15f);

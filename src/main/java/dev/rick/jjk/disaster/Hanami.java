@@ -6,7 +6,9 @@ import dev.rick.jjk.core.combat.Targeting;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.disaster.Hazard.Blow;
 import dev.rick.jjk.disaster.Hazard.Kind;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -126,6 +129,15 @@ public class Hanami extends Disaster {
     }
 
     @Override
+    protected void turns(ServerLevel level, int stage) {
+        // It had better take you somewhat seriously: that is what the cloth comes off for.
+        if (stage == 2 && form() == 0) {
+            set(Act.UNVEIL);
+            great = 3;
+        } else super.turns(level, stage);
+    }
+
+    @Override
     protected boolean greats(ServerLevel level, LivingEntity who, double far) {
         int n = great++ % (form() > 0 ? 4 : 3);
         set(n == 0 ? Act.FOREST : n == 1 ? Act.CRUSH : n == 2 ? Act.RIDE : Act.CANNON, "great");
@@ -140,14 +152,50 @@ public class Hanami extends Disaster {
 
     @Override
     protected void last(ServerLevel level, LivingEntity who, boolean first) {
+        // (Hurt that much all at once it hasn't got round to it.)
         if (form() == 0) set(Act.UNVEIL);
         else set(Act.CANNON);
+    }
+
+    /** How far round it everything that is alive gives up its life to that arm; and how much of that it takes to fill it. */
+    public static final int DRAWS = 13;
+    private static final int PLENTY = 130;
+    private float drawn = 1;
+
+    /** How full the last one was. */
+    public float drawn() {
+        return drawn;
+    }
+
+    /** From none of it (on bare rock it has only itself) to all it can hold. */
+    private float alive(ServerLevel level) {
+        int n = 0;
+        BlockPos at = blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-DRAWS, -3, -DRAWS), at.offset(DRAWS, 5, DRAWS))) {
+            if (p.distToCenterSqr(getX(), p.getY() + 0.5, getZ()) > DRAWS * DRAWS) continue;
+            var s = level.getBlockState(p);
+            if (s.is(BlockTags.LEAVES) || s.is(BlockTags.SMALL_FLOWERS) || s.is(BlockTags.SAPLINGS) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.MOSS_CARPET)
+                    || (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.MOSS_BLOCK) || s.is(Blocks.PODZOL)) && !level.getBlockState(p.above()).isSolidRender()) if (++n >= PLENTY) return 1;
+        }
+        return n / (float) PLENTY;
+    }
+
+    /** Out of the flower on its shoulder, not out of its hand. */
+    @Override
+    public Vec3 palms(Vec3 at, Vec3 aim) {
+        if (act() != Act.CANNON && act() != Act.PRESS) return super.palms(at, aim);
+        Vec3 d = flat(aim);
+        return at.add(0, getBbHeight() * 0.86, 0).add(d.scale(0.45)).add(d.z * 0.28, 0, -d.x * 0.28);
     }
 
     @Override
     protected void works(ServerLevel level, LivingEntity who, Act a) {
         super.works(level, who, a);
-        if (a == Act.CANNON) pours(level, who, a.lands, CANNONED, () -> new DisasterBeam(this, level, "hanami", 1.7, CANNON));
+        if (a == Act.CANNON) {
+            if (did == 2) drawn = alive(level);
+            float k = 0.6f + 0.5f * drawn;
+            pours(level, who, a.lands, CANNONED, () -> new DisasterBeam(this, level, "hanami", 1.7, new Blow(CANNON.damage() * k, CANNON.push(), CANNON.up(), CANNON.weight(), CANNON.source())));
+        }
         if (a == Act.RIDE && did == a.lands) runs = flat(who.position().subtract(position()));
         if (a == Act.RIDE && did > a.lands && did < a.ticks - 12) {
             // (It can turn that; not much.)

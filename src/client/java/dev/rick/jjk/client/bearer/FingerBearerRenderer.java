@@ -54,6 +54,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         public Vec3 aim = Vec3.ZERO, eye = Vec3.ZERO;
         public float held, open, length, clock;
         public boolean hits;
+        @org.jetbrains.annotations.Nullable Whirl.Swept swept;
         @org.jetbrains.annotations.Nullable Wounds wounds;
     }
 
@@ -87,6 +88,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         float still;
         BbModel.@org.jetbrains.annotations.Nullable Posing pose;
         final Phasing phasing = new Phasing();
+        final Whirl whirl = new Whirl();
 
         Known(FingerBearer e) {
             alive = new Alive(e.getUUID().getLeastSignificantBits());
@@ -182,10 +184,12 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         }
         if (e.whole() < FingerBearer.OPENS) k.wounds.open(model, mine);
         // (For as long as it hangs there it is as it was; then it all goes at once.)
+        w.whirl = mood == Mood.ARRIVE ? k.whirl.faces(mine - k.still, k.alive.facing(), e.getYRot()) : Float.NaN;
         if (k.pose == null || mine >= k.hold || mine < k.hold - 6) k.pose = k.alive.live(w, model, mine, f, acting, mood == Mood.DOWN);
         k.yaw = s.yaw = k.alive.facing();
         k.at = w.at;
         s.pose = k.wounds.over(model, k.pose, mine);
+        s.swept = mood == Mood.ARRIVE ? k.whirl.swept(mine - k.still, model, s.pose, s.yaw, Alive.SCALE, e.getId()) : null;
         s.mood = mood;
         s.at = w.at;
         Grip.closes(e, model, s.pose, w.at, s.yaw, e.into() + partial);
@@ -445,7 +449,8 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         if (model == null) return;
         // (As pale as it is, it is the one thing you can make out in the dark.)
         int light = net.minecraft.util.LightCoordsUtil.pack(Math.max(11, net.minecraft.util.LightCoordsUtil.block(s.lightCoords)), net.minecraft.util.LightCoordsUtil.sky(s.lightCoords));
-        Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
+        if (s.swept != null) s.swept.draw(ps, c, model, s.pose, s.yaw, Alive.SCALE, SKIN, light, -1);
+        else Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
         // (Its shape, for an impact frame: whose fist it was.)
         Grip.own(s.mood, s.at, ps, c, light);
         if (s.outlineColor != 0) Phasing.shape(ps, c, model, s.pose, s.yaw, s.now, SHAPE, s.outlineColor);

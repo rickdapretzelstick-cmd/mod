@@ -391,6 +391,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.bearer.Skids.tick(mc);
         dev.rick.jjk.client.bearer.BearerCamera.tick(mc);
         dev.rick.jjk.client.disaster.DisasterCamera.tick(mc);
+        dev.rick.jjk.client.disaster.DisasterFx.regrows(mc.level);
         dev.rick.jjk.client.fx.BackfireFx.tick(mc);
         dev.rick.jjk.client.wounds.BodyDamage.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {

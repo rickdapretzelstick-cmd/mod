@@ -227,24 +227,28 @@ def moves(name):
         shut = P(at=(0, -.8, .5), torso=(4, 0, 0), head=(12, 0, 0), arm=(-62, -44, 6), forearm=(-74, 0, 0), curl=70, foot=(1.3, 0, 0, 0, 14))
         open_ = P(at=(0, .2, -.4), torso=(-16, 0, 0), head=(-10, 0, 0), jaw=30, arm=(-20, 0, 82), forearm=(-10, 0, 0), curl=2, spread=18, twist=-70, foot=(2.2, 0, 0, 0, 22))
         out['ward'] = clip('ward', 3500, [(0, P()), (380, shut), (1500, dict(shut) | dict(head=[9, 0, 0])), (2780, dict(shut) | dict(at=[0, -1.1, .6], torso=[7, 0, 0], head=[16, 0, 0])), (2900, open_), (3150, open_), (3500, P())], shake=[(2300, 2860, 1.2), (2900, 3120, 1.8)], breath=.6, blend=80, late=.35)
-        # ---- what is under the cloth. LANDS unveil
-        takes = P(at=(.3, -.3, .2), torso=(0, 12, 4), head=(14, 24, 0), arm_right=(-62, 56, 0), forearm_right=(-104, 0, 0), curl_right=20, arm_left=(-14, 0, 16), forearm_left=(-24, 0, 0), curl_left=50)
-        grips = dict(takes) | dict(curl_right=[88], at=[.5, -.5, .3], torso=[3, 18, 5])
-        tears = P(at=(-.4, -.6, -.6), body=(0, -10, 0), torso=(-9, -28, -3), head=(-4, 26, 0), jaw=26, arm_right=(-30, 0, -84), forearm_right=(-14, 0, 0), curl_right=88, arm_left=(-50, 0, 40), forearm_left=(-30, 0, 0), curl_left=4, spread_left=18)
-        looks = P(at=(0, -.3, 0), torso=(-4, -6, 0), head=(6, 30, 6), arm_left=(-76, 0, 30), forearm_left=(-52, 0, 0), twist_left=-110, curl_left=10, spread_left=14)
-        out['unveil'] = clip('unveil', 2800, [(0, P()), (500, takes), (900, grips), (1380, grips), (1500, tears), (1800, tears), (2150, looks), (2380, dict(looks) | dict(curl_left=[86])), (2800, P())], shake=[(1000, 1480, 1.0), (1500, 1760, 1.5)], breath=.3, blend=110, late=.4)
-        # ---- that arm, held in the other, and both its feet in the ground; and what it does to whoever holds it. LANDS cannon
+        # ---- what is under the cloth: its fingers go into it at the shoulder, it swells up under that until it gives, and then there isn't any. LANDS unveil
+        takes = F.own(P(at=(.3, -.3, .2), torso=(2, 14, 3), head=(8, 26, 0), hand_right=(-14, 0, 0), curl_right=12, spread_right=16, arm_left=(4, 0, 14), forearm_left=(-14, 0, 0), curl_left=40), 'right', (1.6, 27.2, 5.2), 30)
+        grips = F.own(dict(takes) | dict(curl_right=[84], spread_right=[4], at=[.5, -.5, .4], torso=[6, 20, 5], head=[10, 30, 3], arm_left=[14, 0, 20]), 'right', (2.0, 26.8, 4.4), 30)
+        tears = P(at=(-.5, -.7, -.8), body=(0, -12, 0), torso=(-12, -32, -3), head=(-6, 30, 0), jaw=26, arm_right=(-26, 0, -92), forearm_right=(-10, 0, 0), curl_right=92, arm_left=(18, 0, 44), forearm_left=(-16, 0, 0), curl_left=2, spread_left=20)
+        looks = P(at=(0, -.3, 0), torso=(-5, -10, 0), head=(4, 32, 6), arm_left=(-76, 0, 30), forearm_left=(-52, 0, 0), twist_left=-110, curl_left=10, spread_left=14)
+        out['unveil'] = clip('unveil', 2800, [(0, P()), (460, takes), (760, grips), (1400, dict(grips) | dict(at=[.6, -.9, .6], torso=[9, 23, 6])), (1490, tears), (1800, tears), (2150, looks), (2380, dict(looks) | dict(curl_left=[86])), (2800, P())], shake=[(800, 1480, 1.3), (1490, 1760, 1.8)], breath=.3, blend=110, late=.4)
+        # ---- that arm, held out over the ground with its fingers spread: what is alive there goes into it, and up it, and into what stands on its shoulder. Then that shoulder
+        # goes first. The other hand has hold of it, both its feet are in the ground. LANDS cannon
         brace = dict(foot_left=foot(1.5, 5.0, 4), foot_right=foot(1.5, -4.6, 44))
-        levels = P(**brace | dict(at=(0, -1.6, .2), body=(0, -18, 0), torso=(-3, -14, 0), head=(6, 28, 4), jaw=4, arm_left=(-88, 22, 0), forearm_left=(-4, 0, 0), hand_left=(-10, 0, 0), curl_left=6, spread_left=18, arm_right=(-68, 62, 0), forearm_right=(-58, 0, 0), curl_right=70))
-        fires = P(**brace | dict(at=(.2, -1.1, 2.6), body=(-4, -14, 0), torso=(-20, -8, 0), head=(4, 20, 0), jaw=32, arm_left=(-122, 14, 10), forearm_left=(-24, 0, 0), hand_left=(-36, 0, 0), curl_left=0, spread_left=20, arm_right=(-84, 50, 0), forearm_right=(-50, 0, 0), curl_right=40))
-        after = P(**brace | dict(at=(.3, -1.6, 1.8), body=(-2, -10, 0), torso=(-8, -6, 3), head=(14, 14, 6), jaw=14, arm_left=(-30, 0, 18), forearm_left=(-20, 0, 0), curl_left=24, arm_right=(-10, 0, -14), forearm_right=(-30, 0, 0)))
-        out['cannon'] = clip('cannon', 4200, [(0, P()), (620, levels), (1500, dict(levels) | dict(at=[0, -1.8, -.2])), (2840, dict(levels) | dict(at=[0, -2.0, -.6])), (2900, levels), (2960, fires), (3260, dict(fires) | dict(at=[.2, -1.2, 2.2])), (3700, after), (4200, after)], shake=[(1500, 2880, 1.1), (2900, 3500, 2.2)], breath=.2, blend=110, late=.3, step=25)
-        # It holds on to that while it lasts: the arm is thrown up, the other drags it down again, and its feet go further in.
-        kicks = dict(fires) | dict(at=[.3, -1.0, 3.4], torso=[-24, -4, 3])
-        bears = P(**brace | dict(at=(-.1, -3.2, .8), body=(2, -16, 0), torso=(5, -16, -3), head=(8, 30, 4), jaw=14, arm_left=(-94, 20, 0), forearm_left=(-14, 0, 0), hand_left=(-20, 0, 0), curl_left=0, spread_left=20, arm_right=(-76, 58, 0), forearm_right=(-52, 0, 0), curl_right=84))
-        bows = P(**brace | dict(at=(0, -3.8, -1.6), body=(6, -18, 0), torso=(14, -18, 0), head=(-4, 34, 2), jaw=24, arm_left=(-104, 22, 0), forearm_left=(-3, 0, 0), hand_left=(-14, 0, 0), curl_left=-2, spread_left=22, arm_right=(-82, 60, 0), forearm_right=(-48, 0, 0), curl_right=88))
-        out['cannon'] = clip('cannon', 5600, [(0, P()), (620, levels), (1500, dict(levels) | dict(at=[0, -1.8, -.2])), (2840, dict(levels) | dict(at=[0, -2.0, -.6])), (2900, levels), (2990, kicks), (3300, kicks), (3650, bears), (4050, bows), (4500, bows), (4680, after), (5050, after), (5600, P())], shake=[(1500, 2880, 1.1), (2900, 3600, 3.0), (3600, 4540, 1.9)], breath=.2, blend=110, late=.3, step=25, planted=True)
-        out['press'] = clip('press', 2200, [(0, bears), (700, bows), (1200, dict(bows) | dict(at=[.2, -3.5, -1.0], torso=[10, -14, 2])), (1700, dict(bears) | dict(at=[-.2, -2.8, 1.6], torso=[-3, -13, -3], forearm_left=[-26, 0, 0]))], loop=True, shake=[(0, 2200, 2.1)], breath=.2, blend=120, late=.3, step=50, planted=True)
+        holds = F.own(P(), 'right', (2.2, 24.6, 4.6), 16)
+        holds = dict(arm_right=holds['arm_right'], forearm_right=holds['forearm_right'], curl_right=62, hand_right=(-10, 0, 0))
+        draws = P(**brace | holds | dict(at=(.2, -.9, .4), body=(0, -16, 0), torso=(8, -8, 6), head=(4, 22, -4), jaw=4, arm_left=(-26, 0, 50), forearm_left=(-12, 0, 0), hand_left=(-46, 0, 0), curl_left=-4, spread_left=24))
+        draws = F.aim(draws, 'left', (10.5, 13.5, 5.5), 10, 40)
+        fills = dict(draws) | dict(at=[.1, -1.2, -.4], body=[0, -24, 0], torso=[11, -22, 5], head=[2, 42, -4], curl_left=[14], jaw=[10])
+        fills = F.aim(fills, 'left', (11.5, 14.5, 4.5), 14, 46)
+        fires = P(**brace | holds | dict(at=(.2, -.8, 2.4), body=(-4, -28, 0), torso=(-15, -38, 2), head=(6, 56, 0), jaw=32, arm_left=(34, 0, 50), forearm_left=(-20, 0, 0), hand_left=(10, 0, 0), curl_left=20, spread_left=20))
+        bears = P(**brace | holds | dict(at=(-.1, -1.5, .9), body=(2, -28, 0), torso=(6, -36, -2), head=(4, 54, 2), jaw=14, arm_left=(26, 0, 42), forearm_left=(-26, 0, 0), curl_left=60, spread_left=8))
+        bows = P(**brace | holds | dict(at=(0, -1.8, -1.3), body=(5, -30, 0), torso=(15, -38, 0), head=(-4, 58, 2), jaw=24, arm_left=(36, 0, 34), forearm_left=(-14, 0, 0), curl_left=86))
+        after = P(**brace | dict(at=(.3, -1.6, 1.8), body=(-2, -10, 0), torso=(-8, -6, 3), head=(14, 14, 6), jaw=14, arm_left=(4, 0, 16), forearm_left=(-20, 0, 0), curl_left=24, arm_right=(-10, 0, -14), forearm_right=(-30, 0, 0)))
+        out['cannon'] = clip('cannon', 5600, [(0, P()), (560, draws), (1500, dict(draws) | dict(at=[.2, -1.0, .2], torso=[10, -10, 7])), (2300, fills), (2840, dict(fills) | dict(at=[0, -1.4, -.8])), (2900, fills), (2990, fires), (3300, fires), (3650, bears), (4050, bows), (4500, bows), (4680, after), (5050, after), (5600, P())], shake=[(1200, 2880, 1.2), (2900, 3600, 3.0), (3600, 4540, 1.9)], breath=.2, blend=110, late=.3, step=25, planted=True)
+        # It holds on to that while it lasts.
+        out['press'] = clip('press', 2200, [(0, bears), (700, bows), (1200, dict(bows) | dict(at=[.2, -1.6, -1.0], torso=[10, -34, 2])), (1700, dict(bears) | dict(at=[-.2, -1.3, 1.4], torso=[-3, -33, -3], forearm_left=[-36, 0, 0]))], loop=True, shake=[(0, 2200, 2.1)], breath=.2, blend=120, late=.3, step=50, planted=True)
         # ---- an arm goes up and one of them goes up; it comes down, and so does that. One side and then the other, out of the hips, never in a hurry. LANDS forest
         low_ = {'arm': (-26, 0, 20), 'forearm': (-30, 0, 0), 'hand': (-10, 0, 0), 'twist': -130, 'curl': 14, 'spread': 8}
         tall = {'arm': (-158, 0, 24), 'forearm': (-22, 0, 0), 'hand': (-34, 0, 0), 'twist': -40, 'curl': 2, 'spread': 18}

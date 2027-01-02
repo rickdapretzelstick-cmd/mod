@@ -162,6 +162,20 @@ def grasp(p, side, arm, tip, out=8.0):
     return dict(p) | {a: [float(q) for q in v[:3]], f: [-float(v[3]), 0, 0], h: [-x, -y, z], 'twist_' + side: [0]}
 
 
+def own(p, side, to, out=0.0):
+    """Its wrist to a place on itself (as it stands at rest: to its left, up, ahead), however its chest is turned."""
+    m = 1 if side == 'left' else -1
+    a, f, w = 'arm_' + side, 'forearm_' + side, 'wrist_' + side
+    want = np.array([to[0], to[1], -to[2]], float) - at(a)
+
+    def miss(v):
+        return np.concatenate([M(a, v[:3]) @ (at(f) - at(a) + M(f, (-v[3], 0, 0)) @ (at(w) - at(f))) - want, [.012 * (v[2] - m * out)]])
+    v = least_squares(miss, (-60, -m * 40, m * out, 70), bounds=((-175, -110, -100, 2), (60, 110, 100, 140))).x
+    off = float(np.linalg.norm(miss(v)[:3]))
+    assert off < .8, 'Its arm is not that long: %.1f' % off
+    return dict(p) | {a: [float(q) for q in v[:3]], f: [-float(v[3]), 0, 0]}
+
+
 def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, travel=0.0, late=1.0, step=STEP, planted=False, grips=None):
     """keys: [(time, pose)]. shake: [(from, to, how much)]. travel: how fast the ground goes by under it (units a second,
     for the cloth). drum: how much its fingers fidget, degrees. late: how much later than its hips the rest of it is, of what is usual (a blow

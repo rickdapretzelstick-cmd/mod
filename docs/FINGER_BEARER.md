@@ -137,7 +137,7 @@ it is seven tenths of what the moves say, so three to five of them kill. Armour 
 Every fighter comes to it at the end of their flames (`docs/AWAKENING_BACKFIRES.md`): **Eishu Detention Centre** stands in the Hush, one for everybody
 (`curse/Lair.java`, `bearer/Chamber.java`). Its hall is empty, always. Whoever still has this curse to beat walks in and looks up; the door falls shut behind them, the
 lights go out, tier after tier. When they flicker back on it is there, at the far end, its back to them.
-It looks over its shoulder, turns, comes a few slow steps, stops, grins; and screams, its arms wide, and its name stands under it (`bearer/Entrance`, the same pictures as for the three disasters).
+It looks over its shoulder, whips round faster than one can see, comes a few slow steps, stops, grins; and screams, its arms wide, and its name stands under it (`bearer/Entrance`, the same pictures as for the three disasters).
 In the dark they have been taken to a hall of their own, far under the ground (`bearer/Bout.java`), which nobody can tell. So any number can have their fight, at the
 same time or years apart, and it is gone for nobody but the one who beat it.
 

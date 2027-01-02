@@ -518,14 +518,16 @@ public final class RestClient {
         RestLook look = RestLook.of(at == null ? Rest.FINGER : at.rest);
         if (own != null) {
             float life = Mth.lerp(partial, own.lifeOld, own.life), gone = 1 - life;
-            if (own.pulls < Mark.WHOLE) hearts(g, life, w, h, own.age);
             dark(look, g, w, h, Mth.clamp((own.age + partial - 6) / 20, 0, 1) * Mth.clamp(0.35f + gone * 1.1f, 0, 1), 2.5f - 1.95f * (float) Math.pow(gone, 0.75));
+            hearts(g, life, w, h, own.age + partial, pulse, 1);
             return;
         }
         if (over < 0) return;
         float t = over + partial;
         if (how == RestPayload.DIED) {
             dark(look, g, w, h, 1, Math.max(0.02f, 0.5f - t * 0.12f));
+            // (There they are still, and nothing in any of them.)
+            hearts(g, 0, w, h, 100 + t, 0, Mth.clamp((34 - t) / 12, 0, 1));
             return;
         }
         if (how == RestPayload.OUT) {
@@ -549,17 +551,34 @@ public final class RestClient {
         } else dark(look, g, w, h, 1, 0.1f + 3f * smooth((t - SEEN) / 30));
     }
 
-    /** One's hearts, going: the ones a whole life has, whatever one has on top. The dark has them before the end. */
-    private static void hearts(GuiGraphicsExtractor g, float life, int w, int h, int age) {
-        int halves = Mth.ceil(life * 20), x0 = w / 2 - 91, y0 = h - 39;
-        boolean blink = halves != Mth.ceil(Math.min(1, life + 0.02f) * 20);
+    /**
+     * One's hearts, going, and the one thing nothing ever closes over: out of where they always are, to three times the size, low in the middle
+     * of everything. Each time a half goes its heart flares and jumps; the one that is going next throbs; with two left all of them shake.
+     */
+    private static void hearts(GuiGraphicsExtractor g, float life, int w, int h, float age, float pulse, float alpha) {
+        if (alpha <= 0.01f) return;
+        int halves = Mth.ceil(life * 20), tint = SanctumHud.tint(alpha, 0xFFFFFF);
+        if (halves > hadHalves || age < 1) lostAt = -99;
+        else if (halves < hadHalves) lostAt = age;
+        hadHalves = halves;
+        float in = smooth(age / 9), most = w < 300 ? 1.5f : w < 400 ? 2 : 3, size = Mth.lerp(in, 1, Math.min(most, (w - 24) / 82f));
+        float mid = Mth.lerp(in, w / 2f - 50.5f, w / 2f), y0 = Mth.lerp(in, h - 34.5f, h * 0.80f), since = age - lostAt;
         for (int i = 9; i >= 0; i--) {
-            int x = x0 + i * 8, y = y0 + (life < 0.5f ? new Random(i * 31L + age).nextInt(life < 0.3f ? 3 : 2) : 0);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, blink ? BLINK : EMPTY, x, y, 9, 9);
-            if (i * 2 + 1 < halves) g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, x, y, 9, 9);
-            else if (i * 2 + 1 == halves) g.blitSprite(RenderPipelines.GUI_TEXTURED, HALF, x, y, 9, 9);
+            boolean going = halves > 0 && i == (halves - 1) / 2, went = i == halves / 2 && since < 7;
+            float s = size * (1 + (going ? 0.16f * pulse : 0.04f * pulse) + (went ? 0.34f * (1 - since / 7) : 0)), shake = (life < 0.21f ? 1.3f : life < 0.5f ? 0.5f : 0) * in;
+            float x = mid + (i - 4.5f) * 8 * size + shake * Mth.sin(age * 2.9f + i * 2.1f), y = y0 + shake * Mth.sin(age * 3.7f + i * 1.3f);
+            g.pose().pushMatrix();
+            g.pose().translate(x, y);
+            g.pose().scale(s, s);
+            g.pose().translate(-4.5f, -4.5f);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, went && since % 3 < 1.6f || halves == 0 && age % 8 < 2 ? BLINK : EMPTY, 0, 0, 9, 9, tint);
+            if (i * 2 + 1 <= halves) g.blitSprite(RenderPipelines.GUI_TEXTURED, i * 2 + 1 == halves ? HALF : HEART, 0, 0, 9, 9, tint);
+            g.pose().popMatrix();
         }
     }
+
+    private static int hadHalves;
+    private static float lostAt = -99;
 
     /**
      * What closes in, whichever of them it is: cubes, in from every side, {@code open} of the screen still to be seen. Where they have only just

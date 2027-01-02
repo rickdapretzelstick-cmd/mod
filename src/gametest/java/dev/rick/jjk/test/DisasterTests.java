@@ -347,6 +347,50 @@ public class DisasterTests {
         });
     }
 
+    /** That is its second phase: hurt to two thirds, the cloth comes off; and the flower is what it does next. */
+    @GameTest(maxTicks = 600)
+    public void hanamiTakesThemSeriously(GameTestHelper h) {
+        Bout b = bout(h, ModEntities.HANAMI);
+        b.it.setMinds(true);
+        boolean[] seen = new boolean[2];
+        // (Somebody in creative it only minds once they have hit it.)
+        h.runAfterDelay(5, () -> hit(h, b.it, b.p));
+        h.onEachTick(() -> {
+            if (b.it.isRemoved()) return;
+            b.p.setHealth(b.p.getMaxHealth());
+            if (b.it.form() == 0 && b.it.stage() == 1 && b.it.tickCount > 20) b.it.setHealth(b.it.getMaxHealth() * 0.6f);
+            if (b.it.act() == Act.UNVEIL) seen[0] = true;
+            if (b.it.act() == Act.CANNON) seen[1] = true;
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(seen[0] && b.it.form() == 1, "Bare by now: " + b.it.act() + ", phase " + b.it.stage());
+            h.assertTrue(seen[1], "And it uses it: " + b.it.act());
+            b.p.discard();
+            b.it.discard();
+        });
+    }
+
+    /** It is what grows round it that fills that: nothing on bare rock, all of it in a meadow. And the meadow is still there. */
+    @GameTest(maxTicks = 200)
+    public void hanamiLivesOnWhatGrows(GameTestHelper h) {
+        Bout b = bout(h, ModEntities.HANAMI);
+        b.it.does(Act.UNVEIL, "");
+        var at = b.it.blockPosition().below();
+        h.runAfterDelay(Act.UNVEIL.ticks + 4, () -> b.it.does(Act.CANNON, ""));
+        h.runAfterDelay(Act.UNVEIL.ticks + 12, () -> {
+            h.assertTrue(((dev.rick.jjk.disaster.Hanami) b.it).drawn() == 0, "Out of bare rock: " + ((dev.rick.jjk.disaster.Hanami) b.it).drawn());
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(at.offset(-8, 0, -8), at.offset(8, 0, 8))) h.getLevel().setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2 | 16);
+            b.it.does(Act.CANNON, "");
+        });
+        h.runAfterDelay(Act.UNVEIL.ticks + 24, () -> {
+            h.assertTrue(((dev.rick.jjk.disaster.Hanami) b.it).drawn() == 1, "Out of a meadow: " + ((dev.rick.jjk.disaster.Hanami) b.it).drawn());
+            h.assertTrue(h.getLevel().getBlockState(at.offset(5, 0, 5)).is(Blocks.GRASS_BLOCK), "Nothing of the world is gone for it");
+            b.p.discard();
+            b.it.discard();
+            h.succeed();
+        });
+    }
+
     /** It is hurt the more while it has nothing left. */
     @GameTest(maxTicks = 60)
     public void isOpenOnceItIsSpent(GameTestHelper h) {

@@ -22,8 +22,8 @@ One holds the use key on the pedestal, and holds on.
 - **Let go sooner:** it cost that much, and was for nothing. **Hold on too long:** dead of it, and one mark poorer. Nobody becomes a fighter by that death.
 - **With three marks** the fourth pull brings it out, and leaves half a heart. Then the scene; then they are back at the pedestal with it in their hand.
 
-Nobody gets through this by knowing the trick: it never takes at the same pace for long, nor twice the same way, and near the end the hearts themselves are in
-the dark. What is left to go by is the heartbeat. What one has lost is kept apart from one's health until one lets go, so armour, apples, totems and healing
+Nobody gets through this by knowing the trick: it never takes at the same pace for long, nor twice the same way. One's hearts are there the whole time, three times their size and in
+front of everything else, the dark too: one sees them go, and the one that goes next throbs. What one has lost is kept apart from one's health until one lets go, so armour, apples, totems and healing
 have no part in it; it takes a share of the whole bar, so more hearts are no help either; and nobody starts hurt.
 
 Marks are each player's own, last through death, and can be seen on the thing itself: for whoever has three, nothing has hold of it any more. There is one of each in a world: whoever is first has it. Lost, it is back on its pedestal.

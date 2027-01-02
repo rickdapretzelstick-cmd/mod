@@ -97,8 +97,9 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         Phasing.Now now = Phasing.Now.WHOLE;
         @Nullable Wounds wounds;
         /** Its hands, from where it stands; and where it is aiming. */
-        Vec3 right = Vec3.ZERO, left = Vec3.ZERO, aim = Vec3.ZERO, under = Vec3.ZERO, body = Vec3.ZERO;
+        Vec3 right = Vec3.ZERO, left = Vec3.ZERO, aim = Vec3.ZERO, under = Vec3.ZERO, body = Vec3.ZERO; Vec3 bloom = Vec3.ZERO;
         boolean smeared;
+        dev.rick.jjk.client.bearer.Whirl.@Nullable Swept swept;
         final Map<String, Matrix4f> half = new HashMap<>(), before = new HashMap<>();
         final Map<String, Vector3f> middle = new HashMap<>();
     }
@@ -109,6 +110,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     private static final class Known {
         final Kind kind;
         final Phasing phasing;
+        final dev.rick.jjk.client.bearer.Whirl whirl = new dev.rick.jjk.client.bearer.Whirl();
         int gone;
         float aims = Float.NaN;
         final java.util.ArrayDeque<Was> was2 = new java.util.ArrayDeque<>();
@@ -282,11 +284,13 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             for (float[] l : k.loose.values()) l[2] += (e.getRandom().nextFloat() - 0.5f) * 0.6f * hard;
         }
         hangs(e, k, w, act, t, dt, mine);
+        w.whirl = act == Act.ARRIVE ? k.whirl.faces(t, k.alive.facing(), e.getYRot()) : Float.NaN;
         if (k.pose == null || mine >= k.hold || mine < k.hold - 6) k.pose = k.alive.live(w, model, mine, f, acting, act == Act.DOWN || act == Act.SPENT);
         s.yaw = k.yaw = k.alive.facing();
         k.stands = w.at;
         s.now = k.phasing.now(w.at, mine, act == Act.GLIDE && t < act.lands ? t / act.lands : 0);
         s.pose = sized(e, k, k.wounds.over(model, k.pose, mine), act, t);
+        s.swept = act == Act.ARRIVE ? k.whirl.swept(t, model, s.pose, s.yaw, kind.scale, e.getId()) : null;
         s.wounds = k.wounds.any() ? k.wounds : null;
         s.id = e.getId();
         s.seed = e.getId() * 31 + e.turn();
@@ -302,6 +306,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         s.right = bone(k, model, "hand_right", 0, -2, 0).subtract(w.at);
         s.left = bone(k, model, "hand_left", 0, -2, 0).subtract(w.at);
         s.body = bone(k, model, "torso", 0, 3, 0).subtract(w.at);
+        s.bloom = kind == Kind.HANAMI ? bone(k, model, "flower", 0, 0.5f, 0).subtract(w.at) : s.left;
         Vec3 aim = e.aim();
         float to = (float) (Mth.atan2(-aim.x, aim.z) * Mth.RAD_TO_DEG);
         k.aims = Float.isNaN(k.aims) || Math.abs(Mth.wrapDegrees(to - k.aims)) > 45 ? to : k.aims + Mth.wrapDegrees(to - k.aims) * Math.min(1, 0.5f * dt);
@@ -312,7 +317,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         if (tick) gathers(e, k, model, act, t);
         if (tick && s.smeared) DisasterFx.swept(e, kind, w.at, s.right, s.left);
         if (tick) smoulders(e, k, model, act, t);
-        if (tick && beam > 0) DisasterFx.poured(e, level, kind, w.at, kind == Kind.HANAMI ? s.left : s.right.add(s.left).scale(0.5), s.aim, s.beam, ++k.poured);
+        if (tick && beam > 0) DisasterFx.poured(e, level, kind, w.at, kind == Kind.HANAMI ? s.bloom : s.right.add(s.left).scale(0.5), s.aim, s.beam, ++k.poured);
     }
 
     // ---------------------------------------------------------------- what is its own
@@ -368,8 +373,15 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
                 more.put("wrap_shoulder", new float[] {spring(k, "shawl", -fore * 0.3f + rise * 0.2f, 0.06f, 0.8f, dt), 0, spring(k, "shawl_z", side * 0.3f, 0.06f, 0.8f, dt)});
                 more.put("sash", new float[] {spring(k, "sash", fore * 0.8f, 0.05f, 0.84f, dt) + Mth.sin(now * 0.05f) * 0.03f, 0, spring(k, "sash_z", side * 0.7f, 0.05f, 0.84f, dt)});
                 // The flower on its arm opens when that is what is coming.
-                float wake = act == Act.CANNON ? Mth.clamp(t / 30, 0, 1) * (t > act.lands && k.beam <= 0 ? 0.4f : 1) : act == Act.PRESS ? 1 : 0;
-                more.put("flower", new float[] {-0.5f * wake, Mth.sin(now * 0.8f) * 0.1f * wake, 0});
+                float wake = wakes(k, act, t);
+                // (Full, it bows to where all of that is to go; shut, it only nods. What is pouring out of it has its petals flat back, and shaking.)
+                float wide = opened(wake), pours = k.beam > 0 ? 1 : 0, nods = spring(k, "bud", -fore * 0.3f, 0.10f, 0.78f, dt);
+                more.put("bud", new float[] {nods + 1.25f * wide, 0, 0.12f * wide + Mth.sin(now * 0.05f) * 0.03f});
+                for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) {
+                    // One after the other, and its tips last.
+                    float o = opened(wake - 0.05f * i - 0.06f * j), to = Mth.lerp(wide > 0.99f ? 1 : o, SHUT[j], WIDE[j]) + pours * (7 + 6 * Mth.sin(now * 2.7f + i * 2 + j)) + 1.5f * Mth.sin(now * 0.06f + i);
+                    more.put("petal_" + (i + 1) + PIECES[j], new float[] {to * Mth.DEG_TO_RAD, 0, 0});
+                }
             }
             default -> {
                 if (kind == Kind.HUSK) for (String c : new String[] {"cloth", "cloth_side", "cloth_back"}) {
@@ -466,6 +478,23 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     }
 
     private static final float[] NOTHING = {0, 0, 0};
+    /** How far it has filled when the flower opens. */
+    static final float OPENS = 0.42f;
+    /** Each piece of a petal, on the one before it: shut, and open (degrees out). */
+    private static final float[] SHUT = {20, -16, -40}, WIDE = {66, 16, 12};
+    private static final String[] PIECES = {"", "_mid", "_tip"};
+
+    /** How full it is. */
+    private static float wakes(Known k, Act act, float t) {
+        return act == Act.CANNON ? Mth.clamp(t / act.lands, 0, 1) * (t > act.lands && k.beam <= 0 ? Mth.clamp(1 - (t - act.lands - 56) / 16, 0, 1) : 1) : act == Act.PRESS ? 1 : 0;
+    }
+
+    /** How far it is open by then. */
+    static float opened(float wake) {
+        float x = Mth.clamp((wake - OPENS) / (1 - OPENS) * 1.5f, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
 
     /** What of it is larger than it was, or not there. */
     private static BbModel.Posing sized(Disaster e, Known k, BbModel.Posing p, Act act, float t) {
@@ -476,7 +505,15 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             size.put("eye", new float[] {out, out, out});
         } else if (k.kind == Kind.HANAMI) {
             if (e.form() > 0) for (String b : new String[] {"wrap_shoulder", "wrap_arm", "wrap_forearm"}) size.put(b, NOTHING);
-            float wake = act == Act.CANNON ? Mth.clamp(t / act.lands, 0, 1) * (t > act.lands && k.beam <= 0 ? Mth.clamp(1 - (t - act.lands - 56) / 16, 0, 1) : 1) : act == Act.PRESS ? 1 : 0, big = 1 + 0.7f * wake;
+            else if (act == Act.UNVEIL && t > 14) {
+                // (It swells under that, until it gives.)
+                float s = 1 + 0.16f * Mth.clamp((t - 14) / 15, 0, 1) * (1 + 0.35f * Mth.sin(t * 2.6f));
+                for (String b : new String[] {"wrap_shoulder", "wrap_arm", "wrap_forearm"}) size.put(b, new float[] {s, 1, s});
+            }
+            float wake = wakes(k, act, t);
+            // (Under the cloth there is nothing of it to be seen. Bare, it stands up; filling, it swells; and open it is twice as large again.)
+            float up = e.form() == 0 ? 0 : act == Act.UNVEIL ? Mth.clamp((t - act.lands) / 9, 0, 1) : 1, big = (1 + 0.35f * Math.min(wake, OPENS) / OPENS + 1.0f * opened(wake)) * (act == Act.CANNON && t < act.lands ? 1 + 0.05f * Mth.sin(t * 1.1f) : 1);
+            size.put("bud", new float[] {up, up, up});
             size.put("flower", new float[] {big, big, big});
         } else return p;
         return new BbModel.Posing() {
@@ -517,7 +554,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     /** Which limb's that is, if it is one's. */
     private static @Nullable String limb(String bone) {
         String s = bone.contains("_right") ? "_right" : bone.contains("_left") ? "_left" : null;
-        if (s == null) return bone.equals("wrap_arm") ? "arm_left" : bone.equals("wrap_forearm") || bone.equals("flower") ? "forearm_left" : null;
+        if (s == null) return bone.equals("wrap_arm") ? "arm_left" : bone.equals("wrap_forearm") ? "forearm_left" : null;
         if (bone.startsWith("finger") || bone.startsWith("claw") || bone.startsWith("hand") || bone.startsWith("wrist")) return "hand" + s;
         return bone.startsWith("arm") || bone.startsWith("forearm") || bone.startsWith("shin") || bone.startsWith("foot") ? bone : null;
     }
@@ -556,7 +593,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         return best;
     }
 
-    private static final int[][] GATHERS = {{0xFFE08A, 0xFF7A1E, 0xC8300A}, {0xFFF0A8, 0x8CD460, 0xFFB9D4}, {0xD8F6FF, 0x58B8F0, 0x2066C0}};
+    private static final int[][] GATHERS = {{0xFFE08A, 0xFF7A1E, 0xC8300A}, {0xFFF0A8, 0x8CD460, 0xE4557A}, {0xD8F6FF, 0x58B8F0, 0x2066C0}};
 
     /** What it is about to let go of comes to its hands. */
     private void gathers(T e, Known k, BbModel model, Act act, float t) {
@@ -596,9 +633,22 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
                 if (hot > 0.72f && r.nextInt(2) == 0) Voxels.loose(top.add(new Vec3(r.nextGaussian(), -1.6, r.nextGaussian()).normalize().scale(0.16)), new Vec3(0, -0.012, 0), 0.035f, 0xFFB03A, 0xC8300A, 22, 0, null);
             }
             case HANAMI -> {
+                if (act == Act.CANNON && t > 9 && t < act.lands + 2) {
+                    // Up that arm, from the ends of its fingers, and into what stands on its shoulder.
+                    String[] up = {"hand_left", "forearm_left", "arm_left", "flower"};
+                    Vec3[] on = new Vec3[4];
+                    for (int i = 0; i < 4; i++) on[i] = bone(k, model, up[i], 0, i == 0 ? -2.4f : i == 3 ? 1 : 0, 0);
+                    for (int i = 0; i < 9; i++) {
+                        int j = r.nextInt(3);
+                        Vec3 from = on[j].lerp(on[j + 1], r.nextDouble()).add(r.nextGaussian() * 0.11, r.nextGaussian() * 0.11, r.nextGaussian() * 0.11);
+                        Voxels.loose(from, on[j + 1].subtract(on[j]).scale(0.16), 0.03f + 0.035f * r.nextFloat(), i % 3 == 0 ? 0xF4FFD0 : i % 3 == 1 ? 0x9CDC68 : 0x5E9A3E, 0xF4FFD0, 9, 0, on[3]);
+                    }
+                    DisasterFx.drains(e, e.level(), k.stands, on[0], t / act.lands);
+                }
                 if (r.nextInt(act == Act.SPENT ? 2 : 14) == 0) {
-                    Vec3 at = bone(k, model, r.nextBoolean() ? "bough_left" : "flower", 0, 1, 0);
-                    Voxels.loose(at, new Vec3(r.nextGaussian() * 0.02, 0.01, r.nextGaussian() * 0.02), 0.03f, r.nextBoolean() ? 0xFFB9D4 : 0xFFFFFF, 0xF0C8D8, 50, 0.0016f, null);
+                    boolean bough = e.form() == 0 || r.nextBoolean();
+                    Vec3 at = bone(k, model, bough ? "bough_left" : "flower", 0, 1, 0);
+                    Voxels.loose(at, new Vec3(r.nextGaussian() * 0.02, 0.01, r.nextGaussian() * 0.02), 0.03f, !bough ? 0xCC2F54 : r.nextBoolean() ? 0xFFB9D4 : 0xFFFFFF, bough ? 0xF0C8D8 : 0xA8193F, 50, 0.0016f, null);
                 }
             }
             default -> {
@@ -658,6 +708,10 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
 
     private static void whole(State s, PoseStack ps, SubmitNodeCollector c, BbModel model, boolean smeared, RenderType type, int light, int color) {
         if (!s.now.there()) return;
+        if (s.swept != null) {
+            s.swept.draw(ps, c, model, s.pose, s.yaw, s.kind.scale, type, light, color);
+            return;
+        }
         if (!smeared || s.now.look() != null) {
             Phasing.one(ps, c, model, s.pose, Vec3.ZERO, s.yaw, s.now.look(), type, light, color, s.kind.scale);
             return;

@@ -14,7 +14,7 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 **The fight** (`disaster/Disaster`, `Act`, `Hazard`). None of them comes running. Each stands there, sure of itself, and sends things; the way to it is through those.
 
 - **The first time you ever see one it makes an entrance** (`Act.ARRIVE`, `bearer/Entrance`, `client/camera/Entrances`). It is there from the start, its back to you. Nothing is
-  summoned and nothing puts itself together: the camera does it. Small you and its back, a long way off; close, its look over its shoulder; its feet as it turns and comes a few slow
+  summoned and nothing puts itself together: the camera does it. Small you and its back, a long way off; close, its look over its shoulder; then all of it as it whips round, too fast to see (`client/bearer/Whirl`: drawn out along the way it turned); its feet, a few slow
   steps; its face; then, from the ground, all of it as it shows what it is, and its name; then the eyes are your own again.
   Nobody can be hurt meanwhile, nor can it. Once for each of them and each player; afterwards it only squares up to you (`Act.ENTER`).
 - Everything is announced on the ground where it will be (`Hazard`, `mark`), for as long as its `wait`. Rings and low lines can be jumped, everything can be blocked.
@@ -30,7 +30,7 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 | | Its own | Answer |
 |---|---|---|
 | **Jogo** | `SWARM` ember insects out of his crater that hang about him and go for you one by one, whatever he is doing; `TOUCH` past you, his hand on your shoulder, and 34 ticks later it goes off; `JETS` a snap, and mouths open beside you; `FLAME` one palm, short and wide, swept across; lava that stays where it ran; `RAISE` he goes up on the fire under his boots: Maximum: Meteor | Hit him and the brand goes out. Every blow makes him hotter: at the top he erupts (crater and both ears) and has nothing left |
-| **Hanami** | `RIDE` on the crest of its roots, through you; burrs that hang in the air and are all spikes; `COMBO` three, from the floor up; flowers, and then it is behind you; `WARD` shut in its roots, then out of them; `UNVEIL` and `CANNON` the arm under the cloth, one shot | Break the shell and it is spent. Hit its boughs (the face). The cannon stops following 7 ticks before it goes |
+| **Hanami** | `RIDE` on the crest of its roots, through you; burrs that hang in the air and are all spikes; `COMBO` three, from the floor up; flowers, and then it is behind you; `WARD` shut in its roots, then out of them; `UNVEIL` at 67% it takes you seriously: its fingers go into the cloth at its shoulder and tear it off. The arm under it is black, with white veins like roots, and a red bud stands on that shoulder; from then on it has `CANNON` | Break the shell and it is spent. Hit its boughs (the face). The cannon stops following 7 ticks before it goes |
 | **Dagon** | First the womb: `SPEW`, slaps, small waves. At 67% `EVOLVE`: he has a name. Then `SWARM` a shoal that guards him (30% less) until it is sent; `SWIM` three blows from three sides; `SERPENT` in and out of the ground; `PILLAR` walls of water that fall outward; `DIVE` | He is spent after a dive that misses |
 
 **What they are called disasters for** (`Disaster.greats`). Each as large as an awakening, every 21, 16 or 11 seconds by phase, and oftener in its own domain. All of them are on the ground before they are there.
@@ -43,7 +43,7 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 | **Hanami** | `FOREST` | Vines as thick as a house out of the blocks, four times, as it moves its arms; each comes down on a ring | Keep moving between the rings |
 | | `CRUSH` | A cage of thorns shuts on you | Out between the roots before they meet |
 | | `RIDE` | On the end of a trunk that grows out from under its feet, 7 blocks up; it can steer that, a little, and what has grown stays behind it a while | To one side, late |
-| | `CANNON` | (the arm bare) the flower, poured out | As his fire: aside, or a **beam** |
+| | `CANNON` | (the arm bare) it holds that hand out over the ground and everything alive within 13 blocks goes into it: grass, leaves and flowers dry up (only to the eye, for some 20 seconds). That fills the bud; it opens, and is poured out from its shoulder | As his fire: aside, or a **beam**. On bare ground it has only 60% of itself to give, where everything is green 110% |
 | **Dagon** | `TIDE` | A wave 11 high and 36 wide | There is one low place in it: go there |
 | | `SHOAL` | Death Swarm: a storm of them that hunts for 6 seconds | It is slower than you |
 | | `DEEP` | The shadow under you is a leviathan; it leaps 15 up, and comes down somewhere else | Off the shadow, and out of the far ring |
