@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Now and then, in the Hush, a few Fly Heads find you: never where you are looking, and you hear them first. */
+/** Now and then, in the Hush, a few Fly Heads find you, or there are shop dummies standing where there were none: never where you are looking. */
 public final class Swarms {
     /** How long after somebody has come there, and then from one lot to the next (ticks): at least, and how much more at most. */
     private static final int FIRST = 900, NEXT = 4800, MORE = 3600;
@@ -37,15 +37,20 @@ public final class Swarms {
                 continue;
             }
             long now = p.level().getGameTime(), due = DUE.computeIfAbsent(p.getUUID(), k -> now + FIRST + p.getRandom().nextInt(FIRST));
-            if (now < due || !JJKConfig.get().progression.flyHeads || p.isCreative() || p.isSpectator()) continue;
-            DUE.put(p.getUUID(), now + (come(p) ? NEXT + p.getRandom().nextInt(MORE) : 200));
+            boolean flies = JJKConfig.get().progression.flyHeads, dummies = JJKConfig.get().mannequin.haunts;
+            if (now < due || !flies && !dummies || p.isCreative() || p.isSpectator()) continue;
+            DUE.put(p.getUUID(), now + (come(p, dummies && (!flies || p.getRandom().nextInt(3) == 0)) ? NEXT + p.getRandom().nextInt(MORE) : 200));
         }
     }
 
-    /** A swarm, somewhere behind them. False: there is no room, or something else is going on. */
     public static boolean come(ServerPlayer p) {
+        return come(p, false);
+    }
+
+    /** A swarm, or ({@code dummies}) the Mannequin and some dummies, somewhere behind them. False: there is no room, or something else is going on. */
+    public static boolean come(ServerPlayer p, boolean dummies) {
         ServerLevel level = p.level();
-        if (!level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, AABB.ofSize(p.position(), 90, 60, 90), e -> e instanceof FlyHead || e instanceof KoGuy || e instanceof dev.rick.jjk.bearer.FingerBearer).isEmpty()) return false;
+        if (!level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, AABB.ofSize(p.position(), 90, 60, 90), e -> e instanceof FlyHead || e instanceof KoGuy || e instanceof Mannequin || e instanceof dev.rick.jjk.bearer.FingerBearer).isEmpty()) return false;
         var r = p.getRandom();
         for (int i = 0; i < 12; i++) {
             double a = (p.getYRot() + 180 + 75 * (r.nextDouble() * 2 - 1)) * Mth.DEG_TO_RAD, d = 17 + 7 * r.nextDouble();
@@ -53,6 +58,10 @@ public final class Swarms {
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
             if (Math.abs(y - p.getY()) > 12) continue;
+            if (dummies) {
+                if (!Mannequin.room(level, new Vec3(x + 0.5, y, z + 0.5), 3 + r.nextInt(3), true).isEmpty()) return true;
+                continue;
+            }
             if (!FlyHead.swarm(level, new Vec3(x + 0.5, y + 0.5, z + 0.5), 4 + r.nextInt(3), true).isEmpty()) return true;
         }
         return false;

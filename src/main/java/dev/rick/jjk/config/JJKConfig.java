@@ -70,6 +70,7 @@ public final class JJKConfig {
     public Tree tree = new Tree();
     public KoGuy koGuy = new KoGuy();
     public Shaggy shaggy = new Shaggy();
+    public Mannequin mannequin = new Mannequin();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -101,6 +102,16 @@ public final class JJKConfig {
     public static class Shaggy {
         public double health = 70;
         public float damage = 1f;
+    }
+
+    /** The Mannequin, the curse that stands among shop dummies and moves when nobody looks. */
+    public static class Mannequin {
+        /** (A change is for those that come after it.) */
+        public double health = 70;
+        /** On every blow of its. */
+        public float damage = 1f;
+        /** Whether it is to be met in the Hush. */
+        public boolean haunts = true;
     }
 
     /** Ko-Guy, the grasshopper curse (docs/CURSES.md). Whether the two of them come, and when, is here too. */
@@ -1919,5 +1930,6 @@ public final class JJKConfig {
         if (tree == null) tree = new Tree();
         if (koGuy == null) koGuy = new KoGuy();
         if (shaggy == null) shaggy = new Shaggy();
+        if (mannequin == null) mannequin = new Mannequin();
     }
 }

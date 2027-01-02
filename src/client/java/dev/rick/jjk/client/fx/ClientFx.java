@@ -115,6 +115,11 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
+        // The Mannequin and its dummies: what comes off them.
+        if (p.id().startsWith("mann_")) {
+            dev.rick.jjk.client.curse.MannequinRenderer.play(p.id(), p.entityId(), pos, dir, s);
+            return;
+        }
         // A Fly Head: knocked out of the air, into something, or to pieces.
         if (p.id().startsWith("fly_")) {
             if (p.id().equals("fly_pop")) dev.rick.jjk.client.curse.FlyHeadRenderer.pop(p.entityId(), pos, dir);
