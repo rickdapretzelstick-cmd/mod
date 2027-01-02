@@ -17,6 +17,8 @@ import math
 import os
 from concurrent.futures import ProcessPoolExecutor
 
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # (the sheets are baked side by side already)
 import numpy as np
 from PIL import Image
 
@@ -47,6 +49,8 @@ class Model:
 
     def __init__(self, w, h, c=2):
         self.w, self.h, self.c, self.at, self.part = w, h, c, {}, {}
+        # (How far a cube's side shows, in GUI pixels, where it isn't half of it.)
+        self.deep = 0
 
     def put(self, x, y, z0, z1, mat, part=0):
         """A pillar from z0 up to (not with) z1."""
@@ -100,7 +104,7 @@ PAD = 5  # GUI pixels round every model, for shadows, glow and height
 def render(m, scale, part=None, shadow=.42, lift=0, halo=0.0):
     """The model as an RGBA picture; only one of its parts if asked (still lit and shaded by the rest)."""
     u = m.c * scale
-    d = max(1, round(u / 2))
+    d = m.deep * scale if m.deep else max(1, round(u / 2))
     pad = PAD * scale
     W, H = m.w * u + 2 * pad, m.h * u + 2 * pad
     out = np.zeros((H, W, 4))
@@ -206,8 +210,11 @@ def render(m, scale, part=None, shadow=.42, lift=0, halo=0.0):
                 mul(X, Y, X + 2 * line, Y + u, .78)
             if (x + 1, y, z + 1) in occ:
                 mul(X + u - line, Y, X + u, Y + u, .84)
+    # (In steps too small to see, which halves the files.)
     im = out.copy()
-    im[..., 3] *= 255
+    im[..., :3] = np.minimum(255, np.round(im[..., :3] / 6) * 6)
+    im[..., 3] = np.round(im[..., 3] * 255 / 15) * 15
+    im[im[..., 3] == 0] = 0
     return Image.fromarray(np.uint8(np.clip(im + .5, 0, 255)), 'RGBA')
 
 
@@ -289,6 +296,15 @@ class Gojo:
     def link(self):
         return None
 
+    def frame(self, k, i, corner):
+        if corner:
+            return (self.BLUE if not self.awake else Mat(0x7FF0FF, .05, 1), 2) if k == 0 else None
+        if k < 2 and i % 4 != 3:
+            return self.EDGE if k == 0 else self.PALE, 2
+        return None
+
+    INNER = Mat(0x18233F, .05)
+
 
 class SixEyes(Gojo):
     name, awake = 'gojo_awake', True
@@ -336,6 +352,13 @@ class Yuji:
 
     def link(self):
         return None
+
+    def frame(self, k, i, corner):
+        if k == 0:
+            return self.TOP, 3
+        return (self.STONE, 2) if k == 1 and corner else None
+
+    INNER, FRAME_C = Mat(0x1C232C, .06), 3
 
 
 class Sukuna:
@@ -400,6 +423,13 @@ class Sukuna:
         for x in range(4):
             m.put(x, 0, 0, 2, self.POST)
         return m
+
+    def frame(self, k, i, corner):
+        if corner and k == 0:
+            return self.BONE, 5
+        return (self.ROOF, 3) if k == 0 else (self.POST, 2) if k == 1 else None
+
+    INNER = Mat(0x1A1114, .1)
 
 
 class Yuta:
@@ -483,6 +513,15 @@ class Yuta:
                     m.put(x, y, 0, 1, self.GREY)
         return m
 
+    def frame(self, k, i, corner):
+        if corner and k < 2:
+            return (self.PINK, 4) if k == 0 else (self.WHITE_, 3)
+        if k == 0 and i % 6 != 5 or k == 1 and i % 6 in (4, 5, 0):
+            return self.GREY if i % 6 in (4, 5, 0) else self.BLACK if self.awake else self.WHITE_, 3
+        return None
+
+    INNER = Mat(0x17131C, .08)
+
 
 class TrueLove(Yuta):
     name, awake = 'yuta_awake', True
@@ -551,6 +590,15 @@ class Rika:
 
     def link(self):
         return None
+
+    def frame(self, k, i, corner):
+        if corner:
+            return (self.BONE, 5 - k) if k < 3 else None
+        if k == 0:
+            return (self.OLD, 3) if i % 4 == 0 else None
+        return (self.BONE if i % 4 != 3 else self.OLD, 3 if i % 4 == 0 else 2) if k == 1 else None
+
+    INNER = Mat(0x120E18, .1)
 
 
 class Hakari:
@@ -628,6 +676,13 @@ class Hakari:
                 m.put(x, y, 0, 2, self.GOLD)
         return m
 
+    def frame(self, k, i, corner):
+        if k == 0:
+            return ((self.PINK, self.LAMP)[i // 3 % 2], 4) if i % 3 == 1 and not corner else (self.GOLD, 3)
+        return (self.GOLD, 2) if k == 1 else None
+
+    INNER = Mat(0x240C1A, .06)
+
 
 class Jackpot(Hakari):
     name = 'hakari_awake'
@@ -699,6 +754,15 @@ class Ryu:
             for y in range(4):
                 m.put(x, y, 0, 2 if y in (1, 2) else 1, self.STEP)
         return m
+
+    def frame(self, k, i, corner):
+        if corner:
+            return (self.BOLT if k == 1 else self.RIM, 4) if k < 3 else None
+        if k == 0:
+            return self.RIM if i % 6 == 0 else self.IRON, 4 if i % 6 == 0 else 3
+        return (self.HEAT, 1) if k == 1 else None
+
+    INNER = Mat(0x171B22, .07)
 
 
 class Decadence(Ryu):
@@ -776,6 +840,17 @@ class Miwa:
             m.put(x, 0, 0, 1, self.WHITE_)
         return m
 
+    def frame(self, k, i, corner):
+        if corner and k < 6:
+            return self.GOLD, 3
+        if k == 0:
+            return self.WHITE_, 1
+        if k == 1:
+            return self.STEEL, 2
+        return (self.SHEEN, 2) if k == 2 else None
+
+    INNER, FRAME_C = Mat(0x141D3A, .04), 1
+
 
 class Vow(Miwa):
     name, awake = 'miwa_awake', True
@@ -825,7 +900,8 @@ class Mahito:
                 if (x, y) in gone or m.top(x, y) != 1:
                     continue
                 k += 1
-                if k % 3 == 1:
+                # (Not across the middle, where the key is.)
+                if k % 3 == 1 and math.hypot(x - e / 2, y - e / 2) > n * .3:
                     m.put(x, y, 1, 4, self.THREAD)
         return m
 
@@ -875,6 +951,17 @@ class Mahito:
             m.put(x, 3, 0, 1, self.THREAD)
         return m
 
+    def frame(self, k, i, corner):
+        if k > 1:
+            return None
+        if i % 6 == 5 and not corner:
+            return self.THREAD, 4
+        if k == 1 and i % 12 in (2, 3, 8):
+            return self.SOUL, 1
+        return self.SKIN[(i // 6 * 2 + (k if corner else 0)) % len(self.SKIN)], 2 + i // 6 % 2
+
+    INNER = Mat(0x1B2026, .07)
+
 
 class TrueForm(Mahito):
     name, awake = 'mahito_awake', True
@@ -882,8 +969,160 @@ class TrueForm(Mahito):
     SOUL = Mat(0x8CE0FF, .12, 1)
 
 
-SETS = [Gojo, SixEyes, Yuji, Sukuna, Yuta, TrueLove, Rika, Hakari, Jackpot, Ryu, Decadence, Miwa, Vow, Mahito, TrueForm]
+class Plain:
+    """Nobody in particular: cobble and oak, as the world is made of."""
+    name, lift, parts = 'plain', 0, 1
+    STONE, WOOD = [Mat(0x8A8A8E, .09), Mat(0x747478, .09), Mat(0x9A9A9C, .08)], Mat(0x9C7A48, .1)
+    INNER = Mat(0x1E1E24, .06)
+
+    def button(self, n, hot=False, v=0):
+        n = grid(n, 2)
+        m = Model(n, n)
+        for y in range(n):
+            for x in range(n):
+                edge = min(x, y, n - 1 - x, n - 1 - y) == 0
+                m.put(x, y, 0, 3 if edge else 2, self.WOOD if hot and edge else self.STONE[(x // 3 + y // 2 * 2) % 3])
+        return m
+
+    def meter(self, fill):
+        m = Model(METER // 2, 5)
+        for x in range(m.w):
+            for y in range(5):
+                edge = y in (0, 4) or x in (0, m.w - 1)
+                m.put(x, y, 0, 2 if edge else 1, self.STONE[x // 4 % 3] if edge else self.INNER if fill is None else WHITE)
+        return m, 1, m.w - 1
+
+    def bar(self, fill):
+        m = Model(BAR // 2, 4)
+        for x in range(m.w):
+            for y in range(4):
+                m.put(x, y, 0, 2 if y in (0, 3) else 1, self.STONE[x // 4 % 3] if y in (0, 3) else self.INNER if fill is None else fill)
+        return m, 0, m.w
+
+    def link(self):
+        return None
+
+    def frame(self, k, i, corner):
+        return (self.WOOD if corner else self.STONE[i // 3 % 3], 3 if k == 0 else 2) if k < 2 else None
+
+
+SETS = [Plain, Gojo, SixEyes, Yuji, Sukuna, Yuta, TrueLove, Rika, Hakari, Jackpot, Ryu, Decadence, Miwa, Vow, Mahito, TrueForm]
 SIZES = {'s': 16, 'm': 18, 'l': 22}
+
+
+def panel(f, wide, high, lit=0):
+    """A frame round a dark floor, {wide} by {high} GUI pixels: its pattern comes round every 24, so the game can make it any size.
+    ``lit``: 1 for a floor that stands up and is brighter (something to press), 2 for brighter still."""
+    c = getattr(f, 'FRAME_C', 2)
+    w, h = wide // c, high // c
+    m = Model(w, h, c)
+    floor = Mat(0, f.INNER.vary)
+    floor.color = np.minimum(255, f.INNER.color * (1, 1.7, 2.6)[lit] + (0, 8, 22)[lit])
+    for y in range(h):
+        for x in range(w):
+            a, b = min(x, w - 1 - x), min(y, h - 1 - y)
+            k, turn = min(a, b), 24 // c
+            # (Which way along: over the top and bottom from the left, down the sides from the top.)
+            i = (x if b <= a else y) % turn
+            got = f.frame(k, i, a == b and k < 3 if c > 1 else max(a, b) < 6)
+            # (A slab only has the outermost of it.)
+            if got and (high > 20 or k < (3 if c == 1 else 1)):
+                m.put(x, y, 0, got[1], got[0])
+            else:
+                m.put(x, y, 0, 2 if lit and k > 1 else 1, floor)
+    return m
+
+
+def face(path, c):
+    """A portrait cut out of cubes, standing off its floor."""
+    im = np.asarray(Image.open(path).convert('RGBA')).astype(float)
+    m = Model(im.shape[1], im.shape[0], c)
+    for y in range(m.h):
+        for x in range(m.w):
+            if im[y, x, 3] > 127:
+                mat = Mat(0, .02)
+                mat.color = im[y, x, :3] * .98
+                m.put(x, y, 0, 2, mat)
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ set pieces
+#
+# What stands in a domain's cut-in band (VoxelBands), so nobody has to read whose it is. Low definition on purpose: a dozen
+# big cubes across (four GUI pixels each), flat colours, one glance.
+
+def build(rows, mats, c=4):
+    """A model from letters: every letter is a stuff and how high it stands."""
+    m = Model(max(map(len, rows)), len(rows), c)
+    m.deep = 1
+    for y, row in enumerate(rows):
+        for x, k in enumerate(row):
+            if k in mats:
+                color, high, glow = (*mats[k], 0)[:3]
+                m.put(x, y, 0, high, Mat(color, .02, glow))
+    return m
+
+
+def slot(won):
+    """Hakari's slot machine: a pink box, a gold window with three reels, a lever."""
+    seven = ('777', '..7', '.7.', '.7.')
+    others = {'a': ('...', '.a.', 'aaa', '.a.'), 'b': ('...', 'bbb', '...', 'bbb'), 'c': ('.c.', 'ccc', 'ccc', '...')}
+    reels = [seven] * 3 if won is None else [others[k] for k in ('abc', 'cab')[won]]
+    lamps = 'lplplplpl' if won is None else 'gpgpgpgpg'
+    return build(('..' + lamps + '....', '.ppppppppppp..r', 'ggggggggggggg.r', *('g' + 'g'.join(reel[i].replace('.', 'w') for reel in reels) + 'g.s' for i in range(4)),
+                  'gggggggggggggss', 'ppppppppppppp', 'pplpppcppplpp', 'ppppppppppppp', 'ggggggggggggg'),
+                 {'p': (0xFF4FA8, 2), 'g': (0xF0B93C, 2), 'l': (0xFFF6C0, 2, 1), 'w': (0xFBF6F0, 1, .2), '7': (0xF01030, 1, .4), 'a': (0xD02048, 1),
+                  'b': (0x2A3040, 1), 'c': (0xE8A018, 1), 'r': (0xF02040, 3, .3), 's': (0xB8BECA, 1)})
+
+
+def shrine():
+    """Malevolent Shrine: two roofs with their corners turned up, red posts, and a fire inside."""
+    return build(('.......b.......', '..k..kkkkk..k..', '...kkkkkkkkk...', '....r.r.r.r....', 'b.............b', 'kk..kkkkkkk..kk', '.kkkkkkkkkkkkk.', '..r.rooooor.r..'.replace('.r.', '.r.'),
+                  '..rdroooord r..'.replace(' ', 'd'), '..rdryyyyrdr...'.replace('r...', 'r..'), '.sssssssssssss.', 'sssssssssssssss'),
+                 {'b': (0xEADFCB, 5), 'k': (0x33242A, 4), 'r': (0xC01828, 3), 'd': (0x1C0C0E, 1), 'o': (0xD8281C, 1, .6), 'y': (0xFFA030, 1, .9), 's': (0x4A363C, 2)})
+
+
+def katana(pink):
+    return build(('.h.', '.h.', '.h.', '.h.', 'ggg', '.ww', '.ww', '.ww', '.ww', '.ww', '.ww', '.ww', '.ww', '.ww'),
+                 {'h': (0x1A1420 if pink else 0x24356E, 3), 'g': (0xF76BFF if pink else 0xD9B45A, 4, .5 if pink else 0), 'w': (0xE6EEFA, 2, .2)})
+
+
+def ring():
+    return build(('...ppp...', '...ppp...', '....p....', '..wwwww..', '.ww...ww.', 'ww.....ww', 'ww.....ww', 'ww.....ww', '.ww...ww.', '..wwwww..'),
+                 {'w': (0xF4F2F8, 3), 'p': (0xFF6CEC, 5, .9)})
+
+
+def claws():
+    """Rika's hand, coming down from over the edge."""
+    return build(('bbbbbbbbb', 'bbbbbbbbb', 'bb.bb.bbb'.replace('bbb', 'b.bb')[:9], 'b..b..b.b', 'b..b..b.b', 'k..b..b.k', '...k..k..'),
+                 {'b': (0xE6DEE8, 4), 'k': (0x241C30, 3)})
+
+
+def moon():
+    return build(('...wwwww...', '.wwwwwwwww.', '.wwgwwwwww.', 'wwggwwwwwww', 'wwwwwwwggww', 'wwwwwwwggww', 'wwwwwwwwwww', 'wwwgwwwwwww', '.wwwwwwwww.', '.wwwwwwgww.', '...wwwww...'),
+                 {'w': (0xFFF6DC, 2, .7), 'g': (0xCCD6EA, 2, .3)})
+
+
+def reeds():
+    return build(('...t...', 't..t..t', 't..t..t', 's..s..t', 's..s..s', 's..s..s', 's..s..s', 's..s..s'), {'t': (0xF2E6C4, 3), 's': (0x3C6078, 2)})
+
+
+class Props:
+    """All of them, on sheets of their own."""
+    name = 'props'
+
+    @staticmethod
+    def all():
+        yield 'slot_win', slot(None)
+        yield 'slot_0', slot(0)
+        yield 'slot_1', slot(1)
+        yield 'shrine', shrine()
+        yield 'katana_pink', katana(True)
+        yield 'katana', katana(False)
+        yield 'ring', ring()
+        yield 'claws', claws()
+        yield 'moon', moon()
+        yield 'reeds', reeds()
 
 
 def cube(n, turn):
@@ -915,6 +1154,8 @@ def cube(n, turn):
 def pictures(cls, scale):
     """Every picture of one set at one scale: name -> (picture, its numbers)."""
     f = cls()
+    if cls is Props:
+        return {name: (render(m, scale, halo=.22), {}) for name, m in f.all()}
     out = {}
 
     def add(name, model, more=None, parts=1, **how):
@@ -929,9 +1170,8 @@ def pictures(cls, scale):
             kinds = {'on': on, 'off': on.dull().lower()}
             kinds['hot'] = f.button(n, True, v)
             for kind, model in kinds.items():
-                mid = (model.w // 2, model.h // 2)
                 # (How far up its face is: where the key is written.)
-                up = model.top(*mid) * max(1, round(model.c * scale / 2))
+                up = int(np.median([model.top(model.w // 2 + a, model.h // 2 + b) for a in (-1, 0, 1) for b in (-1, 0, 1)])) * max(1, round(model.c * scale / 2))
                 add('%s_%s_%s' % (size, kind, tail), model, {'up': up}, f.parts, halo=.5 if kind == 'hot' else .28)
     for name, make in (('meter', f.meter), ('bar', f.bar)) + ((('timer', f.timer),) if hasattr(f, 'timer') else ()):
         for kind, fill in (('empty', None), ('full', True), ('white', WHITE)):
@@ -942,6 +1182,21 @@ def pictures(cls, scale):
             add('%s_%s' % (name, kind), model, {'from': PAD * scale + x0 * u, 'to': PAD * scale + x1 * u, 'step': u}, halo=.0 if fill is None else .25)
     if f.link():
         add('link', f.link(), shadow=.3)
+    add('panel', panel(f, 72, 72), halo=.25)
+    for i, kind in enumerate(('off', 'on', 'hot')):
+        add('slab_' + kind, panel(f, 72, 20, i) if i else panel(f, 72, 20).dull(), halo=.25 if i else 0)
+    if f.name == 'plain':
+        # (The blocks that walls are made of, for the game to colour.)
+        for v in range(3):
+            m = Model(1, 1, 12)
+            m.deep = 3
+            m.put(0, 0, 0, 1, Mat((0xE8E8E8, 0xDCDCDC, 0xF2F2F2)[v], 0))
+            add('brick_%d' % v, m, shadow=0)
+    who = {'plain': 'none'}.get(f.name, f.name)
+    path = os.path.join(ROOT, 'textures/gui/portrait', who + '.png')
+    if os.path.exists(path):
+        add('face_1', face(path, 1))
+        add('face_2', face(path, 2))
     return out
 
 
@@ -970,10 +1225,36 @@ def pack(pics):
     return sheet, where
 
 
+def nearest(c, mid):
+    return ((mid ** 2).sum(1) - 2 * c @ mid.T).argmin(1)
+
+
+def paletted(im):
+    """The same picture in 256 colours at most (the nearest of those it uses): half the size again."""
+    px = np.ascontiguousarray(np.asarray(im)).view(np.uint32).reshape(-1)
+    colors, which, many = np.unique(px, return_inverse=True, return_counts=True)
+    colors, which = colors.view(np.uint8).reshape(-1, 4), which.reshape(-1)
+    if len(colors) > 256:
+        c = colors.astype(float)
+        mid = c[np.argsort(-many)[:256]].copy()
+        weight = np.sqrt(many)
+        for _ in range(4):
+            near = nearest(c, mid)
+            total = np.bincount(near, weight, 256)
+            for a in range(4):
+                mid[:, a] = np.where(total > 0, np.bincount(near, weight * c[:, a], 256) / np.maximum(total, 1e-9), mid[:, a])
+        near = nearest(c, mid)
+        colors, which = np.round(mid).astype(np.uint8), near[which]
+    out = Image.fromarray(which.astype(np.uint8).reshape(im.height, im.width), 'P')
+    out.putpalette(colors[:, :3].tobytes())
+    return out, bytes(colors[:, 3].tolist())
+
+
 def bake(job):
     cls, scale = job
     sheet, where = pack(pictures(cls, scale))
-    sheet.save(os.path.join(ROOT, 'textures/gui/voxel/%s_%d.png' % (cls.name, scale)), optimize=True)
+    flat, clear = paletted(sheet)
+    flat.save(os.path.join(ROOT, 'textures/gui/voxel/%s_%d.png' % (cls.name, scale)), transparency=clear, optimize=True)
     return cls.name, scale, {'w': sheet.width, 'h': sheet.height, 'at': where}
 
 
@@ -984,7 +1265,7 @@ def main():
     os.makedirs(os.path.join(ROOT, 'textures/gui/voxel'), exist_ok=True)
     index = os.path.join(ROOT, 'voxel_ui.json')
     data = json.load(open(index)) if a.only and os.path.exists(index) else {'pad': PAD, 'sets': {}}
-    jobs = [(c, s) for c in SETS for s in SCALES if not a.only or c.name.startswith(a.only)]
+    jobs = [(c, s) for c in [*SETS, Props] for s in SCALES if not a.only or c.name.startswith(a.only)]
     with ProcessPoolExecutor() as ex:
         for name, scale, where in ex.map(bake, jobs):
             data['sets'].setdefault(name, {})[str(scale)] = where

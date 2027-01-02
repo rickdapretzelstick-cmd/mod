@@ -45,6 +45,8 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.RIKA, dev.rick.jjk.client.render.RikaRenderer::new);
         EntityRendererRegistry.register(ModEntities.SOUL_BEAST, dev.rick.jjk.client.mahito.SoulBeastRenderer::new);
         EntityRendererRegistry.register(ModEntities.KO_GUY, dev.rick.jjk.client.curse.KoGuyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FLY_HEAD, dev.rick.jjk.client.curse.FlyHeadRenderer::new);
+        ClientTickEvents.END_CLIENT_TICK.register(dev.rick.jjk.client.curse.FlyBuzz::tick);
         EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.rick.jjk.client.bearer.FingerBearerRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(dev.rick.jjk.client.mahito.SoulBeastRenderer.LAYER, dev.rick.jjk.client.mahito.SoulBeastRenderer::layer);
         EntityRendererRegistry.register(ModEntities.DOMAIN_BLADE, dev.rick.jjk.client.render.DomainBladeRenderer::new);
@@ -65,9 +67,11 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.render.DummyRenderer.registerLayer();
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
+                helper.register(new dev.rick.jjk.client.render.ElbowLayer(renderer, renderer));
                 helper.register(new dev.rick.jjk.client.wounds.WoundLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.BlindfoldLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.PompadourLayer(renderer));
+                helper.register(new dev.rick.jjk.client.render.SignHands(renderer));
                 helper.register(new dev.rick.jjk.client.render.LessonLayer(renderer));
                 helper.register(new dev.rick.jjk.client.render.YutaGearLayer(renderer));
                 helper.register(new dev.rick.jjk.client.gear.CursedGearLayer(renderer));

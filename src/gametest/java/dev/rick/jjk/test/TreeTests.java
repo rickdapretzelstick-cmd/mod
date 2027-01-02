@@ -102,6 +102,8 @@ public class TreeTests {
         kill(h, p, EntityTypes.SKELETON);
         kill(h, p, EntityTypes.ENDERMAN);
         h.assertTrue(at(p, "yuji").insight() == 4, "a skeleton 1, an enderman 2: " + at(p, "yuji"));
+        kill(h, p, dev.rick.jjk.registry.ModEntities.FLY_HEAD);
+        h.assertTrue(at(p, "yuji").insight() == 5, "a Fly Head 1: " + at(p, "yuji"));
         h.succeed();
     }
 

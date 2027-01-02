@@ -604,6 +604,8 @@ public final class JJKConfig {
         public boolean reducedCameraMotion = false;
         /** Anime impact frames (inked silhouettes, inverted frames) and the slowed-time look on big moments. */
         public boolean impactFrames = true;
+        /** The list of moves and their keys, beside them for a moment whenever the kit changes. */
+        public boolean moveList = true;
         /**
          * Reduced Flashes (photosensitivity): no full-screen impact frames, inverted or strobing frames, and screen
          * flashes and colour washes kept faint and slow; in-world effects (a Black Flash's lightning) dimmed. Effects still
@@ -1350,6 +1352,10 @@ public final class JJKConfig {
         public float fingerBearerDamage = 1f;
         /** On top of that, once it has stopped playing: whoever fights it has a base kit, and is to live through more than two of them. */
         public float fingerBearerSeriousDamage = 0.7f;
+        /** Fly Heads, the small curses that come in swarms: whether they find people in the Hush by themselves, the health of one, and a scale on every bite. */
+        public boolean flyHeads = true;
+        public double flyHeadHealth = 4;
+        public float flyHeadDamage = 1f;
         /**
          * The old per-village character storylines (four events ending in a character Essence). Retired: a character's
          * catalyst now comes from a Grade 1 guardian's essence captured with an Exorcism Seal. On only for old worlds that

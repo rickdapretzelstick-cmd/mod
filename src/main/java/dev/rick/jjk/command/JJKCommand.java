@@ -120,6 +120,11 @@ public final class JJKCommand {
                                 .executes(c -> dummy(c, mode(c), 1))
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
                                         .executes(c -> dummy(c, mode(c), IntegerArgumentType.getInteger(c, "count"))))))
+                // A swarm of Fly Heads in front of you (dev.rick.jjk.curse.FlyHead).
+                .then(Commands.literal("flies").executes(c -> flies(c, 6))
+                        // (As they come in the Hush: from behind, a little way off.)
+                        .then(Commands.literal("come").executes(c -> dev.rick.jjk.curse.Swarms.come(c.getSource().getPlayerOrException()) ? 1 : 0))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 24)).executes(c -> flies(c, IntegerArgumentType.getInteger(c, "count")))))
                 .then(Commands.literal("arena").executes(JJKCommand::arena))
                 // The standalone impact kit (docs/RIKA_ANIMS_AND_IMPACT_KIT_PROMPT.md): plays a style where you look.
                 .then(Commands.literal("vfx")
@@ -471,6 +476,13 @@ public final class JJKCommand {
         if (hit != null) at = hit.getEntity().position().add(0, hit.getEntity().getBbHeight() * 0.6, 0);
         dev.rick.jjk.core.fx.Fx.play(level, "kit:" + style + ":" + palette, at, look, scale, p.getId());
         return 1;
+    }
+
+    private static int flies(CommandContext<CommandSourceStack> c, int n) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        int came = dev.rick.jjk.curse.FlyHead.swarm(p.level(), p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(7)), n, false).size();
+        c.getSource().sendSuccess(() -> Component.literal(came + " Fly Heads"), false);
+        return came;
     }
 
     private static int arena(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

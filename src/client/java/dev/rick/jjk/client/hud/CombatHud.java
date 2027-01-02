@@ -216,13 +216,13 @@ public final class CombatHud {
         }
         HudShow.row(g, last);
         // Right after Awakening starts or ends, the new moves by name, so the changed kit is obvious.
-        if (justChanged) {
+        if (justChanged && JJKConfig.get().client.moveList) {
             float a = since < 6 ? since / 6f : since > 55 ? 1 - (since - 55) / 15f : 1f;
             int al = Math.max(4, Math.round(Mth.clamp(a, 0, 1) * 255)) << 24;
             for (int i = 0; i < moves.size(); i++) {
                 Meta m = META.get(in(moves.get(i)));
                 if (m == null) continue;
-                Vox.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, movesTop - 6 - (moves.size() - i) * 10, 0.9f, al | Vox.PAPER, 1);
+                Vox.text(g, font, m.name + "   " + InputHandler.keyLabel(moves.get(i)), w - 6, (RyuHud.shows() ? RyuHud.top() - 9 : movesTop - 6) - (moves.size() - i) * 10, 0.9f, al | Vox.PAPER, 1);
             }
         }
     }
@@ -564,7 +564,7 @@ public final class CombatHud {
             }
         }
         Vox.bar(g, w / 2f - 50, h / 2f + 20, 100, 6, frac, color);
-        Vox.text(g, font, label, w / 2f, h / 2f + 28, 0.9f, color, 0);
+        Vox.text(g, font, label, w / 2f, h / 2f + 31, 0.9f, color, 0);
     }
 
     private static void statusBanner(GuiGraphicsExtractor g, Font font, CombatState state, int w, int h) {

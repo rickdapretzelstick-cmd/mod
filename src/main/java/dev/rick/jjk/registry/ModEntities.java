@@ -59,6 +59,10 @@ public final class ModEntities {
     public static final EntityType<dev.rick.jjk.curse.KoGuy> KO_GUY = register("ko_guy",
             EntityType.Builder.<dev.rick.jjk.curse.KoGuy>of(dev.rick.jjk.curse.KoGuy::new, MobCategory.MISC).sized(1.2f, 2.5f).eyeHeight(2.1f).clientTrackingRange(10).updateInterval(1).noLootTable());
 
+    /** Fly Heads, small curses that come in swarms (dev.rick.jjk.curse). */
+    public static final EntityType<dev.rick.jjk.curse.FlyHead> FLY_HEAD = register("fly_head",
+            EntityType.Builder.<dev.rick.jjk.curse.FlyHead>of(dev.rick.jjk.curse.FlyHead::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.3f).clientTrackingRange(8).updateInterval(1).noLootTable());
+
     private ModEntities() {}
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -70,6 +74,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
         FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
         FabricDefaultAttributeRegistry.register(KO_GUY, dev.rick.jjk.curse.KoGuy.attributes());
+        FabricDefaultAttributeRegistry.register(FLY_HEAD, dev.rick.jjk.curse.FlyHead.attributes());
         FabricDefaultAttributeRegistry.register(FINGER_BEARER, dev.rick.jjk.bearer.FingerBearer.attributes());
     }
 }
