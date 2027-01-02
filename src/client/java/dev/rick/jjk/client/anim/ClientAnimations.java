@@ -476,6 +476,10 @@ public final class ClientAnimations {
     private static String reaction(LivingEntity e) {
         CombatState s = Combat.stateOrNull(e);
         if (s == null) return null;
+        // Sent flying, on their back along the floor, or back on their heels behind their guard (bearer/Flung).
+        if (s.has(CombatStatus.DANGLING)) return "reaction_dangle";
+        if (s.has(CombatStatus.SKIDDING)) return "reaction_skid";
+        if (s.has(CombatStatus.FLUNG)) return "reaction_flung";
         if (s.isDowned()) return "reaction_knockdown";
         // Getting up off the floor.
         if (s.has(CombatStatus.WAKEUP)) return "reaction_getup";
@@ -485,6 +489,8 @@ public final class ClientAnimations {
         if (s.has(CombatStatus.SPIKED)) return "reaction_spiked";
         // Airborne until they land, even once the hitstun has run out.
         if (s.has(CombatStatus.LAUNCHED)) return "reaction_hit_launched";
+        if (s.has(CombatStatus.BRACED)) return "reaction_braced";
+        if (s.has(CombatStatus.DREAD)) return "reaction_dread";
         if (s.has(CombatStatus.HITSTUN)) return FLINCH.getOrDefault(e.getId(), "reaction_hit_front");
         return null;
     }

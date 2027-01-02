@@ -80,6 +80,9 @@ public final class Alive {
 
     private final RandomSource random;
     private final Foot[] feet = {new Foot(), new Foot()};
+    /** Where the clip last said each of them is; and whether it says anything. */
+    private final float[][] told = new float[2][];
+    private boolean planted;
     private final Map<String, float[]> rot = new HashMap<>(), pos = new HashMap<>(), scale = new HashMap<>();
     private final Map<String, Vector3f[]> bones = new HashMap<>();
 
@@ -251,12 +254,13 @@ public final class Alive {
             for (int i = 1; i <= n; i++) tick(w, from.lerp(w.at, i / (double) n), jolt, h);
         }
         over += ((acting ? 1 : 0) - over) * Mth.clamp(dt * real.grip, 0, 1);
+        plants(w, acting ? clip : null, dt);
         rot.clear();
         pos.clear();
         scale.clear();
         body(w, model);
         if (clip == null || over < 0.01f) return posing();
-        return mixed(clip, over, whole);
+        return mixed(model, clip, over, whole);
     }
 
     private void start(World w) {
@@ -264,6 +268,7 @@ public final class Alive {
         facing = w.yaw;
         speed = Vec3.ZERO;
         for (int i = 0; i < 2; i++) {
+            told[i] = null;
             Foot f = feet[i];
             f.at = w.ground.apply(home(i, w.at, 1));
             f.yaw = facing + (i == L ? 1 : -1) * 14;
@@ -300,7 +305,7 @@ public final class Alive {
             weight = weight > 0 ? -some(0.7f, 1) : some(0.7f, 1);
             weightNext = some(45, 170);
         }
-        walk(w, at, h, fast, hurry);
+        if (!planted) walk(w, at, h, fast, hurry);
 
         // ---- The hips: over what bears them.
         Foot a = feet[L], b = feet[R];
@@ -352,6 +357,42 @@ public final class Alive {
     }
 
     // ---- Its feet.
+
+    /**
+     * A blow says where its feet go: it steps there, and what is down stays down, on the ground as it is there, turning on the ball of
+     * it, whatever its hips do above it. Afterwards they are just its feet again, and it walks them home.
+     */
+    private void plants(World w, @Nullable PoseFrame clip, float dt) {
+        planted = false;
+        for (int i = 0; i < 2; i++) {
+            float[] to = plant(clip, i, Clip.POS), turn = plant(clip, i, Clip.ROT);
+            if (to == null || turn == null) {
+                told[i] = null;
+                continue;
+            }
+            Foot f = feet[i];
+            Vec3 under = w.at.add(out(to[0] * SIZE, 0, to[2] * SIZE)), flat = w.ground.apply(under);
+            // (It doesn't go down on its knees to put a foot in a hole.)
+            if (Math.abs(flat.y - w.at.y) > 0.7) flat = under;
+            Vec3 want = flat.add(0, to[1] * SIZE, 0);
+            float[] before = told[i];
+            if (before != null && dt < 0.01f) {
+                planted = true;
+                continue;
+            }
+            // (Nothing said about it since: it is where it was put, even if the rest of it has gone on a little.)
+            boolean stays = before != null && to[1] < 0.05f && Math.hypot(to[0] - before[0], to[2] - before[2]) < 0.02 + 0.06 * dt && f.at.distanceTo(want) < 0.3;
+            boolean down = before != null && before[1] >= 0.05f && to[1] < 0.05f;
+            if (!stays) f.at = f.at.lerp(want, Mth.clamp(before == null ? over > 0.6f ? 1 : dt * 0.9f : 0.35f + dt * 0.9f, 0, 1));
+            f.yaw += Mth.wrapDegrees(facing + turn[1] * Mth.RAD_TO_DEG - f.yaw) * Mth.clamp(dt * 1.1f, 0, 1);
+            f.pitch += (turn[0] * Mth.RAD_TO_DEG - f.pitch) * Mth.clamp(dt * 1.1f, 0, 1);
+            f.up = false;
+            f.since = 0;
+            if (down) w.step.accept(f.at, 0.8f);
+            told[i] = to;
+            planted = true;
+        }
+    }
 
     private void walk(World w, Vec3 at, float h, float fast, float hurry) {
         float half = fast < 0.02f ? 0.26f : Mth.clamp(0.34f + fast * 1.5f, 0.34f, 1.42f), wide = fast < 0.02f ? 1 : Mth.lerp(hurry, 0.86f, 0.5f);
@@ -411,6 +452,12 @@ public final class Alive {
                 f.high = fast < 0.02f ? 0.10f + 0.12f * Math.min(1, away) : Mth.lerp(hurry, 0.26f, 1.05f) * some(0.95f, 1.05f);
             }
         }
+    }
+
+    /** What a clip says about a foot, when it is mostly that clip that is playing. */
+    private static float @Nullable [] plant(@Nullable PoseFrame clip, int i, int channel) {
+        float[][] b = clip == null ? null : clip.named.get("plant_" + SIDE[i]);
+        return b == null || b[channel] == null || b[channel][3] < 0.5f ? null : b[channel].clone();
     }
 
     // ---- Its eyes, and its head after them.
@@ -732,7 +779,14 @@ public final class Alive {
                 rot("claw_" + s + "_" + n, -this.tip[i][n], 0, 0);
             }
         }
-        Quaternionf hips = new Quaternionf().rotationZYX(tip * Mth.DEG_TO_RAD, -yaw * Mth.DEG_TO_RAD, -pitch * Mth.DEG_TO_RAD);
+        stands(model);
+    }
+
+    /** What is under its hips, wherever those are: its legs, down to its feet, and the cloth. */
+    private void stands(BbModel model) {
+        float[] r = rot.get("body");
+        float pitch = r[0] * Mth.RAD_TO_DEG, tip = r[2] * Mth.RAD_TO_DEG;
+        Quaternionf hips = new Quaternionf().rotationZYX(r[2], -r[1], -r[0]);
         float kneeL = leg(model, L, hips), kneeR = leg(model, R, hips);
         float front = Math.min(kneeL, kneeR) * 0.9f, rear = Math.max(kneeL, kneeR) * 0.8f;
         // (It lies on whichever thigh is in its way.)
@@ -829,9 +883,11 @@ public final class Alive {
     }
 
     /** What a clip has to say, as far as it has hold; its feet stay its own unless the clip is the whole of it. */
-    private BbModel.Posing mixed(PoseFrame clip, float k, boolean whole) {
+    private BbModel.Posing mixed(BbModel model, PoseFrame clip, float k, boolean whole) {
+        // (Its hips go with a blow that says where its feet are, and come back from it as the rest of it does.)
+        boolean hips = !whole && plant(clip, L, Clip.POS) != null;
         for (String b : java.util.List.copyOf(rot.keySet())) {
-            if (!whole && (b.startsWith("leg_") || b.startsWith("shin_") || b.startsWith("foot_") || b.equals("body") || b.startsWith("cloth"))) continue;
+            if (!whole && (b.startsWith("leg_") || b.startsWith("shin_") || b.startsWith("foot_") || b.equals("body") && !hips || b.startsWith("cloth"))) continue;
             float[] to = clip.named(b, Clip.ROT), from = rot.get(b);
             // (Its eyes stay on you; its head goes only some of the way.)
             float e = b.startsWith("eye") ? 0 : b.equals("head") || b.equals("neck") ? k * 0.8f : k;
@@ -842,7 +898,11 @@ public final class Alive {
         for (String s : SIDE) {
             float[] hand = clip.named("hand_" + s, Clip.ROT);
             if (hand != null) rot.put("hand_" + s, new float[] {hand[0] * k, hand[1] * k, hand[2] * k});
+            // (To go round somebody's arm it has to be more of a hand.)
+            float[] big = clip.named("hand_" + s, Clip.SCALE);
+            if (big != null) scale.put("hand_" + s, new float[] {Mth.lerp(k, 1, big[0]), Mth.lerp(k, 1, big[1]), Mth.lerp(k, 1, big[2])});
         }
+        if (hips) stands(model);
         return posing();
     }
 }

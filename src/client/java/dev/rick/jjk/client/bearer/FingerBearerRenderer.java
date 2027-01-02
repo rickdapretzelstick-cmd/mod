@@ -43,6 +43,8 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
     public static class State extends EntityRenderState {
         public float yaw;
         public BbModel.Posing pose = BbModel.Posing.REST;
+        public Mood mood = Mood.WATCH;
+        public Vec3 at = Vec3.ZERO;
         /** How much of it is there, and what is left of it elsewhere. */
         public Phasing.Now now = Phasing.Now.WHOLE;
         /** Where what is in its hand is, from its feet; how much of that there is; and, once it has let go, which way and how far. */
@@ -176,6 +178,9 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         k.yaw = s.yaw = k.alive.facing();
         k.at = w.at;
         s.pose = k.wounds.over(model, k.pose, mine);
+        s.mood = mood;
+        s.at = w.at;
+        Grip.closes(e, model, s.pose, w.at, s.yaw, e.into() + partial);
         s.wounds = k.wounds.any() ? k.wounds : null;
         // (It is hardly there any more before it goes.)
         s.now = k.phasing.now(w.at, mine, mood == Mood.PHASE ? (mine - k.still - FingerBearer.STILL + 3.5f) / 3.5f : 0);
@@ -317,7 +322,15 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
                         gust(face, face.subtract(w.at).multiply(1, 0, 1).normalize(), e.getRandom(), 1);
                         ClientFx.distanceShake(face, 4, 0.35f);
                     }
-                    if (i == 20) crack(level, face.subtract(0, 1, 0), "kit_hit_light", 0.9f, 1.5f);
+                    if (i == 18) crack(level, w.at.add(0, 1.2, 0), "bearer_laugh", 0.9f, 1.05f);
+                    if (i == Mood.STOP.lands) crack(level, face.subtract(0, 1, 0), "kit_hit_light", 0.9f, 1.5f);
+                }
+                case LOOM -> {
+                    // (Right in your ear.)
+                    if (i == 11) crack(level, w.at.add(0, 1, 0), "bearer_laugh", 0.45f, 0.62f);
+                }
+                case PEER, TAUNT -> {
+                    if (i == 14) crack(level, w.at.add(0, 1.2, 0), "bearer_laugh", 0.55f, mood == Mood.PEER ? 0.7f : 0.95f);
                 }
                 case POKE -> {
                     if (i == 20) crack(level, face.subtract(0, 1, 0), "swing_heavy", 0.8f, 1.5f);
@@ -335,7 +348,10 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
                 }
                 case CATCH -> {
                     if (i == 1) crack(level, face.subtract(0, 1, 0), "clash_hit", 0.9f, 1.3f);
-                    if (i == 17) crack(level, w.at, "overwhelm_swing", 1.1f, 0.9f);
+                    if (i == FingerBearer.LIFTS) crack(level, w.at.add(0, 1.5, 0), "face_grater_drag", 0.35f, 0.55f);
+                    if (i == FingerBearer.SHAKES) crack(level, w.at.add(0, 1.8, 0), "side_dash", 0.7f, 1.3f);
+                    if (i == FingerBearer.SHAKES + 5) crack(level, w.at.add(0, 2, 0), "bearer_laugh", 0.8f, 0.9f);
+                    if (i == FingerBearer.DROPS) crack(level, w.at, "overwhelm_swing", 1.1f, 0.9f);
                 }
                 case LAUGH -> {
                     if (i == 13) crack(level, w.at.add(0, 1, 0), "bearer_laugh", 1.6f, 1f);
@@ -423,6 +439,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         int light = net.minecraft.util.LightCoordsUtil.pack(Math.max(11, net.minecraft.util.LightCoordsUtil.block(s.lightCoords)), net.minecraft.util.LightCoordsUtil.sky(s.lightCoords));
         Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
         // (Its shape, for an impact frame: whose fist it was.)
+        Grip.own(s.mood, s.at, ps, c, light);
         if (s.outlineColor != 0) Phasing.shape(ps, c, model, s.pose, s.yaw, s.now, SHAPE, s.outlineColor);
         if (s.wounds != null && s.now.there()) {
             ps.pushPose();

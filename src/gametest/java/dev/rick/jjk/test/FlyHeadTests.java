@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Fly Heads: where they go, how one comes for you, and each way of not being bitten. */
+/** Fly Heads: where they go, how one comes for you, and each way of not being bitten. (With room round them: what goes on next door knocks them out of the air.) */
 public class FlyHeadTests {
     private static TrainingDummy someone(GameTestHelper h) {
         JJKConfig.get().general.autoAssignGojo = false;
@@ -34,7 +34,7 @@ public class FlyHeadTests {
     }
 
     /** It stays near them, in the air, and it does not stay where it is. */
-    @GameTest(maxTicks = 100)
+    @GameTest(padding = 48, maxTicks = 100)
     public void isNeverThereForLong(GameTestHelper h) {
         TrainingDummy d = someone(h);
         FlyHead f = one(h, d, 3.5, 2.2, 6);
@@ -57,7 +57,7 @@ public class FlyHeadTests {
     }
 
     /** It comes, it has them, they are slower for it and it gnaws; and a dash has it off, on its back. */
-    @GameTest(maxTicks = 140)
+    @GameTest(padding = 48, maxTicks = 140)
     public void hangsOnUntilTheyDash(GameTestHelper h) {
         TrainingDummy d = someone(h);
         FlyHead f = one(h, d, 3.5, 2.0, 6);
@@ -85,7 +85,7 @@ public class FlyHeadTests {
     }
 
     /** Out of its way, it goes into the wall behind them, and lies there. */
-    @GameTest(maxTicks = 100)
+    @GameTest(padding = 48, maxTicks = 100)
     public void goesIntoTheWall(GameTestHelper h) {
         TrainingDummy d = someone(h);
         for (int x = 1; x < 7; x++) for (int y = 1; y < 6; y++) h.setBlock(x, y, -1, Blocks.STONE);
@@ -103,7 +103,7 @@ public class FlyHeadTests {
     }
 
     /** A swarm is of every kind, if there are enough of them for that, and a small one of more than two. */
-    @GameTest
+    @GameTest(padding = 48)
     public void comeInEveryKind(GameTestHelper h) {
         Vec3 at = h.absoluteVec(new Vec3(3.5, 3, 3.5));
         for (int n : new int[] {8, 4}) {
@@ -117,7 +117,7 @@ public class FlyHeadTests {
     }
 
     /** They take turns: of seven, never more than a few at once; and never more on somebody than there is room for. */
-    @GameTest(maxTicks = 260)
+    @GameTest(padding = 48, maxTicks = 260)
     public void takeTurns(GameTestHelper h) {
         TrainingDummy d = someone(h);
         List<FlyHead> all = new ArrayList<>();
@@ -136,7 +136,7 @@ public class FlyHeadTests {
     }
 
     /** One dies in a blow, and is gone at once; and the others are off. */
-    @GameTest(maxTicks = 60)
+    @GameTest(padding = 48, maxTicks = 60)
     public void theOthersScatter(GameTestHelper h) {
         TrainingDummy d = someone(h);
         FlyHead a = one(h, d, 3.5, 2.2, 5), b = one(h, d, 5, 2.2, 5), c = one(h, d, 2, 2.2, 5);
@@ -152,7 +152,7 @@ public class FlyHeadTests {
     }
 
     /** Hit, but not hard enough, it is out of the air. */
-    @GameTest(maxTicks = 60)
+    @GameTest(padding = 48, maxTicks = 60)
     public void isKnockedDown(GameTestHelper h) {
         TrainingDummy d = someone(h);
         FlyHead f = one(h, d, 3.5, 2.2, 5);

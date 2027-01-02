@@ -15,6 +15,9 @@ public final class ModAttachments {
     /** Set once they have been through the scene that teaches what is on a kit's Awakening key, by the scene ({@link dev.rick.jjk.sanctum.Lessons}). */
     public static final AttachmentType<java.util.List<String>> LESSONS = AttachmentRegistry.create(JJK.id("lessons"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** What the Finger Bearer has made them look at once already: it does that to nobody twice ({@link dev.rick.jjk.bearer.FingerBearer}). */
+    public static final AttachmentType<java.util.List<String>> TAUNTED = AttachmentRegistry.create(JJK.id("taunted"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
     /** How far they have come on each fighter's tree ({@link dev.rick.jjk.progression.tree.Trees}); no entry: nothing to earn. */
     public static final AttachmentType<java.util.Map<String, dev.rick.jjk.progression.tree.TreeProgress>> TREES = AttachmentRegistry.create(JJK.id("trees"),
             b -> b.persistent(dev.rick.jjk.progression.tree.TreeProgress.ALL).copyOnDeath()
