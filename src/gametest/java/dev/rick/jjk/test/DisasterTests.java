@@ -166,6 +166,7 @@ public class DisasterTests {
             // (Theirs has still to come out, to begin with.)
             if (s != null && seen[0] == null && s.beam(0) != null && s.beam(1) != null) {
                 seen[0] = s;
+                if (!wins) s.ahead(ryu, 10_000);
                 // (The checks go by the clock on the wall, and this world runs faster than that: nobody is ever ahead here. So they give out.)
                 if (wins) h.runAfterDelay(40, () -> {
                     gave[0] = true;
