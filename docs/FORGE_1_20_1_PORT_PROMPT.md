@@ -31,7 +31,7 @@ The hard part is not Fabric → Forge. It is **26.3 → 1.20.1**: three years of
 - Port **gameplay, assets and feel 1:1**. Don't redesign while porting; note anything that can't be matched.
 - Keep the port's commits small and say what was verified (compiled? gametests? launched in a client?).
 - The port's jars go in `release/1.20.1/` (Fabric) and, only if step 3 happens, `release/1.20.1-forge/`. Never touch
-  `release/jujutsu-<version>.jar` or `release/no-miwa/` from the port branch.
+  `release/jujutsu-<version>.jar` from the port branch.
 - **Verify every version number below against the official pages before using it** (Fabric's develop page, Forge's
   downloads page, the Connector / Forgified Fabric API release pages). The ones here are starting points, not facts.
 

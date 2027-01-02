@@ -7,7 +7,7 @@ The newest version is at the top, and its jar is in `release/`. The number is al
 - **1.0.0** the finished game
 
 Every jar up to 2 January 2027 said 0.1.0 inside. There were 128 of them on record. They were given the numbers below
-afterwards, in order, so an old jar's own file still says 0.1.0. The jars in `release/curseforge` and `release/no-miwa` are 0.11.14.
+afterwards, in order, so an old jar's own file still says 0.1.0. The jar in `release/curseforge` is 0.11.14.
 
 ## 0.17: Jogo, Hanami and Dagon, the pedestals
 
