@@ -95,7 +95,7 @@ public final class HushPlaces {
     }
 
     private static @Nullable CompletableFuture<List<Place>> found;
-    private static final Map<Sanctum, Plan> PLANS = new HashMap<>();
+    private static final Map<String, Plan> PLANS = new HashMap<>();
     private static final Map<Sanctum, CompletableFuture<Place>> CALLED = new HashMap<>();
 
     private HushPlaces() {}
@@ -216,16 +216,21 @@ public final class HushPlaces {
         RandomSource rnd = RandomSource.create(hush.getSeed() ^ 0x5341_4E43_5455_4DL);
         double turn = rnd.nextDouble() * 360 + (kind.teaches ? 30 : 0);
         for (int i = 0; i < kind.gives.ordinal() * 97; i++) rnd.nextInt();
-        int[] heart = kind.script.heart(), size = plan(hush.getServer(), kind).size;
+        return new Place(kind, look(hush, kind.id, kind.script.heart(), rnd, turn + 60 * kind.gives.ordinal(), spawn, clear, NEAR, FAR));
+    }
+
+    /** Where the heart of {@code id} goes: on the flattest dry ground {@code near} to {@code most} blocks from the spawn, for choice in the direction {@code turn}. */
+    static BlockPos look(ServerLevel hush, String id, int[] heart, RandomSource rnd, double turn, BlockPos spawn, List<Vec3> clear, int near, int most) {
+        int[] size = plan(hush.getServer(), id).size;
         BlockPos best = null;
         int bestBad = Integer.MAX_VALUE;
         for (int i = 0; i < 120 && (i < 45 || bestBad >= 40); i++) {
-            double a = Math.toRadians(i < 45 ? turn + 60 * kind.gives.ordinal() + rnd.nextInt(41) - 20 : rnd.nextInt(360)), d = NEAR + 200 + rnd.nextInt(FAR - NEAR - 400);
+            double a = Math.toRadians(i < 45 ? turn + rnd.nextInt(41) - 20 : rnd.nextInt(360)), d = near + (most - near) * 2 / 15 + rnd.nextInt((most - near) * 11 / 15);
             // (The middle of what stands there, not its heart. And round where four gates' squares meet: as far from a gate as can be.)
             int x = Math.round((float) (spawn.getX() + d * Math.cos(a)) / HushGates.CELL) * HushGates.CELL + rnd.nextInt(STRAY * 2 + 1) - STRAY;
             int z = Math.round((float) (spawn.getZ() + d * Math.sin(a)) / HushGates.CELL) * HushGates.CELL + rnd.nextInt(STRAY * 2 + 1) - STRAY;
             double far = Math.hypot(x - spawn.getX(), z - spawn.getZ());
-            if (far < NEAR || far > FAR) continue;
+            if (far < near || far > most) continue;
             if (clear.stream().anyMatch(o -> Math.hypot(o.x - x, o.z - z) < APART)) continue;
             int wet = 0;
             int[] h = new int[9];
@@ -241,14 +246,37 @@ public final class HushPlaces {
             best = new BlockPos(x - size[0] / 2 + heart[0], Math.min(h[4], hush.getMaxY() - 40), z - size[2] / 2 + heart[2]);
         }
         // (None tried was within reach: cannot be, but nobody should be without one.)
-        if (best == null) best = spawn.offset(NEAR + HushGates.CELL / 2, 0, 0).atY(HushGates.height(hush, spawn.getX() + NEAR + HushGates.CELL / 2, spawn.getZ(), Heightmap.Types.WORLD_SURFACE_WG));
-        return new Place(kind, best);
+        if (best == null) best = spawn.offset(near + HushGates.CELL / 2, 0, 0).atY(HushGates.height(hush, spawn.getX() + near + HushGates.CELL / 2, spawn.getZ(), Heightmap.Types.WORLD_SURFACE_WG));
+        return best;
     }
 
     /** The place whose heart is within {@code range}, if it has been found by now. */
     public static @Nullable Place near(ServerLevel hush, Vec3 at, double range) {
         Place p = nearest(hush, at, false);
         return p != null && Vec3.atBottomCenterOf(p.heart).distanceTo(at) <= range ? p : null;
+    }
+
+    /** Where {@code id} stands, if that is settled; and settles it. (The lairs keep theirs here too: {@link HushLairs}.) */
+    static @Nullable BlockPos settled(MinecraftServer server, String id) {
+        return known(server).at.get(id);
+    }
+
+    static void settle(ServerLevel hush, String id, BlockPos heart) {
+        Known known = known(hush.getServer());
+        if (known.at.putIfAbsent(id, heart) != null) return;
+        known.setDirty();
+        HushBuilds.forget(hush, heart, 80);
+    }
+
+    /** Something that is so in this world from now on, or no longer. */
+    public static boolean so(MinecraftServer server, String what) {
+        Known k = known(server);
+        return k != null && k.given.contains(what);
+    }
+
+    public static void so(MinecraftServer server, String what, boolean is) {
+        Known k = known(server);
+        if (k != null && (is ? k.given.add(what) : k.given.remove(what))) k.setDirty();
     }
 
     // ---------------------------------------------------------------- what they keep: one of each in a world
@@ -282,20 +310,20 @@ public final class HushPlaces {
 
     // ---------------------------------------------------------------- what stands there
 
-    private static Plan plan(MinecraftServer server, Sanctum s) {
+    private static Plan plan(MinecraftServer server, String id) {
         synchronized (PLANS) {
-            return PLANS.computeIfAbsent(s, k -> read(server, k));
+            return PLANS.computeIfAbsent(id, k -> read(server, k));
         }
     }
 
-    private static Plan read(MinecraftServer server, Sanctum s) {
-        try (InputStream in = server.getResourceManager().open(JJK.id("structure/" + s.id + ".nbt"))) {
+    private static Plan read(MinecraftServer server, String id) {
+        try (InputStream in = server.getResourceManager().open(JJK.id("structure/" + id + ".nbt"))) {
             CompoundTag t = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
             ListTag size = t.getListOrEmpty("size"), blocks = t.getListOrEmpty("blocks");
             List<BlockState> palette = new ArrayList<>();
             for (var p : t.getListOrEmpty("palette")) {
                 BlockState b = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, (CompoundTag) p);
-                if (b.isAir() && !((CompoundTag) p).getStringOr("id", "").equals("minecraft:air")) JJK.LOGGER.error("{} has a block there is none of: {}", s.id, p);
+                if (b.isAir() && !((CompoundTag) p).getStringOr("id", "").equals("minecraft:air")) JJK.LOGGER.error("{} has a block there is none of: {}", id, p);
                 palette.add(b);
             }
             List<BlockPos> at = new ArrayList<>(blocks.size());
@@ -308,7 +336,7 @@ public final class HushPlaces {
             }
             return new Plan(new int[] {size.getIntOr(0, 0), size.getIntOr(1, 0), size.getIntOr(2, 0)}, at, state);
         } catch (IOException e) {
-            throw new IllegalStateException("No template for " + s.id, e);
+            throw new IllegalStateException("No template for " + id, e);
         }
     }
 
@@ -318,24 +346,32 @@ public final class HushPlaces {
     }
 
     static BoundingBox box(MinecraftServer server, Place p) {
-        int[] h = p.sanctum.script.heart(), n = plan(server, p.sanctum).size;
-        BlockPos c = p.heart.offset(-h[0], -h[1], -h[2]);
+        return box(server, p.sanctum.id, p.sanctum.script.heart(), p.heart);
+    }
+
+    static BoundingBox box(MinecraftServer server, String id, int[] h, BlockPos heart) {
+        int[] n = plan(server, id).size;
+        BlockPos c = heart.offset(-h[0], -h[1], -h[2]);
         return new BoundingBox(c.getX(), c.getY(), c.getZ(), c.getX() + n[0] - 1, c.getY() + n[1] - 1, c.getZ() + n[2] - 1);
     }
 
     /** What of it is in chunk {@code c}, from the ground up. Its lowest layer goes on down to whatever is under it. */
     static List<HushBuilds.Change> in(ServerLevel hush, Place p, ChunkPos c) {
+        return in(hush, p.sanctum.id, p.sanctum.script.heart(), p.heart, c);
+    }
+
+    static List<HushBuilds.Change> in(ServerLevel hush, String id, int[] middle, BlockPos heart, ChunkPos c) {
         MinecraftServer server = hush.getServer();
-        BoundingBox box = box(server, p);
+        BoundingBox box = box(server, id, middle, heart);
         if (!box.intersects(c.getMinBlockX() - SLOPE, c.getMinBlockZ() - SLOPE, c.getMaxBlockX() + SLOPE, c.getMaxBlockZ() + SLOPE)) return List.of();
-        Plan plan = plan(server, p.sanctum);
+        Plan plan = plan(server, id);
         List<HushBuilds.Change> out = new ArrayList<>();
         // The land round it, up or down to it by a block a step.
         for (int x = c.getMinBlockX(); x <= c.getMaxBlockX(); x++) for (int z = c.getMinBlockZ(); z <= c.getMaxBlockZ(); z++) {
             int dx = Math.max(0, Math.max(box.minX() - x, x - box.maxX())), dz = Math.max(0, Math.max(box.minZ() - z, z - box.maxZ()));
             int far = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
             if (far == 0 || far > SLOPE) continue;
-            int is = HushGates.height(hush, x, z, Heightmap.Types.OCEAN_FLOOR_WG), to = Math.clamp(is, p.heart.getY() - rise(far), p.heart.getY() + rise(far));
+            int is = HushGates.height(hush, x, z, Heightmap.Types.OCEAN_FLOOR_WG), to = Math.clamp(is, heart.getY() - rise(far), heart.getY() + rise(far));
             // (All the way down to what is there: the generator's word for its height leaves out what was dug by water and caves.)
             out.add(new HushBuilds.Change(new BlockPos(x, to - 2, z), Blocks.DIRT.defaultBlockState(), true));
             out.add(new HushBuilds.Change(new BlockPos(x, to - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), false));

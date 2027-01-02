@@ -125,6 +125,17 @@ public class Mannequin extends PathfinderMob implements Enemy {
         return out;
     }
 
+    /** One that is only a dummy so far ({@link #setLifeless}), on that spot and looking that way. */
+    @Nullable
+    public static Mannequin stands(ServerLevel level, Vec3 at, float yaw) {
+        Mannequin m = new Mannequin(ModEntities.MANNEQUIN, level);
+        m.snapTo(at.x, at.y, at.z, yaw, 0);
+        m.turns(yaw);
+        m.passing = true;
+        m.setLifeless(true);
+        return level.noCollision(m) && level.addFreshEntity(m) ? m : null;
+    }
+
     @Override
     protected InterpolationHandler createInterpolationHandler() {
         return LinearInterpolationHandler.create(this, 1);

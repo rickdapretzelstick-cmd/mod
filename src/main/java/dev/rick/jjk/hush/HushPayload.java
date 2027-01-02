@@ -17,6 +17,8 @@ public record HushPayload(int kind, int id, Vec3 at) implements CustomPacketPayl
     public static final int FALL = 2, LIFT = 3, TAKEN = 4, ARRIVE = 5;
     /** You step into a standing gate's veil; you step out of it. */
     public static final int VEIL = 6, NO_VEIL = 7;
+    /** A curtain stands over {@code at}, held up by a stake; its stake is broken. (Neither is ever said twice of one that is as it was.) */
+    public static final int STANDS = 8, BREAKS = 9;
 
     public static final Type<HushPayload> TYPE = new Type<>(JJK.id("hush"));
     public static final StreamCodec<RegistryFriendlyByteBuf, HushPayload> CODEC = StreamCodec.of((b, p) -> {

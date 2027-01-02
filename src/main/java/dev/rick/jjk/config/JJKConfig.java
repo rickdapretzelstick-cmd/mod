@@ -68,6 +68,7 @@ public final class JJKConfig {
     public Sanctums sanctums = new Sanctums();
     public Backfire backfire = new Backfire();
     public Tree tree = new Tree();
+    public Lairs lairs = new Lairs();
     public KoGuy koGuy = new KoGuy();
     public Shaggy shaggy = new Shaggy();
     public Mannequin mannequin = new Mannequin();
@@ -112,6 +113,16 @@ public final class JJKConfig {
         public float damage = 1f;
         /** Whether it is to be met in the Hush. */
         public boolean haunts = true;
+    }
+
+    /** The places the curses live in (docs/LAIRS.md). */
+    public static class Lairs {
+        /** Off: they are only buildings, and the curses come for whoever is in the Hush without having been met first. */
+        public boolean enabled = true;
+        /** How often a fighter in the Hush hears something from the place they haven't been done with yet (seconds; 0: never). */
+        public int callsEvery = 50;
+        /** What is to be learned from one that comes for you once you have beaten its kind. */
+        public int again = 1;
     }
 
     /** Ko-Guy, the grasshopper curse (docs/CURSES.md). Whether the two of them come, and when, is here too. */
@@ -1928,6 +1939,7 @@ public final class JJKConfig {
         if (training == null) training = new Training();
         if (clearance == null) clearance = new Clearance();
         if (tree == null) tree = new Tree();
+        if (lairs == null) lairs = new Lairs();
         if (koGuy == null) koGuy = new KoGuy();
         if (shaggy == null) shaggy = new Shaggy();
         if (mannequin == null) mannequin = new Mannequin();

@@ -49,7 +49,9 @@ public final class ModSounds {
             "bearer_laugh", "bearer_music_play", "bearer_music_cold", "bearer_music_open",
             // Ko-Guy: insects, and things that are wet.
             "ko_guy_chitter", "ko_guy_rasp", "ko_guy_buzz", "ko_guy_scream", "ko_guy_hurt", "ko_guy_spit", "ko_guy_splat", "ko_guy_chew",
-            "shaggy_chuckle", "shaggy_grunt", "shaggy_scream"
+            "shaggy_chuckle", "shaggy_grunt", "shaggy_scream",
+            // Behind some boxes in the empty building (curse/Lairs).
+            "lost_child"
     };
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 

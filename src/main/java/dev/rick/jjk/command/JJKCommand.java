@@ -246,7 +246,7 @@ public final class JJKCommand {
                                 }))))
                 .then(Commands.literal("place").executes(c -> place(c, null))
                         .then(Commands.argument("name", StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(v -> v.id), b))
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(v -> v.id), java.util.Arrays.stream(dev.rick.jjk.curse.Lair.values()).map(v -> v.id)), b))
                                 .executes(c -> place(c, StringArgumentType.getString(c, "name")))))
                 .then(Commands.literal("config").then(Commands.literal("reload").executes(c -> {
                     JJKConfig.load();
@@ -259,6 +259,13 @@ public final class JJKCommand {
     private static int place(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         ServerLevel hush = p.level().getServer().getLevel(dev.rick.jjk.hush.Hush.KEY);
+        var lair = name == null ? null : dev.rick.jjk.curse.Lair.byId(name);
+        if (hush != null && lair != null) {
+            BlockPos in = dev.rick.jjk.hush.HushLairs.find(hush, lair).door();
+            dev.rick.jjk.hush.HushBuilds.now(hush, net.minecraft.world.level.ChunkPos.containing(in));
+            p.teleportTo(hush, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, java.util.Set.of(), lair.yaw, 0, true);
+            return 1;
+        }
         dev.rick.jjk.hush.HushPlaces.Place at = null;
         if (hush != null) for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
             if (name != null ? o.sanctum().id.equals(name) : at == null || o.heart().distToCenterSqr(p.position()) < at.heart().distToCenterSqr(p.position())) at = o;

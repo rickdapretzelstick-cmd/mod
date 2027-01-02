@@ -242,13 +242,17 @@ public final class HushBuilds {
         CompletableFuture<List<HushPlaces.Place>> places = HushPlaces.all(hush);
         List<CompletableFuture<?>> all = new ArrayList<>(nine);
         all.add(gate);
+        CompletableFuture<List<HushLairs.Place>> lairs = HushLairs.all(hush);
         all.add(places);
+        all.add(lairs);
         MinecraftServer server = hush.getServer();
         j.plan = CompletableFuture.allOf(all.toArray(CompletableFuture[]::new)).thenApplyAsync(v -> {
             List<BoundingBox> taken = new ArrayList<>(List.of(new BoundingBox(gate.join().at()).inflatedBy(5, 11, 5)));
             for (HushPlaces.Place p : places.join()) taken.add(HushPlaces.box(server, p));
+            for (HushLairs.Place p : lairs.join()) taken.add(HushLairs.box(server, p));
             List<Change> what = new ArrayList<>(plan(c, nine.stream().map(CompletableFuture::join).toList(), taken));
             for (HushPlaces.Place p : places.join()) what.addAll(HushPlaces.in(hush, p, c));
+            for (HushLairs.Place p : lairs.join()) what.addAll(HushLairs.in(hush, p, c));
             return what;
         }, Util.backgroundExecutor());
         JOBS.put(k, j);

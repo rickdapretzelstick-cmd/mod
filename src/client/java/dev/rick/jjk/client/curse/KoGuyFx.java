@@ -95,6 +95,18 @@ public final class KoGuyFx {
                 sound(level, pos, "ko_guy_scream", 1, 1.3f);
                 ClientFx.distanceShake(pos, 12, 0.3f);
             }
+            case "stake_holds" -> {
+                sound(level, pos, "kit_crush", 0.5f, 1.7f);
+                for (int i = 0; i < 10; i++) Voxels.loose(pos, any(r).scale(0.12), 0.05f + 0.05f * r.nextFloat(), i % 2 == 0 ? 0x2A2430 : 0x6E5A96, 0x0A0810, 12 + r.nextInt(8), 0, null);
+            }
+            case "stake_breaks" -> {
+                sound(level, pos, "kit_crush", 1.3f, 0.7f);
+                sound(level, pos, "severing_hit_1", 1.1f, 0.8f);
+                ClientFx.distanceShake(pos, 24, 0.5f);
+                for (int i = 0; i < 60; i++) Voxels.chip(pos, any(r).scale(0.16).add(dir.scale(0.14)).add(0, 0.13, 0), 0.04f + 0.09f * r.nextFloat(), i % 4 == 0 ? 0xC9BFA6 : i % 2 == 0 ? 0x2B2028 : 0x3B2C30, 50 + r.nextInt(40));
+                // (What it held goes up, and out by the ceiling.)
+                for (int i = 0; i < 70; i++) Voxels.loose(pos.add(any(r).scale(0.5)), new Vec3(0, 0.12 + 0.25 * r.nextDouble(), 0), 0.08f + 0.16f * r.nextFloat(), 0x15101C, 0x050308, 26 + r.nextInt(24), -0.004f, null);
+            }
             case "ko_near" -> {
                 sound(level, pos, "ko_guy_rasp", 2.2f, 0.9f);
                 sound(level, pos, "ko_guy_chitter", 2.0f, 0.8f);

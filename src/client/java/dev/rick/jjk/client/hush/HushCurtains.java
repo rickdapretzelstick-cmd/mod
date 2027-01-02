@@ -64,6 +64,21 @@ public final class HushCurtains {
 
     private static final List<Cloth> CLOTHS = new ArrayList<>();
     private static final List<Circle> CIRCLES = new ArrayList<>();
+    /** One that is held up by a stake: big, and nobody is taken anywhere by it. {@code told}: when last; {@code broke}: when its stake did (-1: it hasn't). */
+    private static final class Standing {
+        final Vec3 at;
+        final ClientLevel level;
+        long told, broke = -1;
+
+        Standing(Vec3 at, ClientLevel level) {
+            this.at = at;
+            this.level = level;
+            told = clock;
+        }
+    }
+
+    private static final java.util.Map<Integer, Standing> STANDING = new java.util.HashMap<>();
+    private static final float WIDE = 33, HIGH = 21, RISES = 70;
     private static long clock;
     /** Being taken across since (-1: no); standing in a gate's veil since, and out of it since. */
     private static long taken = -1, veil = -1, out = -1;
@@ -73,6 +88,7 @@ public final class HushCurtains {
     public static void clear() {
         CLOTHS.clear();
         CIRCLES.clear();
+        STANDING.clear();
         HushLook.lights = List.of();
         taken = veil = out = -1;
     }
@@ -100,6 +116,15 @@ public final class HushCurtains {
             case HushPayload.NO_VEIL -> {
                 if (veil >= 0) out = clock;
             }
+            case HushPayload.STANDS -> {
+                Standing s = STANDING.get(p.id());
+                if (s == null || s.broke >= 0 || s.level != level) STANDING.put(p.id(), new Standing(p.at(), level));
+                else s.told = clock;
+            }
+            case HushPayload.BREAKS -> {
+                Standing s = STANDING.get(p.id());
+                if (s != null && s.broke < 0) s.broke = clock;
+            }
             default -> {}
         }
     }
@@ -117,6 +142,7 @@ public final class HushCurtains {
             for (Cloth c : CLOTHS) if (c.lifted == Long.MAX_VALUE) c.lifted = clock + 2;
         } else if (taken >= 0 && clock - taken >= PATIENCE * 2) taken = -1;
         CLOTHS.removeIf(c -> c.level != mc.level || c.lifted >= 0 && c.lifted != Long.MAX_VALUE && clock - c.lifted > LIFT || clock - c.fell > 1200);
+        STANDING.values().removeIf(s -> s.level != mc.level || (s.broke < 0 ? clock - s.told > 200 : clock - s.broke > RISES));
         CIRCLES.removeIf(c -> c.level != mc.level || clock - c.since > Talisman.HOLD + 40);
         if (out >= 0 && clock - out > 10) veil = out = -1;
     }
@@ -137,12 +163,25 @@ public final class HushCurtains {
             Glow.ring(c, ps, (float) Curtain.RADIUS * (1 - (now * 0.02f) % 1f), 0.5f, 0.6f, 0.68f, 0.85f, 0.10f * in * ((now * 0.02f) % 1f));
             ps.popPose();
         }
+        standing(c, ps, cam, now);
         for (Cloth k : CLOTHS) {
             float down = k.down(now);
             if (down <= 0.01f) continue;
             ps.pushPose();
             ps.translate(k.at.x - cam.x, k.at.y - cam.y, k.at.z - cam.z);
-            c.submitCustomGeometry(ps, CLOTH, (pose, buf) -> cloth(pose, buf, down, now, k.id));
+            c.submitCustomGeometry(ps, CLOTH, (pose, buf) -> cloth(pose, buf, down, now, k.id, (float) Curtain.RADIUS, TOP, 0.5f));
+            ps.popPose();
+        }
+    }
+
+    /** The one over a place: from a point high over it down past the ground. Once its stake is broken it runs up again from the hem. */
+    private static void standing(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float now) {
+        for (Standing s : STANDING.values()) {
+            float u = s.broke < 0 ? 0 : Mth.clamp((now - s.broke) / RISES, 0, 1), down = 1 - u * u * (3 - 2 * u);
+            if (down <= 0.01f) continue;
+            ps.pushPose();
+            ps.translate(s.at.x - cam.x, s.at.y - cam.y, s.at.z - cam.z);
+            c.submitCustomGeometry(ps, CLOTH, (pose, buf) -> cloth(pose, buf, down, now, 3, WIDE, HIGH, 14));
             ps.popPose();
         }
     }
@@ -150,7 +189,9 @@ public final class HushCurtains {
     private static final int ROUND = 72, LONG = 16;
 
     /** The cloth, let down as far as {@code down}: it hangs from a point, over a shoulder, straight to the ground and a little under it. */
-    private static void cloth(PoseStack.Pose pose, VertexConsumer buf, float down, float now, int seed) {
+    private static void cloth(PoseStack.Pose pose, VertexConsumer buf, float down, float now, int seed, float wide, float top, float under) {
+        boolean big = top > TOP;
+        float over = big ? 12 : 1.3f;
         float[][] p = new float[(ROUND + 1) * (LONG + 1)][];
         float loose = 1 - down;
         for (int i = 0; i <= ROUND; i++) {
@@ -161,17 +202,17 @@ public final class HushCurtains {
                 float s = Math.max(0, len) * j / LONG, r, y;
                 if (s < 0.3f) {
                     float u = s / 0.3f;
-                    r = (float) Curtain.RADIUS * Mth.sin(u * Mth.HALF_PI);
-                    y = TOP - 1.3f * (1 - Mth.cos(u * Mth.HALF_PI));
+                    r = wide * Mth.sin(u * Mth.HALF_PI);
+                    y = top - over * (1 - Mth.cos(u * Mth.HALF_PI));
                 } else {
                     float u = (s - 0.3f) / 0.7f;
-                    r = (float) Curtain.RADIUS * (1 + 0.05f * u + loose * 0.22f * u * u);
-                    y = TOP - 1.3f - (TOP + 0.5f) * u;
+                    r = wide * (1 + 0.05f * u + loose * 0.22f * u * u);
+                    y = top - over - (big ? top - over + under : top + under) * u;
                 }
                 // The folds: none at the point, deep at the hem, swaying while it moves.
-                float fold = Math.min(1, s * 2.2f) * (0.2f + 0.08f * loose);
+                float fold = Math.min(1, s * 2.2f) * (0.2f + 0.08f * loose) * (big ? 2.6f : 1);
                 r += fold * (Mth.sin(a * 12 + seed) + 0.5f * Mth.sin(a * 19 + 1.7f + loose * now * 0.5f)) * Math.min(1, r);
-                p[i * (LONG + 1) + j] = new float[] {Mth.cos(a) * r, y, Mth.sin(a) * r, i / (float) ROUND * 3, s * 2};
+                p[i * (LONG + 1) + j] = new float[] {Mth.cos(a) * r, y, Mth.sin(a) * r, i / (float) ROUND * (big ? 12 : 3), s * (big ? 6 : 2)};
             }
         }
         for (int i = 0; i < ROUND; i++) for (int j = 0; j < LONG; j++) {

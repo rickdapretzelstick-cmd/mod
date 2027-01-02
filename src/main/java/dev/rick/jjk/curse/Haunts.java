@@ -23,7 +23,7 @@ import java.util.UUID;
 
 /**
  * What lives in the Hush: not much, and it finds you. A Survival fighter who has been there for a while is come for by a curse; they
- * hear it before they see it. (Whoever is nobody yet is left in peace: they have nothing to answer it with.)
+ * hear it before they see it. Only the kinds they have beaten at home ({@link Lairs}) come after them. (Whoever is nobody yet is left in peace: they have nothing to answer it with.)
  */
 public final class Haunts {
     private static final Map<UUID, Long> DUE = new HashMap<>();
@@ -45,15 +45,17 @@ public final class Haunts {
             if (now < due) continue;
             // (Not in the middle of something else; a little later, then.)
             DUE.put(p.getUUID(), now + 200);
-            if (Sanctums.playing(p) || StarCall.away(p) || Bout.of(p) != null || !hush.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(ENOUGH), e -> e instanceof KoGuy || e instanceof Shaggy).isEmpty()) continue;
-            if (comes(hush, p, !met(p) || p.getRandom().nextInt(5) < 2)) DUE.put(p.getUUID(), now + cfg.againSeconds * 20L);
+            if (busy(hush, p)) continue;
+            boolean shaggy = Lairs.beaten(p, "jjk:shaggy"), ko = Lairs.beaten(p, "jjk:ko_guy");
+            if (Lairs.on() && !shaggy && !ko) continue;
+            if (comes(hush, p, Lairs.on() ? shaggy && (!ko || p.getRandom().nextInt(5) < 2) : !shaggy || p.getRandom().nextInt(5) < 2)) DUE.put(p.getUUID(), now + cfg.againSeconds * 20L);
         }
     }
 
-    /** Whether they have beaten the shaggy one, as the fighter they are: until then it is that one that comes. */
-    private static boolean met(ServerPlayer p) {
-        String who = p.getAttached(dev.rick.jjk.registry.ModAttachments.CHARACTER);
-        return who != null && dev.rick.jjk.progression.tree.Trees.progress(p, who).beaten().contains("jjk:shaggy");
+    /** Something else is going on, or they are where others live. */
+    static boolean busy(ServerLevel hush, ServerPlayer p) {
+        return Sanctums.playing(p) || StarCall.away(p) || Bout.of(p) != null || !hush.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(ENOUGH),
+                e -> e instanceof KoGuy || e instanceof Shaggy).isEmpty();
     }
 
     /** Puts one somewhere out of the way of {@code p}, on the ground. */

@@ -149,7 +149,7 @@ public final class ClientFx {
             return;
         }
         // Ko-Guy, and what he does to the place.
-        if (p.id().startsWith("ko_")) {
+        if (p.id().startsWith("ko_") || p.id().startsWith("stake_")) {
             dev.rick.jjk.client.curse.KoGuyFx.play(p.id(), level, pos, dir, s, p.entityId());
             return;
         }

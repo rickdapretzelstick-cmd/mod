@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Now and then, in the Hush, a few Fly Heads find you, or there are shop dummies standing where there were none: never where you are looking. */
+/** Now and then, in the Hush, a few Fly Heads find you, or (once they have beaten it at home, {@link Lairs}) there are shop dummies standing where there were none: never where you are looking. */
 public final class Swarms {
     /** How long after somebody has come there, and then from one lot to the next (ticks): at least, and how much more at most. */
     private static final int FIRST = 900, NEXT = 4800, MORE = 3600;
@@ -37,7 +37,7 @@ public final class Swarms {
                 continue;
             }
             long now = p.level().getGameTime(), due = DUE.computeIfAbsent(p.getUUID(), k -> now + FIRST + p.getRandom().nextInt(FIRST));
-            boolean flies = JJKConfig.get().progression.flyHeads, dummies = JJKConfig.get().mannequin.haunts;
+            boolean flies = JJKConfig.get().progression.flyHeads, dummies = JJKConfig.get().mannequin.haunts && (!Lairs.on() || Lairs.beaten(p, "jjk:mannequin"));
             if (now < due || !flies && !dummies || p.isCreative() || p.isSpectator()) continue;
             DUE.put(p.getUUID(), now + (come(p, dummies && (!flies || p.getRandom().nextInt(3) == 0)) ? NEXT + p.getRandom().nextInt(MORE) : 200));
         }

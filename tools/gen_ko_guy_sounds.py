@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What Ko-Guy sounds like: insects, and things that are wet; and the Roppongi Curse, which is mostly wheezing. All of them are recordings their authors gave away (CC0, OpenGameArt).
 
-    python3 -B tools/gen_ko_guy_sounds.py DIR      # downloads into DIR what isn't there, and writes the .ogg files
+    python3 -B tools/gen_ko_guy_sounds.py DIR [NAME ...]      # downloads into DIR what isn't there, and writes the .ogg files
 """
 import datetime
 import hashlib
@@ -25,11 +25,12 @@ FROM = {
     'cicada': ('cicada-sounds', 'Cicada sounds', '082526-cicadasounds2_0.ogg'),
     'scream': ('insect-or-alien-scream', 'Insect or Alien Scream', 'insectoralien.flac'),
     'creature': ('80-cc0-creature-sfx', '80 CC0 creature SFX', '80-CC0-creature-SFX_0.zip'),
+    'help': ('please-help-somebody', 'Please Help Somebody', 'please_help_somebody.ogg'),
     'slime': ('40-cc0-water-splash-slime-sfx', '40 CC0 water / splash / slime SFX', 'water-splash-slime-sfx.zip'),
 }
 
 
-AUTHORS = {'insect': 'fvcalderan', 'hopper': 'AntumDeluge (recorded by straget)', 'cicada': 'syncopika', 'scream': 'qubodup', 'creature': 'rubberduck', 'slime': 'rubberduck'}
+AUTHORS = {'insect': 'fvcalderan', 'hopper': 'AntumDeluge (recorded by straget)', 'cicada': 'syncopika', 'scream': 'qubodup', 'creature': 'rubberduck', 'help': 'NocturnalVanguard', 'slime': 'rubberduck'}
 
 
 def low(k):
@@ -51,6 +52,8 @@ SOUNDS = {
     # The Roppongi Curse: a good deal of it, and all of it wheezing.
     'shaggy_chuckle': ([('creature', 'troll_02.ogg', low(0.74)), ('creature', 'troll_03.ogg', low(0.70)), ('creature', 'troll_01.ogg', low(0.84))], -17),
     'shaggy_grunt': ([('creature', f'grunt_0{i}.ogg', low(0.66)) for i in (1, 2, 4)], -17),
+    # What one hears of the empty building before one sees it (curse/Lairs): somebody small, in there somewhere.
+    'lost_child': ([('help', None, f'atrim={a}:{b},asetpts=PTS-STARTPTS,asetrate=44100*1.2,aresample=44100,highpass=f=220,lowpass=f=3400,aecho=0.8:0.55:90|170|290:0.34|0.24|0.15,afade=t=in:d=0.05') for a, b in ((0.35, 5.1), (6.4, 11.3))], -19),
     'shaggy_scream': ([('creature', 'howl.ogg', low(0.80) + ',aecho=0.8:0.5:60|110:0.25|0.14'), ('creature', 'scream_02.ogg', low(0.62) + ',aecho=0.8:0.5:60|110:0.25|0.14')], -14),
 }
 
@@ -81,10 +84,12 @@ def member(d, file, name):
     return to
 
 
-def main(d):
+def main(d, only=()):
     led_p, sj_p = os.path.join(HERE, 'audio_sources.json'), os.path.join(ROOT, 'src/main/resources/assets/jjk/sounds.json')
     led, sj = json.load(open(led_p)), json.load(open(sj_p))
     for name, (takes, loud) in SOUNDS.items():
+        if only and name not in only:
+            continue
         made = []
         for i, (src, take, graph) in enumerate(takes):
             page, title, file = FROM[src]
@@ -96,7 +101,7 @@ def main(d):
             led['recordings'][rec] = {'entry': SITE + 'content/' + page, 'title': title, 'author': AUTHORS[src], 'licence': 'CC0 1.0', 'licence_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
                                       'listed_licences': ['CC0'], 'download': file, 'download_sha256': hashlib.sha256(open(os.path.join(d, file), 'rb').read()).hexdigest(),
                                       'downloaded': led['recordings'].get(rec, {}).get('downloaded') or datetime.date.today().isoformat(), 'member': rec}
-            led['files'][out + '.ogg'] = {'event': name, 'built_by': 'tools/gen_ko_guy_sounds.py', 'from': [{'recording': rec, 'start_s': 0.0}], 'processing': 'pitched down, cut, levelled'}
+            led['files'][out + '.ogg'] = {'event': name, 'built_by': 'tools/gen_ko_guy_sounds.py', 'from': [{'recording': rec, 'start_s': 0.0}], 'processing': 'pitched, cut, levelled'}
             made.append('jjk:' + out)
             print(out, f'{gain:+.1f} dB', os.path.getsize(os.path.join(OUT, out + '.ogg')) // 1024, 'KiB')
         sj[name] = {'sounds': made}
@@ -110,4 +115,4 @@ def main(d):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:])

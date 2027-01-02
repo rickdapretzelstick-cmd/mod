@@ -253,8 +253,18 @@ public final class Trees {
         Tree tree = of(kit);
         TreeProgress at = tree == null || p.gameMode.getGameModeForPlayer().isCreative() ? null : progress(p, kit);
         String kind = at == null ? null : kind(dead);
-        if (kind == null || at.beaten().contains(kind)) return;
-        int worth = worth(dead);
+        if (kind == null) return;
+        var den = dev.rick.jjk.curse.Lairs.den(dead);
+        if (at.beaten().contains(kind)) {
+            // (The others of a kind that come for whoever has beaten it: something, but not much.)
+            int again = JJKConfig.get().lairs.again;
+            if (again <= 0 || den != null || !(dead instanceof dev.rick.jjk.curse.KoGuy || dead instanceof dev.rick.jjk.curse.Shaggy || dead instanceof dev.rick.jjk.curse.Mannequin)) return;
+            insight(p, kit, again);
+            p.sendSystemMessage(Component.literal("Another ").append(dead.getType().getDescription()).append(Component.literal(" beaten. ")).withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal("+" + again + " insight").withStyle(ChatFormatting.AQUA)));
+            return;
+        }
+        int worth = den == null ? worth(dead) : den.worth;
         int before = at.free(tree);
         at = at.beat(kind, worth);
         set(p, kit, at);

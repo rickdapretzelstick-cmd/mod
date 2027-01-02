@@ -90,6 +90,8 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
     used in: awaken_grab, ball_hit, ball_ricochet_1, ball_ricochet_2, ball_ricochet_3, ball_throw, door_block, finisher, gamble_miss, jackpot, jacobs_ladder, resolute_bf_finish, rhythm_tick, ryu_invited_full_charge, yuta_metal_hit_3
 - Muffled Distant Explosion by nenadsimic  <https://opengameart.org/content/muffled-distant-explosion>
     used in: blue_collapse, blue_spawn_1, blue_spawn_2, infinity_off, infinity_ripple
+- Please Help Somebody by NocturnalVanguard  <https://opengameart.org/content/please-help-somebody>
+    used in: lost_child_1, lost_child_2
 - RPG Sound Pack by artisticdude  <https://opengameart.org/content/rpg-sound-pack>
     used in: crushing_fist, ground_impact_4, overwhelm_fist, swing, twofold_swing2
 - sound-effects-pack by owlishmedia  <https://opengameart.org/content/sound-effects-pack>

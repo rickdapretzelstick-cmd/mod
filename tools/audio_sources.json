@@ -3293,6 +3293,20 @@
    "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
    "downloaded": "2027-01-02",
    "member": "80-cc0-creature-sfx/scream_02.ogg"
+  },
+  "please-help-somebody/please_help_somebody.ogg": {
+   "entry": "https://opengameart.org/content/please-help-somebody",
+   "title": "Please Help Somebody",
+   "author": "NocturnalVanguard",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "please_help_somebody.ogg",
+   "download_sha256": "74ba78d15310293abb9b0f0aea14212d85ffee67d60070863a46bc381728917a",
+   "downloaded": "2027-01-02",
+   "member": "please-help-somebody/please_help_somebody.ogg"
   }
  },
  "files": {
@@ -11149,6 +11163,28 @@
     }
    ],
    "processing": "pitched down, cut, levelled"
+  },
+  "lost_child_1.ogg": {
+   "event": "lost_child",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "please-help-somebody/please_help_somebody.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, levelled"
+  },
+  "lost_child_2.ogg": {
+   "event": "lost_child",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "please-help-somebody/please_help_somebody.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, levelled"
   }
  }
 }

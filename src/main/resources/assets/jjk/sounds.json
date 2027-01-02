@@ -2760,5 +2760,11 @@
       "jjk:shaggy_scream_1",
       "jjk:shaggy_scream_2"
     ]
+  },
+  "lost_child": {
+    "sounds": [
+      "jjk:lost_child_1",
+      "jjk:lost_child_2"
+    ]
   }
 }

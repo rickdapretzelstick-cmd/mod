@@ -66,7 +66,7 @@ class Build:
         palette = []
         for s in pal:
             n, _, props = s.partition('[')
-            e = {'id': 'minecraft:' + n}
+            e = {'id': n if ':' in n else 'minecraft:' + n}
             if props:
                 e['properties'] = dict(q.split('=') for q in props[:-1].split(','))
             palette.append(e)

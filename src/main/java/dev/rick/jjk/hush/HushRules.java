@@ -18,6 +18,7 @@ public final class HushRules {
         Talisman.init();
         HushGates.init();
         HushPlaces.init();
+        dev.rick.jjk.curse.Lairs.init();
         StarCall.init();
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.JOIN.register(StarCall::joined);
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(StarCall::left);
@@ -28,6 +29,7 @@ public final class HushRules {
             HushBuilds.tick(server);
             HushPlaces.tick(server);
             StarCall.tick(server);
+            dev.rick.jjk.curse.Lairs.tick(server);
             dev.rick.jjk.curse.Haunts.tick(server);
             dev.rick.jjk.backfire.Trail.tick(server);
         });
@@ -37,6 +39,8 @@ public final class HushRules {
             HushGates.clear();
             HushBuilds.clear();
             HushPlaces.clear();
+            HushLairs.clear();
+            dev.rick.jjk.curse.Lairs.clear();
             StarCall.clear();
             dev.rick.jjk.curse.Haunts.clear();
         });
