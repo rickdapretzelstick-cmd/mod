@@ -89,6 +89,7 @@ public final class DisasterFx {
 
     public static void clear() {
         GOING.clear();
+        Growth.clear();
             ROUND.clear();
             BRANDS.clear();
         DisasterRenderer.clear();
@@ -103,6 +104,7 @@ public final class DisasterFx {
     public static void play(String id, ClientLevel level, Vec3 pos, Vec3 dir, float s, int entity) {
         if (in != level) {
             GOING.clear();
+        Growth.clear();
             ROUND.clear();
             BRANDS.clear();
             in = level;
@@ -229,7 +231,11 @@ public final class DisasterFx {
             }
             default -> {
                 Kind k = Kind.valueOf(w[1].toUpperCase(java.util.Locale.ROOT));
-                if (GOING.size() < 160) GOING.add(new Going(level, k, e, pos, dir, s, entity));
+                if (GOING.size() < 160) {
+                    Going g = new Going(level, k, e, pos, dir, s, entity);
+                    GOING.add(g);
+                    grows(level, g);
+                }
                 starts(level, k, e, pos, s);
             }
         }
@@ -253,6 +259,19 @@ public final class DisasterFx {
 
     private static int cold(Element e) {
         return e == Element.FIRE ? 0x3A0A06 : e == Element.WOOD ? BARK_DARK : SEA_DEEP;
+    }
+
+    /** What of it is of blocks ({@link Growth}). */
+    private static void grows(ClientLevel level, Going g) {
+        if (g.kind == Kind.MOUNT) Growth.mountain(level, g.at, g.size, g.id);
+        if (g.e != Element.WOOD) return;
+        switch (g.kind) {
+            case VINE -> Growth.vine(level, g.at, g.way, g.size, g.id);
+            case COLUMN -> Growth.column(level, g.at, g.size, g.id);
+            case LINE -> Growth.line(level, g.at, g.way, g.size, g.id, g::floor);
+            case CAGE -> Growth.cage(level, g.at, g.size, g.id);
+            default -> {}
+        }
     }
 
     private static void starts(ClientLevel level, Kind k, Element e, Vec3 at, float s) {
@@ -428,10 +447,12 @@ public final class DisasterFx {
                 if (t == act.lands + 8) sound(level, mouth, cry, 2f, 0.8f);
             }
             case WARD -> {
+                Growth.shuts(e, t, at);
                 if (t == 4) sound(level, at, "wood_shut", 2f, 1);
                 if (t == act.lands - 14) sound(level, at, "root_creak", 1.8f, 0.7f);
             }
             case RIDE -> {
+                Growth.rides(e, t, at);
                 if (t == act.lands) sound(level, at, "root_burst", 1.8f, 0.8f);
                 if (t == act.lands + 2 || t == act.lands + 20) sound(level, at, "root_run", 1.8f, 0.8f);
             }
@@ -498,6 +519,7 @@ public final class DisasterFx {
     public static void tick(Minecraft mc) {
         if (mc.level == null) {
             GOING.clear();
+        Growth.clear();
             ROUND.clear();
             BRANDS.clear();
             return;
@@ -505,6 +527,7 @@ public final class DisasterFx {
         if (mc.isPaused()) return;
         if (in != mc.level) {
             GOING.clear();
+        Growth.clear();
             ROUND.clear();
             BRANDS.clear();
             in = mc.level;
@@ -520,6 +543,7 @@ public final class DisasterFx {
         BRANDS.removeIf(b -> now - b.since > b.lasts || mc.level.getEntity(b.id) == null);
         for (Brand b : BRANDS) burns(mc.level, b, (int) (now - b.since));
         GOING.removeIf(g -> g.gone || now - g.since > g.over || now < g.since);
+        Growth.tick(mc.level);
         for (Going g : GOING) sheds(mc.level, g, (int) (now - g.since));
     }
 
@@ -789,6 +813,7 @@ public final class DisasterFx {
 
     public static void render(SubmitNodeCollector c, PoseStack ps, Vec3 cam, float partial) {
         if (in == null) return;
+        Growth.render(c, ps, cam, partial);
         long now = in.getGameTime();
         for (Round x : ROUND) {
             if (!(in.getEntity(x.id) instanceof Disaster d)) continue;
@@ -841,7 +866,7 @@ public final class DisasterFx {
                     case BLAST -> blast(pen, g, a);
                     case MOUNT -> mount(pen, g, a);
                     case BOMB -> bomb(pen, g, a);
-                    case VINE -> vine(pen, g, a, (float) g.at.distanceTo(cam));
+                    case VINE -> vine(pen, g, a);
                     case CAGE -> cage(pen, g, a);
                     case TIDE -> tide(pen, g, a);
                     case STORM -> storm(pen, g, a);
@@ -877,10 +902,7 @@ public final class DisasterFx {
     private static void column(Cubes.Pen pen, Going g, float a) {
         float t = a - g.kind.wait, off = Mth.clamp((a - g.kind.wait - g.lasts) / 12, 0, 1);
         if (t < 0) mark(pen, g, Mth.clamp(a / g.kind.wait, 0, 1));
-        if (g.e == Element.WOOD) {
-            roots(pen, g, 0, 0, 0, g.size, t, g.lasts, 7, 2.9f);
-            return;
-        }
+        if (g.e == Element.WOOD) return;
         boolean fire = g.e == Element.FIRE;
         float grown = Mth.clamp(a / (g.kind.wait - 2f), 0, 1) * (1 - off), cone = g.size * (fire ? 0.95f : 0.2f) * grown;
         if (fire) {
@@ -919,29 +941,6 @@ public final class DisasterFx {
         }
     }
 
-    /** Roots, out of the ground and back into it: {@code n} of them about there. */
-    private static void roots(Cubes.Pen pen, Going g, float x, float y, float z, float wide, float t, int stays, int n, float high) {
-        for (int i = 0; i < n; i++) {
-            float late = g.hash(i, 20) * 2.5f, k = t - late;
-            if (k < 0) {
-                // Only the ends of them, yet.
-                if (k > -9) pen.cube(x + Mth.cos(i * 2.4f) * wide * 0.6f, y + 0.06f, z + Mth.sin(i * 2.4f) * wide * 0.6f, 0.08f * (1 + k / 9), BARK);
-                continue;
-            }
-            float up = k < 2.5f ? 1 - (1 - k / 2.5f) * (1 - k / 2.5f) : 1 - Mth.clamp((t - stays) / 9, 0, 1);
-            if (up <= 0.02f) continue;
-            float an = i * 2.4f + g.hash(i, 21), r0 = wide * (0.25f + 0.6f * g.hash(i, 22)), tall = high * (0.65f + 0.75f * g.hash(i, 23)) * up, thick = 0.13f + 0.10f * g.hash(i, 24), lean = (g.hash(i, 25) - 0.35f) * 0.9f, turn = g.hash(i, 26) * 6;
-            int parts = Mth.clamp(Math.round(tall / 0.19f), 2, 22);
-            for (int p = 0; p <= parts; p++) {
-                float q = p / (float) parts, h = thick * (1 - 0.82f * q), w = Mth.sin(q * 5 + turn) * 0.16f, out = r0 + lean * q * q * tall * 0.5f;
-                float px = x + Mth.cos(an) * out - Mth.sin(an) * w, pz = z + Mth.sin(an) * out + Mth.cos(an) * w, py = y + q * tall;
-                float s = g.hash(i * 31 + p, 27);
-                pen.cube(px, py, pz, h, q > 0.85f ? BARK_PALE : s < 0.2f ? MOSS : s < 0.6f ? BARK : BARK_DARK);
-                // (A thorn.)
-                if (p % 4 == 2) pen.cube(px + Mth.cos(an + p) * h * 1.3f, py + h * 0.4f, pz + Mth.sin(an + p) * h * 1.3f, h * 0.45f, BARK_PALE);
-            }
-        }
-    }
 
     private static void line(Cubes.Pen pen, Going g, float a) {
         float t = a - g.kind.wait, far = (float) g.way.length(), front = Math.min(far, t * (float) Hazard.LINE_FAST);
@@ -955,25 +954,7 @@ public final class DisasterFx {
             pen.cube(dx * s + sx * w, g.floor(s) + 0.03f, dz * s + sz * w, 0.06f, of(g.e, i % 3 == 0 ? LAVA_HOT : LAVA, i % 3 == 0 ? 0x9CDC68 : BARK_DARK, SEA_PALE));
         }
         if (t < 0) return;
-        if (g.e == Element.WOOD) {
-            for (int i = 0; i * 1.15f < front; i++) {
-                float s = i * 1.15f, k = t - s / (float) Hazard.LINE_FAST;
-                if (k < 0 || k > 22) continue;
-                float up = k < 2 ? k / 2 : 1 - Mth.clamp((k - 8) / 8, 0, 1);
-                if (up <= 0) continue;
-                // Each comes up and goes over, the way they are all going.
-                float lie = (g.hash(i, 31) - 0.5f) * g.size * 1.1f, high = (1.5f + 1.0f * g.hash(i, 32)) * up, len = 1.9f, y = g.floor(s), thick = 0.17f + 0.07f * g.hash(i, 33);
-                for (int p = 0; p <= 13; p++) {
-                    float q = p / 13f, h = thick * (1 - 0.7f * q), y2 = Mth.sin(q * 2.3f) * high, f = s - 0.5f + q * len, w = lie + Mth.sin(q * 4 + i) * 0.14f, v = g.hash(i * 17 + p, 34);
-                    pen.cube(dx * f + sx * w, y + y2, dz * f + sz * w, h, q > 0.86f ? BARK_PALE : v < 0.2f ? MOSS : v < 0.6f ? BARK : BARK_DARK);
-                }
-                for (int p = 0; p < 2; p++) {
-                    float w = lie + (p == 0 ? -0.45f : 0.45f), h = 0.9f * up * (0.6f + 0.6f * g.hash(i, 35 + p));
-                    for (int j = 0; j < 5; j++) pen.cube(dx * (s + j * 0.07f) + sx * w, y + h * j / 4, dz * (s + j * 0.07f) + sz * w, 0.10f * (1 - j * 0.18f), j > 3 ? BARK_PALE : BARK);
-                }
-            }
-            return;
-        }
+        if (g.e == Element.WOOD) return;
         boolean fire = g.e == Element.FIRE;
         for (int i = 0; i * 0.42f < front; i++) {
             float s = i * 0.42f, k = t - s / (float) Hazard.LINE_FAST;
@@ -1402,7 +1383,7 @@ public final class DisasterFx {
         float t = s.into;
         Act act = s.act;
         boolean has = switch (act) {
-            case FLAME, RIDE, WARD, PILLAR, PYRE, PRESS -> true;
+            case FLAME, PILLAR, PYRE, PRESS -> true;
             case CANNON -> t < act.lands + 4 || s.beam > 0;
             case EVOLVE -> t < act.lands;
             default -> false;
@@ -1413,8 +1394,6 @@ public final class DisasterFx {
                 case FLAME -> {
                     if (t > act.lands && t < Disaster.FLAMED + 3) pours(pen, s.right, s.aim.add(0, -0.13, 0).normalize(), (float) Math.min(Disaster.FLAME_FAR, 1 + (t - act.lands) * 1.6f) * Mth.clamp((Disaster.FLAMED + 3 - t) / 3, 0, 1), 0.10f, 2.1f, t, s.id);
                 }
-                case RIDE -> crest(pen, s, t);
-                case WARD -> shell(pen, s, t);
                 case PILLAR -> walls(pen, s, t);
                 case CANNON -> {
                     bud(pen, s, t);
@@ -1434,34 +1413,6 @@ public final class DisasterFx {
         });
     }
 
-    /** A whole wood of them, each as thick as it is, rolling over one another; and it stands on the top of that. */
-    private static void crest(Cubes.Pen pen, DisasterRenderer.State s, float t) {
-        float up = (float) -s.under.y, yaw = s.yaw * Mth.DEG_TO_RAD, fx = -Mth.sin(yaw), fz = Mth.cos(yaw), sx = -fz, sz = fx, big = Mth.clamp(up / 2.3f, 0.5f, 2.4f);
-        if (up < 0.15f) return;
-        for (int w = 0; w < 13; w++) {
-            float off = (w - 6) * 0.30f * big, seed = w * 1.9f, lie = Cubes.hash(w, 107), tall = 1 - 0.30f * Math.abs(w - 6) / 6f - (w % 2 == 0 ? 0 : 0.14f);
-            // Each goes up behind it, over under its feet, and down before it; and all of that keeps turning.
-            for (int i = 0; i < 34; i++) {
-                float k = i / 33f, run = Mth.lerp(k, -3.6f - lie, 1.9f + 0.5f * lie) * big, arch = Mth.sin((float) Math.pow(k, 0.75) * Mth.PI), h = -up + up * 0.97f * arch * tall - 0.16f * big;
-                float wob = Mth.sin(k * 8 - t * 0.8f + seed) * 0.20f * big, thick = (0.19f - 0.07f * Math.abs(k - 0.55f)) * (0.6f + 0.6f * big) * (0.8f + 0.5f * lie);
-                int v = Mth.floor(i - t * 1.4f);
-                float tone = Cubes.hash(v * 7 + w, 102), x = fx * run + sx * (off + wob), z = fz * run + sz * (off + wob), y = h + 0.10f * big * Mth.cos(k * 9 - t + seed);
-                pen.cube(x, y, z, thick, Cubes.hash(v * 7 + w, 101) < 0.16f ? MOSS : tone < 0.45f ? BARK : tone < 0.62f ? BARK_PALE : BARK_DARK);
-                // (In leaf, and in flower.)
-                if (Math.floorMod(v, 6) == 0) leaf(pen, x, y + thick, z, seed + v, 0.16f * big, Math.floorMod(v, 18) == 0);
-            }
-            // Their ends reach out before it, and they know where you are.
-            for (int j = 0; j < 9; j++) {
-                float q = j / 8f, r = (1.7f + 1.5f * q) * big;
-                pen.cube(fx * r + sx * off * (1.15f + 0.3f * q), -up * (0.75f - 0.45f * lie) + big * 0.9f * q * Mth.sin(t * 0.45f + seed), fz * r + sz * off * (1.15f + 0.3f * q), 0.16f * big * (1 - 0.85f * q), j > 5 ? BARK_PALE : j % 2 == 0 ? BARK : BARK_DARK);
-            }
-        }
-        // And what they turn over as they go.
-        for (int i = 0; i < 30; i++) {
-            float v = Cubes.hash(i + Mth.floor(t * 0.7f) * 31, 108), a = (Cubes.hash(i, 109) - 0.5f) * 4.6f * big, r = (1.6f + 1.2f * v) * big;
-            pen.cube(fx * r + sx * a, -up + 0.25f + 0.9f * v, fz * r + sz * a, 0.13f + 0.16f * v, i % 3 == 0 ? 0x6A6460 : i % 3 == 1 ? 0x54402C : BARK_DARK);
-        }
-    }
 
     /** Two leaves, or a flower. */
     private static void leaf(Cubes.Pen pen, float x, float y, float z, float turn, float h, boolean flower) {
@@ -1621,23 +1572,7 @@ public final class DisasterFx {
             }
         }
         if (grown < 0.01f) return;
-        float high = g.size * (float) Hazard.MOUNT_HIGH * grown, step = 0.60f, open = g.size * 0.17f;
-        int rings = Math.round(g.size / step);
-        for (int j = 0; j <= rings; j++) {
-            float r = g.size - j * step;
-            if (r < open) break;
-            float k = (g.size - r) / g.size, y = high * (float) Math.pow(k, 1.18) * 1.08f;
-            int n = Math.round(Mth.TWO_PI * r / 0.66f);
-            for (int i = 0; i < n; i++) {
-                float an = Mth.TWO_PI * (i + 0.5f * (j & 1)) / n, v = g.hash(j * 60 + i, 133), ridge = Mth.sin(an * 7 + g.seed) * 0.5f + Mth.sin(an * 13 + j * 0.35f) * 0.3f;
-                // Down between its ridges it runs.
-                float run = Math.abs(Mth.sin(an * 2.5f + 0.5f * Mth.sin(j * 0.6f + g.seed)));
-                boolean lava = run < 0.10f + 0.10f * k;
-                int rgb = lava ? g.hash(i + Mth.floor(j + t * 0.35f) * 17, 134) < 0.45f ? LAVA_HOT : LAVA : v < 0.06f ? LAVA_DIM : v < 0.5f ? ROCK : ROCK_DARK;
-                float rr = r + ridge * 0.4f * (1 - k) + (lava ? -0.14f : 0);
-                pen.cube(Mth.cos(an) * rr, y + 0.14f * v, Mth.sin(an) * rr, 0.37f + 0.05f * v, rgb);
-            }
-        }
+        float high = g.size * (float) Hazard.MOUNT_HIGH * grown, open = g.size * 0.17f;
         float top = high * 0.9f;
         for (int i = 0; i < 26; i++) {
             float v = g.hash(i, 135), an = i * 2.4f, r = open * 1.1f * Mth.sqrt(v);
@@ -1673,7 +1608,7 @@ public final class DisasterFx {
     }
 
     /** One of them: a trunk of several that have grown round one another, in leaf, with a flower here and there; it narrows, and its end is a claw. */
-    private static void vine(Cubes.Pen pen, Going g, float a, float off) {
+    private static void vine(Cubes.Pen pen, Going g, float a) {
         float t = a - g.kind.wait, far = (float) g.way.length();
         if (t < 0) {
             float q = a / g.kind.wait;
@@ -1691,68 +1626,11 @@ public final class DisasterFx {
             }
             return;
         }
-        float back = Mth.clamp((t - g.lasts - 30) / 22, 0, 1), reach = (float) Hazard.reaches(t) * (1 - back * back), step = off > 34 ? 0.54f : 0.38f, whole = (4 + far * 0.55f) * 1.7f + far * 0.5f;
-        int parts = Math.round(whole * reach / step);
-        Vec3 was = Hazard.vine(Vec3.ZERO, g.way, g.id, 0);
-        for (int i = 0; i <= parts; i++) {
-            float k = i * step / whole;
-            if (k > reach) break;
-            Vec3 p = Hazard.vine(Vec3.ZERO, g.way, g.id, k), f = Hazard.vine(Vec3.ZERO, g.way, g.id, k + 0.01).subtract(p).normalize();
-            Body b = body(pen, p, f, 1);
-            // (Its end thins out wherever it has got to.)
-            float end = Mth.clamp((reach - k) * whole / 3.2f, 0.12f, 1), th = g.size * (1 - 0.42f * k) * end, sway = back > 0 ? 0 : 0.05f * Mth.sin(a * 0.8f + i * 0.4f);
-            for (int w = 0; w < 6; w++) {
-                // (Three thick and three thin, and they go round one another.)
-                float an = w * 1.047f + i * 0.17f, v = g.hash(i * 7 + w, 151), rr = th * (w % 2 == 0 ? 0.56f : 0.74f);
-                b.cube(sway, Mth.cos(an) * rr, Mth.sin(an) * rr, th * (w % 2 == 0 ? 0.36f + 0.07f * v : 0.20f + 0.05f * v), v < 0.10f ? MOSS : w == 1 ? BARK_PALE : w % 2 == 0 ? v < 0.6f ? BARK : 0x4A3220 : BARK_DARK);
-            }
-            float an = -i * 0.55f;
-            b.cube(0, Mth.cos(an) * th * 1.0f, Mth.sin(an) * th * 1.0f, th * 0.13f + 0.03f, 0x5E8A3A);
-            if (i % 4 == 1) {
-                float w = g.hash(i, 152) * 6;
-                leaf(pen, (float) p.x + Mth.cos(w) * th * 0.9f, (float) p.y + th * 0.75f, (float) p.z + Mth.sin(w) * th * 0.9f, w, 0.30f * Math.min(1, t / 8) * end, i % 12 == 1);
-            } else if (i % 4 == 3) for (int j = 0; j < 3; j++) b.cube(0.12f * j, Mth.cos(an * 2) * th * (1 + 0.25f * j), Mth.sin(an * 2) * th * (1 + 0.25f * j), th * (0.20f - 0.05f * j), 0xE0CFA0);
-            was = p;
-        }
-        // Three claws of it, open until it is there.
-        if (back <= 0) {
-            Vec3 f = Hazard.vine(Vec3.ZERO, g.way, g.id, Math.min(1, reach + 0.01)).subtract(Hazard.vine(Vec3.ZERO, g.way, g.id, reach - 0.01)).normalize();
-            Body b = body(pen, was, f, 1);
-            for (int w = 0; w < 3; w++) for (int j = 0; j < 6; j++) {
-                float an = w * 2.094f + 0.5f, out = g.size * (0.15f + 0.9f * Mth.sin(j * 0.5f));
-                b.cube(j * 0.26f * g.size, Mth.cos(an) * out, Mth.sin(an) * out, g.size * (0.21f - 0.03f * j), j > 3 ? 0xE8D8B0 : j % 2 == 0 ? BARK : BARK_PALE);
-            }
-        }
-        // What it has pushed up round it.
-        for (int i = 0; i < 18; i++) {
-            float an = i * 0.349f, v = g.hash(i, 153), r = g.size * (1.15f + 0.45f * v);
-            pen.cube(Mth.cos(an) * r, 0.10f + 0.3f * v * (1 - back), Mth.sin(an) * r, 0.24f + 0.16f * v, v < 0.35f ? 0x6A6460 : v < 0.7f ? 0x54402C : MOSS);
-        }
     }
 
     /** All round you they come up, and over, and across one another; and then they pull. */
     private static void cage(Cubes.Pen pen, Going g, float a) {
-        float t = a - g.kind.wait, grow = Mth.clamp(a / 30, 0, 1), pull = Mth.clamp(1 + t / 13, 0, 1), over = Mth.clamp((t - g.lasts) / 14, 0, 1), shut = Mth.lerp(pull * pull * pull, 1, 0.31f);
-        float R0 = g.size * shut, H = g.size * 1.35f * Mth.lerp(pull * pull * pull, 1, 0.52f), shake = pull > 0 && t < 0 ? 0.07f : 0;
-        if (t < 0) mark(pen, g, Mth.clamp(a / g.kind.wait, 0, 1));
-        for (int s = 0; s < 20; s++) {
-            float way = s % 2 == 0 ? 1 : -1, a0 = s * 0.314f, late = Mth.clamp(grow * 1.35f - 0.35f * g.hash(s, 160), 0, 1);
-            int n = 26;
-            for (int i = 0; i < n * late * (1 - over); i++) {
-                float k = i / (float) n, an = a0 + way * k * (0.7f + 1.3f * pull) + shake * Mth.sin(a * 2.7f + s), r = R0 * Mth.cos(k * 1.53f) + 0.12f * Mth.sin(k * 9 + s), y = H * Mth.sin(k * 1.53f), v = g.hash(s * 40 + i, 161), h = (0.34f - 0.13f * k) * Mth.lerp(pull, 1, 0.95f) * (s % 4 == 0 ? 1.3f : 1);
-                float x = Mth.cos(an) * r, z = Mth.sin(an) * r;
-                pen.cube(x, y, z, h, v < 0.16f ? MOSS : v < 0.32f ? BARK_PALE : v < 0.68f ? BARK : BARK_DARK);
-                // (Thorns, and all of them on the inside.)
-                if (i % 4 == 2) for (int j = 1; j <= 2; j++) pen.cube(x * (1 - 0.06f * j), y * (1 - 0.05f * j), z * (1 - 0.06f * j), h * (0.55f - 0.15f * j), 0xE8D8B0);
-                if (i % 7 == 5) leaf(pen, x * 1.06f, y + h, z * 1.06f, an, 0.24f, s % 5 == 0);
-            }
-        }
-        // Bands, drawing in.
-        if (grow >= 1 && over <= 0) for (int j = 1; j <= 3; j++) {
-            float k = j * 0.24f, r = R0 * Mth.cos(k * 1.53f) * 1.03f, y = H * Mth.sin(k * 1.53f), in = Mth.clamp((a - 24 - j * 3) / 9, 0, 1);
-            int n = Math.round(Mth.TWO_PI * r / 0.42f);
-            for (int i = 0; i < n * in; i++) pen.cube(Mth.cos(i * Mth.TWO_PI / n + j) * r, y + 0.14f * Mth.sin(i * 0.9f), Mth.sin(i * Mth.TWO_PI / n + j) * r, 0.23f, i % 5 == 0 ? MOSS : i % 2 == 0 ? BARK : BARK_PALE);
-        }
+        if (a < g.kind.wait) mark(pen, g, Mth.clamp(a / g.kind.wait, 0, 1));
     }
 
     /** As high as a house. It hollows, it hangs over, there is something in it; and there is the one place where it is low. */
@@ -1903,26 +1781,6 @@ public final class DisasterFx {
         for (int i = 0; i < n; i++) pen.cube(Mth.cos(Mth.TWO_PI * i / n + a * 0.04f) * rq[0], 0.07f, Mth.sin(Mth.TWO_PI * i / n + a * 0.04f) * rq[0], 0.06f + 0.07f * rq[1], i % 2 == 0 ? FOAM : SEA_PALE);
     }
 
-    /** Shut. */
-    private static void shell(Cubes.Pen pen, DisasterRenderer.State s, float t) {
-        float in = Mth.clamp((t - 3) / 15, 0, 1);
-        if (in <= 0 || t > Act.WARD.lands) return;
-        float tight = Mth.clamp((t - Act.WARD.lands + 16) / 16, 0, 1), r0 = 1.55f - 0.14f * tight, high = s.whole + 0.55f;
-        for (int w = 0; w < 12; w++) {
-            float way = w % 2 == 0 ? 1 : -1, a0 = w * 0.5236f;
-            int n = 30;
-            for (int i = 0; i < n * in; i++) {
-                float k = i / (float) n, r = r0 * Mth.sqrt(Math.max(0.01f, 1 - (float) Math.pow(Math.abs(k * 1.9f - 0.85f), 2.6) * 0.9f)), an = a0 + way * k * 2.5f + tight * 0.1f * Mth.sin(t * 2 + w);
-                float v = Cubes.hash(w * 40 + i, 104);
-                pen.cube(Mth.cos(an) * r, (float) s.under.y + k * high, Mth.sin(an) * r, 0.17f - 0.05f * k, v < 0.18f ? MOSS : v < 0.34f ? BARK_PALE : v < 0.7f ? BARK : BARK_DARK);
-                // (It has buds on it: when they are open, so is that.)
-                if (i % 9 == 4) {
-                    float h = 0.05f + 0.10f * tight + 0.02f * Mth.sin(t * 0.3f + w);
-                    pen.cube(Mth.cos(an) * (r + 0.18f), (float) s.under.y + k * high, Mth.sin(an) * (r + 0.18f), h, tight > 0.5f ? 0xFF6A9A : 0xFFB9D4);
-                }
-            }
-        }
-    }
 
     /** Eight of them, round him, going round; and then over they go. */
     private static void walls(Cubes.Pen pen, DisasterRenderer.State s, float t) {

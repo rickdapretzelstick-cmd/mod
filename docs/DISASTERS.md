@@ -39,13 +39,15 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 | | `RAISE` | Maximum: Meteor, 22 across, and what breaks off it | Run, and then take him: he is spent |
 | **Hanami** | `FOREST` | Vines as thick as a house out of the blocks, four times, as it moves its arms; each comes down on a ring | Keep moving between the rings |
 | | `CRUSH` | A cage of thorns shuts on you | Out between the roots before they meet |
-| | `RIDE` | On a wave of vines 5 blocks up; it can steer, a little | To one side, late |
+| | `RIDE` | On the end of a trunk that grows out from under its feet, 7 blocks up; it can steer that, a little, and what has grown stays behind it a while | To one side, late |
 | | `CANNON` | (the arm bare) the flower, poured out | As his fire: aside, or a **beam** |
 | **Dagon** | `TIDE` | A wave 11 high and 36 wide | There is one low place in it: go there |
 | | `SHOAL` | Death Swarm: a storm of them that hunts for 6 seconds | It is slower than you |
 | | `DEEP` | The shadow under you is a leviathan; it leaps 15 up, and comes down somewhere else | Off the shadow, and out of the far ring |
 
 **Clashes** (`DisasterBeam`, a `ClashBeam`). True Love Beam, Every Last Drop, a rifle at Maximum Output: whatever answers a beam answers these two, by the same checks. It plays better the further the fight is (`botSkill` .52, .64, .76). Lose, and the rest of it goes over you; win, and it has it back (7%) and is spent for 7 seconds.
+
+**What grows** (`client/disaster/Growth`). Hanami's vines, thorns, cage, shell and ride, and Jogo's volcano, are Minecraft's own blocks (oak and dark oak wood, mangrove roots, moss, azalea; basalt, blackstone, magma), on the world's own grid, each coming out of the one before it; then they draw in again the same way. They are only drawn: nothing is placed, so nothing of anybody's is replaced, nothing can be had from them, and they can be walked through. Resource packs change them like any block. What stands in the three domains is made the same way (`Growth.room`): the volcano's ribs, banks and teeth, the trees in blossom, the palms, rocks and reef; what runs, flies or shines in there is cubes (`DisasterRooms`).
 
 **What is on their faces** (`DisasterRenderer.face`): five numbers for each act, and moment of it: upper lids, lower lids, slant, how it shakes, how wild the eyes are. Jogo and both Dagons have lids (`disaster_body.lid`); Hanami's boughs say it, like ears.
 

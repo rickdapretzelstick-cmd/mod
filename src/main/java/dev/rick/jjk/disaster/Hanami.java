@@ -154,7 +154,7 @@ public class Hanami extends Disaster {
             Vec3 d = flat(who.position().subtract(position()));
             if (d.dot(runs) > 0.3) runs = flat(runs.add(d.scale(0.11)));
             setYRot((float) (Mth.atan2(-runs.x, runs.z) * Mth.RAD_TO_DEG));
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.1, 6.5, 3.1), e -> e != this && e.isAlive() && !ran.contains(e))) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.1, 8, 3.1), e -> e != this && e.isAlive() && !ran.contains(e))) {
                 if (e.getY() > getY() + 1) continue;
                 ran.add(e);
                 strikes(level, e, RIDE, flat(runs.add(flat(e.position().subtract(position())).scale(0.5))), false);
@@ -172,7 +172,7 @@ public class Hanami extends Disaster {
 
     @Override
     protected double lifts(Act a) {
-        return a == Act.RIDE && did > 6 && did < a.ticks - 10 ? 5.5 : 0;
+        return a == Act.RIDE && did > 6 && did < a.ticks - 28 ? 7 : 0;
     }
 
     @Override

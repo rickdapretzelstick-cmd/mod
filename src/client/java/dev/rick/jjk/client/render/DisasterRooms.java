@@ -2,12 +2,13 @@ package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.ClientState;
+import dev.rick.jjk.client.disaster.Growth;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.disaster.DisasterDomain;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 
-/** The insides of the three disasters' domains, in cubes: a volcano, a wood in blossom, a beach. As in the others, all of it keeps to the edge and the sky. */
+/** The insides of the three disasters' domains: a volcano, a wood in blossom, a beach. What stands there is of blocks ({@link Growth#room}); what runs, flies or shines, of cubes. As in the others, all of it keeps to the edge and the sky. */
 final class DisasterRooms {
     private DisasterRooms() {}
 
@@ -17,13 +18,14 @@ final class DisasterRooms {
 
     /** The pose at the domain's centre; {@code since}: how long it has been shut (ticks). */
     static void render(SubmitNodeCollector c, PoseStack ps, ClientState.Domain d, DisasterDomain of, float r, float time, float since) {
+        Growth.room(c, ps, d.id, of, d.center, d.radius, since, w -> !DomainSpace.split(d) || DomainSpace.onSide(d, w));
         Cubes.draw(c, ps, pen -> {
             Cubes.Pen here = (x, y, z, h, rgb) -> {
                 if (mine(d, x, y, z)) pen.cube(x, y, z, h, rgb);
             };
             switch (of.element()) {
                 case FIRE -> coffin(here, r, time, d.id * 17);
-                case WOOD -> grove(here, r, time, d.id * 17, since);
+                case WOOD -> grove(here, r, time, d.id * 17);
                 case WATER -> shore(here, r, time, d.id * 17);
             }
         });
@@ -42,41 +44,24 @@ final class DisasterRooms {
             for (int y = 0; y < rows; y++) {
                 float h = y * 0.55f, out = wall(r, h), bend = Mth.sin(y * 0.45f + i) * 0.45f;
                 for (int x = -across; x <= across; x++) {
-                    boolean side = Math.abs(x) == across;
                     float an = a + (x * 0.5f + bend) / out, v = Cubes.hash(x * 7 + i * 131 + Mth.floor(y + time * 0.22f), seed + 3);
-                    pen.cube(Mth.cos(an) * (out - (side ? 0.25f : 0)), h - 0.3f, Mth.sin(an) * (out - (side ? 0.25f : 0)), side ? 0.34f : 0.28f, side ? v < 0.5f ? 0x24151A : 0x3A2420 : v < 0.16f ? 0xFFF3B8 : v < 0.45f ? 0xFFB03A : v < 0.8f ? 0xFF7A1E : 0xC8300A);
+                    pen.cube(Mth.cos(an) * out, h - 0.3f, Mth.sin(an) * out, 0.28f, v < 0.16f ? 0xFFF3B8 : v < 0.45f ? 0xFFB03A : v < 0.8f ? 0xFF7A1E : 0xC8300A);
                 }
             }
         }
         // And what it all runs into, round the edge; it heaves.
-        for (int ring = 0; ring < 3; ring++) {
+        for (int ring = 0; ring < 2; ring++) {
             float out = wall(r, 0) - 0.4f - ring * 0.62f;
             int n = Math.round(Mth.TWO_PI * out / 0.62f);
             for (int i = 0; i < n; i++) {
                 float an = Mth.TWO_PI * i / n, v = Cubes.hash(i + ring * 400 + (int) (time * 0.05f) * 3, seed + 4), up = Mth.sin(time * 0.05f + i * 0.7f + ring) * 0.07f;
-                pen.cube(Mth.cos(an) * out, -0.42f + up + (ring == 2 ? 0.1f : 0), Mth.sin(an) * out, 0.31f, ring == 2 ? v < 0.3f ? 0x6A1F12 : 0x2C1A1A : v < 0.2f ? 0xFFF3B8 : v < 0.6f ? 0xFF9A2E : 0xE0480E);
+                pen.cube(Mth.cos(an) * out, -0.42f + up, Mth.sin(an) * out, 0.31f, v < 0.2f ? 0xFFF3B8 : v < 0.6f ? 0xFF9A2E : 0xE0480E);
             }
         }
-        // Teeth, from above; and up there, where it opens, the glow of it.
-        for (int i = 0; i < 26; i++) {
-            float a = Cubes.hash(i, seed + 5) * Mth.TWO_PI, out = r * (0.25f + 0.5f * Cubes.hash(i, seed + 6)), top = Mth.sqrt(Math.max(1, r * r * 0.9f - out * out)), len = 1.5f + 3 * Cubes.hash(i, seed + 7);
-            int n = Math.round(len / 0.45f);
-            for (int k = 0; k < n; k++) pen.cube(Mth.cos(a) * out, top - k * 0.45f, Mth.sin(a) * out, 0.42f * (1 - k / (float) n) + 0.06f, k == n - 1 ? 0xFF8A1E : Cubes.hash(i * 9 + k, seed) < 0.5f ? 0x2C1A1A : 0x1B1012);
-        }
+        // Up there, where it opens, the glow of it.
         for (int i = 0; i < 90; i++) {
             float q = Mth.sqrt(Cubes.hash(i, seed + 8)), a = Cubes.hash(i, seed + 9) * Mth.TWO_PI + time * 0.002f, out = q * r * 0.2f;
             pen.cube(Mth.cos(a) * out, Mth.sqrt(r * r * 0.9f - out * out), Mth.sin(a) * out, 0.32f, q < 0.45f ? 0xFFF3B8 : q < 0.75f ? 0xFFB03A : 0xE0480E);
-        }
-        // Ribs of it, up every wall and nearly together over your head: it is shut in there like a coffin, and it breathes.
-        float breath = 0.5f + 0.5f * Mth.sin(time * 0.06f);
-        for (int i = 0; i < 10; i++) {
-            float a = Mth.TWO_PI * (i + 0.25f) / 10;
-            for (int k = 0; k < 44; k++) {
-                float q = k / 43f * 1.32f, out = r * 0.90f * Mth.cos(q), y = r * 0.90f * Mth.sin(q), v = Cubes.hash(i * 60 + k, seed + 30), w = Mth.sin(k * 0.5f + i) * 0.03f, h = 0.62f - 0.30f * k / 43f;
-                for (int m = -1; m <= 1; m += 2) pen.cube(Mth.cos(a + w + m * 0.022f) * out, y - 0.3f, Mth.sin(a + w + m * 0.022f) * out, h, v < 0.5f ? 0x24151A : 0x33201F);
-                // (The seam between, where it isn't shut quite.)
-                if (k % 2 == 0) pen.cube(Mth.cos(a + w) * (out - h * 0.9f), y - 0.3f, Mth.sin(a + w) * (out - h * 0.9f), 0.13f + 0.07f * breath, v < 0.3f + 0.4f * breath ? 0xFFB03A : 0xE0480E);
-            }
         }
         // Here and there by the wall it goes off, as high as a house.
         for (int i = 0; i < 4; i++) {
@@ -96,65 +81,7 @@ final class DisasterRooms {
         motes(pen, r, time, seed, 150, 0.085f, 0.045f, 0xFFD060, 0xFF6A1E);
     }
 
-    private static void grove(Cubes.Pen pen, float r, float time, int seed, float since) {
-        // Trees at the edge, each of them coming up as it shuts.
-        for (int i = 0; i < 11; i++) {
-            float up = Mth.clamp((since - i * 2) / 16, 0, 1);
-            if (up <= 0) continue;
-            up = 1 - (1 - up) * (1 - up);
-            float a = Mth.TWO_PI * (i + 0.6f * Cubes.hash(i, seed)) / 11, out = r * (0.74f + 0.09f * Cubes.hash(i, seed + 1)), x = Mth.cos(a) * out, z = Mth.sin(a) * out, tall = (4.5f + 3.2f * Cubes.hash(i, seed + 2)) * up;
-            int rows = Math.round(tall / 0.42f);
-            for (int y = 0; y < rows; y++) {
-                float k = y / (float) rows, w = Mth.sin(y * 0.3f + i) * 0.3f * k;
-                for (int s = 0; s < 2; s++) pen.cube(x + w + (s - 0.5f) * 0.38f * (1 - 0.5f * k), y * 0.42f - 0.3f, z + w * 0.5f + (s - 0.5f) * 0.2f, 0.33f - 0.15f * k, Cubes.hash(i * 50 + y + s, seed) < 0.5f ? 0x8A6A4A : 0x6A4A30);
-            }
-            boolean pink = i % 3 != 0;
-            for (int k = 0; k < 64; k++) {
-                float y = 1 - 2 * (k + 0.5f) / 64, q = Mth.sqrt(1 - y * y), an = k * 2.39996f, big = (1.7f + 0.9f * Cubes.hash(i, seed + 3)) * up, v = Cubes.hash(i * 70 + k, seed + 4), sway = Mth.sin(time * 0.03f + i + y) * 0.07f;
-                pen.cube(x + Mth.cos(an) * q * big * (0.85f + 0.3f * v) + sway, tall + y * big * 0.72f, z + Mth.sin(an) * q * big * (0.85f + 0.3f * v), 0.42f * up, pink ? v < 0.3f ? 0xFFE0EC : v < 0.7f ? 0xFFB9D4 : 0xF08FB8 : v < 0.3f ? 0xFFF6C8 : v < 0.7f ? 0xFFE27A : 0xB8DC7A);
-            }
-        }
-        // Flowers, thicker and thicker toward the edge.
-        for (int i = 0; i < 230; i++) {
-            float out = r * (0.42f + 0.5f * Mth.sqrt(Cubes.hash(i, seed + 5))), a = Cubes.hash(i, seed + 6) * Mth.TWO_PI, h = (0.25f + 0.4f * Cubes.hash(i, seed + 7)) * Mth.clamp((since - 4) / 20, 0, 1), x = Mth.cos(a) * out + Mth.sin(time * 0.05f + i) * 0.04f, z = Mth.sin(a) * out;
-            int rgb = new int[] {0xFFFFFF, 0xFFB9D4, 0xFFE27A, 0xC7A6FF}[i % 4];
-            pen.cube(x, h * 0.4f - 0.5f, z, 0.035f, 0x5E9A3E);
-            pen.cube(x, h - 0.5f, z, 0.13f, rgb);
-            pen.cube(x, h - 0.42f, z, 0.07f, 0xFFD75E);
-        }
-        // The oldest of them: half the place is under it. Its roots are in the walls, and it is in flower to the last twig.
-        float grown = Mth.clamp((since - 6) / 26, 0, 1);
-        grown = 1 - (1 - grown) * (1 - grown) * (1 - grown);
-        if (grown > 0) {
-            float ta = 0.9f, tx = Mth.cos(ta) * r * 0.72f, tz = Mth.sin(ta) * r * 0.72f, tall = r * 0.45f * grown;
-            int rows = Math.round(tall / 0.5f);
-            for (int y = 0; y < rows; y++) {
-                float k = y * 0.5f / (r * 0.45f), wide = 1.55f - 0.75f * k + 1.5f * Math.max(0, 0.14f - k) * 5;
-                int n = Math.round(wide * 8);
-                for (int i = 0; i < n; i++) {
-                    float an = Mth.TWO_PI * i / n + y * 0.07f, ridge = 1 + 0.16f * Mth.sin(an * 5 + y * 0.25f), v = Cubes.hash(y * 40 + i, seed + 30);
-                    pen.cube(tx + Mth.cos(an) * wide * ridge, y * 0.5f - 0.3f, tz + Mth.sin(an) * wide * ridge, 0.34f, v < 0.12f ? 0x86B84E : v < 0.5f ? 0x7A5A3C : v < 0.8f ? 0x62442C : 0x94744E);
-                }
-            }
-            for (int b = 0; b < 9; b++) {
-                // Its boughs go out under the whole of the sky; and off them hang strings of flowers, moving a little.
-                float an = ta + Mth.PI + (b - 4) * 0.27f, len = r * (0.62f + 0.35f * Cubes.hash(b, seed + 31)) * grown;
-                int n = Math.round(len / 0.5f);
-                for (int i = 0; i < n; i++) {
-                    float k = i / (float) n, l = i * 0.5f, x = tx + Mth.cos(an + 0.25f * k * Mth.sin(b)) * l, z = tz + Mth.sin(an + 0.25f * k * Mth.sin(b)) * l, y = tall - 0.5f + r * 0.22f * Mth.sin(k * 1.9f) + 0.3f * Mth.sin(i * 0.5f + b);
-                    if (x * x + y * y + z * z > r * r * 0.84f) continue;
-                    pen.cube(x, y, z, 0.46f - 0.32f * k, i % 3 == 0 ? 0x62442C : 0x7A5A3C);
-                    for (int c = 0; c < 3; c++) {
-                        float v = Cubes.hash(b * 90 + i * 3 + c, seed + 32);
-                        pen.cube(x + (v - 0.5f) * 1.6f, y + 0.35f + 0.5f * Cubes.hash(i + c, b), z + (Cubes.hash(i * 5 + c, b + 7) - 0.5f) * 1.6f, 0.26f + 0.14f * v, v < 0.35f ? 0xFFE0EC : v < 0.75f ? 0xFFB9D4 : 0xFFFFFF);
-                    }
-                    if (i % 4 == 2) {
-                        int drop = 3 + (int) (7 * Cubes.hash(b * 20 + i, seed + 33));
-                        for (int j = 1; j <= drop; j++) pen.cube(x + Mth.sin(time * 0.03f + b + i + j * 0.3f) * 0.05f * j, y - j * 0.36f, z + Mth.cos(time * 0.026f + i + j * 0.3f) * 0.04f * j, 0.15f - 0.008f * j, j % 3 == 0 ? 0xC7A6FF : j % 2 == 0 ? 0xFFB9D4 : 0xFFFFFF);
-                    }
-                }
-            }
-        }
+    private static void grove(Cubes.Pen pen, float r, float time, int seed) {
         // The light it is called after, coming down through all that in shafts.
         for (int i = 0; i < 9; i++) {
             float a = Cubes.hash(i, seed + 34) * Mth.TWO_PI + time * 0.0012f, out = r * (0.45f + 0.35f * Cubes.hash(i, seed + 35)), top = Mth.sqrt(r * r * 0.84f - out * out);
@@ -178,27 +105,6 @@ final class DisasterRooms {
                 float in = row == 0 ? Mth.sin(i * 0.7f) * 0.25f : 0;
                 pen.cube(x + in, -0.60f + 0.022f * row + 0.16f * Math.max(0, swell) * Math.min(1, row / 3f), z, 0.37f, row == 0 || swell > 0.86f ? v < 0.75f ? 0xFFFFFF : 0xC4F0FF : row < 3 ? 0x9AE4F4 : row < 7 ? v < 0.5f ? 0x5AC4E8 : 0x4AB4E0 : v < 0.5f ? 0x3A92D8 : 0x2E84CC);
             }
-        }
-        // Palms, on the other.
-        for (int i = 0; i < 6; i++) {
-            float a = Mth.PI * (0.62f + 0.76f * (i + 0.5f * Cubes.hash(i, seed + 1)) / 6), out = r * 0.80f, x = Mth.cos(a) * out, z = Mth.sin(a) * out, tall = 5 + 2.5f * Cubes.hash(i, seed + 2), lean = 0.6f + Cubes.hash(i, seed + 3);
-            int rows = Math.round(tall / 0.36f);
-            float tx = x, ty = 0, tz = z;
-            for (int y = 0; y <= rows; y++) {
-                float k = y / (float) rows;
-                tx = x - Mth.cos(a) * lean * k * k * 1.6f;
-                tz = z - Mth.sin(a) * lean * k * k * 1.6f;
-                ty = y * 0.36f - 0.4f;
-                pen.cube(tx, ty, tz, 0.24f - 0.07f * k, y % 3 == 0 ? 0x9A7A52 : 0xB8976A);
-            }
-            for (int f = 0; f < 8; f++) {
-                float fa = Mth.TWO_PI * f / 8 + i, sway = Mth.sin(time * 0.045f + f + i) * 0.14f;
-                for (int k = 1; k < 9; k++) {
-                    float l = k * 0.33f;
-                    pen.cube(tx + Mth.cos(fa) * l, ty + 0.35f + l * 0.35f - l * l * (0.155f + sway * 0.1f), tz + Mth.sin(fa) * l, 0.21f - 0.014f * k, k % 2 == 0 ? 0x4E9A3A : 0x69B84C);
-                }
-            }
-            for (int k = 0; k < 3; k++) pen.cube(tx + Mth.cos(k * 2.1f) * 0.25f, ty - 0.1f, tz + Mth.sin(k * 2.1f) * 0.25f, 0.15f, 0x6A4326);
         }
         // Clouds, in no hurry at all.
         for (int i = 0; i < 7; i++) {

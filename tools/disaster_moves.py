@@ -207,9 +207,11 @@ def moves(name):
         # ---- it is carried; it has only to stand there. LANDS ride, until 4000
         calls = P(**still | dict(at=(0, -.6, 0), torso=(0, 8, 2), head=(6, -8, 0), arm_right=(-34, 0, -20), forearm_right=(-16, 0, 0), hand_right=(-62, 0, 0), curl_right=-4, spread_right=18, twist_right=76))
         aboard = P(at=(0, -.9, .2), body=(0, 26, 0), torso=(-7, 8, 2), head=(8, -34, 0), arm_left=(-16, 0, 34), arm_right=(22, 0, -30), forearm=(-20, 0, 0), curl=12, spread=10, foot_left=foot(2.0, 3.4, 12), foot_right=foot(2.0, -3.4, 30))
-        surf = lambda m, **k: dict(aboard) | {n: list(v) for n, v in dict(at=(.9 * m, -1.3, .2), body=(0, 26, -4 * m), torso=(-2, 4, 9 * m), head=(6, -32, -7 * m)).items()} | k  # noqa: E731
-        points = {'arm_right': [-92, -34, -6], 'forearm_right': [-8, 0, 0], 'hand_right': [-16, 0, 0], 'curl_right': [10], 'spread_right': [12], 'twist_right': [70]}
-        out['ride'] = clip('ride', 4600, [(0, P()), (380, calls), (740, calls), (920, aboard), (1400, surf(1)), (1900, surf(-.7, **points)), (2500, surf(.9, **points)), (3050, surf(-1)), (3500, surf(.4, **points)), (4000, aboard), (4600, P())], shake=[(900, 4000, .7)], breath=.2, blend=90, late=.6, planted=True)
+        # (It doesn't ride a wave: it stands on something that is growing. One hand says where to, and the other what comes up beside it.)
+        stands = lambda m, **k: dict(aboard) | {n: list(v) for n, v in dict(at=(.3 * m, -.8, .1), body=(0, 20, -1 * m), torso=(-9, 6 + 5 * m, 2 * m), head=(7, -26 - 5 * m, -2 * m)).items()} | k  # noqa: E731
+        points = dict(arm_right=[-88, -26, -6], forearm_right=[-10, 0, 0], hand_right=[-18, 0, 0], curl_right=[10], spread_right=[12], twist_right=[70])
+        lifts = dict(arm_left=[-62, 0, 52], forearm_left=[-34, 0, 0], hand_left=[24, 0, 0], curl_left=[-4], spread_left=[18], twist_left=[-60])
+        out['ride'] = clip('ride', 4600, [(0, P()), (380, calls), (740, calls), (960, aboard), (1350, stands(.6, **points)), (1900, stands(.8, **points)), (2200, stands(-.6, **points, **lifts)), (2700, stands(-.4, **points, **lifts)), (3050, stands(.5, **points)), (3500, stands(.3, **points)), (4000, aboard), (4600, P())], breath=.5, blend=110, late=.5, planted=True)
         # ---- shut; and open. LANDS ward
         shut = P(at=(0, -.8, .5), torso=(4, 0, 0), head=(12, 0, 0), arm=(-62, -44, 6), forearm=(-74, 0, 0), curl=70, foot=(1.3, 0, 0, 0, 14))
         open_ = P(at=(0, .2, -.4), torso=(-16, 0, 0), head=(-10, 0, 0), jaw=30, arm=(-20, 0, 82), forearm=(-10, 0, 0), curl=2, spread=18, twist=-70, foot=(2.2, 0, 0, 0, 22))

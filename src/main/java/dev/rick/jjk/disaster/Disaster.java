@@ -580,7 +580,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         double up = g == from ? -4 : g.y + over - getY();
         // (Over an edge it comes down like anybody.)
         double vy = Math.abs(up) < 0.02 ? 0 : Mth.clamp(up * 0.35, down() ? -0.7 : -0.45, 0.4);
-        if (lifts(a) > 0) vy = Mth.clamp(up * 0.3, -0.45, 0.55);
+        if (lifts(a) > 0) vy = Mth.clamp(up * 0.3, -0.45, 0.75);
         setDeltaMovement(v.x, vy, v.z);
         resetFallDistance();
     }

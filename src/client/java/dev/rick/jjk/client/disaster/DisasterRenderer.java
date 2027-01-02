@@ -290,7 +290,7 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         k.beam = beam <= 0 ? 0 : k.beam <= 0 ? Math.min(beam, 3) : k.beam + (beam - k.beam) * Math.min(1, 0.6f * dt);
         s.beam = k.beam;
         k.poured = beam <= 0 ? 0 : k.poured;
-        s.under = dev.rick.jjk.disaster.Hazard.ground(level, w.at, 0.5, 9).subtract(w.at);
+        s.under = dev.rick.jjk.disaster.Hazard.ground(level, w.at, 0.5, 12).subtract(w.at);
         s.right = bone(k, model, "hand_right", 0, -2, 0).subtract(w.at);
         s.left = bone(k, model, "hand_left", 0, -2, 0).subtract(w.at);
         s.body = bone(k, model, "torso", 0, 3, 0).subtract(w.at);
