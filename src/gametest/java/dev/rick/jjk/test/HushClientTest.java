@@ -129,6 +129,14 @@ public class HushClientTest implements FabricClientGameTest {
     private static void bearer(net.minecraft.server.MinecraftServer srv, String what) {
         String[] a = what.split(" ");
         var p = srv.getPlayerList().getPlayers().getFirst();
+        // (Into the place of a scene, as if they had walked in: "INTO the_fever".)
+        if (a[0].equals("INTO")) {
+            var hush = srv.getLevel(dev.rick.jjk.hush.Hush.KEY);
+            for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
+                if (o.sanctum().id.equals(a[1])) p.teleportTo(hush, o.heart().getX() + 0.5, o.heart().getY(), o.heart().getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+            }
+            return;
+        }
         // (Its own hall, round where they stand.)
         if (a[0].equals("BOUT")) {
             if (bout == null) net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
