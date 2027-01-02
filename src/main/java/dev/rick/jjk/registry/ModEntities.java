@@ -61,7 +61,10 @@ public final class ModEntities {
 
     /** The shaggy curse of Roppongi (dev.rick.jjk.curse). */
     public static final EntityType<dev.rick.jjk.curse.Shaggy> SHAGGY = register("shaggy",
-            EntityType.Builder.<dev.rick.jjk.curse.Shaggy>of(dev.rick.jjk.curse.Shaggy::new, MobCategory.MISC).sized(1.5f, 2.0f).eyeHeight(1.75f).clientTrackingRange(10).noLootTable());
+            EntityType.Builder.<dev.rick.jjk.curse.Shaggy>of(dev.rick.jjk.curse.Shaggy::new, MobCategory.MISC).sized(1.5f, 2.0f).eyeHeight(1.75f).clientTrackingRange(10).updateInterval(1).noLootTable());
+    /** An arm of its, lying there. */
+    public static final EntityType<dev.rick.jjk.curse.ShaggyArm> SHAGGY_ARM = register("shaggy_arm",
+            EntityType.Builder.<dev.rick.jjk.curse.ShaggyArm>of(dev.rick.jjk.curse.ShaggyArm::new, MobCategory.MISC).sized(1.0f, 0.6f).eyeHeight(0.3f).clientTrackingRange(10).noLootTable());
     /** Fly Heads, small curses that come in swarms (dev.rick.jjk.curse). */
     public static final EntityType<dev.rick.jjk.curse.FlyHead> FLY_HEAD = register("fly_head",
             EntityType.Builder.<dev.rick.jjk.curse.FlyHead>of(dev.rick.jjk.curse.FlyHead::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.3f).clientTrackingRange(8).updateInterval(1).noLootTable());
@@ -76,6 +79,7 @@ public final class ModEntities {
     public static void init() {
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
         FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
+        FabricDefaultAttributeRegistry.register(SHAGGY_ARM, dev.rick.jjk.curse.ShaggyArm.attributes());
         FabricDefaultAttributeRegistry.register(SHAGGY, dev.rick.jjk.curse.Shaggy.attributes());
         FabricDefaultAttributeRegistry.register(KO_GUY, dev.rick.jjk.curse.KoGuy.attributes());
         FabricDefaultAttributeRegistry.register(FLY_HEAD, dev.rick.jjk.curse.FlyHead.attributes());

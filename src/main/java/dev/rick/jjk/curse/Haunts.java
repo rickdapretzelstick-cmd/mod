@@ -45,13 +45,19 @@ public final class Haunts {
             if (now < due) continue;
             // (Not in the middle of something else; a little later, then.)
             DUE.put(p.getUUID(), now + 200);
-            if (Sanctums.playing(p) || StarCall.away(p) || Bout.of(p) != null || !hush.getEntitiesOfClass(KoGuy.class, p.getBoundingBox().inflate(ENOUGH)).isEmpty()) continue;
-            if (comes(hush, p)) DUE.put(p.getUUID(), now + cfg.againSeconds * 20L);
+            if (Sanctums.playing(p) || StarCall.away(p) || Bout.of(p) != null || !hush.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(ENOUGH), e -> e instanceof KoGuy || e instanceof Shaggy).isEmpty()) continue;
+            if (comes(hush, p, !met(p) || p.getRandom().nextInt(5) < 2)) DUE.put(p.getUUID(), now + cfg.againSeconds * 20L);
         }
     }
 
+    /** Whether they have beaten the shaggy one, as the fighter they are: until then it is that one that comes. */
+    private static boolean met(ServerPlayer p) {
+        String who = p.getAttached(dev.rick.jjk.registry.ModAttachments.CHARACTER);
+        return who != null && dev.rick.jjk.progression.tree.Trees.progress(p, who).beaten().contains("jjk:shaggy");
+    }
+
     /** Puts one somewhere out of the way of {@code p}, on the ground. */
-    public static boolean comes(ServerLevel level, ServerPlayer p) {
+    public static boolean comes(ServerLevel level, ServerPlayer p, boolean shaggy) {
         for (int i = 0; i < 16; i++) {
             // (Behind them for choice.)
             float a = (p.getYRot() + 180 + (i < 8 ? 120 : 360) * (p.getRandom().nextFloat() - 0.5f)) * Mth.DEG_TO_RAD;
@@ -60,13 +66,14 @@ public final class Haunts {
             if (!level.hasChunkAt(new BlockPos(x, 64, z))) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (Math.abs(y - p.getY()) > 12 || !level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) continue;
-            KoGuy it = ModEntities.KO_GUY.create(level, EntitySpawnReason.EVENT);
+            var it = shaggy ? ModEntities.SHAGGY.create(level, EntitySpawnReason.EVENT) : ModEntities.KO_GUY.create(level, EntitySpawnReason.EVENT);
             if (it == null) return false;
             it.snapTo(x + 0.5, y, z + 0.5, p.getYRot(), 0);
             if (!level.noCollision(it)) continue;
-            it.setHaunts();
+            if (it instanceof Shaggy s) s.setHaunts();
+            else if (it instanceof KoGuy k) k.setHaunts();
             level.addFreshEntity(it);
-            Fx.play(level, "ko_near", new Vec3(x + 0.5, y + 1, z + 0.5), Vec3.ZERO, 1, it.getId());
+            Fx.play(level, shaggy ? "sh_near" : "ko_near", new Vec3(x + 0.5, y + 1, z + 0.5), Vec3.ZERO, 1, it.getId());
             return true;
         }
         return false;

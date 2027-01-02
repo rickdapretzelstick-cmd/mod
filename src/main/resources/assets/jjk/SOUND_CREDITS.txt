@@ -31,7 +31,7 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 - 8 wet squish, slurp impacts by qubodup  <https://opengameart.org/content/8-wet-squish-slurp-impacts>
     used in: mahito_beast_1, mahito_beast_3, mahito_burst, mahito_change, mahito_keep, mahito_mark_1, mahito_mark_2, mahito_reach, mahito_squish_1, mahito_squish_2, mahito_squish_3, mahito_touch_1, mahito_touch_2, rush_break, severing_hit_4
 - 80 CC0 creature SFX by rubberduck  <https://opengameart.org/content/80-cc0-creature-sfx>
-    used in: ko_guy_chew_1, ko_guy_chew_2, ko_guy_chew_3, ko_guy_hurt_1, ko_guy_hurt_2, ko_guy_hurt_3, ko_guy_hurt_4, ko_guy_scream_2, ko_guy_spit_1, ko_guy_spit_2
+    used in: ko_guy_chew_1, ko_guy_chew_2, ko_guy_chew_3, ko_guy_hurt_1, ko_guy_hurt_2, ko_guy_hurt_3, ko_guy_hurt_4, ko_guy_scream_2, ko_guy_spit_1, ko_guy_spit_2, shaggy_chuckle_1, shaggy_chuckle_2, shaggy_chuckle_3, shaggy_grunt_1, shaggy_grunt_2, shaggy_grunt_3, shaggy_scream_1, shaggy_scream_2
 - Air Woosh Move by almitory  <https://opengameart.org/content/air-woosh-move>
     used in: second_wind_dash, teleport, teleport_out
 - air-whoosh by pyranostudios  <https://opengameart.org/content/air-whoosh>

@@ -62,7 +62,7 @@ public class KoGuyRenderer extends EntityRenderer<KoGuy, KoGuyRenderer.State> {
     /** One of them, as this client knows him. */
     private static final class Known {
         @Nullable KoBody body;
-        final KoWounds wounds = new KoWounds();
+        final KoWounds wounds = new KoWounds(KoWounds.KO_GUY);
         final KoSmear smear = new KoSmear();
         Mood mood = Mood.WATCH;
         /** His own time: it stops for a moment when something goes in. */
@@ -102,7 +102,7 @@ public class KoGuyRenderer extends EntityRenderer<KoGuy, KoGuyRenderer.State> {
     static void ends(int id) {
         Known k = KNOWN.remove(id);
         BbModel model = BbModels.get(NAME);
-        if (k != null && k.body != null && model != null) KoWounds.end(model, k.body.kept(), k.body);
+        if (k != null && k.body != null && model != null) KoWounds.end(model, k.body.kept(), k.body, KoWounds.KO_GUY, n -> !k.body.tailed && (n.matches("tail_[345]") || n.equals("stinger")));
     }
 
     /** (His wings reach a long way out of his box; and what he leaves behind is further off.) */
@@ -169,7 +169,7 @@ public class KoGuyRenderer extends EntityRenderer<KoGuy, KoGuyRenderer.State> {
         s.gone = k.wounds.gone(model, k.clock);
         s.wounds = k.wounds.any() ? k.wounds : null;
         Vec3 eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position();
-        s.look = k.smear.look(model, b.posing(), b, at, eye, k.clock);
+        s.look = k.smear.look(model, b.posing(), b.q, b.root, b.goal.beat > 12, 1, at, eye, k.clock);
         cut(model, k, s, at, eye);
         speaks(e, k, s, b, at, real);
         sounds(e, k, b, mood, t);
@@ -267,7 +267,7 @@ public class KoGuyRenderer extends EntityRenderer<KoGuy, KoGuyRenderer.State> {
             m = new Matrix4f(m).translate(g[0].x, g[0].y, g[0].z).rotate(new Quaternionf().rotationZYX(c, 0, a)).translate(-g[0].x, -g[0].y, -g[0].z);
             in.put(of[i], m);
         }
-        s.cut = new KoSmear.Look(in, Map.of(), Map.of(), 0, eye.subtract(about).toVector3f(), false);
+        s.cut = new KoSmear.Look(in, Map.of(), Map.of(), 0, eye.subtract(about).toVector3f(), false, 1);
     }
 
     // ---------------------------------------------------------------- what he has to say for himself

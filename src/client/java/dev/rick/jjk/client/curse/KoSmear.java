@@ -33,21 +33,21 @@ final class KoSmear {
     private record Was(float t, Vec3 root, Map<String, Matrix4f> bones) {}
 
     /** One frame of it, to be drawn: every part's place now, a little before, and before that, about where he stands. */
-    record Look(Map<String, Matrix4f> now, Map<String, Matrix4f> mid, Map<String, Matrix4f> before, int seed, Vector3f eye, boolean beats) {}
+    record Look(Map<String, Matrix4f> now, Map<String, Matrix4f> mid, Map<String, Matrix4f> before, int seed, Vector3f eye, boolean beats, float bulk) {}
 
     private final Deque<Was> was = new ArrayDeque<>();
 
-    /** As he is at {@code t}, about {@code about}. */
-    Look look(BbModel model, BbModel.Posing pose, KoBody b, Vec3 about, Vec3 eye, float t) {
+    /** As he is at {@code t}, about {@code about}; what he is mostly made of (not his limbs) smears only {@code bulk} times as much. */
+    Look look(BbModel model, BbModel.Posing pose, Quaternionf q, Vec3 root, boolean beats, float bulk, Vec3 about, Vec3 eye, float t) {
         Map<String, Matrix4f> in = new HashMap<>();
-        Matrix4f base = new Matrix4f().rotate(b.q).scale(KoBody.SCALE);
+        Matrix4f base = new Matrix4f().rotate(q).scale(KoBody.SCALE);
         for (BbModel.Group g : model.roots) walk(g, base, pose, in);
-        if (!was.isEmpty() && (t < was.getLast().t || t - was.getLast().t > 6 || b.root.distanceTo(was.getLast().root) > 5)) was.clear();
-        if (was.isEmpty() || t - was.getLast().t > 0.05f) was.add(new Was(t, b.root, in));
+        if (!was.isEmpty() && (t < was.getLast().t || t - was.getLast().t > 6 || root.distanceTo(was.getLast().root) > 5)) was.clear();
+        if (was.isEmpty() || t - was.getLast().t > 0.05f) was.add(new Was(t, root, in));
         while (was.size() > 2 && t - was.getFirst().t > OPEN + 1.5f) was.removeFirst();
         Map<String, Matrix4f> now = new HashMap<>();
-        in.forEach((n, m) -> now.put(n, moved(m, b.root.subtract(about))));
-        return new Look(now, at(t - OPEN / 2, about, now), at(t - OPEN, about, now), (int) (t * 1.3f), eye.subtract(about).toVector3f(), b.goal.beat > 12);
+        in.forEach((n, m) -> now.put(n, moved(m, root.subtract(about))));
+        return new Look(now, at(t - OPEN / 2, about, now), at(t - OPEN, about, now), (int) (t * 1.3f), eye.subtract(about).toVector3f(), beats, bulk);
     }
 
     private static Matrix4f moved(Matrix4f m, Vec3 by) {
@@ -105,6 +105,11 @@ final class KoSmear {
             }
             return new Box(a, b, new Vector3f(a).add(b).mul(0.5f));
         });
+    }
+
+    private static boolean limb(String n) {
+        return n.startsWith("arm") || n.startsWith("forearm") || n.startsWith("hand") || n.startsWith("finger") || n.startsWith("claw") || n.startsWith("leg")
+                || n.startsWith("shin") || n.startsWith("shank") || n.startsWith("foot") || n.startsWith("wing") || n.startsWith("tail");
     }
 
     private static float hash(int a, int b, int c) {
@@ -182,7 +187,7 @@ final class KoSmear {
                 else a.set((i & 1) != 0 ? box.max.x : box.min.x, (i & 2) != 0 ? box.max.y : box.min.y, (i & 4) != 0 ? box.max.z : box.min.z);
                 far = Math.max(far, here.transformPosition(a, b).distance(hereBefore.transformPosition(a, c)) / KoBody.SCALE);
             }
-            much = KoBody.smooth((far - LEAST) / (FULL - LEAST)) * (g.name.startsWith("feeler") ? 0.35f : 1);
+            much = KoBody.smooth((far - LEAST) / (FULL - LEAST)) * (g.name.startsWith("feeler") ? 0.35f : limb(g.name) ? 1 : look.bulk);
             k = Math.min(1, MOST / Math.max(1, far));
             if (much > 0.01f) {
                 smears = true;

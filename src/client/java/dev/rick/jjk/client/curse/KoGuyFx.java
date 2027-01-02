@@ -23,11 +23,11 @@ public final class KoGuyFx {
 
     private KoGuyFx() {}
 
-    private static void sound(ClientLevel level, Vec3 at, String name, float volume, float pitch) {
+    static void sound(ClientLevel level, Vec3 at, String name, float volume, float pitch) {
         level.playLocalSound(at.x, at.y, at.z, ModSounds.get(name), SoundSource.HOSTILE, volume, pitch * (0.94f + 0.12f * level.getRandom().nextFloat()), false);
     }
 
-    private static Vec3 any(RandomSource r) {
+    static Vec3 any(RandomSource r) {
         return new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
     }
 
@@ -109,7 +109,7 @@ public final class KoGuyFx {
         }
     }
 
-    private static Vec3 below(ClientLevel level, Vec3 at) {
+    static Vec3 below(ClientLevel level, Vec3 at) {
         var hit = level.clip(new ClipContext(at, at.add(0, -12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
         return hit.getType() == HitResult.Type.MISS ? at.add(0, -12, 0) : hit.getLocation();
     }
@@ -120,7 +120,7 @@ public final class KoGuyFx {
     }
 
     /** Off whatever is there, out of it ({@code out}) and to all sides. */
-    private static void dust(ClientLevel level, Vec3 at, Vec3 out, int n, double fast) {
+    static void dust(ClientLevel level, Vec3 at, Vec3 out, int n, double fast) {
         RandomSource r = level.getRandom();
         Vec3 in = at;
         for (Vec3 d : new Vec3[] {out.scale(-0.4), new Vec3(0, -0.3, 0), out.scale(-0.9)}) if (!level.getBlockState(BlockPos.containing(at.add(d))).isAir()) {

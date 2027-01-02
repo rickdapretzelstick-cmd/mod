@@ -7,7 +7,7 @@ Curses from the show, each sculpted to stand beside the Finger Bearer. They are 
 |---|---|---|
 | **Ko-Guy**, the grasshopper | Season 2, episode 8: Yuji's first fight in Shibuya | Look approved. **Fight built; the owner has yet to play it.** |
 | **Fly Heads** | Episode 9, Jujutsu High's test box; Toji lets a swarm of them go to blind Gojo | **Done: they look, move, fight and turn up in the Hush** |
-| **Roppongi Curse**, the shaggy one | Season 1, episode 3: it takes the boy, loses its arm and runs | Sculpted, and alive where it squats. **Waiting for a yes on its look. No fight yet.** |
+| **Roppongi Curse**, the shaggy one | Season 1, episode 3: it takes the boy, loses its arm and runs | Look approved. **Fight built; the owner has yet to play it.** |
 | The mannequin | Same building: cracked grey, four red eyes at odd angles on its head, a thin smile | To do |
 | Slit-Mouthed Woman | Geto sets her on Toji | To do |
 | Smallpox Deity | Mei Mei and Ui Ui's fight in Shibuya | To do |
@@ -100,6 +100,28 @@ Pictures: `ShaggyClientTest` (opt-in). Sculpted with stills of the episode besid
   behind its shins) has joints of its own, for its weight to swing.
 - Squatting there it breathes over its planted feet, its fur late for it; each eye looks where it likes, and blinks, by itself; it drums its claws.
 
-### Where it stands among them, and what its fight can use (from the show; not built)
-Between the mannequin and Ko-Guy: about 70 health. It is clever and it is a coward: it holds somebody in front of itself, its claws at their head;
-its arm comes off; then it runs for it.
+- Where it stands: Fly Heads, the mannequin, **this one**, Ko-Guy, the Finger Bearer. 70 health; worth 2 insight, once a fighter. It is the first
+  that comes for you in the Hush (`curse/Haunts`); once you have beaten it, mostly Ko-Guy does. `shaggy` in the config: health, damage.
+
+**The fight** (`curse/Shaggy`). It is a coward with long arms, and its arms are what undoes it. It taking a hostage, its arm coming off, its
+running, and the arm being struck to reach it are the show's; the rolling, the pleading and the rest are this mod's.
+
+| What it does | What you do about it |
+|---|---|
+| Hops about after you; crouches before each | Hit it in the air (3 or more) and it lands on its back |
+| Rakes at you, one arm and then the other | Guard both, or hit it while it reaches |
+| Chomps | Step back, or parry |
+| Both hands at your head: it holds you in front of it, squeezes three times, and throws you | Be quicker, or get out of it |
+| Rolls itself up and comes at you | Step aside: into a wall it goes, and lies there nearly three seconds |
+| "Don't hurt me": both hands over its eyes, once, under half its health | Stay away and hit it from there. Come near and it bites |
+| **12 damage while it reaches or holds** | **Its arm comes off, and it runs for it** |
+| Gets 24 blocks away from you, with one arm | It is gone, and so is what it was worth |
+| Its arm is still lying there | Strike that: spikes come out of it wherever it has got to, for 22. Once |
+
+Stunned for about 70 ticks or 26 damage on end, it gets loose.
+
+**How it moves** (`client/curse`): `ShaggyPoses` is what it means to do, `ShaggyBody` what comes of it, as with Ko-Guy. A hop squeezes it flat,
+stretches it out and squashes it again by how hard it lands; legs fold as a frog's; its fur is late for all of it. It shares `KoSmear` and
+`KoWounds`; its limbs smear in full and its body less, or its face would be gone at every landing. `ShaggyArm` is the arm.
+
+**To look at it move**: `ShaggyMovesClientTest` (opt-in), `JJK_KO_MOVES` as above, also `sever`. Rules: `ShaggyTests`.
