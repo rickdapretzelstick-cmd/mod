@@ -102,6 +102,20 @@ public class FlyHeadTests {
         });
     }
 
+    /** A swarm is of every kind, if there are enough of them for that, and a small one of more than two. */
+    @GameTest
+    public void comeInEveryKind(GameTestHelper h) {
+        Vec3 at = h.absoluteVec(new Vec3(3.5, 3, 3.5));
+        for (int n : new int[] {8, 4}) {
+            List<FlyHead> all = FlyHead.swarm(h.getLevel(), at, n, true);
+            long kinds = all.stream().map(FlyHead::kind).distinct().count();
+            all.forEach(FlyHead::discard);
+            if (all.size() != n) h.fail("only " + all.size() + " came");
+            if (kinds < (n == 8 ? 5 : 3)) h.fail(n + " of them, and only " + kinds + " kinds");
+        }
+        h.succeed();
+    }
+
     /** They take turns: of seven, never more than a few at once; and never more on somebody than there is room for. */
     @GameTest(maxTicks = 260)
     public void takeTurns(GameTestHelper h) {

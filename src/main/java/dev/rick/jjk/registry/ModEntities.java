@@ -61,7 +61,7 @@ public final class ModEntities {
 
     /** Fly Heads, small curses that come in swarms (dev.rick.jjk.curse). */
     public static final EntityType<dev.rick.jjk.curse.FlyHead> FLY_HEAD = register("fly_head",
-            EntityType.Builder.<dev.rick.jjk.curse.FlyHead>of(dev.rick.jjk.curse.FlyHead::new, MobCategory.MISC).sized(0.6f, 0.6f).eyeHeight(0.36f).clientTrackingRange(8).updateInterval(1).noLootTable());
+            EntityType.Builder.<dev.rick.jjk.curse.FlyHead>of(dev.rick.jjk.curse.FlyHead::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.3f).clientTrackingRange(8).updateInterval(1).noLootTable());
 
     private ModEntities() {}
 

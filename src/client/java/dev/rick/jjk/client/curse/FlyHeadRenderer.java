@@ -31,13 +31,21 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * A Fly Head, drawn from its cubes (tools/voxel_fly_head.py). How it holds itself is worked out every frame: its wings are a blur with one of
- * them in it now and then, its eyes go where they like, its legs hang and trail; and whenever it goes anywhere it is a smear
+ * A Fly Head, drawn from its cubes (tools/voxel_fly_head.py), whichever of the five kinds it is. How it holds itself is worked out every frame: its wings
+ * beat, its eyes go where they like, its legs hang and trail; and whenever it goes anywhere it is a smear
  * ({@link Stretch}), with its eyes in it more than once, and then it snaps together and wobbles.
  */
 public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.State> {
-    public static final String NAME = "fly_head";
-    private static final RenderType SKIN = RenderTypes.entityCutout(JJK.id("textures/entity/" + NAME + ".png")), SHAPE = RenderTypes.outline(JJK.id("textures/entity/" + NAME + ".png")), THIN = RenderTypes.entityTranslucent(JJK.id("textures/entity/" + NAME + ".png"));
+    /** What one kind is drawn with. */
+    private record Look(String name, RenderType skin, RenderType shape, RenderType thin) {
+        static Look of(FlyHead.Kind k) {
+            String n = "fly_head_" + k.name().toLowerCase(java.util.Locale.ROOT);
+            var skin = JJK.id("textures/entity/" + n + ".png");
+            return new Look(n, RenderTypes.entityCutout(skin), RenderTypes.outline(skin), RenderTypes.entityTranslucent(skin));
+        }
+    }
+
+    private static final Look[] LOOKS = java.util.Arrays.stream(FlyHead.Kind.values()).map(Look::of).toArray(Look[]::new);
     private static final float SCALE = 1 / 16f, MID = 8;
     /** How long ago its back is where it was (ticks), and in how many pieces the way from there is. */
     private static final float LAG = 2.1f;
@@ -51,6 +59,7 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
     public static class State extends EntityRenderState {
         float yaw, scream;
         boolean blurred;
+        Look look = LOOKS[0];
         int seed;
         Vec3 off = Vec3.ZERO;
         @Nullable Pose pose;
@@ -64,6 +73,7 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
         final float[] when = new float[48];
         int n;
         Mood mood = Mood.HOVER;
+        FlyHead.Kind kind = FlyHead.Kind.FROG;
         float began, fast, stopped = -99, hard, seen;
         Vec3 trails = Vec3.ZERO;
 
@@ -114,6 +124,8 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
             k.began = e.began;
         }
         s.seed = e.getId();
+        k.kind = e.kind();
+        s.look = LOOKS[k.kind.ordinal()];
         s.yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         Vec3 stands = e.getPosition(partial), half = new Vec3(0, e.getBbHeight() / 2, 0), mid = stands.add(half);
         // (Hanging on to somebody it is where they are, as they are drawn, and not a tick behind.)
@@ -142,7 +154,7 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
         Vec3 v = mid.subtract(k.was(now - 1));
         k.trails = k.trails.lerp(v, 1 - Math.exp(-0.5 * dt));
         s.scream = mood == Mood.AIM ? Mth.clamp((now - k.began) / FlyHead.AIMS, 0, 1) : 0;
-        s.blurred = mood != Mood.CLING && (mood != Mood.DAZED || luck(now, e.getId(), 77, 5) > 0.55f);
+        s.blurred = k.kind == FlyHead.Kind.GRUB && mood != Mood.CLING && (mood != Mood.DAZED || luck(now, e.getId(), 77, 5) > 0.55f);
         s.pose = pose(e, k, s, now, partial, mid);
     }
 
@@ -244,11 +256,7 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
             float y = gone ? 34 * Mth.cos(t * 0.55f + i * 2) : strays ? 38 * snap(t, seed, 24 + i, 13, 1.6f) : 4 * snap(t, seed, 26, 8, 1);
             p.add("eye_" + n, x, y, 0);
             p.size("eye_" + n, swell, swell, swell);
-            // (It blinks, one and then the other. Its lids go right up before it comes.)
-            float blink = m == Mood.HOVER || m == Mood.CLING ? Math.max(0, 1 - Math.abs((t + 3 * i) % 71 - 3) / 1.6f) : 0;
-            p.add("lid_" + n, (m == Mood.AIM ? 34 * q : m == Mood.DIVE ? 24 : gone ? 20 : 4 * Mth.sin(t * 0.09f)) - 62 * blink, 0, 0);
-            if (m == Mood.AIM) p.size("lid_" + n, 1 + 0.12f * q, 1 + 0.12f * q, 1 + 0.12f * q);
-            // Six legs, which it has no use for.
+            // Legs, however many, which it has no use for.
             for (int j = 1; j <= 3; j++) {
                 float trail = Mth.clamp(70 * on, -60, 60) + 5 * Mth.sin(t * 0.37f - j * 0.9f);
                 if (m == Mood.CLING) p.add("leg_" + n + "_" + j, 62 - 20 * j + 7 * Mth.sin(t * 0.8f + j * 2 + i), 0, -20 * sign);
@@ -261,14 +269,14 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
         p.both("feeler", -16 * q + 6 * Mth.sin(t * 0.21f) - Mth.clamp(50 * on, -40, 40) + 15 * snap(t, seed, 5, 23, 1.5f), 0, 6 * Mth.sin(t * 0.33f));
         float sways = 5 * Mth.sin(t * 0.27f), lifts = Mth.clamp(42 * on, -30, 40);
         p.add("tail_1", -sways * 0.6f - lifts - 20 * q + (m == Mood.CLING ? 24 : 0), 8 * Mth.sin(t * 0.19f) - 40 * side, 0);
+        p.add("head", 7 * snap(t, seed, 30, 31, 2) + 10 * q, 12 * snap(t, seed, 31, 27, 1.8f) * (1 - q), 13 * snap(t, seed, 32, 43, 2.4f) * (1 - q));
         p.add("tail_2", -sways - lifts * 0.8f - 16 * q + (m == Mood.CLING ? 20 + 8 * Mth.sin(t * 1.15f) : 0), 10 * Mth.sin(t * 0.19f - 0.8f) - 40 * side, 0);
-        // Its wings. What is seen of them is mostly where they have been.
-        float beat = m == Mood.CLING ? -30 + 5 * Mth.sin(t * 0.7f) + 22 * Math.max(0, Mth.sin(t * 2.9f)) * (luck(t, seed, 6, 17) > 0.7f ? 1 : 0) : gone && !s.blurred ? -12 : 42 * Mth.sin(t * 2.75f);
-        float back = m == Mood.CLING || gone && !s.blurred ? -52 : m == Mood.DIVE ? -30 : 0;
-        p.both("wing", 0, back, beat * (1 - 0.35f * q) + 20 * q);
-        p.both("wing_low", 0, back * 0.6f, -beat * 0.8f + 12 * q);
-        p.both("blur", 0, back * 0.8f, 20 * q + 9 * (luck(t, seed, 7, 0.8f) - 0.5f));
-        p.both("blur_low", 0, back * 0.6f, 12 * q + 11 * (luck(t, seed, 8, 0.8f) - 0.5f));
+        // Its wings: to and fro, as fast as the kind of them goes. A grub's are never seen, only where they have been.
+        boolean grub = k.kind == FlyHead.Kind.GRUB, still = m == Mood.CLING || gone && luck(now, seed, 77, 5) < 0.55f;
+        float flap = Mth.sin(t * (grub ? 2.75f : k.kind == FlyHead.Kind.BALLOON ? 2.1f : 1.45f)), twitch = 22 * Math.max(0, Mth.sin(t * 2.9f)) * (luck(t, seed, 6, 17) > 0.7f ? 1 : 0);
+        float beat = still ? -46 + twitch : m == Mood.DIVE ? -38 + 16 * flap : -6 + 40 * flap * (1 - 0.4f * q);
+        p.both("wing", 0, beat, still ? -16 : 22 * q + 9 * Mth.cos(t * 1.45f));
+        for (int i = 0; i < 2; i++) p.both("blur" + i, 0, still ? -40 : 14 * (luck(t, seed, 7 + i, 0.8f) - 0.5f), 20 * q + 16 * (luck(t, seed, 12 + i, 0.8f) - 0.5f));
         // Stopped dead, it goes flat against nothing, and wobbles back.
         float w = now - k.stopped;
         float squash = w < 0 || w > 9 ? 0 : 0.34f * k.hard * (float) Math.exp(-0.42 * w) * Mth.cos(w * 1.5f);
@@ -279,7 +287,7 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
 
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
-        BbModel model = BbModels.get(NAME);
+        BbModel model = BbModels.get(s.look.name);
         if (model == null || s.pose == null) return;
         int light = LightCoordsUtil.pack(Math.max(11, LightCoordsUtil.block(s.lightCoords)), LightCoordsUtil.sky(s.lightCoords));
         Pose pose = s.pose;
@@ -305,12 +313,12 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
     private static void draw(State s, PoseStack ps, SubmitNodeCollector c, BbModel model, Pose pose, Matrix4f here, Stretch.@Nullable Way way, int light) {
         BbModel.Posing solid = new Some(pose, b -> !b.startsWith("blur"));
         // (Its light and shade are drawn on it, as the other curses' are.)
-        c.submitCustomGeometry(ps, SKIN, (p, b) -> model.render(p, way == null ? b : new Stretch(b, here, way, s.seed), solid, light, -1, OverlayTexture.NO_OVERLAY, true));
+        c.submitCustomGeometry(ps, s.look.skin, (p, b) -> model.render(p, way == null ? b : new Stretch(b, here, way, s.seed), solid, light, -1, OverlayTexture.NO_OVERLAY, true));
         // (What it is outlined by; and in the Hush, what keeps its colour.)
-        if (s.outlineColor != 0) c.submitCustomGeometry(ps, SHAPE, (p, b) -> model.render(p, way == null ? b : new Stretch(b, here, way, s.seed), solid, 0xF000F0, s.outlineColor, OverlayTexture.NO_OVERLAY, true));
+        if (s.outlineColor != 0) c.submitCustomGeometry(ps, s.look.shape, (p, b) -> model.render(p, way == null ? b : new Stretch(b, here, way, s.seed), solid, 0xF000F0, s.outlineColor, OverlayTexture.NO_OVERLAY, true));
         if (s.blurred) {
             BbModel.Posing wings = new Some(pose, b -> b.startsWith("blur"));
-            c.submitCustomGeometry(ps, THIN, (p, b) -> model.render(p, way == null ? b : new Stretch(b, here, way, s.seed), wings, light, 0x62FFFFFF, OverlayTexture.NO_OVERLAY, true));
+            c.submitCustomGeometry(ps, s.look.thin, (p, b) -> model.render(p, way == null ? b : new Stretch(b, here, way, s.seed), wings, light, 0x62FFFFFF, OverlayTexture.NO_OVERLAY, true));
         }
         ps.popPose();
         // Its eyes are in the smear more than once, the way they are when this is drawn by hand.
@@ -323,37 +331,41 @@ public class FlyHeadRenderer extends EntityRenderer<FlyHead, FlyHeadRenderer.Sta
             ps.rotate(Axis.YP.rotationDegrees(180 - s.yaw));
             ps.scale(SCALE * small, SCALE * small, SCALE * small);
             ps.translate(0, -MID, 0);
-            c.submitCustomGeometry(ps, SKIN, (p, b) -> model.render(p, b, eyes, light, -1, OverlayTexture.NO_OVERLAY, true));
-            if (s.outlineColor != 0) c.submitCustomGeometry(ps, SHAPE, (p, b) -> model.render(p, b, eyes, 0xF000F0, s.outlineColor, OverlayTexture.NO_OVERLAY, true));
+            c.submitCustomGeometry(ps, s.look.skin, (p, b) -> model.render(p, b, eyes, light, -1, OverlayTexture.NO_OVERLAY, true));
+            if (s.outlineColor != 0) c.submitCustomGeometry(ps, s.look.shape, (p, b) -> model.render(p, b, eyes, 0xF000F0, s.outlineColor, OverlayTexture.NO_OVERLAY, true));
             ps.popPose();
         }
     }
 
     // ---------------------------------------------------------------- what comes off it
 
-    private static final int[] HIDE = {0xB2669A, 0x8D4679, 0xCD8BB4, 0x554682, 0x3C3064}, WINGS = {0xD6DEE6, 0xA6B2C2, 0xE8EEF2};
+    private static final int[][] HIDE = {{0xE6A597, 0xF8D2C6, 0xC07F70, 0x8C4A40}, {0x94706B, 0xC79E96, 0x755652, 0x46302E}, {0xAD8A54, 0xC6A46A, 0x4A3119, 0xD0B07A}, {0xE8A6B2, 0xFAD2D8, 0xB87C8A, 0x66323E}, {0xC094AA, 0xDCB8C8, 0x846480, 0x644660}};
+    private static final int[] WINGS = {0xDFE9EE, 0x755652, 0xD09A5C, 0x66323E, 0x846480};
 
     /** It was hit, or it hit something: some of it is off. */
-    public static void chips(Vec3 at, Vec3 way, int n, double fast) {
+    public static void chips(int id, Vec3 at, Vec3 way, int n, double fast) {
+        Known k = KNOWN.get(id);
+        int[] hide = HIDE[k == null ? 0 : k.kind.ordinal()];
         Random r = new Random();
         for (int i = 0; i < n; i++) {
             Vec3 v = way.scale(fast * (0.4 + r.nextDouble())).add(0.09 * r.nextGaussian(), 0.05 + 0.09 * r.nextDouble(), 0.09 * r.nextGaussian());
-            Voxels.chip(at.add(0.1 * r.nextGaussian(), 0.1 * r.nextGaussian(), 0.1 * r.nextGaussian()), v, 0.03f + 0.03f * r.nextFloat(), HIDE[r.nextInt(HIDE.length)], 26 + r.nextInt(24));
+            Voxels.chip(at.add(0.1 * r.nextGaussian(), 0.1 * r.nextGaussian(), 0.1 * r.nextGaussian()), v, 0.03f + 0.03f * r.nextFloat(), hide[r.nextInt(hide.length)], 26 + r.nextInt(24));
         }
     }
 
     /** All of it is: its hide in lumps the way it was hit, both its eyes whole, its teeth, and bits of wing that take their time. */
     public static void pop(int id, Vec3 at, Vec3 way) {
-        KNOWN.remove(id);
         Random r = new Random();
-        chips(at, way, 34, 0.26);
-        for (int i = 0; i < 2; i++) {
+        chips(id, at, way, 30, 0.26);
+        Known k = KNOWN.remove(id);
+        FlyHead.Kind kind = k == null ? FlyHead.Kind.FROG : k.kind;
+        for (int i = 0; i < (kind == FlyHead.Kind.BALLOON ? 1 : 2); i++) {
             Vec3 v = way.scale(0.12 + 0.1 * r.nextDouble()).add(0.10 * r.nextGaussian(), 0.20 + 0.08 * r.nextDouble(), 0.10 * r.nextGaussian());
-            Voxels.chip(at, v, 0.13f, 0xF3EED0, 46 + r.nextInt(12));
-            Voxels.chip(at.add(v.scale(0.25)), v, 0.075f, 0x84101A, 46);
+            Voxels.chip(at, v, kind == FlyHead.Kind.GRUB || kind == FlyHead.Kind.HOG ? 0.05f : 0.10f, kind == FlyHead.Kind.WAIST ? 0xA8D8C4 : kind == FlyHead.Kind.GRUB || kind == FlyHead.Kind.HOG ? 0x151014 : 0xF4F4F0, 46 + r.nextInt(12));
+            Voxels.chip(at.add(v.scale(0.25)), v, 0.05f, 0x151014, 46);
         }
         for (int i = 0; i < 7; i++) Voxels.chip(at, way.scale(0.2 * r.nextDouble()).add(0.08 * r.nextGaussian(), 0.12 * r.nextDouble(), 0.08 * r.nextGaussian()), 0.03f, 0xE4D8B2, 40);
-        for (int i = 0; i < 12; i++) Voxels.loose(at, new Vec3(0.12 * r.nextGaussian(), 0.10 + 0.08 * r.nextDouble(), 0.12 * r.nextGaussian()), 0.04f + 0.03f * r.nextFloat(), WINGS[i % 3], 0x8894A8, 24 + r.nextInt(16), 0.006f, null);
+        for (int i = 0; i < 12; i++) Voxels.loose(at, new Vec3(0.12 * r.nextGaussian(), 0.10 + 0.08 * r.nextDouble(), 0.12 * r.nextGaussian()), 0.04f + 0.03f * r.nextFloat(), WINGS[kind.ordinal()], WINGS[kind.ordinal()], 24 + r.nextInt(16), 0.006f, null);
         // (And what it was made of, before it was that.)
         for (int i = 0; i < 16; i++) {
             Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();

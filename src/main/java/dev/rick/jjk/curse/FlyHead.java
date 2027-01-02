@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * A Fly Head (docs/CURSES.md): the smallest curse there is, and never only one. They hang in the air round you and are somewhere else
+ * A Fly Head (docs/CURSES.md): the smallest curse there is, of no one kind ({@link Kind}), and never only one. They hang in the air round you and are somewhere else
  * between one look and the next. A couple at a time have a go: one stops dead, its eyes swell, it screams; then it comes, straight at where you
  * were. Step aside and it goes into the wall behind you; take it on your guard and it drops; or swat it on its way in. Let it reach you and it
  * hangs on, and you are slower for every one that does, until you dash, or shake them off.
@@ -107,8 +107,12 @@ public class FlyHead extends PathfinderMob implements Enemy {
     /** So many of them, about there. */
     public static List<FlyHead> swarm(ServerLevel level, Vec3 about, int n, boolean passing) {
         List<FlyHead> out = new java.util.ArrayList<>();
+        int first = level.getRandom().nextInt(8);
         for (int i = 0; i < n; i++) {
             FlyHead f = new FlyHead(ModEntities.FLY_HEAD, level);
+            // (Some of each: three on, and round again, comes by every kind before any is there too often.)
+            var id = f.getUUID();
+            f.setUUID(new java.util.UUID(id.getMostSignificantBits(), id.getLeastSignificantBits() & ~7L | first + 3 * i & 7));
             for (int t = 0; t < 12; t++) {
                 var r = f.getRandom();
                 Vec3 at = about.add(1.6 * r.nextGaussian(), 0.6 + 1.6 * r.nextDouble(), 1.6 * r.nextGaussian());
@@ -156,11 +160,21 @@ public class FlyHead extends PathfinderMob implements Enemy {
     /** Where on somebody it is, holding on: its middle, from their feet; never where they look. */
     public static Vec3 hold(int slot, float yaw) {
         Vec3 o = switch (slot) {
-            case 0 -> new Vec3(0.44, 1.20, -0.08);
-            case 1 -> new Vec3(-0.44, 1.05, -0.12);
-            default -> new Vec3(0.08, 0.85, -0.42);
+            case 0 -> new Vec3(0.40, 1.22, -0.08);
+            case 1 -> new Vec3(-0.40, 1.05, -0.12);
+            default -> new Vec3(0.08, 0.90, -0.34);
         };
         return o.yRot(-yaw * Mth.DEG_TO_RAD);
+    }
+
+    /** The five kinds there are; some are oftener to be seen than others. */
+    public enum Kind { FROG, WAIST, GRUB, BALLOON, HOG }
+
+    private static final Kind[] KINDS = {Kind.FROG, Kind.FROG, Kind.WAIST, Kind.WAIST, Kind.GRUB, Kind.GRUB, Kind.BALLOON, Kind.HOG};
+
+    /** Which it is: it was born that way. */
+    public Kind kind() {
+        return KINDS[(int) getUUID().getLeastSignificantBits() & 7];
     }
 
     public int slot() {

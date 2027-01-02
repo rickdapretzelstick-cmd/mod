@@ -29,7 +29,19 @@ his tail when he thinks nobody is looking, and it can be cut off. He talks, most
 ## Fly Heads
 `/jjk flies [count]` puts a swarm in front of you; `/jjk flies come` has one find you the way it does in the Hush; `/summon jjk:fly_head` is one.
 Model: `tools/voxel_fly_head.py` (`--sheet out.png 0,-40,-90`). Entity: `curse/FlyHead`. How they move: `client/curse/FlyHeadRenderer`.
-What they look like is from memory of the show and from descriptions of them, not traced from a picture: **worth a look by somebody who has one to hand.**
+Five kinds, and some of each in every swarm. From three pictures: the anime's swarm round Gojo and Toji (season 2, episode 3), the cage in
+chapter 21, and the official colour picture of the first of them.
+
+| | |
+|---|---|
+| `frog` | salmon; a head with a lobe out to each side, a blank round eye on each; three square teeth; a bird's white wings |
+| `waist` | brown; green eyes at the sides of a small head, a pinched waist, a fat spotted abdomen; wings in fingers |
+| `grub` | ochre, in rings; next to no face; its wings only ever a blur of rags |
+| `balloon` | a pink ball with one eye, a tail that curls, a bat's wings much too small for it |
+| `hog` | mauve, on four legs; round black eyes, mouth hanging open |
+
+The balloon's eye is a guess at what is small in the picture. They are half as big again as in the show, or nobody would hit one. Hanging about, smearing and clinging
+on (they make people's shoulders heavy) go with the show; the scream and the dive are this mod's own.
 
 - **Never seen to fly anywhere.** One hangs there, bobbing; two ticks later it hangs somewhere else. In between it is a smear
   (`client/curse/Stretch`): the whole model laid along the way it really came, round any bend, in bands that don't quite keep up, thin at the
@@ -51,4 +63,4 @@ What they look like is from memory of the show and from descriptions of them, no
 - **Where:** in the Hush, 4 to 6 of them, 45 to 90 seconds after you get there and then every 4 to 7 minutes: 17 to 24 blocks off and behind
   you. You hear them first. They go when nobody is near. They keep their colour there, as players do. Nothing drops. `progression.flyHeads` off: only by command. `flyHeadHealth`, `flyHeadDamage`.
 - **Insight:** the first one a fighter beats is worth 1, as any weak foe is.
-- About 2,250 faces each, a twenty-fifth of Ko-Guy. Their buzz, scream and squelch are the game's own sounds, pitched up.
+- 600 to 1,400 faces each; Ko-Guy has 55,000. Their buzz, scream and squelch are the game's own sounds, pitched up.
