@@ -84,26 +84,28 @@ public class ShaggyTests {
         });
     }
 
-    /** Hit it while it reaches, and its arm comes off; it runs; and what is done to the arm is done to it. */
-    @GameTest(maxTicks = 160)
-    public void losesAnArmAndFeelsItAllTheSame(GameTestHelper h) {
+    /** Hit it while it reaches, and its arm comes off; it runs; it has to stop for breath; and then it is anybody's. */
+    @GameTest(maxTicks = 200)
+    public void losesAnArmAndIsRunDown(GameTestHelper h) {
         ShaggyTests t = of(h, 3);
         h.runAfterDelay(3, () -> t.it.set(Mood.GRAB));
         h.runAfterDelay(8, () -> t.hit(t.it, 13));
-        h.runAfterDelay(10, () -> {
+        h.runAfterDelay(20, () -> {
             if (t.it.armed()) h.fail("that was enough to have it off");
             if (t.arms(h).size() != 1) h.fail("it is lying there somewhere: " + t.arms(h).size());
-        });
-        h.runAfterDelay(3 + 60, () -> {
-            if (t.it.mood() != Mood.FLEE) h.fail("it was to run, not " + t.it.mood());
+            // (And there is nothing to be had from it.)
             float health = t.it.getHealth();
-            t.hit(t.arms(h).getFirst(), 1);
-            if (t.it.getHealth() > health - 20) h.fail("it didn't feel that: " + health + " to " + t.it.getHealth());
-            if (t.it.mood() != Mood.REEL) h.fail("and it stops, " + t.it.mood());
-            // (Once.)
-            health = t.it.getHealth();
-            t.hit(t.arms(h).getFirst(), 1);
-            if (t.it.getHealth() < health) h.fail("there is nothing left in it");
+            t.hit(t.arms(h).getFirst(), 50);
+            if (t.it.getHealth() < health || t.it.mood() != Mood.MAIMED) h.fail("it felt that");
+        });
+        boolean[] ran = {false};
+        h.onEachTick(() -> {
+            if (t.it.mood() == Mood.FLEE) ran[0] = true;
+            if (t.it.mood() != Mood.PANT) return;
+            if (!ran[0]) h.fail("it was to run first");
+            t.it.setHealth(5);
+            t.hit(t.it, 8);
+            if (t.it.mood() != Mood.DOWN) h.fail("that was the end of it, " + t.it.mood());
             h.succeed();
         });
     }

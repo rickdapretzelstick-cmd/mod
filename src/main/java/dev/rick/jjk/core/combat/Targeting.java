@@ -17,6 +17,7 @@ public final class Targeting {
         if (target == attacker || !target.isAlive() || target.isSpectator() || target.isRemoved()) return false;
         if (target instanceof ArmorStand stand && stand.isMarker()) return false;
         if (target instanceof Player p && p.getAbilities().invulnerable) return false;
+        if (target instanceof dev.rick.jjk.curse.ShaggyArm) return false;
         if (attacker.isAlliedTo(target)) return false;
         if (target.isPassengerOfSameVehicle(attacker)) return false;
         if (dev.rick.jjk.mahito.Shapes.spares(attacker, target)) return false;

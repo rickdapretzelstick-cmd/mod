@@ -83,7 +83,6 @@ public class ShaggyMovesClientTest implements FabricClientGameTest {
                 server.runOnServer(s -> {
                     ServerLevel level = s.overworld();
                     if (name.equals("sever") && now == 9) it.hurtServer(level, level.damageSources().mobAttack(who), 14);
-                    if (name.equals("sever") && now == 78) level.getEntitiesOfClass(ShaggyArm.class, it.getBoundingBox().inflate(30)).forEach(a -> a.hurtServer(level, level.damageSources().mobAttack(who), 3));
                     looks(level, it.position().add(3.6, 1.6, 2.4), it.position().add(0, 1.0, 0.6));
                 });
                 ctx.waitTicks(1);
@@ -149,10 +148,14 @@ public class ShaggyMovesClientTest implements FabricClientGameTest {
                 if (act[2] == 1 && m == Mood.GRAB && ++act[3] == 13) {
                     it.hurtServer(level, hit, 15);
                 }
-                if (!it.armed() && ++act[2] == 88) level.getEntitiesOfClass(ShaggyArm.class, it.getBoundingBox().inflate(40)).forEach(a -> {
-                    it.setHealth(15);
-                    a.hurtServer(level, hit, 3);
-                });
+                // (Run down, and finished by hand.)
+                if (m == Mood.PANT && ++act[2] == 50) {
+                    who.setPos(it.position().subtract(f.scale(2)));
+                    who.setYRot(it.getYRot());
+                } else if (m == Mood.PANT && act[2] == 60) {
+                    it.setHealth(8);
+                    it.hurtServer(level, hit, 12);
+                }
                 Vec3 mid = it.position().add(0, 0.9, 0).lerp(who.position().add(0, 0.9, 0), it.armed() ? 0.3 : 0), to = it.armed() ? who.position().subtract(it.position()).multiply(1, 0, 1) : it.getDeltaMovement().multiply(1, 0, 1);
                 Vec3 side = to.lengthSqr() < 0.1 ? new Vec3(1, 0, 0) : new Vec3(-to.z, 0, to.x).normalize();
                 if (cam[0] != null && side.dot(cam[0].subtract(mid)) < 0) side = side.scale(-1);
