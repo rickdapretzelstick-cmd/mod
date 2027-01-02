@@ -75,11 +75,11 @@ public final class ModEntities {
 
     /** The land, the woods and the sea (dev.rick.jjk.disaster). */
     public static final EntityType<dev.rick.jjk.disaster.Jogo> JOGO = register("jogo",
-            EntityType.Builder.<dev.rick.jjk.disaster.Jogo>of(dev.rick.jjk.disaster.Jogo::new, MobCategory.MISC).sized(0.8f, 1.9f).eyeHeight(1.6f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+            EntityType.Builder.<dev.rick.jjk.disaster.Jogo>of(dev.rick.jjk.disaster.Jogo::new, MobCategory.MISC).sized(1.1f, 2.8f).eyeHeight(2.25f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
     public static final EntityType<dev.rick.jjk.disaster.Hanami> HANAMI = register("hanami",
-            EntityType.Builder.<dev.rick.jjk.disaster.Hanami>of(dev.rick.jjk.disaster.Hanami::new, MobCategory.MISC).sized(1.1f, 2.5f).eyeHeight(2.25f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+            EntityType.Builder.<dev.rick.jjk.disaster.Hanami>of(dev.rick.jjk.disaster.Hanami::new, MobCategory.MISC).sized(1.25f, 2.9f).eyeHeight(2.45f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
     public static final EntityType<dev.rick.jjk.disaster.Dagon> DAGON = register("dagon",
-            EntityType.Builder.<dev.rick.jjk.disaster.Dagon>of(dev.rick.jjk.disaster.Dagon::new, MobCategory.MISC).sized(1.3f, 2.7f).eyeHeight(2.35f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+            EntityType.Builder.<dev.rick.jjk.disaster.Dagon>of(dev.rick.jjk.disaster.Dagon::new, MobCategory.MISC).sized(1.45f, 3.05f).eyeHeight(2.55f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
 
     private ModEntities() {}
 

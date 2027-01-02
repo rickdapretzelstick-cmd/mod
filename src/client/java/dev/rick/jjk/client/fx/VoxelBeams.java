@@ -62,35 +62,15 @@ public final class VoxelBeams {
         torrent(c, ps, n, side, up, len, half, at, offset, t, love ? LOVE : DROP, wave, press, dist, eye, source, strike);
     }
 
-    /** Whose: the Finger Bearer's own; and what the three disasters have (client/disaster). */
-    public enum Kind {
-        BARE(RAW), FIRE(new Voxels.Look(0xFFFFF0, 0xFFE27A, 0xFFA02A, 0xF0560E, 0xA81E06, 0x3A0A06)), BLOOM(new Voxels.Look(0xFFFFF4, 0xFFF0B0, 0xFFD0E0, 0x9CDC68, 0x4E9A3A, 0x3C2616)),
-        WATER(new Voxels.Look(0xF6FFFF, 0xC4F0FF, 0x7ACDF6, 0x3A92E0, 0x1C5CB0, 0x0E2E6A));
-
-        private final Voxels.Look look;
-
-        Kind(Voxels.Look look) {
-            this.look = look;
-        }
-    }
-
     /** What the Finger Bearer lets go of, round its palm: {@code open} 0 to 1 is how wide it is by now. */
     public static void raw(SubmitNodeCollector c, PoseStack ps, Vector3f n, float len, double half, float open, float t, Vector3f eye, boolean hits) {
-        raw(c, ps, n, len, half, open, t, eye, hits, Kind.BARE);
-    }
-
-    public static void raw(SubmitNodeCollector c, PoseStack ps, Vector3f n, float len, double half, float open, float t, Vector3f eye, boolean hits, Kind look) {
         Vector3f side = new Vector3f(n).cross(0, 1, 0).normalize(), up = new Vector3f(side).cross(n).normalize();
-        torrent(c, ps, n, side, up, len, half, s -> half * open * Mth.clamp(0.16 + s / 3.4, 0.16, 1) * (1 + 0.07 * Math.sin(s * 1.9 - t * 2.6)), null, t, look.look, t * SPEED * 2, 0, 10, eye, false, hits ? len : -1);
+        torrent(c, ps, n, side, up, len, half, s -> half * open * Mth.clamp(0.16 + s / 3.4, 0.16, 1) * (1 + 0.07 * Math.sin(s * 1.9 - t * 2.6)), null, t, RAW, t * SPEED * 2, 0, 10, eye, false, hits ? len : -1);
     }
 
     /** What is in its hand before that: {@code r} blocks across the half of it. */
     public static void held(SubmitNodeCollector c, PoseStack ps, float r, float t, Vector3f eye) {
-        held(c, ps, r, t, eye, Kind.BARE);
-    }
-
-    public static void held(SubmitNodeCollector c, PoseStack ps, float r, float t, Vector3f eye, Kind look) {
-        c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> Voxels.seen(new Vec3(eye.x, eye.y, eye.z), () -> Voxels.ball(pose, buf, r, 7, t * 2.2f, 5, look.look, 0.3f, 0.8f, 0.35f)));
+        c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> Voxels.seen(new Vec3(eye.x, eye.y, eye.z), () -> Voxels.ball(pose, buf, r, 7, t * 2.2f, 5, RAW, 0.3f, 0.8f, 0.35f)));
     }
 
     private static void torrent(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f side, Vector3f up, float len, double half, DoubleUnaryOperator at,

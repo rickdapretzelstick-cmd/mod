@@ -9,7 +9,6 @@ import dev.rick.jjk.client.bearer.Alive;
 import dev.rick.jjk.client.bearer.Phasing;
 import dev.rick.jjk.client.bearer.Wounds;
 import dev.rick.jjk.client.fx.ClientFx;
-import dev.rick.jjk.client.fx.VoxelBeams;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.model.BbModel;
 import dev.rick.jjk.client.model.BbModels;
@@ -44,26 +43,44 @@ import java.util.Map;
 public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, DisasterRenderer.State> {
     /** One of them: its model; how large it is; what it is made of. */
     public enum Kind {
-        JOGO("jogo_voxel", 0.37f, new int[] {0xDDEBF2, 0xC8CC34, 0x15161A}, new int[] {0xFF8A1E, 0xC8340C}, new int[] {0xFFC23C, 0xE8480E, 0x3A0A06}),
-        HANAMI("hanami_voxel", 0.50f, new int[] {0xE8E6DE, 0xC9C5B8, 0x2A2C30}, new int[] {0x8A5A34, 0x6A4326}, new int[] {0xB98A58, 0x7A5230, 0x3C2616}),
-        DAGON("dagon_voxel", 0.54f, new int[] {0xC24A3E, 0xE08A70, 0x7A2230}, new int[] {0x2E6FB4, 0x1C4684}, new int[] {0x8A2A30, 0x4E1626, 0x1A2450});
+        JOGO("jogo_voxel", 0.57f, new int[] {0xA9C4D6, 0xC8CC34, 0x15161A}, new int[] {0xFF8A1E, 0xC8340C}, new int[] {0xFFC23C, 0xE8480E, 0x3A0A06},
+                new int[] {0xFFF6D0, 0xFFC23C, 0xFF8A1E, 0xE8480E, 0x3A0A06, 0xA9C4D6}, 0xFFE27A, 0xC8300A),
+        HANAMI("hanami_voxel", 0.575f, new int[] {0xE8E6DE, 0xC9C5B8, 0x2A2C30}, new int[] {0x8A5A34, 0x6A4326}, new int[] {0xB98A58, 0x7A5230, 0x3C2616},
+                new int[] {0xF4F2EA, 0xE8E6DE, 0x6A4A30, 0x9CDC68, 0x2A2C30, 0xFFB9D4}, 0xF0F6E4, 0x5E9A3E),
+        DAGON("dagon_voxel", 0.61f, new int[] {0xC24A3E, 0xE08A70, 0x7A2230}, new int[] {0x2E6FB4, 0x1C4684}, new int[] {0x8A2A30, 0x4E1626, 0x1A2450},
+                new int[] {0xF0FCFF, 0x8AD4FA, 0x3A92E0, 0xA83A3E, 0x1C5CB0, 0x5A1A26}, 0xF0FCFF, 0x2E78C8),
+        /** What {@link #DAGON} is before he has a name; he moves as he does after. */
+        HUSK("dagon_husk", 0.46f, new int[] {0xC8402E, 0xE8E2D2, 0xF0F2F6}, new int[] {0x2E6FB4, 0x1C4684}, new int[] {0x8A2A30, 0x4E1626, 0x1A2450},
+                new int[] {0xF0FCFF, 0x8AD4FA, 0xFFFFFF, 0xC8402E, 0x1C5CB0, 0x15161A}, 0xF0FCFF, 0x2E78C8);
 
-        final String model;
+        final String model, clips;
         final float k, scale;
         final Wounds.Flesh flesh;
-        final RenderType skin, shape;
+        final RenderType skin, shape, thin;
+        /** What it leaves behind it when it goes too fast to be seen. */
+        final int[] threads;
+        final int air, airTo;
 
-        Kind(String model, float k, int[] skin, int[] blood, int[] deep) {
+        Kind(String model, float k, int[] skin, int[] blood, int[] deep, int[] threads, int air, int airTo) {
             this.model = model;
+            clips = model.equals("dagon_husk") ? "dagon_voxel" : model;
+            this.threads = threads;
+            this.air = air;
+            this.airTo = airTo;
             this.k = k;
             scale = Alive.SCALE / 0.471f * k;
             flesh = new Wounds.Flesh(scale, skin, blood, deep);
             this.skin = RenderTypes.entityCutout(JJK.id("textures/entity/" + model + ".png"));
             shape = RenderTypes.outline(JJK.id("textures/entity/" + model + ".png"));
+            thin = RenderTypes.entityTranslucent(JJK.id("textures/entity/" + model + ".png"));
         }
 
         static Kind of(Element e) {
             return e == Element.FIRE ? JOGO : e == Element.WOOD ? HANAMI : DAGON;
+        }
+
+        static Kind of(Disaster e) {
+            return e.element() == Element.WATER && e.form() == 0 ? HUSK : of(e.element());
         }
     }
 
@@ -71,18 +88,29 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     private static final float WHITE = 511.5f / 512;
 
     public static class State extends EntityRenderState {
-        float yaw, clock, held, open, length;
-        boolean hits;
+        float yaw, into, gauge, whole;
+        int id, seed;
+        Act act = Act.WATCH;
+        Kind kind = Kind.JOGO;
         BbModel.Posing pose = BbModel.Posing.REST;
+        Phasing.Now now = Phasing.Now.WHOLE;
         @Nullable Wounds wounds;
-        @Nullable Vec3 hand;
-        Vec3 aim = Vec3.ZERO, eye = Vec3.ZERO;
+        /** Its hands, from where it stands; and where it is aiming. */
+        Vec3 right = Vec3.ZERO, left = Vec3.ZERO, aim = Vec3.ZERO, under = Vec3.ZERO, body = Vec3.ZERO;
+        boolean smeared;
+        final Map<String, Matrix4f> half = new HashMap<>(), before = new HashMap<>();
+        final Map<String, Vector3f> middle = new HashMap<>();
     }
 
     private static final Map<Integer, Known> KNOWN = new HashMap<>();
 
     /** One of them, as this client knows it. */
     private static final class Known {
+        final Kind kind;
+        final Phasing phasing;
+        int gone;
+        float aims = Float.NaN;
+        final java.util.ArrayDeque<Was> was2 = new java.util.ArrayDeque<>();
         final Alive alive;
         final Alive.World world = new Alive.World();
         final Wounds wounds;
@@ -91,30 +119,35 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         float since, hold = -1, air, yaw, was = Float.NaN;
         Vec3 stands = Vec3.ZERO, before = Vec3.ZERO;
         BbModel.@Nullable Posing pose;
-        boolean fired;
         /** What hangs off it, each on its own spring: how far, and how fast (radians). */
         final Map<String, float[]> loose = new HashMap<>();
         /** Where its eye is going, and how long it stays shut. */
         float eyeX, eyeY, goX, goY, blink = 30, shut;
 
         Known(Disaster e, Kind k) {
+            kind = k;
+            gone = e.gone;
+            phasing = new Phasing(k.scale, k.threads, k.air, k.airTo);
             alive = new Alive(e.getUUID().getLeastSignificantBits(), k.k, false);
             wounds = new Wounds(k.flesh);
         }
     }
+
+    /** Where its limbs were, a moment ago. */
+    private record Was(float t, Map<String, Matrix4f> bones, Vec3 at) {}
 
     private final Kind kind;
 
     public DisasterRenderer(EntityRendererProvider.Context ctx, Kind kind) {
         super(ctx);
         this.kind = kind;
-        shadowRadius = kind == Kind.JOGO ? 0.45f : 0.7f;
+        shadowRadius = kind == Kind.JOGO ? 0.55f : 0.75f;
     }
 
     /** That was it: it goes the way what it was made of goes. */
     static void ends(int id, Element e) {
         Known k = KNOWN.remove(id);
-        Kind kind = Kind.of(e);
+        Kind kind = k == null ? Kind.of(e) : k.kind;
         BbModel model = BbModels.get(kind.model);
         if (k == null || k.pose == null || model == null) return;
         var r = new java.util.Random();
@@ -128,13 +161,32 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         ClientFx.distanceShake(k.stands, 22, 0.7f);
     }
 
+    /** What he was comes off him, all at once; what he is was under it. */
+    static void sheds(int id) {
+        Known k = KNOWN.get(id);
+        BbModel model = BbModels.get(Kind.HUSK.model);
+        if (k == null || k.pose == null || model == null) return;
+        var r = new java.util.Random();
+        Wounds.scatter(model, k.pose, k.stands, k.yaw, k.kind.scale, 1100, 3.4f, n -> n.equals("sheet") || n.startsWith("cloth") ? r.nextInt(4) == 0 ? 0xC8D2DC : 0xFFFFFF : r.nextInt(3) == 0 ? 0xE8E2D2 : r.nextInt(4) == 0 ? 0x15161A : 0xC8402E, true);
+    }
+
+    /** Which of them there are at the moment, and where one's bone is. */
+    static @Nullable Vec3 at(int id, String bone) {
+        Known k = KNOWN.get(id);
+        BbModel model = k == null ? null : BbModels.get(k.kind.model);
+        return model == null ? null : bone(k, model, bone, 0, 0, 0);
+    }
+
     public static void clear() {
         KNOWN.clear();
     }
 
     @Override
     protected boolean affectedByCulling(T e) {
-        return e.act() != Act.BEAM;
+        return switch (e.act()) {
+            case FLAME, RIDE, WARD, PILLAR, EVOLVE, CANNON, RAISE -> false;
+            default -> e.tickCount - e.goneAt > 12;
+        };
     }
 
     @Override
@@ -145,10 +197,21 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
     @Override
     public void extractRenderState(T e, State s, float partial) {
         super.extractRenderState(e, s, partial);
+        Kind kind = Kind.of(e);
+        s.kind = kind;
         BbModel model = BbModels.get(kind.model);
         if (model == null) return;
         if (KNOWN.size() > 24) KNOWN.clear();
         Known k = KNOWN.computeIfAbsent(e.getId(), i -> new Known(e, kind));
+        if (k.kind != kind) {
+            // (Somebody else now; but still in the middle of the same thing.)
+            Known had = k;
+            KNOWN.put(e.getId(), k = new Known(e, kind));
+            k.turn = had.turn;
+            k.act = had.act;
+            k.since = had.since;
+            k.heard = had.heard;
+        }
         Level level = e.level();
         float now = level.getGameTime() + partial, mine = e.tickCount + partial;
         Act act = e.act();
@@ -157,27 +220,40 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             k.act = act;
             k.since = e.tickCount;
             k.heard = -1;
-            k.fired = false;
-            if (!act.clip.isEmpty()) ClientAnimations.play(e.getId(), kind.model + "_" + act.clip, 1, now);
+            if (!act.clip.isEmpty()) ClientAnimations.play(e.getId(), kind.clips + "_" + act.clip, 1, now);
         }
         float t = mine - k.since;
         Alive.World w = k.world;
-        w.at = e.getPosition(partial);
+        w.at = e.goneAt == e.tickCount && e.gone > 0 ? e.position() : e.getPosition(partial);
         w.yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         var who = e.watched();
+        boolean went = k.gone != e.gone;
+        if (went) {
+            k.gone = e.gone;
+            k.was2.clear();
+            if (k.pose != null) {
+                k.phasing.went(level, k.pose, e.goneFrom, w.at, k.alive.facing(), dev.rick.jjk.bearer.Route.between(level, e, e.goneFrom, w.at), mine, k.gone);
+                DisasterFx.slipped(e, level, k.phasing, e.goneFrom, w.at);
+            }
+            // (Whoever it has come out behind, it faces them already.)
+            k.alive.arrived(w, k.phasing.way());
+            k.before = w.at;
+        }
         w.look = who == null ? null : who.getEyePosition(partial);
         // (It floats because it pleases it to, and that takes a moment to begin and to stop.)
         float dt = Float.isNaN(k.was) ? 1 : Mth.clamp(mine - k.was, 0, 4);
         k.was = mine;
-        boolean off = e.hover() > 0 && !e.down() || act == Act.DIVE || act == Act.GLIDE;
+        boolean off = e.hover() > 0 && !e.down() || act == Act.DIVE || act == Act.RAISE && e.position().y - dev.rick.jjk.disaster.Hazard.ground(level, e.position(), 0.5, 8).y > 0.6;
         k.air = Mth.approach(k.air, off ? 1 : 0, dt * 0.16f);
         w.air = k.air;
         w.still = act == Act.WATCH && who != null && e.hover() <= 0;
         w.glee = act == Act.LAUGH || act == Act.TAUNT || act == Act.ENTER ? 1 : 0.2f;
         w.cold = e.stage() > 1 ? 1 : 0;
         w.fear = act == Act.DOWN ? 0.9f : act == Act.SPENT ? 0.5f : 0;
-        w.grip = act == Act.REEL || act == Act.PALM || act == Act.DIVE ? 1.1f : 0.5f;
-        w.ground = v -> dev.rick.jjk.disaster.Hazard.ground(level, new Vec3(v.x, e.getY(), v.z), 1.2, 1.4);
+        w.grip = act == Act.REEL || act == Act.PALM || act == Act.DIVE || act == Act.COMBO || act == Act.SWIM ? 1.1f : 0.5f;
+        // (On the crest of those it has its feet on them.)
+        boolean rides = act == Act.RIDE;
+        w.ground = v -> rides ? new Vec3(v.x, w.at.y, v.z) : dev.rick.jjk.disaster.Hazard.ground(level, new Vec3(v.x, e.getY(), v.z), 1.2, 1.4);
         w.step = (at, hard) -> step(e, at, hard);
         sounds(e, k, act, Math.round(t), w.at);
         String clip = ClientAnimations.current(e.getId());
@@ -197,14 +273,28 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         if (k.pose == null || mine >= k.hold || mine < k.hold - 6) k.pose = k.alive.live(w, model, mine, f, acting, act == Act.DOWN || act == Act.SPENT);
         s.yaw = k.yaw = k.alive.facing();
         k.stands = w.at;
-        s.pose = k.wounds.over(model, k.pose, mine);
+        s.now = k.phasing.now(w.at, mine, act == Act.GLIDE && t < act.lands ? t / act.lands : 0);
+        s.pose = sized(e, k, k.wounds.over(model, k.pose, mine), act, t);
         s.wounds = k.wounds.any() ? k.wounds : null;
-        s.hand = null;
-        s.clock = mine;
+        s.id = e.getId();
+        s.seed = e.getId() * 31 + e.turn();
+        s.act = act;
+        s.into = t;
+        s.gauge = e.gauge();
+        s.whole = e.getBbHeight();
+        s.under = dev.rick.jjk.disaster.Hazard.ground(level, w.at, 0.5, 9).subtract(w.at);
+        s.right = bone(k, model, "hand_right", 0, -2, 0).subtract(w.at);
+        s.left = bone(k, model, "hand_left", 0, -2, 0).subtract(w.at);
+        s.body = bone(k, model, "torso", 0, 3, 0).subtract(w.at);
+        Vec3 aim = e.aim();
+        float to = (float) (Mth.atan2(-aim.x, aim.z) * Mth.RAD_TO_DEG);
+        k.aims = Float.isNaN(k.aims) || Math.abs(Mth.wrapDegrees(to - k.aims)) > 45 ? to : k.aims + Mth.wrapDegrees(to - k.aims) * Math.min(1, 0.5f * dt);
+        s.aim = Vec3.directionFromRotation((float) (-Math.asin(Mth.clamp(aim.y, -1, 1)) * Mth.RAD_TO_DEG), k.aims);
+        past(model, k, s, act, t, mine);
         boolean tick = k.shed != e.tickCount;
         k.shed = e.tickCount;
-        if (act == Act.BEAM) beam(e, k, s, w, t, tick);
-        else if (tick) gathers(e, k, model, act, t);
+        if (tick) gathers(e, k, model, act, t);
+        if (tick && s.smeared) DisasterFx.swept(e, kind, w.at, s.right, s.left);
         if (tick) smoulders(e, k, model, act, t);
     }
 
@@ -238,21 +328,37 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
                 more.put("eye", new float[] {k.eyeX, k.eyeY, 0});
                 more.put("lid", new float[] {Math.max(wide, lid * 0.95f), 0, 0});
                 more.put("lid_low", new float[] {-Math.max(wide * 0.4f, lid * 0.5f), 0, 0});
-                more.put("fleece", new float[] {spring(k, "fleece", -fore * 0.5f + rise * 0.3f, 0.09f, 0.72f, dt), 0, spring(k, "fleece_z", side * 0.4f, 0.09f, 0.72f, dt)});
+                more.put("fleece", new float[] {spring(k, "fleece", -fore * 0.3f + rise * 0.2f, 0.09f, 0.72f, dt), 0, spring(k, "fleece_z", side * 0.25f, 0.09f, 0.72f, dt)});
+                // His cape: it fills going up, trails, and never quite settles. (Hot, it lifts of itself.)
+                float hot = act == Act.RAGE || act == Act.RAISE ? 0.5f : 0.10f * e.gauge();
+                for (String c : new String[] {"cape_left", "cape_right", "cape_back"}) {
+                    float m = c.equals("cape_back") ? 1 : -1, o = c.length() * 1.3f, x = spring(k, c, -fore * 0.9f - rise * 0.7f * m + (m > 0 ? hot : 0), 0.05f, 0.80f, dt), z = spring(k, c + "z", side * 0.8f, 0.05f, 0.80f, dt), flap = Mth.sin(now * 0.07f + o) * (0.03f + 0.08f * hot);
+                    // (Backward is away from him behind, and into him before: there it opens to its side instead.)
+                    more.put(c, new float[] {m > 0 ? Math.max(-0.05f, -x) + flap : Mth.clamp(-x, -0.5f, 0.08f) + flap, 0, z + (c.equals("cape_left") ? -hot * 0.5f : c.equals("cape_right") ? hot * 0.5f : 0)});
+                    more.put(c + "_tip", new float[] {spring(k, c + "t", m > 0 ? -x * 1.1f : -x * 0.6f, 0.035f, 0.86f, dt) + Mth.sin(now * 0.09f + o - 1) * (0.05f + 0.1f * hot), 0, z * 0.7f});
+                }
             }
             case HANAMI -> {
                 float d = Mth.sin(now * 0.045f) * 0.02f;
                 float x = spring(k, "bough", -fore * 0.45f - rise * 0.5f, 0.16f, 0.66f, dt), z = spring(k, "bough_z", side * 0.5f, 0.16f, 0.66f, dt), snapped = act == Act.SPENT ? 0.25f : 0;
                 more.put("bough_left", new float[] {x + d + snapped, 0, z - d - snapped});
                 more.put("bough_right", new float[] {x - d + snapped * 0.3f, 0, z + d});
-                more.put("shawl", new float[] {spring(k, "shawl", -fore * 0.7f + rise * 0.4f, 0.06f, 0.8f, dt) + Mth.sin(now * 0.06f) * 0.02f, 0, spring(k, "shawl_z", side * 0.6f, 0.06f, 0.8f, dt)});
+                more.put("wrap_shoulder", new float[] {spring(k, "shawl", -fore * 0.3f + rise * 0.2f, 0.06f, 0.8f, dt), 0, spring(k, "shawl_z", side * 0.3f, 0.06f, 0.8f, dt)});
+                more.put("sash", new float[] {spring(k, "sash", fore * 0.8f, 0.05f, 0.84f, dt) + Mth.sin(now * 0.05f) * 0.03f, 0, spring(k, "sash_z", side * 0.7f, 0.05f, 0.84f, dt)});
                 // The flower on its arm opens when that is what is coming.
-                float wake = act == Act.BEAM ? Mth.clamp(t / 20, 0, 1) : 0;
+                float wake = act == Act.CANNON ? Mth.clamp(t / 30, 0, 1) * (t > act.lands ? 0.4f : 1) : 0;
                 more.put("flower", new float[] {-0.5f * wake, Mth.sin(now * 0.8f) * 0.1f * wake, 0});
             }
             default -> {
+                if (kind == Kind.HUSK) for (String c : new String[] {"cloth", "cloth_side", "cloth_back"}) {
+                    // (A sheet on somebody under water.)
+                    float o = c.length(), x = spring(k, c, -fore * 0.9f, 0.05f, 0.82f, dt), z = spring(k, c + "z", side * 0.9f, 0.05f, 0.82f, dt), up = spring(k, c + "u", -rise * 0.9f + (act == Act.EVOLVE ? 0.5f : 0.06f), 0.05f, 0.82f, dt), a1 = Mth.sin(now * 0.06f + o) * 0.05f;
+                    float[] v = c.equals("cloth_back") ? new float[] {Math.max(-0.05f, -x + up) + a1, 0, z} : new float[] {-x * 0.5f, 0, z + (c.equals("cloth") ? -1 : 1) * (Math.max(-0.05f, up) + a1)};
+                    more.put(c, v);
+                    more.put(c + "_tip", new float[] {v[0] * 0.8f + a1, 0, v[2] * 0.8f});
+                }
                 more.put("eye", new float[] {k.eyeX, k.eyeY, 0});
-                more.put("eye_2", new float[] {k.eyeX, k.eyeY, 0});
+                more.put("eye_2", kind == Kind.HUSK ? new float[] {-k.eyeX * 1.4f, k.eyeY * 0.5f - 0.1f, 0} : new float[] {k.eyeX, k.eyeY, 0});
                 for (int i = 1; i <= 8; i++) {
                     // (In water they would all go the same way; nearly.)
                     float p = i * 0.9f, slow = 0.07f + 0.008f * i;
@@ -260,13 +366,13 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
                         String n = "beard_" + i + "_" + j;
                         float soft = 0.16f - 0.035f * j, x = spring(k, n, (-fore * 0.9f - rise * 0.9f) / (1 + 0.3f * j), soft, 0.78f, dt), z = spring(k, n + "z", side * 0.7f / (1 + 0.3f * j), soft, 0.78f, dt);
                         float curl = Mth.sin(now * slow - j * 0.75f + p) * 0.10f * j, sway = Mth.cos(now * slow * 0.8f - j * 0.7f + p * 1.7f) * 0.07f * j;
-                        if (act == Act.LAUGH || act == Act.RAGE) curl += Mth.sin(now * 1.1f + p + j) * 0.12f;
+                        if (act == Act.LAUGH || act == Act.RAGE || act == Act.SPEW || act == Act.EVOLVE) curl += Mth.sin(now * 1.1f + p + j) * 0.12f;
                         more.put(n, new float[] {Mth.clamp(x + curl, -1.1f, 1.1f), 0, Mth.clamp(z + sway, -0.9f, 0.9f)});
                     }
                 }
                 for (int i = 0; i < 2; i++) for (int j = 1; j <= 2; j++) {
                     float m = i == 0 ? 1 : -1;
-                    more.put("fin_" + (i == 0 ? "left_" : "right_") + j, new float[] {spring(k, "fin" + j, fore * 0.6f, 0.1f, 0.75f, dt) + Mth.sin(now * 0.08f - j * 0.9f) * 0.10f, m * (0.12f * Mth.sin(now * 0.08f - j * 0.9f + 0.6f) + (act == Act.RAGE || act == Act.BEAM ? 0.45f : 0)), 0});
+                    more.put("fin_" + (i == 0 ? "left_" : "right_") + j, new float[] {spring(k, "fin" + j, fore * 0.6f, 0.1f, 0.75f, dt) + Mth.sin(now * 0.08f - j * 0.9f) * 0.10f, m * (0.12f * Mth.sin(now * 0.08f - j * 0.9f + 0.6f) + (act == Act.RAGE || act == Act.PILLAR || act == Act.SWARM || act == Act.EVOLVE ? 0.45f : 0)), 0});
                 }
             }
         }
@@ -285,24 +391,115 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         return s[0];
     }
 
-    /** Where that is, in the world. */
-    private Vec3 bone(Known k, BbModel model, String name, float up) {
+    /** Where that is, in the world: so far from where that bone begins, as the model is drawn. */
+    private static Vec3 bone(Known k, BbModel model, String name, float x, float y, float z) {
         var g = model.bones.get(name);
         if (g == null || k.pose == null) return k.stands.add(0, 1.5, 0);
-        Vector3f v = new Matrix4f().rotateY((180 - k.yaw) * Mth.DEG_TO_RAD).scale(kind.scale).mul(model.frame(name, k.pose)).transformPosition(new Vector3f(g.origin).add(0, up, 0));
+        Vector3f v = new Matrix4f().rotateY((180 - k.yaw) * Mth.DEG_TO_RAD).scale(k.kind.scale).mul(model.frame(name, k.pose)).transformPosition(new Vector3f(g.origin).add(x, y, z));
         return k.stands.add(v.x, v.y, v.z);
+    }
+
+    private static final float[] NOTHING = {0, 0, 0};
+
+    /** What of it is larger than it was, or not there. */
+    private static BbModel.Posing sized(Disaster e, Known k, BbModel.Posing p, Act act, float t) {
+        Map<String, float[]> size = new HashMap<>();
+        if (k.kind == Kind.JOGO) {
+            // (It starts out of his head when he is beside himself.)
+            float out = act == Act.RAGE ? 1.16f + 0.05f * Mth.sin(t * 2.1f) : 1 + 0.10f * e.gauge();
+            size.put("eye", new float[] {out, out, out});
+        } else if (k.kind == Kind.HANAMI) {
+            if (e.form() > 0) for (String b : new String[] {"wrap_shoulder", "wrap_arm", "wrap_forearm"}) size.put(b, NOTHING);
+            float wake = act == Act.CANNON ? Mth.clamp(t / act.lands, 0, 1) * (t > act.lands ? Mth.clamp(1 - (t - act.lands) / 16, 0, 1) : 1) : 0, big = 1 + 0.7f * wake;
+            size.put("flower", new float[] {big, big, big});
+        } else return p;
+        return new BbModel.Posing() {
+            @Override
+            public float @Nullable [] rot(String bone) {
+                return p.rot(bone);
+            }
+
+            @Override
+            public float @Nullable [] pos(String bone) {
+                return p.pos(bone);
+            }
+
+            @Override
+            public float @Nullable [] scale(String bone) {
+                float[] s = size.get(bone);
+                return s == null ? p.scale(bone) : s;
+            }
+
+            @Override
+            public BbModel.@Nullable Warp warp(String bone) {
+                return p.warp(bone);
+            }
+
+            @Override
+            public java.util.@Nullable BitSet gone(String bone) {
+                return p.gone(bone);
+            }
+        };
+    }
+
+    // ---------------------------------------------------------------- what of it is too fast
+
+    /** How long ago what is smeared reaches back to (ticks). */
+    private static final float LAG = 1.7f;
+    private static final String[] LIMBS = {"arm_right", "forearm_right", "hand_right", "arm_left", "forearm_left", "hand_left", "shin_right", "foot_right", "shin_left", "foot_left"};
+
+    /** Which limb's that is, if it is one's. */
+    private static @Nullable String limb(String bone) {
+        String s = bone.contains("_right") ? "_right" : bone.contains("_left") ? "_left" : null;
+        if (s == null) return bone.equals("wrap_arm") ? "arm_left" : bone.equals("wrap_forearm") || bone.equals("flower") ? "forearm_left" : null;
+        if (bone.startsWith("finger") || bone.startsWith("claw") || bone.startsWith("hand") || bone.startsWith("wrist")) return "hand" + s;
+        return bone.startsWith("arm") || bone.startsWith("forearm") || bone.startsWith("shin") || bone.startsWith("foot") ? bone : null;
+    }
+
+    /** About when it strikes: its limbs are where they are and where they were, and all the way between. */
+    private static void past(BbModel model, Known k, State s, Act act, float t, float now) {
+        s.smeared = false;
+        boolean soon = false;
+        if (act != Act.GLIDE) for (int b : act.beats) soon |= t > b - 5 && t < b + 4;
+        if (!soon) {
+            k.was2.clear();
+            return;
+        }
+        Matrix4f base = new Matrix4f().rotateY((180 - k.yaw) * Mth.DEG_TO_RAD).scale(k.kind.scale);
+        Map<String, Matrix4f> bones = new HashMap<>();
+        for (String b : LIMBS) bones.put(b, new Matrix4f(base).mul(model.frame(b, k.pose)));
+        k.was2.addLast(new Was(now, bones, k.stands));
+        while (k.was2.size() > 2 && now - k.was2.getFirst().t > LAG + 1) k.was2.removeFirst();
+        if (now - k.was2.getFirst().t < 0.3f) return;
+        Was half = near(k, now - LAG / 2), before = near(k, now - LAG);
+        for (String b : LIMBS) {
+            Matrix4f back = new Matrix4f(bones.get(b)).invert();
+            Vec3 h = half.at.subtract(k.stands), f = before.at.subtract(k.stands);
+            Vector3f c = new Vector3f(model.bones.get(b).origin).add(0, b.startsWith("hand") ? -1.6f : b.startsWith("foot") ? 0 : -2.6f, 0);
+            bones.get(b).transformPosition(c);
+            s.half.put(b, new Matrix4f().translation((float) h.x, (float) h.y, (float) h.z).mul(half.bones.get(b)).mul(back));
+            s.before.put(b, new Matrix4f().translation((float) f.x, (float) f.y, (float) f.z).mul(before.bones.get(b)).mul(back));
+            s.middle.put(b, c);
+            s.smeared |= dev.rick.jjk.client.curse.Drag.moved(s.before.get(b), c);
+        }
+    }
+
+    private static Was near(Known k, float t) {
+        Was best = k.was2.getFirst();
+        for (Was w : k.was2) if (Math.abs(w.t - t) < Math.abs(best.t - t)) best = w;
+        return best;
     }
 
     private static final int[][] GATHERS = {{0xFFE08A, 0xFF7A1E, 0xC8300A}, {0xFFF0A8, 0x8CD460, 0xFFB9D4}, {0xD8F6FF, 0x58B8F0, 0x2066C0}};
 
     /** What it is about to let go of comes to its hands. */
     private void gathers(T e, Known k, BbModel model, Act act, float t) {
-        if (act.lands <= 0 || t > act.lands || act == Act.DIVE || act == Act.STOMP || act == Act.RAGE) return;
+        if (act.lands <= 0 || t > act.lands || act == Act.GLIDE || act == Act.DIVE || act == Act.STOMP || act == Act.RAGE || act == Act.WARD || act == Act.UNVEIL || act == Act.EVOLVE || act == Act.PILLAR || act == Act.SPEW) return;
         var r = e.getRandom();
         int[] c = GATHERS[e.element().ordinal()];
-        boolean both = act == Act.PUSH || act == Act.RAISE || act == Act.SIGN || act == Act.VOLLEY;
+        boolean both = act == Act.PUSH || act == Act.RAISE || act == Act.SIGN || act == Act.VOLLEY || act == Act.SWARM;
         for (int h = 0; h < (both ? 2 : 1); h++) {
-            Vec3 to = bone(k, model, h == 0 ? "hand_right" : "hand_left", -2);
+            Vec3 to = bone(k, model, h == 0 && act != Act.CANNON ? "hand_right" : "hand_left", 0, -2, 0);
             int n = act == Act.RAISE ? 6 : 3;
             for (int i = 0; i < n; i++) {
                 Vec3 o = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(0.45 + 0.6 * r.nextDouble() * (act == Act.RAISE ? 2.4 : 1));
@@ -318,21 +515,29 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
             case JOGO -> {
                 // The crater: a thread of smoke, and the hotter he gets the more; at the last it is running over.
                 float hot = act == Act.RAGE ? 1 : act == Act.SPENT ? 0 : e.gauge();
-                Vec3 top = bone(k, model, "head", 8.4f);
+                Vec3 top = bone(k, model, "head", 0, 9.8f, 0);
                 if (r.nextFloat() < (act == Act.SPENT ? 0.8f : 0.2f + 0.6f * hot))
                     Voxels.loose(top.add(r.nextGaussian() * 0.06, 0, r.nextGaussian() * 0.06), new Vec3(r.nextGaussian() * 0.008, 0.035 + 0.05 * hot, r.nextGaussian() * 0.008), 0.05f + 0.05f * r.nextFloat(), act == Act.SPENT ? 0xC8C4C0 : Voxels.mix(0x6A6460, 0x2A1A16, hot), 0x8C8884, 26 + r.nextInt(16), -0.0012f, null);
                 if (r.nextFloat() < hot * 1.1f) Voxels.loose(top.add(r.nextGaussian() * 0.07, 0, r.nextGaussian() * 0.07), new Vec3(r.nextGaussian() * 0.03, 0.06 + 0.16 * hot * r.nextDouble(), r.nextGaussian() * 0.03), 0.03f + 0.05f * r.nextFloat() * (0.5f + hot), r.nextInt(3) == 0 ? 0xFFF0A0 : 0xFF8A1E, 0x8A1E08, 16 + r.nextInt(12), 0.014f, null);
+                // Out of both his ears: the corks don't hold it.
+                boolean goes = act == Act.RAGE && t > 12 && t < 36;
+                if (goes || hot > 0.6f && r.nextInt(4) == 0) for (int m = -1; m <= 1; m += 2) for (int i = 0; i < (goes ? 7 : 1); i++) {
+                    Vec3 ear = bone(k, model, "head", m * 4.2f, 4.4f, 0.4f), out = ear.subtract(bone(k, model, "head", 0, 4.4f, 0.4f)).normalize();
+                    Voxels.loose(ear, out.scale((goes ? 0.28 : 0.07) * (0.6 + 0.8 * r.nextDouble())).add(r.nextGaussian() * 0.03, 0.05, r.nextGaussian() * 0.03), (goes ? 0.06f : 0.03f) + 0.06f * r.nextFloat(), i % 3 == 0 ? 0xFFF0A0 : goes ? 0xFF8A1E : 0xB0AAA4, goes ? 0x8A1E08 : 0x6A6460, 9 + r.nextInt(8), -0.003f, null);
+                }
+                if (act == Act.RAISE && k.air > 0.3f) for (String f : new String[] {"foot_left", "foot_right"}) for (int i = 0; i < 6; i++)
+                    Voxels.loose(bone(k, model, f, 0, -1, 0), new Vec3(r.nextGaussian() * 0.03, -0.30 - 0.25 * r.nextDouble(), r.nextGaussian() * 0.03), 0.05f + 0.07f * r.nextFloat(), i % 3 == 0 ? 0xFFFBE0 : 0xFF8A1E, 0x8A1E08, 7 + r.nextInt(6), 0, null);
                 if (hot > 0.72f && r.nextInt(2) == 0) Voxels.loose(top.add(new Vec3(r.nextGaussian(), -1.6, r.nextGaussian()).normalize().scale(0.16)), new Vec3(0, -0.012, 0), 0.035f, 0xFFB03A, 0xC8300A, 22, 0, null);
             }
             case HANAMI -> {
                 if (r.nextInt(act == Act.SPENT ? 2 : 14) == 0) {
-                    Vec3 at = bone(k, model, r.nextBoolean() ? "bough_left" : "flower", 1);
+                    Vec3 at = bone(k, model, r.nextBoolean() ? "bough_left" : "flower", 0, 1, 0);
                     Voxels.loose(at, new Vec3(r.nextGaussian() * 0.02, 0.01, r.nextGaussian() * 0.02), 0.03f, r.nextBoolean() ? 0xFFB9D4 : 0xFFFFFF, 0xF0C8D8, 50, 0.0016f, null);
                 }
             }
             default -> {
                 // He drips.
-                if (r.nextInt(3) == 0) Voxels.loose(bone(k, model, "beard_" + (1 + r.nextInt(8)) + "_3", 0), new Vec3(0, -0.01, 0), 0.022f + 0.02f * r.nextFloat(), 0xA8E4FF, 0x2E78C8, 22, 0.02f, null);
+                if (r.nextInt(3) == 0) Voxels.loose(bone(k, model, "beard_" + (1 + r.nextInt(8)) + "_3", 0, 0, 0), new Vec3(0, -0.01, 0), 0.022f + 0.02f * r.nextFloat(), 0xA8E4FF, 0x2E78C8, 22, 0.02f, null);
                 if (k.air > 0.5f && r.nextInt(3) == 0) {
                     double a = r.nextDouble() * Math.PI * 2;
                     Vec3 under = dev.rick.jjk.disaster.Hazard.ground(e.level(), k.stands, 0.4, 5);
@@ -342,57 +547,10 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
         }
     }
 
-    /** Both hands out, and what there is between them; and then all of that goes. */
-    private void beam(T e, Known k, State s, Alive.World w, float t, boolean tick) {
-        Level level = e.level();
-        Vec3 aim = e.aim(), from = e.palms(w.at, aim);
-        var r = e.getRandom();
-        int[] c = GATHERS[e.element().ordinal()];
-        s.hand = from.subtract(w.at);
-        s.aim = aim;
-        s.eye = Minecraft.getInstance().gameRenderer.mainCamera().position().subtract(from);
-        if (t < Act.BEAM.lands) {
-            float q = Mth.clamp((t - 6) / (Act.BEAM.lands - 6), 0, 1);
-            s.held = q <= 0 ? 0 : (0.06f + 0.34f * q) * (q > 0.88f ? 0.6f : 1);
-            s.length = 0;
-            if (tick && q > 0 && q < 0.9f) for (int i = 0; i < 7; i++) {
-                Vec3 o = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(1 + 1.6 * r.nextDouble());
-                Voxels.loose(from.add(o), o.cross(aim).scale(-0.07), 0.035f + 0.05f * r.nextFloat(), c[r.nextInt(3)], c[0], 10, 0, from);
-            }
-            return;
-        }
-        double far = e.clear(from, aim);
-        if (!k.fired) {
-            k.fired = true;
-            ClientFx.distanceShake(from, 26, 0.8f);
-        }
-        float on = t - Act.BEAM.lands, off = Disaster.POURED - t;
-        if (off <= 0) {
-            s.hand = null;
-            return;
-        }
-        s.held = 0;
-        s.length = (float) Math.min(far, 3 + on * 9);
-        s.hits = far < Disaster.REACH - 0.1 && s.length >= far - 0.1;
-        s.open = Math.min(1.2f - 0.2f * Mth.clamp(on / 3, 0, 1), 0.5f + on) * Mth.clamp(off / 5, 0, 1);
-        if (!tick) return;
-        for (int i = 0; i < 6; i++) {
-            Vec3 out = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).cross(aim).normalize();
-            Voxels.loose(from.add(aim.scale(s.length * r.nextDouble())).add(out.scale(1.0)), out.scale(0.08 + 0.1 * r.nextDouble()).add(aim.scale(0.4)), 0.05f + 0.08f * r.nextFloat(), c[r.nextInt(3)], c[2], 9 + r.nextInt(6), e.element() == Element.FIRE ? -0.006f : 0.02f, null);
-        }
-        if (!s.hits) return;
-        Vec3 end = from.add(aim.scale(far));
-        for (int i = 0; i < 7; i++) {
-            Vec3 out = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(0.26).subtract(aim.scale(0.28));
-            Voxels.loose(end.subtract(aim.scale(0.4)), out.add(0, 0.12, 0), 0.08f + 0.14f * r.nextFloat(), i % 3 == 0 ? 0x54504C : c[r.nextInt(3)], 0x1C1C24, 16 + r.nextInt(12), 0.045f, null);
-        }
-        if (Math.round(on) % 9 == 8) ClientFx.distanceShake(end, 18, 0.3f);
-    }
-
     // ---------------------------------------------------------------- what is to be heard
 
     private void sounds(T e, Known k, Act act, int t, Vec3 at) {
-        for (int i = Math.max(k.heard + 1, t - 3); i <= t; i++) DisasterFx.heard(e, kind, act, i, at);
+        for (int i = Math.max(k.heard + 1, t - 3); i <= t; i++) DisasterFx.heard(e, k.kind, act, i, at);
         k.heard = Math.max(k.heard, t);
     }
 
@@ -407,27 +565,53 @@ public class DisasterRenderer<T extends Disaster> extends EntityRenderer<T, Disa
 
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
+        Kind kind = s.kind;
         BbModel model = BbModels.get(kind.model);
         if (model == null) return;
         int light = LightCoordsUtil.pack(Math.max(10, LightCoordsUtil.block(s.lightCoords)), LightCoordsUtil.sky(s.lightCoords));
-        Phasing.one(ps, c, model, s.pose, Vec3.ZERO, s.yaw, null, kind.skin, light, -1, kind.scale);
-        if (s.outlineColor != 0) Phasing.one(ps, c, model, s.pose, Vec3.ZERO, s.yaw, null, kind.shape, light, s.outlineColor, kind.scale);
-        if (s.wounds != null) {
+        Vec3 eye = cam.pos.subtract(s.x, s.y, s.z);
+        // (What is smeared is never right before somebody's eyes.)
+        boolean smeared = s.smeared;
+        if (smeared && Minecraft.getInstance().options.getCameraType().isFirstPerson()) for (String b : new String[] {"hand_right", "hand_left"}) {
+            Vector3f m = s.middle.get(b), h = s.half.get(b).transformPosition(new Vector3f(m));
+            smeared &= eye.distanceToSqr(h.x, h.y, h.z) > 0.8 && eye.distanceToSqr(m.x, m.y, m.z) > 0.8;
+        }
+        whole(s, ps, c, model, smeared, kind.skin, light, -1);
+        if (s.outlineColor != 0) whole(s, ps, c, model, smeared, kind.shape, 0xF000F0, s.outlineColor);
+        Phasing.rest(ps, c, model, s.now, kind.skin, kind.thin, light, kind.scale);
+        if (s.wounds != null && s.now.there() && s.now.look() == null) {
             ps.pushPose();
             ps.rotate(Axis.YP.rotationDegrees(180 - s.yaw));
             ps.scale(kind.scale, kind.scale, kind.scale);
             c.submitCustomGeometry(ps, kind.skin, (p, b) -> s.wounds.line(p, b, model, s.pose, light, WHITE, WHITE));
             ps.popPose();
         }
-        if (s.hand != null) {
-            Vector3f eye = s.eye.toVector3f();
-            ps.pushPose();
-            ps.translate(s.hand.x, s.hand.y, s.hand.z);
-            VoxelBeams.Kind look = kind == Kind.JOGO ? VoxelBeams.Kind.FIRE : kind == Kind.HANAMI ? VoxelBeams.Kind.BLOOM : VoxelBeams.Kind.WATER;
-            if (s.held > 0) VoxelBeams.held(c, ps, s.held, s.clock, eye, look);
-            else if (s.length > 0) VoxelBeams.raw(c, ps, s.aim.toVector3f(), s.length, Disaster.WIDE, s.open, s.clock, eye, s.hits, look);
-            ps.popPose();
-        }
+        DisasterFx.about(c, ps, s);
         super.submit(s, ps, c, cam);
+    }
+
+    private static void whole(State s, PoseStack ps, SubmitNodeCollector c, BbModel model, boolean smeared, RenderType type, int light, int color) {
+        if (!s.now.there()) return;
+        if (!smeared || s.now.look() != null) {
+            Phasing.one(ps, c, model, s.pose, Vec3.ZERO, s.yaw, s.now.look(), type, light, color, s.kind.scale);
+            return;
+        }
+        Matrix4f here = new Matrix4f(ps.last().pose()), back = new Matrix4f(here).invert();
+        Map<String, Matrix4f[]> ways = new HashMap<>();
+        Map<String, Vector3f> mids = new HashMap<>();
+        for (String b : LIMBS) {
+            ways.put(b, new Matrix4f[] {new Matrix4f(here).mul(s.half.get(b)).mul(back), new Matrix4f(here).mul(s.before.get(b)).mul(back)});
+            mids.put(b, here.transformPosition(new Vector3f(s.middle.get(b))));
+        }
+        int seed = s.seed;
+        ps.pushPose();
+        ps.rotate(Axis.YP.rotationDegrees(180 - s.yaw));
+        ps.scale(s.kind.scale, s.kind.scale, s.kind.scale);
+        BbModel.Posing pose = s.pose;
+        c.submitCustomGeometry(ps, type, (p, b) -> model.render(p, n -> {
+            String l = limb(n);
+            return l == null ? b : dev.rick.jjk.client.curse.Drag.of(b, ways.get(l)[0], ways.get(l)[1], mids.get(l), seed);
+        }, pose, light, color));
+        ps.popPose();
     }
 }

@@ -7,6 +7,7 @@ import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.disaster.Hazard.Blow;
 import dev.rick.jjk.disaster.Hazard.Kind;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -18,14 +19,19 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The woods. Nothing much gets through that hide, and it knows. Roots come for you along the ground, buds stick in you and drink, and where you
- * would like to rest there are flowers, which is worse. What it can't stand is its boughs being touched, the two that grow where eyes would be:
- * go for its face. Enough of that and one of them snaps ({@link #gauge} is how near that is), and it is on its feet only just.
+ * The woods. It is in no hurry and it isn't angry with you. Nothing much gets through that hide, and it knows. Roots come for you along the ground, and it
+ * comes on top of them ({@link Act#RIDE}); balls of wood hang in the air by you and are all points the next moment; and where you would like to rest there
+ * are flowers, which is worse. Pressed, it shuts itself up in roots ({@link Act#WARD}): break that before it opens, or be somewhere else when it does.
+ * What it can't stand is its boughs being touched, the two that grow where eyes would be: go for its face. Enough of that and one of them snaps
+ * ({@link #gauge} is how near that is), and it is on its feet only just. At the last it takes the cloth off its left arm, and that is for one thing.
  */
 public class Hanami extends Disaster {
     private static final Blow ROOT = new Blow(7, 0.5, 0.75, 1.0f, "hanami_root"), LASH = new Blow(7, 1.1, 0.4, 1.1f, "hanami_lash"), BUD = new Blow(3, 0.2, 0.05, 0.5f, "hanami_bud"),
-            BALL = new Blow(7, 0.9, 0.35, 1.0f, "hanami_ball"), ARM = new Blow(11, 2.3, 0.5, 1.7f, "hanami_arm"), TREE = new Blow(22, 1.6, 1.0, 2f, "hanami_tree"), NONE = new Blow(0, 0, 0, 0, "hanami_field");
+            BALL = new Blow(7, 0.9, 0.35, 1.0f, "hanami_ball"), ARM = new Blow(11, 2.3, 0.5, 1.7f, "hanami_arm"), TREE = new Blow(22, 1.6, 1.0, 2f, "hanami_tree"), NONE = new Blow(0, 0, 0, 0, "hanami_field"),
+            JAB = new Blow(5.5f, 0.35, 0.05, 0.8f, "hanami_arm"), RIDE = new Blow(10, 1.7, 0.7, 1.5f, "hanami_ride"), BURR = new Blow(7.5f, 1.0, 0.35, 1.0f, "hanami_ball"), CANNON = new Blow(25, 2.6, 0.6, 2.2f, "hanami_cannon");
     private int boughs = 2;
+    /** What it has had to put up with lately; and what its shell has. */
+    private float worn, shell;
 
     public Hanami(EntityType<? extends Hanami> type, Level level) {
         super(type, level);
@@ -54,6 +60,15 @@ public class Hanami extends Disaster {
 
     @Override
     protected float takes(ServerLevel level, DamageSource source, @Nullable Entity by, float amount) {
+        if (act() == Act.WARD && did > 8) {
+            shell += amount;
+            if (shell > getMaxHealth() * 0.055f) {
+                Fx.play(level, "dis_wardbreak_wood", position().add(0, getBbHeight() * 0.5, 0), facing(), 1, getId());
+                spends(85);
+            }
+            return amount * 0.12f;
+        }
+        worn += amount;
         if (!face(by)) return amount * 0.6f;
         amount *= 1.15f;
         if (act() == Act.DOWN || act() == Act.SPENT) return amount;
@@ -68,43 +83,94 @@ public class Hanami extends Disaster {
     }
 
     @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        worn = Math.max(0, worn - 0.10f);
+    }
+
+    @Override
     protected void plans(ServerLevel level, LivingEntity who, double far) {
         int s = stage();
+        if (worn > getMaxHealth() * 0.075f && !lastWhat.equals("ward")) {
+            worn = shell = 0;
+            set(Act.WARD, "ward");
+            return;
+        }
         if (far < 4.2) {
-            String w = other("arm", "arm", "round", "back");
+            String w = s == 1 ? other("arm", "combo", "round", "back") : other("combo", "combo", "arm", "round", "back");
             if (w.equals("back")) backs(who, 8);
-            else set(w.equals("arm") ? Act.SWAT : Act.STOMP, w);
+            else set(switch (w) { case "arm" -> Act.SWAT; case "combo" -> Act.COMBO; default -> Act.STOMP; }, w);
             return;
         }
         if (far > 21) {
             glide(who.position().add(flat(position().subtract(who.position())).scale(9)));
             return;
         }
-        String[] of = s == 1 ? new String[] {"lash", "buds", "balls", "near"} : new String[] {"lash", "lashes", "buds", "balls", "field", "round", "march", "near"};
+        String[] of = s == 1 ? new String[] {"lash", "buds", "burrs", "ride", "near"} : new String[] {"lash", "lashes", "buds", "burrs", "balls", "field", "ride", "march", "near"};
         String w = other(of);
         switch (w) {
-            case "lash" -> set(Act.CAST, w);
+            case "lash", "field" -> set(Act.CAST, w);
             case "lashes" -> set(Act.PUSH, w);
             case "buds", "march" -> set(Act.VOLLEY, w);
-            case "balls" -> set(Act.SWEEP, w);
-            case "field" -> set(Act.CAST, w);
-            case "round" -> set(Act.STOMP, w);
+            case "burrs", "balls" -> set(Act.SWEEP, w);
+            case "ride" -> set(Act.RIDE, w);
             default -> {
-                // (On a root, right up to you.)
+                // (On a root, right up to you; and there it has both arms.)
                 lastWhat = w;
-                glide(who.position().add(flat(position().subtract(who.position())).scale(2.4)));
+                slips(level, who.position().add(flat(position().subtract(who.position())).scale(2.3)));
+                set(Act.COMBO, w);
             }
         }
+    }
+
+    @Override
+    protected void last(ServerLevel level, LivingEntity who, boolean first) {
+        if (form() == 0) set(Act.UNVEIL);
+        else set(Act.CANNON);
+    }
+
+    @Override
+    protected void works(ServerLevel level, LivingEntity who, Act a) {
+        super.works(level, who, a);
+        if (a == Act.CANNON) {
+            Vec3 mid = who.position().add(0, who.getBbHeight() * 0.5, 0), from = palms(position(), did < 8 ? flat(who.position().subtract(position())) : aim());
+            // (And for the last of it, it doesn't.)
+            if (did < a.lands - 7) aims(mid.subtract(from), did < 8 ? 180 : 3.2f);
+        }
+        if (a == Act.RIDE && did == a.lands) runs = flat(who.position().subtract(position()));
+        if (a == Act.RIDE && did > a.lands && did < a.ticks - 12) {
+            // (It can turn that; not much.)
+            Vec3 d = flat(who.position().subtract(position()));
+            if (d.dot(runs) > 0.3) runs = flat(runs.add(d.scale(0.07)));
+            setYRot((float) (Mth.atan2(-runs.x, runs.z) * Mth.RAD_TO_DEG));
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.7, 3.2, 1.7), e -> e != this && e.isAlive() && !ran.contains(e))) {
+                if (e.getY() > getY() + 1) continue;
+                ran.add(e);
+                strikes(level, e, RIDE, flat(runs.add(flat(e.position().subtract(position())).scale(0.5))), false);
+            }
+        } else ran.clear();
+    }
+
+    private Vec3 runs = new Vec3(0, 0, 1);
+    private final java.util.Set<Entity> ran = new java.util.HashSet<>();
+
+    @Override
+    protected Vec3 rides() {
+        return runs.scale(0.82 * Math.min(1, (did - Act.RIDE.lands) / 4.0));
+    }
+
+    @Override
+    protected double lifts(Act a) {
+        return a == Act.RIDE && did > 6 && did < a.ticks - 10 ? 2.3 : 0;
     }
 
     @Override
     protected void lands(ServerLevel level, LivingEntity who, int n) {
         switch (act()) {
             case CAST -> {
+                // Somewhere pleasant to stand; and then it is behind you.
                 if (what.equals("field")) {
-                    // Somewhere pleasant to stand; and then its arm.
                     sets(level, Kind.FIELD, soon(who, 8), Vec3.ZERO, 5.5, NONE);
-                    left = 8;
                     after = true;
                 } else for (int i = 0; i < stage(); i++) sets(level, Kind.LINE, position().add(facing().scale(1.3)), flat(soon(who, 9).subtract(position())).yRot((i == 0 ? 0 : i == 1 ? 0.35f : -0.35f)).scale(20), 1.1, LASH);
             }
@@ -116,9 +182,17 @@ public class Hanami extends Disaster {
                 else for (int i = 0; i < (stage() > 1 ? 2 : 1); i++) throwsAt(level, soon(who, 8).add(getRandom().nextGaussian() * 0.5, 1, getRandom().nextGaussian() * 0.5), n % 2 == 0, 0.9, BUD);
             }
             case SWEEP -> {
-                for (int i = 0; i < 2 + stage(); i++) {
-                    Vec3 at = soon(who, 14).add(Vec3.directionFromRotation(0, i * 360f / (2 + stage()) + getRandom().nextFloat() * 40).scale(i == 0 ? 0 : 3.4));
-                    throwsAt(level, at, i % 2 == 0, 2.1, BALL);
+                int k = 2 + stage();
+                float turn = getRandom().nextFloat() * 360;
+                for (int i = 0; i < k; i++) {
+                    Vec3 o = Vec3.directionFromRotation(0, turn + i * 360f / k);
+                    if (what.equals("balls")) {
+                        throwsAt(level, soon(who, 14).add(o.scale(i == 0 ? 0 : 3.4)), i % 2 == 0, 2.1, BALL);
+                        continue;
+                    }
+                    Runnable one = () -> sets(level, Kind.BURR, Hazard.ground(level, soon(who, 14), 2, 6).add(o.scale(2.4)).add(0, 1.7, 0), Vec3.ZERO, 2.7, BURR);
+                    if (i == 0) one.run();
+                    else later(9 * i, one);
                 }
             }
             case STOMP -> {
@@ -126,6 +200,30 @@ public class Hanami extends Disaster {
                     sets(level, Kind.COLUMN, position().add(Vec3.directionFromRotation(0, i * 360f / (7 + 3 * r)).scale(3.0 + 3.2 * r)), Vec3.ZERO, 1.25, ROOT);
             }
             case SWAT -> swings(level, 3.6, 0.1, ARM);
+            case COMBO -> {
+                boolean got = swings(level, 3.5, 0.2, n == 2 ? ARM : JAB);
+                // (The last of them goes on through the ground.)
+                if (n == 2) for (int i = 0; i < 3; i++) sets(level, Kind.COLUMN, position().add(facing().scale(3.2 + 2.3 * i)), Vec3.ZERO, 1.2, ROOT);
+                if (got) Fx.play(level, "dis_thud_wood", position().add(facing().scale(1.8)).add(0, 1.5, 0), facing(), n == 2 ? 1.4f : 0.8f, getId());
+            }
+            case RIDE -> Fx.play(level, "dis_rage_wood", position(), Vec3.ZERO, 0.5f, getId());
+            case WARD -> {
+                Fx.play(level, "dis_wardopen_wood", position(), Vec3.ZERO, 1, getId());
+                for (int r = 0; r < 2; r++) for (int i = 0; i < 8 + 4 * r; i++) sets(level, Kind.COLUMN, position().add(Vec3.directionFromRotation(0, i * 360f / (8 + 4 * r)).scale(3.0 + 3.2 * r)), Vec3.ZERO, 1.3, ROOT);
+            }
+            case UNVEIL -> {
+                form(1);
+                Fx.play(level, "dis_unveil_wood", position().add(0, getBbHeight() * 0.7, 0), facing(), 1, getId());
+            }
+            case CANNON -> {
+                Vec3 aim = aim(), from = palms(position(), aim);
+                double far = clear(from, aim);
+                sets(level, Kind.BLAST, from, aim.scale(far), 1.5, CANNON);
+                if (far < REACH - 0.1) {
+                    Vec3 end = from.add(aim.scale(far + 0.3));
+                    dev.rick.jjk.util.Destruction.sphere(level, end, 2.6, 40, 90, this, s -> true, "finger_bearer");
+                }
+            }
             case RAISE -> sets(level, Kind.FALL, soon(who, 30), Vec3.ZERO, 8, TREE);
             case RAGE -> {
                 Fx.play(level, "dis_rage_wood", position(), Vec3.ZERO, 1, getId());
@@ -139,19 +237,18 @@ public class Hanami extends Disaster {
 
     @Override
     public void set(Act a, int ticks, String what) {
+        Act was = act();
+        if (a == Act.SPENT || a == Act.DOWN) after = false;
         // (What the flowers were for.)
-        if (after && a == Act.WATCH) {
+        if (after && a == Act.WATCH && level() instanceof ServerLevel level && watched() instanceof LivingEntity who) {
             after = false;
-            super.set(Act.BEAM, Act.BEAM.ticks, "arm");
+            slips(level, who.position().subtract(Vec3.directionFromRotation(0, who.getYRot()).scale(2.2)));
+            super.set(Act.SWAT, Act.SWAT.ticks, "arm");
             return;
         }
-        if (a == Act.SPENT || a == Act.DOWN) after = false;
         super.set(a, ticks, what);
-    }
-
-    @Override
-    protected Blow beam() {
-        return new Blow(3.2f, 0.6, 0.03, 0.5f, "hanami_beam");
+        // It fires once, and then it has to do without for a while.
+        if (was == Act.CANNON && a == Act.WATCH) spends(95);
     }
 
     /** Among flowers nobody feels much like fighting. */

@@ -6,26 +6,34 @@ import dev.rick.jjk.disaster.Hazard.Blow;
 import dev.rick.jjk.disaster.Hazard.Kind;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The sea. He hangs over the floor as if it were deep water, and there is always something more where that came from: fish with teeth, by
- * the dozen; walls of water; and himself, from above. That last is the one to wait for: he comes down where you were. If you aren't there any more
- * he is in the floor, on dry land, and heavy.
+ * The sea. To begin with he is something that was never finished: a small thing under a sheet, that has fish come out of it. Hurt that enough and it tells
+ * you who it is ({@link Act#EVOLVE}). From then on he hangs over the floor as if it were deep water and goes about in it as a fish does, which is to say that
+ * you don't see him do it; and there is always something more where that came from: a shoal that goes round him, and bites whoever it is sent after; a
+ * thing as long as a street; walls of water; and himself, from above. That last is the one to wait for: he comes down where you were. If you aren't
+ * there any more he is in the floor, on dry land, and heavy.
  */
 public class Dagon extends Disaster {
     private static final Blow FISH = new Blow(3.2f, 0.35, 0.1, 0.6f, "dagon_fish"), SPOUT = new Blow(6.5f, 0.3, 1.1, 1.0f, "dagon_spout"), WAVE = new Blow(8, 1.6, 0.45, 1.2f, "dagon_wave"),
-            WHIRL = new Blow(6, 0.9, 0.5, 1.0f, "dagon_whirl"), FIST = new Blow(11, 2.2, 0.5, 1.7f, "dagon_fist"), DIVE = new Blow(13, 1.8, 0.8, 1.8f, "dagon_dive"), SWARM = new Blow(4.5f, 0.5, 0.2, 0.9f, "dagon_swarm");
+            WHIRL = new Blow(6, 0.9, 0.5, 1.0f, "dagon_whirl"), FIST = new Blow(11, 2.2, 0.5, 1.7f, "dagon_fist"), DIVE = new Blow(13, 1.8, 0.8, 1.8f, "dagon_dive"), SWARM = new Blow(4.5f, 0.5, 0.2, 0.9f, "dagon_swarm"),
+            SLAP = new Blow(5, 1.0, 0.3, 0.9f, "dagon_fist"), SWIM = new Blow(6.5f, 0.6, 0.15, 1.0f, "dagon_fist"), SERPENT = new Blow(12, 1.9, 0.8, 1.6f, "dagon_serpent"), PILLAR = new Blow(3, 1.1, 0.2, 0.8f, "dagon_spout");
+    private static final EntityDimensions SMALL = EntityDimensions.scalable(1.15f, 2.0f).withEyeHeight(1.6f);
     private int swarm;
     private float wet;
 
     public Dagon(EntityType<? extends Dagon> type, Level level) {
         super(type, level);
+        refreshDimensions();
     }
 
     @Override
@@ -40,7 +48,19 @@ public class Dagon extends Disaster {
 
     @Override
     public double hover() {
-        return 0.7;
+        return form() == 0 ? 0.55 : 0.7;
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        // (He isn't much to look at, at first.)
+        return form() == 0 ? SMALL : super.getDefaultDimensions(pose);
+    }
+
+    @Override
+    protected void turns(ServerLevel level, int stage) {
+        if (form() == 0) set(Act.EVOLVE);
+        else super.turns(level, stage);
     }
 
     @Override
@@ -52,7 +72,8 @@ public class Dagon extends Disaster {
             return amount * 1.3f;
         }
         wet += amount;
-        return amount * 0.9f;
+        // (What goes round him gets in the way of it, and so does the water.)
+        return amount * (act() == Act.PILLAR && did > 8 ? 0.35f : about() > 0 ? 0.7f : 0.95f);
     }
 
     @Override
@@ -70,40 +91,109 @@ public class Dagon extends Disaster {
     @Override
     protected void plans(ServerLevel level, LivingEntity who, double far) {
         int s = stage();
-        if (wet > getMaxHealth() * 0.06f && !lastWhat.equals("dive") && far < 14) {
+        if (form() == 0) {
+            if (far < 3.6) {
+                String w = other("slap", "whirl", "back");
+                if (w.equals("back")) backs(who, 8);
+                else set(w.equals("slap") ? Act.SWAT : Act.STOMP, w);
+                return;
+            }
+            if (far > 18) {
+                glide(who.position().add(flat(position().subtract(who.position())).scale(8)));
+                return;
+            }
+            String w = other("spew", "spew", "wave", "spout", "side");
+            switch (w) {
+                case "spew" -> set(Act.SPEW, w);
+                case "wave" -> set(Act.PUSH, w);
+                case "spout" -> set(Act.CAST, w);
+                default -> {
+                    lastWhat = w;
+                    glide(who.position().add(flat(position().subtract(who.position())).yRot(getRandom().nextBoolean() ? 1 : -1).scale(7)));
+                }
+            }
+            return;
+        }
+        if (wet > getMaxHealth() * 0.06f && !lastWhat.equals("dive") && !lastWhat.equals("pillar") && far < 14) {
             wet = 0;
-            set(Act.DIVE, "dive");
+            boolean up = getRandom().nextBoolean();
+            set(up ? Act.DIVE : Act.PILLAR, up ? "dive" : "pillar");
             return;
         }
         if (far < 4) {
-            String w = other("arm", "arm", "whirl", "dive", "back");
+            String w = other("arm", "swim", "swim", "whirl", "pillar", "back");
             if (w.equals("back")) backs(who, 8);
-            else set(w.equals("arm") ? Act.SWAT : w.equals("whirl") ? Act.STOMP : Act.DIVE, w);
+            else set(switch (w) { case "arm" -> Act.SWAT; case "swim" -> Act.SWIM; case "whirl" -> Act.STOMP; default -> Act.PILLAR; }, w);
             return;
         }
         if (far > 21) {
             glide(who.position().add(flat(position().subtract(who.position())).scale(9)));
             return;
         }
-        String[] of = s == 1 ? new String[] {"fish", "wave", "spout", "dive", "near"} : new String[] {"fish", "wave", "waves", "spouts", "dive", "torrent", "near"};
-        String w = other(of);
+        String w = other("shoal", "fish", "wave", "waves", "spouts", "dive", "serpent", "swim");
+        if (w.equals("shoal") && about() > 0) w = "serpent";
         switch (w) {
+            case "shoal" -> set(Act.SWARM, w);
             case "fish" -> set(Act.VOLLEY, w);
             case "wave", "waves" -> set(Act.PUSH, w);
-            case "spout" -> set(Act.CAST, w);
             case "spouts" -> set(Act.SWEEP, w);
             case "dive" -> set(Act.DIVE, w);
-            case "torrent" -> set(Act.BEAM, w);
-            default -> {
-                lastWhat = w;
-                glide(who.position().add(flat(position().subtract(who.position())).scale(2.6)));
-            }
+            case "serpent" -> set(Act.SERPENT, w);
+            default -> set(Act.SWIM, w);
         }
+    }
+
+    private double side;
+
+    @Override
+    protected void works(ServerLevel level, LivingEntity who, Act a) {
+        super.works(level, who, a);
+        if (a == Act.SWIM) for (int i = 0; i < 3; i++) if (did == a.beats[i] - 7) {
+            // Each time from another side, and never from before you.
+            if (i == 0) side = Math.atan2(getZ() - who.getZ(), getX() - who.getX());
+            side += (i == 0 ? 0.9 : 2.1) * ((getId() + turn() & 1) == 0 ? 1 : -1);
+            slips(level, who.position().add(Math.cos(side) * 2.3, 0, Math.sin(side) * 2.3));
+        }
+        if (a == Act.PILLAR && did > 10 && did < a.lands && did % 9 == 0) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.2, 1.5, 3.2), e -> e != this && e.isAlive()))
+            if (e.position().subtract(position()).horizontalDistance() < 3.3) strikes(level, e, PILLAR, flat(e.position().subtract(position())), false);
     }
 
     @Override
     protected void lands(ServerLevel level, LivingEntity who, int n) {
         switch (act()) {
+            case SWARM -> calls(level, 6 + 2 * stage(), 1.1, FISH);
+            case SPEW -> {
+                // Up out of him, and over.
+                Vec3 from = position().add(0, getBbHeight() * 0.78, 0).add(facing().scale(0.9));
+                for (int i = 0; i < 2; i++) {
+                    Vec3 at = soon(who, 9).add(getRandom().nextGaussian() * 1.1, 0.9, getRandom().nextGaussian() * 1.1);
+                    sets(level, Kind.FLY, from, at.subtract(from), 1.1, FISH);
+                }
+            }
+            case SWIM -> swings(level, 3.3, 0.2, n == 2 ? FIST : SWIM);
+            case SERPENT -> {
+                Vec3 d = flat(soon(who, 12).subtract(position())), at = Hazard.ground(level, position().subtract(d.scale(2)), 2, 8);
+                double far = Math.max(18, soon(who, 12).subtract(at).horizontalDistance() * 2);
+                sets(level, Kind.SERPENT, at, d.scale(far), 1.0, SERPENT);
+                if (stage() > 2) later(16, () -> sets(level, Kind.SERPENT, at.add(d.yRot(1.4f).scale(5)), flat(who.position().subtract(at.add(d.yRot(1.4f).scale(5)))).scale(22), 1.0, SERPENT));
+            }
+            case PILLAR -> {
+                Vec3 g = Hazard.ground(level, position(), 0.5, 8);
+                Fx.play(level, "dis_pillarfall_water", g, Vec3.ZERO, 1, getId());
+                // (One of them your way.)
+                Vec3 you = flat(who.position().subtract(position()));
+                for (int i = 0; i < 5; i++) {
+                    Vec3 o = you.yRot(i * Mth.TWO_PI / 5);
+                    sets(level, Kind.WAVE, g.add(o.scale(1.8)), o.scale(13), 2.6, WAVE);
+                }
+            }
+            case EVOLVE -> {
+                form(1);
+                wet = 0;
+                Vec3 g = Hazard.ground(level, position(), 0.5, 8);
+                Fx.play(level, "dis_evolve_water", position(), facing(), 1, getId());
+                sets(level, Kind.RING, g, Vec3.ZERO, 13, WHIRL);
+            }
             case VOLLEY -> {
                 for (int i = 0; i < 1 + stage(); i++) throwsAt(level, soon(who, 9).add(getRandom().nextGaussian() * 0.8, 0.9 + getRandom().nextGaussian() * 0.2, getRandom().nextGaussian() * 0.8), n % 2 == 0, 1.1, FISH);
             }
@@ -120,7 +210,7 @@ public class Dagon extends Disaster {
                 for (int i = 0; i < 6; i++) sets(level, Kind.COLUMN, soon(who, 12).add(i == 0 ? Vec3.ZERO : Vec3.directionFromRotation(0, i * 72 + getRandom().nextFloat() * 20).scale(3.6)), Vec3.ZERO, 1.5, SPOUT);
             }
             case STOMP -> sets(level, Kind.RING, Hazard.ground(level, position(), 0.5, 8), Vec3.ZERO, 11, WHIRL);
-            case SWAT -> swings(level, 3.5, 0.1, FIST);
+            case SWAT -> swings(level, form() == 0 ? 2.7 : 3.5, 0.1, form() == 0 ? SLAP : FIST);
             case DIVE -> {
                 Vec3 at = Hazard.ground(level, position(), 0.8, 8);
                 Blows.ground(level, this, at, Vec3.ZERO, 1.9f);
@@ -139,10 +229,5 @@ public class Dagon extends Disaster {
             }
             default -> {}
         }
-    }
-
-    @Override
-    protected Blow beam() {
-        return new Blow(2.4f, 0.8, 0.02, 0.5f, "dagon_torrent");
     }
 }

@@ -50,13 +50,15 @@ public class DisasterTests {
         Bout b = bout(h, type);
         int[] i = {-1, 0, 0};
         float[] had = {0};
+        boolean[] got = {false};
         h.onEachTick(() -> {
-            if (i[0] >= 0 && i[2] > 0) {
+            if (i[0] >= 0 && (i[2] > 0 || got[0])) {
                 // (Done.)
             } else if (i[0] >= 0 && i[1]++ < acts[i[0]].ticks + 70) {
                 float lost = had[0] - b.them.getHealth();
                 if (i[1] < Math.min(6, acts[i[0]].lands) && lost > 0) h.fail(acts[i[0]] + " gave no warning");
                 if (lost <= 0) return;
+                got[0] = true;
             } else if (i[0] >= 0) h.fail(type + "'s " + acts[i[0]] + " got nobody, at " + b.it.distanceTo(b.them) + "; now " + b.it.act() + ", " + b.it.hazards() + " under way");
             if (i[0] >= 0 && (b.it.hazards() > 0 || b.it.act() == acts[i[0]])) return;
             // (Whoever it got is thrown a long way, and is to have come to rest.)
@@ -69,6 +71,7 @@ public class DisasterTests {
                 return;
             }
             i[1] = 0;
+            got[0] = false;
             Vec3 at = b.at.add(3.5, 1, 11.5), to = b.at.add(3.5, 1, 4.5), me = b.at.add(3.5, 1, 4.2);
             b.it.snapTo(at.x, at.y + b.it.hover(), at.z, 180, 0);
             b.them.snapTo(to.x, to.y, to.z, 0, 0);
@@ -86,17 +89,27 @@ public class DisasterTests {
 
     @GameTest(maxTicks = 1400)
     public void jogoReachesYou(GameTestHelper h) {
-        reaches(h, ModEntities.JOGO, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.BEAM, Act.RAISE);
+        reaches(h, ModEntities.JOGO, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.JETS, Act.RAISE);
+    }
+
+    @GameTest(maxTicks = 1400)
+    public void jogoReachesYouHimself(GameTestHelper h) {
+        reaches(h, ModEntities.JOGO, Act.SWARM, Act.TOUCH, Act.FLAME, Act.STOMP);
     }
 
     @GameTest(maxTicks = 1400)
     public void hanamiReachesYou(GameTestHelper h) {
-        reaches(h, ModEntities.HANAMI, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.BEAM);
+        reaches(h, ModEntities.HANAMI, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.RIDE, Act.CANNON);
     }
 
     @GameTest(maxTicks = 1400)
     public void dagonReachesYou(GameTestHelper h) {
-        reaches(h, ModEntities.DAGON, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.BEAM);
+        reaches(h, ModEntities.DAGON, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.SPEW, Act.DIVE);
+    }
+
+    @GameTest(maxTicks = 1400)
+    public void dagonReachesYouFromTheSea(GameTestHelper h) {
+        reaches(h, ModEntities.DAGON, Act.SWARM, Act.SERPENT, Act.SWIM, Act.PILLAR);
     }
 
     /** Left to itself it has something on its way most of the time, whether they stand close or well off. */
@@ -158,6 +171,88 @@ public class DisasterTests {
     @GameTest(maxTicks = 760)
     public void dagonKeepsAtItFromAfar(GameTestHelper h) {
         keepsAtIt(h, ModEntities.DAGON, 26);
+    }
+
+    /** Hurt enough he says who he is, and is somebody else from then on. */
+    @GameTest(maxTicks = 240)
+    public void dagonIsGivenAName(GameTestHelper h) {
+        Bout b = bout(h, ModEntities.DAGON);
+        h.assertTrue(b.it.form() == 0, "Not yet");
+        float small = b.it.getBbHeight();
+        b.it.setHealth(b.it.getMaxHealth() * 0.6f);
+        b.it.setMinds(true);
+        b.it.set(Act.WATCH, 2, "");
+        h.onEachTick(() -> {
+            // (Until it has been struck it leaves these players alone.)
+            if (b.it.form() == 0 && b.it.act() == Act.WATCH) hit(h, b.it, b.p);
+            if (b.it.form() == 0) return;
+            h.assertTrue(b.it.getBbHeight() > small + 0.5f, "As large as he was: " + b.it.getBbHeight());
+            b.p.discard();
+            b.it.discard();
+            h.succeed();
+        });
+    }
+
+    /** Shut up in its roots hardly anything gets to it; but that can be broken, and then it is open. */
+    @GameTest(maxTicks = 120)
+    public void hanamisShellBreaks(GameTestHelper h) {
+        Bout b = bout(h, ModEntities.HANAMI);
+        b.it.set(Act.WARD);
+        int[] n = {0};
+        h.runAfterDelay(14, () -> {
+            float lost = hit(h, b.it, b.p);
+            h.assertTrue(b.it.act() == Act.WARD && lost < 3, "It holds: " + lost);
+            while (b.it.act() == Act.WARD && n[0]++ < 12) hit(h, b.it, b.p);
+            h.assertTrue(b.it.act() == Act.SPENT, "Broken, after " + n[0] + ": " + b.it.act());
+            b.p.discard();
+            b.it.discard();
+            h.succeed();
+        });
+    }
+
+    /** His hand has been on you: that goes off. Unless you get to him first. */
+    private static void touched(GameTestHelper h, boolean hits) {
+        Bout b = bout(h, ModEntities.JOGO);
+        b.it.does(Act.TOUCH, "");
+        float[] had = {0};
+        h.runAfterDelay(Act.TOUCH.beats[1] + 6, () -> {
+            had[0] = b.them.getHealth();
+            h.assertTrue(b.it.distanceTo(b.them) < 3.4, "Past them: " + b.it.distanceTo(b.them));
+            if (hits) hit(h, b.it, b.p);
+        });
+        h.runAfterDelay(Act.TOUCH.beats[1] + dev.rick.jjk.disaster.Jogo.BRAND + 12, () -> {
+            h.assertTrue(hits == b.them.getHealth() >= had[0], "Had " + had[0] + ", has " + b.them.getHealth());
+            b.p.discard();
+            b.it.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 120)
+    public void whatJogosHandLeavesGoesOff(GameTestHelper h) {
+        touched(h, false);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void hitHimAndItDoesNot(GameTestHelper h) {
+        touched(h, true);
+    }
+
+    /** At the last it bares that arm, and then it uses it; and then it has nothing left. */
+    @GameTest(maxTicks = 420)
+    public void hanamiBaresItsArm(GameTestHelper h) {
+        Bout b = bout(h, ModEntities.HANAMI);
+        b.it.does(Act.UNVEIL, "");
+        h.runAfterDelay(Act.UNVEIL.ticks + 4, () -> {
+            h.assertTrue(b.it.form() == 1, "Bare");
+            b.it.does(Act.CANNON, "");
+        });
+        h.runAfterDelay(Act.UNVEIL.ticks + Act.CANNON.ticks + 12, () -> {
+            h.assertTrue(b.it.act() == Act.SPENT && b.them.getHealth() < b.them.getMaxHealth(), "Spent: " + b.it.act() + ", and they had it: " + b.them.getHealth());
+            b.p.discard();
+            b.it.discard();
+            h.succeed();
+        });
     }
 
     /** It is hurt the more while it has nothing left. */

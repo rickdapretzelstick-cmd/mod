@@ -34,7 +34,15 @@ public final class Hazard {
         /** Out of the sky. */
         FALL(66, 6),
         /** It stays there a while. */
-        FIELD(16, 130);
+        FIELD(16, 130),
+        /** A mouth at {@code at}, and what comes out of it, level, as far as {@code way} is long; {@code size}: half across. */
+        JET(24, 16),
+        /** It hangs in the air, and then it is all points. {@code size}: how far those go. */
+        BURR(26, 12),
+        /** One great long thing, in and out of the ground, over all of {@code way} ({@link #winds}). {@code size}: half across. */
+        SERPENT(14, 0),
+        /** All of it at once, along {@code way}; {@code size}: half across. */
+        BLAST(0, 8);
 
         /** Until it does anything, and for how long it does (ticks; 0: as long as it takes to get there). */
         public final int wait, lasts;
@@ -45,7 +53,9 @@ public final class Hazard {
         }
     }
 
-    public static final double LINE_FAST = 0.85, RING_FAST = 0.5, WAVE_FAST = 0.5, FLY_FAST = 0.72;
+    public static final double LINE_FAST = 0.85, RING_FAST = 0.5, WAVE_FAST = 0.5, FLY_FAST = 0.72, SERPENT_FAST = 0.9;
+    /** How long that one is. */
+    public static final double SERPENT_LONG = 8;
     /** As high as a ring is, a line, and a wave. */
     public static final double RING_HIGH = 0.85, LINE_HIGH = 2.4, WAVE_HIGH = 3.2, COLUMN_HIGH = 6;
 
@@ -88,6 +98,7 @@ public final class Hazard {
             case LINE -> Mth.ceil(way.length() / LINE_FAST);
             case WAVE -> Mth.ceil(way.length() / WAVE_FAST);
             case RING -> Mth.ceil(size / RING_FAST);
+            case SERPENT -> Mth.ceil((way.length() + SERPENT_LONG) / SERPENT_FAST);
             case FLY -> Math.max(6, Mth.ceil(way.length() / FLY_FAST));
             default -> k.lasts;
         };
@@ -100,6 +111,26 @@ public final class Hazard {
         // (Insects and fish don't fly straight: out to one side, each its own, and in again.)
         double out = Math.sin(Math.PI * k) * wide * Math.sin(seed * 2.4), up = 4 * high * k * (1 - k) + (e == Element.WOOD ? 0 : Math.sin(k * 14 + seed) * 0.16 * (1 - k));
         return at.add(way.scale(k)).add(side.scale(out)).add(0, up, 0);
+    }
+
+    /** Where that is which is {@code s} along: to one side and the other, and over and under. {@code at}, and so what comes out, is on the ground. */
+    public static Vec3 winds(Vec3 at, Vec3 way, int seed, double s) {
+        double far = way.length(), k = s / far, near = Mth.clamp(1 - Math.abs(k - 0.5) * 2.2, 0, 1);
+        Vec3 dir = way.scale(1 / far), side = new Vec3(-dir.z, 0, dir.x);
+        // (Three times up; and the middle one goes over where you are.)
+        return at.add(dir.scale(s)).add(side.scale(Math.sin(k * Math.PI * 2) * 2.6 * ((seed & 1) == 0 ? 1 : -1))).add(0, 2.9 * Math.sin(k * Math.PI * 3 + Math.PI) * (0.6 + 0.4 * near) * (Math.sin(k * Math.PI * 3 + Math.PI) < 0 ? 0.55 : 1) + 0.5, 0);
+    }
+
+    /** Between coming and going, what one of them has sent for hangs about it: the {@code i}th of {@code n}, {@code t} ticks on. */
+    public static Vec3 orbits(Element e, Vec3 at, double high, int i, int n, float t) {
+        float out = 1 - (1 - Mth.clamp((t - i * 1.5f) / 14, 0, 1)) * (1 - Mth.clamp((t - i * 1.5f) / 14, 0, 1)), a = Mth.TWO_PI * i / n + t * (e == Element.FIRE ? 0.13f : 0.17f);
+        if (e == Element.FIRE) return at.add(Math.cos(a) * 1.9 * out, high * 1.02 + 0.7 * out + 0.25 * Math.sin(t * 0.4 + i * 2), Math.sin(a) * 1.9 * out);
+        return at.add(Math.cos(a) * 2.3 * out, high * 0.5 + 0.55 * Math.sin(a * 2 + i) * out, Math.sin(a) * 2.3 * out);
+    }
+
+    /** Until the first of those goes, and between one and the next. */
+    public static int goes(Element e, int i) {
+        return e == Element.FIRE ? 32 + 9 * i : 30 + 6 * i;
     }
 
     /** The ground at or under a place, from a little over it; or the place, if there is none. */
@@ -170,11 +201,41 @@ public final class Hazard {
                     gets(level, e, out(e, at));
                 }
             }
+            case JET -> {
+                if (t < 1 || t > kind.lasts - 3) return;
+                along(level, Math.min(1, t / 4.0), size);
+            }
+            case BURR -> {
+                if (t > 4) return;
+                for (LivingEntity e : near(level, new AABB(at, at).inflate(size + 1))) if (e.getBoundingBox().getCenter().distanceTo(at) < size + 0.4) gets(level, e, out(e, at));
+            }
+            case SERPENT -> {
+                double head = t * SERPENT_FAST;
+                for (double s = head; s > head - SERPENT_LONG * 0.7; s -= 0.9) {
+                    if (s < 0 || s > way.length()) continue;
+                    Vec3 p = winds(at, way, id, s);
+                    if (p.y < at.y - 0.6) continue;
+                    for (LivingEntity e : near(level, new AABB(p, p).inflate(size + 0.3))) gets(level, e, way.normalize());
+                }
+            }
+            case BLAST -> {
+                if (t == 0) along(level, 1, size);
+            }
             case FIELD -> {
                 if (t % 10 != 0) return;
                 had.clear();
                 for (LivingEntity e : near(level, new AABB(at, at).inflate(size, 2.5, size))) if (e.position().subtract(at).horizontalDistance() < size) by.dwells(level, this, e);
             }
+        }
+    }
+
+    /** Everybody on that line, up to {@code k} of the way down it. */
+    private void along(ServerLevel level, double k, double wide) {
+        Vec3 dir = way.normalize(), end = at.add(way.scale(k));
+        for (LivingEntity e : near(level, new AABB(at, end).inflate(wide + 0.5))) {
+            Vec3 m = e.getBoundingBox().getCenter().subtract(at);
+            double on = m.dot(dir);
+            if (on > -0.3 && on < way.length() * k + 0.5 && m.subtract(dir.scale(on)).length() < wide + e.getBbWidth() / 2 + 0.25) gets(level, e, Disaster.flat(dir));
         }
     }
 

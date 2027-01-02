@@ -242,6 +242,21 @@ public final class BbModel {
         for (Group g : roots) draw(base, buf, g, m, pose, light, argb, overlay, unshaded);
     }
 
+    /** As above, each bone into a place of its own. */
+    public void render(PoseStack.Pose base, java.util.function.Function<String, VertexConsumer> into, Posing pose, int light, int argb) {
+        Matrix4f m = new Matrix4f();
+        for (Group g : roots) draw(base, into, g, m, pose, light, argb);
+    }
+
+    private void draw(PoseStack.Pose base, java.util.function.Function<String, VertexConsumer> into, Group g, Matrix4f parent, Posing pose, int light, int argb) {
+        float[] size = pose.scale(g.name);
+        if (size != null && Math.max(Math.abs(size[0]), Math.max(Math.abs(size[1]), Math.abs(size[2]))) < 0.01f) return;
+        Matrix4f m = new Matrix4f(parent);
+        apply(m, g, pose);
+        if (!g.cubes.isEmpty()) faces(base, into.apply(g.name), g.flat(), m, pose.warp(g.name), pose.gone(g.name), light, argb, OverlayTexture.NO_OVERLAY, true);
+        for (Group child : g.children) draw(base, into, child, m, pose, light, argb);
+    }
+
     private void draw(PoseStack.Pose base, VertexConsumer buf, Group g, Matrix4f parent, Posing pose, int light, int argb, int overlay, boolean unshaded) {
         // (Shrunk to nothing: not there.)
         float[] size = pose.scale(g.name);

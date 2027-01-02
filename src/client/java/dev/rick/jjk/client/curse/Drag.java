@@ -12,7 +12,7 @@ import org.joml.Vector3f;
  * A smear frame for one part of something: that part is where it is, and it is still where it was, and it is everything in between. How it got
  * from the one to the other is two matrices, so that an arm that swung is drawn round, and a body that went across a room is drawn across it.
  */
-final class Drag implements VertexConsumer, Moves {
+public final class Drag implements VertexConsumer, Moves {
     /** How high a band is, how far a part reaches either way from its middle, and from how far on it is smeared at all, and altogether (blocks). */
     private static final float BAND = 0.08f, HALF = 0.2f, LEAST = 0.22f, FULL = 0.55f;
 
@@ -33,14 +33,14 @@ final class Drag implements VertexConsumer, Moves {
     }
 
     /** {@code half}, {@code before}: from where anything of it is now to where that was; {@code mid}: its middle. {@code out} itself if it hardly moved. */
-    static VertexConsumer of(VertexConsumer out, Matrix4f half, Matrix4f before, Vector3f mid, int seed) {
+    public static VertexConsumer of(VertexConsumer out, Matrix4f half, Matrix4f before, Vector3f mid, int seed) {
         Vector3f d = before.transformPosition(new Vector3f(mid)).sub(mid);
         float far = d.length();
         if (far < LEAST || far > 9) return out;
         return new Drag(out, half, before, mid, d.div(far), Math.min(1, (far - LEAST) / (FULL - LEAST)), seed);
     }
 
-    static boolean moved(Matrix4f before, Vector3f mid) {
+    public static boolean moved(Matrix4f before, Vector3f mid) {
         return before.transformPosition(new Vector3f(mid)).distance(mid) >= LEAST;
     }
 

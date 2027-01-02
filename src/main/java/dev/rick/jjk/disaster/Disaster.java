@@ -1,6 +1,7 @@
 package dev.rick.jjk.disaster;
 
 import dev.rick.jjk.bearer.Blows;
+import dev.rick.jjk.bearer.Route;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.combat.AttackTag;
 import dev.rick.jjk.core.combat.Combat;
@@ -52,14 +53,19 @@ import java.util.Set;
  */
 public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     public static final double SEES = 56;
-    /** Between one hand and the next of a {@link Act#VOLLEY}; until when a {@link Act#BEAM} pours, and how far. */
-    public static final int BEAT = 5, POURED = 72;
-    public static final double REACH = 34, WIDE = 1.1;
+    /** How far off it can still get you with what goes straight; how far a flame goes ({@link Act#FLAME}), and how wide it is to either side (degrees). */
+    public static final double REACH = 34, FLAME_FAR = 8.5, FLAME_WIDE = 15;
+    /** When a flame ends, and how far to either side it starts and stops. */
+    public static final int FLAMED = 54, FLAME_FROM = 52;
     /** How much is left when it gets serious, when it opens its domain, and when it stops holding back. */
     public static final float SERIOUS = 0.67f, OPENS = 0.48f, LAST = 0.26f;
 
     private static final EntityDataAccessor<Integer> WATCHED = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT), ACT = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT),
-            STAGE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT), TURN = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT);
+            STAGE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT), TURN = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT),
+            /** What it is by now: {@link Hanami} with its arm bare, {@link Dagon} with a name. */
+            FORM = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT),
+            /** How often it has been in one place and then in another. */
+            GONE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> AIM_X = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT), AIM_Y = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT),
             /** Whatever it is that builds up in it: {@link Jogo}'s temper, how much is left of {@link Hanami}'s boughs. */
             GAUGE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT), WHOLE = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT);
@@ -81,6 +87,10 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     protected boolean opened;
     /** Client: when this act began (its own ticks). */
     public int began;
+    /** Client: how often it has done that, when it last did, and from where. */
+    public int gone, goneAt;
+    public Vec3 goneFrom = Vec3.ZERO;
+    private Vec3 wasAt = Vec3.ZERO;
 
     protected Disaster(EntityType<? extends Disaster> type, Level level) {
         super(type, level);
@@ -124,6 +134,8 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         b.define(ACT, 0);
         b.define(STAGE, 1);
         b.define(TURN, 0);
+        b.define(FORM, 0);
+        b.define(GONE, 0);
         b.define(AIM_X, 0f);
         b.define(AIM_Y, 0f);
         b.define(GAUGE, 0f);
@@ -135,6 +147,18 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         super.onSyncedDataUpdated(key);
         // (TURN: the same thing twice running is still twice.)
         if (TURN.equals(key)) began = tickCount;
+        if (FORM.equals(key)) refreshDimensions();
+        if (!GONE.equals(key) || !level().isClientSide() || tickCount == 0) return;
+        // (There is no way in between: it doesn't glide there.)
+        var glides = getInterpolation();
+        if (glides.hasActiveInterpolation()) {
+            setPos(glides.target().position());
+            glides.cancel();
+        }
+        setOldPosAndRot();
+        gone++;
+        goneAt = tickCount;
+        goneFrom = wasAt;
     }
 
     public Act act() {
@@ -153,6 +177,14 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     /** 1 sure of itself, 2 serious, 3 with nothing left to lose. */
     public int stage() {
         return entityData.get(STAGE);
+    }
+
+    public int form() {
+        return entityData.get(FORM);
+    }
+
+    public void form(int to) {
+        entityData.set(FORM, to);
     }
 
     public float gauge() {
@@ -227,10 +259,54 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         glide(position().add(flat(position().subtract(who.position())).yRot((getRandom().nextFloat() - 0.5f) * 1.8f).scale(by)));
     }
 
+    // ---------------------------------------------------------------- what it has set going that is not a place
+
+    private record Later(int at, Runnable what) {}
+
+    private final List<Later> later = new ArrayList<>();
+
+    /** That, in so many ticks; unless it is done for by then. */
+    protected void later(int ticks, Runnable what) {
+        later.add(new Later(tickCount + ticks, what));
+    }
+
+    private int round, went, roundSince;
+    @Nullable private Hazard.Blow bites;
+    private double bitesWide;
+
+    /** How many are still about it ({@link Hazard#orbits}). */
+    public int about() {
+        return round - went;
+    }
+
+    /** So many of them come, hang about it, and then go for you one by one, whatever it is doing by then. */
+    protected void calls(ServerLevel level, int n, double wide, Hazard.Blow b) {
+        round = n;
+        went = 0;
+        roundSince = tickCount;
+        bites = b;
+        bitesWide = wide;
+        Fx.play(level, "dis_orbit_" + element().id, position(), Vec3.ZERO, n, getId());
+    }
+
+    private void loses(ServerLevel level) {
+        if (about() > 0) Fx.play(level, "dis_orbitend_" + element().id, position(), Vec3.ZERO, 1, getId());
+        round = went = 0;
+    }
+
+    private void sends(ServerLevel level, LivingEntity who) {
+        int t = tickCount - roundSince;
+        while (about() > 0 && t >= Hazard.goes(element(), went)) {
+            Vec3 from = Hazard.orbits(element(), position(), getBbHeight(), went, round, t), at = soon(who, from.distanceTo(who.position()) / Hazard.FLY_FAST * 0.7).add(0, who.getBbHeight() * 0.55, 0);
+            went++;
+            if (bites != null) sets(level, Hazard.Kind.FLY, from, at.subtract(from), bitesWide, bites);
+        }
+    }
+
     private void settle() {
         // (It has had its rest already, if all it did was move or talk.)
         boolean idle = act() == Act.GLIDE || act() == Act.TAUNT || act() == Act.LAUGH;
-        rest = idle ? 3 + getRandom().nextInt(4) : switch (stage()) { case 1 -> 14; case 2 -> 8; default -> 5; } + getRandom().nextInt(10);
+        rest = idle ? 2 + getRandom().nextInt(4) : switch (stage()) { case 1 -> 14; case 2 -> 8; default -> 5; } + getRandom().nextInt(10);
         set(Act.WATCH, rest, "");
     }
 
@@ -259,7 +335,12 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     @Override
     public void tick() {
         super.tick();
+        wasAt = position();
         if (!(level() instanceof ServerLevel level)) return;
+        for (Later l : List.copyOf(later)) if (l.at <= tickCount) {
+            later.remove(l);
+            if (!finished && !down()) l.what.run();
+        }
         for (Hazard h : List.copyOf(hazards)) h.tick(level);
         hazards.removeIf(h -> h.over);
         // Nobody keeps one of these standing about for long: what holds it, it has out of its way again.
@@ -288,6 +369,8 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             if (a != Act.WATCH) set(Act.WATCH);
             if (left < 1) left = 20;
         } else {
+            if (down()) loses(level);
+            else sends(level, who);
             double far = who.position().subtract(position()).horizontalDistance();
             if (a == Act.ENTER) enters(who);
             else works(level, who, a);
@@ -332,7 +415,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         int s = w <= LAST ? 3 : w <= SERIOUS ? 2 : 1;
         if (s > stage()) {
             entityData.set(STAGE, s);
-            set(Act.RAGE);
+            turns(level, s);
             return;
         }
         if (!opened && w <= OPENS && JJKConfig.get().disasters.domains && DomainManager.ownedBy(this) == null && far < 18) {
@@ -342,7 +425,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         }
         if (s == 3 && lastIn <= 0) {
             lastIn = 700;
-            set(Act.RAISE, lasted ? "" : "first");
+            last(level, who, !lasted);
             lasted = true;
             return;
         }
@@ -357,7 +440,18 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         if (act() == Act.WATCH && left <= 0) left = 10;
     }
 
-    private void works(ServerLevel level, LivingEntity who, Act a) {
+    /** It gets serious, and lets you know. */
+    protected void turns(ServerLevel level, int stage) {
+        set(Act.RAGE);
+    }
+
+    /** The one thing it has been saving. */
+    protected void last(ServerLevel level, LivingEntity who, boolean first) {
+        set(Act.RAISE, first ? "first" : "");
+    }
+
+    /** All of an act, and not only when it lands. */
+    protected void works(ServerLevel level, LivingEntity who, Act a) {
         switch (a) {
             case SIGN -> {
                 if (did == 1) dev.rick.jjk.core.domain.DomainCinematics.opening(this, domain(), a.lands);
@@ -366,13 +460,8 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
                     DomainManager.expand(this, domain());
                 }
             }
-            case VOLLEY -> {
-                int n = (did - a.lands) / BEAT;
-                if (did >= a.lands && (did - a.lands) % BEAT == 0 && n < 4) lands(level, who, n);
-            }
-            case BEAM -> pours(level, who);
             default -> {
-                if (a.lands > 0 && did == a.lands) lands(level, who, 0);
+                if (a != Act.GLIDE && a != Act.DIVE) for (int i = 0; i < a.beats.length; i++) if (did == a.beats[i] && act() == a) lands(level, who, i);
             }
         }
     }
@@ -382,12 +471,9 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void moves(ServerLevel level, @Nullable LivingEntity who) {
         Act a = act();
         Vec3 v = Vec3.ZERO;
-        double over = down() ? 0 : hover();
+        double over = down() ? 0 : Math.max(hover(), lifts(a));
         if (a == Act.GLIDE) {
-            Vec3 d = to.subtract(position()).multiply(1, 0, 1);
-            double fast = Math.min(d.length(), 0.85 * Math.min(1, did / 3.0));
-            if (d.length() < 0.6 || horizontalCollision && did > 2) left = Math.min(left, 1);
-            else v = d.normalize().scale(fast);
+            if (did == a.lands) slips(level, to);
         } else if (a == Act.DIVE && who != null) {
             v = dives(level, who);
             if (act() == Act.DIVE && v != null) {
@@ -395,18 +481,68 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
                 return;
             }
             v = Vec3.ZERO;
+        } else if (a == Act.RIDE && did > a.lands && did < a.ticks - 12) {
+            v = rides();
+        } else if (a == Act.COMBO && who != null && coming(a) > 0 && coming(a) <= 5) {
+            Vec3 d = who.position().subtract(position()).multiply(1, 0, 1);
+            if (d.length() > 2.0) v = d.normalize().scale(Math.min(0.55, (d.length() - 1.8) / coming(a)));
         } else if (did <= 4 && (a == Act.PALM || a == Act.SWAT) && who != null) {
             // (The last step into it.)
             Vec3 d = who.position().subtract(position()).multiply(1, 0, 1);
             if (d.length() > 1.9) v = d.normalize().scale(Math.min(0.9, (d.length() - 1.7) / (5 - did)));
         }
         Vec3 from = position(), g = Hazard.ground(level, from, 0.6, 12);
+        // (It never goes over an edge because it was after somebody.)
+        if (v.lengthSqr() > 0 && g != from && drops(level, from.add(v.normalize().scale(1.2 + v.length() * 2)))) v = Vec3.ZERO;
         // (So high up that there is no ground to be found: down, and not ever further up.)
         double up = g == from ? -4 : g.y + over - getY();
         // (Over an edge it comes down like anybody.)
         double vy = Math.abs(up) < 0.02 ? 0 : Mth.clamp(up * 0.35, down() ? -0.7 : -0.45, 0.4);
+        if (lifts(a) > 0) vy = Mth.clamp(up * 0.3, -0.45, 0.55);
         setDeltaMovement(v.x, vy, v.z);
         resetFallDistance();
+    }
+
+    /** Whether there is nothing there to stand on, or a long way down to it. */
+    private static boolean drops(ServerLevel level, Vec3 at) {
+        return Hazard.ground(level, at.add(0, 0.5, 0), 1, 7).equals(at.add(0, 0.5, 0));
+    }
+
+    /** How many ticks it is to the next of an act's blows; 0: there are no more. */
+    private int coming(Act a) {
+        for (int b : a.beats) if (b >= did) return b - did + 1;
+        return 0;
+    }
+
+    /** How far off the ground it takes itself for that. */
+    protected double lifts(Act a) {
+        return 0;
+    }
+
+    protected Vec3 rides() {
+        return Vec3.ZERO;
+    }
+
+    /**
+     * It is there. Nobody sees it go, but it went round whatever is in the way ({@link Route}), and how is told to everybody, who see it that long for
+     * a moment. Whether there was a way.
+     */
+    protected boolean slips(ServerLevel level, Vec3 where) {
+        Vec3 from = position();
+        for (double k = 1; k > 0.15; k -= 0.17) {
+            Vec3 at = Hazard.ground(level, from.lerp(where, k), 2.2, 6);
+            at = at.add(0, hover(), 0);
+            if (at.distanceTo(from) < 0.8 || drops(level, at) || !level.noCollision(this, getType().getDimensions().makeBoundingBox(at.add(0, 0.05, 0)).deflate(0.1))) continue;
+            Vec3 a = from.add(0, -hover(), 0), b = at.add(0, -hover(), 0);
+            if (Route.find(level, Route.between(level, this, a, b), a, b) == null) continue;
+            setPos(at);
+            setOldPosAndRot();
+            setDeltaMovement(Vec3.ZERO);
+            needsSync = true;
+            entityData.set(GONE, entityData.get(GONE) + 1);
+            return true;
+        }
+        return false;
     }
 
     /** Up over your head, and a moment there; and down. */
@@ -431,11 +567,20 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void faces(@Nullable LivingEntity who, Act a) {
         if (who == null || a == Act.DOWN || a == Act.SPENT || a == Act.REEL) return;
         // Once it is on its way it goes where it was going.
-        boolean set = a.lands > 0 && did > a.lands - 4 && a != Act.VOLLEY && a != Act.RAISE && a != Act.BEAM && a != Act.STOMP;
+        int next = coming(a);
+        boolean set = switch (a) {
+            case VOLLEY, RAISE, STOMP, SWARM, WARD, PILLAR, GLIDE, EVOLVE, SPEW -> false;
+            case TOUCH -> did >= a.lands;
+            case RIDE -> did > 6;
+            case COMBO, SWIM -> next == 0 || next < 3;
+            case CANNON, FLAME -> false;
+            default -> a.lands > 0 && did > a.lands - 4;
+        };
         if (set) return;
         Vec3 d = who.position().subtract(position());
-        float yaw = a == Act.BEAM && did > 6 ? entityData.get(AIM_Y) : (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
-        setYRot(Mth.approachDegrees(getYRot(), yaw, a == Act.GLIDE ? 30 : 14));
+        boolean aimed = a == Act.CANNON && did > 6 || a == Act.FLAME && did >= a.lands - 6;
+        float yaw = aimed ? entityData.get(AIM_Y) : (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+        setYRot(Mth.approachDegrees(getYRot(), yaw, a == Act.GLIDE || a == Act.SWIM ? 60 : aimed || a == Act.COMBO ? 24 : 14));
         setYBodyRot(getYRot());
         setYHeadRot(getYRot());
     }
@@ -446,7 +591,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         return Vec3.directionFromRotation(0, getYRot());
     }
 
-    protected static Vec3 flat(Vec3 v) {
+    static Vec3 flat(Vec3 v) {
         v = v.multiply(1, 0, 1);
         return v.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : v.normalize();
     }
@@ -473,7 +618,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     }
 
     public int hazards() {
-        return hazards.size();
+        return hazards.size() + about();
     }
 
     /** That gets them. Whether it went in. {@code hand}: by its own hand, and not by what it set going. */
@@ -520,31 +665,14 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? REACH : hit.getLocation().distanceTo(from);
     }
 
-    protected Hazard.Blow beam() {
-        return new Hazard.Blow(2, 0.5, 0.02, 0.5f, getType().builtInRegistryHolder().key().identifier().getPath() + "_beam");
+    /** It looks that way, or comes round to it by so many degrees at most. */
+    protected void aims(Vec3 d, float by) {
+        aims((float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG), (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), by);
     }
 
-    /** It comes round after you, but slower than you can go. */
-    private void pours(ServerLevel level, LivingEntity who) {
-        Vec3 mid = who.position().add(0, who.getBbHeight() * 0.55, 0), from = palms(position(), did < 8 ? flat(who.position().subtract(position())) : aim()), d = mid.subtract(from);
-        float x = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG), y = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), by = did < 8 ? 180 : did < Act.BEAM.lands - 6 ? 4 : did < Act.BEAM.lands + 3 ? 0 : 1.7f;
+    protected void aims(float x, float y, float by) {
         entityData.set(AIM_X, Mth.approachDegrees(entityData.get(AIM_X), x, by));
         entityData.set(AIM_Y, Mth.approachDegrees(entityData.get(AIM_Y), y, by));
-        if (did < Act.BEAM.lands || did >= POURED) return;
-        Vec3 aim = aim();
-        from = palms(position(), aim);
-        double far = clear(from, aim);
-        if (did % 6 == 2 && far < REACH - 0.1) dev.rick.jjk.util.Destruction.sphere(level, from.add(aim.scale(far + 0.3)), 1.3, 6, 60, this, s -> true, "finger_bearer");
-        if ((did - Act.BEAM.lands) % 5 != 1) return;
-        Hazard.Blow b = beam();
-        boolean end = did >= POURED - 5;
-        if (end) b = new Hazard.Blow(b.damage() * 2, 1.5, 0.45, 1.2f, b.source());
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from.add(aim.scale(far))).inflate(WIDE), e -> e != this && e.isAlive())) {
-            Vec3 m = e.getBoundingBox().getCenter().subtract(from);
-            double along = m.dot(aim);
-            if (along < 0 || along > far + 0.5 || m.subtract(aim.scale(along)).length() > WIDE + e.getBbWidth() / 2) continue;
-            strikes(level, e, b, flat(aim), false);
-        }
     }
 
     /** It sits this one out: here it is. */
@@ -572,6 +700,8 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         if (fatal) {
             setHealth(1);
             hazards.clear();
+            later.clear();
+            loses(level);
             DomainInstance d = DomainManager.ownedBy(this);
             if (d != null) DomainManager.cancel(d, DomainInstance.EndReason.CANCELLED);
             set(Act.DOWN);

@@ -16,14 +16,22 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 - The first time you ever see one the camera goes up it from its feet to its face. Only then.
 - Everything is announced on the ground where it will be (`Hazard`, `mark`), for as long as its `wait`. Rings and low lines can be jumped, everything can be blocked.
 - **Phases** by health: it plays (above 67%), it means it (67%), all it has (26%). Each begins with a rage that throws you back. At 48% it opens its domain, once.
-- **Openings.** After a beam, the sky falling, or losing its domain it is `SPENT` for some seconds: head down, and hurt 1.4 times as much. Anything that holds it is shaken off after 14 ticks otherwise, so that nobody can keep it standing.
+- **Openings.** After the cannon, the sky falling, or losing its domain it is `SPENT` for some seconds: head down, and hurt 1.4 times as much. Anything that holds it is shaken off after 14 ticks otherwise, so that nobody can keep it standing.
 - **In the domain** there is a sure hit every so often (half behind a guard). Take 9% of its health in there, or beat it with a domain of your own, and it is gone.
 - The Hush gives its colours back for as long as one of them is awake near you (`client/hush/HushLook`), and they have their own from the first.
 - It never does the same thing twice running, and moving or talking is rest enough (`DisasterTests` lets each fight by itself and holds it to that).
 - At nothing it kneels, and then goes: to embers, petals or water.
 
-**What each does** (the show's): Jogo: volcano cones under you, ember insects, fire from his palms, a stream, Maximum: Meteor. Hanami: roots in lines and walls, wooden balls, cursed buds, the field of flowers, the cannon at its shoulder. Dagon: shikigami fish in swarms, waves, pillars of water, a jet, and the dive.
+**What each does.** Nothing is shared between them but how they stand, throw and are hurt; there is no beam.
 
-**How they are made.** `tools/disaster_body.py` is the body they share, `tools/voxel_jogo.py`, `voxel_hanami.py`, `voxel_dagon.py` each of them (`--sheet out.png 0,-40`); `tools/disaster_moves.py` how they move; `client/disaster/DisasterRenderer` what goes on by itself (breath, looks, hair, steam), `DisasterFx` what they send, `client/render/DisasterRooms` the inside of the domains. Sounds and music: `tools/gen_disaster_sounds.py` (CC0 recordings). The places: `tools/gen_disaster_lairs.py`.
+| | Its own | Answer |
+|---|---|---|
+| **Jogo** | `SWARM` ember insects out of his crater that hang about him and go for you one by one, whatever he is doing; `TOUCH` past you, his hand on your shoulder, and 34 ticks later it goes off; `JETS` a snap, and mouths open beside you; `FLAME` one palm, short and wide, swept across; lava that stays where it ran; `RAISE` he goes up on the fire under his boots: Maximum: Meteor | Hit him and the brand goes out. Every blow makes him hotter: at the top he erupts (crater and both ears) and has nothing left |
+| **Hanami** | `RIDE` on the crest of its roots, through you; burrs that hang in the air and are all spikes; `COMBO` three, from the floor up; flowers, and then it is behind you; `WARD` shut in its roots, then out of them; `UNVEIL` and `CANNON` the arm under the cloth, one shot | Break the shell and it is spent. Hit its boughs (the face). The cannon stops following 7 ticks before it goes |
+| **Dagon** | First the womb: `SPEW`, slaps, small waves. At 67% `EVOLVE`: he has a name. Then `SWARM` a shoal that guards him (30% less) until it is sent; `SWIM` three blows from three sides; `SERPENT` in and out of the ground; `PILLAR` walls of water that fall outward; `DIVE` | He is spent after a dive that misses |
+
+**How fast they are.** They don't run. `Disaster.slips` puts one somewhere else along a `Route` round whatever is in the way, `GONE` tells the clients, and `bearer/Phasing` draws it as long as that way for a moment, with its own colours, and what it leaves burning, growing or wet. What strikes is smeared by itself (`curse/Drag`): each arm is where it is, where it was, and everywhere between.
+
+**How they are made.** `tools/disaster_body.py` is the body they share, `tools/voxel_jogo.py`, `voxel_hanami.py`, `voxel_dagon.py` (and `voxel_dagon_husk.py`, what he is at first) each of them (`--sheet out.png 0,-40`); `tools/disaster_moves.py` how they move; `client/disaster/DisasterRenderer` what goes on by itself (breath, looks, hair, steam), `DisasterFx` what they send, `client/render/DisasterRooms` the inside of the domains. Sounds and music: `tools/gen_disaster_sounds.py` (CC0 recordings). The places: `tools/gen_disaster_lairs.py`.
 
 `disasters` in the config: health of each, damage, domains on or off and how long, hearts.

@@ -2,6 +2,8 @@ package dev.rick.jjk.disaster;
 
 import dev.rick.jjk.disaster.Hazard.Blow;
 import dev.rick.jjk.disaster.Hazard.Kind;
+import dev.rick.jjk.core.combat.Targeting;
+import dev.rick.jjk.core.fx.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -13,14 +15,20 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The volcano. He keeps his hands in his sleeves and lets the ground burn you: insects that burst, mouths that open in whatever you stand on,
- * lava along the floor. And he can't take being hit: every blow makes him hotter ({@link #gauge}), until it goes off, out of the top of his head.
+ * The volcano. He keeps his hands to himself and lets the ground burn you: insects out of his crater that hang about him screaming until it is their
+ * turn, mouths that open in the floor and in the walls beside you, lava that stays where it ran. When he does come it is past you, too fast to see, and
+ * his hand has been on your shoulder ({@link Act#TOUCH}): what that leaves on you goes off, unless he is made to think of something else first.
+ * And he can't take being hit: every blow makes him hotter ({@link #gauge}), until it goes off, out of the top of his head and both his ears.
  * After that there is nothing in him for a while. So: get at him, make him lose his temper, be out of the way when he does, and go back in.
  */
 public class Jogo extends Disaster {
     private static final Blow EMBER = new Blow(4.5f, 0.5, 0.2, 0.7f, "jogo_ember"), MOUTH = new Blow(7, 0.4, 0.9, 1.0f, "jogo_volcano"), LAVA = new Blow(6, 0.6, 0.35, 0.9f, "jogo_lava"),
-            RUN = new Blow(7, 0.9, 0.4, 1.0f, "jogo_fire"), PALM = new Blow(9, 1.9, 0.5, 1.4f, "jogo_palm"), METEOR = new Blow(26, 2.2, 0.8, 2f, "jogo_meteor");
-    private int near;
+            RUN = new Blow(7, 0.9, 0.4, 1.0f, "jogo_fire"), PALM = new Blow(9, 1.9, 0.5, 1.4f, "jogo_palm"), METEOR = new Blow(26, 2.2, 0.8, 2f, "jogo_meteor"),
+            TOUCH = new Blow(11, 1.3, 0.55, 1.4f, "jogo_touch"), JET = new Blow(7, 1.3, 0.3, 1.0f, "jogo_volcano"), FLAME = new Blow(2.6f, 0.25, 0.03, 0.5f, "jogo_flame"), POOL = new Blow(1.6f, 0, 0, 0.3f, "jogo_lava");
+    /** How long it takes what his hand left to go off. */
+    public static final int BRAND = 34;
+    private int near, brand;
+    @Nullable private LivingEntity branded;
 
     public Jogo(EntityType<? extends Jogo> type, Level level) {
         super(type, level);
@@ -38,6 +46,11 @@ public class Jogo extends Disaster {
 
     @Override
     protected float takes(ServerLevel level, DamageSource source, @Nullable Entity by, float amount) {
+        // (That takes some attention, and now you have it.)
+        if (branded != null && amount >= 3) {
+            Fx.play(level, "dis_brandoff_fire", branded.getBoundingBox().getCenter(), Vec3.ZERO, 1, branded.getId());
+            branded = null;
+        }
         if (act() != Act.RAGE) gauge(gauge() + amount / (getMaxHealth() * 0.11f));
         return amount;
     }
@@ -45,6 +58,15 @@ public class Jogo extends Disaster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (branded != null && --brand <= 0) {
+            LivingEntity e = branded;
+            branded = null;
+            if (e.isAlive() && !down()) {
+                Fx.play(level, "dis_burst_fire", e.getBoundingBox().getCenter(), new Vec3(0, 1, 0), 2.6f, -2);
+                // (And whoever is standing by them has some of it.)
+                for (LivingEntity o : level.getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(1.5), o -> o != this && o.isAlive())) strikes(level, o, TOUCH, flat(o.position().subtract(position())), false);
+            }
+        }
         if (act().idle() && tickCount % 20 == 0) gauge(gauge() - 0.01f);
         // (As soon as what he is at is done with.)
         if (minds() && gauge() >= 1 && act() != Act.RAGE && act() != Act.SPENT && act() != Act.DOWN && act() != Act.RAISE && act() != Act.SIGN && (act().idle() || left < 8 || act() == Act.REEL)) does(Act.RAGE, "blows");
@@ -55,19 +77,24 @@ public class Jogo extends Disaster {
     }
 
     @Override
+    protected double lifts(Act a) {
+        // (For that he goes up, on what comes out of the soles of his boots.)
+        return a == Act.RAISE ? 5.5 : 0;
+    }
+
+    @Override
     protected void plans(ServerLevel level, LivingEntity who, double far) {
         int s = stage(), k = getRandom().nextInt(100);
         if (far < 4) {
             // (He has no great love of being this near to anybody.)
             if (++near > 2 || k < 25) {
                 near = 0;
-                Vec3 away = flat(position().subtract(who.position()));
-                away = away.yRot((getRandom().nextFloat() - 0.5f) * 2);
+                Vec3 away = flat(position().subtract(who.position())).yRot((getRandom().nextFloat() - 0.5f) * 2);
                 glide(position().add(away.scale(9)));
                 return;
             }
-            String w = other("palm", "palm", "ring");
-            set(w.equals("palm") ? Act.PALM : Act.STOMP, w);
+            String w = s == 1 ? other("palm", "palm", "ring") : other("palm", "flame", "touch", "ring");
+            set(switch (w) { case "palm" -> Act.PALM; case "flame" -> Act.FLAME; case "touch" -> Act.TOUCH; default -> Act.STOMP; }, w);
             return;
         }
         near = 0;
@@ -75,16 +102,24 @@ public class Jogo extends Disaster {
             glide(who.position().add(flat(position().subtract(who.position())).scale(10)));
             return;
         }
-        String[] of = s == 1 ? new String[] {"embers", "mouth", "mouths", "side"} : new String[] {"embers", "mouths", "chase", "run", "ring", "side", "stream"};
+        String[] of = s == 1 ? new String[] {"embers", "mouth", "jets", "touch", "side"} : new String[] {"embers", "mouths", "chase", "run", "ring", "jets", "touch", "flame", "side"};
         String w = other(of);
+        // (Not while there are some out already.)
+        if (w.equals("embers") && about() > 0) w = s == 1 ? "jets" : "touch";
         switch (w) {
-            case "embers" -> set(Act.VOLLEY, w);
+            case "embers" -> set(Act.SWARM, w);
             case "mouth" -> set(Act.CAST, w);
             case "mouths" -> set(Act.SWEEP, w);
+            case "jets" -> set(Act.JETS, w);
+            case "touch" -> set(Act.TOUCH, w);
             case "chase" -> set(Act.VOLLEY, w);
             case "run" -> set(Act.PUSH, w);
             case "ring" -> set(Act.STOMP, w);
-            case "stream" -> set(Act.BEAM, w);
+            case "flame" -> {
+                // (From close by, or not at all.)
+                slips(level, who.position().add(flat(position().subtract(who.position())).scale(5)));
+                set(Act.FLAME, w);
+            }
             default -> {
                 Vec3 d = position().subtract(who.position()).multiply(1, 0, 1).yRot((getRandom().nextBoolean() ? 1 : -1) * 0.9f);
                 lastWhat = w;
@@ -93,20 +128,74 @@ public class Jogo extends Disaster {
         }
     }
 
+    private int turnsTo = 1;
+    private float middle;
+
+    @Override
+    protected void works(ServerLevel level, LivingEntity who, Act a) {
+        super.works(level, who, a);
+        if (a != Act.FLAME) return;
+        if (did == 1) turnsTo = getRandom().nextBoolean() ? 1 : -1;
+        if (did < a.lands - 5) {
+            Vec3 d = who.position().subtract(position());
+            middle = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+            aims(0, middle - turnsTo * FLAME_FROM, 180);
+            return;
+        }
+        if (did < a.lands || did > FLAMED) return;
+        aims(0, middle + turnsTo * FLAME_FROM * (2 * (did - a.lands) / (float) (FLAMED - a.lands) - 1), 180);
+        if (did % 4 != 0) return;
+        Vec3 from = position().add(0, getBbHeight() * 0.55, 0), aim = aim();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(FLAME_FAR), e -> e != this && e.isAlive())) {
+            Vec3 d = e.getBoundingBox().getCenter().subtract(from);
+            double off = Math.toDegrees(Math.acos(Mth.clamp(flat(d).dot(aim), -1, 1))), wide = FLAME_WIDE + Math.toDegrees(e.getBbWidth() / 2 / Math.max(1, d.horizontalDistance()));
+            if (d.horizontalDistance() > Math.min(FLAME_FAR, clear(from, flat(d)) + 0.5) || Math.abs(d.y) > 2.2 || off > wide) continue;
+            strikes(level, e, FLAME, flat(d), false);
+        }
+    }
+
+    @Override
+    void dwells(ServerLevel level, Hazard h, LivingEntity e) {
+        if (e.getY() - h.at.y < 0.6) strikes(level, e, POOL, flat(e.position().subtract(h.at)), false);
+    }
+
+    /** A mouth beside where they will be, facing them: in the wall there, if there is one. */
+    private void jet(ServerLevel level, LivingEntity who, float round) {
+        Vec3 at = Hazard.ground(level, soon(who, 12), 2, 6).add(0, 1.0, 0), out = Vec3.directionFromRotation(0, round);
+        double far = Math.min(6, clear(at, out) - 0.1);
+        sets(level, Kind.JET, at.add(out.scale(far)), out.scale(-far - 5), 0.8, JET);
+    }
+
     @Override
     protected void lands(ServerLevel level, LivingEntity who, int n) {
         switch (act()) {
-            case VOLLEY -> {
-                if (what.equals("chase")) {
-                    // One after the other, each where you were about to be.
-                    sets(level, Kind.COLUMN, soon(who, 16 + 2 * n), Vec3.ZERO, 1.5, MOUTH);
+            case SWARM -> calls(level, 4 + 2 * stage(), 1.9, EMBER);
+            case TOUCH -> {
+                if (n == 0) {
+                    // Past them, and he has his back to them already.
+                    Vec3 on = flat(who.position().subtract(position()));
+                    if (!slips(level, who.position().add(on.scale(1.9)))) slips(level, who.position().subtract(on.scale(1.7)));
+                    setYRot((float) (Mth.atan2(-on.x, on.z) * Mth.RAD_TO_DEG));
                     return;
                 }
-                for (int i = 0; i < (stage() > 1 ? 2 : 1); i++) {
-                    Vec3 at = soon(who, 9).add(getRandom().nextGaussian() * 0.7, 0.9, getRandom().nextGaussian() * 0.7);
-                    throwsAt(level, at, n % 2 == 0, 2.0, EMBER);
+                LivingEntity e = level.getNearestEntity(LivingEntity.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat().ignoreLineOfSight().range(3.4), this, getX(), getY(), getZ(), getBoundingBox().inflate(3.4));
+                if (who.distanceTo(this) < 3.4) e = who;
+                if (e == null || !Targeting.canTarget(this, e)) return;
+                branded = e;
+                brand = BRAND;
+                Fx.play(level, "dis_brand_fire", e.getBoundingBox().getCenter(), facing(), BRAND, e.getId());
+            }
+            case JETS -> {
+                int k = 1 + stage();
+                float a = getRandom().nextFloat() * 360;
+                for (int i = 0; i < k; i++) {
+                    float turn = a + i * 360f / k + 25 * (getRandom().nextFloat() - 0.5f);
+                    if (i == 0) jet(level, who, turn);
+                    else later(7 * i, () -> jet(level, who, turn));
                 }
             }
+            // One after the other, each where you were about to be.
+            case VOLLEY -> sets(level, Kind.COLUMN, soon(who, 16 + 2 * n), Vec3.ZERO, 1.5, MOUTH);
             case CAST -> sets(level, Kind.COLUMN, soon(who, 12), Vec3.ZERO, 1.9, MOUTH);
             case SWEEP -> {
                 // A row of them, across the way you are going.
@@ -115,7 +204,13 @@ public class Jogo extends Disaster {
             }
             case PUSH -> {
                 int k = stage() > 2 ? 2 : 1;
-                for (int i = -k; i <= k; i++) sets(level, Kind.LINE, position().add(facing().scale(1.2)), facing().yRot(i * 0.42f).scale(19), 1.2, RUN);
+                for (int i = -k; i <= k; i++) {
+                    Vec3 at = position().add(facing().scale(1.2)), way = facing().yRot(i * 0.42f).scale(19);
+                    sets(level, Kind.LINE, at, way, 1.2, RUN);
+                    // And where it ran it stays, here and there.
+                    double q = 0.35 + 0.5 * getRandom().nextDouble();
+                    later((int) (19 * q / Hazard.LINE_FAST), () -> sets(level, Kind.FIELD, at.add(way.scale(q)), Vec3.ZERO, 2.1, POOL));
+                }
             }
             case STOMP -> {
                 sets(level, Kind.RING, position(), Vec3.ZERO, 13, LAVA);
@@ -126,11 +221,11 @@ public class Jogo extends Disaster {
             }
             case PALM -> {
                 swings(level, 3.1, 0.35, PALM);
-                dev.rick.jjk.core.fx.Fx.play(level, "dis_palm_fire", position().add(facing().scale(1.3)).add(0, 1.1, 0), facing(), 1, getId());
+                Fx.play(level, "dis_palm_fire", position().add(facing().scale(1.3)).add(0, 1.3, 0), facing(), 1, getId());
             }
             case RAISE -> sets(level, Kind.FALL, soon(who, 30), Vec3.ZERO, 8.5, METEOR);
             case RAGE -> {
-                dev.rick.jjk.core.fx.Fx.play(level, "dis_rage_fire", position().add(0, getBbHeight(), 0), Vec3.ZERO, what.equals("blows") ? 1.6f : 1, getId());
+                Fx.play(level, "dis_rage_fire", position().add(0, getBbHeight(), 0), facing(), what.equals("blows") ? 1.6f : 1, getId());
                 sets(level, Kind.RING, position(), Vec3.ZERO, 9, LAVA);
                 if (!what.equals("blows")) return;
                 // What goes up comes down.
@@ -141,10 +236,5 @@ public class Jogo extends Disaster {
             }
             default -> {}
         }
-    }
-
-    @Override
-    protected Blow beam() {
-        return new Blow(2.4f, 0.4, 0.02, 0.5f, "jogo_stream");
     }
 }
