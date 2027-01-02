@@ -261,7 +261,7 @@ public class KoGuyTests {
         var at = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3));
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) h.getLevel().getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
         p.snapTo(at.getX() + 0.5, h.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ() + 0.5, 0, 0);
-        h.assertTrue(dev.rick.jjk.curse.Haunts.comes(h.getLevel(), p), "there was room for him");
+        h.assertTrue(dev.rick.jjk.curse.Haunts.comes(h.getLevel(), p, false), "there was room for him");
         var all = h.getLevel().getEntitiesOfClass(KoGuy.class, p.getBoundingBox().inflate(34), e -> e.tickCount == 0 && e.getY() < p.getY() + 14);
         h.assertTrue(all.size() == 1, "one of them: " + all.size());
         KoGuy k = all.getFirst();

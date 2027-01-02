@@ -138,6 +138,11 @@ public final class ClientFx {
             dev.rick.jjk.client.bearer.FingerBearerRenderer.severed(pos, dir);
             return;
         }
+        // The Roppongi Curse.
+        if (p.id().startsWith("sh_")) {
+            dev.rick.jjk.client.curse.ShaggyFx.play(p.id(), level, pos, dir, s, p.entityId());
+            return;
+        }
         // Ko-Guy, and what he does to the place.
         if (p.id().startsWith("ko_")) {
             dev.rick.jjk.client.curse.KoGuyFx.play(p.id(), level, pos, dir, s, p.entityId());

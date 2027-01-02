@@ -25,7 +25,7 @@ import java.util.function.BiFunction;
  *
  * <p>All of it in his model's pixels and in his own axes (x to his left, y up from what he stands on, -z ahead); ticks.
  */
-final class KoBody {
+final class KoBody implements KoWounds.Stands {
     /** A head taller than the Finger Bearer, bent over as he is. */
     static final float SCALE = Alive.SCALE * 1.18f;
     static final String[] SIDE = {"left", "right"}, ARM = {"_left", "_right", "_low_left", "_low_right"};
@@ -815,7 +815,7 @@ final class KoBody {
         return new Held(Map.copyOf(rot), Map.copyOf(pos), Map.copyOf(scale));
     }
 
-    private record Held(Map<String, float[]> r, Map<String, float[]> p, Map<String, float[]> s) implements BbModel.Posing {
+    record Held(Map<String, float[]> r, Map<String, float[]> p, Map<String, float[]> s) implements BbModel.Posing {
         @Override
         public float @Nullable [] rot(String bone) {
             return r.get(bone);
@@ -833,8 +833,14 @@ final class KoBody {
     }
 
     /** From his own pixels to the world, about {@code about}. */
-    Matrix4f place(Vec3 about) {
+    @Override
+    public Matrix4f place(Vec3 about) {
         return new Matrix4f().translate((float) (root.x - about.x), (float) (root.y - about.y), (float) (root.z - about.z)).rotate(q).scale(SCALE);
+    }
+
+    @Override
+    public Vec3 middle() {
+        return middle;
     }
 
     /** Where that bone turns, in the world. */

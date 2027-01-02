@@ -81,6 +81,26 @@ final class KoWounds {
     private float done = -99;
     private final Random random = new Random();
 
+    /** What somebody is made of: how deep each part can be opened (pixels), what comes out, what a hole is lined with (edge, flesh; deeper, two of each), and what each part falls apart into. */
+    record Made(java.util.function.ToDoubleFunction<String> most, int[] out, int[] lined, java.util.function.BiFunction<String, Integer, Integer> bits) {}
+
+    /** Whoever's body this is, as far as it matters here. */
+    interface Stands {
+        /** From its own pixels to the world, about {@code about}. */
+        Matrix4f place(Vec3 about);
+
+        Vec3 middle();
+    }
+
+    static final Made KO_GUY = new Made(KoWounds::most, new int[] {0x5B2A78, 0x2C123C, 0x2F6B43, 0x8E8450}, new int[] {0x5E5A34, 0x6B3A86, 0x5B2A78, 0x3A1850, 0x4A1E66, 0x180A24},
+            (n, i) -> n.startsWith("wing") ? i % 2 == 0 ? 0xB6A2C4 : 0x75608C : n.startsWith("teeth") ? 0xC79A3A : n.startsWith("eye") ? 0xD8481C
+                    : n.startsWith("tail") || n.equals("head") || n.equals("hood") ? i % 3 == 0 ? 0x1D4630 : 0x2F6B43 : n.equals("stinger") || i % 7 == 0 ? 0x5B2A78 : i % 3 == 0 ? 0x6A6238 : 0x8E8450);
+    private final Made of;
+
+    KoWounds(Made of) {
+        this.of = of;
+    }
+
     /** How deep a part of it can be opened (pixels): no further than there is of it. */
     private static float most(String bone) {
         return switch (bone.startsWith("finger_") || bone.startsWith("claw_") ? "finger" : bone.replaceAll("_(left|right)$", "")) {
@@ -96,15 +116,19 @@ final class KoWounds {
         };
     }
 
+    private float deep(String bone) {
+        return (float) of.most.applyAsDouble(bone);
+    }
+
     private record Spot(String bone, Vector3f at, Vector3f normal, float along) {}
 
     /** The bit of it that is in the way of that first, as it stands; or else what comes nearest. */
     @Nullable
-    private static Spot find(BbModel model, BbModel.Posing pose, Vector3f from, Vector3f dir) {
+    private Spot find(BbModel model, BbModel.Posing pose, Vector3f from, Vector3f dir) {
         Spot hit = null, near = null;
         float best = Float.MAX_VALUE, miss = Float.MAX_VALUE;
         for (var g : model.bones.values()) {
-            if (g.cubes.isEmpty() || most(g.name) <= 0) continue;
+            if (g.cubes.isEmpty() || deep(g.name) <= 0) continue;
             Matrix4f m = model.frame(g.name, pose);
             if (m == null) continue;
             Matrix4f in = new Matrix4f(m).invert();
@@ -127,7 +151,7 @@ final class KoWounds {
     }
 
     /** That went in: a hole where it did, and what was there is all over the place. Where that is. */
-    Vec3 struck(BbModel model, BbModel.Posing pose, KoBody body, Blow b, float now) {
+    Vec3 struck(BbModel model, BbModel.Posing pose, Stands body, Blow b, float now) {
         Matrix4f out = body.place(b.at), in = new Matrix4f(out).invert();
         float hard = Mth.clamp(b.power / 14, 0, 1);
         Vector3f dir = in.transformDirection(b.dir.toVector3f()).normalize(), from = in.transformPosition(new Vector3f()).sub(new Vector3f(dir).mul(30));
@@ -136,11 +160,11 @@ final class KoWounds {
         Matrix4f frame = model.frame(s.bone, pose);
         Vector3f w = out.transformPosition(frame.transformPosition(s.at, new Vector3f()));
         Vec3 place = b.at.add(w.x, w.y, w.z);
-        float size = Math.min(most(s.bone), 1.05f + 2.0f * hard);
+        float size = Math.min(deep(s.bone), 1.05f + 2.0f * hard);
         Hole old = null;
         for (Hole h : holes) if (!h.open && h.bone.equals(s.bone) && h.at.distance(s.at) < Math.max(h.now(now), size)) old = h;
         if (old != null) {
-            old.size = Math.min(most(s.bone), Math.max(old.now(now), size) + 0.45f);
+            old.size = Math.min(deep(s.bone), Math.max(old.now(now), size) + 0.45f);
             old.at.lerp(s.at, 0.3f);
             old.since = now;
             old.made = -1;
@@ -156,13 +180,13 @@ final class KoWounds {
         return place;
     }
 
-    private static void beside(BbModel model, BbModel.Posing pose, Hole h, Matrix4f frame) {
+    private void beside(BbModel model, BbModel.Posing pose, Hole h, Matrix4f frame) {
         Vector3f w = frame.transformPosition(h.at, new Vector3f());
         h.beside.clear();
         h.beside.put(h.bone, h.at);
         for (var g : model.bones.values()) {
             // (Its eyes, its teeth and its cloth hang by themselves, and what is behind the ring is what you are after.)
-            if (g.cubes.isEmpty() || g.name.equals(h.bone) || most(g.name) <= 0) continue;
+            if (g.cubes.isEmpty() || g.name.equals(h.bone) || deep(g.name) <= 0) continue;
             Matrix4f m = model.frame(g.name, pose);
             if (m != null) h.beside.put(g.name, m.invert().transformPosition(w, new Vector3f()));
         }
@@ -178,30 +202,31 @@ final class KoWounds {
             if (into > 0) o = o.subtract(dir.scale(1.7 * into));
             double fast = (0.07 + 0.17 * random.nextDouble()) * (0.8 + 0.9 * hard);
             float big = random.nextFloat();
-            int color = i % 4 == 0 ? 0x5B2A78 : i % 5 == 0 ? 0x2C123C : i % 3 == 0 ? 0x2F6B43 : 0x8E8450;
+            int color = of.out[i % 4 == 0 ? 0 : i % 5 == 0 ? 1 : i % 3 == 0 ? 2 : 3];
             Voxels.chip(at.add(o.scale(0.08)), o.scale(fast).add(0, 0.10 + 0.09 * random.nextDouble(), 0), 0.028f + (0.045f + 0.05f * hard) * big * big, color, 50 + random.nextInt(60));
         }
     }
 
     /** All of it at once, as he lies there: that was him. */
-    static void end(BbModel model, BbModel.Posing pose, KoBody body) {
+    static void end(BbModel model, BbModel.Posing pose, Stands body, Made of, java.util.function.Predicate<String> without) {
         Random r = new Random();
-        Vec3 mid = body.middle;
+        Vec3 mid = body.middle();
         Matrix4f out = body.place(mid);
         for (var g : model.bones.values()) {
-            if (g.cubes.isEmpty() || !body.tailed && (g.name.matches("tail_[345]") || g.name.equals("stinger"))) continue;
+            if (g.cubes.isEmpty() || without.test(g.name)) continue;
             Matrix4f f = model.frame(g.name, pose);
             if (f == null) continue;
             Matrix4f m = new Matrix4f(out).mul(f);
             int step = Math.max(6, g.cubes.size() / (g.cubes.size() > 900 ? 120 : g.cubes.size() > 300 ? 45 : 5));
+            // (What there are a great many small ones of in a small place: few of those.)
+            if (g.name.startsWith("eyeball") || g.name.startsWith("lid") || g.name.startsWith("teeth")) step *= 4;
             for (int i = r.nextInt(step); i < g.cubes.size(); i += step) {
                 var c = g.cubes.get(i);
                 Vector3f p = m.transformPosition(new Vector3f(c.from()).add(c.to()).mul(0.5f));
                 // (From his hands and his feet inwards.)
                 int wait = Math.max(0, 14 - Math.round(p.length() * 9));
                 Vec3 v = new Vec3(p.x, 0.3, p.z).normalize().scale(0.03 + 0.10 * r.nextDouble());
-                int color = g.name.startsWith("wing") ? i % 2 == 0 ? 0xB6A2C4 : 0x75608C : g.name.startsWith("teeth") ? 0xC79A3A : g.name.startsWith("eye") ? 0xD8481C
-                        : g.name.startsWith("tail") || g.name.equals("head") || g.name.equals("hood") ? i % 3 == 0 ? 0x1D4630 : 0x2F6B43 : g.name.equals("stinger") || i % 7 == 0 ? 0x5B2A78 : i % 3 == 0 ? 0x6A6238 : 0x8E8450;
+                int color = of.bits.apply(g.name, i);
                 Voxels.chip(mid.add(p.x, p.y, p.z), v.add(0, 0.05 + 0.18 * r.nextDouble(), 0), g.cubes.size() < 300 ? 0.05f : 0.06f + 0.09f * r.nextFloat() * r.nextFloat(), color, 60 + r.nextInt(70), wait);
             }
         }
@@ -245,7 +270,7 @@ final class KoWounds {
     }
 
     /** What the hole is lined with: a bowl of cubes, paler at the edge. */
-    private static void cells(Hole h, float r) {
+    private void cells(Hole h, float r) {
         h.made = r;
         List<float[]> out = new ArrayList<>();
         int n = Mth.ceil(r / CELL) + 1;
@@ -253,7 +278,7 @@ final class KoWounds {
             float px = x * CELL, py = y * CELL, pz = z * CELL, d = (float) Math.sqrt(px * px + py * py + pz * pz), deep = px * h.in.x + py * h.in.y + pz * h.in.z;
             if (d < r - 0.55f * CELL || d > r + 0.75f * CELL || deep < 0.22f * r + 0.2f * CELL) continue;
             float k = deep / r, j = hash(x * 31 + y * 7, z);
-            int c = k < 0.42f ? j < 0.6f ? 0x5E5A34 : 0x6B3A86 : k < 0.75f ? j < 0.55f ? 0x5B2A78 : 0x3A1850 : j < 0.3f ? 0x4A1E66 : 0x180A24;
+            int c = of.lined[k < 0.42f ? j < 0.6f ? 0 : 1 : k < 0.75f ? j < 0.55f ? 2 : 3 : j < 0.3f ? 4 : 5];
             out.add(new float[] {px, py, pz, c});
         }
         h.cells = out;

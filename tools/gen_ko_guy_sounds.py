@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What Ko-Guy sounds like: insects, and things that are wet. All of them are recordings their authors gave away (CC0, OpenGameArt).
+"""What Ko-Guy sounds like: insects, and things that are wet; and the Roppongi Curse, which is mostly wheezing. All of them are recordings their authors gave away (CC0, OpenGameArt).
 
     python3 -B tools/gen_ko_guy_sounds.py DIR      # downloads into DIR what isn't there, and writes the .ogg files
 """
@@ -48,6 +48,10 @@ SOUNDS = {
     'ko_guy_spit': ([('creature', 'spit_01.ogg', low(0.72)), ('creature', 'spit_02.ogg', low(0.76))], -16),
     'ko_guy_splat': ([('slime', f'slime_0{i}.ogg', low(0.78)) for i in (1, 4, 7, 9)], -17),
     'ko_guy_chew': ([('creature', f'eat_0{i}.ogg', low(0.70)) for i in (1, 2, 4)], -16),
+    # The Roppongi Curse: a good deal of it, and all of it wheezing.
+    'shaggy_chuckle': ([('creature', 'troll_02.ogg', low(0.74)), ('creature', 'troll_03.ogg', low(0.70)), ('creature', 'troll_01.ogg', low(0.84))], -17),
+    'shaggy_grunt': ([('creature', f'grunt_0{i}.ogg', low(0.66)) for i in (1, 2, 4)], -17),
+    'shaggy_scream': ([('creature', 'howl.ogg', low(0.80) + ',aecho=0.8:0.5:60|110:0.25|0.14'), ('creature', 'scream_02.ogg', low(0.62) + ',aecho=0.8:0.5:60|110:0.25|0.14')], -14),
 }
 
 

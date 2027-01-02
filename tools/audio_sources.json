@@ -3181,6 +3181,118 @@
    "download_sha256": "b06aab991ccfba815c4b06bbb9c43504e2c2007d10deeb287807c62ca4b2b3e6",
    "downloaded": "2027-01-01",
    "member": "cicada-sounds/082526-cicadasounds2_0.ogg"
+  },
+  "80-cc0-creature-sfx/troll_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/troll_02.ogg"
+  },
+  "80-cc0-creature-sfx/troll_03.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/troll_03.ogg"
+  },
+  "80-cc0-creature-sfx/troll_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/troll_01.ogg"
+  },
+  "80-cc0-creature-sfx/grunt_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/grunt_01.ogg"
+  },
+  "80-cc0-creature-sfx/grunt_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/grunt_02.ogg"
+  },
+  "80-cc0-creature-sfx/grunt_04.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/grunt_04.ogg"
+  },
+  "80-cc0-creature-sfx/howl.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/howl.ogg"
+  },
+  "80-cc0-creature-sfx/scream_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/scream_02.ogg"
   }
  },
  "files": {
@@ -10945,6 +11057,94 @@
    "from": [
     {
      "recording": "80-cc0-creature-sfx/eat_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_chuckle_1.ogg": {
+   "event": "shaggy_chuckle",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/troll_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_chuckle_2.ogg": {
+   "event": "shaggy_chuckle",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/troll_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_chuckle_3.ogg": {
+   "event": "shaggy_chuckle",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/troll_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_grunt_1.ogg": {
+   "event": "shaggy_grunt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/grunt_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_grunt_2.ogg": {
+   "event": "shaggy_grunt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/grunt_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_grunt_3.ogg": {
+   "event": "shaggy_grunt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/grunt_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_scream_1.ogg": {
+   "event": "shaggy_scream",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/howl.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "shaggy_scream_2.ogg": {
+   "event": "shaggy_scream",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/scream_02.ogg",
      "start_s": 0.0
     }
    ],

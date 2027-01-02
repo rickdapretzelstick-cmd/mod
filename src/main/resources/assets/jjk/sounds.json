@@ -2740,5 +2740,25 @@
       "jjk:ko_guy_chew_2",
       "jjk:ko_guy_chew_3"
     ]
+  },
+  "shaggy_chuckle": {
+    "sounds": [
+      "jjk:shaggy_chuckle_1",
+      "jjk:shaggy_chuckle_2",
+      "jjk:shaggy_chuckle_3"
+    ]
+  },
+  "shaggy_grunt": {
+    "sounds": [
+      "jjk:shaggy_grunt_1",
+      "jjk:shaggy_grunt_2",
+      "jjk:shaggy_grunt_3"
+    ]
+  },
+  "shaggy_scream": {
+    "sounds": [
+      "jjk:shaggy_scream_1",
+      "jjk:shaggy_scream_2"
+    ]
   }
 }

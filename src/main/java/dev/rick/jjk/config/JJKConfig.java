@@ -69,6 +69,7 @@ public final class JJKConfig {
     public Backfire backfire = new Backfire();
     public Tree tree = new Tree();
     public KoGuy koGuy = new KoGuy();
+    public Shaggy shaggy = new Shaggy();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -96,7 +97,13 @@ public final class JJKConfig {
         public float ryuCoolPerSecond = 5f;
     }
 
-    /** Ko-Guy, the grasshopper curse (docs/CURSES.md). */
+    /** The Roppongi Curse, the shaggy one (docs/CURSES.md): its health (a change is for those that come after it), and a scale on every blow of its. */
+    public static class Shaggy {
+        public double health = 70;
+        public float damage = 1f;
+    }
+
+    /** Ko-Guy, the grasshopper curse (docs/CURSES.md). Whether the two of them come, and when, is here too. */
     public static class KoGuy {
         /** For a fighter who has only just begun on their tree. (A change is for those that come after it.) */
         public double health = 120;
@@ -1911,5 +1918,6 @@ public final class JJKConfig {
         if (clearance == null) clearance = new Clearance();
         if (tree == null) tree = new Tree();
         if (koGuy == null) koGuy = new KoGuy();
+        if (shaggy == null) shaggy = new Shaggy();
     }
 }
