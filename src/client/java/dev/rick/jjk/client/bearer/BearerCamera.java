@@ -17,8 +17,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * While the Finger Bearer has its fun with you, it also has your eyes: its knuckles at the end of your nose, from the side; its face, laughing at
- * that; it standing at your back; your feet leaving the floor. Only for whoever it is doing that to, only while they can do nothing anyway
- * (the server says when: TOYED, DANGLING), and not at all with camera work turned down. Then you have your own back, and are looking at it.
+ * that; it standing at your back; your feet leaving the floor. Each of them once, the first time it does that to you, only while you can do nothing anyway
+ * (the server says when: TOYED), and not at all with camera work turned down. Then you have your own back, and are looking at it.
  */
 public final class BearerCamera {
     @Nullable private static FingerBearer by;
@@ -52,14 +52,12 @@ public final class BearerCamera {
         LocalPlayer p = mc.player;
         FingerBearer now = null;
         CombatState s = p == null || mc.level == null || !p.isAlive() ? null : Combat.stateOrNull(p);
-        boolean up = s != null && s.has(CombatStatus.DANGLING), toy = s != null && s.has(CombatStatus.TOYED);
-        if (up || toy || s != null && s.has(CombatStatus.GRABBED)) for (FingerBearer e : mc.level.getEntitiesOfClass(FingerBearer.class, p.getBoundingBox().inflate(16))) {
+        boolean toy = s != null && s.has(CombatStatus.TOYED);
+        if (toy || s != null && s.has(CombatStatus.GRABBED)) for (FingerBearer e : mc.level.getEntitiesOfClass(FingerBearer.class, p.getBoundingBox().inflate(16))) {
             if (e.watched() != p) continue;
             Mood m = e.mood();
-            if (m == Mood.CATCH && !toy) {
-                holds(p, e);
-                if (up) now = e;
-            } else if (toy && m != Mood.CATCH) now = e;
+            if (m == Mood.CATCH) holds(p, e);
+            if (toy) now = e;
         }
         if (now == null && by != null && p != null && by.isAlive() && mood != Mood.LOOM && active()) {
             // (Back behind their own eyes, it is what they are looking at. Unless it was at their back: that they can find out for themselves.)
@@ -114,6 +112,13 @@ public final class BearerCamera {
                 yield Shots.place(eye.lerp(head, go(0.35, 0.6, k)), eye.add(n.scale(go(2.3, 1.9, k))).add(right.scale(go(1.25, 0.95, k))).add(0, -0.2, 0));
             }
             case CATCH -> {
+                if (t < 9) {
+                    // Its fingers, going round your arm.
+                    double k = t / 9;
+                    fov = (float) go(50, 40, k);
+                    Vec3 at = e.getPosition(partial).add(n.scale(0.80)).add(right.scale(0.23)).add(0, 1.62, 0);
+                    yield Shots.place(at, at.add(right.scale(1.25 - 0.15 * k)).add(n.scale(0.25)).add(0, 0.12, 0));
+                }
                 if (t < FingerBearer.UP) {
                     // Your feet.
                     fov = 48;

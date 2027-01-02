@@ -898,6 +898,9 @@ public final class Alive {
         for (String s : SIDE) {
             float[] hand = clip.named("hand_" + s, Clip.ROT);
             if (hand != null) rot.put("hand_" + s, new float[] {hand[0] * k, hand[1] * k, hand[2] * k});
+            // (To go round somebody's arm it has to be more of a hand.)
+            float[] big = clip.named("hand_" + s, Clip.SCALE);
+            if (big != null) scale.put("hand_" + s, new float[] {Mth.lerp(k, 1, big[0]), Mth.lerp(k, 1, big[1]), Mth.lerp(k, 1, big[2])});
         }
         if (hips) stands(model);
         return posing();

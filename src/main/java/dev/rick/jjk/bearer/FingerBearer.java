@@ -33,7 +33,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -114,7 +116,7 @@ public class FingerBearer extends PathfinderMob {
     public static final int LIFTS = 10, UP = 18, SHAKES = 27, DROPS = 43;
     public static final int THERE = 20, POURED = 60, TAKES = 17, MEETS = 20;
     /** Where it has them: that far in front of it, to its right, and off the floor: their eyes where its are. */
-    public static final double HANGS_AWAY = 0.82, HANGS_SIDE = -0.28, HANGS_UP = 0.68;
+    public static final double HANGS_AWAY = 0.68, HANGS_SIDE = -0.35, HANGS_UP = 0.54;
     public static final double BURSTS = 5.5, LAUGHS = 6;
     private static final EntityDataAccessor<Float> AIM_X = SynchedEntityData.defineId(FingerBearer.class, EntityDataSerializers.FLOAT), AIM_Y = SynchedEntityData.defineId(FingerBearer.class, EntityDataSerializers.FLOAT);
     /** How far up close it gets you with its hands; and how near you have to be for it to bother with a swing of yours. */
@@ -780,7 +782,7 @@ public class FingerBearer extends PathfinderMob {
         // (One good shake, as you would a thing to see whether it still does anything.)
         float k = t - SHAKES;
         double shake = k < 0 || k > 6 ? 0 : 0.14 * Math.sin(k * Math.PI * 0.66) * (1 - k / 6);
-        return position().add(face.scale(Mth.lerp(up, 1.45, HANGS_AWAY))).add(right.scale(HANGS_SIDE * up + shake)).add(0, HANGS_UP * up + Math.abs(shake) * 0.4, 0);
+        return position().add(face.scale(Mth.lerp(up, 1.1, HANGS_AWAY))).add(right.scale(HANGS_SIDE * up + shake)).add(0, HANGS_UP * up + Math.abs(shake) * 0.4, 0);
     }
 
     /** By the fist, up off the floor, in front of its face. Nothing they do about it makes any difference; somebody else might. */
@@ -800,6 +802,9 @@ public class FingerBearer extends PathfinderMob {
             return;
         }
         Statuses.apply(who, CombatStatus.GRABBED, DROPS - did + 4);
+        // (The first time, they see it from where it can be seen.)
+        if (did == 1 && !knows(who, Mood.CATCH)) Statuses.apply(who, CombatStatus.TOYED, DROPS - did + 4);
+        if (did == SHAKES) known(who, Mood.CATCH);
         Vec3 to = hangs(did);
         if (did >= LIFTS) Statuses.apply(who, CombatStatus.DANGLING, DROPS - did + 4);
         if (did == LIFTS && who instanceof net.minecraft.server.level.ServerPlayer p)
@@ -844,6 +849,11 @@ public class FingerBearer extends PathfinderMob {
             if (!who.isAlive() || Combat.state(who).isEvading() || !Targeting.canTarget(this, who) || !hasLineOfSight(who)) return false;
             toy = who;
             toyHealth = who.getHealth();
+            // (Once they have seen it, it is only a taunt: they can look where they like, and do something about it.)
+            if (knows(who, m)) {
+                toy = null;
+                return false;
+            }
             toyIn = 220;
         }
         if (toy == null) return false;
@@ -851,11 +861,24 @@ public class FingerBearer extends PathfinderMob {
             unhand();
             return false;
         }
+        if (did == w[0] + 10) known(who, m);
         // (All of it at once: said again and again, there is a moment between on their side when it is over.)
         Statuses.apply(who, CombatStatus.TOYED, w[1] - did + 4);
         // (Behind your guard you stay behind your guard.)
         if (m != Mood.POKE) Statuses.apply(who, CombatStatus.DREAD, w[1] - did + 4);
         return true;
+    }
+
+    /** Whether it has had their eyes for that before. */
+    private static boolean knows(LivingEntity who, Mood m) {
+        return who.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.TAUNTED, List.of()).contains(m.clip);
+    }
+
+    private static void known(LivingEntity who, Mood m) {
+        if (!(who instanceof net.minecraft.world.entity.player.Player) || knows(who, m)) return;
+        List<String> all = new ArrayList<>(who.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.TAUNTED, List.of()));
+        all.add(m.clip);
+        who.setAttached(dev.rick.jjk.registry.ModAttachments.TAUNTED, List.copyOf(all));
     }
 
     private void unhand() {
@@ -873,6 +896,7 @@ public class FingerBearer extends PathfinderMob {
         if (who == null) return;
         Statuses.remove(who, CombatStatus.GRABBED);
         Statuses.remove(who, CombatStatus.DANGLING);
+        Statuses.remove(who, CombatStatus.TOYED);
         if (who.isAlive()) dev.rick.jjk.util.Motion.set(who, Vec3.ZERO);
     }
 

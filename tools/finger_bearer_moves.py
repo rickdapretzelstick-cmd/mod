@@ -134,10 +134,38 @@ def aim(p, side, to, bend=4.0, out=0.0):
     return dict(p) | {a: [float(x) for x in v], f: [-bend, 0, 0]}
 
 
-def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, travel=0.0, late=1.0, step=STEP, planted=False):
+# Its hand round an arm: how much bigger that hand is then (a hand that size goes round nothing of yours), and where the middle of the arm is, by
+# its wrist, as its hand hangs: outward, down, and out of its palm. client/bearer/Grip puts your arm there.
+GRIP, IN_HAND = 1.5, (0.0, -1.35, -1.74)
+
+
+def grasp(p, side, arm, tip, out=8.0):
+    """Its hand round an arm: where the middle of that is (to its left, up, ahead); tip: how far that arm is from upright (its fist towards it)."""
+    m = 1 if side == 'left' else -1
+    got = legs(p, {})['body']
+    chest = M('body', got['rot']) @ M('torso', p['torso'])
+    c = at('body') + np.array([-got['pos'][0], got['pos'][1], got['pos'][2]])
+    a, f, w, h = 'arm_' + side, 'forearm_' + side, 'wrist_' + side, 'hand_' + side
+    s = c + M('body', got['rot']) @ (at('torso') - at('body')) + chest @ (at(a) - at('torso'))
+    # Its thumb along the arm to the fist, its fingers across it, its palm against the outside of it.
+    q = math.radians(tip)
+    thumb, fingers = np.array([0, math.cos(q), math.sin(q)]), np.array([0, math.sin(q), -math.cos(q)])
+    D = np.stack([thumb * m, -fingers, np.cross(thumb * m, -fingers)], 1)
+    want = np.array([arm[0], arm[1], -arm[2]], float) - D @ (np.array(IN_HAND) * (m, 1, 1) * GRIP)
+
+    def end(v):
+        return s + chest @ M(a, v[:3]) @ (at(f) - at(a) + M(f, (-v[3], 0, 0)) @ (at(w) - at(f)))
+    v = least_squares(lambda v: np.concatenate([end(v) - want, [.01 * (v[2] - m * out)]]), (-60, 0, m * out, 40), bounds=((-175, -100, -100, 2), (60, 100, 100, 135))).x
+    off = float(np.linalg.norm(end(v) - want))
+    assert off < .5, 'Its arm is not that long: %.1f' % off
+    x, y, z = R.angles((chest @ M(a, v[:3]) @ M(f, (-v[3], 0, 0))).T @ D @ M(h).T)
+    return dict(p) | {a: [float(q) for q in v[:3]], f: [-float(v[3]), 0, 0], h: [-x, -y, z], 'twist_' + side: [0]}
+
+
+def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, travel=0.0, late=1.0, step=STEP, planted=False, grips=None):
     """keys: [(time, pose)]. shake: [(from, to, how much)]. travel: how fast the ground goes by under it (units a second,
     for the cloth). drum: how much its fingers fidget, degrees. late: how much later than its hips the rest of it is, of what is usual (a blow
-    says itself what goes when). planted: where its feet are goes with it, and the game puts them there, on whatever the ground is."""
+    says itself what goes when). planted: where its feet are goes with it, and the game puts them there, on whatever the ground is. grips: (from, until) it has somebody by the arm with its left hand."""
     keys = sorted(keys, key=lambda k: k[0])
     if loop:
         keys = [(t - ms, p) for t, p in keys] + keys + [(t + ms, p) for t, p in keys]
@@ -186,6 +214,8 @@ def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, 
                     wrist[s][0] += wrist[s][1] * h
                 # (A fist is not: it is straight on the end of its arm.)
                 loose = np.clip(wrist[s][0], -42, 42) * (1 - .9 * float(np.clip((p['curl_' + s][0] - 50) / 30, 0, 1)) * planted)
+                held = 0 if grips is None or s == 'right' else float(np.clip((t - grips[0]) / 75, 0, 1) * np.clip((grips[1] - t) / 75, 0, 1))
+                loose = loose * (1 - held)
                 got['arm_' + s], got['forearm_' + s] = {'rot': arm}, {'rot': fore}
                 got['wrist_' + s] = {'rot': hand + (loose[0], 0, loose[1] * .7)}
                 got['hand_' + s] = {'rot': [0, -m * p['twist_' + s][0], 0]}
@@ -200,8 +230,15 @@ def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, 
                     fid = drum * max(0, math.sin(beat)) ** 3
                     k = np.clip(near * (1 + .10 * (i - 2.5) if i < 5 else .6) + fid - loose[0] * .35, -12, 88)
                     e = np.clip(far * (1.15 if i < 5 else 1) + fid * .6 - loose[0] * .5, -6, 95)
-                    got['finger_%s_%d' % (s, i)] = {'rot': [-k, 0, m * sp * ((2.5 - i) * .55 if i < 5 else 1.0)]}
+                    side = m * sp * ((2.5 - i) * .55 if i < 5 else 1.0)
+                    if held > 0:
+                        # (Flat over the side of it, and hooked in behind; the thumb along it.)
+                        k, e, side = [q + (g - q) * held for q, g in zip((k, e, side), ((3, 97, m * (2.5 - i) * 3) if i < 5 else (-6, 4, m * 34)))]
+                    got['finger_%s_%d' % (s, i)] = {'rot': [-k, 0, side]}
                     got['claw_%s_%d' % (s, i)] = {'rot': [-e, 0, 0]}
+                if grips is not None and s == 'left':
+                    big = 1 + (GRIP - 1) * float(np.clip(t / 50 + .4, 0, 1) * np.clip((grips[1] + 200 - t) / 200, 0, 1))
+                    got['hand_left']['scale'] = [big] * 3
             # The cloth: down is down, whatever its hips do; it trails; and a knee lifts it.
             here = np.array(got['body']['pos'])[2]
             v = (0 if was is None else (here - was) / (step / 1000)) - travel
@@ -471,30 +508,32 @@ def catch():
     face to face; it puts its head on one side, and then on the other; it gives you a shake at 1350, and laughs at what that did. Then its other hand
     goes back to its hip; it lets go, at 2150; and before you have begun to fall that is there, off its back foot, at 2200."""
     front, back = foot(.4, 3.0, 8), foot(.9, -4.0, 40)
-    still = dict(foot_left=front, foot_right=back, arm_right=(8, 0, -8), forearm_right=(-20, 0, 0), curl_right=24, curl_left=58, spread_left=4, twist_left=60, hand_left=(-36, 0, 0))
+    still = dict(foot_left=front, foot_right=back, arm_right=(8, 0, -8), forearm_right=(-20, 0, 0), curl_right=24, curl_left=60, spread_left=4)
 
-    def has(to, bend, **k):
-        return aim(blow(**still | k), 'left', to, bend, 10)
-    out = has((1, 25, 20), 16, at=(0, -.4, -.4), body=(0, -6, 0), torso=(-5, -6, 0), head=(12, 0, 0), jaw=4, curl_left=18, spread_left=12)
-    shut = dict(out) | dict(curl_left=[58], spread_left=[4])
+    def has(arm, tip, **k):
+        return grasp(blow(**still | k), 'left', arm, tip)
+    fist_, high = (3.4, 24, 11.8), (2.2, 33, 10)
+    out = has(fist_, 41, at=(0, -.4, -.4), body=(0, -6, 0), torso=(-5, -6, 0), head=(12, 0, 0), jaw=4) | dict(curl_left=[4], spread_left=[14])
+    shut = dict(out) | dict(curl_left=[60], spread_left=[4])
     look = dict(shut) | dict(head=[22, out['head'][1] - 8, 10], jaw=[2])
-    sits = has((1, 25, 19), 24, at=(0, -.8, .1), body=(0, -5, 0), torso=(-4, -5, 0), head=(6, 0, 4), jaw=3)
-    up = has((1, 37, 12.5), 14, at=(-.1, 0, .7), body=(-2, -7, 0), torso=(-8, -7, -3), head=(8, 0, 0), jaw=3)
-    tilt = has((1, 37, 12.5), 16, at=(-.1, 0, .6), body=(-2, -6, 0), torso=(-7, -6, -3), head=(8, 0, 26), jaw=5)
-    other = has((1, 37, 12.5), 16, at=(.2, -.1, .6), body=(-2, -7, 0), torso=(-7, -8, -3), head=(9, 0, -22), jaw=9)
-    sh_a = has((-1.6, 37, 12.5), 16, at=(.2, -.1, .6), body=(-2, -7, 0), torso=(-7, -11, -3), head=(9, 0, -18), jaw=4)
-    sh_b = has((3.2, 37, 12.5), 16, at=(.2, -.1, .6), body=(-2, -7, 0), torso=(-7, -3, -3), head=(9, 0, -18), jaw=4)
+    sits = has((3.2, 24, 11.4), 41, at=(0, -.8, .1), body=(0, -5, 0), torso=(-4, -5, 0), head=(6, 0, 4), jaw=3)
+    mid = has((2.8, 29, 11), 20, at=(-.1, -.3, .5), body=(-2, -6, 0), torso=(-7, -6, -2), head=(6, 0, 0), jaw=2)
+    up = has(high, 4, at=(-.1, 0, .7), body=(-2, -7, 0), torso=(-8, -7, -3), head=(8, 0, 0), jaw=3)
+    tilt = has(high, 4, at=(-.1, 0, .6), body=(-2, -6, 0), torso=(-7, -6, -3), head=(8, 0, 26), jaw=5)
+    other = has(high, 4, at=(.2, -.1, .6), body=(-2, -7, 0), torso=(-7, -8, -3), head=(9, 0, -22), jaw=9)
+    sh_a = has((.6, 33.2, 10), 4, at=(.2, -.1, .6), body=(-2, -7, 0), torso=(-7, -11, -3), head=(9, 0, -18), jaw=4)
+    sh_b = has((3.6, 33.2, 10), 4, at=(.2, -.1, .6), body=(-2, -7, 0), torso=(-7, -3, -3), head=(9, 0, -18), jaw=4)
     ha = dict(up) | dict(jaw=[24], head=[0, up['head'][1], 10])
     hm = dict(up) | dict(jaw=[10], head=[6, up['head'][1], 8])
     fist = {'curl_right': 86} | chamber('right', 12)
-    load = has((1, 36.5, 12.5), 20, at=(-.5, -.6, 1.4), body=(0, -18, 0), torso=(-5, -16, 0), head=(8, 0, 0), jaw=6, **fist)
-    go = has((1, 33, 13), 30, at=(.1, -.7, -.6), body=(1, 10, 0), torso=(-3, -12, 0), head=(8, 0, 0), jaw=12, **fist) | dict(foot_right=list(foot(.9, -4.0, 26, 22)), curl_left=[0], spread_left=[16])
+    load = has(high, 4, at=(-.5, -.6, 1.4), body=(0, -18, 0), torso=(-5, -16, 0), head=(8, 0, 0), jaw=6, **fist)
+    go = has((2.2, 32.7, 10), 4, at=(.1, -.7, -.6), body=(1, 10, 0), torso=(-3, -12, 0), head=(8, 0, 0), jaw=12, **fist) | dict(foot_right=list(foot(.9, -4.0, 26, 22)), curl_left=[0], spread_left=[16])
     give = blow(at=(.4, -1.1, -2.4), body=(3, 27, 0), torso=(2, 24, 0), head=(8, 0, 0), jaw=28, foot_left=front, foot_right=foot(.9, -4.0, 4, 40), curl_right=90, arm_left=(-30, 0, 26), forearm_left=(-70, 0, 0), curl_left=10, spread_left=14)
     give = aim(give, 'right', (0, 24, 24), 14)
     deep = aim(blow(**_of(give) | dict(at=(.5, -1.2, -2.9), body=(3, 32, 0), torso=(3, 30, 0))), 'right', (1, 25, 24), 3)
     home = blow(at=(0, -.4, -.4), body=(0, 6, 0), torso=(-5, 4, 0), head=(14, 0, 8), jaw=8, foot_left=front, foot_right=foot(.9, -1.0, 18, 10, up=.9), arm=(-6, 0, 8), forearm=(-36, 0, 0), curl=24)
-    return clip('catch', 2900, [(0, out), (60, out), (140, shut), (270, look), (400, look), (500, sits), (900, up), (1010, tilt), (1150, tilt), (1290, other), (1350, other), (1400, sh_a), (1450, sh_b), (1500, sh_a), (1550, sh_b), (1610, up), (1650, ha),
-                                (1720, hm), (1790, ha), (1860, hm), (1930, ha), (2030, load), (2110, load), (2160, go), (2200, give), (2270, deep), (2500, deep), (2720, home), (2900, pose(**LOOSE))], breath=.1, blend=10, late=.15, step=25, planted=True)
+    return clip('catch', 2900, [(0, out), (60, out), (140, shut), (270, look), (400, look), (500, sits), (700, mid), (900, up), (1010, tilt), (1150, tilt), (1290, other), (1350, other), (1400, sh_a), (1450, sh_b), (1500, sh_a), (1550, sh_b), (1610, up), (1650, ha),
+                                (1720, hm), (1790, ha), (1860, hm), (1930, ha), (2030, load), (2110, load), (2160, go), (2200, give), (2270, deep), (2500, deep), (2720, home), (2900, pose(**LOOSE))], breath=.1, blend=10, late=.15, step=25, planted=True, grips=(60, 2160))
 
 
 def peer():

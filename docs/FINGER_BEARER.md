@@ -21,11 +21,14 @@ a player, no more.
 ## What makes it alive
 It isn't played back; it is worked out every frame (`client/bearer/Alive.java`), so no two minutes of it are the same.
 - **Its feet are put down and stay down.** They are planted in the world until it has to take a step. Its hips are carried by them, over whichever one bears it.
-- **While it is playing, it makes you watch.** The fake punch, the taps on your guard, its finger, its arms wide, it at your back: for a second or two
-  you are too frightened to move and the view is not yours (`toys` on the server says who and when; `client/bearer/BearerCamera` has the shots). The fake
-  and the taps always do it, the rest at most once in 11 seconds; anybody hurting you ends it at once. Once it means it there are no more games, but
-  `CATCH` keeps the view for as long as you hang there. Camera Work below Full, or Reduced Camera Motion: your own view throughout. While you hang, your
-  own game holds you in its hand (`hangs`), so that it doesn't lag.
+- **While it is playing, it makes you watch: once.** The fake punch, the taps on your guard, its finger, its arms wide, it at your back, you hanging from its
+  hand: the **first** time it does each of those to you, for a second or two you are too frightened to move and the view is not yours (`toys` on the
+  server says who and when; `client/bearer/BearerCamera` has the shots). Which ones you have seen is kept with you for good (`ModAttachments.TAUNTED`).
+  After that a taunt is only a taunt: your own view, and you can hit it for it. Anybody hurting you ends it at once; once it means it there are no more
+  games. Camera Work below Full, or Reduced Camera Motion: your own view throughout.
+- **When it has you by the arm, it has you by the arm.** `grasp` in `tools/finger_bearer_moves.py` brings its hand to where your wrist will be and closes its
+  fingers round that; `client/bearer/Grip` then lays your arm in the hand, from your shoulder to the middle of it, every frame, so it holds whatever either
+  of you does (in your own view too, where that arm is drawn by itself). Your own game keeps you under it (`hangs`), so that it doesn't lag.
 - **Its blows come up from the floor.** It steps; the front foot is down; the back leg pushes, up on the ball of a foot that turns with it; then the hip, the shoulder on that
   side, and last the fist, straight behind its knuckles, there on the tick it lands. Its head stays up and on you. `blow`, `foot` and `aim` in `tools/finger_bearer_moves.py` build
   them, and the game puts its feet where the clip says (`Alive.plants`).

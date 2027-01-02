@@ -405,6 +405,35 @@ public class FingerBearerTests {
         });
     }
 
+    /** It makes you look at each of those once. After that you can do as you like while it does it. */
+    @GameTest(maxTicks = 160)
+    public void makesYouLookOnce(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.WATCH, false);
+        d.discard();
+        var p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setPos(it[0].position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, it[0].getYRot()).scale(1.6)));
+        it[0].setOnly(p);
+        var toyed = dev.rick.jjk.core.combat.CombatStatus.TOYED;
+        var state = dev.rick.jjk.core.combat.Combat.state(p);
+        it[0].set(FingerBearer.Mood.STOP, FingerBearer.Mood.STOP.ticks);
+        h.runAfterDelay(18, () -> h.assertTrue(state.has(toyed), "The first time it does"));
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(!state.has(toyed), "And lets them go");
+            it[0].set(FingerBearer.Mood.STOP, FingerBearer.Mood.STOP.ticks);
+        });
+        h.runAfterDelay(78, () -> {
+            h.assertTrue(!state.has(toyed) && !state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD), "Not the second time");
+            it[0].set(FingerBearer.Mood.POKE, FingerBearer.Mood.POKE.ticks);
+        });
+        h.runAfterDelay(84, () -> {
+            h.assertTrue(state.has(toyed), "But another one is another one");
+            p.discard();
+            h.succeed();
+        });
+    }
+
     /** Somebody else can make it let go. */
     @GameTest(maxTicks = 100)
     public void letsGoWhenItIsStopped(GameTestHelper h) {

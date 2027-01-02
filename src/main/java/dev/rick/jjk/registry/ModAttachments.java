@@ -15,6 +15,9 @@ public final class ModAttachments {
     /** Set once they have been through the scene that teaches what is on a kit's Awakening key, by the scene ({@link dev.rick.jjk.sanctum.Lessons}). */
     public static final AttachmentType<java.util.List<String>> LESSONS = AttachmentRegistry.create(JJK.id("lessons"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** What the Finger Bearer has made them look at once already: it does that to nobody twice ({@link dev.rick.jjk.bearer.FingerBearer}). */
+    public static final AttachmentType<java.util.List<String>> TAUNTED = AttachmentRegistry.create(JJK.id("taunted"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
     /** Where they stood when they used a nether star, while it has them away in the Hush ({@link dev.rick.jjk.hush.StarCall}). */
     public static final AttachmentType<net.minecraft.core.GlobalPos> STAR_HOME = AttachmentRegistry.create(JJK.id("star_home"),
             b -> b.persistent(net.minecraft.core.GlobalPos.CODEC));
