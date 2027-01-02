@@ -31,13 +31,24 @@ public class HushRuinTests {
         return h.getLevel().getServer().getLevel(Hush.KEY);
     }
 
+    /** Has the chunks round {@code c} done, however busy the machine is (each go at it gives up after 15 seconds, done or not). */
+    private static void now(GameTestHelper h, ServerLevel hush, ChunkPos c) {
+        for (int i = 0; i < 4; i++) {
+            HushBuilds.now(hush, c);
+            boolean all = true;
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) all &= HushBuilds.ready(hush, c.x() + x, c.z() + z);
+            if (all) return;
+        }
+        h.fail("The Hush was not done round " + c + " in a minute");
+    }
+
     /** A house on the test's own ground, and its ruin. The corner of its floor. */
     private static BlockPos house(GameTestHelper h) {
         TestArea.keepTicking(h, -8, -8, 32, 32);
         BlockPos o = h.absolutePos(new BlockPos(2, 0, 4));
         o = o.atY(ground(h, o));
         Builds.house(h.getLevel(), o);
-        HushBuilds.now(hush(h), ChunkPos.containing(o.offset(4, 0, 3)));
+        now(h, hush(h), ChunkPos.containing(o.offset(4, 0, 3)));
         return o;
     }
 
@@ -96,7 +107,7 @@ public class HushRuinTests {
         BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
         for (BlockPos p : BlockPos.betweenClosed(o.offset(12, 0, 0), o.offset(13, 31, 15))) w.setBlock(p, brick, 2);
         for (int y = 6; y < 30; y += 2) for (int z = 0; z < 16; z += 2) for (int x = 14; x < 16; x++) w.setBlock(o.offset(x, y, z), brick, 2);
-        HushBuilds.now(hush, c);
+        now(h, hush, c);
         int broken = 0, hanging = 0;
         for (int y = 6; y < 30; y += 2) for (int z = 0; z < 16; z += 2) {
             if (!hush.getBlockState(o.offset(14, y, z)).isAir()) continue;
@@ -139,15 +150,16 @@ public class HushRuinTests {
         BlockPos o = h.absolutePos(new BlockPos(3, 0, 3));
         o = o.atY(ground(h, o) + 1);
         var kinds = java.util.List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER, Blocks.HOPPER, Blocks.DROPPER, Blocks.DISPENSER, Blocks.SHULKER_BOX, Blocks.BREWING_STAND, Blocks.CRAFTER, Blocks.CHISELED_BOOKSHELF, Blocks.DECORATED_POT);
-        for (int i = 0; i < kinds.size(); i++) for (int k = 0; k < 4; k++) {
+        // (Eight of each: what the years take is by chance, and of four it took all of one kind now and then.)
+        for (int i = 0; i < kinds.size(); i++) for (int k = 0; k < 8; k++) {
             BlockPos p = o.offset(i, 0, k * 2);
             h.getLevel().setBlock(p, kinds.get(i).defaultBlockState(), 2);
             if (h.getLevel().getBlockEntity(p) instanceof Container c) c.setItem(0, new net.minecraft.world.item.ItemStack(kinds.get(i) == Blocks.CHISELED_BOOKSHELF ? net.minecraft.world.item.Items.BOOK : net.minecraft.world.item.Items.DIAMOND, 1));
         }
-        for (int x = 0; x <= 14; x += 7) HushBuilds.now(hush(h), ChunkPos.containing(o.offset(x, 0, 3)));
+        for (int x = 0; x <= 14; x += 7) now(h, hush(h), ChunkPos.containing(o.offset(x, 0, 3)));
         for (int i = 0; i < kinds.size(); i++) {
             int found = 0;
-            for (int k = 0; k < 4; k++) if (hush(h).getBlockEntity(o.offset(i, 0, k * 2)) instanceof Container c) {
+            for (int k = 0; k < 8; k++) if (hush(h).getBlockEntity(o.offset(i, 0, k * 2)) instanceof Container c) {
                 found++;
                 h.assertTrue(c.isEmpty(), "Empty: " + kinds.get(i));
             }
@@ -185,7 +197,7 @@ public class HushRuinTests {
         room.keySet().forEach(p -> before.put(p, hush.getBlockState(p)));
         pillar.keySet().forEach(p -> before.put(p, hush.getBlockState(p)));
 
-        HushBuilds.now(hush, here);
+        now(h, hush, here);
         for (ChunkPos c : java.util.List.of(here, edge)) {
             h.assertTrue(HushBuilds.ready(hush, c.x(), c.z()), "Done: " + c);
             h.assertTrue(w.getChunkSource().getChunkNow(c.x(), c.z()) == null, "and still not loaded in the world: " + c);
@@ -216,8 +228,8 @@ public class HushRuinTests {
         BlockPos o = h.absolutePos(new BlockPos(4, 0, 4));
         o = o.atY(ground(h, o));
         for (BlockPos p : BlockPos.betweenClosed(o.offset(0, -1, 0), o.offset(4, 0, 4))) h.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-        HushBuilds.now(hush(h), ChunkPos.containing(o));
-        HushBuilds.now(hush(h), ChunkPos.containing(o.offset(4, 0, 4)));
+        now(h, hush(h), ChunkPos.containing(o));
+        now(h, hush(h), ChunkPos.containing(o.offset(4, 0, 4)));
         for (BlockPos p : BlockPos.betweenClosed(o.offset(0, -1, 0), o.offset(4, 0, 4))) h.assertTrue(hush(h).getBlockState(p).isAir(), "Dug: " + p);
         h.succeed();
     }
@@ -243,7 +255,7 @@ public class HushRuinTests {
         String[] wrong = {"It is never forgotten"};
         h.succeedWhen(() -> {
             if (under.stream().noneMatch(c -> HushBuilds.ready(hush, c.x(), c.z()))) {
-                for (ChunkPos c : under) HushBuilds.now(hush, c);
+                for (ChunkPos c : under) now(h, hush, c);
                 int bricks = 0, planks = 0;
                 for (BlockPos p : BlockPos.betweenClosed(o.offset(0, 1, 0), o.offset(8, 39, 6))) {
                     if (hush.getBlockState(p).is(Blocks.BRICKS)) bricks++;

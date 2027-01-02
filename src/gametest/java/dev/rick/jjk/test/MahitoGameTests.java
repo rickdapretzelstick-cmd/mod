@@ -343,7 +343,9 @@ public class MahitoGameTests {
                     Shapes.settle(made);
                 });
                 h.runAfterDelay(3, () -> {
-                    if (made.isRemoved() || !made.isAlive() || made.isNoAi()) wrong.add(id(t) + ": didn't come to life");
+                    // (A silverfish that has gone into the floor is alive enough.)
+                    boolean dug = t == EntityTypes.SILVERFISH && made.isRemoved() && net.minecraft.core.BlockPos.betweenClosedStream(net.minecraft.world.phys.AABB.ofSize(at, 4, 4, 4)).anyMatch(b -> h.getLevel().getBlockState(b).getBlock() instanceof net.minecraft.world.level.block.InfestedBlock);
+                    if (!dug && (made.isRemoved() || !made.isAlive() || made.isNoAi())) wrong.add(id(t) + ": didn't come to life");
                     made.discard();
                 });
             });
