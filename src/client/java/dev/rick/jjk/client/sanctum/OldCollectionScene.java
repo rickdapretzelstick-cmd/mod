@@ -231,7 +231,7 @@ final class OldCollectionScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HERS = 0xFFE9DDB8, HIS = 0xFFF0A080, COAT = 0xFFB9C4D6;
+    static final int HERS = 0xFFE9DDB8, HIS = 0xFFF0A080, COAT = 0xFFB9C4D6;
 
     @Override
     Voice voice(int color) {

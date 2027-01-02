@@ -129,13 +129,21 @@ it is seven tenths of what the moves say, so three to five of them kill. Armour 
 - **What it notices:** `bearer/Reads.java`. **What it does about it:** `answers` in `bearer/FingerBearer.java`.
 - **The sounds** are recordings. So are its laugh and **the music** (`tools/gen_bearer_sounds.py`; `client/bearer/BearerMusic.java`): one piece while it
   plays with you, another from the turn on, a third once the ring is open; silence for the turn itself and when it goes down.
-- **The place** (`detention_hall` in `tools/gen_sanctums.py`; `bearer/Bout.java`): the detention centre's inside, as it is once the curse has had it: three tiers
-  of cells round one hall, pipes, other buildings hanging out of the ceiling. It is put under the scene's corridor, whole again for every fight.
+- **The place** (`detention` in `tools/gen_sanctums.py`): the detention centre, and its inside as it is once the curse has had it: three tiers of cells round
+  one hall, pipes, other buildings hanging out of the ceiling. There are two templates of the same hall, the same to the last stone: `detention_centre`
+  stands in the Hush with its door open, and `detention_hall` is what one fights in, its door shut, whole again for every fight.
 
 ## The way in
-Every fighter comes to it at the end of their flames (`docs/AWAKENING_BACKFIRES.md`): they walk into the place of their scene and are taken under it. Beaten as Yuji, the
-curse goes to its knees, laughs, and gets up, and that is his scene; for anybody else it comes apart, and then theirs plays. Whoever it beats doesn't die: they are back where
-they stood, with half their health. Leaving the game does the same. `sanctums.bearerFight` off: straight to the scene, as before.
+Every fighter comes to it at the end of their flames (`docs/AWAKENING_BACKFIRES.md`): **Eishu Detention Centre** stands in the Hush, one for everybody
+(`curse/Lair.java`, `bearer/Chamber.java`). Its hall is empty, always. Whoever still has this curse to beat walks in and looks up; the door falls shut behind them, the
+lights go out, tier after tier; and when they come back it is there, at the far end. They go again: nearer. Again: nowhere. Then it breathes, behind them.
+In the dark they have been taken to a hall of their own, far under the ground (`bearer/Bout.java`), which nobody can tell. So any number can have their fight, at the
+same time or years apart, and it is gone for nobody but the one who beat it.
+
+That entrance is played once for each fighter; for another try the lights go out, and it is there. Beaten as Yuji, the curse goes to its knees, laughs, and gets up, and that is his
+scene; for anybody else it comes apart, and then theirs plays (a long way off: `hush/HushPlaces.java`); then they are at the detention centre's door. Whoever it beats
+doesn't die: they are at that door too, with half their health. Leaving the game does the same. `sanctums.bearerFight` off: straight to the scene.
+Creative players find the hall empty. To look at it: `/jjk place detention_centre`.
 
 ## Rules it keeps
 Nothing drops. Everything broken mends. There is nothing to farm. Losing costs nothing.

@@ -153,7 +153,8 @@ public final class ClientAnimations {
     /** What the server has told this client the entity is doing that a held pose may belong to. */
     private static boolean busy(LivingEntity e) {
         if (!e.isAlive()) return false;
-        if (dev.rick.jjk.client.ClientState.CASTS.containsKey(e.getId()) || dev.rick.jjk.client.firstdeath.FirstDeathClient.playing(e.getId())) return true;
+        if (dev.rick.jjk.client.ClientState.CASTS.containsKey(e.getId()) || dev.rick.jjk.client.firstdeath.FirstDeathClient.playing(e.getId())
+                || dev.rick.jjk.client.sanctum.RestClient.pulling(e.getId())) return true;
         CombatState s = Combat.stateOrNull(e);
         if (s != null && (s.has(CombatStatus.CLASHING) || s.isGuarding())) return true;
         for (var v : dev.rick.jjk.client.clash.BeamClashClient.views()) {

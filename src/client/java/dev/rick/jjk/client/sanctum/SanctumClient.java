@@ -239,8 +239,7 @@ public final class SanctumClient {
             boolean animal = who.look().indexOf(':') >= 0;
             var kind = animal ? BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(who.look())) : EntityTypes.MANNEQUIN;
             if (!(kind.create(level, EntitySpawnReason.EVENT) instanceof LivingEntity body)) continue;
-            var look = JsonParser.parseString("{\"texture\":\"jjk:entity/sanctum/" + who.look() + "\",\"model\":\"" + (who.slim() ? "slim" : "wide") + "\"}");
-            if (!animal) ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, look).ifSuccess(p -> body.setComponent(DataComponents.PROFILE, p));
+            if (!animal) dress(body, who);
             body.setId(-7420 - i);
             body.setNoGravity(true);
             body.noPhysics = true;
@@ -249,6 +248,27 @@ public final class SanctumClient {
             level.addEntity(body);
             ACTORS.put(body.getId(), a);
         }
+    }
+
+    private static void dress(LivingEntity body, Scene.Person who) {
+        var look = JsonParser.parseString("{\"texture\":\"jjk:entity/sanctum/" + who.look() + "\",\"model\":\"" + (who.slim() ? "slim" : "wide") + "\"}");
+        ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, look).ifSuccess(p -> body.setComponent(DataComponents.PROFILE, p));
+    }
+
+    /** One of a scene's people by themselves, standing still somewhere (the caller takes them away again). */
+    @Nullable
+    static LivingEntity ghost(ClientLevel level, Scene.Person who, int id, Vec3 at, float yaw) {
+        if (!(EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.EVENT) instanceof LivingEntity body)) return null;
+        dress(body, who);
+        body.setId(id);
+        body.setNoGravity(true);
+        body.noPhysics = true;
+        body.snapTo(at.x, at.y, at.z, yaw, 0);
+        body.setYBodyRot(yaw);
+        body.setYHeadRot(yaw);
+        body.setOldPosAndRot();
+        level.addEntity(body);
+        return body;
     }
 
     /** Takes the set down: the people go, and every block is what it really is. */

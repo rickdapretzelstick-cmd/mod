@@ -86,7 +86,7 @@
     {"id": "yuji", "title": "Yuji", "portrait": "yuji", "color": "C03028", "side": "left", "blocks": [
       {"hero": "yuji", "name": "Yuji Itadori", "sub": "Vessel"},
       {"p": "All fists, right in your face. Timing turns his punches into **Black Flashes**. Somebody worse is waiting inside him."},
-      {"kv": "Item", "item": "jjk:cursed_finger", "p": "Cursed Finger, from **The Old Collection**, a school store room"},
+      {"kv": "Item", "item": "jjk:cursed_finger", "p": "Cursed Finger, from **The Sealed Shrine**. It has to be pulled out"},
       {"h": "Moves"},
       {"move": "skill_1", "name": "Cursed Strikes", "p": "Slides in with a flurry and a kick that stuns."},
       {"move": "skill_2", "name": "Crushing Blow", "p": "Grabs, slams twice, flings them up."},
@@ -213,12 +213,16 @@
       {"h": "The six places"},
       {"p": "Each is 1000 to 2500 blocks from the world's spawn, in a direction of its own. You are led to the one you picked. **Sneak and use** a talisman in the Hush to pick another. Once you have an item, the lights stop: go home."},
       {"kv": "Gojo", "item": "jjk:blindfold", "p": "Seven Palms"},
-      {"kv": "Yuji", "item": "jjk:cursed_finger", "p": "The Old Collection"},
+      {"kv": "Yuji", "item": "jjk:cursed_finger", "p": "The Sealed Shrine"},
       {"kv": "Yuta", "item": "jjk:cursed_ring", "p": "The Broken Mile"},
       {"kv": "Hakari", "item": "jjk:scratch_off_ticket", "p": "Evening Line Station"},
       {"kv": "Ryu", "item": "jjk:comb", "p": "The Last Course"},
       {"kv": "Miwa", "item": "jjk:worn_katana", "p": "The Still Yard"},
-      {"tip": "Lose an item to lava or let it vanish, and it is back in its place. Seen a scene already? Escape skips it, and you still get the item."}
+      {"tip": "Lose an item to lava or let it vanish, and it is back in its place. Seen a scene already? Escape skips it, and you still get the item."},
+      {"h": "Pulling the finger"},
+      {"p": "Yuji's finger isn't just given. Go there with full hearts, **hold** the use key on the pedestal, and don't let go until you are nearly dead. It marks your hand."},
+      {"p": "Let go too soon and it was for nothing. Hold on too long and it kills you, and takes a mark back. Nothing you eat or wear helps. Listen to your heart."},
+      {"p": "After each mark it is cold until the next day. With **three marks**, the fourth pull brings it out."}
     ]},
 
     {"id": "tree", "title": "Your tree", "icon": "minecraft:amethyst_cluster", "color": "7A4FC0", "blocks": [
@@ -240,11 +244,11 @@
       {"p": "First learn all your moves, and then the awakening itself, on your tree ({tree})."},
       {"step": "1", "p": "Fill the meter and press {ultimate}. The first time, it **goes wrong**. Stand somewhere open, away from your friends."},
       {"step": "2", "p": "Go to the Hush. Its name and distance are at the top of your screen, and **lights** lead you there. At home small flames show the way at night."},
-      {"step": "3", "p": "Follow them to a place that wasn't there before. Walk in, and the **Finger Bearer** is waiting."},
+      {"step": "3", "p": "Follow them to the **Eishu Detention Centre**. Walk into its hall. For you the **Finger Bearer** is waiting; for anybody who has beaten it, the hall is empty."},
       {"step": "4", "p": "**Beat it**, and your scene plays. From then on a full meter is all it takes."},
       {"h": "The Finger Bearer"},
       {"p": "It plays with you until you hurt it. Then it stops playing."},
-      {"p": "Lose, and you don't die: it lets you go. Step outside, and walk in again when you are ready."},
+      {"p": "Lose, and you don't die: you are back at the door. Walk in again when you are ready. Everybody has their own fight, so friends can go in together."},
       {"tip": "**Armour** is next to nothing to a curse. Block, dodge, and hit back."},
       {"tip": "If Sukuna gets out, get away. What he levels mends itself; you don't."}
     ]},

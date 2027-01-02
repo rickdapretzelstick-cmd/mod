@@ -74,7 +74,7 @@ public class BackfireTests {
                 HushPlaces.Place at = place.join();
                 BlockPos spawn = HushPlaces.from(hush.getServer());
                 double far = Math.hypot(at.heart().getX() - spawn.getX(), at.heart().getZ() - spawn.getZ());
-                h.assertTrue(far > HushPlaces.NEAR - 40 && far < HushPlaces.FAR + 40, "No further than the others: " + far);
+                h.assertTrue(far > HushPlaces.FAR && far < 9700, "A long way out, where nobody comes across it: " + far);
                 for (HushPlaces.Place o : HushPlaces.all(hush).join()) {
                     h.assertTrue(o.sanctum() == at.sanctum() || Math.hypot(o.heart().getX() - at.heart().getX(), o.heart().getZ() - at.heart().getZ()) > 150, "Clear of " + o.sanctum().title);
                 }

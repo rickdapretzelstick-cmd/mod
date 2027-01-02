@@ -88,9 +88,9 @@ is the only place curses exist. All looks, sounds and creatures are original.
   them; the land slopes to them; ruins are not copied into them. **Where one is going is never a guess** (`hush/Seek`, `client/hush/HushGuide`,
   `client/hud/SeekScreen`; `hush.guide`): a screen asks whoever is nobody yet who they want to become, and the place's name, whose it is and
   how far stay at the top, with a pointer; a tall light in that fighter's colour stands over it, and small ones run along the ground to it. No
-  pick: the nearest. A fighter is led to their awakening's place once it has broken, and before that to the next curse they haven't beaten. Once awakened: to Jogo, Hanami and Dagon ([DISASTERS.md](DISASTERS.md)). A bell sounds from the place they are going to, however far, for whoever is nobody yet. `/jjk place` goes to the nearest. **One of each item in a world** (`sanctums.oneItemEach`):
+  pick: the nearest. A fighter is led to the detention centre (FINGER_BEARER.md) once their awakening has broken, and before that to the next curse they haven't beaten. Once awakened: to Jogo, Hanami and Dagon ([DISASTERS.md](DISASTERS.md)). A bell sounds from the place they are going to, however far, for whoever is nobody yet. `/jjk place` goes to the nearest. **One of each item in a world** (`sanctums.oneItemEach`):
   once taken there is none for the next; one that burns, falls out of the world or despawns is back in its place, as it is after
-  `/jjk sanctum <name> return`. Standing so far: Yuji's school. Another is added
+  `/jjk sanctum <name> return`. Yuji's finger rests on a pedestal instead (RESTS.md). Another is added
   to `HushPlaces.KINDS` when it is finished.
 - The owner accepted about 6 ms as the worst tick of copying a 100 x 100 base, in place of 5.
 

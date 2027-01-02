@@ -51,7 +51,7 @@ public final class AnimRecovery {
 
     /** Every server tick, for each entity with a caster. */
     public static void tick(LivingEntity e, @Nullable AbilityCaster caster) {
-        if (!Anim.isHolding(e) || dev.rick.jjk.firstdeath.FirstDeath.phaseOf(e) != 0 || dev.rick.jjk.sanctum.Sanctums.playing(e)) {
+        if (!Anim.isHolding(e) || dev.rick.jjk.firstdeath.FirstDeath.phaseOf(e) != 0 || dev.rick.jjk.sanctum.Sanctums.playing(e) || dev.rick.jjk.rest.Pulls.busy(e)) {
             IDLE.remove(e);
             return;
         }

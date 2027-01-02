@@ -24,11 +24,11 @@ numbers `JJKConfig.backfire`, tests `BackfireTests`.
 
 ## What waits at the end of the flames
 
-The **Finger Bearer**, for every fighter (the user's decision). Whoever walks into the place in Survival is taken under it, to the
-curse's hall (`hush/StarCall.walkIn`, `bearer/Bout`). Beat it, and the scene plays; that gives the awakening. For Yuji it gets up
-again, because it is in his scene; for the others it comes apart. Lose, and nobody dies: they stand where they stood, and may walk in
-again once they have been outside. It has to be beaten once as each fighter; leaving the game before the scene is over doesn't undo that.
-`sanctums.bearerFight` off: straight to the scene. In Creative it is straight to the scene too.
+The **Finger Bearer**, for every fighter (the user's decision). Whoever walks into the detention centre in Survival is taken to a hall of their own
+(`docs/FINGER_BEARER.md`, `hush/StarCall.enter`, `bearer/Bout`). Beat it, and the scene plays; that gives the awakening. For Yuji it gets up
+again, because it is in his scene; for the others it comes apart. Lose, and nobody dies: they are at the door of the detention centre, and may walk in
+again at once. It has to be beaten once as each fighter; leaving the game before the scene is over doesn't undo that.
+`sanctums.bearerFight` off: straight to the scene. In Creative the hall is empty; the scenes' own places play them still.
 
 **The nether star** was the stand-in for this and is off (`sanctums.netherStar`). On, it takes any fighter who has learned the awakening
 on their tree to all of the above from wherever they are, and brings them home after; it costs one star, given back if they lose.

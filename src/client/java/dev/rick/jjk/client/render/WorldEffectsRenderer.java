@@ -46,6 +46,7 @@ public final class WorldEffectsRenderer {
         dev.rick.jjk.client.mahito.Flesh.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.LooseSoul.render(c, ps, cam, partial);
         dev.rick.jjk.client.sanctum.SanctumClient.render(c, ps, cam, partial);
+        dev.rick.jjk.client.sanctum.RestClient.render(c, ps, cam, camRot, partial);
         dev.rick.jjk.client.hush.HushCurtains.render(c, ps, cam, partial);
         dev.rick.jjk.client.firstdeath.Scenery.render(c, ps, cam, partial);
         for (Map.Entry<Integer, ClientState.Cast> e : ClientState.CASTS.entrySet()) {

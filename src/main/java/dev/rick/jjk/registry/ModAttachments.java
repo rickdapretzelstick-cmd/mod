@@ -72,6 +72,11 @@ public final class ModAttachments {
             b -> b.persistent(dev.rick.jjk.core.wounds.Wound.Body.CODEC)
                     .syncWith(dev.rick.jjk.core.wounds.Wound.Body.STREAM, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
+    /** What the pedestals in the Hush have burned into their hand ({@link dev.rick.jjk.rest.Mark}), for everyone to see. */
+    public static final AttachmentType<java.util.Map<String, dev.rick.jjk.rest.Mark>> MARKS = AttachmentRegistry.create(JJK.id("rest_marks"),
+            b -> b.persistent(dev.rick.jjk.rest.Mark.CODEC).copyOnDeath()
+                    .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(dev.rick.jjk.rest.Mark.CODEC).cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
     private ModAttachments() {}
 
     public static void init() {}

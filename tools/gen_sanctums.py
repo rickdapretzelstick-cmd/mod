@@ -1599,10 +1599,13 @@ def king_takes_over():
     print('heart', [-lo[0], -lo[1], -lo[2]])
 
 
-def detention_hall():
+def detention(real):
     """What the curse has made of the inside of the detention centre: one hall that can't be in there, tier on tier of cells looking down into it,
-    pipes as thick as a man where there should be sky, and the fronts of other buildings hanging out of its ceiling the wrong way up. Nobody
-    walks into it: bearer/Bout.java puts it under the corridor for a fight, whole again each time. Its floor is 37 across."""
+    pipes as thick as a man where there should be sky, and the fronts of other buildings hanging out of its ceiling the wrong way up. Its floor is 37 across.
+
+    There is one that stands in the Hush ({@code real}: curse/Lair.java, detention_centre), with the rest of the building round it, its door open and
+    nobody in it; and the one a fighter finds themselves in, the same to the last stone (so nothing random may depend on which it is), its door shut:
+    bearer/Bout.java puts that far under the ground for each of them, whole again each time."""
     b, R = Build(), random.Random(714)
     X, H = 18, 17
     slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
@@ -1708,8 +1711,121 @@ def detention_hall():
         x, z = (x, z) if R.random() < 0.5 else (z, x)
         if b.get(x, 0, z) == 'air':
             b.set(x, 0, z, R.choice(['cobblestone', 'andesite', slab('smooth_stone'), slab('cobblestone'), 'cobweb']))
-    lo = b.save('detention_hall')
+    # The way in, in the middle of the north side: four wide, four high.
+    for x in range(-1, 3):
+        for y in range(0, 4):
+            for z in range(-X - 5, -X):
+                b.set(x, y, z, 'air')
+            if not real:
+                b.set(x, y, -X - 1, 'iron_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]')
+                for z in range(-X - 5, -X - 1):
+                    b.set(x, y, z, 'reinforced_deepslate')
+    for y in range(0, 5):
+        for x in (-2, 3) if y < 4 else range(-2, 4):
+            b.set(x, y, -X - 1, 'polished_deepslate')
+    b.set(0, 3, -X + 1, light(11)), b.set(1, 3, -X + 1, light(11))
+    if real:
+        detention_outside(b, fill, E, H)
+    lo = b.save('detention_centre' if real else 'detention_hall')
     print('heart', [-lo[0], -lo[1], -lo[2]])
+
+
+def detention_outside(b, fill, E, H):
+    """The rest of the detention centre, as it looks from its gate: three storeys of grey concrete with slits for windows, behind a wall."""
+    R = random.Random(99)
+    slab = lambda m, t='bottom': f'{m}_slab[type={t},waterlogged=false]'
+    bars = lambda a: 'iron_bars[east=%s,north=%s,south=%s,waterlogged=false,west=%s]' % (('true', 'false', 'false', 'true') if a == 'x' else ('false', 'true', 'true', 'false'))
+    light = lambda n: f'light[level={n},waterlogged=false]'
+    CON = lambda: R.choices(['light_gray_concrete', 'light_gray_concrete_powder', 'andesite', 'stone'], [16, 3, 2, 1])[0]
+    LOW = lambda: R.choices(['gray_concrete', 'cyan_terracotta', 'gray_concrete_powder'], [8, 2, 2])[0]
+    top, F = H + 3, -34
+    for (x, y, z), m in list(b.b.items()):
+        if y < -2:
+            del b.b[(x, y, z)]
+        elif m == 'reinforced_deepslate':
+            b.b[(x, y, z)] = 'stone'
+    for x in range(-E - 2, E + 3):
+        for z in range(F, E + 3):
+            for y in range(0, top + 7):
+                if (x, y, z) not in b.b:
+                    b.set(x, y, z, 'air')
+    for side in range(4):
+        def put(u, y, d, m):                    # (u along the wall, d out of it)
+            x, z = ((u, -E - d), (E + d, u), (-u, E + d), (-E - d, -u))[side]
+            b.set(x, y, z, m)
+        across = 'x' if side % 2 == 0 else 'z'
+        for u in range(-E, E + 1):
+            pier = (u + 23) % 6 in (0, 1) or abs(u) > 21
+            for y in range(0, top + 1):
+                floor = y in (6, 12, 18)
+                put(u, y, 0, LOW() if y < 2 or floor else CON())
+                if side == 0 and -4 < u < 5 and y < 6:
+                    continue                    # (the porch)
+                if pier and y < top:
+                    put(u, y, 1, LOW() if y < 2 else CON())
+                elif floor:
+                    put(u, y, 1, slab('smooth_stone', 'top'))
+            put(u, top + 1, 0, 'smooth_stone' if u % 2 else slab('smooth_stone'))
+            put(u, top, 1, slab('smooth_stone', 'top'))
+            # A slit, high up in every cell, barred; here and there one with a light on behind it that nobody lit.
+            if not pier and (u + 23) % 6 in (3, 4) and not (side == 0 and -6 < u < 7):
+                for y0 in (3, 9, 15):
+                    for y in (y0, y0 + 1):
+                        put(u, y, 0, 'yellow_stained_glass' if R.random() < 0.05 else 'black_stained_glass'), put(u, y, 1, bars(across))
+        put(-E + 2, 0, 2, light(4))
+    # What is on the roof.
+    fill(-E + 1, top + 1, -E + 1, E - 1, top + 1, E - 1, lambda: R.choice(['gray_concrete', 'gray_concrete', 'gray_concrete_powder']))
+    for x, z, w, d, h in ((-16, -14, 7, 5, 3), (8, 6, 6, 8, 4), (-10, 10, 4, 4, 2), (12, -12, 3, 3, 2)):
+        fill(x, top + 2, z, x + w - 1, top + 1 + h, z + d - 1, 'light_gray_concrete' if h > 2 else 'iron_block')
+        fill(x, top + 2 + h, z, x + w - 1, top + 2 + h, z + d - 1, slab('smooth_stone'))
+    for x in range(-8, 9):
+        b.set(x, top + 2, 0, 'polished_basalt[axis=x]')
+    # The porch: a slab on two posts, a lamp under it, a board beside the door nobody can read any more.
+    fill(-5, 5, -E - 6, 6, 5, -E - 1, 'light_gray_concrete'), fill(-5, 6, -E - 6, 6, 6, -E - 1, slab('smooth_stone'))
+    for x in (-5, 6):
+        fill(x, 0, -E - 6, x, 4, -E - 6, 'gray_concrete')
+    fill(-3, 0, -E - 1, -2, 4, -E - 1, LOW), fill(3, 0, -E - 1, 4, 4, -E - 1, LOW), fill(-1, 4, -E - 1, 2, 4, -E - 1, 'polished_deepslate')
+    b.set(0, 5, -E - 3, 'sea_lantern'), b.set(1, 4, -E - 3, light(12))
+    for y in (1, 2, 3):
+        b.set(5, y, -E - 1, 'white_concrete'), b.set(-4, y, -E - 1, 'light_gray_concrete')
+    # The doors themselves, torn off and lying in the yard: whatever it was went out this way, or in.
+    for x, z in ((4, -29), (5, -29), (4, -28), (5, -28), (-4, -30), (-5, -30), (-4, -31), (-5, -31)):
+        b.set(x, 0, z, 'iron_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]')
+    # The passage in.
+    for z in range(-E - 1, -E + 5):
+        for x in (-1, 0, 1, 2):
+            b.set(x, -1, z, R.choice(['smooth_stone', 'polished_andesite', 'andesite'])), b.set(x, 4, z, 'polished_deepslate')
+        for y in range(0, 4):
+            for x in (-1, 0, 1, 2):
+                b.set(x, y, z, 'air')
+            for x in (-2, 3):
+                if z < -19:
+                    b.set(x, y, z, LOW() if y < 2 else CON())
+    b.set(0, 3, -21, light(7))
+    # The yard, the wall round it with wire along the top, its gate standing open.
+    for x in range(-E - 2, E + 3):
+        for z in range(F, E + 3):
+            if b.get(x, -1, z) or abs(x) <= E and abs(z) <= E:
+                continue
+            walk = -3 <= x <= 4 and z < -E
+            b.set(x, -1, z, R.choice(['stone', 'andesite', 'smooth_stone']) if walk else R.choices(['gray_concrete_powder', 'gravel', 'coarse_dirt', 'grass_block[snowy=false]'], [6, 3, 2, 2])[0])
+            b.set(x, -2, z, 'dirt')
+            if b.get(x, 0, z) == 'air' and not walk and R.random() < 0.06:
+                b.set(x, 0, z, R.choice(['dead_bush', 'short_grass', slab('cobblestone')]) if b.get(x, -1, z) in ('coarse_dirt', 'grass_block[snowy=false]') else slab('cobblestone'))
+    for x in range(-E - 2, E + 3):
+        gate = -3 <= x <= 4
+        if not gate:
+            fill(x, 0, F, x, 3, F, lambda: CON()), b.set(x, 4, F, bars('x')), b.set(x, 0, F, 'gray_concrete')
+    for x in (-4, 5):
+        fill(x, 0, F, x, 5, F, 'gray_concrete'), b.set(x, 6, F, 'lantern[hanging=false,waterlogged=false]')
+    for z in range(F + 1, F + 5):
+        for y in range(0, 4):
+            b.set(-4, y, z, bars('z')), b.set(5, y, z, bars('z'))
+    for z in range(F, -E - 1):
+        for x in (-E - 2, E + 2):
+            fill(x, 0, z, x, 3, z, lambda: CON()), b.set(x, 4, z, bars('z'))
+    for x, z in ((-16, -29), (15, -30)):        # Two posts with lamps, one of them still on.
+        fill(x, 0, z, x, 6, z, 'polished_basalt[axis=y]'), b.set(x, 7, z, 'sea_lantern' if x < 0 else 'black_concrete'), b.set(x, 6, z + 1, light(12 if x < 0 else 0))
 
 
 def last_course():
@@ -2245,7 +2361,8 @@ if __name__ == '__main__':
     last_crossing()
     pure_love()
     king_takes_over()
-    detention_hall()
+    detention(False)
+    detention(True)
     last_course()
     the_fever()
     sweetest_satisfaction()

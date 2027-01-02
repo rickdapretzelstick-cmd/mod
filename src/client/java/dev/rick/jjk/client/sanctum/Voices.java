@@ -30,14 +30,20 @@ public final class Voices {
         if (t < next) return;
         for (Scene.Line l : scene.lines()) {
             if (t < l.from() || t >= l.to()) continue;
-            for (int i = l.said(was); i < l.said(t); i++) {
-                char c = Character.toLowerCase(l.text().charAt(i));
-                if (!Character.isLetter(c)) continue;
-                blip(level, scene.voice(l.color()), c, l.text(), i);
-                next = t + 2;
-                return;
-            }
+            if (line(level, scene, l, was, t)) next = t + 2;
+            if (next > t) return;
         }
+    }
+
+    /** The next letter of {@code l}, if one came out since {@code was} that makes a sound. */
+    static boolean line(ClientLevel level, Scene scene, Scene.Line l, int was, int t) {
+        for (int i = l.said(was); i < l.said(t); i++) {
+            char c = Character.toLowerCase(l.text().charAt(i));
+            if (!Character.isLetter(c)) continue;
+            blip(level, scene.voice(l.color()), c, l.text(), i);
+            return true;
+        }
+        return false;
     }
 
     /** How many letters of a line said between {@code from} and {@code to} are out by {@code t}. */

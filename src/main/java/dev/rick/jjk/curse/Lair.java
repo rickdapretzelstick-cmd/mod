@@ -18,7 +18,9 @@ public enum Lair {
     /** Season 1, episodes 18 to 20: behind Jujutsu High. */
     JUJUTSU_FOREST("jujutsu_forest", "The Wood behind Jujutsu High", new int[] {31, 6, 29}, new int[] {0, 0, -18}, 0),
     /** Season 2, episodes 14 and 15: where the Inokashira Line comes in. */
-    SHIBUYA_STATION("shibuya_station", "Shibuya Station", new int[] {31, 5, 28}, new int[] {0, 0, -25}, 0);
+    SHIBUYA_STATION("shibuya_station", "Shibuya Station", new int[] {31, 5, 28}, new int[] {0, 0, -25}, 0),
+    /** Season 1, episode 4: what three first-years were sent into. Nothing lives in it: it is where a fighter meets the Finger Bearer ({@link dev.rick.jjk.bearer.Chamber}). */
+    DETENTION_CENTRE("detention_centre", "Eishu Detention Centre", new int[] {25, 2, 34}, new int[] {1, 0, -28}, 0);
 
     public final String id, title;
     /** Its heart, from the lowest corner of its template. */

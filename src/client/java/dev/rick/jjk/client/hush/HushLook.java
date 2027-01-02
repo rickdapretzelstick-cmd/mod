@@ -69,6 +69,11 @@ public final class HushLook {
         asked = Mth.clamp(k, 0, 1);
     }
 
+    /** All of it, at once. */
+    public static void burst() {
+        color = colorOld = 1;
+    }
+
     public static void clear() {
         asked = color = colorOld = 0;
         Hush.sky = null;

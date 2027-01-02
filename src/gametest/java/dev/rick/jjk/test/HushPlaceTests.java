@@ -26,7 +26,10 @@ public class HushPlaceTests {
     }
 
     private static HushPlaces.Place place(GameTestHelper h) {
-        return HushPlaces.find(hush(h), Sanctum.OLD_COLLECTION);
+        // (Where the finger is remembered; where it lies is {@link RestTests}'.)
+        var call = HushPlaces.call(hush(h), Sanctum.OLD_COLLECTION);
+        h.getLevel().getServer().managedBlock(call::isDone);
+        return call.join();
     }
 
     /** It stands in the Hush; at the same spot in the world there is nothing of it. */
@@ -71,10 +74,11 @@ public class HushPlaceTests {
         ServerLevel hush = hush(h);
         BlockPos spawn = HushPlaces.from(h.getLevel().getServer());
         var all = HushPlaces.all(hush).join();
-        h.assertTrue(all.stream().map(HushPlaces.Place::sanctum).distinct().count() == all.size(), "No kind twice");
+        h.assertTrue(all.stream().map(HushPlaces.Place::id).distinct().count() == all.size(), "No kind twice");
         for (HushPlaces.Place p : all) {
             double d = Math.sqrt(p.heart().atY(0).distSqr(spawn.atY(0)));
-            h.assertTrue(d > HushPlaces.NEAR - 40 && d < HushPlaces.FAR + 40, p.sanctum().title + " is " + (int) d + " blocks from the spawn");
+            boolean found = !p.set() && !p.sanctum().teaches;
+            h.assertTrue(found ? d > HushPlaces.NEAR - 40 && d < HushPlaces.FAR + 40 : d > HushPlaces.FAR, p.title() + " is " + (int) d + " blocks from the spawn");
             for (int gx = -1; gx < 2; gx++) for (int gz = -1; gz < 2; gz++) {
                 HushGates.Gate g = HushGates.find(hush, p.heart().getX() + gx * HushGates.CELL, p.heart().getZ() + gz * HushGates.CELL).join();
                 double off = Math.max(Math.abs(g.at().getX() - p.heart().getX()), Math.abs(g.at().getZ() - p.heart().getZ()));

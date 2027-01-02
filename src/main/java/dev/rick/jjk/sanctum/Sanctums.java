@@ -139,9 +139,20 @@ public final class Sanctums {
         if (p.isSpectator() || !p.isAlive() || FirstDeath.phaseOf(p) != 0 || dev.rick.jjk.hush.StarCall.away(p)) return;
         Stage s = near(p.level(), p.position(), 26);
         if (s == null || !s.sanctum().script.inside(s.local(p.position()))) return;
+        // (Only what is remembered plays there, for whoever has pulled out what it is about.)
+        if (Hush.is(p.level()) && dev.rick.jjk.rest.Rest.of(s.sanctum()) != null) {
+            INSIDE.put(p.getUUID(), s.heart());
+            say(p, s.sanctum().title + ". Nobody has been here for years.");
+            return;
+        }
         if (s.sanctum().teaches) {
             if (Lessons.waiting(p, s.sanctum())) {
-                if (!dev.rick.jjk.hush.StarCall.walkIn(p, s) && PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
+                if (Hush.is(p.level()) && JJKConfig.get().sanctums.bearerFight && !p.gameMode.getGameModeForPlayer().isCreative() && Lessons.facing(p, s.sanctum())) {
+                    INSIDE.put(p.getUUID(), s.heart());
+                    say(p, s.sanctum().title + ". Nothing happens. Something at the " + dev.rick.jjk.curse.Lair.DETENTION_CENTRE.title + " stands between you and this.");
+                    return;
+                }
+                if (PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
                 return;
             }
             INSIDE.put(p.getUUID(), s.heart());

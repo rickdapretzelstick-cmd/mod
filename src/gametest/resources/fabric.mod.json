@@ -43,6 +43,7 @@
       "dev.rick.jjk.test.ShaggyTests",
       "dev.rick.jjk.test.BackfireTests",
       "dev.rick.jjk.test.GuideTests",
+      "dev.rick.jjk.test.RestTests",
       "dev.rick.jjk.test.FingerBearerTests",
       "dev.rick.jjk.test.DisasterTests",
       "dev.rick.jjk.test.FlyHeadTests",

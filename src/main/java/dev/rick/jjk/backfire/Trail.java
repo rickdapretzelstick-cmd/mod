@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The way to the scene, once the awakening has gone wrong ({@link Backfire}): small blue flames along the ground in front of whoever
- * it is for, seen by nobody else, always a little further on, to where their place has come to stand in the Hush. In the Hush they
+ * it is for, seen by nobody else, always a little further on, to the detention centre in the Hush ({@link dev.rick.jjk.bearer.Chamber}). In the Hush they
  * are always there (lit by {@code client/hush/HushGuide}, unless {@code hush.guide} is off); in the world only at night, and there they come to a ring where nothing stands: it is on the other side.
  */
 public final class Trail {
@@ -37,15 +37,16 @@ public final class Trail {
             Sanctum s = p.isSpectator() ? null : Lessons.called(p);
             if (s == null) continue;
             // (Asking puts it there, the first time. It isn't waited for.)
-            HushPlaces.Place at = HushPlaces.call(hush, s).getNow(null);
+            HushPlaces.Place scene = HushPlaces.call(hush, s).getNow(null);
+            BlockPos at = dev.rick.jjk.config.JJKConfig.get().sanctums.bearerFight ? dev.rick.jjk.bearer.Chamber.heart(hush) : scene == null ? null : scene.heart();
             if (at == null) continue;
             ServerLevel level = p.level();
             if (level == hush && !dev.rick.jjk.config.JJKConfig.get().hush.guide || level.dimension() == net.minecraft.world.level.Level.OVERWORLD && level.isDarkOutside()) show(level, p, at, level == hush);
         }
     }
 
-    private static void show(ServerLevel level, ServerPlayer p, HushPlaces.Place at, boolean here) {
-        Vec3 to = Vec3.atCenterOf(at.heart()).subtract(p.position()).multiply(1, 0, 1);
+    private static void show(ServerLevel level, ServerPlayer p, BlockPos at, boolean here) {
+        Vec3 to = Vec3.atCenterOf(at).subtract(p.position()).multiply(1, 0, 1);
         double far = to.length();
         long beat = level.getGameTime() / EVERY;
         if (far < THERE) {
@@ -53,7 +54,7 @@ public final class Trail {
             // Nothing to be seen on this side but where it is.
             for (int i = 0; i < 10; i++) {
                 double a = i * Math.PI / 5 + beat * 0.07;
-                flame(level, p, at.heart().getX() + 0.5 + Math.cos(a) * 6, at.heart().getZ() + 0.5 + Math.sin(a) * 6);
+                flame(level, p, at.getX() + 0.5 + Math.cos(a) * 6, at.getZ() + 0.5 + Math.sin(a) * 6);
             }
             if (beat % 25 == 0) p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("It is here, on the other side."));
             return;

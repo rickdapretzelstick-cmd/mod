@@ -108,6 +108,7 @@ public class HushClientTest implements FabricClientGameTest {
     private static int rival;
     private static net.minecraft.world.entity.Mob attacker;
     private static double[] mark;
+    private static float letGo;
     private static final boolean FILMING = System.getenv("JJK_FILM") != null;
 
     private static long begun(TestServerContext server) {
@@ -218,6 +219,8 @@ public class HushClientTest implements FabricClientGameTest {
                 });
             }
             case "play" -> play(ctx, w[1]);
+            // Lets go of what is on a pedestal once there is only so much of them left ("letgo 0.15").
+            case "letgo" -> letGo = Float.parseFloat(w[1]);
             case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
             case "disaster" -> server.runOnServer(srv -> disaster(srv, w[1]));
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
@@ -340,6 +343,13 @@ public class HushClientTest implements FabricClientGameTest {
                     int[] n = {0};
                     Recorder.film(ctx, f[0], Integer.parseInt(f[1]), f.length > 2 ? Double.parseDouble(f[2]) : 1, () -> {
                         for (String l : then.getOrDefault(n[0], List.of())) during(ctx, server, l);
+                        if (letGo > 0 && server.computeOnServer(srv -> {
+                            var q = dev.rick.jjk.rest.Pulls.of(srv.getPlayerList().getPlayers().getFirst());
+                            return q != null && q.life() <= letGo;
+                        })) {
+                            letGo = 0;
+                            ctx.getInput().releaseKey(o -> o.keyUse);
+                        }
                         n[0]++;
                     });
                 }

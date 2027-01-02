@@ -213,7 +213,7 @@ public final class GojoGrabClient {
     }
 
     /** One arm laid straight from {@code from} (off screen) to {@code target}, the fist on it (as the rifle's arms are). */
-    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, Identifier skin, AvatarRenderState s, boolean right,
+    public static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, Identifier skin, AvatarRenderState s, boolean right,
                             Vector3f target, Vector3f from) {
         Vector3f a = new Vector3f(target).sub(from).normalize();
         Vector3f up = new Vector3f(0, 1, 0);

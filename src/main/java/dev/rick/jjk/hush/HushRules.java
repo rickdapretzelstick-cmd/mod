@@ -29,6 +29,7 @@ public final class HushRules {
             HushBuilds.tick(server);
             HushPlaces.tick(server);
             StarCall.tick(server);
+            if (server.getLevel(Hush.KEY) instanceof net.minecraft.server.level.ServerLevel hush) dev.rick.jjk.bearer.Chamber.tick(hush);
             Seek.tick(server);
             dev.rick.jjk.curse.Lairs.tick(server);
             dev.rick.jjk.curse.Haunts.tick(server);
@@ -43,6 +44,7 @@ public final class HushRules {
             HushLairs.clear();
             dev.rick.jjk.curse.Lairs.clear();
             StarCall.clear();
+            dev.rick.jjk.bearer.Chamber.clear();
             Seek.clear();
             dev.rick.jjk.curse.Haunts.clear();
         });

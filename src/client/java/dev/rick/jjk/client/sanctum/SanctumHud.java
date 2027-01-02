@@ -35,11 +35,13 @@ public final class SanctumHud {
         g.fill(0, 0, w, bar, 0xFF000000);
         g.fill(0, h - bar, w, h, 0xFF000000);
         CinematicPanels.labelCentered(g, font, sanctum.title.toUpperCase(Locale.ROOT), w / 2f, h * 0.76f, 1.4f, 0xFFF4E6C0, window(t, 12, 62, 10, 12));
-        for (Scene.Line l : scene.lines()) {
-            // (Written out as it is said, from where the whole of it will begin.)
-            float x = w / 2f - font.width(Component.literal(l.text()).withStyle(ChatFormatting.BOLD)) / 2f;
-            CinematicPanels.label(g, font, l.text().substring(0, l.said(t)), x, h - bar - 18, 1f, l.color(), window(t, l.from(), l.to(), 1, 5), false);
-        }
+        for (Scene.Line l : scene.lines()) line(g, font, l, t, w, h - bar - 18);
         g.text(font, "Esc", w - 8 - font.width("Esc"), h - bar + (bar - 8) / 2, tint(0.45f * window(t, 20, end, 20, 20) + 0.02f, 0xFFFFFF));
+    }
+
+    /** Written out as it is said, from where the whole of it will begin. */
+    static void line(GuiGraphicsExtractor g, Font font, Scene.Line l, float t, int w, int y) {
+        float x = w / 2f - font.width(Component.literal(l.text()).withStyle(ChatFormatting.BOLD)) / 2f;
+        CinematicPanels.label(g, font, l.text().substring(0, l.said(t)), x, y, 1f, l.color(), window(t, l.from(), l.to(), 1, 5), false);
     }
 }

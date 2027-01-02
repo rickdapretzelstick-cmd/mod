@@ -167,6 +167,8 @@ public final class JJKConfig {
         public boolean netherStar = false;
         /** Whether the Finger Bearer stands before every fighter's awakening scene ({@code bearer/Bout}): the scene is what comes of beating it. Off: straight to the scene. */
         public boolean bearerFight = true;
+        /** How long a pedestal is cold for whoever it has just marked, in minutes; -1: till the next morning. */
+        public int markRestMinutes = -1;
     }
 
     /** The first awakening of somebody who hasn't learned it goes wrong (docs/AWAKENING_BACKFIRES.md). */

@@ -110,6 +110,9 @@ public final class CombatStatus {
 
     /** The Finger Bearer is having its fun with them, and they are made to see it (informational: whose view that is). */
     public static final CombatStatus TOYED = register(builder("toyed"));
+
+    /** A hand on something that doesn't want to be taken ({@link dev.rick.jjk.rest.Pulls}): they stand where they are. */
+    public static final CombatStatus REACHING = register(builder("reaching").lockMovement().lockActions().lockTechniques());
     /** Too frightened to move. */
     public static final CombatStatus DREAD = register(builder("dread").lockMovement().lockActions().lockTechniques());
 

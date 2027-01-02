@@ -83,6 +83,15 @@ public final class Lessons {
         keep(p, proof(s));
     }
 
+    /** Whether they have seen it make its entrance; they have now. */
+    public static boolean met(ServerPlayer p, Sanctum s) {
+        return has(p, "met." + s.id);
+    }
+
+    public static void meet(ServerPlayer p, Sanctum s) {
+        keep(p, "met." + s.id);
+    }
+
     /** The place {@code p} is being led to: they have had it go wrong as the fighter they are, and haven't been there yet. */
     @Nullable
     public static Sanctum called(ServerPlayer p) {
@@ -109,7 +118,8 @@ public final class Lessons {
         return s.teaches && s.gives.id.equals(p.getAttached(ModAttachments.CHARACTER));
     }
 
-    static boolean waiting(ServerPlayer p, Sanctum s) {
+    /** Whether it is still to be learned by them. */
+    public static boolean waiting(ServerPlayer p, Sanctum s) {
         return pupil(p, s) && !knows(p, s);
     }
 

@@ -1,5 +1,6 @@
 package dev.rick.jjk.hush;
 
+import dev.rick.jjk.bearer.Chamber;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.character.Characters;
 import dev.rick.jjk.curse.Lair;
@@ -12,6 +13,7 @@ import dev.rick.jjk.sanctum.Lessons;
 import dev.rick.jjk.sanctum.Sanctum;
 import dev.rick.jjk.sanctum.Sanctums;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -30,7 +32,7 @@ import java.util.UUID;
  * Where somebody in the Hush is going, and that they know it: one place at a time, by its name, whose it is and how far
  * ({@code client/hush/HushGuide} says so, lights the way and stands a light over it). Whoever is nobody yet picks who they
  * want to become, on a screen that opens the first time they get there (and again when they sneak and use a talisman); whoever
- * picks nothing is led to the nearest. A fighter is led to the place of their awakening, once that has broken, and until then to the
+ * picks nothing is led to the nearest. A fighter is led to the detention centre, which their awakening is behind, once that has broken, and until then to the
  * next curse they haven't beaten.
  */
 public final class Seek {
@@ -77,7 +79,7 @@ public final class Seek {
     }
 
     private static Goal of(HushPlaces.Place at, String who) {
-        return new Goal(at.sanctum().title, who, at.sanctum().gives.color, Vec3.atBottomCenterOf(at.heart()));
+        return new Goal(at.title(), who, at.sanctum().gives.color, Vec3.atBottomCenterOf(at.heart()));
     }
 
     private static String name(Thought t) {
@@ -93,6 +95,10 @@ public final class Seek {
             return at == null ? null : of(at, name(at.sanctum().gives));
         }
         Sanctum scene = Lessons.called(p);
+        if (scene != null && JJKConfig.get().sanctums.bearerFight) {
+            BlockPos at = Chamber.heart(hush);
+            return at == null ? null : new Goal(Lair.DETENTION_CENTRE.title, "Your awakening", scene.gives.color, Vec3.atBottomCenterOf(at.offset(1, 0, -19)));
+        }
         if (scene != null) {
             HushPlaces.Place at = HushPlaces.call(hush, scene).getNow(null);
             return at == null ? null : of(at, "Your awakening");
@@ -119,8 +125,9 @@ public final class Seek {
         List<HushPayload.Ask.One> ones = new ArrayList<>();
         for (Thought t : Thought.values()) {
             Sanctum s = keeps(t);
-            double far = Vec3.atBottomCenterOf(HushPlaces.find(hush, s).heart()).subtract(p.position()).horizontalDistance();
-            ones.add(new HushPayload.Ask.One(t.id, s.title, (int) far, HushPlaces.given(hush.getServer(), s)));
+            HushPlaces.Place at = HushPlaces.find(hush, s);
+            double far = Vec3.atBottomCenterOf(at.heart()).subtract(p.position()).horizontalDistance();
+            ones.add(new HushPayload.Ask.One(t.id, at.title(), (int) far, HushPlaces.given(hush.getServer(), s)));
         }
         Thought now = picked(p);
         ServerPlayNetworking.send(p, new HushPayload.Ask(now == null ? "" : now.id, ones));

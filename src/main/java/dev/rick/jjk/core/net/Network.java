@@ -31,6 +31,7 @@ public final class Network {
 
         c2s.register(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, dev.rick.jjk.mahito.SoulWheelPayload.CODEC);
         c2s.register(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, dev.rick.jjk.sanctum.SanctumPayload.Skip.CODEC);
+        c2s.register(dev.rick.jjk.rest.RestPayload.Hold.TYPE, dev.rick.jjk.rest.RestPayload.Hold.CODEC);
 
         c2s.register(dev.rick.jjk.hush.HushPayload.Pick.TYPE, dev.rick.jjk.hush.HushPayload.Pick.CODEC);
 
@@ -40,6 +41,8 @@ public final class Network {
         s2c.register(dev.rick.jjk.hush.HushPayload.TYPE, dev.rick.jjk.hush.HushPayload.CODEC);
         s2c.register(dev.rick.jjk.hush.HushPayload.Gates.TYPE, dev.rick.jjk.hush.HushPayload.Gates.CODEC);
         s2c.register(dev.rick.jjk.sanctum.SanctumPayload.TYPE, dev.rick.jjk.sanctum.SanctumPayload.CODEC);
+        s2c.register(dev.rick.jjk.bearer.ChamberPayload.TYPE, dev.rick.jjk.bearer.ChamberPayload.CODEC);
+        s2c.register(dev.rick.jjk.rest.RestPayload.TYPE, dev.rick.jjk.rest.RestPayload.CODEC);
         s2c.register(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, dev.rick.jjk.firstdeath.FirstDeathPayload.CODEC);
         s2c.register(dev.rick.jjk.mahito.TransfigurePayload.TYPE, dev.rick.jjk.mahito.TransfigurePayload.CODEC);
         s2c.register(ScopeViewPayload.TYPE, ScopeViewPayload.CODEC);
@@ -70,6 +73,7 @@ public final class Network {
                 dev.rick.jjk.firstdeath.FirstDeath.answer(ctx.player(), p.thought()));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.hush.HushPayload.Pick.TYPE, (p, ctx) -> dev.rick.jjk.hush.Seek.pick(ctx.player(), p.id()));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.mahito.SoulWheelPayload.TYPE, (p, ctx) -> dev.rick.jjk.mahito.Shapes.handle(ctx.player(), p));
+        ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.rest.RestPayload.Hold.TYPE, (p, ctx) -> dev.rick.jjk.rest.Pulls.hold(ctx.player(), p.on()));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.sanctum.SanctumPayload.Skip.TYPE, (p, ctx) ->
                 dev.rick.jjk.sanctum.Sanctums.skip(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(dev.rick.jjk.progression.tree.TreeLearnPayload.TYPE, (p, ctx) -> {
