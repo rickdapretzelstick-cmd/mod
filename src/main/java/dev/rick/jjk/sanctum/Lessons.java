@@ -94,7 +94,7 @@ public final class Lessons {
     /** What they are told once it is over. */
     public static void failed(ServerPlayer p, String kit, String words) {
         p.sendSystemMessage(Component.literal(words).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        if (called(p) != null) p.sendSystemMessage(Component.literal("Something in the Hush heard it. Follow the small flames, there or here at night. Go ready for a fight.").withStyle(ChatFormatting.AQUA));
+        if (called(p) != null) p.sendSystemMessage(Component.literal("Something in the Hush heard it. Your way there is lit: by lights in the Hush, and by small flames here at night. Go ready for a fight.").withStyle(ChatFormatting.AQUA));
     }
 
     /** The scene that teaches the fighter {@code p} is; null for somebody who is none. */
@@ -143,6 +143,6 @@ public final class Lessons {
 
     /** Pressed too early. */
     public static void hint(LivingEntity e) {
-        if (e instanceof ServerPlayer p) p.sendOverlayMessage(Component.literal(called(p) != null ? "Not again. Follow the small flames into the Hush." : "You can't do that yet. There is one lesson left.").withStyle(ChatFormatting.GRAY));
+        if (e instanceof ServerPlayer p) p.sendOverlayMessage(Component.literal(called(p) != null ? "Not again. Go to the Hush: it shows you the way." : "You can't do that yet. There is one lesson left.").withStyle(ChatFormatting.GRAY));
     }
 }

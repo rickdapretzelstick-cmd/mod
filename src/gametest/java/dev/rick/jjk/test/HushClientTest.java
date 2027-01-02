@@ -180,6 +180,31 @@ public class HushClientTest implements FabricClientGameTest {
             }
             case "leaf" -> ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(0, 0, 0, -Integer.parseInt(w[1])));
             case "chapter" -> ctx.runOnClient(mc -> ((dev.rick.jjk.client.guide.GuideScreen) mc.gui.screen()).chapter(w[1]));
+            // On the screen that asks who one wants to become ("pick gojo": points at them; "pick" clicks).
+            case "pick" -> {
+                if (w.length < 2) {
+                    ctx.getInput().pressMouse(0);
+                    return;
+                }
+                double[] to = ctx.computeOnClient(mc -> {
+                    int[] c = ((dev.rick.jjk.client.hud.SeekScreen) mc.gui.screen()).cardCenter(w[1]);
+                    double k = mc.getWindow().getGuiScale();
+                    return new double[] {c[0] * k, c[1] * k};
+                });
+                ctx.getInput().setCursorPos(to[0], to[1]);
+            }
+            // Turns some of the way to where the Hush leads them.
+            case "face" -> {
+                float to = server.computeOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    var d = dev.rick.jjk.hush.Seek.goal(p.level(), p).at().subtract(p.position());
+                    return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                });
+                ctx.runOnClient(mc -> {
+                    mc.player.setYRot(net.minecraft.util.Mth.rotLerp(Float.parseFloat(w[1]), mc.player.getYRot(), to));
+                    mc.player.setXRot(net.minecraft.util.Mth.lerp(Float.parseFloat(w[1]), mc.player.getXRot(), -4));
+                });
+            }
             case "play" -> play(ctx, w[1]);
             case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());

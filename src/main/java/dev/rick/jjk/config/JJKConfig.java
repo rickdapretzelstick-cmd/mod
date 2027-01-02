@@ -89,6 +89,8 @@ public final class JJKConfig {
         public boolean copyBuilds = true;
         /** After how many (real) days without anybody there a chunk is made anew. */
         public double refreshDays = 7;
+        /** Whether one is asked who one wants to become, and shown the way: name, distance, lights (hush/Seek). Off: only a bell, and flames for an awakening. */
+        public boolean guide = true;
     }
 
     /** Each fighter's tree (docs/SKILL_TREE.md). */

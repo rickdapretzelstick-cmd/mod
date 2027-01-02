@@ -15,6 +15,8 @@ public final class ModAttachments {
     /** Set once they have been through the scene that teaches what is on a kit's Awakening key, by the scene ({@link dev.rick.jjk.sanctum.Lessons}). */
     public static final AttachmentType<java.util.List<String>> LESSONS = AttachmentRegistry.create(JJK.id("lessons"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** Who somebody who is nobody yet wants to become: the Hush leads them there ({@link dev.rick.jjk.hush.Seek}). */
+    public static final AttachmentType<String> SEEKS = AttachmentRegistry.create(JJK.id("seeks"), b -> b.persistent(Codec.STRING).copyOnDeath());
     /** What the Finger Bearer has made them look at once already: it does that to nobody twice ({@link dev.rick.jjk.bearer.FingerBearer}). */
     public static final AttachmentType<java.util.List<String>> TAUNTED = AttachmentRegistry.create(JJK.id("taunted"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());

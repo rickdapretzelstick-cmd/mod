@@ -50,4 +50,59 @@ public record HushPayload(int kind, int id, Vec3 at) implements CustomPacketPayl
             return TYPE;
         }
     }
+
+    /** Server → a player in the Hush: where they are going ({@link Seek}); an empty name: nowhere. */
+    public record Way(String name, String who, int color, Vec3 at) implements CustomPacketPayload {
+        public static final Type<Way> TYPE = new Type<>(JJK.id("hush_way"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Way> CODEC = StreamCodec.of((b, p) -> {
+            b.writeUtf(p.name);
+            b.writeUtf(p.who);
+            b.writeInt(p.color);
+            Vec3.STREAM_CODEC.encode(b, p.at);
+        }, b -> new Way(b.readUtf(), b.readUtf(), b.readInt(), Vec3.STREAM_CODEC.decode(b)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Server → a player who is nobody yet: who there is to become, where that is to be had, and who they have picked ("": nobody). */
+    public record Ask(String now, List<One> ones) implements CustomPacketPayload {
+        public record One(String id, String place, int far, boolean gone) {}
+
+        public static final Type<Ask> TYPE = new Type<>(JJK.id("hush_ask"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Ask> CODEC = StreamCodec.of((b, p) -> {
+            b.writeUtf(p.now);
+            b.writeVarInt(p.ones.size());
+            for (One o : p.ones) {
+                b.writeUtf(o.id);
+                b.writeUtf(o.place);
+                b.writeVarInt(o.far);
+                b.writeBoolean(o.gone);
+            }
+        }, b -> {
+            String now = b.readUtf();
+            int n = Math.min(16, b.readVarInt());
+            List<One> l = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) l.add(new One(b.readUtf(), b.readUtf(), b.readVarInt(), b.readBoolean()));
+            return new Ask(now, l);
+        });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** A player → server: that one. */
+    public record Pick(String id) implements CustomPacketPayload {
+        public static final Type<Pick> TYPE = new Type<>(JJK.id("hush_pick"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Pick> CODEC = StreamCodec.of((b, p) -> b.writeUtf(p.id, 32), b -> new Pick(b.readUtf(32)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

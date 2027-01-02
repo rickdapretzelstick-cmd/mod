@@ -30,6 +30,10 @@ layout(std140) uniform HushLens {
     vec4 Lamps[4];
     // rgb: the top of a story's own sky, w: how much of that there is in place of the Hush's
     vec4 High;
+    // The light over the place one is going to, from the camera, w: how much of it; its colour; and the small ones along the way there, w: how bright
+    vec4 Goal;
+    vec4 Tint;
+    vec4 Wisps[11];
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -94,6 +98,28 @@ vec3 lamps(vec3 dir, float far) {
     return sum * (1.0 - High.w);
 }
 
+// Where one is going: a taller, broader light in its own colour. A hill in front only dims it, so one always knows where it is.
+vec3 way(vec3 dir, float far) {
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 11; i++) {
+        if (Wisps[i].w <= 0.0) continue;
+        float t = dot(dir, Wisps[i].xyz);
+        if (t < 0.3) continue;
+        // (Behind something they are only a glimmer, but one sees which way they went.)
+        float hid = t > far + 0.6 ? 0.28 : 1.0, off = length(Wisps[i].xyz - dir * t);
+        sum += (Tint.rgb * 0.34 * exp(-off * off / 0.14) + mix(Tint.rgb, vec3(1.0), 0.35) * exp(-off * off / 0.014)) * Wisps[i].w * hid;
+    }
+    float flatness = length(dir.xz), d = length(Goal.xz);
+    if (Goal.w > 0.0 && flatness > 0.02 && dot(dir.xz, Goal.xz) > 0.0) {
+        float t = d / flatness, side = abs(dir.x * Goal.z - dir.z * Goal.x) / flatness, up = dir.y * t - Goal.y;
+        float thin = max(0.7, d * 0.006), soft = max(4.0, d * 0.035);
+        float rise = smoothstep(-2.0, 4.0, up) * exp(-max(up, 0.0) / max(130.0, d * 0.45));
+        float core = exp(-(side * side) / (thin * thin)), halo = exp(-(side * side) / (soft * soft));
+        sum += (mix(Tint.rgb, vec3(1.0), 0.4) * core * 0.9 + Tint.rgb * halo * 0.3) * rise * Goal.w * (t > far + 2.0 ? 0.35 : 1.0);
+    }
+    return sum * (1.0 - High.w) * (1.0 - Ring.w);
+}
+
 // What is in the air in front of the sky has no depth of its own (light, smoke): it is whatever isn't the plain colour the
 // sky was cleared to. Light goes on over the sky; what darkened that colour darkens the sky as much.
 vec3 over_sky(vec3 open, vec3 c) {
@@ -111,7 +137,7 @@ void main() {
     float z = out_at(texCoord), len = length(ray);
     vec3 dir = ray / len, c = texture(InSampler, texCoord).rgb;
     if (z > 9e5) {
-        fragColor = vec4(Charcoal.w > 0.5 ? over_sky(sky(dir), c) + lamps(dir, 1e6) + grain() : grade(c, 0.0), 1.0);
+        fragColor = vec4(Charcoal.w > 0.5 ? over_sky(sky(dir), c) + lamps(dir, 1e6) + way(dir, 1e6) + grain() : grade(c, 0.0), 1.0);
         return;
     }
     float far = z * len, fog = clamp((far - Air.x) / (Air.y - Air.x), 0.0, 1.0);
@@ -121,7 +147,7 @@ void main() {
     vec3 bare = c - Charcoal.rgb * fog;
     if (High.w < 0.5 && Charcoal.w > 0.5 && dir.y < -0.004 && fog < 0.995 && max(abs(bare.r), max(abs(bare.g), abs(bare.b))) < 0.0085) {
         vec3 at = dir * far, up = vec3(dir.x, -dir.y, dir.z);
-        vec3 seen = sky(up) + lamps(up, 1e6);
+        vec3 seen = sky(up) + lamps(up, 1e6) + way(up, 1e6);
         float s = 0.25, last = 0.0;
         for (int i = 0; i < 44; i++) {
             vec3 p = at + up * s;
@@ -156,6 +182,6 @@ void main() {
         float graze = pow(1.0 - clamp(-dir.y, 0.0, 1.0), 3.0);
         r = mix(seen * (0.62 + 0.36 * graze), Charcoal.rgb, fog);
     }
-    if (Charcoal.w > 0.5) r += lamps(dir, far);
+    if (Charcoal.w > 0.5) r += lamps(dir, far) + way(dir, far);
     fragColor = vec4(r + grain(), 1.0);
 }

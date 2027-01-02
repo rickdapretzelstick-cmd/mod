@@ -94,7 +94,7 @@ public final class HushLook {
 
     /** This frame's camera, for the shader's HushLens block. */
     public static GpuBuffer lens() {
-        if (lens == null) lens = new MappableRingBuffer(() -> "Hush lens", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 11 * 16);
+        if (lens == null) lens = new MappableRingBuffer(() -> "Hush lens", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 24 * 16);
         else lens.rotate();
         Minecraft mc = Minecraft.getInstance();
         Camera cam = mc.gameRenderer.mainCamera();
@@ -125,6 +125,7 @@ public final class HushLook {
                 b.putVec4((float) at.x, (float) at.y, (float) at.z, i < near.size() ? 1 : 0);
             }
             b.putVec4(high.x, high.y, high.z, k);
+            HushGuide.lens(b, cam.position(), partial);
         }
         return lens.currentBuffer();
     }

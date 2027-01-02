@@ -2,8 +2,8 @@
 
 The first time a Survival fighter with a full meter presses the Awakening key, it starts, and breaks. That happens once
 (`Lessons.broke`). It puts the place of their awakening scene into the Hush (`HushPlaces.call`: one of each in a world, 1000 to
-2500 blocks from the spawn, clear of the others) and lays a trail to it (`backfire/Trail`: blue flames only they see, always in the
-Hush, in the overworld at night). After the scene the awakening works. `JJKConfig.sanctums.awakeningLearned` (on) is the switch for
+2500 blocks from the spawn, clear of the others) and lays a trail to it (`backfire/Trail`: blue flames only they see, at home at night; in the Hush `hush/Seek` lights the way,
+or those flames with `hush.guide` off). After the scene the awakening works. `JJKConfig.sanctums.awakeningLearned` (on) is the switch for
 all of it; Creative players awaken as ever. `/jjk backfire` plays the current fighter's at any time.
 
 | Kit | What goes wrong |

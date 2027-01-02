@@ -85,8 +85,10 @@ is the only place curses exist. All looks, sounds and creatures are original.
   marks the spot there, and what players built at that spot is not copied over them.
 - **How they stand there** (`hush/HushPlaces`): **one of each in a world**, 1000 to 2500 blocks from the spawn, each in a direction of
   its own, on the flattest dry ground there; saved, so it never moves. They go up chunk by chunk with the ruins, before anybody sees
-  them; the land slopes to them; ruins are not copied into them. A bell sounds from the direction of the nearest that still keeps its
-  item, however far, for whoever is nobody yet. `/jjk place` goes to the nearest. **One of each item in a world** (`sanctums.oneItemEach`):
+  them; the land slopes to them; ruins are not copied into them. **Where one is going is never a guess** (`hush/Seek`, `client/hush/HushGuide`,
+  `client/hud/SeekScreen`; `hush.guide`): a screen asks whoever is nobody yet who they want to become, and the place's name, whose it is and
+  how far stay at the top, with a pointer; a tall light in that fighter's colour stands over it, and small ones run along the ground to it. No
+  pick: the nearest. A fighter is led to their awakening's place once it has broken, and before that to the next curse they haven't beaten. A bell sounds from the place they are going to, however far, for whoever is nobody yet. `/jjk place` goes to the nearest. **One of each item in a world** (`sanctums.oneItemEach`):
   once taken there is none for the next; one that burns, falls out of the world or despawns is back in its place, as it is after
   `/jjk sanctum <name> return`. Standing so far: Yuji's school. Another is added
   to `HushPlaces.KINDS` when it is finished.

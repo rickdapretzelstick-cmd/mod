@@ -8,6 +8,7 @@ import dev.rick.jjk.core.character.Characters;
 import dev.rick.jjk.guide.GuideBook;
 import dev.rick.jjk.hush.Hush;
 import dev.rick.jjk.hush.HushPlaces;
+import dev.rick.jjk.hush.Seek;
 import dev.rick.jjk.hush.StarCall;
 import dev.rick.jjk.sanctum.Lessons;
 import dev.rick.jjk.sanctum.Sanctum;
@@ -125,6 +126,49 @@ public class GuideTests {
             h.assertTrue(p.getMainHandItem().is(Items.NETHER_STAR) && p.getMainHandItem().getCount() == 1, "With what they had");
             h.assertTrue(Lessons.learned(p, "miwa"), "And they know it");
         });
+    }
+
+    /** Who one wants to become is where the Hush leads; who picks nothing is led to the nearest; what isn't there to pick changes nothing. */
+    @GameTest(maxTicks = 400)
+    public void oneIsLedToWhoeverOnePicks(GameTestHelper h) {
+        ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var all = HushPlaces.all(hush);
+        hush.getServer().managedBlock(all::isDone);
+        ServerPlayer p = holder(h, null, 85);
+        HushPlaces.Place near = HushPlaces.nearest(hush, p.position(), true);
+        h.assertTrue(near != null, "Something is still to be had");
+        h.assertTrue(Seek.picked(p) == null && Seek.goal(hush, p).name().equals(near.sanctum().title), "The nearest: " + Seek.goal(hush, p));
+        for (var t : dev.rick.jjk.firstdeath.Thought.values()) {
+            Sanctum s = java.util.Arrays.stream(Sanctum.values()).filter(k -> !k.teaches && k.gives == t).findFirst().orElseThrow();
+            if (HushPlaces.given(hush.getServer(), s)) continue;
+            Seek.pick(p, t.id);
+            Seek.Goal g = Seek.goal(hush, p);
+            h.assertTrue(Seek.picked(p) == t && g.name().equals(s.title) && g.color() == t.color, t.id + ": " + g);
+            h.assertTrue(g.at().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(HushPlaces.find(hush, s).heart())) < 0.01, "Where it stands");
+        }
+        var last = Seek.picked(p);
+        Seek.pick(p, "mahito");
+        h.assertTrue(Seek.picked(p) == last, "Nobody else");
+        // With an item on them they are on their way home: nowhere.
+        p.getInventory().add(new ItemStack(dev.rick.jjk.firstdeath.Keepsakes.of(dev.rick.jjk.firstdeath.Thought.YUJI)));
+        h.assertTrue(Seek.goal(hush, p) == null, "They have what they came for");
+        h.succeed();
+    }
+
+    /** A fighter is led to the next curse they haven't beaten, and picks nobody. */
+    @GameTest(maxTicks = 400)
+    public void aFighterIsLedToWhatIsNext(GameTestHelper h) {
+        ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var all = dev.rick.jjk.hush.HushLairs.all(hush);
+        hush.getServer().managedBlock(all::isDone);
+        ServerPlayer p = holder(h, "ryu", 80);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        Seek.pick(p, "gojo");
+        h.assertTrue(Seek.picked(p) == null, "They are somebody already");
+        var den = dev.rick.jjk.curse.Lairs.next(p);
+        Seek.Goal g = Seek.goal(hush, p);
+        h.assertTrue(den != null && g != null && g.name().equals(den.lair.title), "The next curse: " + g);
+        h.succeed();
     }
 
     /** Nobody has no scene, and keeps the star. */
