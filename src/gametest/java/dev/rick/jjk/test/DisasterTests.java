@@ -409,7 +409,7 @@ public class DisasterTests {
         });
     }
 
-    /** Not to be seen, nor touched, until somebody comes who never saw one; puts itself together before them; and never again for them. */
+    /** Its back to everybody, and nobody gets anywhere with it, until somebody comes who never saw one; makes its entrance; and never again for them. */
     @GameTest(maxTicks = 520)
     public void arrivesOnceForEverybody(GameTestHelper h) {
         Bout b = bout(h, ModEntities.HANAMI);
@@ -418,9 +418,9 @@ public class DisasterTests {
         b.it.setHealth(b.it.getMaxHealth());
         float whole = b.it.getHealth();
         h.assertTrue(!Disaster.seen(b.p, b.it.element()), "They haven't met");
-        b.it.hide();
+        b.it.bide();
         hit(h, b.it, b.p);
-        h.assertTrue(b.it.hides() && !b.it.isPickable() && b.it.getHealth() == whole, "There is nothing there to hit: " + b.it.getHealth());
+        h.assertTrue(b.it.bides() && b.it.getHealth() == whole, "It doesn't so much as notice: " + b.it.getHealth());
         b.it.set(Act.ENTER);
         b.it.setMinds(true);
         int[] n = {0, 0};
@@ -429,7 +429,7 @@ public class DisasterTests {
             if (b.it.act() == Act.ARRIVE) {
                 n[0]++;
                 h.assertTrue(n[1] == 0, "Once");
-                h.assertTrue(!b.it.hides() && Disaster.seen(b.p, b.it.element()), "They have seen it now");
+                h.assertTrue(!b.it.bides() && Disaster.seen(b.p, b.it.element()), "They have seen it now");
                 hit(h, b.it, b.p);
                 h.assertTrue(b.it.getHealth() == whole && b.p.getHealth() == b.p.getMaxHealth(), "And nobody is hurt meanwhile");
             } else if (n[0] > 0) {

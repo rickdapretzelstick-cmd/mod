@@ -6,6 +6,7 @@ import dev.rick.jjk.client.fx.FreezeFrame;
 import dev.rick.jjk.client.fx.ScreenEffects;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.hush.HushLook;
+import dev.rick.jjk.client.render.Cubes;
 import dev.rick.jjk.client.utility.GojoGrabClient;
 import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.rest.Mark;
@@ -53,6 +54,8 @@ public final class RestClient {
     /** How far from its middle one stands. */
     private static final double STAND = 0.86;
     private static final int STEP_UP = 7;
+    /** One of the cubes that close in on the screen. */
+    private static final int CUBE = 12;
     /** A mark: this long the others stand round it; then one looks at it, and how it sits now, till then. */
     static final int SEEN = 52;
     private static final int LOOKED = 88;
@@ -69,6 +72,8 @@ public final class RestClient {
         /** Who has hold of it (0: nobody), for how long, with how much left, and how far that has got it out. */
         int who, age, pulls;
         float life = 1, lifeOld = 1, toLife = 1, lift, liftOld, toLift, warm, warmOld;
+        /** How strongly what is in it burns: it never changes at once. */
+        float burns, burnsOld;
 
         Spot(BlockPos at) {
             this.at = at;
@@ -255,10 +260,12 @@ public final class RestClient {
             s.lifeOld = s.life;
             s.liftOld = s.lift;
             s.warmOld = s.warm;
+            s.burnsOld = s.burns;
+            s.burns += ((s.cold && s.who == 0 ? 0.06f : 0.38f) + (s.who == 0 ? 0 : 0.15f + 0.47f * (1 - s.life)) - s.burns) * 0.08f;
             if (s.who != 0) {
                 s.age++;
                 s.life += (s.toLife - s.life) * 0.5f;
-                s.lift += (s.toLift - s.lift) * 0.5f;
+                s.lift += (s.toLift - s.lift) * 0.2f;
                 s.warm = Math.min(1, s.warm + 0.03f);
                 drawn(level, s);
             } else {
@@ -415,7 +422,7 @@ public final class RestClient {
             if (s.gone && s.who == 0) continue;
             float t = level.getGameTime() % 24000 + partial, warm = Mth.lerp(partial, s.warmOld, s.warm), gone = s.who == 0 ? 0 : 1 - Mth.lerp(partial, s.lifeOld, s.life);
             float shake = warm * (0.4f + gone);
-            Vec3 at = held(s, partial).add(0.006 * shake * Mth.sin(t * 5.1f), 0, 0.006 * shake * Mth.cos(t * 6.3f));
+            Vec3 still = held(s, partial), at = still.add(0.006 * shake * Mth.sin(t * 5.1f), 0, 0.006 * shake * Mth.cos(t * 6.3f));
             boolean bare = marks >= Mark.ALL, finger = s.rest == Rest.FINGER;
             Quaternionf turn = new Quaternionf().rotationY(bare || !finger ? (float) Math.PI : 0.5f).rotateZ((finger ? 0.06f : 0) + 0.03f * shake * Mth.sin(t * 3.7f));
             if (finger && !bare) turn.rotateX((float) Math.PI / 2);
@@ -425,13 +432,12 @@ public final class RestClient {
             // (The Hush takes the colour neither of it nor of what is in it: seen from afar, that is where to go.)
             boolean hush = HushLook.on();
             ScenePieces.item(c, ps, cam, level, st, l.at(s.rest, marks), at.add(0, up, 0), turn, finger ? bare ? 0.72f : 0.6f : l.size, hush ? HushLook.mark(at) : 0);
-            // What is in it, burning round it: hardly to be seen as it lies there, and more of it the more it has had of somebody.
+            // What is in it, burning round it: hardly to be seen as it lies there, and more of it the more it has had of somebody. (It doesn't shake with it.)
             boolean cold = s.cold && s.who == 0;
-            float burns = (cold ? 0.06f : 0.38f) + warm * (0.20f + 0.50f * gone) + (own == s ? 0.10f * gone * Mth.lerp(partial, beatOld, beat) : 0);
-            Vec3 mid = at.add(0, up - l.about[2], 0);
+            Vec3 mid = still.add(0, up - l.about[2], 0);
             ps.pushPose();
             ps.translate(mid.x - cam.x, mid.y - cam.y, mid.z - cam.z);
-            dev.rick.jjk.client.render.Veil.draw(c.order(2), ps, l.energy, l.about[0], l.about[1], l.about[3], Math.min(1, burns), t, hush ? HushLook.mark(mid) | 0x00FF00 : 0);
+            dev.rick.jjk.client.render.Veil.draw(c, ps, l.energy, l.about[0], l.about[1], l.about[3], Mth.lerp(partial, s.burnsOld, s.burns), t, hush ? HushLook.energy(mid, s.rest.ordinal()) : 0);
             ps.popPose();
             // A light in the cleft under it, as a coal has; out, while it is cold.
             float glow = cold ? 0 : 0.16f + 0.05f * Mth.sin(t * 0.09f) + 0.5f * warm * (0.35f + gone);
@@ -513,7 +519,7 @@ public final class RestClient {
         if (own != null) {
             float life = Mth.lerp(partial, own.lifeOld, own.life), gone = 1 - life;
             if (own.pulls < Mark.WHOLE) hearts(g, life, w, h, own.age);
-            dark(look, g, w, h, Mth.clamp((own.age + partial - 6) / 20, 0, 1) * Mth.clamp(0.35f + gone * 1.1f, 0, 1), 2.5f - 1.95f * (float) Math.pow(gone, 0.75) - 0.07f * pulse * gone);
+            dark(look, g, w, h, Mth.clamp((own.age + partial - 6) / 20, 0, 1) * Mth.clamp(0.35f + gone * 1.1f, 0, 1), 2.5f - 1.95f * (float) Math.pow(gone, 0.75));
             return;
         }
         if (over < 0) return;
@@ -555,18 +561,38 @@ public final class RestClient {
         }
     }
 
-    /** Black from every side, {@code open} of the screen still to be seen. */
+    /**
+     * What closes in, whichever of them it is: cubes, in from every side, {@code open} of the screen still to be seen. Where they have only just
+     * come they have the colour of what is in the thing, brighter with every beat of one's heart; behind that they are black.
+     */
     private static void dark(RestLook l, GuiGraphicsExtractor g, int w, int h, float alpha, float open) {
-        if (alpha <= 0) return;
-        // (At the very end it is black, whatever it was.)
-        int black = SanctumHud.tint(alpha, open < 0.35f ? 0 : l.dark);
-        int dw = l.across ? w : Math.max(2, Math.round(w * open)), dh = Math.max(2, Math.round(h * open)), x = (w - dw) / 2, y = (h - dh) / 2;
-        g.blit(RenderPipelines.GUI_TEXTURED, l.closes, x, y, 0, 0, dw, dh, dw, dh, black);
-        if (open >= 1) return;
-        g.fill(0, 0, w, y, black);
-        g.fill(0, y + dh, w, h, black);
-        if (x <= 0) return;
-        g.fill(0, y, x, y + dh, black);
-        g.fill(x + dw, y, w, y + dh, black);
+        if (alpha <= 0.01f) return;
+        int nx = Mth.ceil(w / 2f / CUBE), ny = Mth.ceil(h / 2f / CUBE), black = SanctumHud.tint(alpha, 0x050407);
+        float pulse = Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), beatOld, beat), shut = 0.4f * Mth.clamp(1 - open / 0.35f, 0, 1), front = 0.62f * open - shut;
+        for (int j = -ny; j < ny; j++) {
+            int y = h / 2 + j * CUBE, run = Integer.MIN_VALUE;
+            for (int i = -nx; i <= nx; i++) {
+                int x = w / 2 + i * CUBE;
+                float u = (i + 0.5f) / (w / 2f / CUBE), v = (j + 0.5f) / (h / 2f / CUBE), in = i == nx ? -1 : (Mth.sqrt(u * u + v * v) + 0.26f * (Cubes.hash(i + 200, j + 300) - 0.5f) - front) / 0.16f;
+                // (All of one piece, a few rows in.)
+                if (in >= 3) {
+                    if (run == Integer.MIN_VALUE) run = x;
+                    continue;
+                }
+                if (run != Integer.MIN_VALUE) g.fill(run, y, x, y + CUBE, black);
+                run = Integer.MIN_VALUE;
+                if (in <= 0.03f) continue;
+                float deep = Mth.clamp((in - 0.6f) / 2.4f, 0, 1), fresh = (1 - deep) * (1 - deep);
+                int s = Math.max(1, Math.round(CUBE * smooth(in))), x0 = x + (CUBE - s) / 2, y0 = y + (CUBE - s) / 2, edge = s >= 6 ? 1 : 0;
+                int side = Voxels.mix(0x050407, l.energy, fresh * (0.30f + 0.22f * pulse) + 0.03f * (1 - deep));
+                float a = alpha * (0.55f + 0.45f * smooth(in * 0.8f));
+                g.fill(x0, y0, x0 + s, y0 + s, SanctumHud.tint(a, side));
+                if (edge == 0) continue;
+                g.fill(x0, y0, x0 + s, y0 + 1, SanctumHud.tint(a, Voxels.mix(side, l.energy, 0.45f * fresh + 0.05f * (1 - deep))));
+                g.fill(x0, y0 + 1, x0 + 1, y0 + s - 1, SanctumHud.tint(a, Voxels.mix(side, l.energy, 0.20f * fresh + 0.03f * (1 - deep))));
+                g.fill(x0, y0 + s - 1, x0 + s, y0 + s, SanctumHud.tint(a, Voxels.mix(side, 0, 0.55f)));
+                g.fill(x0 + s - 1, y0 + 1, x0 + s, y0 + s - 1, SanctumHud.tint(a, Voxels.mix(side, 0, 0.35f)));
+            }
+        }
     }
 }

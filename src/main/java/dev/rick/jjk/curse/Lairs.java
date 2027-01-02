@@ -189,8 +189,8 @@ public final class Lairs {
         if (stay.awake) return;
         boolean wakes = stay.real.getHealth() < stay.real.getMaxHealth();
         for (ServerPlayer p : here) if (!p.gameMode.getGameModeForPlayer().isCreative() && d.room.holds(at.heart(), p.position()) && waits(p, d)) {
-            // (It lets them come right up to where there is nothing; but it doesn't wait for ever.)
-            wakes |= !(stay.real instanceof Disaster i && i.hides()) || p.distanceTo(stay.real) < 18 || (stay.waited += TICK) > 240;
+            // (It lets them come right up behind it; but it doesn't wait for ever.)
+            wakes |= !(stay.real instanceof Disaster i && i.bides()) || p.distanceTo(stay.real) < 22 || (stay.waited += TICK) > 240;
         }
         if (!wakes) {
             // (One hears him eat from a floor further up.)
@@ -248,8 +248,8 @@ public final class Lairs {
                 // (Looking the way one comes.)
                 i.snapTo(p.x, p.y, p.z, (float) Math.toDegrees(Math.atan2(p.x - at.door().getX(), at.door().getZ() - p.z)), 0);
                 i.setMinds(false);
-                // (Whoever has never seen it comes into a room with nothing in it.)
-                for (ServerPlayer q : hush.players()) if (q.position().distanceTo(p) < ABOUT && waits(q, d) && !Disaster.seen(q, i.element())) i.hide();
+                // (Whoever has never seen it finds it with its back to them.)
+                for (ServerPlayer q : hush.players()) if (q.position().distanceTo(p) < ABOUT && waits(q, d) && !Disaster.seen(q, i.element())) i.bide();
                 i.home(Vec3.atBottomCenterOf(at.heart()), d == Den.DAGON ? 20 : 24);
                 return hush.addFreshEntity(i) ? List.of(i) : List.of();
             }

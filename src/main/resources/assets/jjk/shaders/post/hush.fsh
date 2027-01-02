@@ -51,12 +51,20 @@ vec3 grade(vec3 c, float kept) {
     return mix(grey, c, max(kept, Ring.w));
 }
 
+// The cursed energy of what lies on the pedestals (RestLook.energy, in the order of rest/Rest.java).
+const vec3 ENERGY[6] = vec3[6](vec3(0.941, 0.110, 0.188), vec3(0.227, 0.612, 1.0), vec3(1.0, 0.361, 0.745), vec3(0.208, 0.941, 0.533), vec3(0.361, 0.847, 1.0), vec3(0.435, 0.714, 1.0));
+
 // A body that keeps its colour is marked with how far off it is: none of it shows on a wall it is behind.
-float kept(vec2 uv, float far) {
+vec3 graded(vec2 uv, vec3 c, float far) {
     vec4 m = texture(MaskSampler, uv);
-    // (What can be seen through has no depth of its own: what is behind it, or it, is what is there.)
-    if (m.a > 0.5 && m.g > 0.5) return 0.9 * smoothstep(1.1, 0.7, m.r * 255.0 / 4.0 - far);
-    return m.a < 0.5 ? 0.0 : 1.0 - smoothstep(1.3, 1.9, abs(far - m.r * 255.0 / 4.0));
+    if (m.a < 0.5) return grade(c, 0.0);
+    float off = m.r * 255.0 / 4.0;
+    int which = int(m.b * 255.0 + 0.5);
+    if (which < 1 || which > 6) return grade(c, 1.0 - smoothstep(1.3, 1.9, abs(far - off)));
+    // One sees through energy: as much of its colour is kept as there is of it in what one sees, and nothing of what is behind it.
+    vec3 e = ENERGY[which - 1], own = e - vec3(dot(e, vec3(0.30, 0.59, 0.11))), is = c - vec3(dot(c, vec3(0.30, 0.59, 0.11)));
+    float much = clamp(dot(is, own) / dot(own, own), 0.0, 1.0) * smoothstep(1.6, 0.6, off - far);
+    return mix(grade(c, 0.0) + own * much, c, Ring.w);
 }
 
 // (So slow a fade would show its steps.)
@@ -143,7 +151,7 @@ void main() {
         return;
     }
     float far = z * len, fog = clamp((far - Air.x) / (Air.y - Air.x), 0.0, 1.0);
-    vec3 r = grade(c, kept(texCoord, far));
+    vec3 r = graded(texCoord, c, far);
 
     // The water has no light of its own at all: under its fog it is exactly black, and nothing else is.
     vec3 bare = c - Charcoal.rgb * fog;
@@ -173,7 +181,7 @@ void main() {
                 float hz = out_at(uv);
                 vec2 e = smoothstep(vec2(1.0), vec2(0.88), abs(uv * 2.0 - 1.0));
                 float more = clamp((far + s - Air.x) / (Air.y - Air.x), 0.0, 1.0);
-                vec3 there_c = mix(grade(hit, kept(uv, hz * length(Forward.xyz + Right.xyz * (uv.x * 2.0 - 1.0) + Up.xyz * (uv.y * 2.0 - 1.0)))), Charcoal.rgb, more * 0.35);
+                vec3 there_c = mix(graded(uv, hit, hz * length(Forward.xyz + Right.xyz * (uv.x * 2.0 - 1.0) + Up.xyz * (uv.y * 2.0 - 1.0))), Charcoal.rgb, more * 0.35);
                 seen = mix(seen, there_c, e.x * e.y);
                 break;
             }

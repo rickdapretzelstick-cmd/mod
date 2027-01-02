@@ -356,14 +356,11 @@ SCREAM = dict(body=(-4, 0, 0), at=(0, -.3, .3), torso=(-16, 0, 0), head=(-12, 0,
 
 
 def arrive():
-    """It comes together round what was hanging there (Bout.entrance): limp, its toes down; its head comes up; and it screams; and then it stands on the floor."""
-    feet = dict(foot_left=(.3, 2.2, 1.4, 44, 10), foot_right=(.6, 3.8, 3.0, 56, 12))
-    limp = pose(**LOOSE | feet | dict(torso=(6, 0, 0), head=(34, 0, 0), arm=(4, 0, 9), forearm=(-8, 0, 0), curl=30, jaw=0))
-    sway = pose(**LOOSE | feet | dict(torso=(7, 3, 2), head=(36, 4, 4), arm=(6, 0, 12), forearm=(-10, 0, 0), curl=26, jaw=0))
-    up = pose(**LOOSE | feet | dict(torso=(0, 0, 0), head=(6, 0, 9), arm=(-6, 0, 16), forearm=(-40, 0, 0), curl=80, jaw=10))
-    wide = pose(**SCREAM | feet | dict(torso=(-20, 0, 0), head=(-18, 0, 0), jaw=56, arm=(-20, 0, 78)))
-    lands = pose(**LOOSE | dict(at=(0, -1.2, -.3), torso=(3, 0, 0), head=(10, 0, 0), arm=(6, 0, 22), forearm=(-20, 0, 0), foot=(1.3, 0, 0, 0, 18)))
-    return clip('arrive', 8800, [(0, limp), (3600, sway), (4700, limp), (5200, up), (5500, up), (5650, wide), (6500, pose(**SCREAM | feet | dict(torso=(-22, 3, 2), head=(-20, -4, 3), jaw=58, arm=(-20, 0, 82)))), (7350, wide), (7900, lands), (8250, lands), (8800, pose(**LOOSE))], shake=[(5620, 7300, 1.9)], blend=0, late=.5)
+    """Its entrance (bearer/Entrance.java). Until it screams it is only itself (Alive), and nothing of this is seen."""
+    feet = dict(foot=SCREAM['foot'])
+    tight = pose(**LOOSE | feet | dict(torso=(4, 0, 0), head=(12, 0, 6), arm=(-8, 0, 16), forearm=(-50, 0, 0), curl=82, jaw=8))
+    wide = pose(**SCREAM | dict(torso=(-16, 0, 0), head=(-12, 0, 0), jaw=56, arm=(-16, 0, 72)))
+    return clip('arrive', 9000, [(0, pose(**LOOSE)), (5750, pose(**LOOSE | feet)), (5950, tight), (6060, tight), (6170, wide), (7000, dict(wide) | dict(torso=[-18, 3, 2], head=[-13, -4, 3])), (7700, wide), (8300, pose(**LOOSE)), (9000, pose(**LOOSE))], shake=[(6150, 7600, 1.9)], blend=0, late=.5)
 
 
 def rear():

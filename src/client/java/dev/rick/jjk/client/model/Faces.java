@@ -8,8 +8,7 @@ public abstract class Faces implements VertexConsumer, Moves {
     private final boolean eye = BbModel.fromEye();
     /** Of the face at hand: each corner's place, where it is on the skin, and which way it looks. */
     protected final float[][] v = new float[4][8];
-    protected int color = -1, light;
-    private int n, overlay;
+    private int n, color = -1, light, overlay;
 
     protected Faces(VertexConsumer out) {
         this.out = out;
@@ -36,11 +35,6 @@ public abstract class Faces implements VertexConsumer, Moves {
     /** That corner of it, there. */
     protected final void put(float[] p, float x, float y, float z) {
         out.addVertex(x, y, z, color, p[3], p[4], overlay, light, p[5], p[6], p[7]);
-    }
-
-    /** The same, in another colour. */
-    protected final void put(float[] p, float x, float y, float z, int color, float u, float w, int light) {
-        out.addVertex(x, y, z, color, u, w, overlay, light, p[5], p[6], p[7]);
     }
 
     /** (All of a corner at once, as {@link BbModel} has it.) */

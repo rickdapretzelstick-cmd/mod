@@ -41,12 +41,10 @@ public final class Bout {
     /** How long there is nothing but what is left of it. */
     private static final int GONE = 60;
 
-    /** The first time anybody sees it ({@code client/bearer/ChamberClient} has the pictures): there is a finger hanging in the air at the far end, and all
-     * there is of spite in the place comes down and goes round it; round that it puts itself together; it is awake, and screams; it is down on
-     * the floor. Then they have their own eyes back, and there it is. */
-    public static final int LIT = 12, GATHERS = 52, WAKES = 113, LANDS = 158, GIVEN = 176;
-    /** How high up that is, and where (from the middle of the floor). */
-    public static final double HANGS = 1.9, AT = 4;
+    /** The first time anybody sees it ({@link Entrance}; {@code client/bearer/ChamberClient} has the pictures): it is there by the time the light is, at the far end. */
+    public static final int LIT = 16, GIVEN = Entrance.OVER;
+    /** Where it ends up (from the middle of the floor). */
+    public static final double AT = 4;
 
     private static final List<Bout> ALL = new ArrayList<>();
 
@@ -167,8 +165,7 @@ public final class Bout {
         switch (age) {
             case 1 -> curse.setMinds(false);
             case GIVEN - 1 -> {
-                stand(0);
-                curse.setNoGravity(false);
+                stand();
                 curse.set(FingerBearer.Mood.TAUNT, FingerBearer.Mood.TAUNT.ticks);
                 curse.setMinds(true);
                 return;
@@ -177,23 +174,21 @@ public final class Bout {
         }
         if (age >= GIVEN) return;
         if (curse.mood() != FingerBearer.Mood.ARRIVE) curse.set(FingerBearer.Mood.ARRIVE, GIVEN);
-        double k = Mth.clamp((LANDS - age) / 7.0, 0, 1);
-        stand(HANGS * k * (2 - k));
+        stand();
     }
 
-    /** How much of it there is, {@code t} ticks in. */
-    public static float built(float t) {
-        return Mth.clamp((t - GATHERS) / 56, 0, 1);
-    }
-
-    private void stand(double up) {
-        Vec3 at = Vec3.atBottomCenterOf(floor).add(0, up, AT);
-        curse.setNoGravity(up > 0);
+    private void stand() {
+        float yaw = Entrance.yaw(age, age < 2 ? Entrance.away(180) : curse.getYRot(), 180);
         curse.setDeltaMovement(Vec3.ZERO);
-        curse.setPos(at);
-        curse.setYRot(180);
-        curse.setYHeadRot(180);
-        curse.setYBodyRot(180);
+        curse.setPos(place(age));
+        curse.setYRot(yaw);
+        curse.setYHeadRot(yaw);
+        curse.setYBodyRot(yaw);
+    }
+
+    /** Where it is, so far into its entrance. */
+    private Vec3 place(int t) {
+        return Vec3.atBottomCenterOf(floor).add(0, 0, AT + Entrance.COMES - Entrance.PACE * Mth.clamp(t - Entrance.WALKS, 0, Entrance.STANDS - Entrance.WALKS));
     }
 
     private void lose() {
@@ -222,8 +217,8 @@ public final class Bout {
             if (met && age < COMES) return How.ON;
             curse = ModEntities.FINGER_BEARER.create(level, EntitySpawnReason.EVENT);
             if (curse == null) return end(How.LOST);
-            Vec3 at = Vec3.atBottomCenterOf(floor).add(0, met ? 0 : HANGS, AT);
-            curse.snapTo(at.x, at.y, at.z, 180, 0);
+            Vec3 at = met ? Vec3.atBottomCenterOf(floor).add(0, 0, AT) : place(0);
+            curse.snapTo(at.x, at.y, at.z, met ? 180 : Entrance.away(180), 0);
             curse.setOnly(hero);
             curse.setPersistenceRequired();
             curse.setBeaten(() -> {
@@ -232,7 +227,6 @@ public final class Bout {
             }, rises);
             if (!met) {
                 curse.setMinds(false);
-                curse.setNoGravity(true);
                 curse.set(FingerBearer.Mood.ARRIVE, GIVEN);
             }
             level.addFreshEntity(curse);

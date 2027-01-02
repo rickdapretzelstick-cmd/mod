@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the small places the fighters' items rest in (docs/RESTS.md, rest/Rest.java): their templates, the pedestal, and what closes in. Run: python3 -B tools/gen_rests.py
+"""Builds the small places the fighters' items rest in (docs/RESTS.md, rest/Rest.java): their templates, and the pedestal. Run: python3 -B tools/gen_rests.py
 
 As in gen_sanctums.py: a place's own coordinates, y 0 is where feet stand on the ground outside, one comes in along +z."""
 import json
@@ -8,7 +8,7 @@ import os
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 from gen_lairs import LEAVES, filler, joined, light, log, slab, stair, wall
 from gen_sanctums import Build
@@ -230,16 +230,5 @@ def pedestal():
     # (Which looks like what is gen_rest_places.py's business.)
 
 
-# ------------------------------------------------------------------ what closes in
-def dark():
-    """What closes in: black from every side, its edge running in like veins. White, tinted where it is drawn; alpha is how black."""
-    n = 512
-    y, x = (np.mgrid[0:n, 0:n] - n / 2 + 0.5) / (n / 2)
-    r, a = np.hypot(x, y), np.arctan2(y, x)
-    wob = sum(math.sin(1.7 * k) * 0.030 * np.sin(a * k + 2.1 * k) for k in (3, 5, 8, 13)) + 0.05 * np.abs(np.sin(a * 11 + 3 * np.sin(a * 3))) * np.clip(r - 0.35, 0, 1)
-    al = np.clip((r + wob - 0.40) / 0.52, 0, 1) ** 1.5
-    Image.fromarray(np.dstack([np.full((n, n, 3), 255), al * 255]).astype(np.uint8)).save(os.path.join(RES, 'textures/gui/rest_dark_finger.png'), optimize=True)
-
-
 if __name__ == '__main__':
-    finger_rest(), pedestal(), dark()
+    finger_rest(), pedestal()

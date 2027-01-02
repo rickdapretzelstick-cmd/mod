@@ -15,7 +15,7 @@ way out, and nobody is led there.
 
 ## Pulling it
 One holds the use key on the pedestal, and holds on.
-- It takes one's hearts. One's own heart gets louder, the dark closes in, the colours come back into the world, and the energy in the thing burns up round it: see-through cubes in
+- It takes one's hearts. One's own heart gets louder, the dark closes in (the same for all of them: cubes, in from every side, their edge in the colour of the thing), the colours come back into the world, and the energy in the thing burns up round it: see-through cubes in
   its own colour (`client/render/Veil.java`). Nothing happens to the arms.
 - **Let go with two hearts or less left:** it has marked one. That one sees a moment of the scene. It sits a little
   higher from then on, with one thing less that has hold of it. The pedestal is cold until the next day (`sanctums.markRestMinutes`: so many minutes instead; 0: not at all).
@@ -31,7 +31,7 @@ Marks are each player's own, last through death, and can be seen on the thing it
 ## How it is made
 - `rest/Rest.java`: which there are, and what is said. `rest/Pulls.java`: the rules, all on the server. `rest/Mark.java`: what a player has. `rest/RestPayload.java`: who is told what.
 - `client/sanctum/RestClient.java`: hands, hearts, dark, what is remembered; `client/sanctum/RestLook.java`: what of that is each one's own.
-- `tools/gen_rests.py` (Yuji's) and `tools/gen_rest_places.py` (the other five): the places, the pedestals, and what closes in. `tools/gen_rest_anims.py`: what the body does.
+- `tools/gen_rests.py` (Yuji's) and `tools/gen_rest_places.py` (the other five): the places, and the pedestals. `tools/gen_rest_anims.py`: what the body does.
 - `tools/item_models.py`: the items themselves. A picture in a slot, a thing in the hand, on the pedestal and in the scenes. They are Minecraft's: cubes a
   pixel large and a handful of flat colours; from the show they have their shape and their colours. No finer than that.
 - `hush/HushPlaces.java` puts a place and its scene's place into the Hush; `hush/StarCall.remember` is the way there and back.

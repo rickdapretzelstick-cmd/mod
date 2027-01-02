@@ -93,6 +93,12 @@ public final class HushLook {
         return keeps(e) ? mark(e.getPosition(partial).add(0, e.getBbHeight() / 2, 0)) : 0;
     }
 
+    /** As that, for the energy about a thing at {@code at}: of what is there only its own colour is kept, the {@code which}th of hush.fsh's ENERGY. */
+    public static int energy(Vec3 at, int which) {
+        int m = mark(at);
+        return m == 0 ? 0 : m | which + 1;
+    }
+
     /** As that, for something that is only drawn, at {@code at}. */
     public static int mark(Vec3 at) {
         double d = at.distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position());

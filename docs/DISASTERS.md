@@ -13,9 +13,9 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 
 **The fight** (`disaster/Disaster`, `Act`, `Hazard`). None of them comes running. Each stands there, sure of itself, and sends things; the way to it is through those.
 
-- **The first time you ever see one it arrives** (`Act.ARRIVE`, `client/disaster/DisasterCamera`, `client/model/Gathers`). Its place looks empty. Come near, and what it
-  is made of comes up out of the ground: Jogo's rock and fire, Hanami's roots, Dagon's water. Out of that it puts itself together, feet first and the face last,
-  seen from close by; it hangs in the air with its arms out, wakes, and its name stands under it; then it comes down, and the eyes are your own again.
+- **The first time you ever see one it makes an entrance** (`Act.ARRIVE`, `bearer/Entrance`, `client/camera/Entrances`). It is there from the start, its back to you. Nothing is
+  summoned and nothing puts itself together: the camera does it. Small you and its back, a long way off; close, its look over its shoulder; its feet as it turns and comes a few slow
+  steps; its face; then, from the ground, all of it as it shows what it is, and its name; then the eyes are your own again.
   Nobody can be hurt meanwhile, nor can it. Once for each of them and each player; afterwards it only squares up to you (`Act.ENTER`).
 - Everything is announced on the ground where it will be (`Hazard`, `mark`), for as long as its `wait`. Rings and low lines can be jumped, everything can be blocked.
 - **Phases** by health: it plays (above 67%), it means it (67%), all it has (26%). Each begins with a rage that throws you back. At 48% it opens its domain, once.

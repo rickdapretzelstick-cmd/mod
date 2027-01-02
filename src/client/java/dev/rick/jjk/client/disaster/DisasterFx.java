@@ -1,6 +1,7 @@
 package dev.rick.jjk.client.disaster;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.rick.jjk.bearer.Entrance;
 import dev.rick.jjk.client.bearer.Phasing;
 import dev.rick.jjk.client.fx.ClientFx;
 import dev.rick.jjk.client.fx.Voxels;
@@ -515,84 +516,31 @@ public final class DisasterFx {
         }
     }
 
-    /** Out of nothing: what is heard of it, and what of it is loose. */
+    /** What is heard of its entrance, and what is loose about it: no more than there always is, until it shows them what it is. */
     private static void arrives(ClientLevel level, Disaster d, Vec3 at, Vec3 mouth, String cry, String laugh, int t) {
         Element e = d.element();
-        Vec3 floor = Hazard.ground(level, at, 0.5, 6), mid = floor.add(0, 2.8, 0);
-        if (t == 0) {
-            if (e != Element.WATER) Growth.heap(level, e, floor, d.getId());
-            sound(level, floor, of(e, "lava_rumble", "root_creak", "water_swell"), 2.2f, 0.55f);
-            sound(level, floor, "real_drone", 1.2f, 0.5f);
-        }
-        if (t < 50 && t % 12 == 3) sound(level, floor, of(e, "lava_burst", "root_burst", "water_torrent"), 1.1f, 0.6f + 0.006f * t);
-        if (t == 54) sound(level, mid, of(e, "lava_rumble", "root_run", "water_swell"), 1.8f, 0.9f);
-        // (It shuts, a piece at a time.)
-        if (t > 58 && t < 112 && t % 7 == 0) sound(level, mid, of(e, "real_stone_break", "real_creak", "water_splash"), 0.6f, 0.7f + 0.008f * (t - 58));
-        if (t == 108) sound(level, mid, "real_rise", 1f, 1.2f);
-        if (t < 112) for (int i = 0; i < (t < 54 ? 12 : 7); i++) {
-            double a = R.nextDouble() * Math.PI * 2, r = 4 + 5 * R.nextDouble();
-            Vec3 from = floor.add(Math.cos(a) * r, 0.1 + 0.5 * R.nextDouble(), Math.sin(a) * r);
-            // (Over the ground to it, and round.)
-            Voxels.loose(from, new Vec3(-Math.sin(a) * 0.16, 0.02 + 0.06 * R.nextDouble(), Math.cos(a) * 0.16), 0.05f + 0.10f * R.nextFloat(), pick(e), cold(e), 20 + R.nextInt(14), 0, mid);
-        }
-        if (e == Element.FIRE && t < 170 && t % 2 == 0) Voxels.loose(floor.add(R.nextGaussian() * 2.4, 0.4, R.nextGaussian() * 2.4), new Vec3(0, 0.10 + 0.08 * R.nextDouble(), 0), 0.04f, LAVA_HOT, LAVA_DIM, 34, -0.001f, null);
-        if (e == Element.WOOD && t > 30 && t % 2 == 0) Voxels.loose(floor.add(R.nextGaussian() * 3, 6 * R.nextDouble() + 1, R.nextGaussian() * 3), new Vec3(R.nextGaussian() * 0.03, -0.02, R.nextGaussian() * 0.03), 0.06f, PETALS[R.nextInt(5)], 0xFFE8F0, 50, 0.001f, null);
+        if (t == 0) sound(level, at, "real_drone", 1.1f, 0.5f);
+        if (t == Entrance.HEARS + 6) sound(level, mouth, of(e, "lava_rumble", "root_creak", "water_swell"), 1.2f, 0.7f);
+        if (t == Entrance.STANDS) sound(level, mouth, "real_breath", 1f, 0.6f);
+        if (t % 3 == 0 && t < Act.ARRIVE.beats[1]) about(level, e, at, 1);
         if (t == Act.ARRIVE.lands) {
             sound(level, mouth, cry, 2.6f, 0.92f);
-            sound(level, mid, "real_boom", 1.6f, 0.7f);
+            sound(level, at, "real_boom", 1.4f, 0.7f);
             rage(level, e, at.add(0, e == Element.FIRE ? d.getBbHeight() : 0.2, 0), 1);
         }
-        if (t == 150) sound(level, mouth, laugh, 1.5f, 1);
-        if (t == Act.ARRIVE.beats[1] + 2) {
-            sound(level, floor, "real_step_huge", 1.4f, 0.8f);
-            ClientFx.distanceShake(floor, 24, 0.8f);
-            for (int i = 0; i < 50; i++) {
-                double a = R.nextDouble() * Math.PI * 2;
-                Voxels.loose(floor.add(Math.cos(a) * 0.5, 0.1, Math.sin(a) * 0.5), new Vec3(Math.cos(a) * 0.34, 0.06 * R.nextDouble(), Math.sin(a) * 0.34), 0.06f + 0.07f * R.nextFloat(), pick(e), cold(e), 12 + R.nextInt(8), 0.01f, null);
-            }
-        }
+        if (t == Act.ARRIVE.beats[1] + 2) sound(level, mouth, laugh, 1.5f, 1);
     }
 
-    /** There is nothing there; only, something is the matter with the place. */
-    private static void simmers(ClientLevel level, Disaster d, long now) {
-        Element e = d.element();
-        Vec3 at = Hazard.ground(level, d.position(), 0.5, 6);
-        for (int i = 0; i < 2; i++) {
-            double a = R.nextDouble() * Math.PI * 2, r = 2.6 * Math.sqrt(R.nextDouble());
-            Voxels.loose(at.add(Math.cos(a) * r, 0.06, Math.sin(a) * r), new Vec3(-Math.sin(a) * 0.03, 0.03 + 0.05 * R.nextDouble(), Math.cos(a) * 0.03), 0.03f + 0.05f * R.nextFloat(), e == Element.WOOD && i == 0 ? PETALS[R.nextInt(5)] : pick(e), cold(e), 26 + R.nextInt(20), 0, null);
-        }
-        if (now % 60 == 0) sound(level, at, of(e, "lava_rumble", "root_creak", "water_swell"), 0.7f, 0.5f);
-    }
-
-    /** What of that is drawn: the ground coming apart; or a sea with nothing to hold it. */
-    private static void arrives(Cubes.Pen pen, DisasterRenderer.State s, float t) {
-        float y0 = (float) s.under.y + 0.03f, out = Mth.clamp(t / 34, 0, 1), goes = Mth.clamp((150 - t) / 26, 0, 1);
-        out = 1 - (1 - out) * (1 - out);
-        if (s.kind == DisasterRenderer.Kind.JOGO) {
-            for (int c = 0; c < 9; c++) {
-                float a = c * 0.698f + s.id, far = (5.5f + 3 * Cubes.hash(c, 151)) * out;
-                for (float r = 1; r < far; r += 0.14f) {
-                    float bend = a + 0.20f * Mth.sin(r * 2.1f + c) + 0.10f * Mth.sin(r * 5.3f + c * 2), w = (0.13f - 0.010f * r) * goes, v = Cubes.hash(Mth.floor(r * 7) + c * 60, 152);
-                    if (w > 0.01f) pen.cube(Mth.cos(bend) * r, y0, Mth.sin(bend) * r, w, v + 0.3f * Mth.sin(t * 0.3f - r) > 0.55f ? LAVA_HOT : v < 0.25f ? LAVA_DIM : LAVA);
-                }
+    /** What is in the air wherever it stands: embers, petals, drops. */
+    private static void about(ClientLevel level, Element e, Vec3 at, int n) {
+        Vec3 floor = Hazard.ground(level, at, 0.5, 6);
+        for (int i = 0; i < n; i++) {
+            Vec3 p = floor.add(R.nextGaussian() * 2.2, 0.2 + (e == Element.WOOD ? 4 * R.nextDouble() : 0), R.nextGaussian() * 2.2);
+            switch (e) {
+                case FIRE -> Voxels.loose(p, new Vec3(0, 0.05 + 0.05 * R.nextDouble(), 0), 0.035f, LAVA_HOT, LAVA_DIM, 34, -0.001f, null);
+                case WOOD -> Voxels.loose(p, new Vec3(R.nextGaussian() * 0.03, -0.02, R.nextGaussian() * 0.03), 0.05f, PETALS[R.nextInt(5)], 0xFFE8F0, 50, 0.001f, null);
+                case WATER -> Voxels.loose(p, new Vec3(R.nextGaussian() * 0.01, 0.03, R.nextGaussian() * 0.01), 0.04f, SEA_PALE, SEA, 34, -0.001f, null);
             }
-            return;
-        }
-        if (s.kind == DisasterRenderer.Kind.HANAMI) return;
-        // It comes over the floor from all sides...
-        float left = Mth.clamp((122 - t) / 10, 0, 1), used = Disaster.built(t), high = (float) s.under.y + 3.0f * Mth.clamp(t / 46, 0, 1) - 0.4f;
-        if (left > 0) for (int w = 0; w < 8; w++) for (float r = 1.2f; r < 8.5f * out; r += 0.2f) {
-            float a = w * 0.7854f + r * 0.34f - t * 0.05f, h = 0.11f * (1 - r / 12) * left;
-            for (int i = -2; i <= 2; i++) pen.cube(Mth.cos(a + i * 0.2f / r) * r, y0 + h * 0.6f + 0.06f * Mth.sin(r * 2 + t * 0.5f), Mth.sin(a + i * 0.2f / r) * r, h * (i == 0 ? 1.1f : Math.abs(i) == 1 ? 0.9f : 0.6f), Cubes.hash(Mth.floor(r * 3 + t * 0.6f) * 9 + w + i, 153) < 0.25f ? FOAM : i == 0 ? SEA_PALE : SEA);
-        }
-        // ... and stands up in the middle, and is a ball; and then less and less of one, from below.
-        float big = 2.9f * Mth.clamp(t / 46, 0, 1);
-        int n = 950;
-        if (t < 121) for (int i = 0; i < n; i++) {
-            float v = Cubes.hash(i, 154), y = 1 - 2 * (i + 0.5f) / n, r = Mth.sqrt(1 - y * y), a = i * 2.39996f + t * (0.05f + 0.05f * v);
-            if (0.5f - 0.5f * y < used * 1.05f || v < 0.12f) continue;
-            float rr = big * (1 + 0.07f * Mth.sin(a * 2 + t * 0.25f) + 0.05f * Mth.sin(y * 7 - t * 0.4f));
-            pen.cube(Mth.cos(a) * r * rr, high + -y * rr, Mth.sin(a) * r * rr, 0.075f + 0.075f * v, v > 0.86f ? FOAM : v > 0.55f ? SEA_PALE : v > 0.3f ? SEA : SEA_DEEP);
         }
     }
 
@@ -626,7 +574,7 @@ public final class DisasterFx {
         for (Brand b : BRANDS) burns(mc.level, b, (int) (now - b.since));
         GOING.removeIf(g -> g.gone || now - g.since > g.over || now < g.since);
         Growth.tick(mc.level);
-        if (now % 2 == 0 && mc.player != null) for (Disaster d : mc.level.getEntitiesOfClass(Disaster.class, mc.player.getBoundingBox().inflate(40), Disaster::hides)) simmers(mc.level, d, now);
+        if (now % 2 == 0 && mc.player != null) for (Disaster d : mc.level.getEntitiesOfClass(Disaster.class, mc.player.getBoundingBox().inflate(40), Disaster::bides)) about(mc.level, d.element(), d.position(), 1);
         for (Going g : GOING) sheds(mc.level, g, (int) (now - g.since));
     }
 
@@ -1467,7 +1415,6 @@ public final class DisasterFx {
         Act act = s.act;
         boolean has = switch (act) {
             case FLAME, PILLAR, PYRE, PRESS -> true;
-            case ARRIVE -> t < 150;
             case CANNON -> t < act.lands + 4 || s.beam > 0;
             case EVOLVE -> t < act.lands;
             default -> false;
@@ -1479,7 +1426,6 @@ public final class DisasterFx {
                     if (t > act.lands && t < Disaster.FLAMED + 3) pours(pen, s.right, s.aim.add(0, -0.13, 0).normalize(), (float) Math.min(Disaster.FLAME_FAR, 1 + (t - act.lands) * 1.6f) * Mth.clamp((Disaster.FLAMED + 3 - t) / 3, 0, 1), 0.10f, 2.1f, t, s.id);
                 }
                 case PILLAR -> walls(pen, s, t);
-                case ARRIVE -> arrives(pen, s, t);
                 case CANNON -> {
                     bud(pen, s, t);
                     if (s.beam > 0) bloom(pen, s.left.add(s.aim.scale(0.4)), s.aim, s.beam, t, s.id);

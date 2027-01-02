@@ -1,5 +1,7 @@
 package dev.rick.jjk.disaster;
 
+import dev.rick.jjk.bearer.Entrance;
+
 /**
  * What a {@link Disaster} can be at. {@code clip}: how that looks (tools/disaster_moves.py, whose LANDS these are); how long it takes; and
  * when in it something comes of it (ticks).
@@ -11,10 +13,10 @@ public enum Act {
     /** You have met. */
     ENTER("taunt", 24),
     /**
-     * The first anybody ever sees of it: there is nothing there, and the fire, the wood, the sea comes up out of the ground and heaps up; out of that
-     * it puts itself together ({@link Disaster#built}); at the first of these it is there, and says so; and at the second it comes down to you.
+     * The first anybody ever sees of it, and it of them ({@link dev.rick.jjk.bearer.Entrance}): at the first of these it shows them what it is, at the second
+     * it is done with that.
      */
-    ARRIVE("arrive", 196, 120, 176), TAUNT("taunt", 54), LAUGH("laugh", 42),
+    ARRIVE("arrive", Entrance.OVER, Entrance.SHOWS, Entrance.LEAVES), TAUNT("taunt", 54), LAUGH("laugh", 42),
     /** One hand. */
     CAST("cast", 20, 10),
     /** Hand after hand. */

@@ -84,7 +84,7 @@ public class FingerBearer extends PathfinderMob implements dev.rick.jjk.curse.Cu
         BURST("burst", 44, 18),
         /** That was not the end of it. */
         RISE("again", 80, 0),
-        /** It wasn't there; only what it is the bearer of was ({@link Bout#built}). */
+        /** The first they see of it ({@link Entrance}). */
         ARRIVE("arrive", Bout.GIVEN, 0);
 
         public final String clip;
@@ -642,6 +642,8 @@ public class FingerBearer extends PathfinderMob implements dev.rick.jjk.curse.Cu
     private boolean turns(Mood m) {
         return switch (m) {
             case BLAST -> did < AIMS;
+            // (That is the Bout's to say.)
+            case ARRIVE -> false;
             case JAB, SWAT -> did < m.lands - 3;
             case SEVER -> did < 6;
             case DRIVE -> did < Mood.DRIVE.lands - 2;

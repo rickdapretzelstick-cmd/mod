@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The other five places an item rests in (docs/RESTS.md, rest/Rest.java; Yuji's is gen_rests.py): templates, pedestals, the items as far out as they
-are, what comes off them, and how each takes one's sight. Run: python3 -B tools/gen_rest_places.py [--looks]  (--looks: no templates)
+are, and what comes off them. Run: python3 -B tools/gen_rest_places.py [--looks]  (--looks: no templates)
 
 A place's own coordinates: y 0 is where feet stand on the ground outside, one comes in along +z, and what it is about is in the middle."""
 import json
@@ -602,47 +602,8 @@ def pedestals():
     json.dump({'variants': variants}, open(os.path.join(RES, 'blockstates/sealed_pedestal.json'), 'w'))
 
 
-# ------------------------------------------------------------------ what closes in
-def darks():
-    """As gen_rests.dark, white to be tinted: the middle stays open longest. (The blindfold's is across: it is used the whole width of the screen.)"""
-    n = 512
-    y, x = (np.mgrid[0:n, 0:n] - n / 2 + 0.5) / (n / 2)
-    r, a = np.hypot(x, y), np.arctan2(y, x)
-    R = np.random.default_rng(8)
-    out = {}
-    v = np.abs(y + 0.05 * np.sin(x * 2.1) * np.sign(y))                  # Cloth, turn after turn of it, its weave and its folds.
-    turns = np.clip((v - 0.30) / 0.06, 0, 1) * 0.5 + np.clip((v - 0.52) / 0.05, 0, 1) * 0.3 + np.clip((v - 0.74) / 0.04, 0, 1) * 0.2
-    out['blindfold'] = np.clip(turns * (1 - 0.05 * ((np.mgrid[0:n, 0:n].sum(0) // 3) % 2)), 0, 1)
-    d = np.full((n, n), 9.0)                                             # Fingers, in from every side, and the palm behind them.
-    for i in range(13):
-        b = 2 * math.pi * i / 13 + R.uniform(-0.14, 0.14)
-        tip, w = R.uniform(0.42, 0.62), R.uniform(0.085, 0.12)
-        for t in np.linspace(0, 1, 30):
-            q = tip + (1.5 - tip) * t
-            bb = b + 0.16 * math.sin(t * 3 + i)
-            d = np.minimum(d, np.hypot(x - q * math.cos(bb), y - q * math.sin(bb)) - w * (0.35 + 0.65 * min(1, t * 5)) * (1 + 0.16 * math.sin(t * 24)))
-    out['ring'] = np.maximum(np.clip(0.5 - d * 40, 0, 1), np.clip((r - 0.82) / 0.3, 0, 1))
-    c = 26                                                               # Lamps going out, one after another.
-    u = np.floor((x + 1) * c) / c - 1 + 0.5 / c, np.floor((y + 1) * c) / c - 1 + 0.5 / c
-    h = R.random((2 * c + 2, 2 * c + 2))[np.floor((y + 1) * c).astype(int), np.floor((x + 1) * c).astype(int)]
-    out['ticket'] = np.clip(np.floor(np.clip((np.maximum(np.hypot(*u), 0) - 0.42 + 0.34 * (h - 0.5)) / 0.42, 0, 1) * 4) / 3, 0, 1)
-    f = np.zeros((n, n))                                                 # Smoke.
-    for o, k in ((7, 1.0), (14, 0.5), (28, 0.26)):
-        f += k * np.asarray(Image.fromarray(R.random((o, o)).astype(np.float32)).resize((n, n), Image.BICUBIC))
-    out['comb'] = np.clip((r + 0.55 * (f / 1.76 - 0.5) - 0.40) / 0.5, 0, 1) ** 1.2
-    s = np.zeros((n, n))                                                 # Cuts: straight across the corners, and what was behind them falls away.
-    for i in range(14):
-        b = 2 * math.pi * i / 14 + R.uniform(-0.2, 0.2)
-        s = np.maximum(s, np.clip((x * math.cos(b) + y * math.sin(b) - R.uniform(0.46, 0.86)) * 46, 0, 1) * R.uniform(0.6, 1))
-    out['sword'] = np.maximum(s, np.clip((r - 0.86) / 0.2, 0, 1))
-    for key, al in out.items():
-        edge = np.maximum(np.abs(x), np.abs(y)) > 0.985 if key != 'blindfold' else np.abs(y) > 0.985
-        al = np.where(edge, 1, al)
-        Image.fromarray(np.dstack([np.full((n, n, 3), 255), al * 255]).astype(np.uint8)).save(os.path.join(RES, f'textures/gui/rest_dark_{key}.png'), optimize=True)
-
-
 if __name__ == '__main__':
-    blindfold(), ring(), ticket(), comb(), sword(), pedestals(), darks()
+    blindfold(), ring(), ticket(), comb(), sword(), pedestals()
     if '--looks' not in sys.argv:
         for make in (blindfold_rest, ring_rest, ticket_rest, comb_rest, sword_rest):
             lo = make()

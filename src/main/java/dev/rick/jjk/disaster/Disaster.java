@@ -1,5 +1,6 @@
 package dev.rick.jjk.disaster;
 
+import dev.rick.jjk.bearer.Entrance;
 import dev.rick.jjk.bearer.Blows;
 import dev.rick.jjk.bearer.Route;
 import dev.rick.jjk.config.JJKConfig;
@@ -72,7 +73,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             /** How far what it is pouring out gets, just now; 0: it isn't. */
             BEAM = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.FLOAT);
     /** There is nothing there, yet. */
-    private static final EntityDataAccessor<Boolean> HIDES = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BIDES = SynchedEntityData.defineId(Disaster.class, EntityDataSerializers.BOOLEAN);
 
     protected int left = 20, did, rest;
     /** What an act is for, this time. */
@@ -151,7 +152,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         b.define(GAUGE, 0f);
         b.define(WHOLE, 1f);
         b.define(BEAM, 0f);
-        b.define(HIDES, false);
+        b.define(BIDES, false);
     }
 
     @Override
@@ -235,28 +236,18 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         if (m && !met) set(Act.ENTER);
     }
 
-    /** Nobody is to see it before it arrives. */
-    public void hide() {
-        entityData.set(HIDES, true);
+    /** It hasn't noticed anybody yet, and nobody gets anywhere with it till it has: it stands there with its back to them. */
+    public void bide() {
+        entityData.set(BIDES, true);
     }
 
-    public boolean hides() {
-        return entityData.get(HIDES);
+    public boolean bides() {
+        return entityData.get(BIDES);
     }
 
     /** Whether {@code p} has seen one of them arrive. */
     public static boolean seen(Player p, Element e) {
         return p.getAttachedOrElse(ModAttachments.TAUNTED, List.of()).contains("disaster/" + e.id);
-    }
-
-    /** How much of it has put itself together, {@code t} into {@link Act#ARRIVE}. */
-    public static float built(float t) {
-        return Mth.clamp((t - 54) / 62, 0, 1);
-    }
-
-    @Override
-    public boolean isPickable() {
-        return !hides() && super.isPickable();
     }
 
     public boolean minds() {
@@ -405,8 +396,10 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (hides() && !minds) {
+        if (bides() && !minds) {
             setDeltaMovement(Vec3.ZERO);
+            Player p = level.getNearestPlayer(this, 48);
+            if (p != null) turns(Mth.approachDegrees(getYRot(), Entrance.away(Entrance.yawTo(position(), p.position())), tickCount < 3 ? 360 : 2));
             return;
         }
         LivingEntity who = level.getNearestPlayer(getX(), getY(), getZ(), SEES, e -> e instanceof Player p && p.isAlive() && !p.isSpectator() && (!p.isCreative() || !minds || hurtBy == p));
@@ -447,7 +440,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void enters(LivingEntity who) {
         met = true;
         if (did != 1 || !(who instanceof Player)) return;
-        boolean hid = hides(), first = false;
+        boolean bided = bides(), first = false;
         if (act() == Act.ARRIVE) return;
         // (Everybody who is there for it sees it, and every one of them only once.)
         for (Player p : level().players()) {
@@ -459,8 +452,8 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             Statuses.apply(p, CombatStatus.TOYED, Act.ARRIVE.ticks);
             Statuses.apply(p, CombatStatus.DREAD, Act.ARRIVE.ticks);
         }
-        if (first || hid) set(Act.ARRIVE);
-        entityData.set(HIDES, false);
+        if (first || bided) set(Act.ARRIVE);
+        entityData.set(BIDES, false);
     }
 
     /** Whatever it has in hand. */
@@ -585,7 +578,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void moves(ServerLevel level, @Nullable LivingEntity who) {
         Act a = act();
         Vec3 v = Vec3.ZERO;
-        double over = down() ? 0 : a == Act.ARRIVE ? hangs(did) : Math.max(hover(), lifts(a));
+        double over = down() ? 0 : Math.max(hover(), lifts(a));
         if (a == Act.GLIDE) {
             if (did == a.lands) slips(level, to);
         } else if (a == Act.DIVE && who != null) {
@@ -607,6 +600,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             Vec3 d = who.position().subtract(position()).multiply(1, 0, 1);
             if (d.length() > 1.9) v = d.normalize().scale(Math.min(0.9, (d.length() - 1.7) / (5 - did)));
         }
+        if (a == Act.ARRIVE && who != null && Entrance.walks(did) && distanceTo(who) > 6) v = flat(who.position().subtract(position())).scale(Entrance.PACE);
         Vec3 from = position(), g = Hazard.ground(level, from, 0.6, 12);
         // (It never goes over an edge because it was after somebody.)
         if (v.lengthSqr() > 0 && g != from && drops(level, from.add(v.normalize().scale(1.2 + v.length() * 2)))) v = Vec3.ZERO;
@@ -614,7 +608,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         double up = g == from ? -4 : g.y + over - getY();
         // (Over an edge it comes down like anybody.)
         double vy = Math.abs(up) < 0.02 ? 0 : Mth.clamp(up * 0.35, down() ? -0.7 : -0.45, 0.4);
-        if (lifts(a) > 0 || a == Act.ARRIVE) vy = Mth.clamp(up * 0.3, -0.45, 0.75);
+        if (lifts(a) > 0) vy = Mth.clamp(up * 0.3, -0.45, 0.75);
         setDeltaMovement(v.x, vy, v.z);
         resetFallDistance();
     }
@@ -628,12 +622,6 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private int coming(Act a) {
         for (int b : a.beats) if (b >= did) return b - did + 1;
         return 0;
-    }
-
-    /** It hangs in the air while it is being made, and for as long as it is looked at; then it comes down. */
-    private double hangs(int t) {
-        double k = Mth.clamp((t - 30) / 50.0, 0, 1) * Mth.clamp((Act.ARRIVE.beats[1] + 8 - t) / 12.0, 0, 1);
-        return Mth.lerp(k * k * (3 - 2 * k), hover(), 2.2);
     }
 
     /** How far off the ground it takes itself for that. */
@@ -698,6 +686,10 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
     private void faces(@Nullable LivingEntity who, Act a) {
         if (who == null || a == Act.DOWN || a == Act.SPENT || a == Act.REEL) return;
         // Once it is on its way it goes where it was going.
+        if (a == Act.ARRIVE) {
+            turns(Entrance.yaw(did, getYRot(), Entrance.yawTo(position(), who.position())));
+            return;
+        }
         int next = coming(a);
         boolean set = switch (a) {
             case VOLLEY, RAISE, STOMP, SWARM, WARD, PILLAR, GLIDE, EVOLVE, SPEW, ERUPT, FOREST, CRUSH, TIDE, SHOAL, DEEP -> false;
@@ -714,6 +706,12 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         setYRot(Mth.approachDegrees(getYRot(), yaw, a == Act.GLIDE || a == Act.SWIM ? 60 : aimed || a == Act.COMBO ? 24 : 14));
         setYBodyRot(getYRot());
         setYHeadRot(getYRot());
+    }
+
+    private void turns(float yaw) {
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
     }
 
     // ---------------------------------------------------------------- what it has to do it with
@@ -824,7 +822,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, amount);
         Act a = act();
         Entity by = source.getEntity();
-        if (a == Act.DOWN || a == Act.ARRIVE || hides() || finished || by == this || by instanceof Disaster || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_DROWNING)) return false;
+        if (a == Act.DOWN || a == Act.ARRIVE || bides() || finished || by == this || by instanceof Disaster || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_DROWNING)) return false;
         if (a == Act.RAGE || a == Act.ENTER) amount *= 0.35f;
         if (a == Act.SPENT) amount *= 1.4f;
         else amount = takes(level, source, by, amount);

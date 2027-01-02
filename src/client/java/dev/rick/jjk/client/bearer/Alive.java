@@ -30,6 +30,8 @@ public final class Alive {
     private static final int L = 0, R = 1;
     private static final String[] SIDE = {"left", "right"};
     private static final float LEG = 16.3f, SOLE = 1.2f;
+    /** How far its hips go down for its feet to reach; and how far below where they belong they ever swing. */
+    private static final float LEGROOM = 6, SINKS = 3.4f;
 
     /** What it goes by this frame. {@code quiet}: it has dropped the act. */
     public static final class World {
@@ -43,6 +45,8 @@ public final class Alive {
         public float glee, cold;
         /** It stands dead still: nothing of it moves but its eyes. */
         public boolean still;
+        /** It has eyes for nobody else: none of its habits now. */
+        public boolean minds;
         /** How fast a clip gets hold of it (a tick). */
         public float grip = 0.45f;
         /** Right over somebody, looking straight down at them. It doesn't bend to anybody. */
@@ -245,6 +249,7 @@ public final class Alive {
         w.yaw = real.yaw;
         w.fear = real.fear;
         w.loom = real.loom;
+        w.minds = real.minds;
         w.glee = real.glee;
         w.still = real.still;
         w.cold = real.cold;
@@ -273,6 +278,7 @@ public final class Alive {
         }
         over += ((acting ? 1 : 0) - over) * Mth.clamp(dt * real.grip, 0, 1);
         plants(w, acting ? clip : null, dt);
+        if (!planted && w.air <= 0.5f) grounds(w, dt);
         rot.clear();
         pos.clear();
         grow.clear();
@@ -354,7 +360,13 @@ public final class Alive {
         }
         // (Off the ground in a run it is carried on by what it had.)
         float fly = a.up && b.up ? 1.5f * hurry : 0;
-        hipY.to(-Math.max(low, room) + fly, h);
+        // (Coming down from somewhere it reaches for the ground with its feet, and doesn't go down on its haunches after them: so far, and no further.)
+        float down = Math.max(low, Math.min(room, LEGROOM));
+        hipY.to(-down + fly, h);
+        if (hipY.x < -down - SINKS) {
+            hipY.x = -down - SINKS;
+            hipY.v = Math.max(0, hipY.v);
+        }
 
         // ---- And what stands on them.
         Vector3f v = in(speed), j = in(jolt);
@@ -418,6 +430,15 @@ public final class Alive {
             if (down) w.step.accept(f.at, 0.8f);
             told[i] = to;
             planted = true;
+        }
+    }
+
+    /** A foot that is down is down on the ground: where it stood in the air it doesn't stay, when the rest of it comes down from there (or goes up). */
+    private void grounds(World w, float dt) {
+        for (Foot f : feet) {
+            if (f.up) continue;
+            double y = w.ground.apply(new Vec3(f.at.x, w.at.y, f.at.z)).y, off = y - f.at.y;
+            if (Math.abs(off) > 0.02) f.at = f.at.add(0, Math.abs(off) > 1.2 ? off : off * Mth.clamp(dt * 0.8f, 0, 1), 0);
         }
     }
 
@@ -722,7 +743,7 @@ public final class Alive {
     // ---- What it does when there is nothing to do.
 
     private void habits(World w, float h, boolean moving) {
-        if (w.still) {
+        if (w.still || w.minds) {
             habit = null;
             habitLen = 0;
             habitNext = Math.max(habitNext, 12);
