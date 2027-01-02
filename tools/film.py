@@ -47,6 +47,8 @@ def launch(info, shots, out, a, n, tmp):
             open(f, 'w').write(open(x.split('=', 1)[1]).read().replace(GT, mod))
             x = '-Dfabric.dli.config=' + f
         args.append(x)
+    if a.mods:
+        args.append('-Dfabric.addMods=' + os.pathsep.join(os.path.abspath(m) for m in a.mods))
     env = dict(os.environ, JJK_SKIP_GROUND='1', JJK_LIVE=os.path.abspath(shots), JJK_FILM=out, JJK_FPS=str(a.fps), JJK_SIZE=a.size,
                LIBGL_ALWAYS_SOFTWARE='1', LP_NUM_THREADS=str(max(1, (os.cpu_count() or 4) // a.clients + 1)))
     w, h = (int(v) for v in a.size.split('x'))
@@ -64,6 +66,7 @@ def main():
     ap.add_argument('--size', default='1280x720')
     ap.add_argument('--fps', type=int, default=30)
     ap.add_argument('--no-build', action='store_true')
+    ap.add_argument('--mods', nargs='*', default=[], help='other mods\' jars to have in the game (Sodium)')
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)

@@ -1,6 +1,8 @@
 package dev.rick.jjk.client.curse;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.client.model.Faces;
+import dev.rick.jjk.client.model.Moves;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -10,7 +12,7 @@ import org.joml.Vector3f;
  * it is and its back where it was a moment ago, round whatever bend it took. In bands that don't quite keep up with each other, and thin where
  * it is oldest. A model of cubes is drawn into this.
  */
-final class Stretch implements VertexConsumer {
+final class Stretch implements VertexConsumer, Moves {
     /** How high a band is, and how far what is smeared reaches from its middle (blocks). */
     private static final float BAND = 0.07f, HALF = 0.42f;
 
@@ -18,14 +20,14 @@ final class Stretch implements VertexConsumer {
     record Way(Vector3f[] at, float length, float much) {}
 
     private final VertexConsumer out;
-    private final Vector3f mid, on, up, p = new Vector3f(), t = new Vector3f();
+    private final Vector3f mid, on, up, p = new Vector3f(), t = new Vector3f(), to = new Vector3f();
     private final Vector3f[] back;
     private final float much, thin;
     private final int seed;
 
     /** {@code here}: the world's own axes, about the middle of the thing. */
     Stretch(VertexConsumer out, Matrix4f here, Way way, int seed) {
-        this.out = out;
+        this.out = Faces.seen(out);
         this.seed = seed;
         much = way.much;
         thin = Math.min(1, way.length / 1.3f) * much;
@@ -48,8 +50,21 @@ final class Stretch implements VertexConsumer {
         return ((h ^ h >>> 13) & 0xFFFF) / 65535f;
     }
 
+    /** (All of a corner at once.) */
+    @Override
+    public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+        move(x, y, z);
+        out.addVertex(to.x, to.y, to.z, color, u, v, overlay, light, nx, ny, nz);
+    }
+
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
+        move(x, y, z);
+        out.addVertex(to.x, to.y, to.z);
+        return this;
+    }
+
+    private void move(float x, float y, float z) {
         p.set(x, y, z).sub(mid);
         float along = p.dot(on), high = p.dot(up);
         float k = Mth.clamp((HALF - along) / (2 * HALF), 0, 1);
@@ -61,8 +76,7 @@ final class Stretch implements VertexConsumer {
         back[i].lerp(back[i + 1], n - i, t);
         // What is across it is drawn in; what is along it stays as it was, and goes back to where it was then.
         float a = along * (1 - w);
-        out.addVertex(mid.x + p.x * w + on.x * a + t.x, mid.y + p.y * w + on.y * a + t.y, mid.z + p.z * w + on.z * a + t.z);
-        return this;
+        to.set(mid.x + p.x * w + on.x * a + t.x, mid.y + p.y * w + on.y * a + t.y, mid.z + p.z * w + on.z * a + t.z);
     }
 
     @Override

@@ -79,36 +79,20 @@ public final class Cubes {
                     if (h < 0.004f) return;
                     faces = (dy > h ? 1 : 0) | (dy < -h ? 2 : 0) | (dx > h ? 4 : 0) | (dx < -h ? 8 : 0) | (dz > h ? 16 : 0) | (dz < -h ? 32 : 0);
                 }
-                box(pose, out, x - h, y - h, z - h, x + h, y + h, z + h, rgb, faces);
+                box(pose, out, x, y, z, h, rgb, faces);
             });
         });
     }
 
-    private static void box(PoseStack.Pose p, VertexConsumer b, float x0, float y0, float z0, float x1, float y1, float z1, int rgb, int faces) {
+    private static void box(PoseStack.Pose p, VertexConsumer b, float x, float y, float z, float h, int rgb, int faces) {
         int r = rgb >> 16 & 255, g = rgb >> 8 & 255, bl = rgb & 255;
         // What is bright is lit nearly the same all round.
         float even = Math.max(r, Math.max(g, bl)) / 255f * 0.5f;
         for (int k = 0; k < 6; k++) {
             if ((faces >> k & 1) == 0) continue;
             float l = Mth.lerp(even, LIT[k], 1f);
-            int col = 0xFF000000 | (int) (r * l) << 16 | (int) (g * l) << 8 | (int) (bl * l);
-            switch (k) {
-                case 0 -> face(p, b, col, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
-                case 1 -> face(p, b, col, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
-                case 2 -> face(p, b, col, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1);
-                case 3 -> face(p, b, col, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
-                case 4 -> face(p, b, col, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
-                default -> face(p, b, col, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0);
-            }
+            Sides.put(p, b, x, y, z, h, k, 0xFF000000 | (int) (r * l) << 16 | (int) (g * l) << 8 | (int) (bl * l));
         }
-    }
-
-    private static void face(PoseStack.Pose p, VertexConsumer b, int col, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz,
-                             float dx, float dy, float dz) {
-        b.addVertex(p, ax, ay, az).setColor(col);
-        b.addVertex(p, bx, by, bz).setColor(col);
-        b.addVertex(p, cx, cy, cz).setColor(col);
-        b.addVertex(p, dx, dy, dz).setColor(col);
     }
 
     // ---------------------------------------------------------------- helpers

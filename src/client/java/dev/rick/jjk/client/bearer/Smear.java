@@ -1,6 +1,7 @@
 package dev.rick.jjk.client.bearer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.rick.jjk.client.model.Faces;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -26,6 +27,7 @@ final class Smear extends Faces {
     private static final int PARTS = 96;
     private final Vector3f[] places = new Vector3f[PARTS + 1], ways = new Vector3f[PARTS + 1];
     private final Vector3f place = new Vector3f(), goes = new Vector3f();
+    private final float[][] to = new float[4][3];
 
     /** {@code here}: the world's own axes, about a place that is {@code from} in it. */
     Smear(VertexConsumer out, Matrix4f here, Vec3 from, Look look) {
@@ -44,15 +46,14 @@ final class Smear extends Faces {
     }
 
     @Override
-    void face() {
+    protected void face() {
         float high = 0;
         for (float[] c : v) high += in.transformPosition(p.set(c[0], c[1], c[2])).y / 4;
         int band = Mth.floor((high - at.y) / BAND);
         // (Neighbours go nearly together, and now and then one hangs back a long way.)
         float own = Phase.hash(band, look.seed), wave = 0.5f + 0.5f * Mth.sin(band * 0.55f + look.seed), slow = 0.10f * wave + 0.16f * own * own, long_ = (float) look.path.length();
         float front = look.front - slow * 0.5f * (1 - look.front), back = Math.max(0, look.back - slow * 1.6f * Mth.sin(Mth.PI * Mth.clamp(look.back, 0, 1)));
-        float[][] to = new float[4][3];
-        float near = 99;
+                float near = 99;
         for (int i = 0; i < 4; i++) {
             in.transformPosition(p.set(v[i][0], v[i][1], v[i][2])).sub(at);
             float along = p.x * way.x + p.z * way.z, off = p.x * side.x + p.z * side.z, k = Mth.clamp((along + HALF) / (2 * HALF), 0, 1);
@@ -71,7 +72,7 @@ final class Smear extends Faces {
             near = Math.min(near, p.length());
         }
         // (Past somebody's own eyes it is gone: it must never be a wall.)
-        if (near < 0.8f + 1.2f * own) return;
+        if (near < 0.8f + 1.2f * own || !looks(to)) return;
         for (int i = 0; i < 4; i++) put(v[i], to[i][0], to[i][1], to[i][2]);
     }
 }

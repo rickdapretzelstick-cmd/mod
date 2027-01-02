@@ -3,6 +3,8 @@ package dev.rick.jjk.client.model;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -38,6 +40,13 @@ public final class BbModel {
         public final List<Cube> cubes = new ArrayList<>();
         public final List<Group> children = new ArrayList<>();
         @Nullable public final Group parent;
+        @Nullable private Flat flat;
+
+        /** All of this bone's own faces, ready to be drawn. */
+        public Flat flat() {
+            if (flat == null) flat = new Flat(cubes);
+            return flat;
+        }
 
         Group(String name, Vector3f origin, Vector3f rot, @Nullable Group parent) {
             this.name = name;
@@ -239,22 +248,7 @@ public final class BbModel {
         if (size != null && Math.max(Math.abs(size[0]), Math.max(Math.abs(size[1]), Math.abs(size[2]))) < 0.01f) return;
         Matrix4f m = new Matrix4f(parent);
         apply(m, g, pose);
-        Warp warp = pose.warp(g.name);
-        java.util.BitSet gone = pose.gone(g.name);
-        int corner = 0;
-        for (int i = 0; i < g.cubes.size(); i++) {
-            Cube c = g.cubes.get(i);
-            if (gone != null && gone.get(i)) {
-                // (The corners after it stay who they were.)
-                if (warp != null) for (float[] uv : c.uv) if (uv != null) corner += 4;
-                continue;
-            }
-            Matrix4f cm = m;
-            if (c.rot.x != 0 || c.rot.y != 0 || c.rot.z != 0) {
-                cm = new Matrix4f(m).translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
-            }
-            corner = cube(base, buf, c, cm, light, argb, overlay, unshaded, warp, corner);
-        }
+        if (!g.cubes.isEmpty()) faces(base, buf, g.flat(), m, pose.warp(g.name), pose.gone(g.name), light, argb, overlay, unshaded);
         for (Group child : g.children) draw(base, buf, child, m, pose, light, argb, overlay, unshaded);
     }
 
@@ -264,26 +258,202 @@ public final class BbModel {
     /** Each face's corners in UV order (top left, top right, bottom right, bottom left, seen from outside): bits 1 x, 2 y, 4 z at their far end. */
     public static final int[][] CORNERS = {{3, 2, 0, 1}, {6, 7, 5, 4}, {7, 3, 1, 5}, {2, 6, 4, 0}, {2, 3, 7, 6}, {4, 5, 1, 0}};
 
-    private static int cube(PoseStack.Pose base, VertexConsumer buf, Cube c, Matrix4f m, int light, int argb, int overlay, boolean unshaded, @Nullable Warp warp, int corner) {
-        Matrix3f nm = unshaded ? null : new Matrix3f(m).invert().transpose();
-        Vector3f v = new Vector3f(), n = new Vector3f();
-        for (int f = 0; f < 6; f++) {
-            float[] uv = c.uv[f];
-            if (uv == null) continue;
-            int turns = Math.floorMod(Math.round(uv[4] / 90f), 4);
-            if (nm != null) nm.transform(NORMALS[f], n).normalize();
-            for (int k = 0; k < 4; k++) {
-                int q = CORNERS[f][k], t = (k + turns) % 4;
-                v.set((q & 1) != 0 ? c.to.x : c.from.x, (q & 2) != 0 ? c.to.y : c.from.y, (q & 4) != 0 ? c.to.z : c.from.z);
-                if (warp != null) warp.at(corner++, v);
-                m.transformPosition(v);
-                VertexConsumer vc = buf.addVertex(base, v.x, v.y, v.z).setColor(argb).setUv(uv[t == 1 || t == 2 ? 2 : 0], uv[t > 1 ? 3 : 1]).setOverlay(overlay).setLight(light);
-                // (Measured: the level's two diffuse lights reach a raw normal of straight down at full strength; straight up gets
-                // only the ambient floor, darker than normal shading.)
-                if (unshaded) vc.setNormal(0, -1, 0);
-                else vc.setNormal(base, n.x, n.y, n.z);
+    /**
+     * A bone's faces laid end to end, worked out once: tens of thousands of them are gone through every frame.
+     * All of it is in the bone's own space, its cubes already turned the way they are.
+     */
+    public static final class Flat {
+        /** Each face: four corners of x y z u v. */
+        public final float[] at;
+        /** Each face: which way it looks, and how far out that way it lies: what is further out than that sees it. */
+        public final float[] out;
+        /** Each face: the cube it is of, which way that has it look (as {@link #CORNERS}), and whether it is only to be seen from outside. */
+        final int[] cube, side;
+        final boolean[] shut;
+        /** As they are before their cubes are turned (the same one if none of them is), and how each cube is. */
+        final float[] raw;
+        final Matrix4f @Nullable [] turned;
+        public final int faces;
+
+        Flat(List<Cube> cubes) {
+            int n = 0;
+            boolean turns = false, single = true;
+            for (Cube c : cubes) {
+                int own = 0;
+                for (float[] uv : c.uv) if (uv != null) own++;
+                n += own;
+                single &= own <= 1;
+                turns |= turned(c);
+            }
+            faces = n;
+            at = new float[n * 20];
+            raw = turns ? new float[n * 20] : at;
+            out = new float[n * 4];
+            cube = new int[n];
+            side = new int[n];
+            shut = new boolean[n];
+            turned = turns ? new Matrix4f[cubes.size()] : null;
+            Vector3f v = new Vector3f();
+            int f = 0;
+            for (int i = 0; i < cubes.size(); i++) {
+                Cube c = cubes.get(i);
+                Matrix4f m = null;
+                if (turned(c)) m = turned[i] = new Matrix4f().translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
+                for (int k = 0; k < 6; k++) {
+                    float[] uv = c.uv[k];
+                    if (uv == null) continue;
+                    int turn = Math.floorMod(Math.round(uv[4] / 90f), 4);
+                    for (int j = 0; j < 4; j++) {
+                        int q = CORNERS[k][j], t = (j + turn) % 4, o = (f * 4 + j) * 5;
+                        v.set((q & 1) != 0 ? c.to.x : c.from.x, (q & 2) != 0 ? c.to.y : c.from.y, (q & 4) != 0 ? c.to.z : c.from.z);
+                        raw[o] = v.x;
+                        raw[o + 1] = v.y;
+                        raw[o + 2] = v.z;
+                        if (m != null) m.transformPosition(v);
+                        at[o] = v.x;
+                        at[o + 1] = v.y;
+                        at[o + 2] = v.z;
+                        raw[o + 3] = at[o + 3] = uv[t == 1 || t == 2 ? 2 : 0];
+                        raw[o + 4] = at[o + 4] = uv[t > 1 ? 3 : 1];
+                    }
+                    v.set(NORMALS[k]);
+                    if (m != null) m.transformDirection(v);
+                    out[f * 4] = v.x;
+                    out[f * 4 + 1] = v.y;
+                    out[f * 4 + 2] = v.z;
+                    out[f * 4 + 3] = v.x * at[f * 20] + v.y * at[f * 20 + 1] + v.z * at[f * 20 + 2];
+                    cube[f] = i;
+                    side[f] = k;
+                    // (The sculpted ones are all skin, a face at a time, and closed; of the others a sheet with nothing behind it is seen from both sides.)
+                    float thick = k < 2 ? c.to.z - c.from.z : k < 4 ? c.to.x - c.from.x : c.to.y - c.from.y;
+                    shut[f] = single && cubes.size() > 1 || thick > 1e-4f;
+                    f++;
+                }
             }
         }
-        return corner;
+
+        /** Which of its bone's cubes a face is of. */
+        public int cube(int face) {
+            return cube[face];
+        }
+
+        private static boolean turned(Cube c) {
+            return c.rot.x != 0 || c.rot.y != 0 || c.rot.z != 0;
+        }
+    }
+
+    /** Whether what is drawn now is seen from where the eye is (0, 0, 0): a picture of something on a screen isn't. */
+    public static boolean fromEye() {
+        return RenderSystem.isOnRenderThread() && RenderSystem.getProjectionType() == ProjectionType.PERSPECTIVE;
+    }
+
+    /**
+     * A bone's faces as they are, none of them shaded, and only those that {@code eye} sees (both in the space {@code m} puts them in; none: all of them).
+     * (By itself, and short: it is most of what is drawn of anything big, and the compiler makes far more of it like that.)
+     */
+    public static void plain(Matrix4f m, VertexConsumer buf, Flat flat, @Nullable Vector3f eye, java.util.@Nullable BitSet gone, int light, int argb, int overlay) {
+        float a00 = m.m00(), a01 = m.m01(), a02 = m.m02(), a10 = m.m10(), a11 = m.m11(), a12 = m.m12(), a20 = m.m20(), a21 = m.m21(), a22 = m.m22(), a30 = m.m30(), a31 = m.m31(), a32 = m.m32();
+        boolean half = eye != null && Math.abs(m.determinant3x3()) > 1e-12f;
+        Vector3f e = half ? new Matrix4f(m).invertAffine().transformPosition(new Vector3f(eye)) : new Vector3f();
+        float ex = e.x, ey = e.y, ez = e.z;
+        float[] at = flat.at, out = flat.out;
+        boolean[] shut = flat.shut;
+        for (int f = 0, n = flat.faces, o = 0; f < n; f++, o += 4) {
+            if (half && shut[f] && out[o] * ex + out[o + 1] * ey + out[o + 2] * ez <= out[o + 3]) continue;
+            if (gone != null && gone.get(flat.cube[f])) continue;
+            for (int p = f * 20, end = p + 20; p < end; p += 5) {
+                float x = at[p], y = at[p + 1], z = at[p + 2];
+                buf.addVertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32, argb, at[p + 3], at[p + 4], overlay, light, 0, -1, 0);
+            }
+        }
+    }
+
+    private static final Vector3f HERE = new Vector3f();
+
+    private static void faces(PoseStack.Pose base, VertexConsumer buf, Flat flat, Matrix4f bone, @Nullable Warp warp, java.util.@Nullable BitSet gone, int light, int argb, int overlay, boolean unshaded) {
+        if (gone != null && gone.isEmpty()) gone = null;
+        Matrix4f m = new Matrix4f(base.pose()).mul(bone);
+        if (unshaded && warp == null) {
+            plain(m, buf, flat, fromEye() && !(buf instanceof Moves) ? HERE : null, gone, light, argb, overlay);
+            return;
+        }
+        float a00 = m.m00(), a01 = m.m01(), a02 = m.m02(), a10 = m.m10(), a11 = m.m11(), a12 = m.m12(), a20 = m.m20(), a21 = m.m21(), a22 = m.m22(), a30 = m.m30(), a31 = m.m31(), a32 = m.m32();
+        // What looks away from the eye nobody sees: that is half of it. Where the eye is, to this bone, says which.
+        boolean half = fromEye() && !(buf instanceof Moves) && Math.abs(m.determinant3x3()) > 1e-12f;
+        Vector3f eye = half ? new Matrix4f(m).invertAffine().transformPosition(new Vector3f()) : null, v = new Vector3f();
+        float ex = half ? eye.x : 0, ey = half ? eye.y : 0, ez = half ? eye.z : 0;
+        // (Bent, a face may have come round to look at you that didn't: those are asked again once they are where they go.)
+        boolean late = half && warp != null, early = half && warp == null;
+        float mirror = m.determinant3x3() < 0 ? -1 : 1;
+        Matrix3f nm = unshaded ? null : new Matrix3f(bone).invert().transpose();
+        float[] ways = null;
+        if (nm != null) {
+            ways = new float[18];
+            for (int k = 0; k < 6; k++) {
+                nm.transform(NORMALS[k], v).normalize();
+                base.transformNormal(v.x, v.y, v.z, v);
+                ways[k * 3] = v.x;
+                ways[k * 3 + 1] = v.y;
+                ways[k * 3 + 2] = v.z;
+            }
+        }
+        float[] at = warp == null ? flat.at : flat.raw, out = flat.out;
+        int[] cube = flat.cube;
+        boolean[] shut = flat.shut;
+        float nx = 0, ny = -1, nz = 0;
+        for (int f = 0, n = flat.faces; f < n; f++) {
+            int o = f * 4;
+            if (early && shut[f] && out[o] * ex + out[o + 1] * ey + out[o + 2] * ez <= out[o + 3]) continue;
+            if (gone != null && gone.get(cube[f])) continue;
+            int p = f * 20;
+            float x0 = at[p], y0 = at[p + 1], z0 = at[p + 2], x1 = at[p + 5], y1 = at[p + 6], z1 = at[p + 7], x2 = at[p + 10], y2 = at[p + 11], z2 = at[p + 12], x3 = at[p + 15], y3 = at[p + 16], z3 = at[p + 17];
+            if (warp != null) {
+                Matrix4f t = flat.turned == null ? null : flat.turned[cube[f]];
+                warp.at(o, v.set(x0, y0, z0));
+                if (t != null) t.transformPosition(v);
+                x0 = v.x;
+                y0 = v.y;
+                z0 = v.z;
+                warp.at(o + 1, v.set(x1, y1, z1));
+                if (t != null) t.transformPosition(v);
+                x1 = v.x;
+                y1 = v.y;
+                z1 = v.z;
+                warp.at(o + 2, v.set(x2, y2, z2));
+                if (t != null) t.transformPosition(v);
+                x2 = v.x;
+                y2 = v.y;
+                z2 = v.z;
+                warp.at(o + 3, v.set(x3, y3, z3));
+                if (t != null) t.transformPosition(v);
+                x3 = v.x;
+                y3 = v.y;
+                z3 = v.z;
+            }
+            float ax = a00 * x0 + a10 * y0 + a20 * z0 + a30, ay = a01 * x0 + a11 * y0 + a21 * z0 + a31, az = a02 * x0 + a12 * y0 + a22 * z0 + a32;
+            float bx = a00 * x1 + a10 * y1 + a20 * z1 + a30, by = a01 * x1 + a11 * y1 + a21 * z1 + a31, bz = a02 * x1 + a12 * y1 + a22 * z1 + a32;
+            float cx = a00 * x2 + a10 * y2 + a20 * z2 + a30, cy = a01 * x2 + a11 * y2 + a21 * z2 + a31, cz = a02 * x2 + a12 * y2 + a22 * z2 + a32;
+            float dx = a00 * x3 + a10 * y3 + a20 * z3 + a30, dy = a01 * x3 + a11 * y3 + a21 * z3 + a31, dz = a02 * x3 + a12 * y3 + a22 * z3 + a32;
+            if (late && shut[f] && Moves.away(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz) * mirror < 0) continue;
+            if (ways != null) {
+                int k = flat.side[f] * 3;
+                nx = ways[k];
+                ny = ways[k + 1];
+                nz = ways[k + 2];
+                if (flat.turned != null && flat.turned[cube[f]] != null) {
+                    nm.transform(v.set(out[o], out[o + 1], out[o + 2])).normalize();
+                    base.transformNormal(v.x, v.y, v.z, v);
+                    nx = v.x;
+                    ny = v.y;
+                    nz = v.z;
+                }
+            }
+            // (Measured: the level's two diffuse lights reach a raw normal of straight down at full strength; straight up gets
+            // only the ambient floor, darker than normal shading. So that is what a thing that isn't shaded is given.)
+            buf.addVertex(ax, ay, az, argb, at[p + 3], at[p + 4], overlay, light, nx, ny, nz);
+            buf.addVertex(bx, by, bz, argb, at[p + 8], at[p + 9], overlay, light, nx, ny, nz);
+            buf.addVertex(cx, cy, cz, argb, at[p + 13], at[p + 14], overlay, light, nx, ny, nz);
+            buf.addVertex(dx, dy, dz, argb, at[p + 18], at[p + 19], overlay, light, nx, ny, nz);
+        }
     }
 }
