@@ -10,6 +10,8 @@ import os
 import subprocess
 import sys
 import urllib.request
+import shutil
+import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,6 +79,13 @@ def member(d, file, name):
     if name is None:
         return p
     to = os.path.join(d, file.rsplit('.', 1)[0] + '__' + name)
+    if not os.path.exists(to) and p.endswith('.7z'):
+        import py7zr
+        with py7zr.SevenZipFile(p) as z:
+            inside = [n for n in z.getnames() if os.path.basename(n) == name][0]
+        with tempfile.TemporaryDirectory() as t, py7zr.SevenZipFile(p) as z:
+            z.extract(t, [inside])
+            shutil.move(os.path.join(t, inside), to)
     if not os.path.exists(to):
         with zipfile.ZipFile(p) as z:
             inside = [n for n in z.namelist() if os.path.basename(n) == name][0]

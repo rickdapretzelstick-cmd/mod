@@ -104,10 +104,17 @@ public class HushPlaceTests {
         h.assertTrue(hush.getBlockState(stake).is(dev.rick.jjk.curse.CurtainStakeBlock.BLOCK), "The stake stands: " + hush.getBlockState(stake));
         double[][] stand = {{-3.5, 6, 2.5}, {-1.5, 12, 7.5}, {8.5, -16, 0.5}};
         int[] i = {0, 0};
+        // (The last three only once their fighter has awakened.)
+        for (int n = 0; n < 3; n++) dev.rick.jjk.curse.Lairs.remember(p, dens[n].kind);
+        h.assertTrue(dev.rick.jjk.curse.Lairs.next(p) == null, "Nobody is led to " + dev.rick.jjk.curse.Lairs.next(p) + " yet");
+        for (Sanctum s : Sanctum.values()) if (s.teaches && s.gives.id.equals("yuji")) p.setAttached(dev.rick.jjk.registry.ModAttachments.LESSONS, java.util.List.of(s.id));
+        h.assertTrue(dev.rick.jjk.curse.Lairs.next(p) == dev.rick.jjk.curse.Lair.Den.JOGO, "And now they are: " + dev.rick.jjk.curse.Lairs.next(p));
+        for (int n = 0; n < 3; n++) dev.rick.jjk.hush.HushPlaces.so(hush.getServer(), "done/" + p.getStringUUID() + "/yuji/" + dens[n].kind, false);
+        float life = p.getMaxHealth();
         h.onEachTick(() -> {
             if (i[0] >= dens.length) return;
             var d = dens[i[0]];
-            Vec3 to = all.get(d.lair.ordinal()).at(stand[i[0]]);
+            Vec3 to = all.get(d.lair.ordinal()).at(i[0] < stand.length ? stand[i[0]] : new double[] {0.5, 1, 0.5});
             if (i[1]++ == 0) p.teleportTo(hush, to.x, to.y, to.z, java.util.Set.of(), 0, 0, true);
             var it = dev.rick.jjk.curse.Lairs.in(d);
             if (i[1] > 400) h.fail(d + " isn't at home: " + it + " awake " + dev.rick.jjk.curse.Lairs.awake(d) + " at " + p.position().subtract(Vec3.atLowerCornerOf(all.get(d.lair.ordinal()).heart())) + " ticking " + hush.isPositionEntityTicking(BlockPos.containing(all.get(d.lair.ordinal()).at(d.at))) + " there " + hush.players().contains(p) + " nobody " + dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) + " beaten " + dev.rick.jjk.curse.Lairs.beaten(p, d.kind));
@@ -116,6 +123,8 @@ public class HushPlaceTests {
             i[0]++;
             i[1] = 0;
             if (i[0] < dens.length) return;
+            // (Less what the Hush takes of them.)
+            h.assertTrue(dev.rick.jjk.disaster.Spoils.of(p).size() == 3 && p.getMaxHealth() > life + 4.9f, "A heart for each of the three: " + life + ", now " + p.getMaxHealth());
             for (var at : all) for (int x = -2; x < 3; x++) for (int z = -2; z < 3; z++) hush.setChunkForced((at.heart().getX() >> 4) + x, (at.heart().getZ() >> 4) + z, false);
             p.discard();
             h.succeed();

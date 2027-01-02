@@ -55,7 +55,7 @@ public final class Haunts {
     /** Something else is going on, or they are where others live. */
     static boolean busy(ServerLevel hush, ServerPlayer p) {
         return Sanctums.playing(p) || StarCall.away(p) || Bout.of(p) != null || !hush.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(ENOUGH),
-                e -> e instanceof KoGuy || e instanceof Shaggy).isEmpty();
+                e -> e instanceof KoGuy || e instanceof Shaggy || e instanceof dev.rick.jjk.disaster.Disaster).isEmpty();
     }
 
     /** Puts one somewhere out of the way of {@code p}, on the ground. */

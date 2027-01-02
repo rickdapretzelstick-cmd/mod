@@ -73,6 +73,14 @@ public final class ModEntities {
     public static final EntityType<dev.rick.jjk.curse.Mannequin> MANNEQUIN = register("mannequin",
             EntityType.Builder.<dev.rick.jjk.curse.Mannequin>of(dev.rick.jjk.curse.Mannequin::new, MobCategory.MISC).sized(0.6f, 1.85f).eyeHeight(1.7f).clientTrackingRange(10).updateInterval(1).noLootTable());
 
+    /** The land, the woods and the sea (dev.rick.jjk.disaster). */
+    public static final EntityType<dev.rick.jjk.disaster.Jogo> JOGO = register("jogo",
+            EntityType.Builder.<dev.rick.jjk.disaster.Jogo>of(dev.rick.jjk.disaster.Jogo::new, MobCategory.MISC).sized(0.8f, 1.9f).eyeHeight(1.6f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+    public static final EntityType<dev.rick.jjk.disaster.Hanami> HANAMI = register("hanami",
+            EntityType.Builder.<dev.rick.jjk.disaster.Hanami>of(dev.rick.jjk.disaster.Hanami::new, MobCategory.MISC).sized(1.1f, 2.5f).eyeHeight(2.25f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+    public static final EntityType<dev.rick.jjk.disaster.Dagon> DAGON = register("dagon",
+            EntityType.Builder.<dev.rick.jjk.disaster.Dagon>of(dev.rick.jjk.disaster.Dagon::new, MobCategory.MISC).sized(1.3f, 2.7f).eyeHeight(2.35f).clientTrackingRange(10).updateInterval(1).fireImmune().noLootTable());
+
     private ModEntities() {}
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -81,6 +89,10 @@ public final class ModEntities {
     }
 
     public static void init() {
+        var disasters = dev.rick.jjk.config.JJKConfig.get().disasters;
+        FabricDefaultAttributeRegistry.register(JOGO, dev.rick.jjk.disaster.Disaster.attributes(disasters.jogoHealth));
+        FabricDefaultAttributeRegistry.register(HANAMI, dev.rick.jjk.disaster.Disaster.attributes(disasters.hanamiHealth));
+        FabricDefaultAttributeRegistry.register(DAGON, dev.rick.jjk.disaster.Disaster.attributes(disasters.dagonHealth));
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
         FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
         FabricDefaultAttributeRegistry.register(SHAGGY_ARM, dev.rick.jjk.curse.ShaggyArm.attributes());

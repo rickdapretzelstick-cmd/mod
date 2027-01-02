@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tree;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.ability.AbilityCaster;
 import dev.rick.jjk.core.ability.AbilitySlot;
@@ -11,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -258,7 +258,7 @@ public final class Trees {
         if (at.beaten().contains(kind)) {
             // (The others of a kind that come for whoever has beaten it: something, but not much.)
             int again = JJKConfig.get().lairs.again;
-            if (again <= 0 || den != null || !(dead instanceof dev.rick.jjk.curse.KoGuy || dead instanceof dev.rick.jjk.curse.Shaggy || dead instanceof dev.rick.jjk.curse.Mannequin)) return;
+            if (again <= 0 || den != null || !(dead instanceof dev.rick.jjk.curse.KoGuy || dead instanceof dev.rick.jjk.curse.Shaggy || dead instanceof dev.rick.jjk.curse.Mannequin || dead instanceof dev.rick.jjk.disaster.Disaster)) return;
             insight(p, kit, again);
             p.sendSystemMessage(Component.literal("Another ").append(dead.getType().getDescription()).append(Component.literal(" beaten. ")).withStyle(ChatFormatting.GRAY)
                     .append(Component.literal("+" + again + " insight").withStyle(ChatFormatting.AQUA)));
@@ -270,7 +270,7 @@ public final class Trees {
         set(p, kit, at);
         p.sendSystemMessage(Component.literal("First " ).append(dead.getType().getDescription()).append(Component.literal(" beaten. "))
                 .withStyle(ChatFormatting.GRAY).append(Component.literal("+" + worth + " insight").withStyle(ChatFormatting.AQUA)));
-        p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.2f);
+        p.level().playSound(null, p.blockPosition(), ModSounds.get("real_shimmer"), SoundSource.PLAYERS, 0.9f, 1.2f);
         // Only when there is something new they can have for it.
         int now = at.free(tree);
         for (TreeNode n : tree.nodes()) {
@@ -304,7 +304,7 @@ public final class Trees {
         else if (at.free(tree) < n.cost()) return "You need " + (n.cost() - at.free(tree)) + " more insight.";
         else at = at.learn(id);
         set(p, kit, at);
-        p.level().playSound(null, p.blockPosition(), n.kind() == Kind.TWIST ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.9f, n.kind() == Kind.AWAKENING ? 0.6f : 1.1f);
+        p.level().playSound(null, p.blockPosition(), n.kind() == Kind.TWIST ? ModSounds.get("real_shimmer") : ModSounds.get("real_level"), SoundSource.PLAYERS, 0.9f, n.kind() == Kind.AWAKENING ? 0.6f : 1.1f);
         return null;
     }
 

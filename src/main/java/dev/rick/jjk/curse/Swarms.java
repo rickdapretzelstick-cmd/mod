@@ -50,7 +50,7 @@ public final class Swarms {
     /** A swarm, or ({@code dummies}) the Mannequin and some dummies, somewhere behind them. False: there is no room, or something else is going on. */
     public static boolean come(ServerPlayer p, boolean dummies) {
         ServerLevel level = p.level();
-        if (!level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, AABB.ofSize(p.position(), 90, 60, 90), e -> e instanceof FlyHead || e instanceof KoGuy || e instanceof Mannequin || e instanceof dev.rick.jjk.bearer.FingerBearer).isEmpty()) return false;
+        if (!level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, AABB.ofSize(p.position(), 90, 60, 90), e -> e instanceof FlyHead || e instanceof KoGuy || e instanceof Mannequin || e instanceof dev.rick.jjk.bearer.FingerBearer || e instanceof dev.rick.jjk.disaster.Disaster).isEmpty()) return false;
         var r = p.getRandom();
         for (int i = 0; i < 12; i++) {
             double a = (p.getYRot() + 180 + 75 * (r.nextDouble() * 2 - 1)) * Mth.DEG_TO_RAD, d = 17 + 7 * r.nextDouble();

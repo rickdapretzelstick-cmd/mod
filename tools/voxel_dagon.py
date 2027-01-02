@@ -69,9 +69,11 @@ def arm_of_beard(L, r0, r1, last):
 
 
 def plates(p):
-    """Where he is cream: breast and shoulder."""
+    """Where he is cream: across his breast, cut straight like armour, and his shoulder."""
     q = sym(p)
-    return np.minimum(ball(q, (2.55, 24.7, -1.6), (2.2, 1.75, 2.2)), ball(q, (4.4, 24.7, .2), (1.3, 1.7, 2.4)))
+    x, y = q[:, 0], q[:, 1]
+    breast = np.max([1.35 - x - .35 * (y - 24.5), 23.3 + .22 * x - y, y - 26.5 + .18 * x, p[:, 2] + .3], 0)
+    return np.minimum(breast, ball(q, (4.4, 24.7, .2), (1.3, 1.7, 2.4)))
 
 
 def stitched(p):
@@ -84,7 +86,7 @@ def torso():
     def form(p):
         q = sym(p)
         # His shoulders go straight up to his head.
-        return over(D.chest(p), curve(q, [(1.4, 31.2, 1.1), (2.5, 29.3, 1.0), (4.3, 27.3, .6)], [1.5, 1.7, 1.3]), curve(q, [(.5, 30.5, 2.2), (1.2, 27, 2.6), (1.5, 24, 2.5)], [1.0, 1.1, .8]))
+        return over(D.chest(p, .78), curve(q, [(1.4, 31.2, 1.1), (2.5, 29.3, 1.0), (4.3, 27.3, .6)], [1.5, 1.7, 1.3]), curve(q, [(.5, 30.5, 2.2), (1.2, 27, 2.6), (1.5, 24, 2.5)], [1.0, 1.1, .8]))
 
     def black(p):
         """A bib of it, from his throat down to his belt."""

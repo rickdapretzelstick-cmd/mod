@@ -70,6 +70,7 @@ public final class JJKConfig {
     public Tree tree = new Tree();
     public Lairs lairs = new Lairs();
     public KoGuy koGuy = new KoGuy();
+    public Disasters disasters = new Disasters();
     public Shaggy shaggy = new Shaggy();
     public Mannequin mannequin = new Mannequin();
     public TheHush hush = new TheHush();
@@ -125,6 +126,19 @@ public final class JJKConfig {
         public int callsEvery = 50;
         /** What is to be learned from one that comes for you once you have beaten its kind. */
         public int again = 1;
+    }
+
+    /** Jogo, Hanami and Dagon, for whoever has awakened (docs/DISASTERS.md). */
+    public static class Disasters {
+        /** (A change is for those that come after it.) */
+        public double jogoHealth = 480, hanamiHealth = 560, dagonHealth = 620;
+        /** On everything they do to you. */
+        public float damage = 1f;
+        /** Whether each opens its domain once, and for how long at most (ticks). */
+        public boolean domains = true;
+        public int domainTicks = 420;
+        /** How many hearts more a fighter has for each of them they have beaten. */
+        public int hearts = 1;
     }
 
     /** Ko-Guy, the grasshopper curse (docs/CURSES.md). Whether the two of them come, and when, is here too. */
@@ -1945,6 +1959,7 @@ public final class JJKConfig {
         if (tree == null) tree = new Tree();
         if (lairs == null) lairs = new Lairs();
         if (koGuy == null) koGuy = new KoGuy();
+        if (disasters == null) disasters = new Disasters();
         if (shaggy == null) shaggy = new Shaggy();
         if (mannequin == null) mannequin = new Mannequin();
     }

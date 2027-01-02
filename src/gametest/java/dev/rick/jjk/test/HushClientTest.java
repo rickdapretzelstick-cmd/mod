@@ -158,6 +158,18 @@ public class HushClientTest implements FabricClientGameTest {
         }
     }
 
+    /** What one of the disasters is up to ("disaster VOLLEY mouths"; "disaster MINDS true"; "disaster HEALTH 90"). */
+    private static void disaster(net.minecraft.server.MinecraftServer srv, String what) {
+        String[] a = what.split(" ");
+        var p = srv.getPlayerList().getPlayers().getFirst();
+        for (var e : p.level().getEntitiesOfClass(dev.rick.jjk.disaster.Disaster.class, p.getBoundingBox().inflate(60))) switch (a[0]) {
+            case "MINDS" -> e.setMinds(Boolean.parseBoolean(a[1]));
+            case "HEALTH" -> e.setHealth(Float.parseFloat(a[1]));
+            case "HIT" -> e.hurtServer(p.level(), dev.rick.jjk.registry.ModDamageTypes.source(p.level(), dev.rick.jjk.registry.ModDamageTypes.MELEE, p, p), Float.parseFloat(a[1]));
+            default -> e.does(dev.rick.jjk.disaster.Act.valueOf(a[0]), a.length > 1 ? a[1] : "");
+        }
+    }
+
     private static void during(ClientGameTestContext ctx, TestServerContext server, String line) {
         String[] w = line.split("\\s+", 2);
         switch (w[0]) {
@@ -207,6 +219,7 @@ public class HushClientTest implements FabricClientGameTest {
             }
             case "play" -> play(ctx, w[1]);
             case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
+            case "disaster" -> server.runOnServer(srv -> disaster(srv, w[1]));
             case "awaken" -> server.runOnServer(srv -> dev.rick.jjk.core.ability.Casters.get(srv.getPlayerList().getPlayers().getFirst()).enterAwakening());
             // A first death: somebody who is nobody yet, with what was that fighter's on them and a zombie in front ("nobody yuta");
             // struck down by it ("struck"); and who they think of ("answer yuta").
@@ -403,6 +416,14 @@ public class HushClientTest implements FabricClientGameTest {
                     var to = place.stage().at(Double.parseDouble(a[0]), Double.parseDouble(a[1]) - 1.62, Double.parseDouble(a[2]));
                     p.teleportTo(srv.getLevel(Hush.KEY), to.x, to.y, to.z, java.util.Set.of(), Float.parseFloat(a[3]), Float.parseFloat(a[4]), true);
                 });
+                // They have had their awakening, and beaten the curses before it ("learned 3": and so many of them).
+                case "learned" -> server.runOnServer(srv -> {
+                    var p = srv.getPlayerList().getPlayers().getFirst();
+                    String who = p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.CHARACTER, "");
+                    for (var x : dev.rick.jjk.sanctum.Sanctum.values()) if (x.teaches && x.gives.id.equals(who)) p.setAttached(dev.rick.jjk.registry.ModAttachments.LESSONS, java.util.List.of(x.id));
+                    var dens = dev.rick.jjk.curse.Lair.Den.values();
+                    for (int i = 0; i < Integer.parseInt(w[1]); i++) dev.rick.jjk.curse.Lairs.remember(p, dens[i].kind);
+                });
                 // Plays the scene of the place one is at up to a tick of it, and holds the world there: "until 262". "until go" lets it go.
                 case "until" -> {
                     if (w[1].equals("go")) server.runCommand("tick unfreeze");
@@ -502,6 +523,7 @@ public class HushClientTest implements FabricClientGameTest {
                 }
                 // What the Finger Bearer is up to, for so many ticks ("bearer LOOM 60").
                 case "bearer" -> server.runOnServer(srv -> bearer(srv, w[1]));
+                case "disaster" -> server.runOnServer(srv -> disaster(srv, w[1]));
                 case "cam" -> {
                     String[] a = w[1].split(" ");
                     ctx.runOnClient(mc -> {

@@ -20,6 +20,9 @@ public final class ModAttachments {
     /** What the Finger Bearer has made them look at once already: it does that to nobody twice ({@link dev.rick.jjk.bearer.FingerBearer}). */
     public static final AttachmentType<java.util.List<String>> TAUNTED = AttachmentRegistry.create(JJK.id("taunted"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** Which of the disasters they have beaten ({@link dev.rick.jjk.disaster.Spoils}). */
+    public static final AttachmentType<java.util.List<String>> DISASTERS = AttachmentRegistry.create(JJK.id("disasters"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
     /** How far they have come on each fighter's tree ({@link dev.rick.jjk.progression.tree.Trees}); no entry: nothing to earn. */
     public static final AttachmentType<java.util.Map<String, dev.rick.jjk.progression.tree.TreeProgress>> TREES = AttachmentRegistry.create(JJK.id("trees"),
             b -> b.persistent(dev.rick.jjk.progression.tree.TreeProgress.ALL).copyOnDeath()

@@ -40,6 +40,7 @@ public final class WorldEffectsRenderer {
         FlungBlocks.render(c, ps, cam, partial);
         dev.rick.jjk.client.fx.Voxels.render(c, ps, cam, partial);
         dev.rick.jjk.client.bearer.Craters.render(c, ps, cam, partial);
+        dev.rick.jjk.client.disaster.DisasterFx.render(c, ps, cam, partial);
         dev.rick.jjk.client.bearer.Skids.render(c, ps, cam, partial);
         dev.rick.jjk.client.fx.BackfireFx.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.Flesh.render(c, ps, cam, partial);
@@ -592,6 +593,14 @@ public final class WorldEffectsRenderer {
         if (dev.rick.jjk.miwa.StillMoon.ID.equals(d.definition)) {
             boolean within = shared ? inside : cam.distanceTo(d.center) < d.radius;
             StillMoonRenderer.render(c, ps, cam, camRot, d, r, shared ? 0 : edgeGlow, within && progress >= DomainFormation.SEALED, now, partial);
+            ps.popPose();
+            return;
+        }
+        var disaster = dev.rick.jjk.disaster.DisasterDomain.of(d.definition);
+        if (disaster != null) {
+            int e = disaster.clashColor();
+            if (!shared && edgeGlow > 0) Glow.sphere(c, ps, r * 0.995f, (e >> 16 & 255) / 255f, (e >> 8 & 255) / 255f, (e & 255) / 255f, 0.22f * edgeGlow, toCam, true);
+            if (inside && progress >= DomainFormation.SEALED) DisasterRooms.render(c, ps, d, disaster, r, now + partial, d.prevPhase == dev.rick.jjk.core.domain.DomainInstance.Phase.FORMING.ordinal() ? now + partial - d.phaseStartTick : 999);
             ps.popPose();
             return;
         }

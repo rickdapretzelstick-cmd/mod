@@ -51,6 +51,9 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.FLY_HEAD, dev.rick.jjk.client.curse.FlyHeadRenderer::new);
         ClientTickEvents.END_CLIENT_TICK.register(dev.rick.jjk.client.curse.FlyBuzz::tick);
         EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.rick.jjk.client.bearer.FingerBearerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.JOGO, c -> new dev.rick.jjk.client.disaster.DisasterRenderer<>(c, dev.rick.jjk.client.disaster.DisasterRenderer.Kind.JOGO));
+        EntityRendererRegistry.register(ModEntities.HANAMI, c -> new dev.rick.jjk.client.disaster.DisasterRenderer<>(c, dev.rick.jjk.client.disaster.DisasterRenderer.Kind.HANAMI));
+        EntityRendererRegistry.register(ModEntities.DAGON, c -> new dev.rick.jjk.client.disaster.DisasterRenderer<>(c, dev.rick.jjk.client.disaster.DisasterRenderer.Kind.DAGON));
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(dev.rick.jjk.client.mahito.SoulBeastRenderer.LAYER, dev.rick.jjk.client.mahito.SoulBeastRenderer::layer);
         EntityRendererRegistry.register(ModEntities.DOMAIN_BLADE, dev.rick.jjk.client.render.DomainBladeRenderer::new);
         EntityRendererRegistry.register(ModEntities.PACHINKO_BALL, dev.rick.jjk.client.render.HakariRenderers.ball());
@@ -199,6 +202,7 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.hush.HushLook.clear();
             dev.rick.jjk.client.hush.HushGuide.clear();
             dev.rick.jjk.client.bearer.BearerMusic.clear();
+            dev.rick.jjk.client.disaster.DisasterFx.clear();
             dev.rick.jjk.client.hush.HushCurtains.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
@@ -374,6 +378,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.bearer.Craters.tick(mc);
         dev.rick.jjk.client.bearer.Skids.tick(mc);
         dev.rick.jjk.client.bearer.BearerCamera.tick(mc);
+        dev.rick.jjk.client.disaster.DisasterCamera.tick(mc);
         dev.rick.jjk.client.fx.BackfireFx.tick(mc);
         dev.rick.jjk.client.wounds.BodyDamage.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
@@ -384,6 +389,7 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
         dev.rick.jjk.client.bearer.BearerMusic.tick(mc);
+        dev.rick.jjk.client.disaster.DisasterFx.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);
         dev.rick.jjk.client.hush.HushGuide.tick(mc);
         dev.rick.jjk.client.hush.HushCurtains.tick(mc);
@@ -482,6 +488,8 @@ public class JJKClient implements ClientModInitializer {
         // The Finger Bearer having its fun with you: it decides what you look at.
         dev.rick.jjk.client.camera.CameraDirector.register("finger_bearer", 448, dev.rick.jjk.client.bearer.BearerCamera.STAGE);
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.bearer.BearerCamera::active);
+        dev.rick.jjk.client.camera.CameraDirector.register("disaster", 449, dev.rick.jjk.client.disaster.DisasterCamera.STAGE);
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.disaster.DisasterCamera::active);
         dev.rick.jjk.client.camera.CameraDirector.register("black_flash", 452, last(dev.rick.jjk.client.fx.BlackFlashCamera::apply));
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.BlackFlashCamera::active);
         // Miwa's hit-confirmed shots (Batto Rush, a true Perfect Draw); below Black Flash, which owns the view when both run.

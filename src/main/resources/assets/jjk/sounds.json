@@ -2766,5 +2766,682 @@
       "jjk:lost_child_1",
       "jjk:lost_child_2"
     ]
+  },
+  "jogo_laugh": {
+    "sounds": [
+      "jjk:jogo_laugh_1",
+      "jjk:jogo_laugh_2"
+    ]
+  },
+  "jogo_rage": {
+    "sounds": [
+      "jjk:jogo_rage"
+    ]
+  },
+  "jogo_hurt": {
+    "sounds": [
+      "jjk:jogo_hurt_1",
+      "jjk:jogo_hurt_2",
+      "jjk:jogo_hurt_3"
+    ]
+  },
+  "lava_rumble": {
+    "sounds": [
+      "jjk:lava_rumble_1",
+      "jjk:lava_rumble_2"
+    ]
+  },
+  "lava_burst": {
+    "sounds": [
+      "jjk:lava_burst_1",
+      "jjk:lava_burst_2",
+      "jjk:lava_burst_3"
+    ]
+  },
+  "fire_run": {
+    "sounds": [
+      "jjk:fire_run_1",
+      "jjk:fire_run_2"
+    ]
+  },
+  "ember_buzz": {
+    "sounds": [
+      "jjk:ember_buzz_1",
+      "jjk:ember_buzz_2",
+      "jjk:ember_buzz_3",
+      "jjk:ember_buzz_4"
+    ]
+  },
+  "ember_burst": {
+    "sounds": [
+      "jjk:ember_burst_1",
+      "jjk:ember_burst_2"
+    ]
+  },
+  "fire_palm": {
+    "sounds": [
+      "jjk:fire_palm"
+    ]
+  },
+  "fire_stream": {
+    "sounds": [
+      "jjk:fire_stream"
+    ]
+  },
+  "meteor_fall": {
+    "sounds": [
+      "jjk:meteor_fall"
+    ]
+  },
+  "meteor_land": {
+    "sounds": [
+      "jjk:meteor_land"
+    ]
+  },
+  "hanami_voice": {
+    "sounds": [
+      "jjk:hanami_voice_1",
+      "jjk:hanami_voice_2"
+    ]
+  },
+  "hanami_cry": {
+    "sounds": [
+      "jjk:hanami_cry"
+    ]
+  },
+  "hanami_hurt": {
+    "sounds": [
+      "jjk:hanami_hurt_1",
+      "jjk:hanami_hurt_2"
+    ]
+  },
+  "root_creak": {
+    "sounds": [
+      "jjk:root_creak_1",
+      "jjk:root_creak_2"
+    ]
+  },
+  "root_burst": {
+    "sounds": [
+      "jjk:root_burst_1",
+      "jjk:root_burst_2",
+      "jjk:root_burst_3"
+    ]
+  },
+  "root_run": {
+    "sounds": [
+      "jjk:root_run"
+    ]
+  },
+  "bud_shot": {
+    "sounds": [
+      "jjk:bud_shot_1",
+      "jjk:bud_shot_2",
+      "jjk:bud_shot_3"
+    ]
+  },
+  "wood_ball": {
+    "sounds": [
+      "jjk:wood_ball_1",
+      "jjk:wood_ball_2"
+    ]
+  },
+  "wood_hit": {
+    "sounds": [
+      "jjk:wood_hit_1",
+      "jjk:wood_hit_2",
+      "jjk:wood_hit_3"
+    ]
+  },
+  "bough_snap": {
+    "sounds": [
+      "jjk:bough_snap"
+    ]
+  },
+  "bloom": {
+    "sounds": [
+      "jjk:bloom"
+    ]
+  },
+  "bloom_beam": {
+    "sounds": [
+      "jjk:bloom_beam"
+    ]
+  },
+  "dagon_laugh": {
+    "sounds": [
+      "jjk:dagon_laugh_1",
+      "jjk:dagon_laugh_2"
+    ]
+  },
+  "dagon_roar": {
+    "sounds": [
+      "jjk:dagon_roar"
+    ]
+  },
+  "dagon_hurt": {
+    "sounds": [
+      "jjk:dagon_hurt_1",
+      "jjk:dagon_hurt_2"
+    ]
+  },
+  "water_swell": {
+    "sounds": [
+      "jjk:water_swell_1",
+      "jjk:water_swell_2"
+    ]
+  },
+  "water_spout": {
+    "sounds": [
+      "jjk:water_spout_1",
+      "jjk:water_spout_2"
+    ]
+  },
+  "water_wave": {
+    "sounds": [
+      "jjk:water_wave_1",
+      "jjk:water_wave_2"
+    ]
+  },
+  "water_splash": {
+    "sounds": [
+      "jjk:water_splash"
+    ]
+  },
+  "water_torrent": {
+    "sounds": [
+      "jjk:water_torrent"
+    ]
+  },
+  "fish_throw": {
+    "sounds": [
+      "jjk:fish_throw_1",
+      "jjk:fish_throw_2",
+      "jjk:fish_throw_3"
+    ]
+  },
+  "fish_bite": {
+    "sounds": [
+      "jjk:fish_bite_1",
+      "jjk:fish_bite_2",
+      "jjk:fish_bite_3"
+    ]
+  },
+  "coffin_ambient": {
+    "sounds": [
+      "jjk:coffin_ambient"
+    ]
+  },
+  "grove_ambient": {
+    "sounds": [
+      "jjk:grove_ambient"
+    ]
+  },
+  "shore_ambient": {
+    "sounds": [
+      "jjk:shore_ambient"
+    ]
+  },
+  "disaster_music_fire": {
+    "sounds": [
+      {
+        "name": "jjk:disaster_music_fire",
+        "stream": true
+      }
+    ]
+  },
+  "disaster_music_wood": {
+    "sounds": [
+      {
+        "name": "jjk:disaster_music_wood",
+        "stream": true
+      }
+    ]
+  },
+  "disaster_music_water": {
+    "sounds": [
+      {
+        "name": "jjk:disaster_music_water",
+        "stream": true
+      }
+    ]
+  },
+  "real_step_stone": {
+    "sounds": [
+      "jjk:real_step_stone_1",
+      "jjk:real_step_stone_2",
+      "jjk:real_step_stone_3",
+      "jjk:real_step_stone_4",
+      "jjk:real_step_stone_5",
+      "jjk:real_step_stone_6"
+    ]
+  },
+  "real_step_earth": {
+    "sounds": [
+      "jjk:real_step_earth_1",
+      "jjk:real_step_earth_2",
+      "jjk:real_step_earth_3",
+      "jjk:real_step_earth_4",
+      "jjk:real_step_earth_5",
+      "jjk:real_step_earth_6"
+    ]
+  },
+  "real_step_wood": {
+    "sounds": [
+      "jjk:real_step_wood_1",
+      "jjk:real_step_wood_2",
+      "jjk:real_step_wood_3",
+      "jjk:real_step_wood_4",
+      "jjk:real_step_wood_5",
+      "jjk:real_step_wood_6"
+    ]
+  },
+  "real_step_soft": {
+    "sounds": [
+      "jjk:real_step_soft_1",
+      "jjk:real_step_soft_2",
+      "jjk:real_step_soft_3",
+      "jjk:real_step_soft_4"
+    ]
+  },
+  "real_step_metal": {
+    "sounds": [
+      "jjk:real_step_metal_1",
+      "jjk:real_step_metal_2",
+      "jjk:real_step_metal_3",
+      "jjk:real_step_metal_4"
+    ]
+  },
+  "real_step_huge": {
+    "sounds": [
+      "jjk:real_step_huge_1",
+      "jjk:real_step_huge_2"
+    ]
+  },
+  "real_cloth": {
+    "sounds": [
+      "jjk:real_cloth_1",
+      "jjk:real_cloth_2",
+      "jjk:real_cloth_3",
+      "jjk:real_cloth_4",
+      "jjk:real_cloth_5"
+    ]
+  },
+  "real_leather": {
+    "sounds": [
+      "jjk:real_leather_1",
+      "jjk:real_leather_2",
+      "jjk:real_leather_3"
+    ]
+  },
+  "real_page": {
+    "sounds": [
+      "jjk:real_page_1",
+      "jjk:real_page_2",
+      "jjk:real_page_3",
+      "jjk:real_page_4",
+      "jjk:real_page_5"
+    ]
+  },
+  "real_whoosh": {
+    "sounds": [
+      "jjk:real_whoosh_1",
+      "jjk:real_whoosh_2",
+      "jjk:real_whoosh_3",
+      "jjk:real_whoosh_4",
+      "jjk:real_whoosh_5"
+    ]
+  },
+  "real_flap": {
+    "sounds": [
+      "jjk:real_flap_1",
+      "jjk:real_flap_2"
+    ]
+  },
+  "real_wind": {
+    "sounds": [
+      "jjk:real_wind"
+    ]
+  },
+  "real_stone_break": {
+    "sounds": [
+      "jjk:real_stone_break_1",
+      "jjk:real_stone_break_2",
+      "jjk:real_stone_break_3"
+    ]
+  },
+  "real_gravel": {
+    "sounds": [
+      "jjk:real_gravel_1",
+      "jjk:real_gravel_2",
+      "jjk:real_gravel_3"
+    ]
+  },
+  "real_thud": {
+    "sounds": [
+      "jjk:real_thud_1",
+      "jjk:real_thud_2",
+      "jjk:real_thud_3"
+    ]
+  },
+  "real_wood_knock": {
+    "sounds": [
+      "jjk:real_wood_knock_1",
+      "jjk:real_wood_knock_2",
+      "jjk:real_wood_knock_3",
+      "jjk:real_wood_knock_4"
+    ]
+  },
+  "real_wood_break": {
+    "sounds": [
+      "jjk:real_wood_break_1",
+      "jjk:real_wood_break_2",
+      "jjk:real_wood_break_3"
+    ]
+  },
+  "real_wood_fall": {
+    "sounds": [
+      "jjk:real_wood_fall_1",
+      "jjk:real_wood_fall_2",
+      "jjk:real_wood_fall_3"
+    ]
+  },
+  "real_creak": {
+    "sounds": [
+      "jjk:real_creak_1",
+      "jjk:real_creak_2",
+      "jjk:real_creak_3",
+      "jjk:real_creak_4"
+    ]
+  },
+  "real_joint": {
+    "sounds": [
+      "jjk:real_joint_1",
+      "jjk:real_joint_2",
+      "jjk:real_joint_3"
+    ]
+  },
+  "real_metal_heavy": {
+    "sounds": [
+      "jjk:real_metal_heavy_1",
+      "jjk:real_metal_heavy_2"
+    ]
+  },
+  "real_metal": {
+    "sounds": [
+      "jjk:real_metal_1",
+      "jjk:real_metal_2",
+      "jjk:real_metal_3"
+    ]
+  },
+  "real_clink": {
+    "sounds": [
+      "jjk:real_clink_1",
+      "jjk:real_clink_2",
+      "jjk:real_clink_3"
+    ]
+  },
+  "real_chain": {
+    "sounds": [
+      "jjk:real_chain_1",
+      "jjk:real_chain_2",
+      "jjk:real_chain_3"
+    ]
+  },
+  "real_latch": {
+    "sounds": [
+      "jjk:real_latch_1",
+      "jjk:real_latch_2",
+      "jjk:real_latch_3"
+    ]
+  },
+  "real_shield": {
+    "sounds": [
+      "jjk:real_shield_1",
+      "jjk:real_shield_2"
+    ]
+  },
+  "real_glass": {
+    "sounds": [
+      "jjk:real_glass_1",
+      "jjk:real_glass_2",
+      "jjk:real_glass_3"
+    ]
+  },
+  "real_glass_tap": {
+    "sounds": [
+      "jjk:real_glass_tap_1",
+      "jjk:real_glass_tap_2"
+    ]
+  },
+  "real_door_open": {
+    "sounds": [
+      "jjk:real_door_open_1",
+      "jjk:real_door_open_2"
+    ]
+  },
+  "real_door_close": {
+    "sounds": [
+      "jjk:real_door_close_1",
+      "jjk:real_door_close_2",
+      "jjk:real_door_close_3"
+    ]
+  },
+  "real_iron_door": {
+    "sounds": [
+      "jjk:real_iron_door"
+    ]
+  },
+  "real_piston": {
+    "sounds": [
+      "jjk:real_piston"
+    ]
+  },
+  "real_slide_stone": {
+    "sounds": [
+      "jjk:real_slide_stone"
+    ]
+  },
+  "real_click": {
+    "sounds": [
+      "jjk:real_click_1",
+      "jjk:real_click_2"
+    ]
+  },
+  "real_splash": {
+    "sounds": [
+      "jjk:real_splash_1",
+      "jjk:real_splash_2",
+      "jjk:real_splash_3",
+      "jjk:real_splash_4"
+    ]
+  },
+  "real_splash_big": {
+    "sounds": [
+      "jjk:real_splash_big_1",
+      "jjk:real_splash_big_2"
+    ]
+  },
+  "real_squish": {
+    "sounds": [
+      "jjk:real_squish_1",
+      "jjk:real_squish_2",
+      "jjk:real_squish_3",
+      "jjk:real_squish_4"
+    ]
+  },
+  "real_squish_small": {
+    "sounds": [
+      "jjk:real_squish_small_1",
+      "jjk:real_squish_small_2",
+      "jjk:real_squish_small_3",
+      "jjk:real_squish_small_4"
+    ]
+  },
+  "real_bite": {
+    "sounds": [
+      "jjk:real_bite_1",
+      "jjk:real_bite_2",
+      "jjk:real_bite_3"
+    ]
+  },
+  "real_bone": {
+    "sounds": [
+      "jjk:real_bone_1",
+      "jjk:real_bone_2"
+    ]
+  },
+  "real_breath": {
+    "sounds": [
+      "jjk:real_breath_1",
+      "jjk:real_breath_2"
+    ]
+  },
+  "real_heart": {
+    "sounds": [
+      "jjk:real_heart"
+    ]
+  },
+  "real_bubble": {
+    "sounds": [
+      "jjk:real_bubble_1",
+      "jjk:real_bubble_2"
+    ]
+  },
+  "real_ignite": {
+    "sounds": [
+      "jjk:real_ignite_1",
+      "jjk:real_ignite_2"
+    ]
+  },
+  "real_hiss": {
+    "sounds": [
+      "jjk:real_hiss_1",
+      "jjk:real_hiss_2"
+    ]
+  },
+  "real_fire": {
+    "sounds": [
+      "jjk:real_fire_1",
+      "jjk:real_fire_2"
+    ]
+  },
+  "real_boom": {
+    "sounds": [
+      "jjk:real_boom_1",
+      "jjk:real_boom_2"
+    ]
+  },
+  "real_bang": {
+    "sounds": [
+      "jjk:real_bang_1",
+      "jjk:real_bang_2"
+    ]
+  },
+  "real_thunder": {
+    "sounds": [
+      "jjk:real_thunder"
+    ]
+  },
+  "real_bolt": {
+    "sounds": [
+      "jjk:real_bolt"
+    ]
+  },
+  "real_roar": {
+    "sounds": [
+      "jjk:real_roar_1",
+      "jjk:real_roar_2"
+    ]
+  },
+  "real_growl": {
+    "sounds": [
+      "jjk:real_growl_1",
+      "jjk:real_growl_2"
+    ]
+  },
+  "real_scream_small": {
+    "sounds": [
+      "jjk:real_scream_small_1",
+      "jjk:real_scream_small_2",
+      "jjk:real_scream_small_3"
+    ]
+  },
+  "real_buzz": {
+    "sounds": [
+      "jjk:real_buzz"
+    ]
+  },
+  "real_birds": {
+    "sounds": [
+      "jjk:real_birds_1",
+      "jjk:real_birds_2"
+    ]
+  },
+  "real_bell": {
+    "sounds": [
+      "jjk:real_bell"
+    ]
+  },
+  "real_bell_rings": {
+    "sounds": [
+      "jjk:real_bell_rings"
+    ]
+  },
+  "real_shimmer": {
+    "sounds": [
+      "jjk:real_shimmer_1",
+      "jjk:real_shimmer_2"
+    ]
+  },
+  "real_rise": {
+    "sounds": [
+      "jjk:real_rise"
+    ]
+  },
+  "real_fall": {
+    "sounds": [
+      "jjk:real_fall"
+    ]
+  },
+  "real_level": {
+    "sounds": [
+      "jjk:real_level"
+    ]
+  },
+  "real_drone": {
+    "sounds": [
+      "jjk:real_drone"
+    ]
+  },
+  "real_rain": {
+    "sounds": [
+      "jjk:real_rain"
+    ]
+  },
+  "real_note_keys": {
+    "sounds": [
+      "jjk:real_note_keys"
+    ]
+  },
+  "real_note_chime": {
+    "sounds": [
+      "jjk:real_note_chime"
+    ]
+  },
+  "real_note_bass": {
+    "sounds": [
+      "jjk:real_note_bass"
+    ]
+  },
+  "real_note_string": {
+    "sounds": [
+      "jjk:real_note_string"
+    ]
+  },
+  "real_note_drum": {
+    "sounds": [
+      "jjk:real_note_drum"
+    ]
   }
 }

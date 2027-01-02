@@ -95,7 +95,7 @@ def sculpt(at, rest, trunk, limbs, hang=(), face=(), digits=None, loose=()):
     return bones, parts
 
 
-def chest(p):
+def chest(p, breast=1.25):
     """A great deal of man, from his hips to his collar: what is laid over what, with a line between. (Only its form.)"""
     ball, curve, rod, over, join = R.ball, R.curve, R.rod, fb.over, R.join
     y = p[:, 1]
@@ -104,7 +104,7 @@ def chest(p):
     d = join(ball(p, (0, 23.0, .4), (3.5, 3.4, 2.4)), rod(p, (0, 18.0, .35), (0, 20.4, .4), 2.15, 2.25), k=1.0)
     d = join(d, rod(p, (0, 25.0, .45), (0, 26.9, .3), 1.9, 1.5), k=.7)
     d = over(d, curve(q, [(2.9, 24.6, 1.1), (3.35, 22.9, .9), (2.1, 19.8, .6)], [1.0, 1.25, .45]))                        # the wings of its back
-    d = over(d, join(ball(q, (1.75, 24.0, -1.35), (1.85, 1.45, 1.25)), ball(q, (2.9, 24.35, -.95), (1.15, 1.1, 1.05)), k=.4))      # its breast
+    d = over(d, join(ball(q, (1.75, 24.0, -1.35), (1.85, 1.45, breast)), ball(q, (2.9, 24.35, -.95), (1.15, 1.1, breast * .84)), k=.4))      # its breast
     d = over(d, curve(q, [(.9, 27.3, .7), (1.7, 26.2, .8), (3.9, 25.2, .5)], [.8, 1.0, .7]))                                     # neck to shoulder
     d = over(d, curve(q, [(.45, 25.6, -1.5), (1.9, 25.85, -1.2), (3.5, 25.7, .1)], [.28, .28, .3]))
     for y0, y1, w, z in ((22.0, 21.4, .86, -1.80), (20.9, 20.3, .82, -1.86), (19.8, 19.1, .76, -1.78), (18.6, 17.2, .62, -1.60)):
@@ -152,5 +152,7 @@ def main(name, make, cell=.19):
         return
     f = os.path.join(ASSETS, 'models/bb/%s.bbmodel' % name)
     json.dump(m, open(f, 'w'), separators=(',', ':'))
+    # (One plain white spot, for what has a colour of its own.)
+    rgb.putpixel((rgb.width - 1, rgb.height - 1), (255,) * len(rgb.getbands()))
     rgb.save(os.path.join(ASSETS, 'textures/entity/%s.png' % name), optimize=True)
     print(os.path.getsize(f), 'bytes')

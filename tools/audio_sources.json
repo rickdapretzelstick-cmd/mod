@@ -1434,7 +1434,7 @@
   },
   "underwater-or-space-engine-rumble/deep_rumble.ogg": {
    "entry": "https://opengameart.org/content/underwater-or-space-engine-rumble",
-   "title": "underwater-or-space-engine-rumble",
+   "title": "underwater or space engine rumble",
    "author": "gmason",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -1924,7 +1924,7 @@
   },
   "metal-impact-sounds/bong1.wav": {
    "entry": "https://opengameart.org/content/metal-impact-sounds",
-   "title": "metal-impact-sounds",
+   "title": "Metal Impact Sounds",
    "author": "bmaczero",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2064,7 +2064,7 @@
   },
   "metal-impact-sounds/bing1.wav": {
    "entry": "https://opengameart.org/content/metal-impact-sounds",
-   "title": "metal-impact-sounds",
+   "title": "Metal Impact Sounds",
    "author": "bmaczero",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2120,7 +2120,7 @@
   },
   "metal-impact-sounds/clink1_0.wav": {
    "entry": "https://opengameart.org/content/metal-impact-sounds",
-   "title": "metal-impact-sounds",
+   "title": "Metal Impact Sounds",
    "author": "bmaczero",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2148,7 +2148,7 @@
   },
   "metal-impact-sounds/clink2.wav": {
    "entry": "https://opengameart.org/content/metal-impact-sounds",
-   "title": "metal-impact-sounds",
+   "title": "Metal Impact Sounds",
    "author": "bmaczero",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2162,7 +2162,7 @@
   },
   "metal-impact-sounds/clink3.wav": {
    "entry": "https://opengameart.org/content/metal-impact-sounds",
-   "title": "metal-impact-sounds",
+   "title": "Metal Impact Sounds",
    "author": "bmaczero",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2862,7 +2862,7 @@
   },
   "insect-sounds/insect0.ogg": {
    "entry": "https://opengameart.org/content/insect-sounds",
-   "title": "Insect sounds",
+   "title": "Insect Sounds",
    "author": "fvcalderan",
    "licence": "CC0 1.0",
    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -3307,6 +3307,2932 @@
    "download_sha256": "74ba78d15310293abb9b0f0aea14212d85ffee67d60070863a46bc381728917a",
    "downloaded": "2027-01-02",
    "member": "please-help-somebody/please_help_somebody.ogg"
+  },
+  "evil-laugh-2/evil_laugh_02_0.ogg": {
+   "entry": "https://opengameart.org/content/evil-laugh-2",
+   "title": "Evil Laugh 2",
+   "author": "antumdeluge",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "evil_laugh_02_0.ogg",
+   "download_sha256": "41e69ed7eb6e0b82746429b1abbb74c16f2ff2b9aa02a3a700c3ada4563b559e",
+   "downloaded": "2027-01-02",
+   "member": "evil-laugh-2/evil_laugh_02_0.ogg"
+  },
+  "big-scary-troll-sounds/troll-roars_0.ogg": {
+   "entry": "https://opengameart.org/content/big-scary-troll-sounds",
+   "title": "Big scary troll sounds",
+   "author": "darsycho",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "troll-roars_0.ogg",
+   "download_sha256": "7dc09cc3c3e424b66ac564ac83ac89ee91885c964780694d13f2c4957ac813c7",
+   "downloaded": "2027-01-02",
+   "member": "big-scary-troll-sounds/troll-roars_0.ogg"
+  },
+  "synthesized-fire-sound-effect/fire_sound_effect_0.mp3": {
+   "entry": "https://opengameart.org/content/synthesized-fire-sound-effect",
+   "title": "Synthesized Fire Sound Effect",
+   "author": "spring-spring",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "fire_sound_effect_0.mp3",
+   "download_sha256": "aad754eed62c8016023211cf9a187e62f99253f67aa6912b605f99447e6ce3cb",
+   "downloaded": "2027-01-02",
+   "member": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3"
+  },
+  "80-cc0-creature-sfx/hurt_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/hurt_01.ogg"
+  },
+  "80-cc0-creature-sfx/hurt_03.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/hurt_03.ogg"
+  },
+  "80-cc0-creature-sfx/hurt_05.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/hurt_05.ogg"
+  },
+  "boiling-water-loops/cooking_without_cover_01_0.ogg": {
+   "entry": "https://opengameart.org/content/boiling-water-loops",
+   "title": "boiling water loops",
+   "author": "tinyworlds",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "cooking_without_cover_01_0.ogg",
+   "download_sha256": "fea883de35adef8fefa8840f9460a5a01e43bfc8f61c70dd43d1fcfb8f468bc2",
+   "downloaded": "2027-01-02",
+   "member": "boiling-water-loops/cooking_without_cover_01_0.ogg"
+  },
+  "explosion-somewhere-far/explosion_somewhere_far.mp3": {
+   "entry": "https://opengameart.org/content/explosion-somewhere-far",
+   "title": "Explosion somewhere far",
+   "author": "pauliuw",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "explosion_somewhere_far.mp3",
+   "download_sha256": "43ad87bd003fb82d1b5b822e4689a6529e61ffe9842b0e9e390ba6fb3a168a9c",
+   "downloaded": "2027-01-02",
+   "member": "explosion-somewhere-far/explosion_somewhere_far.mp3"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg"
+  },
+  "explosions-4/explosion1_0.ogg": {
+   "entry": "https://opengameart.org/content/explosions-4",
+   "title": "Explosions",
+   "author": "ezduzziteh",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "explosion1_0.ogg",
+   "download_sha256": "5fb4f29c68513ba69c8e4e4a0820596f609827435615a713b5a8487266f37401",
+   "downloaded": "2027-01-02",
+   "member": "explosions-4/explosion1_0.ogg"
+  },
+  "explosions-4/explosion3.ogg": {
+   "entry": "https://opengameart.org/content/explosions-4",
+   "title": "Explosions",
+   "author": "ezduzziteh",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "explosion3.ogg",
+   "download_sha256": "ffacf6f1f6cc8deb364cec27b1b0abcb5191d8c6b4f5dfa5b58b27aef9f75b23",
+   "downloaded": "2027-01-02",
+   "member": "explosions-4/explosion3.ogg"
+  },
+  "fireplace-sound-loop/fire.wav": {
+   "entry": "https://opengameart.org/content/fireplace-sound-loop",
+   "title": "Fireplace Sound loop",
+   "author": "pagdev",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "fire.wav",
+   "download_sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+   "downloaded": "2027-01-02",
+   "member": "fireplace-sound-loop/fire.wav"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg"
+  },
+  "flare-ignition/ignition.flac": {
+   "entry": "https://opengameart.org/content/flare-ignition",
+   "title": "Flare ignition",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "ignition.flac",
+   "download_sha256": "bd8281bcee65bc705755fd36bdf40d04fadddd474f52fd481233523e178b4ea1",
+   "downloaded": "2027-01-02",
+   "member": "flare-ignition/ignition.flac"
+  },
+  "catching-fire/flame_0.ogg": {
+   "entry": "https://opengameart.org/content/catching-fire",
+   "title": "Catching fire",
+   "author": "themightyglider",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "flame_0.ogg",
+   "download_sha256": "c1eaafba3746374c68c30dc8b7ec895dac0e1e66064522f03340dc9b2da4a2cd",
+   "downloaded": "2027-01-02",
+   "member": "catching-fire/flame_0.ogg"
+  },
+  "80-cc0-creture-sfx-2/bug_07.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/bug_07.ogg"
+  },
+  "fire-crackling/fire-1_0.ogg": {
+   "entry": "https://opengameart.org/content/fire-crackling",
+   "title": "Fire Crackling",
+   "author": "antumdeluge",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "fire-1_0.ogg",
+   "download_sha256": "f922929805bc6afdf0a35727fa3998033db544c1b6f62ed3aeab94341ed6ddeb",
+   "downloaded": "2027-01-02",
+   "member": "fire-crackling/fire-1_0.ogg"
+  },
+  "chunky-explosion/Chunky Explosion.mp3": {
+   "entry": "https://opengameart.org/content/chunky-explosion",
+   "title": "Chunky Explosion",
+   "author": "joth",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Chunky Explosion.mp3",
+   "download_sha256": "4de53bffac187e59d3f5b43096df2f8fcb4160076b65b71a67074947950e025f",
+   "downloaded": "2027-01-02",
+   "member": "chunky-explosion/Chunky Explosion.mp3"
+  },
+  "100-cc0-sfx-2/sfx100v2_thunder_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx-2",
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_100_v2.zip",
+   "download_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg"
+  },
+  "ghost-monster-voice-moaning-growling/qubodup-GhostMoan01.wav": {
+   "entry": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+   "title": "Ghost Monster Voice Moaning & Growling",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "qubodup-GhostMoans.zip",
+   "download_sha256": "25962d146f4634a93efa7fbfe9cde63f4182189ced6105b4f92f23c65d8c2a43",
+   "downloaded": "2027-01-02",
+   "member": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan01.wav"
+  },
+  "ghost-monster-voice-moaning-growling/qubodup-GhostMoan05.wav": {
+   "entry": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+   "title": "Ghost Monster Voice Moaning & Growling",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "qubodup-GhostMoans.zip",
+   "download_sha256": "25962d146f4634a93efa7fbfe9cde63f4182189ced6105b4f92f23c65d8c2a43",
+   "downloaded": "2027-01-02",
+   "member": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan05.wav"
+  },
+  "ghost-monster-voice-moaning-growling/qubodup-GhostMoan04.wav": {
+   "entry": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+   "title": "Ghost Monster Voice Moaning & Growling",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "qubodup-GhostMoans.zip",
+   "download_sha256": "25962d146f4634a93efa7fbfe9cde63f4182189ced6105b4f92f23c65d8c2a43",
+   "downloaded": "2027-01-02",
+   "member": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan04.wav"
+  },
+  "cc0-deep-monster-roar/monster_roar.wav": {
+   "entry": "https://opengameart.org/content/cc0-deep-monster-roar",
+   "title": "CC0 Deep Monster Roar",
+   "author": "trazzz123",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "monster_roar.wav",
+   "download_sha256": "040d2841619c732098c30a638731317d13d7647e5ce1a75a3246219ce4b162ff",
+   "downloaded": "2027-01-02",
+   "member": "cc0-deep-monster-roar/monster_roar.wav"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg"
+  },
+  "80-cc0-creture-sfx-2/grunt_06.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/grunt_06.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_cracking_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_cracking_01.ogg"
+  },
+  "80-cc0-creture-sfx-2/grunt_08.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/grunt_08.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_squeak_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_squeak_02.ogg"
+  },
+  "stone-rock-or-wood-moved-sound/stone_rock_or_wood_moved.mp3": {
+   "entry": "https://opengameart.org/content/stone-rock-or-wood-moved-sound",
+   "title": "Stone, rock or wood moved sound",
+   "author": "pauliuw",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "stone_rock_or_wood_moved.mp3",
+   "download_sha256": "29ad885546136ecda48beb960f66ad16ce39f69b8079993c7502d14dfc79dbf8",
+   "downloaded": "2027-01-02",
+   "member": "stone-rock-or-wood-moved-sound/stone_rock_or_wood_moved.mp3"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_01.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_01.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_falling_06.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_falling_06.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_breaking_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_breaking_01.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_breaking_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_breaking_02.ogg"
+  },
+  "tree-chop-fall-thud/chop-tree-fall.ogg": {
+   "entry": "https://opengameart.org/content/tree-chop-fall-thud",
+   "title": "tree chop fall thud",
+   "author": "kheetor",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "chop-tree-fall.ogg",
+   "download_sha256": "21842dd004b46315a5d52be80997773421d8b1d3a0d473ddbcad388efd93b33a",
+   "downloaded": "2027-01-02",
+   "member": "tree-chop-fall-thud/chop-tree-fall.ogg"
+  },
+  "earth-element-magic-spell/Earth Element Magic Spell_3.ogg": {
+   "entry": "https://opengameart.org/content/earth-element-magic-spell",
+   "title": "Earth Element Magic Spell",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Earth Element Magic Spell_3.ogg",
+   "download_sha256": "8cd4f45a8e0ddeee0b9f9f576a560e4cd25b5533b555ee9968c554c2d0d3494f",
+   "downloaded": "2027-01-02",
+   "member": "earth-element-magic-spell/Earth Element Magic Spell_3.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_03.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_03.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_01.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_01.ogg"
+  },
+  "swishes-sound-pack/swish-2.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-2.wav"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg"
+  },
+  "swishes-sound-pack/swish-5.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-5.wav"
+  },
+  "swishes-sound-pack/swish-9.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-9.wav"
+  },
+  "swishes-sound-pack/swish-3.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-3.wav"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_slam_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_slam_04.ogg"
+  },
+  "swishes-sound-pack/swish-7.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-7.wav"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_slam_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_slam_01.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_slam_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_slam_03.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_04.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_04.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_02.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_02.ogg"
+  },
+  "amb-morning-sounds-perfect-loop/amb_morning_0.ogg": {
+   "entry": "https://opengameart.org/content/amb-morning-sounds-perfect-loop",
+   "title": "AMB Morning Sounds (Perfect Loop)",
+   "author": "kresiek-the-furry",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "amb_morning_0.ogg",
+   "download_sha256": "f49f9470038fcbd75742ca88a9914de0e7fe515340cfddaf3a7614e42678b4a7",
+   "downloaded": "2027-01-02",
+   "member": "amb-morning-sounds-perfect-loop/amb_morning_0.ogg"
+  },
+  "swishes-sound-pack/swish-11.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-11.wav"
+  },
+  "100-cc0-sfx-2/sfx100v2_air_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx-2",
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_100_v2.zip",
+   "download_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx-2/sfx100v2_air_01.ogg"
+  },
+  "big-scary-troll-sounds/troll-idle-noises_0.ogg": {
+   "entry": "https://opengameart.org/content/big-scary-troll-sounds",
+   "title": "Big scary troll sounds",
+   "author": "darsycho",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "troll-idle-noises_0.ogg",
+   "download_sha256": "67d1e35bca545c9c17618333265deb90ed506d14e5b45ea730ef012695bd682a",
+   "downloaded": "2027-01-02",
+   "member": "big-scary-troll-sounds/troll-idle-noises_0.ogg"
+  },
+  "bubble-sound-effects/bubbles-loop1-amp.wav": {
+   "entry": "https://opengameart.org/content/bubble-sound-effects",
+   "title": "Bubble Sound Effects",
+   "author": "bmaczero",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "bubbles-loop1-amp.wav",
+   "download_sha256": "94eaef4afc1146dcdfd3077cc7a6cbe6dc97daac62b8f6560dfc913dd57488a9",
+   "downloaded": "2027-01-02",
+   "member": "bubble-sound-effects/bubbles-loop1-amp.wav"
+  },
+  "80-cc0-creature-sfx/burble_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/burble_01.ogg"
+  },
+  "80-cc0-creature-sfx/burble_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/burble_02.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_07.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_07.ogg"
+  },
+  "80-cc0-creture-sfx-2/grunt_07.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/grunt_07.ogg"
+  },
+  "80-cc0-creture-sfx-2/grunt_09.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/grunt_09.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/loop_bubbles_1.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/loop_bubbles_1.ogg"
+  },
+  "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.flac": {
+   "entry": "https://opengameart.org/content/beach-ocean-waves",
+   "title": "Beach Ocean Waves",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "wave_02_cc0-18363__jasinski__alkaibeach.flac",
+   "download_sha256": "53b5c28c0edc36f049e77e65f2cf8a86135103328c44c1507c416e6469d18096",
+   "downloaded": "2027-01-02",
+   "member": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.flac"
+  },
+  "water-splash-and-sand-footsteps/splash1_0.wav": {
+   "entry": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+   "title": "Water Splash and sand footsteps",
+   "author": "peludo",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "splash1_0.wav",
+   "download_sha256": "e45d466f7e63e5d566f8a822a7a1a3f7d5131319d17ca0436dcc615b251e9277",
+   "downloaded": "2027-01-02",
+   "member": "water-splash-and-sand-footsteps/splash1_0.wav"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_01.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_01.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_05.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_05.ogg"
+  },
+  "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.flac": {
+   "entry": "https://opengameart.org/content/beach-ocean-waves",
+   "title": "Beach Ocean Waves",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "wave_04_cc0-18363__jasinski__alkaibeach.flac",
+   "download_sha256": "3c490e736365fdd617ce8405470d8878fc6146d9a8dba448d622addb01cfff3b",
+   "downloaded": "2027-01-02",
+   "member": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.flac"
+  },
+  "water-splash-and-sand-footsteps/splash2_0.wav": {
+   "entry": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+   "title": "Water Splash and sand footsteps",
+   "author": "peludo",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "splash2_0.wav",
+   "download_sha256": "ad9472b711666de2d43c3b102d155a5d1118b1fcd0ecd29cb63177256ab63f31",
+   "downloaded": "2027-01-02",
+   "member": "water-splash-and-sand-footsteps/splash2_0.wav"
+  },
+  "100-cc0-sfx-2/sfx100v2_loop_ambient_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx-2",
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_100_v2.zip",
+   "download_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx-2/sfx100v2_loop_ambient_04.ogg"
+  },
+  "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.flac": {
+   "entry": "https://opengameart.org/content/beach-ocean-waves",
+   "title": "Beach Ocean Waves",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "wave_01_cc0-18363__jasinski__alkaibeach.flac",
+   "download_sha256": "fcfca178eca2eac536e8c2a4ed5cf8096e44c921acd587047b3d9f1d7845435c",
+   "downloaded": "2027-01-02",
+   "member": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.flac"
+  },
+  "40-cc0-water-splash-slime-sfx/loop_water_01.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/loop_water_01.ogg"
+  },
+  "swishes-sound-pack/swish-4.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-4.wav"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_09.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_09.ogg"
+  },
+  "swishes-sound-pack/swish-8.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-8.wav"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_10.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_10.ogg"
+  },
+  "swishes-sound-pack/swish-12.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-12.wav"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_15.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_15.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_06.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_06.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_misc_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_misc_02.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_14.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_14.ogg"
+  },
+  "30-cc0-sfx-loops/ambient_01.ogg": {
+   "entry": "https://opengameart.org/content/30-cc0-sfx-loops",
+   "title": "30 CC0 SFX loops",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_loops.zip",
+   "download_sha256": "9c013474c7e56192a0d1b2840535a1e1d8b93166948d4a9f7136bb6c3d5421cd",
+   "downloaded": "2027-01-02",
+   "member": "30-cc0-sfx-loops/ambient_01.ogg"
+  },
+  "100-cc0-sfx-2/sfx100v2_loop_water_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx-2",
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_100_v2.zip",
+   "download_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx-2/sfx100v2_loop_water_02.ogg"
+  },
+  "heat-boss-battle/heat_boss_battle_bpm165_0.ogg": {
+   "entry": "https://opengameart.org/content/heat-boss-battle",
+   "title": "Heat Boss Battle",
+   "author": "mintodog",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heat_boss_battle_bpm165_0.ogg",
+   "download_sha256": "2d3df5f1d65de4c487c970e74d01779cd162290d1da83696d7453adca9f52a6c",
+   "downloaded": "2027-01-02",
+   "member": "heat-boss-battle/heat_boss_battle_bpm165_0.ogg"
+  },
+  "boss-battle-6-metal/Boss Battle 6 Metal V1.wav": {
+   "entry": "https://opengameart.org/content/boss-battle-6-metal",
+   "title": "Boss Battle #6 Metal",
+   "author": "nene",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Boss Battle 6 Metal V1.wav",
+   "download_sha256": "a4b0ea3260293ac7fe6b8ab4903a4c43d1cefff504ddcb169cb109a3892d0e36",
+   "downloaded": "2027-01-02",
+   "member": "boss-battle-6-metal/Boss Battle 6 Metal V1.wav"
+  },
+  "carnage-boss-battle-centurion-of-war-vs-nene/carnageboss_battle_6_mix_0.ogg": {
+   "entry": "https://opengameart.org/content/carnage-boss-battle-centurion-of-war-vs-nene",
+   "title": "Carnage & Boss battle (Centurion of war vs nene)",
+   "author": "glitchart",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "carnageboss_battle_6_mix_0.ogg",
+   "download_sha256": "4f4d58e2261098ed9b6c006de4ce189950570c1c802a40f6d54b79c67a042b25",
+   "downloaded": "2027-01-02",
+   "member": "carnage-boss-battle-centurion-of-war-vs-nene/carnageboss_battle_6_mix_0.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL1.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL1.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL2.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL2.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL3.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL3.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR1.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR1.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR2.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR2.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR3.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR3.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL1.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL1.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL2.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL2.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL3.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL3.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR1.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR1.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR2.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR2.ogg"
+  },
+  "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR3.ogg": {
+   "entry": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Fantozzi-footsteps.7z",
+   "download_sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+   "downloaded": "2027-01-02",
+   "member": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR3.ogg"
+  },
+  "50-rpg-sound-effects/footstep00.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/footstep00.ogg"
+  },
+  "50-rpg-sound-effects/footstep01.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/footstep01.ogg"
+  },
+  "50-rpg-sound-effects/footstep02.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/footstep02.ogg"
+  },
+  "50-rpg-sound-effects/footstep03.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/footstep03.ogg"
+  },
+  "50-rpg-sound-effects/footstep07.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/footstep07.ogg"
+  },
+  "50-rpg-sound-effects/footstep08.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/footstep08.ogg"
+  },
+  "footsteps-leather-cloth-armor/step_cloth1.ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_cloth1.ogg"
+  },
+  "footsteps-leather-cloth-armor/step_cloth2.ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_cloth2.ogg"
+  },
+  "footsteps-leather-cloth-armor/step_cloth3.ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_cloth3.ogg"
+  },
+  "footsteps-leather-cloth-armor/step_cloth4.ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_cloth4.ogg"
+  },
+  "footsteps-leather-cloth-armor/step_metal.ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_metal.ogg"
+  },
+  "footsteps-leather-cloth-armor/step_metal (2).ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_metal (2).ogg"
+  },
+  "footsteps-leather-cloth-armor/step_metal (3).ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_metal (3).ogg"
+  },
+  "footsteps-leather-cloth-armor/step_metal (4).ogg": {
+   "entry": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "title": "Footsteps Leather, Cloth, Armor",
+   "author": "haeldb",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "footsteps.zip",
+   "download_sha256": "94b5155d119d9378315c2b4457c00098d78a36f2a2c436d5145687d1d3bad257",
+   "downloaded": "2027-01-02",
+   "member": "footsteps-leather-cloth-armor/step_metal (4).ogg"
+  },
+  "100-cc0-sfx/slam_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/slam_02.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg"
+  },
+  "100-cc0-sfx/slam_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/slam_03.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg"
+  },
+  "50-rpg-sound-effects/cloth1.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/cloth1.ogg"
+  },
+  "50-rpg-sound-effects/cloth2.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/cloth2.ogg"
+  },
+  "50-rpg-sound-effects/cloth3.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/cloth3.ogg"
+  },
+  "50-rpg-sound-effects/cloth4.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/cloth4.ogg"
+  },
+  "rpg-sound-pack/cloth.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/cloth.wav"
+  },
+  "50-rpg-sound-effects/handleSmallLeather.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/handleSmallLeather.ogg"
+  },
+  "50-rpg-sound-effects/dropLeather.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/dropLeather.ogg"
+  },
+  "50-rpg-sound-effects/handleSmallLeather2.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/handleSmallLeather2.ogg"
+  },
+  "10-book-page-flips/book_flip.1.ogg": {
+   "entry": "https://opengameart.org/content/10-book-page-flips",
+   "title": "10 Book Page Flips",
+   "author": "starninjas",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "book_flips_-_starninjas.zip",
+   "download_sha256": "0ff49c3677ea0e64544aeda3a0aa2ce71ee5d42b266da9e54421252a5ca5f20f",
+   "downloaded": "2027-01-02",
+   "member": "10-book-page-flips/book_flip.1.ogg"
+  },
+  "10-book-page-flips/book_flip.2.ogg": {
+   "entry": "https://opengameart.org/content/10-book-page-flips",
+   "title": "10 Book Page Flips",
+   "author": "starninjas",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "book_flips_-_starninjas.zip",
+   "download_sha256": "0ff49c3677ea0e64544aeda3a0aa2ce71ee5d42b266da9e54421252a5ca5f20f",
+   "downloaded": "2027-01-02",
+   "member": "10-book-page-flips/book_flip.2.ogg"
+  },
+  "10-book-page-flips/book_flip.4.ogg": {
+   "entry": "https://opengameart.org/content/10-book-page-flips",
+   "title": "10 Book Page Flips",
+   "author": "starninjas",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "book_flips_-_starninjas.zip",
+   "download_sha256": "0ff49c3677ea0e64544aeda3a0aa2ce71ee5d42b266da9e54421252a5ca5f20f",
+   "downloaded": "2027-01-02",
+   "member": "10-book-page-flips/book_flip.4.ogg"
+  },
+  "10-book-page-flips/book_flip.5.ogg": {
+   "entry": "https://opengameart.org/content/10-book-page-flips",
+   "title": "10 Book Page Flips",
+   "author": "starninjas",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "book_flips_-_starninjas.zip",
+   "download_sha256": "0ff49c3677ea0e64544aeda3a0aa2ce71ee5d42b266da9e54421252a5ca5f20f",
+   "downloaded": "2027-01-02",
+   "member": "10-book-page-flips/book_flip.5.ogg"
+  },
+  "10-book-page-flips/book_flip.8.ogg": {
+   "entry": "https://opengameart.org/content/10-book-page-flips",
+   "title": "10 Book Page Flips",
+   "author": "starninjas",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "book_flips_-_starninjas.zip",
+   "download_sha256": "0ff49c3677ea0e64544aeda3a0aa2ce71ee5d42b266da9e54421252a5ca5f20f",
+   "downloaded": "2027-01-02",
+   "member": "10-book-page-flips/book_flip.8.ogg"
+  },
+  "swishes-sound-pack/swish-1.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-1.wav"
+  },
+  "swishes-sound-pack/swish-6.wav": {
+   "entry": "https://opengameart.org/content/swishes-sound-pack",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "swishes.zip",
+   "download_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+   "downloaded": "2027-01-02",
+   "member": "swishes-sound-pack/swish-6.wav"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_01.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_01.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg"
+  },
+  "80-cc0-rpg-sfx/stones_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/stones_01.ogg"
+  },
+  "80-cc0-rpg-sfx/stones_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/stones_02.ogg"
+  },
+  "80-cc0-rpg-sfx/stones_04.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/stones_04.ogg"
+  },
+  "100-cc0-sfx/hit_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/hit_04.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_misc_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_misc_03.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_misc_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_misc_04.ogg"
+  },
+  "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg": {
+   "entry": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "sfx_breaking_and_falling.zip",
+   "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+   "downloaded": "2027-01-02",
+   "member": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_slam_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_slam_02.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_falling_05.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_falling_05.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_falling_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_falling_01.ogg"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_falling_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_falling_03.ogg"
+  },
+  "50-rpg-sound-effects/creak1.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/creak1.ogg"
+  },
+  "50-rpg-sound-effects/creak2.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/creak2.ogg"
+  },
+  "tree-creaking/tree_creak_0.ogg": {
+   "entry": "https://opengameart.org/content/tree-creaking",
+   "title": "Tree Creaking",
+   "author": "antumdeluge",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "tree_creak_0.ogg",
+   "download_sha256": "465356e0e32e71a5c29fda529a0ac23af7791c62e3bd862e8cb2961eb104e1b1",
+   "downloaded": "2027-01-02",
+   "member": "tree-creaking/tree_creak_0.ogg"
+  },
+  "100-cc0-sfx/metal_08.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_08.ogg"
+  },
+  "100-cc0-sfx/metal_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_04.ogg"
+  },
+  "100-cc0-sfx/metal_06.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_06.ogg"
+  },
+  "100-cc0-sfx/metal_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_01.ogg"
+  },
+  "80-cc0-rpg-sfx/chain_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/chain_01.ogg"
+  },
+  "80-cc0-rpg-sfx/chain_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/chain_02.ogg"
+  },
+  "80-cc0-rpg-sfx/chain_03.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/chain_03.ogg"
+  },
+  "50-rpg-sound-effects/metalLatch.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/metalLatch.ogg"
+  },
+  "80-cc0-rpg-sfx/lock_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/lock_02.ogg"
+  },
+  "100-cc0-sfx/switch_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/switch_02.ogg"
+  },
+  "100-cc0-sfx/metal_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_03.ogg"
+  },
+  "100-cc0-sfx/metal_07.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_07.ogg"
+  },
+  "glass-break/glass_breaking.wav": {
+   "entry": "https://opengameart.org/content/glass-break",
+   "title": "Glass Break",
+   "author": "Till Behrend (greenfox)",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "glass_breaking.wav",
+   "download_sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3",
+   "downloaded": "2027-01-02",
+   "member": "glass-break/glass_breaking.wav"
+  },
+  "100-cc0-sfx/glass_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/glass_04.ogg"
+  },
+  "100-cc0-sfx/glass_05.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/glass_05.ogg"
+  },
+  "100-cc0-sfx/glass_02.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/glass_02.ogg"
+  },
+  "100-cc0-sfx/glass_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/glass_01.ogg"
+  },
+  "50-rpg-sound-effects/doorOpen_1.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/doorOpen_1.ogg"
+  },
+  "50-rpg-sound-effects/doorOpen_2.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/doorOpen_2.ogg"
+  },
+  "50-rpg-sound-effects/doorClose_4.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/doorClose_4.ogg"
+  },
+  "100-cc0-sfx/door_close_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/door_close_04.ogg"
+  },
+  "50-rpg-sound-effects/doorClose_1.ogg": {
+   "entry": "https://opengameart.org/content/50-rpg-sound-effects",
+   "title": "50 RPG sound effects",
+   "author": "kenney",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "RPGsounds_Kenney.zip",
+   "download_sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+   "downloaded": "2027-01-02",
+   "member": "50-rpg-sound-effects/doorClose_1.ogg"
+  },
+  "100-cc0-sfx/metal_12.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/metal_12.ogg"
+  },
+  "100-cc0-sfx/door_close_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/door_close_03.ogg"
+  },
+  "steam-release-sounds/steam hisses - Marker #1.wav": {
+   "entry": "https://opengameart.org/content/steam-release-sounds",
+   "title": "Steam release sounds",
+   "author": "bart",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "steam_hisses.zip",
+   "download_sha256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f",
+   "downloaded": "2027-01-02",
+   "member": "steam-release-sounds/steam hisses - Marker #1.wav"
+  },
+  "100-cc0-sfx/machine_03.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/machine_03.ogg"
+  },
+  "stone-door/stone_door.ogg": {
+   "entry": "https://opengameart.org/content/stone-door",
+   "title": "Stone Door",
+   "author": "bonebrah",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "stone_door.ogg",
+   "download_sha256": "97e05a01ba45c324094f0f51a5094dc23fbb6f915db6c39154d9cac34939149c",
+   "downloaded": "2027-01-02",
+   "member": "stone-door/stone_door.ogg"
+  },
+  "100-cc0-sfx/switch_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/switch_01.ogg"
+  },
+  "80-cc0-rpg-sfx/misc_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/misc_01.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_03.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_03.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/splash_11.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/splash_11.ogg"
+  },
+  "8-wet-squish-slurp-impacts/impactsplat03.mp3.flac": {
+   "entry": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+   "title": "8 wet squish, slurp impacts",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wet_squish_slurp_impacts.7z",
+   "download_sha256": "81fba6009d1b3e48c258b122eef735ed27e86a2dcace9b6a2c93d05b80c83515",
+   "downloaded": "2027-01-02",
+   "member": "8-wet-squish-slurp-impacts/impactsplat03.mp3.flac"
+  },
+  "8-wet-squish-slurp-impacts/impactsplat04.mp3.flac": {
+   "entry": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+   "title": "8 wet squish, slurp impacts",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wet_squish_slurp_impacts.7z",
+   "download_sha256": "81fba6009d1b3e48c258b122eef735ed27e86a2dcace9b6a2c93d05b80c83515",
+   "downloaded": "2027-01-02",
+   "member": "8-wet-squish-slurp-impacts/impactsplat04.mp3.flac"
+  },
+  "8-wet-squish-slurp-impacts/impactsplat07.mp3.flac": {
+   "entry": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+   "title": "8 wet squish, slurp impacts",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wet_squish_slurp_impacts.7z",
+   "download_sha256": "81fba6009d1b3e48c258b122eef735ed27e86a2dcace9b6a2c93d05b80c83515",
+   "downloaded": "2027-01-02",
+   "member": "8-wet-squish-slurp-impacts/impactsplat07.mp3.flac"
+  },
+  "8-wet-squish-slurp-impacts/impactsplat08.mp3.flac": {
+   "entry": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+   "title": "8 wet squish, slurp impacts",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "independent_nu_ljudbank-wet_squish_slurp_impacts.7z",
+   "download_sha256": "81fba6009d1b3e48c258b122eef735ed27e86a2dcace9b6a2c93d05b80c83515",
+   "downloaded": "2027-01-02",
+   "member": "8-wet-squish-slurp-impacts/impactsplat08.mp3.flac"
+  },
+  "rpg-sound-pack/slime1.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/slime1.wav"
+  },
+  "rpg-sound-pack/slime2.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/slime2.wav"
+  },
+  "rpg-sound-pack/slime4.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/slime4.wav"
+  },
+  "rpg-sound-pack/slime6.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/slime6.wav"
+  },
+  "rpg-sound-pack/bite-small.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/bite-small.wav"
+  },
+  "rpg-sound-pack/bite-small2.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/bite-small2.wav"
+  },
+  "rpg-sound-pack/bite-small3.wav": {
+   "entry": "https://opengameart.org/content/rpg-sound-pack",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "rpg_sound_pack.zip",
+   "download_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+   "downloaded": "2027-01-02",
+   "member": "rpg-sound-pack/bite-small3.wav"
+  },
+  "100-cc0-metal-and-wood-sfx/wood_cracking_04.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-wood-metal-SFX.zip",
+   "download_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-metal-and-wood-sfx/wood_cracking_04.ogg"
+  },
+  "80-cc0-creature-sfx/breath.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/breath.ogg"
+  },
+  "heartbeat-sounds/heartbeat_slow_0.wav": {
+   "entry": "https://opengameart.org/content/heartbeat-sounds",
+   "title": "Heartbeat sounds",
+   "author": "bart",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heartbeat_slow_0.wav",
+   "download_sha256": "ce5d2bbe4c9e2a8843fc76419070b9e88f71b2aa4ba7226a5f50a6b45d13be60",
+   "downloaded": "2027-01-02",
+   "member": "heartbeat-sounds/heartbeat_slow_0.wav"
+  },
+  "40-cc0-water-splash-slime-sfx/bubble_01.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/bubble_01.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/bubble_02.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-02",
+   "member": "40-cc0-water-splash-slime-sfx/bubble_02.ogg"
+  },
+  "80-cc0-rpg-sfx/spell_fire_06.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/spell_fire_06.ogg"
+  },
+  "steam-release-sounds/steam hisses - Marker #2.wav": {
+   "entry": "https://opengameart.org/content/steam-release-sounds",
+   "title": "Steam release sounds",
+   "author": "bart",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "steam_hisses.zip",
+   "download_sha256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f",
+   "downloaded": "2027-01-02",
+   "member": "steam-release-sounds/steam hisses - Marker #2.wav"
+  },
+  "steam-release-sounds/steam hisses - Marker #3.wav": {
+   "entry": "https://opengameart.org/content/steam-release-sounds",
+   "title": "Steam release sounds",
+   "author": "bart",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "steam_hisses.zip",
+   "download_sha256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f",
+   "downloaded": "2027-01-02",
+   "member": "steam-release-sounds/steam hisses - Marker #3.wav"
+  },
+  "100-cc0-sfx/shot_01.ogg": {
+   "entry": "https://opengameart.org/content/100-cc0-sfx",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "100-CC0-SFX_0.zip",
+   "download_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+   "downloaded": "2027-01-02",
+   "member": "100-cc0-sfx/shot_01.ogg"
+  },
+  "80-cc0-rpg-sfx/spell_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-RPG-SFX_0.zip",
+   "download_sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-rpg-sfx/spell_02.ogg"
+  },
+  "80-cc0-creture-sfx-2/roar_05.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/roar_05.ogg"
+  },
+  "80-cc0-creture-sfx-2/roar_04.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/roar_04.ogg"
+  },
+  "80-cc0-creture-sfx-2/die_04.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+   "title": "80 CC0 creture SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-sfx-2.zip",
+   "download_sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creture-sfx-2/die_04.ogg"
+  },
+  "80-cc0-creature-sfx/monster_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-02",
+   "member": "80-cc0-creature-sfx/monster_01.ogg"
+  },
+  "bell-dingschimes/bell_ding3.wav": {
+   "entry": "https://opengameart.org/content/bell-dingschimes",
+   "title": "Bell dings/chimes",
+   "author": "pwl",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "bell_ding3.wav",
+   "download_sha256": "99b9cdb7b9536c97c6738f1e0762cc40a3e7ef81bc774b0b6e0322aa70c96434",
+   "downloaded": "2027-01-02",
+   "member": "bell-dingschimes/bell_ding3.wav"
+  },
+  "bell-dingschimes/bell_ding1.wav": {
+   "entry": "https://opengameart.org/content/bell-dingschimes",
+   "title": "Bell dings/chimes",
+   "author": "pwl",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "bell_ding1.wav",
+   "download_sha256": "8ce40f49cd211125303df59db0da4fe911e8b2f34d3847011b15137c6b5850de",
+   "downloaded": "2027-01-02",
+   "member": "bell-dingschimes/bell_ding1.wav"
+  },
+  "electricity-game-sound-pack/powerup.wav": {
+   "entry": "https://opengameart.org/content/electricity-game-sound-pack",
+   "title": "Electricity Game Sound Pack",
+   "author": "faxcorp",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "powerup.wav",
+   "download_sha256": "83995e33a847656ec6120e111de27293be962437ff79b7d85ca061ba374bfb4c",
+   "downloaded": "2027-01-02",
+   "member": "electricity-game-sound-pack/powerup.wav"
+  },
+  "magic-words-healing-sound-effect/health_restore.wav": {
+   "entry": "https://opengameart.org/content/magic-words-healing-sound-effect",
+   "title": "Magic Words + Healing Sound Effect",
+   "author": "spring-spring",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "health_restore.wav",
+   "download_sha256": "c254c71a4e09af6cfe0825f16ac466c745e694cbaf30487f0a1ec7186598f3dd",
+   "downloaded": "2027-01-02",
+   "member": "magic-words-healing-sound-effect/health_restore.wav"
+  },
+  "electricity-game-sound-pack/powerdown.wav": {
+   "entry": "https://opengameart.org/content/electricity-game-sound-pack",
+   "title": "Electricity Game Sound Pack",
+   "author": "faxcorp",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "powerdown.wav",
+   "download_sha256": "3db6a8a58a9b71460dda4208c14b347a02086c1567d0e870d1e5370f75611bb5",
+   "downloaded": "2027-01-02",
+   "member": "electricity-game-sound-pack/powerdown.wav"
+  },
+  "rain-loopable/2.ogg": {
+   "entry": "https://opengameart.org/content/rain-loopable",
+   "title": "Rain (loopable)",
+   "author": "ylmir",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "Rain OGG.zip",
+   "download_sha256": "e68f3e1c77493cf43bec84cebff5043bff6be9ce16d59b24caa988cd460aa75b",
+   "downloaded": "2027-01-02",
+   "member": "rain-loopable/2.ogg"
+  },
+  "kalimba-two-notes/kalimba.wav": {
+   "entry": "https://opengameart.org/content/kalimba-two-notes",
+   "title": "Kalimba Two-Notes",
+   "author": "railkill",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "kalimba.wav",
+   "download_sha256": "6ab4a504576a0ed66a0a2b7a73d6407e2c916f2ae62f5b04c77d369462cdfe25",
+   "downloaded": "2027-01-02",
+   "member": "kalimba-two-notes/kalimba.wav"
   }
  },
  "files": {
@@ -11185,6 +14111,3114 @@
     }
    ],
    "processing": "pitched, cut, levelled"
+  },
+  "jogo_laugh_1.ogg": {
+   "event": "jogo_laugh",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "evil-laugh/laugh-evil-1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "evil-laugh-2/evil_laugh_02_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "jogo_laugh_2.ogg": {
+   "event": "jogo_laugh",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "evil-laugh-2/evil_laugh_02_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creature-sfx/troll_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "jogo_rage.ogg": {
+   "event": "jogo_rage",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/scream_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "big-scary-troll-sounds/troll-roars_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "jogo_hurt_1.ogg": {
+   "event": "jogo_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/hurt_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "jogo_hurt_2.ogg": {
+   "event": "jogo_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/hurt_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "jogo_hurt_3.ogg": {
+   "event": "jogo_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/hurt_05.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "lava_rumble_1.ogg": {
+   "event": "lava_rumble",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "boiling-water-loops/cooking_without_cover_01_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "explosion-somewhere-far/explosion_somewhere_far.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "lava_rumble_2.ogg": {
+   "event": "lava_rumble",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "boiling-water-loops/cooking_without_cover_01_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "explosion-somewhere-far/explosion_somewhere_far.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "lava_burst_1.ogg": {
+   "event": "lava_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "lava_burst_2.ogg": {
+   "event": "lava_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "lava_burst_3.ogg": {
+   "event": "lava_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion3.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "fireplace-sound-loop/fire.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fire_run_1.ogg": {
+   "event": "fire_run",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "flare-ignition/ignition.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fire_run_2.ogg": {
+   "event": "fire_run",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "ember_buzz_1.ogg": {
+   "event": "ember_buzz",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "ember_buzz_2.ogg": {
+   "event": "ember_buzz",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "ember_buzz_3.ogg": {
+   "event": "ember_buzz",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "ember_buzz_4.ogg": {
+   "event": "ember_buzz",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creture-sfx-2/bug_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "ember_burst_1.ogg": {
+   "event": "ember_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion3.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "ember_burst_2.ogg": {
+   "event": "ember_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "fire-crackling/fire-1_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fire_palm.ogg": {
+   "event": "fire_palm",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fire_stream.ogg": {
+   "event": "fire_stream",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "fireplace-sound-loop/fire.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "meteor_fall.ogg": {
+   "event": "meteor_fall",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "synthesized-fire-sound-effect/fire_sound_effect_0.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "meteor_land.ogg": {
+   "event": "meteor_land",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "hanami_voice_1.ogg": {
+   "event": "hanami_voice",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan01.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan05.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "hanami_voice_2.ogg": {
+   "event": "hanami_voice",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan04.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan01.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "hanami_cry.ogg": {
+   "event": "hanami_cry",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan05.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "hanami_hurt_1.ogg": {
+   "event": "hanami_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creture-sfx-2/grunt_06.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_cracking_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "hanami_hurt_2.ogg": {
+   "event": "hanami_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creture-sfx-2/grunt_08.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "root_creak_1.ogg": {
+   "event": "root_creak",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_squeak_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "stone-rock-or-wood-moved-sound/stone_rock_or_wood_moved.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "root_creak_2.ogg": {
+   "event": "root_creak",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "stone-rock-or-wood-moved-sound/stone_rock_or_wood_moved.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_falling_06.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "root_burst_1.ogg": {
+   "event": "root_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "root_burst_2.ogg": {
+   "event": "root_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_breaking_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "root_burst_3.ogg": {
+   "event": "root_burst",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "tree-chop-fall-thud/chop-tree-fall.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "earth-element-magic-spell/Earth Element Magic Spell_3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "root_run.ogg": {
+   "event": "root_run",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "earth-element-magic-spell/Earth Element Magic Spell_3.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_breaking_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "bud_shot_1.ogg": {
+   "event": "bud_shot",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-2.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "bud_shot_2.ogg": {
+   "event": "bud_shot",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-5.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "bud_shot_3.ogg": {
+   "event": "bud_shot",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-9.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "wood_ball_1.ogg": {
+   "event": "wood_ball",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-3.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "wood_ball_2.ogg": {
+   "event": "wood_ball",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-7.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "wood_hit_1.ogg": {
+   "event": "wood_hit",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "wood_hit_2.ogg": {
+   "event": "wood_hit",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "wood_hit_3.ogg": {
+   "event": "wood_hit",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "bough_snap.ogg": {
+   "event": "bough_snap",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "tree-chop-fall-thud/chop-tree-fall.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_breaking_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "bloom.ogg": {
+   "event": "bloom",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "amb-morning-sounds-perfect-loop/amb_morning_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "swishes-sound-pack/swish-11.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "bloom_beam.ogg": {
+   "event": "bloom_beam",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "earth-element-magic-spell/Earth Element Magic Spell_3.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "dagon_laugh_1.ogg": {
+   "event": "dagon_laugh",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "big-scary-troll-sounds/troll-idle-noises_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "bubble-sound-effects/bubbles-loop1-amp.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "dagon_laugh_2.ogg": {
+   "event": "dagon_laugh",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "evil-laugh/laugh-evil-1_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creature-sfx/burble_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "dagon_roar.ogg": {
+   "event": "dagon_roar",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creature-sfx/burble_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_07.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "dagon_hurt_1.ogg": {
+   "event": "dagon_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creture-sfx-2/grunt_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creature-sfx/burble_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "dagon_hurt_2.ogg": {
+   "event": "dagon_hurt",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creture-sfx-2/grunt_09.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creature-sfx/burble_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_swell_1.ogg": {
+   "event": "water_swell",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/loop_bubbles_1.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_swell_2.ogg": {
+   "event": "water_swell",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/loop_bubbles_1.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_spout_1.ogg": {
+   "event": "water_spout",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "water-splash-and-sand-footsteps/splash1_0.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_spout_2.ogg": {
+   "event": "water_spout",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "water-splash-and-sand-footsteps/splash1_0.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_05.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_wave_1.ogg": {
+   "event": "water_wave",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "water-splash-and-sand-footsteps/splash2_0.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_loop_ambient_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_wave_2.ogg": {
+   "event": "water_wave",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "water-splash-and-sand-footsteps/splash1_0.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_splash.ogg": {
+   "event": "water_splash",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "water-splash-and-sand-footsteps/splash1_0.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "water-splash-and-sand-footsteps/splash2_0.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "water_torrent.ogg": {
+   "event": "water_torrent",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/loop_water_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "muffled-distant-explosion/NenadSimic - Muffled Distant Explosion.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fish_throw_1.ogg": {
+   "event": "fish_throw",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-4.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_09.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fish_throw_2.ogg": {
+   "event": "fish_throw",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-8.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_10.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fish_throw_3.ogg": {
+   "event": "fish_throw",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-12.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_15.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fish_bite_1.ogg": {
+   "event": "fish_bite",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/eat_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_06.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fish_bite_2.ogg": {
+   "event": "fish_bite",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/eat_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_14.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "fish_bite_3.ogg": {
+   "event": "fish_bite",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/eat_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_10.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "coffin_ambient.ogg": {
+   "event": "coffin_ambient",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "boiling-water-loops/cooking_without_cover_01_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "fireplace-sound-loop/fire.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "30-cc0-sfx-loops/ambient_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "grove_ambient.ogg": {
+   "event": "grove_ambient",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "amb-morning-sounds-perfect-loop/amb_morning_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "shore_ambient.ogg": {
+   "event": "shore_ambient",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.flac",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_loop_water_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "disaster_music_fire.ogg": {
+   "event": "disaster_music_fire",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "heat-boss-battle/heat_boss_battle_bpm165_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "disaster_music_wood.ogg": {
+   "event": "disaster_music_wood",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "boss-battle-6-metal/Boss Battle 6 Metal V1.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "disaster_music_water.ogg": {
+   "event": "disaster_music_water",
+   "built_by": "tools/gen_disaster_sounds.py",
+   "from": [
+    {
+     "recording": "carnage-boss-battle-centurion-of-war-vs-nene/carnageboss_battle_6_mix_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "real_step_stone_1.ogg": {
+   "event": "real_step_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_stone_2.ogg": {
+   "event": "real_step_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_stone_3.ogg": {
+   "event": "real_step_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneL3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_stone_4.ogg": {
+   "event": "real_step_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_stone_5.ogg": {
+   "event": "real_step_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_stone_6.ogg": {
+   "event": "real_step_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-StoneR3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_earth_1.ogg": {
+   "event": "real_step_earth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_earth_2.ogg": {
+   "event": "real_step_earth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_earth_3.ogg": {
+   "event": "real_step_earth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandL3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_earth_4.ogg": {
+   "event": "real_step_earth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_earth_5.ogg": {
+   "event": "real_step_earth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_earth_6.ogg": {
+   "event": "real_step_earth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fantozzis-footsteps-grasssand-stone/Fantozzi-SandR3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_wood_1.ogg": {
+   "event": "real_step_wood",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/footstep00.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_wood_2.ogg": {
+   "event": "real_step_wood",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/footstep01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_wood_3.ogg": {
+   "event": "real_step_wood",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/footstep02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_wood_4.ogg": {
+   "event": "real_step_wood",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/footstep03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_wood_5.ogg": {
+   "event": "real_step_wood",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/footstep07.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_wood_6.ogg": {
+   "event": "real_step_wood",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/footstep08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_soft_1.ogg": {
+   "event": "real_step_soft",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_cloth1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_soft_2.ogg": {
+   "event": "real_step_soft",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_cloth2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_soft_3.ogg": {
+   "event": "real_step_soft",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_cloth3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_soft_4.ogg": {
+   "event": "real_step_soft",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_cloth4.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_metal_1.ogg": {
+   "event": "real_step_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_metal.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_metal_2.ogg": {
+   "event": "real_step_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_metal (2).ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_metal_3.ogg": {
+   "event": "real_step_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_metal (3).ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_metal_4.ogg": {
+   "event": "real_step_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "footsteps-leather-cloth-armor/step_metal (4).ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_huge_1.ogg": {
+   "event": "real_step_huge",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/slam_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_step_huge_2.ogg": {
+   "event": "real_step_huge",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/slam_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_cloth_1.ogg": {
+   "event": "real_cloth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/cloth1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_cloth_2.ogg": {
+   "event": "real_cloth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/cloth2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_cloth_3.ogg": {
+   "event": "real_cloth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/cloth3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_cloth_4.ogg": {
+   "event": "real_cloth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/cloth4.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_cloth_5.ogg": {
+   "event": "real_cloth",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/cloth.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_leather_1.ogg": {
+   "event": "real_leather",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/handleSmallLeather.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_leather_2.ogg": {
+   "event": "real_leather",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/dropLeather.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_leather_3.ogg": {
+   "event": "real_leather",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/handleSmallLeather2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_page_1.ogg": {
+   "event": "real_page",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "10-book-page-flips/book_flip.1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_page_2.ogg": {
+   "event": "real_page",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "10-book-page-flips/book_flip.2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_page_3.ogg": {
+   "event": "real_page",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "10-book-page-flips/book_flip.4.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_page_4.ogg": {
+   "event": "real_page",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "10-book-page-flips/book_flip.5.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_page_5.ogg": {
+   "event": "real_page",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "10-book-page-flips/book_flip.8.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_whoosh_1.ogg": {
+   "event": "real_whoosh",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-1.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_whoosh_2.ogg": {
+   "event": "real_whoosh",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-4.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_whoosh_3.ogg": {
+   "event": "real_whoosh",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-6.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_whoosh_4.ogg": {
+   "event": "real_whoosh",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-9.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_whoosh_5.ogg": {
+   "event": "real_whoosh",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "swishes-sound-pack/swish-12.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_flap_1.ogg": {
+   "event": "real_flap",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/cloth1.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "swishes-sound-pack/swish-3.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_flap_2.ogg": {
+   "event": "real_flap",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/cloth3.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "swishes-sound-pack/swish-7.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wind.ogg": {
+   "event": "real_wind",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_stone_break_1.ogg": {
+   "event": "real_stone_break",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_stone_break_2.ogg": {
+   "event": "real_stone_break",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_stone_break_3.ogg": {
+   "event": "real_stone_break",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_gravel_1.ogg": {
+   "event": "real_gravel",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/stones_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_gravel_2.ogg": {
+   "event": "real_gravel",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/stones_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_gravel_3.ogg": {
+   "event": "real_gravel",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/stones_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_thud_1.ogg": {
+   "event": "real_thud",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/slam_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_thud_2.ogg": {
+   "event": "real_thud",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/hit_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_thud_3.ogg": {
+   "event": "real_thud",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_knock_1.ogg": {
+   "event": "real_wood_knock",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_knock_2.ogg": {
+   "event": "real_wood_knock",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_knock_3.ogg": {
+   "event": "real_wood_knock",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_knock_4.ogg": {
+   "event": "real_wood_knock",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_break_1.ogg": {
+   "event": "real_wood_break",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_breaking_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_break_2.ogg": {
+   "event": "real_wood_break",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_break_3.ogg": {
+   "event": "real_wood_break",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_falling_05.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_fall_1.ogg": {
+   "event": "real_wood_fall",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_fall_2.ogg": {
+   "event": "real_wood_fall",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_falling_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_wood_fall_3.ogg": {
+   "event": "real_wood_fall",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_creak_1.ogg": {
+   "event": "real_creak",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/creak1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_creak_2.ogg": {
+   "event": "real_creak",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/creak2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_creak_3.ogg": {
+   "event": "real_creak",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "tree-creaking/tree_creak_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_creak_4.ogg": {
+   "event": "real_creak",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "tree-creaking/tree_creak_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_joint_1.ogg": {
+   "event": "real_joint",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_joint_2.ogg": {
+   "event": "real_joint",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_squeak_02.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_joint_3.ogg": {
+   "event": "real_joint",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_misc_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_metal_heavy_1.ogg": {
+   "event": "real_metal_heavy",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "metal-impact-sounds/bong1.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx/metal_08.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_metal_heavy_2.ogg": {
+   "event": "real_metal_heavy",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/metal_04.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx/slam_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_metal_1.ogg": {
+   "event": "real_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/metal_06.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_metal_2.ogg": {
+   "event": "real_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "metal-impact-sounds/bing1.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_metal_3.ogg": {
+   "event": "real_metal",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/metal_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_clink_1.ogg": {
+   "event": "real_clink",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "metal-impact-sounds/clink1_0.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_clink_2.ogg": {
+   "event": "real_clink",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "metal-impact-sounds/clink2.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_clink_3.ogg": {
+   "event": "real_clink",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "metal-impact-sounds/clink3.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_chain_1.ogg": {
+   "event": "real_chain",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/chain_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_chain_2.ogg": {
+   "event": "real_chain",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/chain_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_chain_3.ogg": {
+   "event": "real_chain",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/chain_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_latch_1.ogg": {
+   "event": "real_latch",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/metalLatch.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_latch_2.ogg": {
+   "event": "real_latch",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/lock_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_latch_3.ogg": {
+   "event": "real_latch",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/switch_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_shield_1.ogg": {
+   "event": "real_shield",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/metal_03.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_shield_2.ogg": {
+   "event": "real_shield",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/metal_07.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_slam_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_glass_1.ogg": {
+   "event": "real_glass",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "glass-break/glass_breaking.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_glass_2.ogg": {
+   "event": "real_glass",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/glass_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_glass_3.ogg": {
+   "event": "real_glass",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/glass_05.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_glass_tap_1.ogg": {
+   "event": "real_glass_tap",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/glass_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_glass_tap_2.ogg": {
+   "event": "real_glass_tap",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/glass_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_door_open_1.ogg": {
+   "event": "real_door_open",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/doorOpen_1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_door_open_2.ogg": {
+   "event": "real_door_open",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/doorOpen_2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_door_close_1.ogg": {
+   "event": "real_door_close",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/doorClose_4.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_door_close_2.ogg": {
+   "event": "real_door_close",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/door_close_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_door_close_3.ogg": {
+   "event": "real_door_close",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "50-rpg-sound-effects/doorClose_1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_iron_door.ogg": {
+   "event": "real_iron_door",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/metal_12.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx/door_close_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_piston.ogg": {
+   "event": "real_piston",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "steam-release-sounds/steam hisses - Marker #1.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx/machine_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_slide_stone.ogg": {
+   "event": "real_slide_stone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "stone-door/stone_door.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_click_1.ogg": {
+   "event": "real_click",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/switch_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_click_2.ogg": {
+   "event": "real_click",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-rpg-sfx/misc_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_splash_1.ogg": {
+   "event": "real_splash",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_splash_2.ogg": {
+   "event": "real_splash",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_splash_3.ogg": {
+   "event": "real_splash",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_05.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_splash_4.ogg": {
+   "event": "real_splash",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_11.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_splash_big_1.ogg": {
+   "event": "real_splash_big",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "water-splash-and-sand-footsteps/splash1_0.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_splash_big_2.ogg": {
+   "event": "real_splash_big",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "water-splash-and-sand-footsteps/splash2_0.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/splash_07.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_1.ogg": {
+   "event": "real_squish",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "8-wet-squish-slurp-impacts/impactsplat03.mp3.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_2.ogg": {
+   "event": "real_squish",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "8-wet-squish-slurp-impacts/impactsplat04.mp3.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_3.ogg": {
+   "event": "real_squish",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "8-wet-squish-slurp-impacts/impactsplat07.mp3.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_4.ogg": {
+   "event": "real_squish",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "8-wet-squish-slurp-impacts/impactsplat08.mp3.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_small_1.ogg": {
+   "event": "real_squish_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/slime1.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_small_2.ogg": {
+   "event": "real_squish_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/slime2.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_small_3.ogg": {
+   "event": "real_squish_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/slime4.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_squish_small_4.ogg": {
+   "event": "real_squish_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/slime6.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bite_1.ogg": {
+   "event": "real_bite",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/bite-small.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bite_2.ogg": {
+   "event": "real_bite",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/bite-small2.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bite_3.ogg": {
+   "event": "real_bite",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rpg-sound-pack/bite-small3.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bone_1.ogg": {
+   "event": "real_bone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-metal-and-wood-sfx/wood_cracking_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bone_2.ogg": {
+   "event": "real_bone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_breath_1.ogg": {
+   "event": "real_breath",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/breath.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_breath_2.ogg": {
+   "event": "real_breath",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/breath.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_heart.ogg": {
+   "event": "real_heart",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "heartbeat-sounds/heartbeat_slow_0.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bubble_1.ogg": {
+   "event": "real_bubble",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/bubble_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bubble_2.ogg": {
+   "event": "real_bubble",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/bubble_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_ignite_1.ogg": {
+   "event": "real_ignite",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "flare-ignition/ignition.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_ignite_2.ogg": {
+   "event": "real_ignite",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "catching-fire/flame_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-rpg-sfx/spell_fire_06.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_hiss_1.ogg": {
+   "event": "real_hiss",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "steam-release-sounds/steam hisses - Marker #2.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_hiss_2.ogg": {
+   "event": "real_hiss",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "steam-release-sounds/steam hisses - Marker #3.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_fire_1.ogg": {
+   "event": "real_fire",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fireplace-sound-loop/fire.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_fire_2.ogg": {
+   "event": "real_fire",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "fire-crackling/fire-1_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_boom_1.ogg": {
+   "event": "real_boom",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_boom_2.ogg": {
+   "event": "real_boom",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "chunky-explosion/Chunky Explosion.mp3",
+     "start_s": 0.0
+    },
+    {
+     "recording": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bang_1.ogg": {
+   "event": "real_bang",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/shot_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bang_2.ogg": {
+   "event": "real_bang",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "explosions-4/explosion1_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_thunder.ogg": {
+   "event": "real_thunder",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bolt.ogg": {
+   "event": "real_bolt",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/shot_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-rpg-sfx/spell_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_roar_1.ogg": {
+   "event": "real_roar",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creture-sfx-2/roar_05.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_roar_2.ogg": {
+   "event": "real_roar",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "big-scary-troll-sounds/troll-roars_0.ogg",
+     "start_s": 0.0
+    },
+    {
+     "recording": "80-cc0-creture-sfx-2/roar_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_growl_1.ogg": {
+   "event": "real_growl",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "cc0-deep-monster-roar/monster_roar.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_growl_2.ogg": {
+   "event": "real_growl",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "ghost-monster-voice-moaning-growling/qubodup-GhostMoan05.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_scream_small_1.ogg": {
+   "event": "real_scream_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/scream_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_scream_small_2.ogg": {
+   "event": "real_scream_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-creture-sfx-2/die_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_scream_small_3.ogg": {
+   "event": "real_scream_small",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/monster_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_buzz.ogg": {
+   "event": "real_buzz",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_birds_1.ogg": {
+   "event": "real_birds",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "amb-morning-sounds-perfect-loop/amb_morning_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_birds_2.ogg": {
+   "event": "real_birds",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "amb-morning-sounds-perfect-loop/amb_morning_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bell.ogg": {
+   "event": "real_bell",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "bell-dingschimes/bell_ding3.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_bell_rings.ogg": {
+   "event": "real_bell_rings",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "bell-dingschimes/bell_ding3.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "bell-dingschimes/bell_ding3.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_shimmer_1.ogg": {
+   "event": "real_shimmer",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "bell-dingschimes/bell_ding1.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_shimmer_2.ogg": {
+   "event": "real_shimmer",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "bell-dingschimes/bell_ding1.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_rise.ogg": {
+   "event": "real_rise",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "electricity-game-sound-pack/powerup.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "magic-words-healing-sound-effect/health_restore.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_fall.ogg": {
+   "event": "real_fall",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "electricity-game-sound-pack/powerdown.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_level.ogg": {
+   "event": "real_level",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "magic-words-healing-sound-effect/health_restore.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_drone.ogg": {
+   "event": "real_drone",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "underwater-or-space-engine-rumble/deep_rumble.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_rain.ogg": {
+   "event": "real_rain",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "rain-loopable/2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_note_keys.ogg": {
+   "event": "real_note_keys",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_note_chime.ogg": {
+   "event": "real_note_chime",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_note_bass.ogg": {
+   "event": "real_note_bass",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_note_string.ogg": {
+   "event": "real_note_string",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    },
+    {
+     "recording": "kalimba-two-notes/kalimba.wav",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
+  },
+  "real_note_drum.ogg": {
+   "event": "real_note_drum",
+   "built_by": "tools/gen_foley.py",
+   "from": [
+    {
+     "recording": "100-cc0-sfx/hit_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched, cut, layered, levelled"
   }
  }
 }
