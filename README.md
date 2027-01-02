@@ -56,7 +56,8 @@ Tuned after the [Jujutsu Shenanigans wiki](https://jujutsu-shenanigans.fandom.co
   he appears over them and kicks them to the floor (8).
 - **The first time goes wrong** (every fighter, Survival): the first G on a full meter starts the awakening, and it breaks, each
   fighter's in its own way: Ryu's pompadour catches fire, Sukuna gets out of Yuji and levels everything round him (it all mends
-  itself later). Small flames then lead to that fighter's awakening scene in the Hush; after it, G works as below.
+  itself later). Small flames then lead to a place in the Hush where the Finger Bearer waits; beat it, and that fighter's awakening
+  scene plays; after it, G works as below.
   `/jjk backfire` replays it. See `docs/AWAKENING_BACKFIRES.md`.
 - **Six Eyes** (G on a full meter): the blindfold comes off, 25% health back, 60 seconds of Awakening.
   **0.2 Domain**: press R during the Awakening sequence. Infinite Void for two tenths of a second — every enemy in a wide

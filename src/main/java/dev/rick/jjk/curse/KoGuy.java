@@ -51,7 +51,7 @@ import java.util.List;
  *
  * <p>How he moves, down to his weight, is the client's ({@code client/curse/KoBody}): here is only where he is and what he is at.
  */
-public class KoGuy extends PathfinderMob implements Enemy {
+public class KoGuy extends PathfinderMob implements Enemy, Curse {
     /** What he is at; how long that takes; and when in it something lands (ticks). */
     public enum Mood {
         WATCH(12, 0),

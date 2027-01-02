@@ -134,7 +134,7 @@ public class HushClientTest implements FabricClientGameTest {
             if (bout == null) net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
                 if (bout != null) bout.step();
             });
-            bout = dev.rick.jjk.bearer.Bout.open(p, p.level(), dev.rick.jjk.bearer.Bout.under(p.level(), p.blockPosition()));
+            bout = dev.rick.jjk.bearer.Bout.open(p, p.level(), dev.rick.jjk.bearer.Bout.under(p.level(), p.blockPosition()), a.length > 1);
             p.teleportTo(p.level(), bout.start().x, bout.start().y, bout.start().z, java.util.Set.of(), 0, 0, true);
             return;
         }

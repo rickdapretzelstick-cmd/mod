@@ -95,6 +95,8 @@ public class GuideTests {
         ServerPlayer p = holder(h, "miwa", 90);
         Vec3 from = p.position();
         h.assertTrue(!Lessons.learned(p, "miwa"), "Not known yet");
+        // (What waits before it they have beaten: {@link #whoeverWalksInFacesTheFingerBearerFirst}.)
+        Lessons.faced(p, Sanctum.LAST_CROSSING);
         String why = StarCall.begin(p, p.getMainHandItem());
         h.assertTrue(why == null, "Refused: " + why);
         h.assertTrue(StarCall.away(p) && p.getMainHandItem().getCount() == 1, "It takes one, and they are called: " + p.getMainHandItem());
@@ -129,6 +131,7 @@ public class GuideTests {
     @GameTest
     public void aStarDoesNothingForNobody(GameTestHelper h) {
         ServerPlayer p = holder(h, null, 95);
+        h.assertTrue(StarCall.begin(p, p.getMainHandItem()) != null, "Refused");
         use(p);
         h.assertTrue(!StarCall.away(p) && p.getMainHandItem().getCount() == 2, "Nothing happens");
         h.succeed();
@@ -215,6 +218,59 @@ public class GuideTests {
             h.assertTrue(!StarCall.away(p) && p.level() == h.getLevel(), "They are home");
             h.assertTrue(p.getMainHandItem().getCount() == 1, "One star it cost");
             h.assertTrue(Lessons.learned(p, "yuji"), "And they know it");
+        });
+    }
+
+    /** No star: they walk into the place. The curse first (lost once: back where they stood, and only once they have been out again), and beaten it comes apart; the scene; and they stay where they are. */
+    @GameTest(maxTicks = 3000)
+    public void whoeverWalksInFacesTheFingerBearerFirst(GameTestHelper h) {
+        ServerPlayer p = holder(h, "hakari", 110);
+        Lessons.broke(p, "hakari");
+        ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var call = HushPlaces.call(hush, Sanctum.THE_FEVER);
+        hush.getServer().managedBlock(call::isDone);
+        HushPlaces.Place place = call.join();
+        ChunkPos c = ChunkPos.containing(place.heart());
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) hush.getChunk(c.x() + x, c.z() + z);
+        Vec3 in = Vec3.atBottomCenterOf(place.heart());
+        h.assertTrue(place.stage().sanctum().script.inside(place.stage().local(in)), "That is inside");
+        p.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
+        int[] part = {0}, wait = {0};
+        boolean[] scene = {false};
+        h.onEachTick(() -> {
+            hush.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, c, 4);
+            var b = dev.rick.jjk.bearer.Bout.of(p);
+            boolean on = b != null && b.curse() != null;
+            if (on) p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+            if (on) p.hasChangedDimension();
+            if (on && part[0] == 0) {
+                part[0] = 1;
+                blow(p, b.curse(), 9999);
+            } else if (part[0] == 1 && !StarCall.away(p)) {
+                h.assertTrue(Hush.is(p.level()) && p.position().distanceTo(in) < 1.5, "Back where they stood: " + p.position());
+                if (++wait[0] == 30) {
+                    part[0] = 2;
+                    p.teleportTo(hush, in.x, in.y + 100, in.z, java.util.Set.of(), 0, 0, true);
+                }
+            } else if (part[0] == 2 && ++wait[0] > 50) {
+                part[0] = 3;
+                p.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
+            } else if (on && part[0] == 3) {
+                part[0] = 4;
+                b.curse().setCold(true);
+                blow(b.curse(), p, 9999);
+            } else if (on && part[0] == 4) h.assertTrue(b.curse().mood() != dev.rick.jjk.bearer.FingerBearer.Mood.RISE, "It doesn't get up for them");
+            if (!scene[0] && Sanctums.playing(p)) {
+                h.assertTrue(part[0] == 4, "Not before it is beaten: " + part[0]);
+                scene[0] = true;
+                h.runAfterDelay(5, () -> Sanctums.skip(p));
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(scene[0], "The scene: " + part[0] + " " + StarCall.away(p) + " " + p.position() + " " + state(p));
+            h.assertTrue(!StarCall.away(p) && Lessons.learned(p, "hakari"), "And they know it");
+            h.assertTrue(Hush.is(p.level()) && p.position().distanceTo(Vec3.atCenterOf(place.heart())) < 60, "Still there: " + p.position());
+            h.assertTrue(p.getMainHandItem().getCount() == 2, "And no star was asked for");
         });
     }
 

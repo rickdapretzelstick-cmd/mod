@@ -69,6 +69,20 @@ public final class Lessons {
         if (s != null) keep(p, failure(s));
     }
 
+    private static String proof(Sanctum s) {
+        return "faced." + s.id;
+    }
+
+    /** Whether {@code p} has the Finger Bearer to get past before {@code s} ({@code hush/StarCall}): once as each fighter, and again if they come back for the scene. */
+    public static boolean facing(ServerPlayer p, Sanctum s) {
+        return s.teaches && (!has(p, proof(s)) || knows(p, s));
+    }
+
+    /** They have beaten it: whatever comes between, the scene is theirs now. */
+    public static void faced(ServerPlayer p, Sanctum s) {
+        keep(p, proof(s));
+    }
+
     /** The place {@code p} is being led to: they have had it go wrong as the fighter they are, and haven't been there yet. */
     @Nullable
     public static Sanctum called(ServerPlayer p) {
@@ -80,7 +94,7 @@ public final class Lessons {
     /** What they are told once it is over. */
     public static void failed(ServerPlayer p, String kit, String words) {
         p.sendSystemMessage(Component.literal(words).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        if (called(p) != null) p.sendSystemMessage(Component.literal("Something in the Hush heard it. Follow the small flames, there or here at night.").withStyle(ChatFormatting.AQUA));
+        if (called(p) != null) p.sendSystemMessage(Component.literal("Something in the Hush heard it. Follow the small flames, there or here at night. Go ready for a fight.").withStyle(ChatFormatting.AQUA));
     }
 
     /** The scene that teaches the fighter {@code p} is; null for somebody who is none. */

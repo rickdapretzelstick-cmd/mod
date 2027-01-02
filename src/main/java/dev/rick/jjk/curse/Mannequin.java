@@ -47,7 +47,7 @@ import java.util.List;
  * round, and it stands there with its arm up. Hurt it enough and the shell of its head comes off, and it has no end of eyes, and doesn't mind yours
  * any more. Then it goes from one pose to the next with nothing in between, and each of them tells you what comes.
  */
-public class Mannequin extends PathfinderMob implements Enemy {
+public class Mannequin extends PathfinderMob implements Enemy, Curse {
     public enum Mood {
         /** As it stands. */
         STILL(0),

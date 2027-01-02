@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 26;
+    public static final int CURRENT_VERSION = 27;
     public int version;
 
     public General general = new General();
@@ -147,9 +147,9 @@ public final class JJKConfig {
          * The first try then goes wrong ({@link Backfire}), and that is what puts the scene's place into the Hush, and a trail to it.
          */
         public boolean awakeningLearned = true;
-        /** A stand-in: a fighter who uses a nether star is taken to their awakening scene, and back ({@code hush/StarCall}). */
-        public boolean netherStar = true;
-        /** Whether the star takes Yuji to the Finger Bearer first ({@code bearer/Bout}): his scene is what comes of beating it. Off: straight to the scene. */
+        /** A short cut: a fighter who uses a nether star is taken to where the flames lead from anywhere, and back ({@code hush/StarCall}). */
+        public boolean netherStar = false;
+        /** Whether the Finger Bearer stands before every fighter's awakening scene ({@code bearer/Bout}): the scene is what comes of beating it. Off: straight to the scene. */
         public boolean bearerFight = true;
     }
 
@@ -207,6 +207,8 @@ public final class JJKConfig {
         public float playerFinisher = 0.1f;
         /** What a full set of armour, and all its enchantments and potions, can take off such a blow at most. */
         public float playerArmor = 0.3f, playerProtection = 0.2f;
+        /** The same when a curse is what hits them (players and everything else): next to nothing. 1: armour works on them as on anything. */
+        public float curseArmor = 0.05f;
         /** Ticks after trading blows with another player in which a full stomach doesn't heal. */
         public int playerRegenPause = 160;
         /** Whether techniques can hit tamed pets owned by the caster. */

@@ -311,7 +311,23 @@ def empty_building():
         for x in (-10, -4, 1, 7):
             for z in (-5, 1, 7):
                 if b.get(x, yy, z) == 'air':
-                    b.set(x, yy, z, light(7))
+                    b.set(x, yy, z, light(7 if yy == 3 else 10))
+    # Where something waits there is light to see it by. The shop: its window still lit (but for the one), a runner down the middle, its name over the counter.
+    BULB = 'waxed_copper_bulb[lit=%s,powered=false]'
+    for x in (-10, -6, -1, 4, 7):
+        b.set(x, 10, -6, BULB % ('false' if x == -1 else 'true'))
+    for x in range(-9, 8):
+        for z in (-1, 0):
+            if b.get(x, 6, z) == 'air' or 'slab' in b.get(x, 6, z) or 'carpet' in b.get(x, 6, z):
+                b.set(x, 6, z, 'white_carpet' if (x * 7 + z * 3) % 11 else 'air')
+    fill(-11, 9, 11, -4, 10, 11, 'black_concrete')
+    for x in (-10, -9, -7, -6, -5):
+        b.set(x, 9, 11, 'white_concrete')
+    for x, yy, z in ((-7, 10, 8), (4, 10, 7), (6, 10, 1)):
+        b.set(x, yy, z, BULB % 'true')
+    # The store room: one over the hole, and one over the corner that somebody small had.
+    for x, yy, z in ((0, 16, 3), (-11, 16, 9), (-8, 16, -4)):
+        b.set(x, yy, z, BULB % 'true')
     lo = b.save('empty_building')
     print('heart', [-lo[0], -lo[1], -lo[2]])
 

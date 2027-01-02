@@ -52,6 +52,9 @@ public final class Sanctums {
     /** Who is inside one and has had their answer (a scene, or a word): not again until they have been out. */
     private static final Map<UUID, Vec3> INSIDE = new HashMap<>();
 
+    /** Who was beaten in there: they may go in again as soon as they have been outside. */
+    private static final Set<UUID> LOST = new HashSet<>();
+
     private Sanctums() {}
 
     private static final class Play {
@@ -83,10 +86,12 @@ public final class Sanctums {
         ServerPlayerEvents.LEAVE.register(p -> {
             left(p);
             INSIDE.remove(p.getUUID());
+            LOST.remove(p.getUUID());
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             PLAYS.clear();
             INSIDE.clear();
+            LOST.clear();
         });
     }
 
@@ -123,7 +128,12 @@ public final class Sanctums {
     private static void look(ServerPlayer p) {
         Vec3 was = INSIDE.get(p.getUUID());
         if (was != null) {
-            if (was.distanceToSqr(p.position()) > 40 * 40) INSIDE.remove(p.getUUID());
+            Stage at = LOST.contains(p.getUUID()) ? near(p.level(), p.position(), 26) : null;
+            boolean out = LOST.contains(p.getUUID()) && (at == null || !at.sanctum().script.inside(at.local(p.position())));
+            if (out || was.distanceToSqr(p.position()) > 40 * 40) {
+                INSIDE.remove(p.getUUID());
+                LOST.remove(p.getUUID());
+            }
             return;
         }
         if (p.isSpectator() || !p.isAlive() || FirstDeath.phaseOf(p) != 0 || dev.rick.jjk.hush.StarCall.away(p)) return;
@@ -131,7 +141,7 @@ public final class Sanctums {
         if (s == null || !s.sanctum().script.inside(s.local(p.position()))) return;
         if (s.sanctum().teaches) {
             if (Lessons.waiting(p, s.sanctum())) {
-                if (PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
+                if (!dev.rick.jjk.hush.StarCall.walkIn(p, s) && PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
                 return;
             }
             INSIDE.put(p.getUUID(), s.heart());
@@ -147,6 +157,12 @@ public final class Sanctums {
             say(p, s.sanctum().title + ". Whatever it kept, somebody has taken it.");
         } else if (PLAYS.values().stream().noneMatch(o -> o.stage.sanctum() == s.sanctum())) play(p, s);
         // (Somebody is in there now: it may yet be left behind.)
+    }
+
+    /** {@code p} was beaten by what waits in {@code s}. */
+    public static void lost(ServerPlayer p, Stage s) {
+        INSIDE.put(p.getUUID(), s.heart());
+        LOST.add(p.getUUID());
     }
 
     private static void say(ServerPlayer p, String line) {

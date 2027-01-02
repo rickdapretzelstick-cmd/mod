@@ -234,18 +234,18 @@
       {"tip": "In Creative everything on it is free, in any order. **Start over** takes you back to two moves."}
     ]},
 
-    {"id": "awakening", "title": "Awakening", "icon": "minecraft:nether_star", "color": "B8862A", "blocks": [
+    {"id": "awakening", "title": "Awakening", "icon": "minecraft:soul_lantern", "color": "B8862A", "blocks": [
       {"title": "Awakening"},
       {"p": "Every fighter has a second, far stronger self. In Survival it has to be **earned**."},
       {"p": "First learn all your moves, and then the awakening itself, on your tree ({tree})."},
       {"step": "1", "p": "Fill the meter and press {ultimate}. The first time, it **goes wrong**. Stand somewhere open, away from your friends."},
       {"step": "2", "p": "Small **flames** now lead the way, seen only by you: always in the Hush, and at night at home."},
-      {"step": "3", "p": "Follow them to a place that wasn't there before. Walk in, and see it through."},
-      {"step": "4", "p": "From then on a full meter is all it takes."},
-      {"h": "The short way"},
-      {"recipe": ["minecraft:nether_star"], "use": true},
-      {"p": "Use a **nether star** as any fighter. It takes you straight to your scene, and brings you back after. It is used up."},
-      {"p": "**Yuji** has to beat the **Finger Bearer** first. Lose, and you wake up at home with your star."},
+      {"step": "3", "p": "Follow them to a place that wasn't there before. Walk in, and the **Finger Bearer** is waiting."},
+      {"step": "4", "p": "**Beat it**, and your scene plays. From then on a full meter is all it takes."},
+      {"h": "The Finger Bearer"},
+      {"p": "It plays with you until you hurt it. Then it stops playing."},
+      {"p": "Lose, and you don't die: it lets you go. Step outside, and walk in again when you are ready."},
+      {"tip": "**Armour** is next to nothing to a curse. Block, dodge, and hit back."},
       {"tip": "If Sukuna gets out, get away. What he levels mends itself; you don't."}
     ]},
 

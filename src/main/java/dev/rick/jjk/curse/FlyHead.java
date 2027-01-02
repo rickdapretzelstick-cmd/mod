@@ -48,7 +48,7 @@ import java.util.List;
  * were. Step aside and it goes into the wall behind you; take it on your guard and it drops; or swat it on its way in. Let it reach you and it
  * hangs on, and you are slower for every one that does, until you dash, or shake them off.
  */
-public class FlyHead extends PathfinderMob implements Enemy {
+public class FlyHead extends PathfinderMob implements Enemy, Curse {
     public enum Mood {
         /** About you, and never there for long. */
         HOVER,

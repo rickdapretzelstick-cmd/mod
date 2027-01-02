@@ -22,10 +22,14 @@ villagers and named mobs are set down unhurt, because they could not come back.
 Code: `backfire/` (server), `client/fx/BackfireFx` and `BackfireCamera`, clips `animations/backfire/` from `tools/gen_backfire_anims.py`,
 numbers `JJKConfig.backfire`, tests `BackfireTests`.
 
-## The nether star (a stand-in)
+## What waits at the end of the flames
 
-Until there is a proper way to earn it, a fighter who uses a **nether star** is taken to their awakening scene in the Hush,
-goes through it, and is brought back to where they stood (`hush/StarCall`, `sanctums.netherStar`). It uses up one star in
-Survival, given back if they can't be taken there; it isn't possible in a fight, or while somebody else is in that scene.
-Leaving the game half way brings them home when they come back. Yuji has the Finger Bearer to beat first
-(`docs/FINGER_BEARER.md`, `sanctums.bearerFight`).
+The **Finger Bearer**, for every fighter (the user's decision). Whoever walks into the place in Survival is taken under it, to the
+curse's hall (`hush/StarCall.walkIn`, `bearer/Bout`). Beat it, and the scene plays; that gives the awakening. For Yuji it gets up
+again, because it is in his scene; for the others it comes apart. Lose, and nobody dies: they stand where they stood, and may walk in
+again once they have been outside. It has to be beaten once as each fighter; leaving the game before the scene is over doesn't undo that.
+`sanctums.bearerFight` off: straight to the scene. In Creative it is straight to the scene too.
+
+**The nether star** was the stand-in for this and is off (`sanctums.netherStar`). On, it takes any fighter who has learned the awakening
+on their tree to all of the above from wherever they are, and brings them home after; it costs one star, given back if they lose.
+

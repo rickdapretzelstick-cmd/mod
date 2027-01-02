@@ -44,7 +44,7 @@ import java.util.List;
  *
  * <p>How it moves is the client's ({@code client/curse/ShaggyBody}): here is only where it is and what it is at.
  */
-public class Shaggy extends PathfinderMob implements Enemy {
+public class Shaggy extends PathfinderMob implements Enemy, Curse {
     /** What it is at; how long that takes; and when in it something lands (ticks). */
     public enum Mood {
         WATCH(16, 0),
