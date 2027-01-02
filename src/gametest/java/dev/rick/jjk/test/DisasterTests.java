@@ -18,28 +18,31 @@ import net.minecraft.world.phys.Vec3;
 
 /** Jogo, Hanami and Dagon (docs/DISASTERS.md): each of them does what it is at, tells you first, is open afterwards, and goes down. */
 public class DisasterTests {
-    private record Bout(Disaster it, TrainingDummy them, ServerPlayer p) {}
+    private record Bout(Disaster it, TrainingDummy them, ServerPlayer p, Vec3 at) {}
+
+    /** Each fight has the sky to itself: a boss takes anybody within its sight for a guest, the next test's too. */
+    private static int arenas;
 
     /** It, somebody before it, and somebody behind them for it to look at. {@code minds} off: it only does what it is told to. */
     private static Bout bout(GameTestHelper h, EntityType<? extends Disaster> type) {
         JJKConfig.get().general.autoAssignGojo = false;
-        TestArea.keepTicking(h, -4, -4, 12, 20);
-        for (int x = -4; x < 12; x++) for (int z = -4; z < 20; z++) {
-            h.setBlock(x, 0, z, Blocks.STONE);
-            // (A test's own bounds are walled with barriers.)
-            for (int y = 1; y < 10; y++) h.setBlock(x, y, z, Blocks.AIR);
-        }
-        Disaster it = h.spawn(type, new Vec3(3.5, 1, 11.5));
+        int off = 160 * ++arenas;
+        Vec3 o = new Vec3(0, 120, -off);
+        TestArea.keepTicking(h, -20, -24 - off, 28, 28 - off);
+        // (Deep enough for the craters they make.)
+        var from = h.absolutePos(new net.minecraft.core.BlockPos(-16, 114, -22 - off));
+        for (var at : net.minecraft.core.BlockPos.betweenClosed(from, from.offset(40, 6, 46))) h.getLevel().setBlock(at, Blocks.STONE.defaultBlockState(), 2 | 16);
+        Disaster it = h.spawn(type, o.add(3.5, 1, 11.5));
         it.setMinds(false);
-        TrainingDummy d = h.spawn(ModEntities.TRAINING_DUMMY, new Vec3(3.5, 1, 4.5));
+        TrainingDummy d = h.spawn(ModEntities.TRAINING_DUMMY, o.add(3.5, 1, 4.5));
         d.setMode(TrainingDummy.Mode.STAND);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         p.setGameMode(GameType.SURVIVAL);
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 4000, 4));
-        Vec3 at = h.absoluteVec(new Vec3(3.5, 1, 4.2));
+        Vec3 at = h.absoluteVec(o.add(3.5, 1, 4.2));
         p.snapTo(at.x, at.y, at.z, 0, 0);
-        return new Bout(it, d, p);
+        return new Bout(it, d, p, h.absoluteVec(o));
     }
 
     /** What reaches somebody seven blocks off, one thing after another. None of it before it was to. */
@@ -66,11 +69,13 @@ public class DisasterTests {
                 return;
             }
             i[1] = 0;
-            Vec3 at = h.absoluteVec(new Vec3(3.5, 1, 11.5)), to = h.absoluteVec(new Vec3(3.5, 1, 4.5)), me = h.absoluteVec(new Vec3(3.5, 1, 4.2));
+            Vec3 at = b.at.add(3.5, 1, 11.5), to = b.at.add(3.5, 1, 4.5), me = b.at.add(3.5, 1, 4.2);
             b.it.snapTo(at.x, at.y + b.it.hover(), at.z, 180, 0);
             b.them.snapTo(to.x, to.y, to.z, 0, 0);
             b.p.snapTo(me.x, me.y, me.z, 0, 0);
             b.them.setHealth(b.them.getMaxHealth());
+            b.them.clearFire();
+            b.them.resetFallDistance();
             b.them.setDeltaMovement(Vec3.ZERO);
             for (var s : dev.rick.jjk.core.combat.CombatStatus.all()) dev.rick.jjk.core.combat.Statuses.remove(b.them, s);
             b.them.setInvulnerableTime(0);
@@ -92,6 +97,67 @@ public class DisasterTests {
     @GameTest(maxTicks = 1400)
     public void dagonReachesYou(GameTestHelper h) {
         reaches(h, ModEntities.DAGON, Act.VOLLEY, Act.SWEEP, Act.PUSH, Act.BEAM);
+    }
+
+    /** Left to itself it has something on its way most of the time, whether they stand close or well off. */
+    private static void keepsAtIt(GameTestHelper h, EntityType<? extends Disaster> type, double off) {
+        Bout b = bout(h, type);
+        b.them.discard();
+        // (Players here count as creative, and those it leaves alone until they start it.)
+        hit(h, b.it, b.p);
+        b.it.setMinds(true);
+        Vec3 at = b.at.add(3.5, 1, 11.5), to = at.add(0, 0, -off);
+        java.util.EnumMap<Act, Integer> did = new java.util.EnumMap<>(Act.class);
+        StringBuilder told = new StringBuilder();
+        int[] n = {0, 0, 0, -1};
+        h.onEachTick(() -> {
+            b.p.snapTo(to.x, to.y, to.z, 0, 0);
+            b.p.setHealth(b.p.getMaxHealth());
+            Act a = b.it.act();
+            if (b.it.turn() != n[3]) {
+                n[3] = b.it.turn();
+                did.merge(a, 1, Integer::sum);
+                told.append(' ').append(h.getTick()).append(a);
+            }
+            n[1] = a.lands > 0 || b.it.hazards() > 0 || a == Act.ENTER || a == Act.SPENT ? 0 : n[1] + 1;
+            n[2] = Math.max(n[2], n[1]);
+            if (++n[0] < 700) return;
+            long ways = did.keySet().stream().filter(x -> x.lands > 0).count();
+            h.assertTrue(ways >= 3 && n[2] < 120, type + " at " + off + ": " + ways + " ways, " + n[2] + " ticks of nothing, now watching " + b.it.watched() + " of " + b.p.isAlive() + b.p.position().subtract(b.at) + ", is at " + b.it.position().subtract(b.at) + ":" + told);
+            b.p.discard();
+            b.it.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 760)
+    public void jogoKeepsAtIt(GameTestHelper h) {
+        keepsAtIt(h, ModEntities.JOGO, 6);
+    }
+
+    @GameTest(maxTicks = 760)
+    public void jogoKeepsAtItFromAfar(GameTestHelper h) {
+        keepsAtIt(h, ModEntities.JOGO, 26);
+    }
+
+    @GameTest(maxTicks = 760)
+    public void hanamiKeepsAtIt(GameTestHelper h) {
+        keepsAtIt(h, ModEntities.HANAMI, 6);
+    }
+
+    @GameTest(maxTicks = 760)
+    public void hanamiKeepsAtItFromAfar(GameTestHelper h) {
+        keepsAtIt(h, ModEntities.HANAMI, 26);
+    }
+
+    @GameTest(maxTicks = 760)
+    public void dagonKeepsAtIt(GameTestHelper h) {
+        keepsAtIt(h, ModEntities.DAGON, 6);
+    }
+
+    @GameTest(maxTicks = 760)
+    public void dagonKeepsAtItFromAfar(GameTestHelper h) {
+        keepsAtIt(h, ModEntities.DAGON, 26);
     }
 
     /** It is hurt the more while it has nothing left. */

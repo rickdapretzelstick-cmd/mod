@@ -530,7 +530,25 @@ final class LastCourseScene extends Scene {
                     rod(p, b, u.pts[j], u.pts[j + 1], 0.026f, r, g, bl);
                 }
             });
-            if (k > 0) {
+            if (k > 0 && dev.rick.jjk.client.fx.Voxels.on()) {
+                // (Flat, in small squares, and behind the tube: cubes round it would be all one sees of a letter.)
+                float al = Math.min(1, 0.5f * k);
+                c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+                    var b = Pixels.of(soft, 0.06f, 0.55f);
+                    for (int j = 0; j + 1 < u.pts.length; j++) {
+                        Vec3 from = u.pts[j], to = u.pts[j + 1], side = to.subtract(from).cross(from.subtract(eye));
+                        if (side.lengthSqr() < 1e-8) continue;
+                        side = side.normalize().scale(0.18);
+                        for (int z = -1; z < 2; z += 2) {
+                            Vec3 o1 = from.add(side.scale(z)), o2 = to.add(side.scale(z));
+                            b.addVertex(p, (float) from.x, (float) from.y, (float) from.z).setColor(col[0], col[1], col[2], al);
+                            b.addVertex(p, (float) to.x, (float) to.y, (float) to.z).setColor(col[0], col[1], col[2], al);
+                            b.addVertex(p, (float) o2.x, (float) o2.y, (float) o2.z).setColor(col[0], col[1], col[2], 0);
+                            b.addVertex(p, (float) o1.x, (float) o1.y, (float) o1.z).setColor(col[0], col[1], col[2], 0);
+                        }
+                    }
+                });
+            } else if (k > 0) {
                 Vector3f[] q = new Vector3f[u.pts.length];
                 for (int j = 0; j < q.length; j++) q[j] = u.pts[j].toVector3f();
                 Glow.strip(c, ps, q, 0.13f, col[0], col[1], col[2], Math.min(1, 0.75f * k), cam);

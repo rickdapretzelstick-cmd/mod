@@ -69,9 +69,11 @@ public class Hanami extends Disaster {
 
     @Override
     protected void plans(ServerLevel level, LivingEntity who, double far) {
-        int s = stage(), k = getRandom().nextInt(100);
+        int s = stage();
         if (far < 4.2) {
-            set(k < 60 ? Act.SWAT : Act.STOMP, k < 60 ? "" : "round");
+            String w = other("arm", "arm", "round", "back");
+            if (w.equals("back")) backs(who, 8);
+            else set(w.equals("arm") ? Act.SWAT : Act.STOMP, w);
             return;
         }
         if (far > 21) {
@@ -79,8 +81,7 @@ public class Hanami extends Disaster {
             return;
         }
         String[] of = s == 1 ? new String[] {"lash", "buds", "balls", "near"} : new String[] {"lash", "lashes", "buds", "balls", "field", "round", "march", "near"};
-        String w = of[getRandom().nextInt(of.length)];
-        if (w.equals(lastWhat)) w = of[getRandom().nextInt(of.length)];
+        String w = other(of);
         switch (w) {
             case "lash" -> set(Act.CAST, w);
             case "lashes" -> set(Act.PUSH, w);

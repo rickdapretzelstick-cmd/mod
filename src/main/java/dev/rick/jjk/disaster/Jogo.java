@@ -66,7 +66,8 @@ public class Jogo extends Disaster {
                 glide(position().add(away.scale(9)));
                 return;
             }
-            set(k < 65 ? Act.PALM : Act.STOMP, k < 65 ? "" : "ring");
+            String w = other("palm", "palm", "ring");
+            set(w.equals("palm") ? Act.PALM : Act.STOMP, w);
             return;
         }
         near = 0;
@@ -75,8 +76,7 @@ public class Jogo extends Disaster {
             return;
         }
         String[] of = s == 1 ? new String[] {"embers", "mouth", "mouths", "side"} : new String[] {"embers", "mouths", "chase", "run", "ring", "side", "stream"};
-        String w = of[getRandom().nextInt(of.length)];
-        if (w.equals(lastWhat)) w = of[getRandom().nextInt(of.length)];
+        String w = other(of);
         switch (w) {
             case "embers" -> set(Act.VOLLEY, w);
             case "mouth" -> set(Act.CAST, w);

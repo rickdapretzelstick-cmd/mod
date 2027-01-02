@@ -214,8 +214,23 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
         set(a, a.ticks, what);
     }
 
+    /** One of these, and never what it did just now. */
+    protected String other(String... of) {
+        String w;
+        do w = of[getRandom().nextInt(of.length)]; while (w.equals(lastWhat));
+        return w;
+    }
+
+    /** Away from them, and round a little: close by is not all there is. */
+    protected void backs(LivingEntity who, double by) {
+        lastWhat = "back";
+        glide(position().add(flat(position().subtract(who.position())).yRot((getRandom().nextFloat() - 0.5f) * 1.8f).scale(by)));
+    }
+
     private void settle() {
-        rest = switch (stage()) { case 1 -> 14; case 2 -> 8; default -> 5; } + getRandom().nextInt(10);
+        // (It has had its rest already, if all it did was move or talk.)
+        boolean idle = act() == Act.GLIDE || act() == Act.TAUNT || act() == Act.LAUGH;
+        rest = idle ? 3 + getRandom().nextInt(4) : switch (stage()) { case 1 -> 14; case 2 -> 8; default -> 5; } + getRandom().nextInt(10);
         set(Act.WATCH, rest, "");
     }
 
@@ -332,6 +347,7 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             return;
         }
         // (You get a moment, every so often. And it is pleased with itself.)
+        if (busy > 4 + 2 * s && (last == Act.LAUGH || last == Act.TAUNT || last == Act.SPENT)) busy = 0;
         if (busy > 4 + 2 * s) {
             busy = 0;
             set(s == 1 ? getRandom().nextBoolean() ? Act.LAUGH : Act.TAUNT : Act.WATCH, s == 1 ? 40 : 26, "");
@@ -384,8 +400,9 @@ public abstract class Disaster extends PathfinderMob implements Enemy, Curse {
             Vec3 d = who.position().subtract(position()).multiply(1, 0, 1);
             if (d.length() > 1.9) v = d.normalize().scale(Math.min(0.9, (d.length() - 1.7) / (5 - did)));
         }
-        Vec3 g = Hazard.ground(level, position(), 0.6, 12);
-        double up = g.y + over - getY();
+        Vec3 from = position(), g = Hazard.ground(level, from, 0.6, 12);
+        // (So high up that there is no ground to be found: down, and not ever further up.)
+        double up = g == from ? -4 : g.y + over - getY();
         // (Over an edge it comes down like anybody.)
         double vy = Math.abs(up) < 0.02 ? 0 : Mth.clamp(up * 0.35, down() ? -0.7 : -0.45, 0.4);
         setDeltaMovement(v.x, vy, v.z);

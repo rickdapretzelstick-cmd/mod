@@ -69,14 +69,16 @@ public class Dagon extends Disaster {
 
     @Override
     protected void plans(ServerLevel level, LivingEntity who, double far) {
-        int s = stage(), k = getRandom().nextInt(100);
+        int s = stage();
         if (wet > getMaxHealth() * 0.06f && !lastWhat.equals("dive") && far < 14) {
             wet = 0;
             set(Act.DIVE, "dive");
             return;
         }
         if (far < 4) {
-            set(k < 55 ? Act.SWAT : k < 80 ? Act.STOMP : Act.DIVE, k < 55 ? "" : k < 80 ? "whirl" : "dive");
+            String w = other("arm", "arm", "whirl", "dive", "back");
+            if (w.equals("back")) backs(who, 8);
+            else set(w.equals("arm") ? Act.SWAT : w.equals("whirl") ? Act.STOMP : Act.DIVE, w);
             return;
         }
         if (far > 21) {
@@ -84,8 +86,7 @@ public class Dagon extends Disaster {
             return;
         }
         String[] of = s == 1 ? new String[] {"fish", "wave", "spout", "dive", "near"} : new String[] {"fish", "wave", "waves", "spouts", "dive", "torrent", "near"};
-        String w = of[getRandom().nextInt(of.length)];
-        if (w.equals(lastWhat)) w = of[getRandom().nextInt(of.length)];
+        String w = other(of);
         switch (w) {
             case "fish" -> set(Act.VOLLEY, w);
             case "wave", "waves" -> set(Act.PUSH, w);

@@ -77,7 +77,7 @@ public final class HushLook {
 
     public static boolean keeps(Entity e) {
         return e instanceof Player && !e.isInvisible() && !e.isSpectator()
-                || e instanceof dev.rick.jjk.curse.FlyHead
+                || e instanceof dev.rick.jjk.curse.FlyHead || e instanceof dev.rick.jjk.disaster.Disaster
                 // (Grey like everything else, until it has eyes.)
                 || e instanceof dev.rick.jjk.curse.Mannequin m && m.eyes()
                 || e instanceof ItemEntity i && BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getNamespace().equals(JJK.MOD_ID);

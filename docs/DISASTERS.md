@@ -18,6 +18,8 @@ What there is to go after once a fighter has awakened. For every fighter; none i
 - **Phases** by health: it plays (above 67%), it means it (67%), all it has (26%). Each begins with a rage that throws you back. At 48% it opens its domain, once.
 - **Openings.** After a beam, the sky falling, or losing its domain it is `SPENT` for some seconds: head down, and hurt 1.4 times as much. Anything that holds it is shaken off after 14 ticks otherwise, so that nobody can keep it standing.
 - **In the domain** there is a sure hit every so often (half behind a guard). Take 9% of its health in there, or beat it with a domain of your own, and it is gone.
+- The Hush gives its colours back for as long as one of them is awake near you (`client/hush/HushLook`), and they have their own from the first.
+- It never does the same thing twice running, and moving or talking is rest enough (`DisasterTests` lets each fight by itself and holds it to that).
 - At nothing it kneels, and then goes: to embers, petals or water.
 
 **What each does** (the show's): Jogo: volcano cones under you, ember insects, fire from his palms, a stream, Maximum: Meteor. Hanami: roots in lines and walls, wooden balls, cursed buds, the field of flowers, the cannon at its shoulder. Dagon: shikigami fish in swarms, waves, pillars of water, a jet, and the dive.
