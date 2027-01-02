@@ -23,6 +23,8 @@ public final class BeamClashVisuals {
 
     static float[] color(String kind) {
         if ("rifle".equals(kind)) return new float[] {1f, 0.55f, 0.12f};
+        if ("jogo".equals(kind)) return new float[] {1f, 0.38f, 0.06f};
+        if ("hanami".equals(kind)) return new float[] {1f, 0.86f, 0.5f};
         return "eld".equals(kind) ? new float[] {0.35f, 0.7f, 1f} : new float[] {1f, 0.42f, 1f};
     }
 
@@ -35,6 +37,8 @@ public final class BeamClashVisuals {
     }
 
     private static boolean anyOut(BeamClashClient.View v) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int id : new int[] {v.aId, v.bId}) if (level != null && level.getEntity(id) instanceof dev.rick.jjk.disaster.Disaster d && d.beam() > 0) return true;
         return LoveBeams.get(v.aId) != null || RyuBeams.get(v.aId) != null || RifleBeams.get(v.aId) != null
                 || LoveBeams.get(v.bId) != null || RyuBeams.get(v.bId) != null || RifleBeams.get(v.bId) != null;
     }

@@ -47,7 +47,7 @@ final class HakariFx {
                     impactStar(pos, dir, 5, 0.9f * s, 0.05f, WHITE, now);
                     Flashes.ring(pos, 0.1f, 0.9f * s, HOT_PINK, 0.7f, 5, now);
                     sparks(level, pos, dir, q(6), 0.4, CHROME, 0.08f, 6);
-                    for (int i = 0; i < q(3); i++) level.addParticle(ParticleTypes.CRIT, pos.x, pos.y, pos.z, gauss(0.3), gauss(0.3) + 0.1, gauss(0.3));
+                    for (int i = 0; i < q(3); i++) Puffs.add(level, ParticleTypes.CRIT, pos.x, pos.y, pos.z, gauss(0.3), gauss(0.3) + 0.1, gauss(0.3));
                 }
                 victimFeedback(p, 0.2f);
             }
@@ -186,7 +186,7 @@ final class HakariFx {
                 // The hand sign: white smoke gathering, no neon (the cut-in carries the moment).
                 if (drawn) for (int i = 0; i < q(10); i++) {
                     double a = RNG.nextDouble() * Math.PI * 2;
-                    level.addParticle(ParticleTypes.CLOUD, pos.x + Math.cos(a) * 1.2, pos.y - 0.8, pos.z + Math.sin(a) * 1.2, -Math.cos(a) * 0.04, 0.02, -Math.sin(a) * 0.04);
+                    Puffs.add(level, ParticleTypes.CLOUD, pos.x + Math.cos(a) * 1.2, pos.y - 0.8, pos.z + Math.sin(a) * 1.2, -Math.cos(a) * 0.04, 0.02, -Math.sin(a) * 0.04);
                 }
             }
             // The white room is silent and still: nothing floating in it to judge depth by.
@@ -277,7 +277,7 @@ final class HakariFx {
                 }
                 // JJS: music notes float up out of the Jackpot aura (the note particle's colour index ~6/24 is green).
                 if (drawn && RNG.nextInt(3) == 0) {
-                    level.addParticle(ParticleTypes.NOTE, pos.x + gauss(0.5), pos.y + 0.4 + RNG.nextDouble() * 0.8, pos.z + gauss(0.5), (5 + RNG.nextInt(4)) / 24.0, 0, 0);
+                    Puffs.add(level, ParticleTypes.NOTE, pos.x + gauss(0.5), pos.y + 0.4 + RNG.nextDouble() * 0.8, pos.z + gauss(0.5), (5 + RNG.nextInt(4)) / 24.0, 0, 0);
                 }
             }
             case "jackpot_heal" -> {
@@ -325,7 +325,7 @@ final class HakariFx {
             }
             case "rushdown_step" -> {
                 if (drawn) {
-                    for (int i = 0; i < q(3); i++) level.addParticle(ParticleTypes.CLOUD, pos.x + gauss(0.3), pos.y + 0.1, pos.z + gauss(0.3), -dir.x * 0.1, 0.02, -dir.z * 0.1);
+                    for (int i = 0; i < q(3); i++) Puffs.add(level, ParticleTypes.CLOUD, pos.x + gauss(0.3), pos.y + 0.1, pos.z + gauss(0.3), -dir.x * 0.1, 0.02, -dir.z * 0.1);
                     add(level, pos.add(0, 1, 0), dir.scale(-0.1), Sprite.GLOW, JADE, 0.5f, 0.6f, 0.1f, 8);
                 }
             }

@@ -30,6 +30,8 @@ public final class Alive {
     private static final int L = 0, R = 1;
     private static final String[] SIDE = {"left", "right"};
     private static final float LEG = 16.3f, SOLE = 1.2f;
+    /** How far its hips go down for its feet to reach; and how far below where they belong they ever swing. */
+    private static final float LEGROOM = 6, SINKS = 3.4f;
 
     /** What it goes by this frame. {@code quiet}: it has dropped the act. */
     public static final class World {
@@ -43,10 +45,16 @@ public final class Alive {
         public float glee, cold;
         /** It stands dead still: nothing of it moves but its eyes. */
         public boolean still;
+        /** It has eyes for nobody else: none of its habits now. */
+        public boolean minds;
+        /** It faces that way now (degrees), its feet and all, whatever it would rather; if it is a number. */
+        public float whirl = Float.NaN;
         /** How fast a clip gets hold of it (a tick). */
         public float grip = 0.45f;
         /** Right over somebody, looking straight down at them. It doesn't bend to anybody. */
         public boolean loom;
+        /** Off the ground: its legs hang (0 to 1). */
+        public float air;
         /** The ground under a place near its feet. */
         public UnaryOperator<Vec3> ground = v -> v;
         /** A foot came down (where; how hard, 0 to 1). */
@@ -79,16 +87,23 @@ public final class Alive {
     private enum Habit { DRUM, CLENCH, TICK, SHRUG, NECK, PEER, JAW, FLICK, STILL, GLANCE, GRIN }
 
     private final RandomSource random;
+    /** How much of its model's size it is, and its model's pixels to blocks; whether it has a face that moves like the Finger Bearer's. */
+    private final float k;
+    public final float scale;
+    private final boolean faced;
+    /** What else of it there is to turn (radians), for whoever draws it to say. */
+    public final Map<String, float[]> more = new HashMap<>();
+    private float air;
     private final Foot[] feet = {new Foot(), new Foot()};
     /** Where the clip last said each of them is; and whether it says anything. */
     private final float[][] told = new float[2][];
     private boolean planted;
-    private final Map<String, float[]> rot = new HashMap<>(), pos = new HashMap<>(), scale = new HashMap<>();
+    private final Map<String, float[]> rot = new HashMap<>(), pos = new HashMap<>(), grow = new HashMap<>();
     private final Map<String, Vector3f[]> bones = new HashMap<>();
 
     private float last = Float.NaN, clock, facing, over;
     private Vec3 was = Vec3.ZERO, speed = Vec3.ZERO, push = Vec3.ZERO;
-    private boolean turning;
+    private boolean turning, whirling;
     private float waited;
 
     private final Spring hipX = new Spring(0.16f, 0.62f), hipY = new Spring(0.22f, 0.60f), hipZ = new Spring(0.16f, 0.62f);
@@ -125,6 +140,14 @@ public final class Alive {
     private float hurtLook, staring;
 
     public Alive(long seed) {
+        this(seed, K, true);
+    }
+
+    /** Another one with the same bones (client/disaster), {@code k} of its model's size. */
+    public Alive(long seed, float k, boolean faced) {
+        this.k = k;
+        this.scale = SIZE * k;
+        this.faced = faced;
         random = RandomSource.create(seed);
         for (int i = 0; i < 4; i++) eyeWait[i] = i;
     }
@@ -144,7 +167,7 @@ public final class Alive {
     /** It has been struck: {@code from} there, {@code high} blocks up it, {@code power} 0 to 1. Its body goes with it, and it looks at the place, and then at whoever did that. */
     public void struck(Vec3 dir, float high, float power) {
         Vector3f d = in(dir.scale(1 / Math.max(0.001, dir.length())));
-        float upper = Mth.clamp(high / SCALE / 30, 0.2f, 1), k = 9 + 17 * power;
+        float upper = Mth.clamp(high / scale / 30, 0.2f, 1), k = 9 + 17 * power;
         // (A push toward its back bends its top half back; to one side, over to that side.)
         lean.v -= d.z * k * (1.5f - upper * 0.4f) * 0.55f;
         sway.v -= d.x * k * 0.55f;
@@ -172,9 +195,9 @@ public final class Alive {
     /** It is here, all at once, having come that way: it has yet to stop. */
     public void arrived(World w, Vec3 way) {
         World here = new World();
-        here.at = w.at.scale(1 / K);
+        here.at = w.at.scale(1 / k);
         here.yaw = w.yaw;
-        here.ground = v -> w.ground.apply(v.scale(K)).scale(1 / K);
+        here.ground = v -> w.ground.apply(v.scale(k)).scale(1 / k);
         start(here);
         Vector3f d = in(way);
         lean.x = -d.z * 16;
@@ -223,16 +246,19 @@ public final class Alive {
     public BbModel.Posing live(World real, BbModel model, float now, @Nullable PoseFrame clip, boolean acting, boolean whole) {
         // (Everything in here is in its own measure.)
         World w = new World();
-        w.at = real.at.scale(1 / K);
-        w.look = real.look == null ? null : real.look.scale(1 / K);
+        w.at = real.at.scale(1 / k);
+        w.look = real.look == null ? null : real.look.scale(1 / k);
         w.yaw = real.yaw;
         w.fear = real.fear;
         w.loom = real.loom;
+        w.minds = real.minds;
+        w.whirl = real.whirl;
         w.glee = real.glee;
         w.still = real.still;
         w.cold = real.cold;
-        w.ground = v -> real.ground.apply(v.scale(K)).scale(1 / K);
-        w.step = (v, hard) -> real.step.accept(v.scale(K), hard);
+        air = w.air = real.air;
+        w.ground = v -> real.ground.apply(v.scale(k)).scale(1 / k);
+        w.step = (v, hard) -> real.step.accept(v.scale(k), hard);
         float dt = now - last;
         // (Not seen for a while, or put somewhere else altogether: it starts again from there.)
         if (Float.isNaN(last) || Math.abs(dt) > 25 || w.at.distanceTo(was) > 5) {
@@ -244,6 +270,7 @@ public final class Alive {
         // (Asked twice in no time: the same answer.)
         if (dt > 0.01f) {
             last = now;
+            whirls(w, dt);
             Vec3 v = w.at.subtract(was).scale(1 / dt);
             Vec3 from = was, sped = speed;
             was = w.at;
@@ -255,12 +282,57 @@ public final class Alive {
         }
         over += ((acting ? 1 : 0) - over) * Mth.clamp(dt * real.grip, 0, 1);
         plants(w, acting ? clip : null, dt);
+        if (!planted && w.air <= 0.5f) grounds(w, dt);
         rot.clear();
         pos.clear();
-        scale.clear();
+        grow.clear();
         body(w, model);
         if (clip == null || over < 0.01f) return posing();
         return mixed(model, clip, over, whole);
+    }
+
+    /** Round it goes, all of it at once, on the balls of its feet: they don't step. Its eyes stay where they are. */
+    private void whirls(World w, float dt) {
+        if (Float.isNaN(w.whirl)) {
+            whirling = false;
+            return;
+        }
+        float by = Mth.wrapDegrees(w.whirl - facing);
+        facing = Mth.wrapDegrees(w.whirl);
+        for (Foot f : feet) {
+            if (f.up) {
+                f.up = false;
+                f.at = w.ground.apply(f.to);
+            }
+            Vector3f d = f.at.subtract(w.at).toVector3f().rotateY(-by * Mth.DEG_TO_RAD);
+            f.at = w.at.add(d.x, d.y, d.z);
+            f.yaw += by;
+            f.since = 0;
+        }
+        float seen = headY.x + chestY.x, left = seen - by, k = Math.abs(seen) < 1 || left * seen < 0 ? 0 : Math.min(1, left / seen);
+        if (Math.abs(by) > 2 * dt) {
+            headY.x *= k;
+            chestY.x *= k;
+            headY.v = chestY.v = 0;
+        }
+        boolean fast = Math.abs(by) > 14 * dt;
+        if (fast && !whirling) {
+            // Everything that hangs off it flies out.
+            for (int i = 0; i < 2; i++) {
+                armZ[i].v += 11;
+                fore[i].v -= 5;
+            }
+            cloth.v -= 9;
+            back.v += 9;
+        }
+        if (fast) for (Foot f : feet) f.pitch += (7 - f.pitch) * Math.min(1, dt * 0.8f);
+        if (!fast && whirling) {
+            // And there it stands.
+            hipY.v -= 1.1f;
+            for (int i = 0; i < 2; i++) armZ[i].v -= 6;
+            w.step.accept(feet[by < 0 ? L : R].at, 0.9f);
+        }
+        whirling = fast;
     }
 
     private void start(World w) {
@@ -293,7 +365,7 @@ public final class Alive {
         float off = Mth.wrapDegrees(w.yaw - facing);
         waited = Math.abs(off) > 14 ? waited + h : 0;
         if (Math.abs(off) > 40 || waited > 26 || moving && Math.abs(off) > 8) turning = true;
-        if (Math.abs(off) < 3) turning = false;
+        if (Math.abs(off) < 3 || !Float.isNaN(w.whirl)) turning = false;
         if (turning) facing = Mth.wrapDegrees(facing + Mth.clamp(off * 0.16f, -11, 11) * h);
 
         habits(w, h, moving);
@@ -305,7 +377,15 @@ public final class Alive {
             weight = weight > 0 ? -some(0.7f, 1) : some(0.7f, 1);
             weightNext = some(45, 170);
         }
-        if (!planted) walk(w, at, h, fast, hurry);
+        if (w.air > 0.5f) {
+            // (There to come down on.)
+            for (int i = 0; i < 2; i++) {
+                feet[i].at = home(i, at, 1);
+                feet[i].yaw = facing + (i == L ? 1 : -1) * 14;
+                feet[i].up = false;
+                feet[i].pitch = 0;
+            }
+        } else if (!planted) walk(w, at, h, fast, hurry);
 
         // ---- The hips: over what bears them.
         Foot a = feet[L], b = feet[R];
@@ -328,7 +408,13 @@ public final class Alive {
         }
         // (Off the ground in a run it is carried on by what it had.)
         float fly = a.up && b.up ? 1.5f * hurry : 0;
-        hipY.to(-Math.max(low, room) + fly, h);
+        // (Coming down from somewhere it reaches for the ground with its feet, and doesn't go down on its haunches after them: so far, and no further.)
+        float down = Math.max(low, Math.min(room, LEGROOM));
+        hipY.to(-down + fly, h);
+        if (hipY.x < -down - SINKS) {
+            hipY.x = -down - SINKS;
+            hipY.v = Math.max(0, hipY.v);
+        }
 
         // ---- And what stands on them.
         Vector3f v = in(speed), j = in(jolt);
@@ -364,6 +450,7 @@ public final class Alive {
      */
     private void plants(World w, @Nullable PoseFrame clip, float dt) {
         planted = false;
+        if (w.air > 0.5f) return;
         for (int i = 0; i < 2; i++) {
             float[] to = plant(clip, i, Clip.POS), turn = plant(clip, i, Clip.ROT);
             if (to == null || turn == null) {
@@ -391,6 +478,15 @@ public final class Alive {
             if (down) w.step.accept(f.at, 0.8f);
             told[i] = to;
             planted = true;
+        }
+    }
+
+    /** A foot that is down is down on the ground: where it stood in the air it doesn't stay, when the rest of it comes down from there (or goes up). */
+    private void grounds(World w, float dt) {
+        for (Foot f : feet) {
+            if (f.up) continue;
+            double y = w.ground.apply(new Vec3(f.at.x, w.at.y, f.at.z)).y, off = y - f.at.y;
+            if (Math.abs(off) > 0.02) f.at = f.at.add(0, Math.abs(off) > 1.2 ? off : off * Mth.clamp(dt * 0.8f, 0, 1), 0);
         }
     }
 
@@ -695,7 +791,7 @@ public final class Alive {
     // ---- What it does when there is nothing to do.
 
     private void habits(World w, float h, boolean moving) {
-        if (w.still) {
+        if (w.still || w.minds) {
             habit = null;
             habitLen = 0;
             habitNext = Math.max(habitNext, 12);
@@ -761,7 +857,7 @@ public final class Alive {
         rot("torso", lean.x * 0.55f - PROUD - 5 * peer + 1.0f * b * deep, chestY.x - yaw * 2.1f, sway.x - tip * 1.7f);
         // (The ribs open: it is the one thing about it that never quite stops.)
         float in = 1 + 0.011f * (b + 1) * (0.8f + deep);
-        scale.put("torso", new float[] {in, 1 + (in - 1) * 0.3f, 1 + (in - 1) * 1.9f});
+        grow.put("torso", new float[] {in, 1 + (in - 1) * 0.3f, 1 + (in - 1) * 1.9f});
         float hx = headX.x + PROUD + 5 * peer, hy = headY.x + yaw * 1.1f, hz = headZ.x - sway.x * 0.5f + tip * 0.4f;
         rot("neck", hx * 0.4f, hy * 0.42f, hz * 0.38f);
         rot("head", hx * 0.6f, hy * 0.58f, hz * 0.62f);
@@ -802,6 +898,16 @@ public final class Alive {
         rot("cloth_tip", Mth.clamp(clothTip.x, -50, 50), 0, 0);
         rot("cloth_back", back.x - pitch, 0, -tip);
         rot("cloth_back_tip", Mth.clamp(backTip.x, -50, 50), 0, 0);
+        if (air <= 0) return;
+        // Nothing under them: they trail, one a little further than the other, and are never quite still.
+        float trail = Mth.clamp(in(speed).z * -70, -30, 48);
+        for (int i = 0; i < 2; i++) {
+            String n = SIDE[i];
+            float m = i == L ? 1 : -1, o = drift(0.07f, 50 + i * 3) * 6;
+            float[][] to = {{-16 + 9 * i + trail * 0.6f + o, 0, m * 5}, {38 + 16 * i + trail * 0.5f - o, 0, 0}, {-44 - o, 0, 0}};
+            String[] at = {"leg_" + n, "shin_" + n, "foot_" + n};
+            for (int b = 0; b < 3; b++) for (int a = 0; a < 3; a++) rot.get(at[b])[a] = Mth.lerp(smooth(air), rot.get(at[b])[a], to[b][a] * Mth.DEG_TO_RAD);
+        }
     }
 
     /** A leg from its hip to where its foot is; how far forward the thigh is (degrees, forward negative). */
@@ -851,7 +957,8 @@ public final class Alive {
     // ---------------------------------------------------------------- the whole of it
 
     private BbModel.Posing posing() {
-        Map<String, float[]> r = Map.copyOf(rot), p = Map.copyOf(pos), s = Map.copyOf(scale);
+        rot.putAll(more);
+        Map<String, float[]> r = Map.copyOf(rot), p = Map.copyOf(pos), s = Map.copyOf(grow);
         mouth = rot.containsKey("jaw") ? rot.get("jaw")[0] : jaw.x;
         float[] face = new float[Face.ALL];
         face[Face.LEFT] = Mth.clamp(smile[L].x, -1.1f, 1.35f);
@@ -877,7 +984,7 @@ public final class Alive {
 
             @Override
             public BbModel.@Nullable Warp warp(String bone) {
-                return Face.of(bone, face);
+                return faced ? Face.of(bone, face) : null;
             }
         };
     }
@@ -900,7 +1007,7 @@ public final class Alive {
             if (hand != null) rot.put("hand_" + s, new float[] {hand[0] * k, hand[1] * k, hand[2] * k});
             // (To go round somebody's arm it has to be more of a hand.)
             float[] big = clip.named("hand_" + s, Clip.SCALE);
-            if (big != null) scale.put("hand_" + s, new float[] {Mth.lerp(k, 1, big[0]), Mth.lerp(k, 1, big[1]), Mth.lerp(k, 1, big[2])});
+            if (big != null) grow.put("hand_" + s, new float[] {Mth.lerp(k, 1, big[0]), Mth.lerp(k, 1, big[1]), Mth.lerp(k, 1, big[2])});
         }
         if (hips) stands(model);
         return posing();

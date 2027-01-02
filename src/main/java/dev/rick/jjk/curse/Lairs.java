@@ -3,6 +3,11 @@ package dev.rick.jjk.curse;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.fx.Fx;
 import dev.rick.jjk.curse.Lair.Den;
+import dev.rick.jjk.disaster.Dagon;
+import dev.rick.jjk.disaster.Disaster;
+import dev.rick.jjk.disaster.Hanami;
+import dev.rick.jjk.disaster.Jogo;
+import dev.rick.jjk.disaster.Spoils;
 import dev.rick.jjk.firstdeath.FirstDeath;
 import dev.rick.jjk.hush.Hush;
 import dev.rick.jjk.hush.HushLairs;
@@ -13,6 +18,7 @@ import dev.rick.jjk.progression.tree.Trees;
 import dev.rick.jjk.registry.ModAttachments;
 import dev.rick.jjk.registry.ModEntities;
 import dev.rick.jjk.registry.ModSounds;
+import dev.rick.jjk.sanctum.Lessons;
 import dev.rick.jjk.sanctum.Sanctums;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -54,6 +60,7 @@ public final class Lairs {
         final Mob real;
         final List<Mob> all;
         boolean awake;
+        int waited;
 
         Stay(Mob real, List<Mob> all) {
             this.real = real;
@@ -69,8 +76,11 @@ public final class Lairs {
 
     public static void init() {
         CurtainStakeBlock.init();
+        Spoils.init();
         ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
-            if (source.getEntity() instanceof ServerPlayer p && den(dead) != null) remember(p, BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).toString());
+            Den d = den(dead);
+            if (source.getEntity() instanceof ServerPlayer p && d != null) remember(p, BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).toString());
+            if (dead instanceof Disaster it && d != null && dead.level() instanceof ServerLevel level) Spoils.won(level, it, d);
         });
     }
 
@@ -96,7 +106,7 @@ public final class Lairs {
         return "done/" + p.getStringUUID() + "/" + p.getAttachedOrElse(ModAttachments.CHARACTER, "") + "/" + what;
     }
 
-    private static void remember(ServerPlayer p, String what) {
+    public static void remember(ServerPlayer p, String what) {
         HushPlaces.so(p.level().getServer(), mark(p, what), true);
     }
 
@@ -114,9 +124,19 @@ public final class Lairs {
         return p.isAlive() && !p.isSpectator() && !FirstDeath.isNobody(p) && !Sanctums.playing(p);
     }
 
+    /** Whether {@code d} has anything to do with {@code p} by now: the disasters wait until somebody has awakened. */
+    private static boolean open(ServerPlayer p, Den d) {
+        return !d.lair.late() || Lessons.learned(p, p.getAttachedOrElse(ModAttachments.CHARACTER, ""));
+    }
+
+    /** Whether it is there for {@code p}. */
+    private static boolean waits(ServerPlayer p, Den d) {
+        return open(p, d) && !beaten(p, d.kind);
+    }
+
     /** The first of them {@code p} hasn't beaten. */
     public static @Nullable Den next(ServerPlayer p) {
-        for (Den d : Den.values()) if (!beaten(p, d.kind)) return d;
+        for (Den d : Den.values()) if (waits(p, d)) return d;
         return null;
     }
 
@@ -151,7 +171,7 @@ public final class Lairs {
         }
         if (!on()) return;
         boolean near = false;
-        for (ServerPlayer p : here) near |= d.near.holds(at.heart(), p.position()) && !beaten(p, d.kind);
+        for (ServerPlayer p : here) near |= d.near.holds(at.heart(), p.position()) && waits(p, d);
         if (stay == null) {
             if (!near || hush.getGameTime() - GONE.getOrDefault(d, -(long) EMPTY) < EMPTY || !hush.isPositionEntityTicking(BlockPos.containing(at.at(d.at)))) return;
             List<Mob> in = moves(hush, at, d);
@@ -168,7 +188,10 @@ public final class Lairs {
         }
         if (stay.awake) return;
         boolean wakes = stay.real.getHealth() < stay.real.getMaxHealth();
-        for (ServerPlayer p : here) wakes |= !p.gameMode.getGameModeForPlayer().isCreative() && d.room.holds(at.heart(), p.position()) && !beaten(p, d.kind);
+        for (ServerPlayer p : here) if (!p.gameMode.getGameModeForPlayer().isCreative() && d.room.holds(at.heart(), p.position()) && waits(p, d)) {
+            // (It lets them come right up behind it; but it doesn't wait for ever.)
+            wakes |= !(stay.real instanceof Disaster i && i.bides()) || p.distanceTo(stay.real) < 22 || (stay.waited += TICK) > 240;
+        }
         if (!wakes) {
             // (One hears him eat from a floor further up.)
             if (d == Den.KO_GUY && hush.getGameTime() % 50 < TICK) hush.playSound(null, stay.real.blockPosition(), ModSounds.get(hush.getRandom().nextInt(3) == 0 ? "ko_guy_chitter" : "ko_guy_chew"), SoundSource.HOSTILE, 1.7f, 0.9f);
@@ -185,6 +208,7 @@ public final class Lairs {
                 k.setMinds(true);
                 Fx.play(hush, "ko_near", k.getEyePosition(), Vec3.ZERO, 1, k.getId());
             }
+            case Disaster i -> i.setMinds(true);
             default -> {}
         }
     }
@@ -214,6 +238,20 @@ public final class Lairs {
                 s.setMinds(false);
                 s.setHaunts();
                 return hush.addFreshEntity(s) ? List.of(s) : List.of();
+            }
+            case JOGO, HANAMI, DAGON -> {
+                Disaster i = switch (d) {
+                    case JOGO -> new Jogo(ModEntities.JOGO, hush);
+                    case HANAMI -> new Hanami(ModEntities.HANAMI, hush);
+                    default -> new Dagon(ModEntities.DAGON, hush);
+                };
+                // (Looking the way one comes.)
+                i.snapTo(p.x, p.y, p.z, (float) Math.toDegrees(Math.atan2(p.x - at.door().getX(), at.door().getZ() - p.z)), 0);
+                i.setMinds(false);
+                // (Whoever has never seen it finds it with its back to them.)
+                for (ServerPlayer q : hush.players()) if (q.position().distanceTo(p) < ABOUT && waits(q, d) && !Disaster.seen(q, i.element())) i.bide();
+                i.home(Vec3.atBottomCenterOf(at.heart()), d == Den.DAGON ? 20 : 24);
+                return hush.addFreshEntity(i) ? List.of(i) : List.of();
             }
             default -> {
                 KoGuy k = new KoGuy(ModEntities.KO_GUY, hush);
@@ -306,9 +344,15 @@ public final class Lairs {
         // (Inside the building it is the one behind the boxes who calls, for as long as they are there to be found.)
         CALLS.put(p.getUUID(), now + (far < 120 ? every / 2 : every));
         if (Haunts.busy(hush, p) || in(d) != null && awake(d)) return;
-        String sound = d.lair == Lair.EMPTY_BUILDING ? "lost_child" : "ko_guy_chitter";
+        String sound = switch (d) { case MANNEQUIN, SHAGGY -> "lost_child"; case KO_GUY -> "ko_guy_chitter"; case JOGO -> "jogo_laugh"; case HANAMI -> "hanami_voice"; case DAGON -> "dagon_laugh"; };
         Vec3 from = in ? at.at(new double[] {-12, 13, 10.5}) : p.getEyePosition().add(to.multiply(1, 0, 1).normalize().scale(Math.min(far, 22)));
         hush.playSound(null, from.x, from.y, from.z, ModSounds.get(sound), SoundSource.AMBIENT, in ? 2.4f : 1.9f, 1);
-        if (!in) p.sendOverlayMessage(Component.literal(d.lair == Lair.EMPTY_BUILDING ? "Somewhere a child is calling for help" : "Something is chirring, a long way under the ground").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        if (!in) p.sendOverlayMessage(Component.literal(switch (d) {
+            case MANNEQUIN, SHAGGY -> "Somewhere a child is calling for help";
+            case KO_GUY -> "Something is chirring, a long way under the ground";
+            case JOGO -> "Somebody is laughing. The air smells of sulphur";
+            case HANAMI -> "A voice you can't make out, and understand all the same";
+            case DAGON -> "Something very big turns over in its water";
+        }).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 }

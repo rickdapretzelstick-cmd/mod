@@ -137,13 +137,13 @@ public class GuideTests {
         ServerPlayer p = holder(h, null, 85);
         HushPlaces.Place near = HushPlaces.nearest(hush, p.position(), true);
         h.assertTrue(near != null, "Something is still to be had");
-        h.assertTrue(Seek.picked(p) == null && Seek.goal(hush, p).name().equals(near.sanctum().title), "The nearest: " + Seek.goal(hush, p));
+        h.assertTrue(Seek.picked(p) == null && Seek.goal(hush, p).name().equals(near.title()), "The nearest: " + Seek.goal(hush, p));
         for (var t : dev.rick.jjk.firstdeath.Thought.values()) {
             Sanctum s = java.util.Arrays.stream(Sanctum.values()).filter(k -> !k.teaches && k.gives == t).findFirst().orElseThrow();
             if (HushPlaces.given(hush.getServer(), s)) continue;
             Seek.pick(p, t.id);
             Seek.Goal g = Seek.goal(hush, p);
-            h.assertTrue(Seek.picked(p) == t && g.name().equals(s.title) && g.color() == t.color, t.id + ": " + g);
+            h.assertTrue(Seek.picked(p) == t && g.name().equals(HushPlaces.find(hush, s).title()) && g.color() == t.color, t.id + ": " + g);
             h.assertTrue(g.at().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(HushPlaces.find(hush, s).heart())) < 0.01, "Where it stands");
         }
         var last = Seek.picked(p);
@@ -168,6 +168,10 @@ public class GuideTests {
         var den = dev.rick.jjk.curse.Lairs.next(p);
         Seek.Goal g = Seek.goal(hush, p);
         h.assertTrue(den != null && g != null && g.name().equals(den.lair.title), "The next curse: " + g);
+        // And once their awakening has broken, to what it is behind.
+        Lessons.broke(p, "ryu");
+        g = Seek.goal(hush, p);
+        h.assertTrue(g != null && g.name().equals(dev.rick.jjk.curse.Lair.DETENTION_CENTRE.title), "The detention centre: " + g);
         h.succeed();
     }
 
@@ -265,40 +269,52 @@ public class GuideTests {
         });
     }
 
-    /** No star: they walk into the place. The curse first (lost once: back where they stood, and only once they have been out again), and beaten it comes apart; the scene; and they stay where they are. */
+    /** They walk into the detention centre's hall. It makes its entrance, in a hall of their own; lost, they are at the door, and the next time it is only
+     * there; beaten it comes apart; the scene; the door. From then on the hall is as empty for them as it is for everybody else. */
     @GameTest(maxTicks = 3000)
     public void whoeverWalksInFacesTheFingerBearerFirst(GameTestHelper h) {
-        ServerPlayer p = holder(h, "hakari", 110);
-        Lessons.broke(p, "hakari");
+        ServerPlayer p = holder(h, "hakari", 110), none = holder(h, null, 115);
         ServerLevel hush = h.getLevel().getServer().getLevel(Hush.KEY);
+        var lairs = dev.rick.jjk.hush.HushLairs.all(hush);
+        hush.getServer().managedBlock(lairs::isDone);
         var call = HushPlaces.call(hush, Sanctum.THE_FEVER);
         hush.getServer().managedBlock(call::isDone);
-        HushPlaces.Place place = call.join();
-        ChunkPos c = ChunkPos.containing(place.heart());
-        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) hush.getChunk(c.x() + x, c.z() + z);
-        Vec3 in = Vec3.atBottomCenterOf(place.heart());
-        h.assertTrue(place.stage().sanctum().script.inside(place.stage().local(in)), "That is inside");
+        BlockPos heart = dev.rick.jjk.bearer.Chamber.heart(hush), own = dev.rick.jjk.bearer.Bout.free(hush, heart);
+        Vec3 in = Vec3.atBottomCenterOf(heart.offset(1, 0, -17)), step = Vec3.atBottomCenterOf(dev.rick.jjk.bearer.Chamber.step(heart));
+        for (BlockPos at : List.of(heart, own, call.join().heart())) {
+            ChunkPos c = ChunkPos.containing(at);
+            for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) hush.getChunk(c.x() + x, c.z() + z);
+        }
+        for (int x = -2; x <= 2; x++) for (int z = -3; z <= 2; z++) dev.rick.jjk.hush.HushBuilds.now(hush, ChunkPos.containing(heart.offset(x * 14, 0, z * 14)));
+        for (int z = -30; z < -14; z++) for (int y = 0; y < 2; y++)
+            h.assertTrue(hush.getBlockState(heart.offset(1, y, z)).getCollisionShape(hush, heart.offset(1, y, z)).isEmpty(), "One can walk in: " + z);
+        h.assertTrue(hush.getBlockState(heart.below()).isSolidRender() && hush.getBlockState(heart.offset(20, 20, 0)).isSolidRender(), "It stands");
+        none.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
         p.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
         int[] part = {0}, wait = {0};
-        boolean[] scene = {false};
+        boolean[] scene = {false}, seen = {false};
         h.onEachTick(() -> {
-            hush.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, c, 4);
+            hush.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, ChunkPos.containing(own), 4);
+            h.assertTrue(!StarCall.away(none), "Nobody else is taken anywhere");
             var b = dev.rick.jjk.bearer.Bout.of(p);
             boolean on = b != null && b.curse() != null;
             if (on) p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
             if (on) p.hasChangedDimension();
+            if (on && b.enters()) {
+                h.assertTrue(part[0] == 0, "It makes an entrance once");
+                seen[0] = true;
+                h.assertTrue(p.position().distanceTo(Vec3.atBottomCenterOf(own)) < 20 && hush.getBlockState(own.offset(1, 1, -20)).isSolidRender(), "In their own hall, its door shut");
+                return;
+            }
             if (on && part[0] == 0) {
                 part[0] = 1;
                 blow(p, b.curse(), 9999);
             } else if (part[0] == 1 && !StarCall.away(p)) {
-                h.assertTrue(Hush.is(p.level()) && p.position().distanceTo(in) < 1.5, "Back where they stood: " + p.position());
+                h.assertTrue(Hush.is(p.level()) && p.position().distanceTo(step) < 1.5, "At its door: " + p.position());
                 if (++wait[0] == 30) {
-                    part[0] = 2;
-                    p.teleportTo(hush, in.x, in.y + 100, in.z, java.util.Set.of(), 0, 0, true);
+                    part[0] = 3;
+                    p.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
                 }
-            } else if (part[0] == 2 && ++wait[0] > 50) {
-                part[0] = 3;
-                p.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
             } else if (on && part[0] == 3) {
                 part[0] = 4;
                 b.curse().setCold(true);
@@ -309,13 +325,18 @@ public class GuideTests {
                 scene[0] = true;
                 h.runAfterDelay(5, () -> Sanctums.skip(p));
             }
+            if (scene[0] && part[0] == 4 && !StarCall.away(p)) {
+                part[0] = 5;
+                wait[0] = 0;
+                h.assertTrue(Lessons.learned(p, "hakari") && p.position().distanceTo(step) < 1.5, "And they know it, and are at the door: " + p.position());
+                h.assertTrue(p.getMainHandItem().getCount() == 2, "And no star was asked for");
+                p.teleportTo(hush, in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
+            } else if (part[0] == 5) {
+                h.assertTrue(!StarCall.away(p), "There is nobody here for them any more");
+                wait[0]++;
+            }
         });
-        h.succeedWhen(() -> {
-            h.assertTrue(scene[0], "The scene: " + part[0] + " " + StarCall.away(p) + " " + p.position() + " " + state(p));
-            h.assertTrue(!StarCall.away(p) && Lessons.learned(p, "hakari"), "And they know it");
-            h.assertTrue(Hush.is(p.level()) && p.position().distanceTo(Vec3.atCenterOf(place.heart())) < 60, "Still there: " + p.position());
-            h.assertTrue(p.getMainHandItem().getCount() == 2, "And no star was asked for");
-        });
+        h.succeedWhen(() -> h.assertTrue(seen[0] && part[0] == 5 && wait[0] > 20, "Done: " + part[0] + " " + StarCall.away(p) + " " + p.position() + " " + state(p)));
     }
 
     /** What has become of their fight, for when it doesn't end. */

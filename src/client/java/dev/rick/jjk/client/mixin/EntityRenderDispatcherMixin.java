@@ -31,6 +31,12 @@ public abstract class EntityRenderDispatcherMixin {
         if (s != null) cir.setReturnValue(s);
     }
 
+    /** Whatever beast has wandered in is not in the scene one is in. */
+    @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
+    private void jjk$strays(net.minecraft.world.entity.Entity e, net.minecraft.client.renderer.culling.Frustum view, double x, double y, double z, float partial, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (e instanceof net.minecraft.world.entity.Mob && dev.rick.jjk.client.sanctum.SanctumClient.stray(e)) cir.setReturnValue(false);
+    }
+
     /** A body that is only flesh for now isn't drawn as itself (client/mahito/Flesh). */
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     private void jjk$flesh(EntityRenderState state, CameraRenderState camera, double x, double y, double z, PoseStack ps, SubmitNodeCollector c, CallbackInfo ci) {

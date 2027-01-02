@@ -17,9 +17,11 @@ final class Smear extends Faces {
     private static final float BAND = 0.06f, HALF = 0.55f, MIDDLE = 1.15f;
 
     /** How far along its front and its back are (0 where it was, 1 where it is). */
-    record Look(Path path, float front, float back, int seed) {}
+    record Look(Path path, float front, float back, int seed, float big) {}
 
     private final Look look;
+    /** How far it reaches and how high its middle is, as large as this one is. */
+    private final float half, middle;
     private final Matrix4f here;
     private final Vector3f at, way, side, p = new Vector3f();
     private final Matrix4f in;
@@ -33,6 +35,8 @@ final class Smear extends Faces {
     Smear(VertexConsumer out, Matrix4f here, Vec3 from, Look look) {
         super(out);
         this.look = look;
+        half = HALF * look.big;
+        middle = MIDDLE * look.big;
         this.here = here;
         in = new Matrix4f(here).invert();
         at = look.path.from().subtract(from).toVector3f();
@@ -56,7 +60,7 @@ final class Smear extends Faces {
                 float near = 99;
         for (int i = 0; i < 4; i++) {
             in.transformPosition(p.set(v[i][0], v[i][1], v[i][2])).sub(at);
-            float along = p.x * way.x + p.z * way.z, off = p.x * side.x + p.z * side.z, k = Mth.clamp((along + HALF) / (2 * HALF), 0, 1);
+            float along = p.x * way.x + p.z * way.z, off = p.x * side.x + p.z * side.z, k = Mth.clamp((along + half) / (2 * half), 0, 1);
             // (At its front it is all there; behind that it is drawn out, and comes to next to nothing.)
             float q = Mth.lerp(k, back, front), thin = Mth.lerp(Math.min(1, (front - back) * long_ / 2.5f), 1, 0.22f + 0.78f * (float) Math.pow(k, 0.7));
             float n = Mth.clamp(q, 0, 1) * PARTS;
@@ -65,7 +69,7 @@ final class Smear extends Faces {
             ways[a].lerp(ways[a + 1], n - a, goes).normalize();
             // (Across it, and along it, as the way turns.)
             float x = off * thin;
-            here.transformPosition(p.set(place.x - goes.z * x + goes.x * along, place.y + MIDDLE + (p.y - MIDDLE) * thin, place.z + goes.x * x + goes.z * along));
+            here.transformPosition(p.set(place.x - goes.z * x + goes.x * along, place.y + middle + (p.y - middle) * thin, place.z + goes.x * x + goes.z * along));
             to[i][0] = p.x;
             to[i][1] = p.y;
             to[i][2] = p.z;

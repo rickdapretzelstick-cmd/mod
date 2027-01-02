@@ -33,6 +33,9 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 
 ## The six
 
+(All six items rest on pedestals of their own now, and each scene plays when somebody has pulled its item out: `docs/RESTS.md`. "The item is in your hand" at the
+end of each is still so.)
+
 ### 1. The Last Lesson (Gojo's kit) · holds the blindfold
 - **Why it is here:** nothing can get close to it. A teacher of a tiny village school shut it in the one room everybody had
   already stopped trying to reach.
@@ -48,7 +51,8 @@ and still gives the item. Test: swap in another item, and the story must stop ma
 | 38-50 | It all stops a hand's width away. Now the distance is yours: one step, and you are in the room | One long orbit through hanging rock and desks |
 | 50-60 | The rings slow and open. The school is whole again; the bell rings; the item is in your hand | Close, then wide |
 
-### 2. The Old Collection (Yuji's kit) · holds the cursed finger
+### 2. The Old Collection (Yuji's kit) · where the cursed finger is remembered
+
 - **Why it is here:** a teaching collection took it in with a crate of old curios, and nobody dared unwrap it.
 - **It is a school** (the owner's word): a proper school building one walks through, the finger in its old store room. Our own school, not
   the show's.

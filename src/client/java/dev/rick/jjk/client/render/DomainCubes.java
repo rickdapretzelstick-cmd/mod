@@ -32,6 +32,10 @@ public final class DomainCubes {
     private static final Look LOVE = new Look(0xFFFFFF, 0xFF9AD6, new int[] {0xFF5DB8, 0xE8E4F0, 0xB03A86, 0x2A1430}, false, false, false);
     private static final Look MOON = new Look(0xF4FAFF, 0xA9C8EE, new int[] {0x0A1020, 0x14203A, 0x1C2C4C}, false, false, true);
 
+    private static final Look COFFIN = new Look(0xFFF3B8, 0xFF7A1E, new int[] {0x1B1012, 0x2C1A1A, 0x3A2420, 0xC8300A}, false, false, false);
+    private static final Look GROVE = new Look(0xFFFFFF, 0xFFE27A, new int[] {0x5CAB47, 0x7ECB60, 0xFFB9D4, 0xFFF6C8}, false, false, false);
+    private static final Look SHORE = new Look(0xFFFFFF, 0x8AD4FA, new int[] {0x3A92E0, 0x5AC4E8, 0xF2E1B0, 0xC4F0FF}, false, false, false);
+
     private DomainCubes() {}
 
     static Look of(String domain) {
@@ -39,6 +43,8 @@ public final class DomainCubes {
         if (dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(domain)) return GAMBLE;
         if (dev.rick.jjk.yuta.AuthenticMutualLove.ID.equals(domain)) return LOVE;
         if (dev.rick.jjk.miwa.StillMoon.ID.equals(domain)) return MOON;
+        var disaster = dev.rick.jjk.disaster.DisasterDomain.of(domain);
+        if (disaster != null) return switch (disaster.element()) { case FIRE -> COFFIN; case WOOD -> GROVE; case WATER -> SHORE; };
         return VOID;
     }
 

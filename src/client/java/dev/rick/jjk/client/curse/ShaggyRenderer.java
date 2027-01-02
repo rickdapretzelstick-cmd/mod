@@ -128,7 +128,7 @@ public class ShaggyRenderer extends EntityRenderer<Shaggy, ShaggyRenderer.State>
         b.armed = e.armed();
         b.look = who == null ? null : who.getEyePosition(partial);
         b.floor = v -> floor(level, e, v, at);
-        b.step = (v, hard) -> level.playLocalSound(v.x, v.y, v.z, net.minecraft.sounds.SoundEvents.SLIME_BLOCK_STEP, SoundSource.HOSTILE, 0.25f + 0.4f * hard, 0.7f + 0.2f * e.getRandom().nextFloat(), false);
+        b.step = (v, hard) -> level.playLocalSound(v.x, v.y, v.z, ModSounds.get("real_thud"), SoundSource.HOSTILE, 0.25f + 0.4f * hard, 0.7f + 0.2f * e.getRandom().nextFloat(), false);
         ShaggyPoses.pose(b, new ShaggyPoses.Now(mood, t, e.armed(), Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot), k.speed, ground));
         b.live(at, k.clock);
 

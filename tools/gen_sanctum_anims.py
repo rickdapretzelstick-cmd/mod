@@ -918,7 +918,23 @@ beat = lambda s, dip, **k: mix(hot, **dict(dict(head=(-4 + 12 * dip, 4 * s, 9 * 
 clip('fvr_win', 1700, [(0, sign, LIN), (120, mix(hot, chest=(16, 0, 0), head=(24, 0, 0), ra=(-40, -30, 0), rf=-100, la=(-40, 30, 0), lf=-100, rl=(-26, 0, 12), rs=44, ll=(-6, 0, -12), ls=40), OE), (320, arms(), OE), (900, arms(4), IO), (1300, beat(1, 1), IO), (1500, beat(-1, 0), IO), (1700, beat(-1, 1), IO)], hold=True, blendIn=30)
 # He is hit eight times in this, and is busy with the song. (A blow every eight ticks.)
 knock = lambda s, h: beat(s, 0.6, head=(h * 0.4, 24 * s, 12 * s), chest=(4, 12 * s, 5 * s))
-clip('fvr_takes', 2500, [k for i in range(6) for k in ((400 * i, beat(1 if i % 2 else -1, 0), IO), (400 * i + 60, knock(1 if i % 2 else -1, 10 - 16 * (i % 3 == 2)), OE), (400 * i + 230, beat(-1 if i % 2 else 1, 1), IO))] + [(2500, beat(0, 0), IO)], hold=True, blendIn=60)
+# (Thirteen of them, four ticks apart and then three: TheFever.FLURRY says which are got out of the way of, which are stopped, and which he lets in.)
+FLURRY = [(2, 'R', 'slip'), (6, 'L', 'slip'), (10, 'R', 'stop'), (14, 'K', 'stop'), (18, 'L', 'duck'), (22, 'R', 'in'), (26, 'L', 'slip'), (29, 'R', 'stop'), (32, 'L', 'in'), (35, 'R', 'slip'), (38, 'L', 'stop'), (41, 'R', 'duck'), (44, 'K', 'in')]
+_loose = dict(hot, head=(0, 0, 0), chest=(8, 0, 0), ra=(-44, 0, 18), rf=-76, la=(-44, 0, -18), lf=-76, rl=(-20, 0, 12), rs=34, ll=(12, 0, -12), ls=28)
+slip_ = lambda s: mix(_loose, head=(2, 10 * s, -22 * s), chest=(14, 26 * s, 30 * s), hips=(4, 10 * s, 10 * s), rl=(-34, 0, 18), rs=56, ll=(0, 0, -18), ls=44, x=2.0 * s)
+stop_ = lambda g: mix(_loose, head=(10, 0, 0), chest=(4 - g, 0, 0), ra=(-96, -32, 8), rf=-88, la=(-96, 32, -8), lf=-88, rs=34 + g, ls=28 + g, z=-0.1 * g)
+duck_ = mix(_loose, head=(-22, 0, 0), chest=(44, 0, 8), hips=(14, 0, 0), ra=(-50, 0, 26), rf=-70, la=(-50, 0, -26), lf=-70, rl=(-78, 0, 18), rs=108, ll=(-62, 0, -18), ls=108)
+_keys = [(0, pose(**_loose), LIN)]
+for _i, (_t, _w, _d) in enumerate(FLURRY):
+    _s = -1 if _w == 'L' else 1
+    if _d == 'stop':
+        _keys += [(50 * _t - 60, stop_(0), OE), (50 * _t, stop_(10), IE), (50 * _t + 60, stop_(5), OE)]
+    elif _d == 'in':
+        _keys += [(50 * _t - 20, pose(**_loose), IO), (50 * _t + 40, knock(_s, 10 if _w != 'K' else -16), OE)]
+    else:
+        _p = slip_(_s) if _d == 'slip' else duck_
+        _keys += [(50 * _t - 20, _p, IE), (50 * _t + 60, _p, LIN)]
+clip('fvr_takes', 2500, _keys + [(2380, beat(0, 1), OE), (2500, beat(0, 0), IO)], hold=True, blendIn=60)
 grin = lambda s=0.0: mix(hot, head=(-6 + s, 0, 20), chest=(4 + s, 0, 3), ra=(-4, 0, 16 + s), rf=-22, la=(-4, 0, -16 - s), lf=-22, up=0)
 clip('fvr_roll', 900, [(0, beat(0, 0), LIN), (180, mix(hot, head=(18, 0, -26)), IO), (330, mix(hot, head=(16, 0, 26)), IO), (450, grin(0), IO), (530, grin(6), LIN), (610, grin(0), LIN), (690, grin(6), LIN), (900, grin(0), LIN)], hold=True, blendIn=60)
 # Under it, and up: everything from the floor.
@@ -932,7 +948,8 @@ clip('fvr_kick', 1400, [(0, mix(hot, head=(-4, 0, 6)), LIN), (260, kicks(0.4), O
 clip('fvr_elbowed', 800, [(0, kicks(0.98), LIN), (70, mix(hot, head=(-46, 20, 8), chest=(-30, 16, 6), ra=(-20, 0, 60), la=(-20, 0, -60), rl=(-40, 0, 12), rs=30, ll=(16, 0, -8), ls=24), OE), (380, mix(hot, head=(-20, 8, 6), chest=(-6, 10, 4), ra=(0, 0, 30), la=(0, 0, -30), rl=(16, 0, 9), rs=26, ll=(-26, 0, -9), ls=34), IO), (800, mix(hot, head=(2, 0, 12), chest=(8, 0, 0), ra=(-40, 0, 14), rf=-80, la=(-40, 0, -14), lf=-80), IO)], hold=True, blendIn=10)
 # Blow for blow, going forward.
 jab = lambda s, out: mix(hot, head=(4, 10 * s, 0), chest=(14, -34 * s * out, 0), hips=(4, -12 * s * out, 0), ra=((-96, -14, 4) if s > 0 else (-40, -20, 8)) if out else (-50, -16, 8), rf=(-4 if s > 0 else -112) if out else -112, la=((-96, 14, -4) if s < 0 else (-40, 20, -8)) if out else (-50, 16, -8), lf=(-4 if s < 0 else -112) if out else -112, rl=(-26 * s, 0, 8), rs=30, ll=(26 * s, 0, -8), ls=30)
-loop('fvr_trade', 800, [(0, jab(1, 0), LIN), (110, jab(1, 1), OE), (260, jab(1, 1), LIN), (400, jab(-1, 0), IO), (510, jab(-1, 1), OE), (660, jab(-1, 1), LIN), (800, jab(1, 0), IO)], blendIn=60)
+# (Four in twelve ticks: his, on a guard; his, and nobody there; the other's, stopped; the other's, past his ear.)
+loop('fvr_trade', 600, [(0, jab(1, 0), LIN), (50, jab(1, 1), IE), (110, jab(1, 1), LIN), (200, jab(-1, 1), IE), (260, jab(-1, 1), LIN), (310, stop_(0), OE), (350, stop_(10), IE), (400, stop_(6), OE), (480, slip_(-1), IE), (540, slip_(-1), LIN), (600, jab(1, 0), IO)], blendIn=40)
 # A door, to the side of the head. It stays there a moment; and then it comes back round by itself.
 clip('fvr_door', 1900, [(0, jab(1, 0), LIN), (200, mix(hot, head=(2, 10, 0), chest=(4, 6, 0), ra=(-60, 0, 10), rf=-90, la=(-50, 0, -10), lf=-70), IO), (490, mix(hot, head=(2, 14, 0), chest=(4, 6, 0), ra=(-60, 0, 10), rf=-90, la=(-50, 0, -10), lf=-70), IO), (550, mix(hot, head=(10, -58, -30), chest=(10, -34, -20), hips=(0, -10, -8), ra=(-30, 0, 40), rf=-40, la=(-10, 0, -50), rl=(-6, 0, 20), rs=30, ll=(-14, 0, -2), ls=46), OE), (900, mix(hot, head=(12, -60, -30), chest=(10, -30, -16), rl=(-6, 0, 18), rs=26, ll=(-12, 0, -4), ls=36), OE), (1250, mix(hot, head=(4, -30, -14), chest=(4, -10, -6)), IO), (1550, mix(hot, head=(-4, 4, 14), chest=(0, 0, 0)), IO), (1900, mix(hot, head=(-4, 4, 14), chest=(0, 0, 0)), IO)], hold=True, blendIn=50)
 stiff = lambda s: mix(hot, head=(-30 + 8 * s, 10 * s, 8 * s), chest=(-14 + 4 * s, 4 * s, 0), ra=(-10 + 6 * s, 0, 40 + 8 * s), rf=-50 - 20 * s, la=(-10 - 6 * s, 0, -40 + 8 * s), lf=-50 + 20 * s, rl=(-4, 0, 8), rs=4, ll=(4, 0, -8), ls=4, up=0.5)
@@ -1006,7 +1023,12 @@ def dash(k):
 loop('ksh_run', 380, [(48 * i if i < 8 else 380, dash(i / 8), LIN) for i in range(9)], blendIn=50)
 hit_ = lambda s, high: mix(god, head=(2, 20 * s, 0), chest=(16, -46 * s, 0), hips=(4, -16 * s, 0), ra=((-100 - 14 * high, -20, 0) if s > 0 else (20, 0, 20)), rf=-6 if s > 0 else -110, la=((-100 - 14 * high, 20, 0) if s < 0 else (20, 0, -20)), lf=-6 if s < 0 else -110, rl=(-28 * s, 0, 8), rs=30, ll=(28 * s, 0, -8), ls=26)
 knee_ = mix(god, head=(6, 0, 0), chest=(20, -10, 0), ra=(-70, -10, 10), rf=-60, la=(-70, 10, -10), lf=-60, rl=(-104, 0, 8), rs=110, ll=(10, 0, -6), ls=12, toe=(0, 20))
-loop('ksh_flurry', 1600, [(0, hit_(-1, 0), LIN), (100, hit_(1, 1), OE), (300, hit_(1, 1), LIN), (500, hit_(-1, 0), OE), (700, hit_(-1, 0), LIN), (900, knee_, OE), (1080, knee_, LIN), (1300, hit_(1, 0), OE), (1450, hit_(1, 0), LIN), (1600, hit_(-1, 0), IO)], blendIn=50)
+_keys = [(0, hit_(-1, 0), LIN)]
+for _t, _w, _d in FLURRY:
+    _p = knee_ if _w == 'K' else hit_(1 if _w == 'R' else -1, 1 if _t % 4 else 0)
+    _wind = mix(god, head=(2, 0, 0), chest=(14, {'R': 50, 'L': -50, 'K': 0}[_w], 0), hips=(4, {'R': 20, 'L': -20, 'K': 0}[_w], 0), ra=(-20, 0, 24), rf=-120, la=(-20, 0, -24), lf=-120, rl=(-20, 0, 9), rs=36, ll=(20, 0, -9), ls=30)
+    _keys += [(max(20, 50 * _t - 75), _wind, IO), (50 * _t, _p, IE), (50 * _t + 50, _p, LIN)]
+clip('ksh_flurry', 2600, _keys + [(2500, mix(god, chest=(8, 20, 0), ra=(-50, 0, 14), rf=-90, la=(-50, 0, -14), lf=-90), IO)], hold=True, blendIn=50)
 clip('ksh_wary', 1400, [(0, hit_(1, 0), LIN), (300, mix(god, head=(0, 0, 14), chest=(6, 20, 0), ra=(-30, 0, 14), rf=-60, la=(-50, 0, -14), lf=-60, rl=(20, 0, 8), rs=24, ll=(-26, 0, -8), ls=34), IO), (880, mix(god, head=(0, 0, 14), chest=(6, 20, 0), ra=(-30, 0, 14), rf=-60, la=(-50, 0, -14), lf=-60, rl=(20, 0, 8), rs=24, ll=(-26, 0, -8), ls=34), LIN), (1150, hit_(-1, 1), OE), (1400, hit_(-1, 1), LIN)], hold=True, blendIn=60)
 skid = dict(head=(-10, 0, 0), chest=(48, 0, 0), hips=(10, 0, 0), ra=(-70, 0, 10), rf=-10, la=(20, 0, -40), lf=-30, rl=(-84, 0, 14), rs=104, ll=(10, 0, -16), ls=74)
 clip('ksh_slid', 1000, [(0, mix(skid, chest=(60, 0, 0), ra=(-90, 0, 10)), LIN), (300, pose(**skid), OE), (800, mix(skid, head=(-24, 0, 0)), IO), (1000, mix(skid, head=(-24, 0, 0), chest=(40, 0, 0)), IO)], hold=True, blendIn=20)
@@ -1015,7 +1037,9 @@ grab = reach(reach(mix(god, head=(8, 0, 0), chest=(18, -20, 0), hips=(4, 0, 0), 
 elbow = mix(god, head=(6, 30, 0), chest=(26, 62, 0), hips=(6, 20, 0), la=(-88, 40, 0), lf=-142, ra=(20, 0, 20), rf=-80, rl=(34, 0, 9), rs=16, ll=(-44, 0, -9), ls=50)
 clip('ksh_catch', 2100, [(0, dash(0.2), LIN), (260, mix(god, chest=(24, 10, 0), ra=(-40, 0, 20), rf=-50, la=(-40, 0, -20), lf=-50, rl=(-30, 0, 9), rs=50, ll=(-10, 0, -9), ls=40), IO), (500, grab, OE), (1050, grab, IO), (1200, dict(grab, chest={'rot': [6, -50, 0]}), IO), (1310, elbow, OE), (1700, elbow, OE), (2100, mix(god, chest=(10, 10, 0), ra=(-50, 0, 12), rf=-90, la=(-50, 0, -12), lf=-90), IO)], hold=True, blendIn=50)
 kjab = lambda s, out: mix(hot, head=(0, 8 * s, 0), chest=(6, -30 * s * out, 0), ra=((-96, -10, 6) if s > 0 else (-70, -34, 0)) if out else (-60, -20, 6), rf=(-6 if s > 0 else -100) if out else -110, la=((-96, 10, -6) if s < 0 else (-70, 34, 0)) if out else (-60, 20, -6), lf=(-6 if s < 0 else -100) if out else -110, rl=(20 * s, 0, 8), rs=26, ll=(-20 * s, 0, -8), ls=26)
-loop('ksh_trade', 800, [(0, kjab(-1, 1), LIN), (150, kjab(1, 0), IO), (310, kjab(1, 1), OE), (420, kjab(1, 1), LIN), (560, kjab(-1, 0), IO), (710, kjab(-1, 1), OE), (800, kjab(-1, 1), LIN)], blendIn=50)
+kstop = lambda g: mix(god, head=(8, 0, 0), chest=(4 - g, 0, 0), ra=(-96, -32, 8), rf=-88, la=(-96, 32, -8), lf=-88, rl=(20, 0, 9), rs=26 + g, ll=(-26, 0, -9), ls=34 + g)
+kslip = mix(god, head=(2, 10, -22), chest=(14, 26, 30), hips=(4, 10, 10), ra=(-50, 0, 20), rf=-90, la=(-50, 0, -20), lf=-90, rl=(-34, 0, 18), rs=56, ll=(0, 0, -18), ls=44, x=2.0)
+loop('ksh_trade', 600, [(0, kstop(0), LIN), (50, kstop(10), IE), (110, kstop(6), OE), (180, kslip, IE), (250, kslip, LIN), (300, kjab(1, 0), IO), (350, kjab(1, 1), IE), (420, kjab(1, 1), LIN), (500, kjab(-1, 1), IE), (550, kjab(-1, 1), LIN), (600, kstop(0), IO)], blendIn=40)
 # A door off its hinges, in both hands, round.
 swing0 = mix(god, head=(4, 40, 0), chest=(10, -66, 0), hips=(4, -26, 0), ra=(-80, 30, 0), rf=-40, la=(-86, -10, 0), lf=-50, rl=(-24, 0, 9), rs=30, ll=(20, 0, -9), ls=26)
 swing1 = mix(god, head=(4, -10, 0), chest=(18, 50, 0), hips=(6, 22, 0), ra=(-94, -10, 0), rf=-14, la=(-90, 30, 0), lf=-40, rl=(30, 0, 9), rs=16, ll=(-36, 0, -9), ls=44)

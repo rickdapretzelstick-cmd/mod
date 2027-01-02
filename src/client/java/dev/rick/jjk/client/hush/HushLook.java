@@ -69,6 +69,11 @@ public final class HushLook {
         asked = Mth.clamp(k, 0, 1);
     }
 
+    /** All of it, at once. */
+    public static void burst() {
+        color = colorOld = 1;
+    }
+
     public static void clear() {
         asked = color = colorOld = 0;
         Hush.sky = null;
@@ -77,7 +82,7 @@ public final class HushLook {
 
     public static boolean keeps(Entity e) {
         return e instanceof Player && !e.isInvisible() && !e.isSpectator()
-                || e instanceof dev.rick.jjk.curse.FlyHead
+                || e instanceof dev.rick.jjk.curse.FlyHead || e instanceof dev.rick.jjk.disaster.Disaster
                 // (Grey like everything else, until it has eyes.)
                 || e instanceof dev.rick.jjk.curse.Mannequin m && m.eyes()
                 || e instanceof ItemEntity i && BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getNamespace().equals(JJK.MOD_ID);
@@ -85,8 +90,18 @@ public final class HushLook {
 
     /** The mark {@code e} goes into the silhouette buffer as: how far off it is. 0: it goes grey with the rest. */
     public static int mark(Entity e, float partial) {
-        if (!keeps(e)) return 0;
-        double d = e.getPosition(partial).add(0, e.getBbHeight() / 2, 0).distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position());
+        return keeps(e) ? mark(e.getPosition(partial).add(0, e.getBbHeight() / 2, 0)) : 0;
+    }
+
+    /** As that, for the energy about a thing at {@code at}: of what is there only its own colour is kept, the {@code which}th of hush.fsh's ENERGY. */
+    public static int energy(Vec3 at, int which) {
+        int m = mark(at);
+        return m == 0 ? 0 : m | which + 1;
+    }
+
+    /** As that, for something that is only drawn, at {@code at}. */
+    public static int mark(Vec3 at) {
+        double d = at.distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position());
         return d > KEEPS ? 0 : 0xFF000000 | Mth.clamp((int) Math.round(d * 4), 1, 255) << 16;
     }
 

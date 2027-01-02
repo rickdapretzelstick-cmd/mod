@@ -246,8 +246,19 @@ public final class JJKCommand {
                                 }))))
                 .then(Commands.literal("place").executes(c -> place(c, null))
                         .then(Commands.argument("name", StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(v -> v.id), java.util.Arrays.stream(dev.rick.jjk.curse.Lair.values()).map(v -> v.id)), b))
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(v -> v.id), java.util.stream.Stream.concat(java.util.Arrays.stream(dev.rick.jjk.rest.Rest.values()).map(v -> v.id), java.util.Arrays.stream(dev.rick.jjk.curse.Lair.values()).map(v -> v.id))), b))
                                 .executes(c -> place(c, StringArgumentType.getString(c, "name")))))
+                .then(Commands.literal("marks").then(Commands.argument("name", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.rest.Rest.values()).map(v -> v.id), b))
+                        .then(Commands.argument("n", IntegerArgumentType.integer(0, dev.rick.jjk.rest.Mark.ALL)).executes(c -> {
+                            for (var r : dev.rick.jjk.rest.Rest.values()) if (r.id.equals(StringArgumentType.getString(c, "name"))) {
+                                int n = IntegerArgumentType.getInteger(c, "n");
+                                dev.rick.jjk.rest.Mark.set(c.getSource().getPlayerOrException(), r, n, false);
+                                c.getSource().sendSuccess(() -> Component.literal(r.title + " has marked you " + n + " of " + dev.rick.jjk.rest.Mark.ALL + " times, and is warm"), false);
+                                return 1;
+                            }
+                            return 0;
+                        }))))
                 .then(Commands.literal("config").then(Commands.literal("reload").executes(c -> {
                     JJKConfig.load();
                     c.getSource().sendSuccess(() -> Component.literal("Reloaded config/jjk.json"), true);
@@ -268,11 +279,11 @@ public final class JJKCommand {
         }
         dev.rick.jjk.hush.HushPlaces.Place at = null;
         if (hush != null) for (var o : dev.rick.jjk.hush.HushPlaces.all(hush).join()) {
-            if (name != null ? o.sanctum().id.equals(name) : at == null || o.heart().distToCenterSqr(p.position()) < at.heart().distToCenterSqr(p.position())) at = o;
+            if (name != null ? o.id().equals(name) : at == null || o.heart().distToCenterSqr(p.position()) < at.heart().distToCenterSqr(p.position())) at = o;
         }
         // (The place of an awakening comes to be when somebody's has broken, or when an operator asks for it.)
         if (at == null && hush != null && name != null) for (var k : dev.rick.jjk.sanctum.Sanctum.values()) {
-            if (!k.teaches || !k.id.equals(name)) continue;
+            if (!k.teaches && dev.rick.jjk.rest.Rest.of(k) == null || !k.id.equals(name)) continue;
             var call = dev.rick.jjk.hush.HushPlaces.call(hush, k);
             hush.getServer().managedBlock(call::isDone);
             at = call.isCompletedExceptionally() ? null : call.join();
@@ -281,7 +292,7 @@ public final class JJKCommand {
             c.getSource().sendFailure(Component.literal(name == null ? "Nothing stands in the Hush" : "No " + name + " stands in the Hush"));
             return 0;
         }
-        BlockPos in = at.heart().offset(0, 0, -at.sanctum().script.heart()[2] - 3);
+        BlockPos in = at.heart().offset(0, 0, -(at.rest() == null ? at.sanctum().script.heart() : at.rest().heart)[2] - 3);
         dev.rick.jjk.hush.HushBuilds.now(hush, net.minecraft.world.level.ChunkPos.containing(in));
         int y = hush.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, in.getX(), in.getZ());
         p.teleportTo(hush, in.getX() + 0.5, y, in.getZ() + 0.5, java.util.Set.of(), 0, 0, true);

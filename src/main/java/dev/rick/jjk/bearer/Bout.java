@@ -2,6 +2,7 @@ package dev.rick.jjk.bearer;
 
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.core.combat.Combat;
+import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.world.WorldRestoration;
 import dev.rick.jjk.registry.ModEntities;
 import dev.rick.jjk.util.Motion;
@@ -11,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
@@ -24,8 +26,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One player, the Finger Bearer, and a hall that can't be there (docs/FINGER_BEARER.md): the detention centre's inside, put under its corridor
- * for the fight and whole again for the next ({@code tools/gen_sanctums.py}, {@code detention_hall}). Nobody dies of it. Whoever calls one up
+ * One player, the Finger Bearer, and a hall that can't be there (docs/FINGER_BEARER.md): the detention centre's inside ({@link Chamber}), far
+ * under the ground for each who fights in it, and whole again for the next ({@code tools/gen_sanctums.py}, {@code detention}). Nobody dies of it. Whoever calls one up
  * ({@code hush/StarCall}) asks it every tick how it goes.
  */
 public final class Bout {
@@ -33,11 +35,16 @@ public final class Bout {
 
     private static final String HALL = "detention_hall";
     /** Its heart in its template; how far down it is; how far out the floor goes, and the whole of it. */
-    private static final int HEART_X = 23, HEART_Y = 4, UNDER = 46, FLOOR = 18, WHOLE = 23, HIGH = 20;
+    private static final int HEART_X = 23, HEART_Y = 4, UNDER = 46, FLOOR = 18, SLOTS = 16, GRID = 64, WHOLE = 23, HIGH = 20;
     /** You are in there a moment before it is; and, beaten, a moment longer. */
     private static final int COMES = 40, BEATEN = 45;
     /** How long there is nothing but what is left of it. */
     private static final int GONE = 60;
+
+    /** The first time anybody sees it ({@link Entrance}; {@code client/bearer/ChamberClient} has the pictures): it is there by the time the light is, at the far end. */
+    public static final int LIT = 16, GIVEN = Entrance.OVER;
+    /** Where it ends up (from the middle of the floor). */
+    public static final double AT = 4;
 
     private static final List<Bout> ALL = new ArrayList<>();
 
@@ -45,12 +52,13 @@ public final class Bout {
     private final ServerLevel level;
     private final BlockPos floor;
     @Nullable private FingerBearer curse;
-    private final boolean rises;
+    private final boolean rises, met;
     private int age, over, fell;
     private How how = How.ON;
 
-    private Bout(ServerPlayer hero, ServerLevel level, BlockPos floor, boolean rises) {
+    private Bout(ServerPlayer hero, ServerLevel level, BlockPos floor, boolean rises, boolean met) {
         this.rises = rises;
+        this.met = met;
         this.hero = hero;
         this.level = level;
         this.floor = floor;
@@ -67,7 +75,7 @@ public final class Bout {
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
             Bout b = of(e);
-            return b == null || b.over == 0 && b.fell == 0 && b.how == How.ON || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+            return b == null || b.over == 0 && b.fell == 0 && b.how == How.ON && !b.enters() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(ALL).forEach(Bout::close));
     }
@@ -82,6 +90,16 @@ public final class Bout {
     /** The middle of its floor, for a corridor with its heart there. */
     public static BlockPos under(ServerLevel level, BlockPos heart) {
         return heart.atY(Math.max(level.getMinY() + HEART_Y + 2, heart.getY() - UNDER));
+    }
+
+    /** Somewhere nobody is fighting, under the detention centre whose heart is at {@code chamber}: there are as many of its hall as are needed. Null: all of those are taken. */
+    @Nullable
+    public static BlockPos free(ServerLevel level, BlockPos chamber) {
+        for (int i = 0; i < SLOTS; i++) {
+            BlockPos at = chamber.offset((i % 4) * GRID - GRID, 0, (i / 4) * GRID - GRID).atY(level.getMinY() + HEART_Y + 2);
+            if (!busy(level, at)) return at;
+        }
+        return null;
     }
 
     public static boolean busy(ServerLevel level, BlockPos floor) {
@@ -103,9 +121,15 @@ public final class Bout {
      * {@code rises}: beaten, it gets up again (for the one scene it is in); otherwise that is the end of it. */
     @Nullable
     public static Bout open(ServerPlayer hero, ServerLevel level, BlockPos floor, boolean rises) {
+        return open(hero, level, floor, rises, true);
+    }
+
+    /** {@code met}: they know what it looks like; otherwise it makes an entrance first. */
+    @Nullable
+    public static Bout open(ServerPlayer hero, ServerLevel level, BlockPos floor, boolean rises, boolean met) {
         var template = level.getServer().getStructureTemplateManager().get(JJK.id(HALL)).orElse(null);
         if (template == null) return null;
-        Bout b = new Bout(hero, level, floor, rises);
+        Bout b = new Bout(hero, level, floor, rises, met);
         AABB all = new AABB(floor).inflate(WHOLE + 1, HIGH + 2, WHOLE + 1);
         WorldRestoration.forget(level, all);
         for (FingerBearer old : level.getEntitiesOfClass(FingerBearer.class, all)) old.discard();
@@ -127,6 +151,44 @@ public final class Bout {
     @Nullable
     public FingerBearer curse() {
         return curse;
+    }
+
+    /** Whether it is still making its entrance: nobody does anything to anybody. */
+    public boolean enters() {
+        return !met && age < GIVEN;
+    }
+
+    /** Where it is meanwhile, and what it is up to. */
+    private void entrance() {
+        Combat.state(hero).set(CombatStatus.REACHING, 4);
+        if (curse == null) return;
+        switch (age) {
+            case 1 -> curse.setMinds(false);
+            case GIVEN - 1 -> {
+                stand();
+                curse.set(FingerBearer.Mood.TAUNT, FingerBearer.Mood.TAUNT.ticks);
+                curse.setMinds(true);
+                return;
+            }
+            default -> {}
+        }
+        if (age >= GIVEN) return;
+        if (curse.mood() != FingerBearer.Mood.ARRIVE) curse.set(FingerBearer.Mood.ARRIVE, GIVEN);
+        stand();
+    }
+
+    private void stand() {
+        float yaw = Entrance.yaw(age, age < 2 ? Entrance.away(180) : curse.getYRot(), 180);
+        curse.setDeltaMovement(Vec3.ZERO);
+        curse.setPos(place(age));
+        curse.setYRot(yaw);
+        curse.setYHeadRot(yaw);
+        curse.setYBodyRot(yaw);
+    }
+
+    /** Where it is, so far into its entrance. */
+    private Vec3 place(int t) {
+        return Vec3.atBottomCenterOf(floor).add(0, 0, AT + Entrance.COMES - Entrance.PACE * Mth.clamp(t - Entrance.WALKS, 0, Entrance.STANDS - Entrance.WALKS));
     }
 
     private void lose() {
@@ -152,20 +214,25 @@ public final class Bout {
         }
         if (fell > 0) return age - fell > GONE ? end(How.WON) : How.ON;
         if (curse == null) {
-            if (age < COMES) return How.ON;
+            if (met && age < COMES) return How.ON;
             curse = ModEntities.FINGER_BEARER.create(level, EntitySpawnReason.EVENT);
             if (curse == null) return end(How.LOST);
-            Vec3 at = Vec3.atBottomCenterOf(floor.offset(0, 0, 4));
-            curse.snapTo(at.x, at.y, at.z, 180, 0);
+            Vec3 at = met ? Vec3.atBottomCenterOf(floor).add(0, 0, AT) : place(0);
+            curse.snapTo(at.x, at.y, at.z, met ? 180 : Entrance.away(180), 0);
             curse.setOnly(hero);
             curse.setPersistenceRequired();
             curse.setBeaten(() -> {
                 if (rises) end(How.WON);
                 else fell = age;
             }, rises);
+            if (!met) {
+                curse.setMinds(false);
+                curse.set(FingerBearer.Mood.ARRIVE, GIVEN);
+            }
             level.addFreshEntity(curse);
         } else if (curse.isRemoved()) return end(How.LOST);
         else if (!hall().contains(curse.position())) curse.setPos(Vec3.atBottomCenterOf(floor));
+        if (enters()) entrance();
         return how;
     }
 

@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.render.Pixels;
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.anim.PoseKeys;
 import dev.rick.jjk.client.render.Glow;
@@ -16,7 +18,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -215,7 +216,8 @@ final class SevenPalmsScene extends Scene {
     private static void sun(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s) {
         at(ps, cam, s, Vec3.ZERO);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.3f, 0.09f);
             for (int w = -4; w <= 2; w++) for (int i = 0; i < 2; i++) {
                 double x = w - 0.4 + i * 0.7, lo = 0.1, hi = 2.95, fall = 2.3;
                 float a = 0.075f;
@@ -237,19 +239,19 @@ final class SevenPalmsScene extends Scene {
         // Feet that won't hold.
         if (t >= DRAW + 12 && t < DRAW + 90 && t % 2 == 0) {
             Vec3 p = s.at(NET.at(t).add(-0.2, 0.05, rnd.nextGaussian() * 0.25));
-            level.addParticle(ParticleTypes.POOF, p.x, p.y, p.z, 0, 0.02, 0);
+            Puffs.add(level, ParticleTypes.POOF, p.x, p.y, p.z, 0, 0.02, 0);
         }
         if (at(was, t, LANDS)) for (int i = 0; i < 10; i++) {
             Vec3 p = s.at(6.4 + rnd.nextGaussian() * 0.5, 0.05, 1.9 + rnd.nextGaussian() * 0.3);
-            level.addParticle(ParticleTypes.POOF, p.x, p.y, p.z, 0.05, 0.03, 0);
+            Puffs.add(level, ParticleTypes.POOF, p.x, p.y, p.z, 0.05, 0.03, 0);
         }
         if (at(was, t, SHUT + 36)) for (int i = 0; i < 90; i++) {
             Vec3 p = s.at(18.6 + rnd.nextGaussian() * 0.7, 0.05, -12.2 + rnd.nextGaussian() * 0.6);
-            level.addParticle(i % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SPLASH, p.x, p.y, p.z, rnd.nextGaussian() * 0.12, 0.25 + rnd.nextFloat() * 0.45, rnd.nextGaussian() * 0.12);
+            Puffs.add(level, i % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SPLASH, p.x, p.y, p.z, rnd.nextGaussian() * 0.12, 0.25 + rnd.nextFloat() * 0.45, rnd.nextGaussian() * 0.12);
         }
         if (t >= ROOM && t % 5 == 0) {
             Vec3 p = s.at(rnd.nextFloat() * 6 - 4, 0.5 + rnd.nextFloat() * 2, 11.5 + rnd.nextFloat() * 4);
-            level.addParticle(ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, 0, 0);
+            Puffs.add(level, ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, 0, 0);
         }
         sounds(level, s, was, t);
     }
@@ -264,50 +266,50 @@ final class SevenPalmsScene extends Scene {
     private static void sounds(ClientLevel level, Stage s, int was, int t) {
         Vec3 me = SCRIPT.hero(t), ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
         if (t < CUT) {
-            if (t % 70 == 4) ScenePieces.play(level, s, me.x, 0, -9, SoundEvents.GENERIC_SPLASH, 0.12f, 0.5f);
-            if (t % 110 == 60) ScenePieces.play(level, s, me.x + 6, 5, -12, SoundEvents.PARROT_AMBIENT, 0.25f, 0.6f);
+            if (t % 70 == 4) ScenePieces.play(level, s, me.x, 0, -9, ModSounds.get("real_splash"), 0.12f, 0.5f);
+            if (t % 110 == 60) ScenePieces.play(level, s, me.x + 6, 5, -12, ModSounds.get("real_birds"), 0.25f, 0.6f);
         }
         boolean walking = t < SWING || t >= WALK && t < HALT || t >= BACK + 8 && t < CUT;
-        if (walking && t % 9 == 4) ScenePieces.play(level, s, me.x, 0, me.z, SoundEvents.STONE_STEP, 0.35f, 1.05f + 0.08f * (t / 9 % 2));
+        if (walking && t % 9 == 4) ScenePieces.play(level, s, me.x, 0, me.z, ModSounds.get("real_step_stone"), 0.35f, 1.05f + 0.08f * (t / 9 % 2));
         // A tune for a day off; it stops when the oar does, and comes back when they have finished being interested.
         boolean tune = t < SWING - 2 || t >= HALT && t < CUT - 8;
         if (tune && t % 8 == 0) {
             int n = TUNE[t / 8 % TUNE.length];
-            ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_GUITAR.value(), n, 0.3f);
-            if (t / 8 % 4 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), n, 0.35f);
+            ScenePieces.note(level, ear, ModSounds.get("real_note_string"), n, 0.3f);
+            if (t / 8 % 4 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), n, 0.35f);
         }
-        if (t >= CHASE + 40 && t < SWING - 6 && t % 5 == 0) ScenePieces.play(level, s, OAR.at(t).x, 0, 0.4, SoundEvents.STONE_STEP, 0.25f + 0.4f * (t - CHASE) / 140f, 0.85f);
-        if (at(was, t, SWING + 6)) ScenePieces.play(level, s, -0.6, 1.8, 0, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.7f);
+        if (t >= CHASE + 40 && t < SWING - 6 && t % 5 == 0) ScenePieces.play(level, s, OAR.at(t).x, 0, 0.4, ModSounds.get("real_step_stone"), 0.25f + 0.4f * (t - CHASE) / 140f, 0.85f);
+        if (at(was, t, SWING + 6)) ScenePieces.play(level, s, -0.6, 1.8, 0, ModSounds.get("real_whoosh"), 0.9f, 0.7f);
         if (at(was, t, STOP)) {
             mod(level, s, SHORT, "infinity_on", 0.9f, 1.1f);
             mod(level, s, SHORT, "infinity_hold", 0.6f, 1f);
         }
         if (t > STOP + 6 && t < PULL && (t - STOP) % 26 == 0) mod(level, s, SHORT, "infinity_ripple", 0.7f, 1f + 0.1f * ((t - STOP) / 26 % 3));
-        if (t > STOP + 10 && t < PULL && t % 21 == 0) ScenePieces.play(level, s, -0.8, 1.7, 0, SoundEvents.LADDER_STEP, 0.5f, 0.6f);
+        if (t > STOP + 10 && t < PULL && t % 21 == 0) ScenePieces.play(level, s, -0.8, 1.7, 0, ModSounds.get("real_step_wood"), 0.5f, 0.6f);
         if (at(was, t, HAND)) mod(level, s, me.add(0, 1.5, 0), "blue_cast", 0.6f, 1.2f);
         if (at(was, t, PULL)) mod(level, s, me.add(0, 1.4, 0), "blue_collapse", 0.7f, 1.2f);
-        if (at(was, t, LANDS - 2)) ScenePieces.play(level, s, 6, 0, 1.9, SoundEvents.PLAYER_BIG_FALL, 0.9f, 0.9f);
-        if (at(was, t, LANDS + 3)) ScenePieces.play(level, s, 1.7, 0, -1.6, SoundEvents.WOOD_FALL, 0.9f, 0.9f);
-        if (t >= NEXT && t < NEXT + 36 && t % 5 == 0) ScenePieces.play(level, s, NET.at(t).x, 0, 0, SoundEvents.STONE_STEP, 0.7f, 0.8f);
+        if (at(was, t, LANDS - 2)) ScenePieces.play(level, s, 6, 0, 1.9, ModSounds.get("real_thud"), 0.9f, 0.9f);
+        if (at(was, t, LANDS + 3)) ScenePieces.play(level, s, 1.7, 0, -1.6, ModSounds.get("real_wood_fall"), 0.9f, 0.9f);
+        if (t >= NEXT && t < NEXT + 36 && t % 5 == 0) ScenePieces.play(level, s, NET.at(t).x, 0, 0, ModSounds.get("real_step_stone"), 0.7f, 0.8f);
         if (at(was, t, DRAW - 6)) mod(level, s, POINT, "blue_spawn", 1f, 1f);
         if (at(was, t, DRAW + 14)) mod(level, s, POINT, "blue_hum", 0.9f, 1f);
         if (at(was, t, DRAW + 20)) mod(level, s, POINT, "max_blue_wind", 0.5f, 1.1f);
-        if (t >= DRAW + 20 && t < SHUT && t % 13 == 0) ScenePieces.play(level, s, POINT.x, 1, 0, t % 2 == 0 ? SoundEvents.WOOD_HIT : SoundEvents.SAND_HIT, 0.6f, 0.7f);
+        if (t >= DRAW + 20 && t < SHUT && t % 13 == 0) ScenePieces.play(level, s, POINT.x, 1, 0, t % 2 == 0 ? ModSounds.get("real_wood_knock") : ModSounds.get("real_thud"), 0.6f, 0.7f);
         if (at(was, t, SHUT)) {
             mod(level, s, POINT, "blue_collapse", 1.2f, 0.9f);
-            ScenePieces.play(level, s, POINT.x, 1, 0, SoundEvents.WIND_CHARGE_BURST.value(), 1f, 0.8f);
+            ScenePieces.play(level, s, POINT.x, 1, 0, ModSounds.get("real_wind"), 1f, 0.8f);
         }
-        if (at(was, t, SHUT + 36)) ScenePieces.play(level, s, 17, 0, -11, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.4f, 0.8f);
-        if (at(was, t, SHADES + 24)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), 17, 0.25f);
-        if (t >= FLEE && t < CUT - 16 && t % 3 == 0) ScenePieces.play(level, s, THREE.at(t).x, 0, 0, SoundEvents.STONE_STEP, 0.6f, 0.9f + 0.1f * (t % 2));
+        if (at(was, t, SHUT + 36)) ScenePieces.play(level, s, 17, 0, -11, ModSounds.get("real_splash_big"), 1.4f, 0.8f);
+        if (at(was, t, SHADES + 24)) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), 17, 0.25f);
+        if (t >= FLEE && t < CUT - 16 && t % 3 == 0) ScenePieces.play(level, s, THREE.at(t).x, 0, 0, ModSounds.get("real_step_stone"), 0.6f, 0.9f + 0.1f * (t % 2));
         // Years on.
-        if (t >= ROOM && t < END - 20 && (t - ROOM) % 30 == 6) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_HARP.value(), new int[] {5, 12, 9, 17, 14, 12, 9, 5, 12, 17}[(t - ROOM) / 30 % 10], 0.28f);
-        if (at(was, t, OFF + 14)) ScenePieces.play(level, s, 0, 1.6, 14, SoundEvents.ITEM_FRAME_REMOVE_ITEM, 0.4f, 1.6f);
-        if (at(was, t, OFF + 60)) ScenePieces.play(level, s, 1.4, 1, 13, SoundEvents.ITEM_FRAME_PLACE, 0.4f, 1.5f);
-        if (at(was, t, HELD)) ScenePieces.play(level, s, 0.8, 1, 13.4, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7f, 1.1f);
-        if (at(was, t, WRAP - 2)) ScenePieces.play(level, s, 0, 1.6, 14, SoundEvents.WOOL_PLACE, 0.7f, 1.2f);
+        if (t >= ROOM && t < END - 20 && (t - ROOM) % 30 == 6) ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), new int[] {5, 12, 9, 17, 14, 12, 9, 5, 12, 17}[(t - ROOM) / 30 % 10], 0.28f);
+        if (at(was, t, OFF + 14)) ScenePieces.play(level, s, 0, 1.6, 14, ModSounds.get("real_leather"), 0.4f, 1.6f);
+        if (at(was, t, OFF + 60)) ScenePieces.play(level, s, 1.4, 1, 13, ModSounds.get("real_leather"), 0.4f, 1.5f);
+        if (at(was, t, HELD)) ScenePieces.play(level, s, 0.8, 1, 13.4, ModSounds.get("real_leather"), 0.7f, 1.1f);
+        if (at(was, t, WRAP - 2)) ScenePieces.play(level, s, 0, 1.6, 14, ModSounds.get("real_cloth"), 0.7f, 1.2f);
         if (at(was, t, TIED)) {
-            ScenePieces.play(level, s, 0, 1.6, 14.4, SoundEvents.WOOL_BREAK, 0.6f, 1.4f);
+            ScenePieces.play(level, s, 0, 1.6, 14.4, ModSounds.get("real_cloth"), 0.6f, 1.4f);
             mod(level, s, me.add(0, 1.6, 0), "infinity_on", 0.7f, 0.9f);
         }
     }
@@ -364,7 +366,7 @@ final class SevenPalmsScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HIS = 0xFFFFC890, HERS = 0xFFBFE0FF, THEIRS = 0xFFF09080;
+    static final int HIS = 0xFFFFC890, HERS = 0xFFBFE0FF, THEIRS = 0xFFF09080;
 
     @Override
     Voice voice(int color) {

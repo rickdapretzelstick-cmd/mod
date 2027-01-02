@@ -52,6 +52,10 @@ public final class Glow {
         return com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(snippet).withLocation(dev.rick.jjk.JJK.id("pipeline/" + name)).build();
     }
 
+    /** Position and colour, see-through, hiding nothing behind it: cubes of an aura ({@link Veil}). */
+    static final RenderType VEIL = dev.rick.jjk.client.mixin.RenderTypeInvoker.jjk$create("jjk_veil",
+            net.minecraft.client.renderer.rendertype.RenderSetup.builder(depthless(net.minecraft.client.renderer.RenderPipelines.DEBUG_QUADS, "veil")).sortOnUpload().createRenderSetup());
+
     /** Alpha-blended (not additive) position-colour quads: the "ink" copy of a glow, which shows on white. */
     private static final RenderType INK = RenderTypes.debugQuads();
     /** How strongly glows drawn right now get an ink copy where they sit over Idle Death Gamble's white (0 = none). */

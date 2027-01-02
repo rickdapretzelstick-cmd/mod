@@ -1,5 +1,6 @@
 package dev.rick.jjk.hush;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.config.JJKConfig;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -14,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -96,7 +96,7 @@ public final class Talisman extends Item {
             ServerLevel to = Curtain.beyond(p.level());
             Landing.ask(to, p.position());
             Curtain.show(p.level(), p.position(), p.getId(), HushPayload.GATHER);
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.6f);
+            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.get("real_page"), SoundSource.PLAYERS, 1f, 0.6f);
         }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
@@ -123,10 +123,10 @@ public final class Talisman extends Item {
         // It smoulders in the hand, more the nearer it is to done.
         if (left % 3 == 0) {
             Vec3 hand = p.getEyePosition().add(p.getLookAngle().scale(0.55)).add(0, -0.18, 0);
-            p.level().sendParticles(left < 24 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SMOKE, hand.x, hand.y, hand.z, 1, 0.05, 0.07, 0.05, 0.004);
-            p.level().sendParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 0.6, p.getZ(), 6, 1.4, 0.5, 1.4, 0);
+            dev.rick.jjk.core.fx.Fx.puff(p.level(), null, left < 24 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SMOKE, hand.x, hand.y, hand.z, 1, 0.05, 0.07);
+            dev.rick.jjk.core.fx.Fx.puff(p.level(), null, ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 0.6, p.getZ(), 6, 1.4, 0.5);
         }
-        if (left % 20 == 0 && left < HOLD) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.9f, 0.5f + (HOLD - left) / 100f);
+        if (left % 20 == 0 && left < HOLD) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.get("real_scream_small"), SoundSource.PLAYERS, 0.9f, 0.5f + (HOLD - left) / 100f);
     }
 
     /** Ends it early; the talisman is kept. */
@@ -158,7 +158,7 @@ public final class Talisman extends Item {
             o.shrink(n);
             more -= n;
         }
-        p.level().sendParticles(ParticleTypes.SMALL_FLAME, p.getX(), p.getEyeY(), p.getZ(), 14, 0.2, 0.2, 0.2, 0.02);
+        dev.rick.jjk.core.fx.Fx.puff(p.level(), null, ParticleTypes.SMALL_FLAME, p.getX(), p.getEyeY(), p.getZ(), 14, 0.2, 0.2);
         return s;
     }
 

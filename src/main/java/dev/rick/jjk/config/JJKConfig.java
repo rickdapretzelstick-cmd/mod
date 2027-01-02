@@ -70,6 +70,7 @@ public final class JJKConfig {
     public Tree tree = new Tree();
     public Lairs lairs = new Lairs();
     public KoGuy koGuy = new KoGuy();
+    public Disasters disasters = new Disasters();
     public Shaggy shaggy = new Shaggy();
     public Mannequin mannequin = new Mannequin();
     public TheHush hush = new TheHush();
@@ -127,6 +128,19 @@ public final class JJKConfig {
         public int again = 1;
     }
 
+    /** Jogo, Hanami and Dagon, for whoever has awakened (docs/DISASTERS.md). */
+    public static class Disasters {
+        /** (A change is for those that come after it.) */
+        public double jogoHealth = 480, hanamiHealth = 560, dagonHealth = 620;
+        /** On everything they do to you. */
+        public float damage = 1f;
+        /** Whether each opens its domain once, and for how long at most (ticks). */
+        public boolean domains = true;
+        public int domainTicks = 420;
+        /** How many hearts more a fighter has for each of them they have beaten. */
+        public int hearts = 1;
+    }
+
     /** Ko-Guy, the grasshopper curse (docs/CURSES.md). Whether the two of them come, and when, is here too. */
     public static class KoGuy {
         /** For a fighter who has only just begun on their tree. (A change is for those that come after it.) */
@@ -153,6 +167,8 @@ public final class JJKConfig {
         public boolean netherStar = false;
         /** Whether the Finger Bearer stands before every fighter's awakening scene ({@code bearer/Bout}): the scene is what comes of beating it. Off: straight to the scene. */
         public boolean bearerFight = true;
+        /** How long a pedestal is cold for whoever it has just marked, in minutes; -1: till the next morning. */
+        public int markRestMinutes = -1;
     }
 
     /** The first awakening of somebody who hasn't learned it goes wrong (docs/AWAKENING_BACKFIRES.md). */
@@ -1945,6 +1961,7 @@ public final class JJKConfig {
         if (tree == null) tree = new Tree();
         if (lairs == null) lairs = new Lairs();
         if (koGuy == null) koGuy = new KoGuy();
+        if (disasters == null) disasters = new Disasters();
         if (shaggy == null) shaggy = new Shaggy();
         if (mannequin == null) mannequin = new Mannequin();
     }

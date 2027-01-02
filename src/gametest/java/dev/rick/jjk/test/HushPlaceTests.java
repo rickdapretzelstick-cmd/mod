@@ -25,8 +25,18 @@ public class HushPlaceTests {
         return h.getLevel().getServer().getLevel(Hush.KEY);
     }
 
+    /** Where a scene plays: nobody is led there, so nobody has looked it up yet. */
+    private static HushPlaces.Place scene(GameTestHelper h, Sanctum s) {
+        var call = HushPlaces.call(hush(h), s);
+        h.getLevel().getServer().managedBlock(call::isDone);
+        return call.join();
+    }
+
     private static HushPlaces.Place place(GameTestHelper h) {
-        return HushPlaces.find(hush(h), Sanctum.OLD_COLLECTION);
+        // (Where the finger is remembered; where it lies is {@link RestTests}'.)
+        var call = HushPlaces.call(hush(h), Sanctum.OLD_COLLECTION);
+        h.getLevel().getServer().managedBlock(call::isDone);
+        return call.join();
     }
 
     /** It stands in the Hush; at the same spot in the world there is nothing of it. */
@@ -71,10 +81,11 @@ public class HushPlaceTests {
         ServerLevel hush = hush(h);
         BlockPos spawn = HushPlaces.from(h.getLevel().getServer());
         var all = HushPlaces.all(hush).join();
-        h.assertTrue(all.stream().map(HushPlaces.Place::sanctum).distinct().count() == all.size(), "No kind twice");
+        h.assertTrue(all.stream().map(HushPlaces.Place::id).distinct().count() == all.size(), "No kind twice");
         for (HushPlaces.Place p : all) {
             double d = Math.sqrt(p.heart().atY(0).distSqr(spawn.atY(0)));
-            h.assertTrue(d > HushPlaces.NEAR - 40 && d < HushPlaces.FAR + 40, p.sanctum().title + " is " + (int) d + " blocks from the spawn");
+            boolean found = !p.set() && !p.sanctum().teaches;
+            h.assertTrue(found ? d > HushPlaces.NEAR - 40 && d < HushPlaces.FAR + 40 : d > HushPlaces.FAR, p.title() + " is " + (int) d + " blocks from the spawn");
             for (int gx = -1; gx < 2; gx++) for (int gz = -1; gz < 2; gz++) {
                 HushGates.Gate g = HushGates.find(hush, p.heart().getX() + gx * HushGates.CELL, p.heart().getZ() + gz * HushGates.CELL).join();
                 double off = Math.max(Math.abs(g.at().getX() - p.heart().getX()), Math.abs(g.at().getZ() - p.heart().getZ()));
@@ -104,10 +115,17 @@ public class HushPlaceTests {
         h.assertTrue(hush.getBlockState(stake).is(dev.rick.jjk.curse.CurtainStakeBlock.BLOCK), "The stake stands: " + hush.getBlockState(stake));
         double[][] stand = {{-3.5, 6, 2.5}, {-1.5, 12, 7.5}, {8.5, -16, 0.5}};
         int[] i = {0, 0};
+        // (The last three only once their fighter has awakened.)
+        for (int n = 0; n < 3; n++) dev.rick.jjk.curse.Lairs.remember(p, dens[n].kind);
+        h.assertTrue(dev.rick.jjk.curse.Lairs.next(p) == null, "Nobody is led to " + dev.rick.jjk.curse.Lairs.next(p) + " yet");
+        for (Sanctum s : Sanctum.values()) if (s.teaches && s.gives.id.equals("yuji")) p.setAttached(dev.rick.jjk.registry.ModAttachments.LESSONS, java.util.List.of(s.id));
+        h.assertTrue(dev.rick.jjk.curse.Lairs.next(p) == dev.rick.jjk.curse.Lair.Den.JOGO, "And now they are: " + dev.rick.jjk.curse.Lairs.next(p));
+        for (int n = 0; n < 3; n++) dev.rick.jjk.hush.HushPlaces.so(hush.getServer(), "done/" + p.getStringUUID() + "/yuji/" + dens[n].kind, false);
+        float life = p.getMaxHealth();
         h.onEachTick(() -> {
             if (i[0] >= dens.length) return;
             var d = dens[i[0]];
-            Vec3 to = all.get(d.lair.ordinal()).at(stand[i[0]]);
+            Vec3 to = all.get(d.lair.ordinal()).at(i[0] < stand.length ? stand[i[0]] : new double[] {0.5, 1, 0.5});
             if (i[1]++ == 0) p.teleportTo(hush, to.x, to.y, to.z, java.util.Set.of(), 0, 0, true);
             var it = dev.rick.jjk.curse.Lairs.in(d);
             if (i[1] > 400) h.fail(d + " isn't at home: " + it + " awake " + dev.rick.jjk.curse.Lairs.awake(d) + " at " + p.position().subtract(Vec3.atLowerCornerOf(all.get(d.lair.ordinal()).heart())) + " ticking " + hush.isPositionEntityTicking(BlockPos.containing(all.get(d.lair.ordinal()).at(d.at))) + " there " + hush.players().contains(p) + " nobody " + dev.rick.jjk.firstdeath.FirstDeath.isNobody(p) + " beaten " + dev.rick.jjk.curse.Lairs.beaten(p, d.kind));
@@ -116,6 +134,8 @@ public class HushPlaceTests {
             i[0]++;
             i[1] = 0;
             if (i[0] < dens.length) return;
+            // (Less what the Hush takes of them.)
+            h.assertTrue(dev.rick.jjk.disaster.Spoils.of(p).size() == 3 && p.getMaxHealth() > life + 4.9f, "A heart for each of the three: " + life + ", now " + p.getMaxHealth());
             for (var at : all) for (int x = -2; x < 3; x++) for (int z = -2; z < 3; z++) hush.setChunkForced((at.heart().getX() >> 4) + x, (at.heart().getZ() >> 4) + z, false);
             p.discard();
             h.succeed();
@@ -183,7 +203,7 @@ public class HushPlaceTests {
     /** Hakari's station: it stands, its scene ends with the ticket in hand. */
     @GameTest(maxTicks = 1500)
     public void theStationGivesTheTicket(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.EVENING_LINE);
+        HushPlaces.Place at = scene(h, Sanctum.EVENING_LINE);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -207,7 +227,7 @@ public class HushPlaceTests {
     /** Yuta's crash site: it stands, its scene ends with the ring in hand. */
     @GameTest(maxTicks = 1500)
     public void theCrashSiteGivesTheRing(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.BROKEN_MILE);
+        HushPlaces.Place at = scene(h, Sanctum.BROKEN_MILE);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -230,7 +250,7 @@ public class HushPlaceTests {
     /** The resort, where it stands: over, and the blindfold is in their hand. */
     @GameTest(maxTicks = 1500)
     public void sevenPalmsEndsWithTheBlindfold(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.SEVEN_PALMS);
+        HushPlaces.Place at = scene(h, Sanctum.SEVEN_PALMS);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -253,7 +273,7 @@ public class HushPlaceTests {
     /** The dojo, where it stands: over, and the worn sword is in their hand. */
     @GameTest(maxTicks = 1500)
     public void theStillYardEndsWithTheSword(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.STILL_YARD);
+        HushPlaces.Place at = scene(h, Sanctum.STILL_YARD);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));
@@ -276,7 +296,7 @@ public class HushPlaceTests {
     /** The diner, where it stands: over, and the comb is in their hand. */
     @GameTest(maxTicks = 1500)
     public void theLastCourseEndsWithTheComb(GameTestHelper h) {
-        HushPlaces.Place at = HushPlaces.find(hush(h), Sanctum.LAST_COURSE);
+        HushPlaces.Place at = scene(h, Sanctum.LAST_COURSE);
         var server = h.getLevel().getServer();
         HushPlaces.giveBack(server, at.sanctum());
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) HushBuilds.now(hush(h), ChunkPos.containing(at.heart().offset(x * 14, 0, z * 14)));

@@ -3,6 +3,6 @@
   "package": "dev.rick.jjk.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": ["MinecraftMixin", "CameraMixin", "EntityRendererMixin", "HumanoidModelMixin", "PlayerModelMixin", "AvatarRendererMixin", "KeyboardHandlerMixin", "SpecialModelWrapperMixin", "CursedSlotFrameMixin", "CreativeCursedSlotMixin", "FirstPersonHandsMixin", "FirstPersonRifleMixin", "FirstPersonGrabMixin", "ScopeSensitivityMixin", "GameRendererPostMixin", "ClientLevelTickMixin", "ClientClockMixin", "hush.HushWaterMixin", "hush.HushStillMixin", "hush.HushStepMixin", "hush.HushLensMixin", "hush.HushPassMixin", "hush.HushCrossingMixin", "ToastManagerMixin", "SmokeLayerMixin", "LivingEntityRendererMixin", "EntityRenderDispatcherMixin", "ImpactMaskMixin$Figures", "ImpactMaskMixin$Outline",
-    "rig.PartDefinitionAccessor", "rig.CubeDefinitionAccessor", "rig.CubeDeformationAccessor", "rig.ModelPartAccessor", "rig.PlayerModelMeshMixin", "RenderTypeInvoker", "WalkAnimationAccessor", "OwnStateMixin"],
+    "rig.PartDefinitionAccessor", "rig.CubeDefinitionAccessor", "rig.CubeDeformationAccessor", "rig.ModelPartAccessor", "rig.PlayerModelMeshMixin", "RenderTypeInvoker", "WalkAnimationAccessor", "OwnStateMixin", "ModelSmearMixin", "rig.ModelPartSmearMixin"],
   "injectors": { "defaultRequire": 1 }
 }

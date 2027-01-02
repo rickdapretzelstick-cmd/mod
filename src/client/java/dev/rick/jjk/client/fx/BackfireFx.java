@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.fx;
 
+import dev.rick.jjk.registry.ModSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.hud.GojoPresentation;
 import dev.rick.jjk.client.particle.EnergyParticle.Sprite;
@@ -12,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -181,7 +181,7 @@ public final class BackfireFx {
             }
             case "bf_choke" -> {
                 sound("ryu_granite_charge", pos, 1.2f, 0.45f);
-                vanilla(level, pos, SoundEvents.FIRE_EXTINGUISH, 1.2f, 0.6f);
+                vanilla(level, pos, ModSounds.get("real_hiss"), 1.2f, 0.6f);
                 puff(level, pos, 34, 0.22);
                 for (int k : new int[] {9, 13, 17}) later(k, () -> {
                     Vec3 at = brow(level, id);
@@ -198,7 +198,7 @@ public final class BackfireFx {
                 HAIR.put(id, h);
             }
             case "bf_whoomp" -> {
-                vanilla(level, pos, SoundEvents.FIRECHARGE_USE, 1.6f, 0.7f);
+                vanilla(level, pos, ModSounds.get("real_ignite"), 1.6f, 0.7f);
                 sound("open_fire", pos, 1.2f, 1.2f);
                 Flashes.flash(pos, 0.6f, 3.2f, FIRE, 1f, 8, now);
                 for (int i = 0; i < q(60); i++) bit(level, pos.add(randomUnit().scale(0.3)), randomUnit().scale(0.18).add(0, 0.2, 0), 0.1f + 0.16f * RNG.nextFloat(), 0xFFF0B0, 0xD03000, 14 + RNG.nextInt(12), -0.004f);
@@ -217,7 +217,7 @@ public final class BackfireFx {
                     h.out = now;
                     h.until = now + burnt;
                 }
-                vanilla(level, pos, SoundEvents.FIRE_EXTINGUISH, 1.4f, dir.x > 0 ? 1f : 0.8f);
+                vanilla(level, pos, ModSounds.get("real_hiss"), 1.4f, dir.x > 0 ? 1f : 0.8f);
                 puff(level, pos, dir.x > 0 ? 46 : 26, 0.14);
                 if (mine && s > 0) BackfireCamera.out(flatLook(level, id));
                 if (s > 0) {
@@ -255,7 +255,7 @@ public final class BackfireFx {
                 if (mine) {
                     whiteTo = now + 26;
                     // The ringing in the ears.
-                    vanilla(level, pos, SoundEvents.BELL_RESONATE, 0.9f, 2f);
+                    vanilla(level, pos, ModSounds.get("real_bell_rings"), 0.9f, 2f);
                 }
                 say(id, 44, 40, 1f, "...TOO MUCH.");
             }
@@ -299,7 +299,7 @@ public final class BackfireFx {
             }
             case "bf_lights" -> {
                 sound("idg_sealed", pos, 1.6f, 0.6f);
-                vanilla(level, pos, SoundEvents.GLASS_BREAK, 1f, 0.5f);
+                vanilla(level, pos, ModSounds.get("real_glass"), 1f, 0.5f);
                 if (mine) darkTo = now + 26;
             }
 
@@ -434,7 +434,7 @@ public final class BackfireFx {
             }
             if (now % 2 == 0) bit(level, tip.add(0, 0.4, 0), new Vec3(gauss(0.02), 0.11, gauss(0.02)), 0.2f + 0.1f * RNG.nextFloat(), SOOT, GREY, 34, -0.002f);
             if (now % 3 == 0) Flashes.flash(back.lerp(tip, 0.6).add(0, 0.2, 0), 1.0f + RNG.nextFloat() * 0.4f, FIRE, 4, now);
-            if (now % 14 == 0) vanilla(level, tip, SoundEvents.FIRE_AMBIENT, 1.6f, 1.1f);
+            if (now % 14 == 0) vanilla(level, tip, ModSounds.get("real_fire"), 1.6f, 1.1f);
         } else if (now % (now < h.out + 160 ? 4 : 14) == 0) {
             bit(level, back.lerp(tip, 0.4 + 0.6 * RNG.nextDouble()), new Vec3(gauss(0.008), 0.04, gauss(0.008)), 0.08f, GREY, SOOT, 34, -0.001f);
         }

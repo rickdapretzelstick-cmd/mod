@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.AnimLibrary;
@@ -25,7 +26,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -76,7 +76,7 @@ final class SweetestSatisfactionScene extends Scene {
 
     @Override
     List<Person> people() {
-        List<Cue> does = List.of(new Cue(0, "yto_wait"), new Cue(234, "yto_brace"), new Cue(CHARGE, "yto_run"), new Cue(438, "yto_cuts"), new Cue(562, "yto_ready"), new Cue(786, "yto_raise"), new Cue(DUST, "yto_after"));
+        List<Cue> does = List.of(new Cue(0, "yto_wait"), new Cue(234, "yto_brace"), new Cue(CHARGE, "yto_cuts"), new Cue(562, "yto_ready"), new Cue(786, "yto_raise"), new Cue(DUST, "yto_after"));
         return List.of(new Person("yuta_okkotsu", false, SweetestSatisfaction::yuta, SweetestSatisfaction::yutaYaw, does, t -> ItemStack.EMPTY));
     }
 
@@ -207,7 +207,7 @@ final class SweetestSatisfactionScene extends Scene {
         if (dust(t) > 0.01f) haze(c, ps, cam, s, face, t);
     }
 
-    private static final Object[][] DOES = {{0, "loom"}, {230, "shield"}, {ROARS - 10, "roar"}, {CHARGE, "rush"}, {SWEEP - 21, "sweep"}, {SLAM - 25, "slam"}, {SLAM + 14, "rush"}, {574, "loom"}, {790, "brace"}, {DUST, "after"}};
+    private static final Object[][] DOES = {{0, "loom"}, {230, "shield"}, {ROARS - 10, "roar"}, {CHARGE, "rush"}, {SWEEP - 10, "sweep"}, {SLAM - 20, "slam"}, {SLAM + 14, "rush"}, {574, "loom"}, {790, "brace"}, {DUST, "after"}};
 
     private static void her(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float t) {
         AnimPlayer clips = new AnimPlayer();
@@ -327,12 +327,27 @@ final class SweetestSatisfactionScene extends Scene {
         }
     }
 
+    private static final int[] STOPPED = {JAB, CROSS, BACKHAND, RIBS, RIBS2}, LANDED = {BOOT, UPPER, BUTT};
+
+    /** One cut of his, gone before it is seen: {@code way} 1 from his left, -1 from his right; {@code tip} how far over on its side it goes. */
+    private static void arc(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, float t, int hit, float high, int way, float tip) {
+        float k = t - hit + 1;
+        if (k <= 0 || k >= 7) return;
+        at(ps, cam, s, yuta(hit).add(0, high, 0));
+        ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
+        ps.rotate(new Quaternionf().rotationZ(tip));
+        // (He faces down the street, which is at -90 degrees of this.)
+        float round = Mth.clamp(k / 2.4f, 0, 1), a = 1 - Mth.clamp((k - 2.4f) / 4.6f, 0, 1), head = -1.57f + way * Mth.lerp(round, -1.7f, 1.7f), back = way * Math.max(0.05f, 2.9f * round);
+        Glow.swirl(c, ps, 1.75f, head, back, 0.16f, 1f, 0.55f, 0.88f, a, 0);
+        Glow.swirl(c, ps, 1.8f, head, back * 0.9f, 0.05f, 1, 1, 1, a, 0);
+        ps.popPose();
+    }
+
     /** Steel on arms with everything behind them; a cut that finds nobody; the road, under her hands. */
     private static void blows(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s, Quaternionf face, float t) {
-        Vec3 met = SCRIPT.hero(t).add(0, 1.72, 0.55);
-        if (t < 474) {
-            at(ps, cam, s, met);
-            burst(c, ps, face, t - CLASH, 1.1f, PALE[0], PALE[1], PALE[2]);
+        if (t < OFF + 2 || t >= OVER && t < BUTT) {
+            at(ps, cam, s, SCRIPT.hero(t).add(0, 1.72, 0.55));
+            burst(c, ps, face, t - (t < OVER ? CLASH : OVER), 1.1f, PALE[0], PALE[1], PALE[2]);
             Random q = new Random((long) (t / 2) * 7);
             Glow.halo(c, ps, face, 0.35f + 0.15f * q.nextFloat(), PALE[0], PALE[1], PALE[2], 0.55f);
             for (int i = 0; i < 4; i++) {
@@ -341,21 +356,32 @@ final class SweetestSatisfactionScene extends Scene {
             }
             ps.popPose();
         }
-        float k = t - SLASH + 1;
-        if (k > 0 && k < 9) {
-            // (It comes round from his left at the height of a throat.)
-            at(ps, cam, s, yuta(SLASH).add(0, 0.95, 0));
-            ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-            float round = Mth.clamp(k / 5, 0, 1), a = 1 - Mth.clamp((k - 4) / 5, 0, 1);
-            Glow.swirl(c, ps, 1.75f, Mth.lerp(round, 0.15f, -3.3f), -Math.max(0.05f, 2.7f * round), 0.16f, 1f, 0.55f, 0.88f, a, 0);
-            Glow.swirl(c, ps, 1.8f, Mth.lerp(round, 0.15f, -3.3f), -Math.max(0.05f, 2.4f * round), 0.05f, 1, 1, 1, a, 0);
+        // What his edge draws: across, back, at the throat, up, and round at the legs.
+        arc(c, ps, cam, s, t, CUT, 1.05f, -1, 0);
+        arc(c, ps, cam, s, t, BACKCUT, 1.25f, 1, 0);
+        arc(c, ps, cam, s, t, SLASH, 1.1f, -1, 0);
+        arc(c, ps, cam, s, t, RISE, 1.1f, 1, 1.25f);
+        arc(c, ps, cam, s, t, REAP, 0.35f, -1, 0);
+        // And what is stopped, and what isn't.
+        for (int hit : STOPPED) if (t >= hit && t < hit + 8) {
+            at(ps, cam, s, hit == BACKHAND ? SCRIPT.hero(hit).add(0.45, 1.4, 0) : SCRIPT.hero(hit).lerp(yuta(hit), 0.55).add(0, hit == JAB || hit == CROSS ? 1.35 : 1.05, 0));
+            burst(c, ps, face, (t - hit) * 1.3f, hit == BACKHAND ? 1f : 0.6f, PALE[0], PALE[1], PALE[2]);
             ps.popPose();
         }
-        float w = t - SWEEP + 2;
-        if (w > 0 && w < 10) {
-            at(ps, cam, s, rika(SWEEP).add(0, 1.62, 0));
+        for (int hit : LANDED) if (t >= hit && t < hit + 9) {
+            at(ps, cam, s, SCRIPT.hero(hit).lerp(yuta(hit), 0.6).add(0, hit == BOOT ? 1.0 : 1.55, 0));
+            burst(c, ps, face, t - hit, 1.3f, 1f, 0.86f, 0.6f);
+            // (Across the way he goes.)
+            ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())).rotateX(hit == UPPER ? 0.9f : 1.57f));
+            Glow.airRing(c, ps, 0.2f + 1.3f * (1 - (float) Math.exp(-(t - hit) / 3)), 0.14f, 0.95f, 0.95f, 1f, 0.7f * (1 - (t - hit) / 9), hit);
+            ps.popPose();
+        }
+        for (int hit : new int[] {SWEEP, HOOK}) {
+            float w = t - hit + 2;
+            if (w <= 0 || w >= 9) continue;
+            at(ps, cam, s, rika(hit).add(0, 1.62, 0));
             ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-            float round = Mth.clamp(w / 5, 0, 1), a = 0.55f * (1 - Mth.clamp((w - 4) / 6, 0, 1));
+            float round = Mth.clamp(w / 3, 0, 1), a = 0.55f * (1 - Mth.clamp((w - 3) / 6, 0, 1));
             for (int i = 0; i < 3; i++) {
                 Glow.swirl(c, ps, 1.9f + 0.25f * i, Mth.lerp(round, 0.1f, 3.2f), Math.max(0.05f, 2.4f * round), 0.2f, 0.9f, 0.92f, 1f, a, 0);
                 ps.translate(0, 0.14, 0);
@@ -585,7 +611,7 @@ final class SweetestSatisfactionScene extends Scene {
         Random q = new Random(t * 91L);
         Vec3 me = SCRIPT.hero(t), him = yuta(t), her = rika(t);
         // A city with nobody in it.
-        if (t < DRAWS && t % 50 == 6) ScenePieces.play(level, s, 0, 8, 10, SoundEvents.ELYTRA_FLYING, 0.10f, 0.5f);
+        if (t < DRAWS && t % 50 == 6) ScenePieces.play(level, s, 0, 8, 10, ModSounds.get("real_wind"), 0.10f, 0.5f);
         if (at(was, t, 20)) mod(level, s, her, "rika_voice", 0.5f, 0.75f);
         if (at(was, t, 80)) mod(level, s, me, "ryu_comb", 0.9f, 1f);
         if (at(was, t, 183)) ScenePieces.play(level, s, him.x, 1, him.z, ModSounds.get("miwa_draw"), 0.7f, 1.1f);
@@ -598,11 +624,11 @@ final class SweetestSatisfactionScene extends Scene {
         if (at(was, t, SHIELD - 8)) mod(level, s, her, "rika_move", 1f, 0.9f);
         if (at(was, t, SHIELD)) mod(level, s, her, "ryu_granite_hit", 1f, 0.8f);
         if (t >= SHIELD && t < BURSTS) {
-            if (t % 9 == 0) ScenePieces.play(level, s, 0, 2, 5, SoundEvents.TRIDENT_THUNDER.value(), 0.35f, 1.6f);
+            if (t % 9 == 0) ScenePieces.play(level, s, 0, 2, 5, ModSounds.get("real_thunder"), 0.35f, 1.6f);
             for (int i = 0; i < 2; i++) fling(new Vec3(3 * (q.nextDouble() - 0.5), 0.2, 4 + 2 * q.nextDouble()), new Vec3((q.nextBoolean() ? 1 : -1) * (0.12 + 0.2 * q.nextDouble()), 0.2 + 0.2 * q.nextDouble(), 0.1 + 0.25 * q.nextDouble()), BITS[q.nextInt(BITS.length)], 0.14f + 0.2f * q.nextFloat(), t, q);
         }
         if (at(was, t, BURSTS)) {
-            ScenePieces.play(level, s, 0, 1, 5, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.7f);
+            ScenePieces.play(level, s, 0, 1, 5, ModSounds.get("real_boom"), 1f, 0.7f);
             mod(level, s, her, "ryu_ult_hit", 0.9f, 1.1f);
             for (int side = -1; side <= 1; side += 2) bowl(level, s, side * 3.4, 4.6, 2.1, 1, t);
             for (int i = 0; i < 46; i++) {
@@ -612,23 +638,37 @@ final class SweetestSatisfactionScene extends Scene {
             for (int z = -6; z <= 4; z += 5) lamp(level, s, 0, 3, z, 0);
             for (int z = -3; z <= 13; z++) panes(level, s, z, 0.1, t);
         }
-        if (at(was, t, BURSTS + 12)) ScenePieces.play(level, s, 4, 0, 6, SoundEvents.GRAVEL_FALL, 1f, 0.6f);
+        if (at(was, t, BURSTS + 12)) ScenePieces.play(level, s, 4, 0, 6, ModSounds.get("real_gravel"), 1f, 0.6f);
         if (at(was, t, ROARS + 6)) mod(level, s, her, "rika_voice", 1.3f, 0.7f);
         // Both of them.
         if (at(was, t, CHARGE)) mod(level, s, her, "rika_move", 1f, 1.1f);
-        if (t >= CHARGE && t < CLASH && t % 5 == 0) ScenePieces.play(level, s, him.x, 0, him.z, SoundEvents.STONE_STEP, 0.7f, 1.2f);
-        if (at(was, t, CLASH)) {
-            mod(level, s, me, "clash_hit", 1f, 1f);
-            ScenePieces.play(level, s, 0, 1, -8, SoundEvents.ANVIL_LAND, 0.6f, 1.5f);
+        for (int go : new int[] {DASH, SLASH - 5, REAP - 4}) if (at(was, t, go)) {
+            mod(level, s, him, "surge_dash", 0.9f, 1.2f);
+            ScenePieces.play(level, s, him.x, 0, him.z, ModSounds.get("real_gravel"), 0.7f, 1.3f);
+            for (int i = 0; i < 10; i++) fling(him.add(q.nextDouble() - 0.5, 0.1, q.nextDouble() - 0.5), new Vec3(0.12 * (q.nextDouble() - 0.5), 0.1 + 0.15 * q.nextDouble(), 0.1 + 0.2 * q.nextDouble()), BITS[q.nextInt(BITS.length)], 0.08f + 0.14f * q.nextFloat(), t, q);
         }
-        if (t > CLASH && t < 470 && t % 6 == 0) ScenePieces.play(level, s, 0, 1, -8, SoundEvents.GRINDSTONE_USE, 0.25f, 1.6f);
-        if (at(was, t, SWEEP - 3)) mod(level, s, me, "rika_haymaker", 0.9f, 1f);
-        if (at(was, t, SWEEP)) mod(level, s, me, "ryu_dodge", 1f, 0.9f);
-        if (at(was, t, SLASH - 1)) mod(level, s, me, "resolute_slash", 0.8f, 1.1f);
-        if (at(was, t, SLASH + 1)) mod(level, s, me, "ryu_weave", 1f, 1f);
-        if (at(was, t, SLAM - 9)) mod(level, s, me, "ryu_dodge", 0.9f, 1.1f);
+        for (int met : new int[] {CLASH, OVER}) if (at(was, t, met)) {
+            mod(level, s, me, "clash_hit", 1f, met == CLASH ? 1f : 1.15f);
+            ScenePieces.play(level, s, 0, 1, -8, ModSounds.get("real_metal_heavy"), 0.6f, 1.5f);
+        }
+        if (at(was, t, CLASH + 2)) ScenePieces.play(level, s, 0, 1, -8, ModSounds.get("real_slide_stone"), 0.4f, 1.6f);
+        for (int cut : new int[] {CUT, BACKCUT, THRUST, SLASH, RISE, REAP}) if (at(was, t, cut - 1)) {
+            mod(level, s, me, "resolute_slash", 0.7f, 1.05f + 0.06f * (cut % 4));
+            mod(level, s, me, cut % 8 == 0 ? "ryu_dodge" : "ryu_weave", 0.8f, 1.15f);
+        }
+        for (int hit : STOPPED) if (at(was, t, hit)) {
+            mod(level, s, me, hit == BACKHAND ? "kit_hit_heavy" : "kit_hit_light", 1f, 1f + 0.05f * (hit % 3));
+            ScenePieces.play(level, s, 0, 1, -7, ModSounds.get(hit == BACKHAND ? "real_slide_stone" : "real_metal"), 0.5f, 1.5f);
+        }
+        for (int hit : LANDED) if (at(was, t, hit)) {
+            mod(level, s, me, hit == UPPER ? "kit_uppercut" : "kit_crush", 1f, 0.95f);
+            mod(level, s, me, "kit_hit_heavy", 0.9f, 0.85f);
+        }
+        for (int down : new int[] {BOOT + 6, UPPER + 7, BUTT + 5}) if (at(was, t, down)) ScenePieces.play(level, s, him.x, 0, him.z, ModSounds.get("real_gravel"), 0.8f, 0.9f);
+        for (int arm : new int[] {SWEEP, BACKHAND, HOOK}) if (at(was, t, arm - 2)) mod(level, s, me, "rika_haymaker", 0.9f, arm == HOOK ? 1.15f : 1f);
+        if (at(was, t, SWEEP) || at(was, t, HOOK) || at(was, t, SLAM - 6)) mod(level, s, me, "ryu_dodge", 1f, 1f);
         if (at(was, t, SLAM)) {
-            ScenePieces.play(level, s, 0, 0, -9, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.9f);
+            ScenePieces.play(level, s, 0, 0, -9, ModSounds.get("real_boom"), 0.8f, 0.9f);
             mod(level, s, new Vec3(0, 0, -9), "ryu_after_slam", 1f, 0.8f);
             bowl(level, s, 0, -9, 2.4, 2, t);
             for (int i = 0; i < 26; i++) {
@@ -640,7 +680,7 @@ final class SweetestSatisfactionScene extends Scene {
         // Back; down; and in.
         if (at(was, t, LEAP)) mod(level, s, me, "ryu_after_dash", 1f, 1f);
         for (int hit : new int[] {LANDS, STAMP, STAMP2}) if (at(was, t, hit)) {
-            ScenePieces.play(level, s, 0, 0, BACK, SoundEvents.DEEPSLATE_BREAK, 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 0, BACK, ModSounds.get("real_stone_break"), 1f, 0.5f);
             mod(level, s, me, "ryu_after_slam", hit == LANDS ? 1f : 0.7f, hit == LANDS ? 0.9f : 1.1f);
             for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
                 double d = Math.hypot(x, z);
@@ -649,13 +689,13 @@ final class SweetestSatisfactionScene extends Scene {
             for (int i = 0; i < 24; i++) {
                 double a = r.nextDouble() * 6.283;
                 Vec3 p = s.at(1.2 * Math.cos(a), 0.1, BACK + 1.2 * Math.sin(a));
-                level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, 0.16 * Math.cos(a), 0.03, 0.16 * Math.sin(a));
+                Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, 0.16 * Math.cos(a), 0.03, 0.16 * Math.sin(a));
             }
         }
         if (at(was, t, STAMP2 + 6)) mod(level, s, me, "ryu_ult_start", 1f, 1f);
         if (at(was, t, POWER)) {
             mod(level, s, me, "ryu_invited_full_charge", 1f, 0.7f);
-            ScenePieces.play(level, s, 0, 2, BACK, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 0.7f);
+            ScenePieces.play(level, s, 0, 2, BACK, ModSounds.get("real_thunder"), 0.8f, 0.7f);
             for (int z = (int) BACK - 8; z <= BACK + 12; z++) panes(level, s, z, 0, t);
         }
         if (t >= STAMP2 && t < LOOSE) {
@@ -668,7 +708,7 @@ final class SweetestSatisfactionScene extends Scene {
             }
         }
         if (at(was, t, SPHERE)) mod(level, s, me, "tlb_charge", 1f, 0.85f);
-        if (t >= SPHERE && t < LOOSE - 10 && (t - SPHERE) % 14 == 0) ScenePieces.play(level, s, 0, 1, BACK, SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.8f + 0.005f * (t - SPHERE));
+        if (t >= SPHERE && t < LOOSE - 10 && (t - SPHERE) % 14 == 0) ScenePieces.play(level, s, 0, 1, BACK, ModSounds.get("real_heart"), 0.9f, 0.8f + 0.005f * (t - SPHERE));
         // The last of it.
         if (at(was, t, MEETS - 4)) {
             mod(level, s, him, "true_love_start", 1.1f, 1f);
@@ -687,7 +727,7 @@ final class SweetestSatisfactionScene extends Scene {
         if (at(was, t, LOOSE)) {
             mod(level, s, me, "ryu_ult_fire", 1.2f, 1f);
             mod(level, s, me, "ripple_bomb", 1f, 0.6f);
-            ScenePieces.play(level, s, 0, 2, BACK, SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, 2, BACK, ModSounds.get("real_thunder"), 1f, 0.6f);
             for (int z = -16; z <= 1; z += 4) lamp(level, s, 0, 4, z, 15);
         }
         if (t >= LOOSE && t <= MEETS) for (int n = (t - LOOSE) * 4; n < (t - LOOSE) * 4 + 4 && n < 19; n++) {
@@ -706,28 +746,28 @@ final class SweetestSatisfactionScene extends Scene {
             mod(level, s, meeting(t), "ryu_granite_hit", 1.2f, 0.7f);
         }
         if (t >= MEETS && t < DUST) {
-            if (t > BREAKS && (t - BREAKS) % 9 == 0) ScenePieces.play(level, s, (t / 9 % 2 * 2 - 1) * 12, 4, -10 + q.nextInt(8), SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 0.5f + 0.3f * q.nextFloat());
+            if (t > BREAKS && (t - BREAKS) % 9 == 0) ScenePieces.play(level, s, (t / 9 % 2 * 2 - 1) * 12, 4, -10 + q.nextInt(8), ModSounds.get("real_boom"), 0.9f, 0.5f + 0.3f * q.nextFloat());
             through(level, s, t, q);
             // What their heels do to the road.
             for (int x : new int[] {-1, 0, 2}) SanctumClient.set(level, s, x, -1, (int) Math.round(him.z + 0.4), Blocks.COBBLED_DEEPSLATE.defaultBlockState());
             for (int i = 0; i < 4; i++) {
                 double z = -16 + 17 * r.nextDouble(), side = r.nextBoolean() ? 1 : -1;
                 Vec3 p = s.at(side * 3, 0.2, z), v = s.at(new Vec3(side, 0, 0.6)).subtract(s.at(Vec3.ZERO));
-                level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, v.x * 0.3, 0.1, v.z * 0.3);
+                Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, v.x * 0.3, 0.1, v.z * 0.3);
             }
         }
         if (at(was, t, DUST - 14)) {
-            ScenePieces.play(level, s, 0, 1, BACK, SoundEvents.BEACON_DEACTIVATE, 0.8f, 0.6f);
+            ScenePieces.play(level, s, 0, 1, BACK, ModSounds.get("real_fall"), 0.8f, 0.6f);
             for (int z = -16; z <= 1; z += 4) lamp(level, s, 0, 4, z, 0);
             lamp(level, s, 0, 3, (int) BACK + 2, 0);
         }
-        if (t > DUST - 10 && t < CLEARS + 40 && t % 13 == 0) ScenePieces.play(level, s, q.nextInt(20) - 10, 2, 5 + q.nextInt(24), q.nextBoolean() ? SoundEvents.GRAVEL_FALL : SoundEvents.STONE_BREAK, 0.6f, 0.5f + 0.3f * q.nextFloat());
+        if (t > DUST - 10 && t < CLEARS + 40 && t % 13 == 0) ScenePieces.play(level, s, q.nextInt(20) - 10, 2, 5 + q.nextInt(24), q.nextBoolean() ? ModSounds.get("real_gravel") : ModSounds.get("real_stone_break"), 0.6f, 0.5f + 0.3f * q.nextFloat());
         if (t >= DUST && t < END - 30 && t % 2 == 0) {
             Vec3 p = s.at(-8 + 16 * r.nextDouble(), 0.2 + r.nextDouble(), -10 + 40 * r.nextDouble());
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.01, 0.02, 0);
+            Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.01, 0.02, 0);
             // (And the hair smokes, a little.)
             Vec3 h = s.at(me.add(0, 2.0, 0.35));
-            if (t < SECONDS && t % 6 == 0) level.addParticle(ParticleTypes.SMOKE, h.x, h.y, h.z, 0, 0.03, 0.01);
+            if (t < SECONDS && t % 6 == 0) Puffs.add(level, ParticleTypes.SMOKE, h.x, h.y, h.z, 0, 0.03, 0.01);
         }
         if (at(was, t, 1040)) ScenePieces.play(level, s, him.x, 1, him.z, ModSounds.get("resolute_slash"), 0.3f, 1.4f);
         if (at(was, t, HIPS + 4)) mod(level, s, me, "ryu_sweet", 0.9f, 1f);
@@ -759,8 +799,8 @@ final class SweetestSatisfactionScene extends Scene {
                 for (int y = low; y < Math.min(27, low + (lap == 2 ? 16 : 8 + q.nextInt(4))); y++) smash(level, s, side * x, y, z, new Vec3(-side * (0.05 + 0.15 * q.nextDouble()), -0.05, 0), 0.10f, t, q);
             }
             Vec3 p = s.at(side * x, 2 + 8 * q.nextDouble(), z0);
-            for (int i = 0; i < 3; i++) level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x + q.nextGaussian(), p.y + q.nextGaussian(), p.z + q.nextGaussian(), 0, 0.01, 0);
-            if (t % 3 == 0) level.addParticle(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 0, 0);
+            for (int i = 0; i < 3; i++) Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x + q.nextGaussian(), p.y + q.nextGaussian(), p.z + q.nextGaussian(), 0, 0.01, 0);
+            if (t % 3 == 0) Puffs.add(level, ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 0, 0);
         }
     }
 
@@ -797,11 +837,14 @@ final class SweetestSatisfactionScene extends Scene {
         cut.to(ROARS + 32, 58, k -> cut.f(shook(v(2.8, 0.6, -0.4), k, k > 0.3 ? 0.04 : 0), v(0.1, 2.8 + 0.3 * k, 5.6)));
         cut.to(CHARGE, 30, k -> cut.f(v(1.7 - 0.2 * k, 1.45, -5.0), v(0, 1.5, -8.2)));
         // The run, beside him; onto the arms; what is behind; under; back; out.
-        cut.to(CLASH - 14, 56, k -> cut.f(v(4.0, 1.0, 5.0 - 11.0 * k), v(-0.6, 1.4, 7.6 - 10.5 * k)));
-        cut.to(CLASH + 6, 50, k -> cut.f(shook(v(4.4 - 0.4 * k, 1.35, -6.4), k, k > 0.7 ? 0.10 : 0), v(-0.2, 1.4, -7.4)));
-        cut.to(472, 48, k -> cut.f(shook(v(1.9, 1.55, -4.6), k, 0.015), v(-0.5, 2.0 + 0.3 * k, -10)));
-        cut.to(SWEEP + 9, 58, k -> cut.f(shook(v(4.6 - 0.3 * k, 1.15, -8.2), k, k > 0.6 ? 0.05 : 0), v(-0.1, 1.5, -9.6)));
-        cut.to(SLASH + 12, 48, k -> cut.f(v(3.5 - 0.2 * k, 1.25, -8.0), v(-0.1, 1.05, -8.2)));
+        cut.to(DASH, 46, k -> cut.f(v(2.0 - 0.2 * k, 0.8, 5.4), v(0.2, 1.0, 8.5)));
+        cut.to(OFF + 1, 58, k -> cut.f(shook(v(5.4 - 0.9 * k, 1.35, -4.4 - 1.5 * k), k, k > 0.36 ? 0.10 * (1.36 - k) : 0), v(-0.2, 1.35, -2.4 - 5.0 * ease(Math.min(1, k * 2.2)))));
+        cut.to(BOOT - 1, 54, k -> cut.f(shook(v(3.7 + 0.2 * k, 1.35, -6.7), k, 0.02 + 0.03 * k), v(-0.1, 1.25, -7.7)));
+        cut.to(SWEEP - 5, 62, k -> cut.f(shook(v(4.6, 1.2, -5.0 + 0.8 * k), k, 0.12 * (1 - k)), v(-0.2, 1.25, -7.0 + 3.4 * ease(k))));
+        cut.to(SLASH - 4, 60, k -> cut.f(shook(v(4.7 - 0.3 * k, 1.15, -7.8), k, k > 0.3 ? 0.06 : 0), v(-0.1, 1.45, -9.3)));
+        cut.to(UPPER - 1, 54, k -> cut.f(shook(v(3.8 - 0.2 * k, 1.2, -6.9), k, 0.02 + 0.03 * k), v(-0.1, 1.2, -7.7)));
+        cut.to(REAP - 5, 62, k -> cut.f(shook(v(4.6, 0.8, -5.2), k, 0.14 * (1 - k)), v(-0.1, 1.5 + 0.8 * Math.sin(3 * k), -7.0 + 3.2 * ease(k))));
+        cut.to(BUTT + 5, 58, k -> cut.f(shook(v(4.5 - 0.3 * k, 1.25, -6.6), k, 0.04), v(-0.1, 1.3, -8.3)));
         cut.to(SLAM + 8, 60, k -> cut.f(shook(v(4.4, 1.3, -4.6), k, k > 0.72 ? 0.14 : 0), v(-0.9, 1.9, -9.6)));
         cut.to(LAUGH + 26, 40, k -> cut.f(v(0.4, 1.75, -5.0), v(-2.5, 1.2 + 0.15 * k, -8.4)));
         cut.to(LEAP - 4, 46, k -> cut.f(v(1.6 + 0.8 * k, 1.3 + 0.3 * k, -11.8 - 1.0 * k), v(-1.6, 1.6, -5)));

@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.render.Pixels;
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.rick.jjk.JJK;
@@ -28,7 +30,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -56,6 +57,8 @@ final class BrokenMileScene extends Scene {
     /** The van (tools/gen_van.py): its paint, and its lamps. */
     private static final RenderType PAINT = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/van.png")),
             SHINE = RenderTypes.entityTranslucentEmissive(JJK.id("textures/entity/sanctum/van_glow.png")),
+            CUBES = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/voxel_van.png")),
+            CUBES_SHINE = RenderTypes.entityTranslucentEmissive(JJK.id("textures/entity/sanctum/voxel_van_glow.png")),
             RIKA = RenderTypes.entityCutout(RikaRenderer.TEXTURE),
             SHADOW = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/two_shadows.png"));
     /** The lanterns, from the nearest to where they kneel outward; the third is the last one, across the road. */
@@ -101,7 +104,9 @@ final class BrokenMileScene extends Scene {
     }
 
     private static void drawVan(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, Vec3 at, float turn, float t) {
-        SceneMesh m = SceneMesh.get("van");
+        boolean cubes = dev.rick.jjk.client.fx.Voxels.on();
+        SceneMesh m = SceneMesh.get(cubes ? "voxel_van" : "van");
+        RenderType paint = cubes ? CUBES : PAINT, shine = cubes ? CUBES_SHINE : SHINE;
         BlockPos p = BlockPos.containing(s.at(at.add(0, 1.4, 0)));
         int light = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, p), level.getBrightness(LightLayer.SKY, p));
         Vec3 o = s.at(at);
@@ -110,20 +115,20 @@ final class BrokenMileScene extends Scene {
         ps.pushPose();
         ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw() - turn)).rotateX(t >= ROLL ? LEAN : 0).rotateZ(rock));
-        c.submitCustomGeometry(ps, PAINT, (pose, b) -> m.put(pose, b, "van", SceneMesh.OUT, 0, false, 99, i -> light));
-        c.submitCustomGeometry(ps, SHINE, (pose, b) -> {
+        c.submitCustomGeometry(ps, paint, (pose, b) -> m.put(pose, b, "van", SceneMesh.OUT, 0, false, 99, i -> light));
+        c.submitCustomGeometry(ps, shine, (pose, b) -> {
             m.put(pose, b, "van", SceneMesh.LIT, 0, false, 99, i -> light);
         });
         // (Where one looks from, as the van has it.)
         double a = Math.toRadians(s.yaw() + turn), dx = cam.x - o.x, dz = cam.z - o.z;
         Vec3 eye = new Vec3(dx * Math.cos(a) + dz * Math.sin(a), cam.y - o.y, -dx * Math.sin(a) + dz * Math.cos(a));
         // (Not the game's lightning: that hides whatever light or shadow is drawn behind it later.)
-        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (pose, b) -> beams(pose, b, eye, t >= ROLL ? LEAN : 0));
+        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (pose, b) -> beams(pose, Pixels.of(b, 0.28f, 0.3f), eye, t >= ROLL ? LEAN : 0));
         for (float x : new float[] {-1.45f, 1.5f}) for (int e = -1; e <= 1; e += 2) {
             ps.pushPose();
             ps.translate(x, 0.36f, e * 0.96f);
             ps.rotate(new Quaternionf().rotationZ(-spun));
-            c.submitCustomGeometry(ps, PAINT, (pose, b) -> m.put(pose, b, "wheel", SceneMesh.OUT, 0, false, 99, i -> light));
+            c.submitCustomGeometry(ps, paint, (pose, b) -> m.put(pose, b, "wheel", SceneMesh.OUT, 0, false, 99, i -> light));
             ps.popPose();
         }
         ps.popPose();
@@ -208,8 +213,8 @@ final class BrokenMileScene extends Scene {
 
     private static void light(ClientLevel level, Stage s, int i) {
         lamp(level, s, i, true);
-        ScenePieces.play(level, s, LAMPS[i][0], 1.3, LAMPS[i][1], SoundEvents.FLINTANDSTEEL_USE, 0.5f, 1.25f);
-        ScenePieces.play(level, s, LAMPS[i][0], 1.3, LAMPS[i][1], SoundEvents.COPPER_BULB_TURN_ON, 0.8f, 1);
+        ScenePieces.play(level, s, LAMPS[i][0], 1.3, LAMPS[i][1], ModSounds.get("real_ignite"), 0.5f, 1.25f);
+        ScenePieces.play(level, s, LAMPS[i][0], 1.3, LAMPS[i][1], ModSounds.get("real_latch"), 0.8f, 1);
     }
 
     /** When it was still a road, and nothing had gone into its rail. */
@@ -260,8 +265,8 @@ final class BrokenMileScene extends Scene {
         // All of them; and further down the bend than there ever were any.
         for (int i = 0; i < LAMPS.length; i++) if (at(was, t, TAKEN + 4 + i * 7)) {
             lamp(level, s, i, true);
-            ScenePieces.play(level, s, LAMPS[i][0], 1.3, LAMPS[i][1], SoundEvents.COPPER_BULB_TURN_ON, 1.3f, 0.8f + i * 0.06f);
-            ScenePieces.note(level, ear(), SoundEvents.NOTE_BLOCK_CHIME.value(), TUNE[i], 0.5f);
+            ScenePieces.play(level, s, LAMPS[i][0], 1.3, LAMPS[i][1], ModSounds.get("real_latch"), 1.3f, 0.8f + i * 0.06f);
+            ScenePieces.note(level, ear(), ModSounds.get("real_note_chime"), TUNE[i], 0.5f);
         }
         sounds(level, s, was, t);
         var rnd = level.getRandom();
@@ -269,12 +274,12 @@ final class BrokenMileScene extends Scene {
             Vec3 d = t < WAITS + 16 ? new Vec3(-3.8, 0, 3.9) : rika(t);
             for (int i = 0; i < 4; i++) {
                 Vec3 at = s.at(d.x + rnd.nextGaussian() * 0.45, 0.1 + rnd.nextFloat() * (i < 2 ? 0.2 : 2.6 + Math.min(0, d.y)), d.z + rnd.nextGaussian() * 0.4);
-                level.addParticle(i == 0 ? ParticleTypes.SMOKE : new DustParticleOptions(rnd.nextInt(6) == 0 ? 0xB06A94 : 0x14101E, 1.3f), at.x, at.y, at.z, 0, 0.02, 0);
+                Puffs.add(level, i == 0 ? ParticleTypes.SMOKE : new DustParticleOptions(rnd.nextInt(6) == 0 ? 0xB06A94 : 0x14101E, 1.3f), at.x, at.y, at.z, 0, 0.02, 0);
             }
         }
         if (t >= TAKEN + 4) for (int i = 0; i < 3; i++) {
             Vec3 at = s.at(-5 + rnd.nextGaussian() * 7, 3 + rnd.nextFloat() * 4, 4 + rnd.nextGaussian() * 5);
-            level.addParticle(ParticleTypes.CHERRY_LEAVES, at.x, at.y, at.z, 0, -0.02, 0);
+            Puffs.add(level, ParticleTypes.CHERRY_LEAVES, at.x, at.y, at.z, 0, -0.02, 0);
         }
     }
 
@@ -286,40 +291,40 @@ final class BrokenMileScene extends Scene {
 
     private static void sounds(ClientLevel level, Stage s, int was, int t) {
         Vec3 h = BrokenMile.SCRIPT.hero(t), w = her(t);
-        if ((t < 26 || t >= 52 && t < 78) && t % 8 == 0) ScenePieces.play(level, s, h.x, 0, h.z, SoundEvents.STONE_STEP, 0.35f, 1);
-        if (t >= RUN && t < RUN + 34 && t % 4 == 0 || t >= CROSS && t < CROSS + 18 && t % 5 == 0) ScenePieces.play(level, s, w.x, 0, w.z, SoundEvents.WET_GRASS_STEP, 0.6f, 1.2f);
-        if (t >= KNEEL && t < KNEEL + 16 && t % 4 == 0) ScenePieces.play(level, s, h.x, 0, h.z, SoundEvents.WET_GRASS_STEP, 0.8f, 0.9f);
+        if ((t < 26 || t >= 52 && t < 78) && t % 8 == 0) ScenePieces.play(level, s, h.x, 0, h.z, ModSounds.get("real_step_stone"), 0.35f, 1);
+        if (t >= RUN && t < RUN + 34 && t % 4 == 0 || t >= CROSS && t < CROSS + 18 && t % 5 == 0) ScenePieces.play(level, s, w.x, 0, w.z, ModSounds.get("real_step_earth"), 0.6f, 1.2f);
+        if (t >= KNEEL && t < KNEEL + 16 && t % 4 == 0) ScenePieces.play(level, s, h.x, 0, h.z, ModSounds.get("real_step_earth"), 0.8f, 0.9f);
         // Their tune, small, while there are two of them. It stops in the middle.
         if (t < CROSS && t % 10 == 0) {
-            ScenePieces.note(level, ear(), SoundEvents.NOTE_BLOCK_CHIME.value(), TUNE[t / 10 % TUNE.length], 0.3f);
-            if (t % 40 == 0) ScenePieces.note(level, ear(), SoundEvents.NOTE_BLOCK_HARP.value(), TUNE[t / 40 % 4] - 5, 0.35f);
+            ScenePieces.note(level, ear(), ModSounds.get("real_note_chime"), TUNE[t / 10 % TUNE.length], 0.3f);
+            if (t % 40 == 0) ScenePieces.note(level, ear(), ModSounds.get("real_note_keys"), TUNE[t / 40 % 4] - 5, 0.35f);
         }
         // The engine, nearer; the horn; the tyres. One sound.
         if (t >= BEND && t < HIT && t % 4 == 0) {
             float k = (t - BEND) / (float) (HIT - BEND);
             Vec3 v = van(Math.min(t, GLARE + 17));
-            ScenePieces.play(level, s, v.x, 1, v.z, SoundEvents.MINECART_RIDING, 0.5f + k, 0.6f + 0.3f * k);
+            ScenePieces.play(level, s, v.x, 1, v.z, ModSounds.get("real_drone"), 0.5f + k, 0.6f + 0.3f * k);
         }
-        if (at(was, t, CROSS + 8) || at(was, t, CROSS + 20)) for (int n : new int[] {6, 10}) ScenePieces.note(level, ear(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), n, 0.7f);
-        if (t >= GLARE + 6 && t < HIT && t % 5 == 0) ScenePieces.play(level, s, 0, 1, 4.5, SoundEvents.GRINDSTONE_USE, 1.3f, 1.9f);
-        if (at(was, t, HIT)) ScenePieces.play(level, s, -4, 1, 4, SoundEvents.BELL_BLOCK, 1.6f, 0.5f);
+        if (at(was, t, CROSS + 8) || at(was, t, CROSS + 20)) for (int n : new int[] {6, 10}) ScenePieces.note(level, ear(), ModSounds.get("real_note_bass"), n, 0.7f);
+        if (t >= GLARE + 6 && t < HIT && t % 5 == 0) ScenePieces.play(level, s, 0, 1, 4.5, ModSounds.get("real_slide_stone"), 1.3f, 1.9f);
+        if (at(was, t, HIT)) ScenePieces.play(level, s, -4, 1, 4, ModSounds.get("real_bell"), 1.6f, 0.5f);
         // The ring: quicker as it comes down.
         if (t >= ROLL + 8 && t < ROLL + 146) {
             int gap = t < ROLL + 82 ? 7 : t < ROLL + 110 ? 5 : t < ROLL + 130 ? 3 : 2;
             Vec3 r = ring(t);
-            if (t % gap == 0) ScenePieces.play(level, s, r.x, 0, r.z, SoundEvents.AMETHYST_BLOCK_STEP, 0.7f, 1.7f);
+            if (t % gap == 0) ScenePieces.play(level, s, r.x, 0, r.z, ModSounds.get("real_shimmer"), 0.7f, 1.7f);
         }
-        if (at(was, t, ROLL + 146)) ScenePieces.play(level, s, RING.x, 0, RING.z, SoundEvents.AMETHYST_CLUSTER_PLACE, 1, 1.8f);
-        if (at(was, t, FOUND - 2)) ScenePieces.play(level, s, RING.x, 0, RING.z, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2f);
+        if (at(was, t, ROLL + 146)) ScenePieces.play(level, s, RING.x, 0, RING.z, ModSounds.get("real_shimmer"), 1, 1.8f);
+        if (at(was, t, FOUND - 2)) ScenePieces.play(level, s, RING.x, 0, RING.z, ModSounds.get("real_shimmer"), 1, 1.2f);
         // What waits: two beats, and again.
-        if (t >= WAITS + 10 && t < TAKEN && (t % 34 == 0 || t % 34 == 7)) ScenePieces.play(level, s, -3.8, 1, 3.9, SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.7f);
+        if (t >= WAITS + 10 && t < TAKEN && (t % 34 == 0 || t % 34 == 7)) ScenePieces.play(level, s, -3.8, 1, 3.9, ModSounds.get("real_heart"), 0.9f, 0.7f);
         if (at(was, t, WAITS + 14)) ScenePieces.play(level, s, -3.8, 1, 3.9, ModSounds.get("rika_summon"), 1, 0.8f);
         if (at(was, t, TAKEN + 6)) ScenePieces.play(level, s, -3.8, 2, 3.9, ModSounds.get("rika_voice"), 0.8f, 1);
-        if (at(was, t, TAKEN)) ScenePieces.play(level, s, -4.6, 1, 3.9, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.6f);
+        if (at(was, t, TAKEN)) ScenePieces.play(level, s, -4.6, 1, 3.9, ModSounds.get("real_shimmer"), 1.4f, 0.6f);
         if (t >= TAKEN + 64 && t < END - 20 && t % 14 == 0) {
             int n = TUNE[(t - TAKEN) / 14 % TUNE.length];
-            ScenePieces.note(level, ear(), SoundEvents.NOTE_BLOCK_CHIME.value(), n, 0.4f);
-            ScenePieces.note(level, ear(), SoundEvents.NOTE_BLOCK_HARP.value(), n - 5, 0.4f);
+            ScenePieces.note(level, ear(), ModSounds.get("real_note_chime"), n, 0.4f);
+            ScenePieces.note(level, ear(), ModSounds.get("real_note_keys"), n - 5, 0.4f);
         }
     }
 
@@ -402,7 +407,7 @@ final class BrokenMileScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HERS = 0xFFFF8A80;
+    static final int HERS = 0xFFFF8A80;
 
     @Override
     Voice voice(int color) {

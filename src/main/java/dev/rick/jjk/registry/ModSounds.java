@@ -51,7 +51,20 @@ public final class ModSounds {
             "ko_guy_chitter", "ko_guy_rasp", "ko_guy_buzz", "ko_guy_scream", "ko_guy_hurt", "ko_guy_spit", "ko_guy_splat", "ko_guy_chew",
             "shaggy_chuckle", "shaggy_grunt", "shaggy_scream",
             // Behind some boxes in the empty building (curse/Lairs).
-            "lost_child"
+            "lost_child",
+            // Jogo, Hanami and Dagon (tools/gen_disaster_sounds.py)
+            "jogo_laugh", "jogo_rage", "jogo_hurt", "lava_rumble", "lava_burst", "fire_run", "ember_buzz", "ember_burst", "fire_palm", "fire_stream", "meteor_fall", "meteor_land", "hanami_voice", "hanami_cry", "hanami_hurt", "root_creak", "root_burst", "root_run", "bud_shot", "wood_ball", "wood_hit", "bough_snap", "bloom", "bloom_beam", "dagon_laugh", "dagon_roar", "dagon_hurt", "water_swell", "water_spout", "water_wave", "water_splash", "water_torrent", "fish_throw", "fish_bite", "coffin_ambient", "grove_ambient", "shore_ambient", "disaster_music_fire", "disaster_music_wood", "disaster_music_water",
+            "finger_snap", "brand_hiss", "fire_jet", "wood_shut", "cloth_rip", "flower_cannon", "serpent_cry", "dagon_born",
+            // Steps, doors, glass, thunder, a heart, and the instruments of the little tunes: what used to be Minecraft's own (tools/gen_foley.py)
+            "real_step_stone", "real_step_earth", "real_step_wood", "real_step_soft", "real_step_metal", "real_step_huge", "real_cloth", "real_leather",
+            "real_page", "real_whoosh", "real_flap", "real_wind", "real_stone_break", "real_gravel", "real_thud", "real_wood_knock",
+            "real_wood_break", "real_wood_fall", "real_creak", "real_joint", "real_metal_heavy", "real_metal", "real_clink", "real_chain",
+            "real_latch", "real_shield", "real_glass", "real_glass_tap", "real_door_open", "real_door_close", "real_iron_door", "real_piston",
+            "real_slide_stone", "real_click", "real_splash", "real_splash_big", "real_squish", "real_squish_small", "real_bite", "real_bone",
+            "real_breath", "real_heart", "real_bubble", "real_ignite", "real_hiss", "real_fire", "real_boom", "real_bang",
+            "real_thunder", "real_bolt", "real_roar", "real_growl", "real_scream_small", "real_buzz", "real_birds", "real_bell",
+            "real_bell_rings", "real_shimmer", "real_rise", "real_fall", "real_level", "real_drone", "real_rain", "real_note_keys",
+            "real_note_chime", "real_note_bass", "real_note_string", "real_note_drum",
     };
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 

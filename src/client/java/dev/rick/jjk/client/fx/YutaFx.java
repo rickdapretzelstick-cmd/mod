@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.fx;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.client.particle.EnergyParticle.Sprite;
 import dev.rick.jjk.client.render.Flashes;
 import dev.rick.jjk.core.net.FxPayload;
@@ -498,7 +499,7 @@ final class YutaFx {
             }
             case "copy_wheel_open", "copy_wheel_close", "copy_wheel_tick" -> {
                 if (mine) mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), p.id().endsWith("open") ? 1.2f : p.id().endsWith("close") ? 0.8f : 1.5f, 0.4f));
+                        ModSounds.get("real_click"), p.id().endsWith("open") ? 1.2f : p.id().endsWith("close") ? 0.8f : 1.5f, 0.4f));
             }
             case "speech_marks" -> {
                 sound("speech_start", pos, 1.1f, 1f);

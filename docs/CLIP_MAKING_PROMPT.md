@@ -42,6 +42,10 @@ Degrees, local to the parent bone. Position is (right, up, forward) in pixels, 1
   See `their_hand` and `rika_hand` in `tools/gen_sanctum_anims.py`. Print the miss; keep it under 1 px.
 - An item shows in the main (right) hand, so use the left for an empty, open hand.
 
+- **A fight is fast** (the user's rule): a blow is there in a tick or two (`IE`) and holds one; 3-5 ticks between contacts; the other one blocks,
+  slips or ducks a tick before it lands, never stands there. A dash covers the ground in 3-5 ticks. In a scene whoever moves faster than about
+  0.3 blocks a tick is smeared by itself (`client/render/BodySmear.java`; Rika's arms in `RikaScene`), so don't pad a move to make it seen.
+
 ## 6. Rika and other Blockbench rigs
 - Add `rig='rika'`. Bones keep the model's names (`body`, `spine`, `chest`, `head`, `jaw`, `right_upper_arm`,
   `right_forearm`, `right_hand`, `tail_*`). `body` x+ leans her forward; the model faces -z.

@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.render.Pixels;
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.rick.jjk.JJK;
@@ -20,7 +22,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -47,7 +48,8 @@ import static dev.rick.jjk.sanctum.LastCourse.*;
  * all of it goes; and a morning, and a jar.
  */
 final class LastCourseScene extends Scene {
-    private static final RenderType THINGS = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/diner.png"));
+    private static final RenderType THINGS = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/diner.png")),
+            CUBES = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/voxel_diner.png"));
     /** Where the sea lies, and how far one sees across it before the weather closes. */
     private static final float SEA = -4.35f, FAR_OFF = 24.2f;
     private static final Vec3 MIDDLE = new Vec3(0, 0, 3);
@@ -437,7 +439,8 @@ final class LastCourseScene extends Scene {
         if (t < 500) return;
         // Spindrift off the top of it.
         float H = high(t);
-        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.2f, 1f);
             Random r = new Random(31);
             for (int i = 0; i < 90; i++) {
                 float x = -24 + 48 * r.nextFloat(), k = (w * (0.012f + 0.014f * r.nextFloat()) + r.nextFloat()) % 1, sz = 0.05f + 0.10f * r.nextFloat();
@@ -461,7 +464,8 @@ final class LastCourseScene extends Scene {
     private static void rain(SubmitNodeCollector c, PoseStack ps, Vec3 eye, float t) {
         float w = weather(t), hush = smooth((t - HUSH) / 6) * (1 - smooth((t - SHOT) / 2)), len = Mth.lerp(hush, 0.85f, 0.07f);
         double side = 0.30, dx = eye.x, dz = eye.z;
-        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.2f, 1f);
             Random r = new Random(77);
             for (int i = 0; i < 420; i++) {
                 double x = r.nextDouble() * 22, z = r.nextDouble() * 22, y = r.nextDouble() * 15, speed = 0.62 + 0.25 * r.nextDouble();
@@ -481,7 +485,8 @@ final class LastCourseScene extends Scene {
     private static void spray(SubmitNodeCollector c, PoseStack ps, Vec3 eye, float t) {
         float k = 1 - smooth((t - WHITE - 60) / 90);
         if (k <= 0) return;
-        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.2f, 1f);
             Random r = new Random(78);
             for (int i = 0; i < 300 * k; i++) {
                 double x = eye.x - 11 + r.nextDouble() * 22, z = eye.z - 11 + r.nextDouble() * 22, y = Mth.positiveModulo(r.nextDouble() * 12 - t * (0.10 + 0.08 * r.nextDouble()), 12) + eye.y - 5;
@@ -525,7 +530,25 @@ final class LastCourseScene extends Scene {
                     rod(p, b, u.pts[j], u.pts[j + 1], 0.026f, r, g, bl);
                 }
             });
-            if (k > 0) {
+            if (k > 0 && dev.rick.jjk.client.fx.Voxels.on()) {
+                // (Flat, in small squares, and behind the tube: cubes round it would be all one sees of a letter.)
+                float al = Math.min(1, 0.5f * k);
+                c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+                    var b = Pixels.of(soft, 0.06f, 0.55f);
+                    for (int j = 0; j + 1 < u.pts.length; j++) {
+                        Vec3 from = u.pts[j], to = u.pts[j + 1], side = to.subtract(from).cross(from.subtract(eye));
+                        if (side.lengthSqr() < 1e-8) continue;
+                        side = side.normalize().scale(0.18);
+                        for (int z = -1; z < 2; z += 2) {
+                            Vec3 o1 = from.add(side.scale(z)), o2 = to.add(side.scale(z));
+                            b.addVertex(p, (float) from.x, (float) from.y, (float) from.z).setColor(col[0], col[1], col[2], al);
+                            b.addVertex(p, (float) to.x, (float) to.y, (float) to.z).setColor(col[0], col[1], col[2], al);
+                            b.addVertex(p, (float) o2.x, (float) o2.y, (float) o2.z).setColor(col[0], col[1], col[2], 0);
+                            b.addVertex(p, (float) o1.x, (float) o1.y, (float) o1.z).setColor(col[0], col[1], col[2], 0);
+                        }
+                    }
+                });
+            } else if (k > 0) {
                 Vector3f[] q = new Vector3f[u.pts.length];
                 for (int j = 0; j < q.length; j++) q[j] = u.pts[j].toVector3f();
                 Glow.strip(c, ps, q, 0.13f, col[0], col[1], col[2], Math.min(1, 0.75f * k), cam);
@@ -558,7 +581,8 @@ final class LastCourseScene extends Scene {
         // (A few, for a letter; a lot, for a whole tube.)
         double len = u.pts[0].distanceTo(u.pts[u.pts.length - 1]);
         int n = len > 1.5 ? 34 : 12;
-        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.2f, 1f);
             Random r = new Random(seed * 77L + 5);
             for (int i = 0; i < n; i++) {
                 Vec3 from = u.along(r.nextFloat());
@@ -593,7 +617,8 @@ final class LastCourseScene extends Scene {
         ps.pushPose();
         ps.translate(where.x, where.y, where.z);
         ps.rotate(new Quaternionf().rotationY(turn));
-        c.submitCustomGeometry(ps, THINGS, (p, b) -> SceneMesh.get("diner").put(p, b, part, SceneMesh.OUT, 0, false, 99, i -> light));
+        boolean cubes = dev.rick.jjk.client.fx.Voxels.on();
+        c.submitCustomGeometry(ps, cubes ? CUBES : THINGS, (p, b) -> SceneMesh.get(cubes ? "voxel_diner" : "diner").put(p, b, part, SceneMesh.OUT, 0, false, 99, i -> light));
         ps.popPose();
     }
 
@@ -658,7 +683,8 @@ final class LastCourseScene extends Scene {
             Glow.strip(c, ps, q, 0.022f, 0.85f, 0.97f, 1f, k, cam);
             Glow.strip(c, ps, q, 0.12f, POWER[0], POWER[1], POWER[2], 0.4f * k, cam);
         }
-        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.2f, 1f);
             for (int i = 0; i < 46; i++) {
                 Random r = new Random(4000 + i);
                 float born = ZAP + 20 * r.nextFloat(), l = t - born;
@@ -775,7 +801,8 @@ final class LastCourseScene extends Scene {
         ps.popPose();
         if (t < RAISE + 6 || t >= HUSH) return;
         // Everything loose goes to it.
-        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(3).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.2f, 1f);
             Random r = new Random(55);
             for (int i = 0; i < 40; i++) {
                 double a = r.nextDouble() * 6.283, e = r.nextDouble() * 2 - 0.6, d = 1.6 + 1.6 * r.nextDouble();
@@ -945,7 +972,7 @@ final class LastCourseScene extends Scene {
         if (at(was, t, OUT - 16)) door(level, s, 7, true);
         if (at(was, t, POMF)) for (int i = 0; i < 7; i++) {
             Vec3 p = s.at(rnd.nextGaussian() * 0.3, 2.5 + rnd.nextGaussian() * 0.12, CHAIR_Z - 0.4 + rnd.nextGaussian() * 0.2);
-            level.addParticle(ParticleTypes.POOF, p.x, p.y, p.z, rnd.nextGaussian() * 0.07, 0.08 + 0.05 * rnd.nextFloat(), rnd.nextGaussian() * 0.07);
+            Puffs.add(level, ParticleTypes.POOF, p.x, p.y, p.z, rnd.nextGaussian() * 0.07, 0.08 + 0.05 * rnd.nextFloat(), rnd.nextGaussian() * 0.07);
         }
         // The light goes with the neon.
         int[] dark = {FIRST, THROW + 5, THROW + 9};
@@ -963,7 +990,7 @@ final class LastCourseScene extends Scene {
                 BlockState is = SanctumClient.there(level, s, x, y, z);
                 if (!is.isAir() && y > -5) SanctumClient.set(level, s, x, y, z, air);
             }
-            ScenePieces.play(level, s, x, 0, z, rnd.nextBoolean() ? SoundEvents.WOOD_BREAK : SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.35f + 0.5f * (z + 20) / 11f, 0.6f + 0.3f * rnd.nextFloat());
+            ScenePieces.play(level, s, x, 0, z, rnd.nextBoolean() ? ModSounds.get("real_wood_break") : ModSounds.get("real_wood_break"), 0.35f + 0.5f * (z + 20) / 11f, 0.6f + 0.3f * rnd.nextFloat());
             for (int i = 0; i < 4; i++) {
                 Vec3 p = s.at(x + rnd.nextFloat() - 0.5, -0.4, z + rnd.nextFloat() - 0.5);
                 level.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_PLANKS.defaultBlockState()), p.x, p.y, p.z, 0, 0.12, 0);
@@ -975,11 +1002,11 @@ final class LastCourseScene extends Scene {
         if (t >= WHITE + 10 && t < CLEAR + 30 && t % 6 == 0) {
             // (And so does the hair.)
             Vec3 p = s.at(-0.05 + rnd.nextGaussian() * 0.05, 2.05, 14.75);
-            level.addParticle(ParticleTypes.SMOKE, p.x, p.y, p.z, 0, 0.03, 0.01);
+            Puffs.add(level, ParticleTypes.SMOKE, p.x, p.y, p.z, 0, 0.03, 0.01);
         }
         if (t >= WHITE && t < LAST && t % 8 == 0) {
             Vec3 p = s.at(rnd.nextInt(11) - 5, 0.1, 8 + rnd.nextInt(8));
-            level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, 0, 0.03, 0.01);
+            Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, 0, 0.03, 0.01);
         }
         if (at(was, t, SHOT)) {
             long now = level.getGameTime();
@@ -993,9 +1020,9 @@ final class LastCourseScene extends Scene {
         var rnd = level.getRandom();
         for (int i = 0; i < n; i++) {
             Vec3 p = s.at(x + rnd.nextFloat() - 0.5, SEA + 0.4, z + rnd.nextFloat() - 0.5);
-            level.addParticle(ParticleTypes.SPLASH, p.x, p.y, p.z, rnd.nextGaussian() * 0.05, 0.15 + rnd.nextFloat() * 0.3, rnd.nextGaussian() * 0.05);
+            Puffs.add(level, ParticleTypes.SPLASH, p.x, p.y, p.z, rnd.nextGaussian() * 0.05, 0.15 + rnd.nextFloat() * 0.3, rnd.nextGaussian() * 0.05);
         }
-        ScenePieces.play(level, s, x, SEA, z, SoundEvents.PLAYER_SPLASH, 0.35f, 0.6f + 0.3f * rnd.nextFloat());
+        ScenePieces.play(level, s, x, SEA, z, ModSounds.get("real_splash"), 0.35f, 0.6f + 0.3f * rnd.nextFloat());
     }
 
     private static void mod(ClientLevel level, Vec3 ear, String name, float volume, float pitch) {
@@ -1014,63 +1041,63 @@ final class LastCourseScene extends Scene {
         var rnd = level.getRandom();
         // The storm; and then none.
         if (t < HUSH - 4) {
-            if (t % 40 == 2) near(level, ear, SoundEvents.WEATHER_RAIN, 0.45f, 0.8f);
-            for (int at : new int[] {28, 131, 246, 398, 486, 566, 668}) if (at(was, t, at + 9)) near(level, ear, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.55f, 0.55f + 0.2f * rnd.nextFloat());
+            if (t % 40 == 2) near(level, ear, ModSounds.get("real_rain"), 0.45f, 0.8f);
+            for (int at : new int[] {28, 131, 246, 398, 486, 566, 668}) if (at(was, t, at + 9)) near(level, ear, ModSounds.get("real_thunder"), 0.55f, 0.55f + 0.2f * rnd.nextFloat());
         }
         // The hum of it, higher as it gets worse.
-        if (t < 440 && t % 34 == 0) near(level, ear, SoundEvents.BEACON_AMBIENT, 0.55f, Math.min(2, 1.2f + t / 400f));
-        if (t < FIRST && t % 23 == 11) ScenePieces.play(level, s, 0, 4, -8, SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR, 0.18f, 1.8f);
+        if (t < 440 && t % 34 == 0) near(level, ear, ModSounds.get("real_drone"), 0.55f, Math.min(2, 1.2f + t / 400f));
+        if (t < FIRST && t % 23 == 11) ScenePieces.play(level, s, 0, 4, -8, ModSounds.get("real_shimmer"), 0.18f, 1.8f);
         // The tune, from inside; it runs down when the first one goes.
         int beat = t < FIRST ? 12 : 0;
         if (beat > 0 && t % beat == 0) {
             int bar = t / 48 % 4, i = t / 12 % 4;
             float v = 0.10f + 0.16f * Mth.clamp((t - 90) / 130f, 0, 1);
-            ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_PLING.value(), CHORDS[bar][i % 3] + (i == 3 ? 12 : 0), v);
-            if (i == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), CHORDS[bar][0], v * 1.4f);
+            ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), CHORDS[bar][i % 3] + (i == 3 ? 12 : 0), v);
+            if (i == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), CHORDS[bar][0], v * 1.4f);
         }
-        for (int i = 0; i < 6; i++) if (at(was, t, FIRST + 4 + i * (7 + i))) level.playLocalSound(ear.x, ear.y, ear.z, SoundEvents.NOTE_BLOCK_PLING.value(), net.minecraft.sounds.SoundSource.RECORDS, 0.25f - 0.03f * i, 1.0f - 0.13f * i, false);
+        for (int i = 0; i < 6; i++) if (at(was, t, FIRST + 4 + i * (7 + i))) level.playLocalSound(ear.x, ear.y, ear.z, ModSounds.get("real_note_keys"), net.minecraft.sounds.SoundSource.RECORDS, 0.25f - 0.03f * i, 1.0f - 0.13f * i, false);
         // Steps: on wood, on tile, at whatever they are doing.
         int step = t < INSIDE ? 9 : t >= BACK && t < SILL ? 6 : t >= RUN && t < OUT ? 5 : t >= OUT && t < LEFT - 8 ? 9 : t >= TABLE && t < SIT ? 9 : 0;
-        if (step > 0 && t % step == 2) ScenePieces.play(level, s, me.x, 0, me.z, Math.abs(me.z) < 7.5 ? SoundEvents.STONE_STEP : SoundEvents.WOOD_STEP, 0.45f, 0.9f + 0.1f * (t / step % 2));
-        if (at(was, t, DOOR - 10)) ScenePieces.play(level, s, 0, 1, -7, SoundEvents.COPPER_DOOR_OPEN, 0.8f, 1f);
-        if (at(was, t, DOOR - 4)) near(level, ear, SoundEvents.NOTE_BLOCK_BELL.value(), 0.35f, 1.6f);
-        if (at(was, t, OUT - 16)) ScenePieces.play(level, s, 0, 1, 7, SoundEvents.COPPER_DOOR_OPEN, 1f, 0.8f);
+        if (step > 0 && t % step == 2) ScenePieces.play(level, s, me.x, 0, me.z, Math.abs(me.z) < 7.5 ? ModSounds.get("real_step_stone") : ModSounds.get("real_step_wood"), 0.45f, 0.9f + 0.1f * (t / step % 2));
+        if (at(was, t, DOOR - 10)) ScenePieces.play(level, s, 0, 1, -7, ModSounds.get("real_piston"), 0.8f, 1f);
+        if (at(was, t, DOOR - 4)) near(level, ear, ModSounds.get("real_note_chime"), 0.35f, 1.6f);
+        if (at(was, t, OUT - 16)) ScenePieces.play(level, s, 0, 1, 7, ModSounds.get("real_piston"), 1f, 0.8f);
         // The barber.
-        if (at(was, t, CHAIR)) ScenePieces.play(level, s, -4, 0.5, 0, SoundEvents.PISTON_EXTEND, 0.8f, 0.8f);
-        if (t > CHAIR && t < STILL && t % 5 == 0) near(level, ear, SoundEvents.COPPER_GRATE_STEP, 0.6f, 0.8f + 0.03f * (t - CHAIR));
-        if (at(was, t, SCOOP)) ScenePieces.play(level, s, 0, 0.6, -4.4, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1f, 0.7f);
-        if (at(was, t, SCOOP + 5)) ScenePieces.play(level, s, 0, 0.9, -3.5, SoundEvents.CHAIN_PLACE, 1f, 1.3f);
-        if (at(was, t, DRYER)) ScenePieces.play(level, s, 0, 3, CHAIR_Z, SoundEvents.PISTON_CONTRACT, 0.9f, 0.6f);
-        if (at(was, t, DRYER + 8)) ScenePieces.play(level, s, 0, 2, CHAIR_Z, SoundEvents.COPPER_HIT, 1f, 0.7f);
+        if (at(was, t, CHAIR)) ScenePieces.play(level, s, -4, 0.5, 0, ModSounds.get("real_piston"), 0.8f, 0.8f);
+        if (t > CHAIR && t < STILL && t % 5 == 0) near(level, ear, ModSounds.get("real_step_metal"), 0.6f, 0.8f + 0.03f * (t - CHAIR));
+        if (at(was, t, SCOOP)) ScenePieces.play(level, s, 0, 0.6, -4.4, ModSounds.get("real_leather"), 1f, 0.7f);
+        if (at(was, t, SCOOP + 5)) ScenePieces.play(level, s, 0, 0.9, -3.5, ModSounds.get("real_chain"), 1f, 1.3f);
+        if (at(was, t, DRYER)) ScenePieces.play(level, s, 0, 3, CHAIR_Z, ModSounds.get("real_piston"), 0.9f, 0.6f);
+        if (at(was, t, DRYER + 8)) ScenePieces.play(level, s, 0, 2, CHAIR_Z, ModSounds.get("real_metal"), 1f, 0.7f);
         if (at(was, t, ZAP)) mod(level, ear, "ryu_granite_charge", 0.7f, 1.4f);
-        if (t >= ZAP && t < POMF && t % 4 == 0) near(level, ear, SoundEvents.SHEARS_SNIP, 0.7f, 1.2f + 0.3f * rnd.nextFloat());
+        if (t >= ZAP && t < POMF && t % 4 == 0) near(level, ear, ModSounds.get("real_latch"), 0.7f, 1.2f + 0.3f * rnd.nextFloat());
         if (at(was, t, POMF)) {
-            near(level, ear, SoundEvents.PUFFER_FISH_BLOW_UP, 1f, 0.8f);
-            near(level, ear, SoundEvents.NOTE_BLOCK_BELL.value(), 0.6f, 1.33f);
+            near(level, ear, ModSounds.get("real_hiss"), 1f, 0.8f);
+            near(level, ear, ModSounds.get("real_note_chime"), 0.6f, 1.33f);
         }
         if (at(was, t, POMF + 10)) mod(level, ear, "ryu_hair", 0.8f, 1f);
-        if (at(was, t, THROW)) ScenePieces.play(level, s, 0, 0.5, CHAIR_Z, SoundEvents.PISTON_EXTEND, 1f, 1.1f);
+        if (at(was, t, THROW)) ScenePieces.play(level, s, 0, 0.5, CHAIR_Z, ModSounds.get("real_piston"), 1f, 1.1f);
         // Each one that goes.
         int last = -1;
         for (Tube u : tubes) if (!u.last && u.until != last && at(was, t, u.until)) {
             last = u.until;
             Vec3 p = u.along(0.5f);
             float loud = indoors(p.x, 1, p.z) && p.y < 4 ? 0.9f : 0.5f;
-            ScenePieces.play(level, s, p.x, p.y, p.z, SoundEvents.GLASS_BREAK, loud, 1.2f + 0.5f * rnd.nextFloat());
-            ScenePieces.play(level, s, p.x, p.y, p.z, SoundEvents.FIREWORK_ROCKET_BLAST, loud * 0.7f, 1.4f + 0.4f * rnd.nextFloat());
+            ScenePieces.play(level, s, p.x, p.y, p.z, ModSounds.get("real_glass"), loud, 1.2f + 0.5f * rnd.nextFloat());
+            ScenePieces.play(level, s, p.x, p.y, p.z, ModSounds.get("real_bang"), loud * 0.7f, 1.4f + 0.4f * rnd.nextFloat());
         }
-        if (at(was, t, PLANK)) ScenePieces.play(level, s, 0, 0, -8, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.9f, 0.5f);
+        if (at(was, t, PLANK)) ScenePieces.play(level, s, 0, 0, -8, ModSounds.get("real_wood_break"), 0.9f, 0.5f);
         // What stands up out there.
         if (t >= RISE + 30 && t < HUSH - 6 && t % 24 == 0) {
             float k = smooth((t - RISE) / (float) (STANDS - RISE));
-            near(level, ear, SoundEvents.ELYTRA_FLYING, 0.10f + 0.30f * k, 0.5f);
-            near(level, ear, SoundEvents.WARDEN_HEARTBEAT, 0.3f + 0.6f * k, 0.7f);
+            near(level, ear, ModSounds.get("real_wind"), 0.10f + 0.30f * k, 0.5f);
+            near(level, ear, ModSounds.get("real_heart"), 0.3f + 0.6f * k, 0.7f);
         }
-        if (at(was, t, RUN - 6)) near(level, ear, SoundEvents.RAVAGER_ROAR, 0.35f, 0.5f);
-        if (t >= 474 && t < HUSH - 6 && t % 11 == 0) ScenePieces.play(level, s, me.x, 0, me.z - 1, SoundEvents.AMETHYST_BLOCK_CHIME, 0.4f, 0.6f + 0.8f * (t - 474) / 268f);
-        if (at(was, t, LEFT)) ScenePieces.play(level, s, 0, 0, 14.2, SoundEvents.WOOD_FALL, 1f, 0.7f);
+        if (at(was, t, RUN - 6)) near(level, ear, ModSounds.get("real_roar"), 0.35f, 0.5f);
+        if (t >= 474 && t < HUSH - 6 && t % 11 == 0) ScenePieces.play(level, s, me.x, 0, me.z - 1, ModSounds.get("real_shimmer"), 0.4f, 0.6f + 0.8f * (t - 474) / 268f);
+        if (at(was, t, LEFT)) ScenePieces.play(level, s, 0, 0, 14.2, ModSounds.get("real_wood_fall"), 1f, 0.7f);
         if (at(was, t, RIGHT)) {
-            ScenePieces.play(level, s, 0, 0, 14.2, SoundEvents.WOOD_FALL, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, 0, 14.2, ModSounds.get("real_wood_fall"), 1f, 0.6f);
             mod(level, ear, "ryu_granite_charge", 0.7f, 0.8f);
         }
         if (at(was, t, HAND + 26)) mod(level, ear, "ryu_invited_charge", 0.7f, 0.9f);
@@ -1080,28 +1107,28 @@ final class LastCourseScene extends Scene {
         if (at(was, t, SHOT)) {
             mod(level, ear, "ryu_ult_fire", 1.3f, 1f);
             mod(level, ear, "ryu_granite_fire_hard", 1.2f, 0.7f);
-            near(level, ear, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.5f);
+            near(level, ear, ModSounds.get("real_boom"), 1f, 0.5f);
         }
-        if (at(was, t, SHOT + 5)) near(level, ear, SoundEvents.GENERIC_SPLASH, 1f, 0.5f);
-        if (at(was, t, FAR + 8)) near(level, ear, SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.5f);
+        if (at(was, t, SHOT + 5)) near(level, ear, ModSounds.get("real_splash"), 1f, 0.5f);
+        if (at(was, t, FAR + 8)) near(level, ear, ModSounds.get("real_thunder"), 1f, 0.5f);
         if (at(was, t, FAR + 34)) mod(level, ear, "ryu_ult_hit", 0.9f, 0.6f);
         // Morning.
-        if (t >= CLEAR && t % 60 == 30) near(level, ear, SoundEvents.GENERIC_SPLASH, 0.05f, 0.5f);
-        if (t >= WHITE + 20 && t < CLEAR + 50 && t % 40 == 0) near(level, ear, SoundEvents.WEATHER_RAIN, 0.14f, 1.5f);
-        if (at(was, t, CLEAR + 20)) near(level, ear, SoundEvents.FIRE_EXTINGUISH, 0.25f, 0.7f);
-        if (t >= LAST && t < LAST + 26 && t % 7 == 0) ScenePieces.play(level, s, -4, 2.5, 14, SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR, 0.4f, 1.9f);
+        if (t >= CLEAR && t % 60 == 30) near(level, ear, ModSounds.get("real_splash"), 0.05f, 0.5f);
+        if (t >= WHITE + 20 && t < CLEAR + 50 && t % 40 == 0) near(level, ear, ModSounds.get("real_rain"), 0.14f, 1.5f);
+        if (at(was, t, CLEAR + 20)) near(level, ear, ModSounds.get("real_hiss"), 0.25f, 0.7f);
+        if (t >= LAST && t < LAST + 26 && t % 7 == 0) ScenePieces.play(level, s, -4, 2.5, 14, ModSounds.get("real_shimmer"), 0.4f, 1.9f);
         if (t >= LAST + 24 && t < END - 8 && (t - LAST - 24) % 14 == 0) {
             int i = (t - LAST - 24) / 14, bar = i / 3 % 4;
-            ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_PLING.value(), CHORDS[bar][i % 3] + 12 * (i % 6 == 5 ? 1 : 0), 0.24f);
-            if (i % 3 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), CHORDS[bar][0], 0.3f);
+            ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), CHORDS[bar][i % 3] + 12 * (i % 6 == 5 ? 1 : 0), 0.24f);
+            if (i % 3 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), CHORDS[bar][0], 0.3f);
         }
-        if (at(was, t, TOUCH)) ScenePieces.play(level, s, 2, 1.3, 13, SoundEvents.COPPER_HIT, 0.7f, 1.2f);
-        for (int i = 0; i < 4; i++) if (at(was, t, TOUCH + 3 + i * 4)) ScenePieces.play(level, s, 2, 1.3, 13, SoundEvents.COPPER_GRATE_STEP, 0.9f, 0.8f + 0.12f * i);
-        if (at(was, t, TURNED + 2)) ScenePieces.play(level, s, 2, 1.3, 13, SoundEvents.BOTTLE_FILL, 0.6f, 1.6f);
-        if (at(was, t, OFF)) ScenePieces.play(level, s, 2.3, 0.9, 13, SoundEvents.COPPER_PLACE, 0.6f, 1.1f);
+        if (at(was, t, TOUCH)) ScenePieces.play(level, s, 2, 1.3, 13, ModSounds.get("real_metal"), 0.7f, 1.2f);
+        for (int i = 0; i < 4; i++) if (at(was, t, TOUCH + 3 + i * 4)) ScenePieces.play(level, s, 2, 1.3, 13, ModSounds.get("real_step_metal"), 0.9f, 0.8f + 0.12f * i);
+        if (at(was, t, TURNED + 2)) ScenePieces.play(level, s, 2, 1.3, 13, ModSounds.get("real_glass_tap"), 0.6f, 1.6f);
+        if (at(was, t, OFF)) ScenePieces.play(level, s, 2.3, 0.9, 13, ModSounds.get("real_metal"), 0.6f, 1.1f);
         if (at(was, t, HELD)) {
             mod(level, ear, "ryu_comb", 0.8f, 1f);
-            for (int n : new int[] {5, 12, 17, 21}) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), n, 0.28f);
+            for (int n : new int[] {5, 12, 17, 21}) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), n, 0.28f);
         }
         if (at(was, t, COMB + 14)) mod(level, ear, "ryu_hair", 0.7f, 1f);
         if (at(was, t, COMB + 31)) mod(level, ear, "ryu_hair", 0.7f, 1.06f);

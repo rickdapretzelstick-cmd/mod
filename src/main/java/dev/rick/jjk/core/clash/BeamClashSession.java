@@ -413,6 +413,11 @@ public final class BeamClashSession {
         Fx.shake(level, point(), 48, j == Judgement.GREAT ? 0.7f : j == Judgement.GOOD ? 0.4f : 0.3f, 6);
     }
 
+    /** Puts one of them ahead by so much (for the tests: the checks go by the clock on the wall, which a world that runs faster than that never sees move). */
+    public void ahead(LivingEntity who, int by) {
+        for (Side s : sides) if (s.entity == who) s.power += by;
+    }
+
     private void decide() {
         int diff = sides[0].power - sides[1].power;
         outcome = diff > 0 ? Outcome.A : diff < 0 ? Outcome.B : Outcome.TIE;

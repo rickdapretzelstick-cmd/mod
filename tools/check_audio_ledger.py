@@ -23,7 +23,8 @@ ALLOWED = {"CC0 1.0"}
 GENERATORS = {"tools/build_sounds.py", "tools/gen_clean_sounds.py", "tools/gen_miwa_sounds.py",
               "tools/gen_impact_sounds.py", "tools/gen_mahito_sounds.py", "tools/gen_talk_sounds.py",
               "tools/gen_gojo_sounds.py", "tools/gen_combat_sounds.py",
-              "tools/gen_bearer_sounds.py", "tools/gen_ko_guy_sounds.py"}
+              "tools/gen_bearer_sounds.py", "tools/gen_ko_guy_sounds.py",
+              "tools/gen_disaster_sounds.py", "tools/gen_foley.py"}
 
 
 def main():

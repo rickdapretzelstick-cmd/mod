@@ -32,6 +32,11 @@ public final class ModBlocks {
     public static final Block MOON_BARRIER = register("moon_barrier", 0);
     public static final Block MOON_FLOOR = register("moon_floor", 14);
 
+    /** What the disasters' domains are made of: the inside of a volcano, a meadow, a beach. */
+    public static final Block COFFIN_BARRIER = register("coffin_barrier", 4), COFFIN_FLOOR = register("coffin_floor", 9);
+    public static final Block GROVE_BARRIER = register("grove_barrier", 13), GROVE_FLOOR = register("grove_floor", 12);
+    public static final Block SHORE_BARRIER = register("shore_barrier", 14), SHORE_FLOOR = register("shore_floor", 13);
+
     // Model-only blocks: never placed in the world, only drawn by renderers (Hakari's doors and balls, and the trains and
     // seven-segment counters inside his domain),
     // so his techniques are made of real Minecraft block models and textures.
@@ -74,7 +79,8 @@ public final class ModBlocks {
 
     public static boolean isDomainBlock(net.minecraft.world.level.block.state.BlockState s) {
         return s.is(DOMAIN_BARRIER) || s.is(DOMAIN_FLOOR) || s.is(IDG_BARRIER) || s.is(IDG_FLOOR) || s.is(SHRINE_BARRIER) || s.is(SHRINE_FLOOR) || s.is(SHRINE_SOLID)
-                || s.is(AML_BARRIER) || s.is(AML_FLOOR) || s.is(MOON_BARRIER) || s.is(MOON_FLOOR);
+                || s.is(AML_BARRIER) || s.is(AML_FLOOR) || s.is(MOON_BARRIER) || s.is(MOON_FLOOR)
+                || s.is(COFFIN_BARRIER) || s.is(COFFIN_FLOOR) || s.is(GROVE_BARRIER) || s.is(GROVE_FLOOR) || s.is(SHORE_BARRIER) || s.is(SHORE_FLOOR);
     }
 
     /** A prop drawn inside Idle Death Gamble: {@link #TRAIN_CAR}, {@link #LED_SEGMENT} or {@link #KIOSK}. */

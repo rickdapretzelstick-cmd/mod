@@ -1,5 +1,6 @@
 package dev.rick.jjk.yuta;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.ability.AbilityCaster;
 import dev.rick.jjk.core.ability.AbilitySlot;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -674,6 +674,6 @@ public final class RikaCarry {
 
     private static void refuse(ServerPlayer player, String why) {
         player.sendOverlayMessage(Component.literal(why));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.4f, 0.6f);
+        player.level().playSound(null, player.blockPosition(), ModSounds.get("real_chain"), SoundSource.PLAYERS, 0.4f, 0.6f);
     }
 }

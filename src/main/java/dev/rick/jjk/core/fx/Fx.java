@@ -37,6 +37,13 @@ public final class Fx {
         }
     }
 
+    /** {@code n} of a thing of Minecraft's that the client has cubes for (client/fx/Puffs): which, where, how far about; to one player, or whoever is near. */
+    public static void puff(ServerLevel level, @org.jetbrains.annotations.Nullable ServerPlayer only, net.minecraft.core.particles.SimpleParticleType what, double x, double y, double z, int n, double wide, double high) {
+        FxPayload payload = new FxPayload("puff_" + net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.getKey(what).getPath(), new Vec3(x, y, z), new Vec3(wide, high, 0), n, -1);
+        if (only != null) ServerPlayNetworking.send(only, payload);
+        else for (ServerPlayer p : level.players()) if (p.distanceToSqr(x, y, z) <= 48 * 48) ServerPlayNetworking.send(p, payload);
+    }
+
     public static void sound(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
     }

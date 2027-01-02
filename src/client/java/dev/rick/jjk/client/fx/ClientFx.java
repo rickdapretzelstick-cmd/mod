@@ -84,6 +84,10 @@ public final class ClientFx {
     static float lod = 1f;
 
     private static void play(FxPayload p, Minecraft mc, ClientLevel level, Vec3 pos, Vec3 dir, float s, boolean mine, long now) {
+        if (p.id().startsWith("puff_")) {
+            Puffs.some(level, p.id().substring(5), pos, dir, Math.round(s));
+            return;
+        }
         boolean drawn = lod > 0;
         if (Voxels.on() && Voxels.play(p.id(), level, pos, dir, s, mine, p.entityId())) return;
         // A plain JJS sound for a move step ("sfx:<sound>"), or music that follows its entity ("music:<sound>").
@@ -141,6 +145,11 @@ public final class ClientFx {
         }
         if (p.id().equals("bearer_sever")) {
             dev.rick.jjk.client.bearer.FingerBearerRenderer.severed(pos, dir);
+            return;
+        }
+        // Jogo, Hanami and Dagon.
+        if (p.id().startsWith("dis_")) {
+            dev.rick.jjk.client.disaster.DisasterFx.play(p.id(), level, pos, dir, s, p.entityId());
             return;
         }
         // The Roppongi Curse.
@@ -661,7 +670,8 @@ public final class ClientFx {
                 }
                 // Authentic Mutual Love's opening already carries its expansion (aml_start); here its OST begins.
                 if (!aml) sound(idg ? "idg_sealed" : shrine ? "shrine_expand" : "domain_expand", pos, 6f, 1f);
-                sound(idg ? "idg_music" : shrine ? "shrine_music" : aml ? "aml_music" : "uv_music", pos, 4f, 1f);
+                // (The disasters' have what there is to be heard in them: DisasterFx.)
+                if (sealed == null || !dev.rick.jjk.disaster.DisasterDomain.is(sealed.definition)) sound(idg ? "idg_music" : shrine ? "shrine_music" : aml ? "aml_music" : "uv_music", pos, 4f, 1f);
                 if (shrine) sound("shrine_splash", pos, 3f, 1f);
                 if (Voxels.on() && sealed != null) dev.rick.jjk.client.render.DomainCubes.sealed(sealed);
                 float[] tint = Voxels.on() && sealed != null ? dev.rick.jjk.client.render.DomainCubes.light(sealed) : BLUE_LIGHT, tint2 = tint == BLUE_LIGHT ? WHITE : tint;
@@ -1054,7 +1064,7 @@ public final class ClientFx {
         BlockState ground = level.getBlockState(hit.getBlockPos());
         if (!ground.getFluidState().isEmpty()) {
             for (int i = 0; i < q((int) (34 * power)); i++) {
-                level.addParticle(ParticleTypes.SPLASH, at.x + gauss(0.15), at.y + 0.1, at.z + gauss(0.15), -d.x * 0.4 + gauss(0.1), 0.3, -d.z * 0.4 + gauss(0.1));
+                Puffs.add(level, ParticleTypes.SPLASH, at.x + gauss(0.15), at.y + 0.1, at.z + gauss(0.15), -d.x * 0.4 + gauss(0.1), 0.3, -d.z * 0.4 + gauss(0.1));
             }
             return;
         }

@@ -20,6 +20,9 @@ public final class ModAttachments {
     /** What the Finger Bearer has made them look at once already: it does that to nobody twice ({@link dev.rick.jjk.bearer.FingerBearer}). */
     public static final AttachmentType<java.util.List<String>> TAUNTED = AttachmentRegistry.create(JJK.id("taunted"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** Which of the disasters they have beaten ({@link dev.rick.jjk.disaster.Spoils}). */
+    public static final AttachmentType<java.util.List<String>> DISASTERS = AttachmentRegistry.create(JJK.id("disasters"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
     /** How far they have come on each fighter's tree ({@link dev.rick.jjk.progression.tree.Trees}); no entry: nothing to earn. */
     public static final AttachmentType<java.util.Map<String, dev.rick.jjk.progression.tree.TreeProgress>> TREES = AttachmentRegistry.create(JJK.id("trees"),
             b -> b.persistent(dev.rick.jjk.progression.tree.TreeProgress.ALL).copyOnDeath()
@@ -68,6 +71,11 @@ public final class ModAttachments {
     public static final AttachmentType<dev.rick.jjk.core.wounds.Wound.Body> WOUNDS = AttachmentRegistry.create(JJK.id("wounds"),
             b -> b.persistent(dev.rick.jjk.core.wounds.Wound.Body.CODEC)
                     .syncWith(dev.rick.jjk.core.wounds.Wound.Body.STREAM, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
+    /** What the pedestals in the Hush have burned into their hand ({@link dev.rick.jjk.rest.Mark}), for everyone to see. */
+    public static final AttachmentType<java.util.Map<String, dev.rick.jjk.rest.Mark>> MARKS = AttachmentRegistry.create(JJK.id("rest_marks"),
+            b -> b.persistent(dev.rick.jjk.rest.Mark.CODEC).copyOnDeath()
+                    .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(dev.rick.jjk.rest.Mark.CODEC).cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
     private ModAttachments() {}
 

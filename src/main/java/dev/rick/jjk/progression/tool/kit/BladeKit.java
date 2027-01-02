@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool.kit;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.core.ability.Ability;
 import dev.rick.jjk.core.ability.AbilityContext;
 import dev.rick.jjk.core.ability.AbilityInstance;
@@ -22,7 +23,6 @@ import dev.rick.jjk.util.Destruction;
 import dev.rick.jjk.util.Motion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -88,7 +88,7 @@ public final class BladeKit extends CursedToolKit {
     static HitResult thorns(ToolMove move, LivingEntity user, LivingEntity t, float damage, float scale) {
         ServerLevel level = (ServerLevel) user.level();
         Fx.play(level, "cb_thorns", t.position(), Vec3.ZERO, scale, t.getId());
-        Fx.sound(level, t.position(), SoundEvents.POINTED_DRIPSTONE_LAND, 1.2f, 0.6f);
+        Fx.sound(level, t.position(), ModSounds.get("real_stone_break"), 1.2f, 0.6f);
         return HakariCombat.hit(move.strike(user, damage).tag(AttackTag.AREA).origin(t.position())
                 .knockback(Knockback.set(new Vec3(0, 0.85, 0))).status(CombatStatus.LAUNCHED, 24).hitstun(24).fx("cb_hit_launch", scale).build(), t);
     }
@@ -159,7 +159,7 @@ public final class BladeKit extends CursedToolKit {
                 Vec3 dir = HakariCombat.flat(user);
                 float dmg = second ? cfg().cbCrossDamage : cfg().cbHeavyDamage;
                 Fx.play(level, second ? "cb_cross" : "cb_arc", chest(user).add(dir.scale(1.6)), dir, second ? 1.5f : 1.8f, user.getId());
-                Fx.sound(level, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, second ? 0.9f : 0.6f);
+                Fx.sound(level, user.position(), ModSounds.get("real_whoosh"), 1.2f, second ? 0.9f : 0.6f);
                 for (LivingEntity t : HakariCombat.front(user, 3.4 * param(user, "reach"), 3.4, 2.6)) {
                     var b = strike(user, dmg).tag(AttackTag.HEAVY).origin(user.getEyePosition())
                             .knockback(Knockback.directional(dir, second ? 1.1 : 0.5, 0.2)).hitstun(second ? 20 : 16).fx("cb_hit_heavy", second ? 1.3f : 1.1f);
@@ -291,8 +291,8 @@ public final class BladeKit extends CursedToolKit {
                     waves.add(new Wave(from, dir));
                 }
                 Fx.play(level, "cb_wave_release", from, dir, 1f + charge, user.getId());
-                Fx.sound(level, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.5f);
-                Fx.sound(level, user.position(), SoundEvents.WITHER_SHOOT, 0.6f, 1.4f);
+                Fx.sound(level, user.position(), ModSounds.get("real_whoosh"), 1.5f, 0.5f);
+                Fx.sound(level, user.position(), ModSounds.get("real_bang"), 0.6f, 1.4f);
             }
 
             /**
@@ -381,7 +381,7 @@ public final class BladeKit extends CursedToolKit {
                         HakariCombat.hit(strike(user, cfg().cbLungeDamage).tag(AttackTag.HEAVY).origin(user.getEyePosition())
                                 .knockback(Knockback.directional(dir, 0.15, 0.05)).hitstun(22).fx("cb_hit_heavy", 1f).build(), t);
                     }
-                    if (age == 4) Fx.sound(level, user.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 1f, 1.2f);
+                    if (age == 4) Fx.sound(level, user.position(), ModSounds.get("real_splash_big"), 1f, 1.2f);
                 }
                 if (age == 10) Motion.set(user, Vec3.ZERO);
                 // Then the thorns, under everyone it went through.
@@ -432,7 +432,7 @@ public final class BladeKit extends CursedToolKit {
                 Anim.play(user, "cb_guard");
                 setPhase(0, window());
                 Fx.play(level, "cb_guard", chest(user), HakariCombat.flat(user), 1f, user.getId());
-                Fx.sound(level, user.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1f, 0.7f);
+                Fx.sound(level, user.position(), ModSounds.get("real_metal_heavy"), 1f, 0.7f);
             }
 
             int window() {
@@ -454,7 +454,7 @@ public final class BladeKit extends CursedToolKit {
                 if (attacker != null && counterAt < 0) {
                     counterAt = age;
                     Anim.play(user, "cb_guard_counter");
-                    Fx.sound(level, user.position(), SoundEvents.SHIELD_BLOCK.value(), 1f, 0.6f);
+                    Fx.sound(level, user.position(), ModSounds.get("real_shield"), 1f, 0.6f);
                     if (attacker.isAlive() && attacker.distanceToSqr(user) < 8 * 8) {
                         thorns(ThornGuard.this, user, attacker, cfg().cbGuardCounterDamage, 1.3f);
                         if (hasNode(user, "thorn_bloom")) {
@@ -549,7 +549,7 @@ public final class BladeKit extends CursedToolKit {
                 if (age == 4) {
                     Vec3 dir = HakariCombat.flat(user);
                     Fx.play(level, "cb_rising", chest(user).add(dir.scale(1.3)), dir, 1.3f, user.getId());
-                    Fx.sound(level, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.3f);
+                    Fx.sound(level, user.position(), ModSounds.get("real_whoosh"), 1f, 1.3f);
                     for (LivingEntity t : HakariCombat.front(user, 3.0, 2.2, 2.6)) {
                         HakariCombat.hit(strike(user, cfg().cbRisingDamage).origin(user.getEyePosition())
                                 .knockback(Knockback.set(new Vec3(0, 1.0, 0).add(dir.scale(0.15)))).status(CombatStatus.LAUNCHED, 28).hitstun(28)
@@ -601,7 +601,7 @@ public final class BladeKit extends CursedToolKit {
                 Anim.play(user, "cb_ult_raise");
                 setPhase(0, PLUNGE);
                 Fx.play(level, "cb_ult_charge", chest(user), HakariCombat.flat(user), 1f, user.getId());
-                Fx.sound(level, user.position(), SoundEvents.WARDEN_ROAR, 0.6f, 1.4f);
+                Fx.sound(level, user.position(), ModSounds.get("real_roar"), 0.6f, 1.4f);
             }
 
             @Override
@@ -623,7 +623,7 @@ public final class BladeKit extends CursedToolKit {
                     setPhase(1, SPREAD + 12);
                     Fx.play(level, "cb_ult_impact", at, Vec3.ZERO, 1.5f, user.getId());
                     Fx.shake(level, at, 24, 0.9f, 16);
-                    Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.55f);
+                    Fx.sound(level, at, ModSounds.get("real_boom"), 1.4f, 0.55f);
                     // The ground splits where the blade goes in (restored like all battle damage).
                     Destruction.sphere(level, at.add(0, -0.5, 0), 2.2, 1.5f, 30, user, null, SOURCE);
                 }
@@ -644,7 +644,7 @@ public final class BladeKit extends CursedToolKit {
                         Destruction.destroy(level, BlockPos.containing(at.add(Math.cos(a) * r, 0.2, Math.sin(a) * r)), 0.6f, user, SOURCE);
                     }
                     reached = r;
-                    if ((age - PLUNGE) % 4 == 1) Fx.sound(level, at, SoundEvents.POINTED_DRIPSTONE_LAND, 1.4f, 0.5f);
+                    if ((age - PLUNGE) % 4 == 1) Fx.sound(level, at, ModSounds.get("real_stone_break"), 1.4f, 0.5f);
                 }
                 if (age >= PLUNGE + SPREAD + 12) finish();
             }

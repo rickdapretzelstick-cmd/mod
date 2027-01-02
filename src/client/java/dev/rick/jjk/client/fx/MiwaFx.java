@@ -68,7 +68,7 @@ public final class MiwaFx {
                     Vec3 g = groundBelow(level, feet(level, p, pos).add(0, 0.2, 0));
                     for (int i = 0; i < q(12); i++) {
                         double a = RNG.nextDouble() * Mth.TWO_PI;
-                        level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, g.x + Math.cos(a) * 0.4, g.y + 0.1, g.z + Math.sin(a) * 0.4,
+                        Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CLOUD, g.x + Math.cos(a) * 0.4, g.y + 0.1, g.z + Math.sin(a) * 0.4,
                                 Math.cos(a) * 0.1, 0.01, Math.sin(a) * 0.1);
                     }
                     Flashes.ground(g.add(0, 0.05, 0), 0.4f, s, STEEL, 0.5f, 6, now);
@@ -84,7 +84,7 @@ public final class MiwaFx {
                 if (drawn) {
                     Vec3 g = groundBelow(level, pos.add(0, 0.6, 0));
                     for (int i = 0; i < q(10); i++) {
-                        level.addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, g.x, g.y + 0.3, g.z, gauss(0.25), 0.15 + RNG.nextDouble() * 0.2, gauss(0.25));
+                        Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CRIT, g.x, g.y + 0.3, g.z, gauss(0.25), 0.15 + RNG.nextDouble() * 0.2, gauss(0.25));
                     }
                     Flashes.ripple(g.add(0, 0.05, 0), UP, 0.1f, 0.9f, WHITE, 0.8f, 5, now);
                 }
@@ -292,7 +292,7 @@ public final class MiwaFx {
                     // Only the dust her back foot throws out behind her, low to the ground.
                     Vec3 g = groundBelow(level, pos).add(d.scale(-0.4)).add(0, 0.08, 0);
                     for (int i = 0; i < q(10); i++) {
-                        level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, g.x + gauss(0.12), g.y, g.z + gauss(0.12),
+                        Puffs.add(level, net.minecraft.core.particles.ParticleTypes.CLOUD, g.x + gauss(0.12), g.y, g.z + gauss(0.12),
                                 -d.x * 0.18 + gauss(0.05), 0.015, -d.z * 0.18 + gauss(0.05));
                     }
                 }

@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.tree;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.client.ClientState;
 import dev.rick.jjk.client.hud.CharacterTheme;
 import dev.rick.jjk.client.hud.Vox;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
@@ -467,7 +467,7 @@ public class TreeScreen extends Screen {
             held = n;
             heldSince = Util.getMillis();
             sent = false;
-            if (minecraft.player != null) minecraft.player.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 0.8f);
+            if (minecraft.player != null) minecraft.player.playSound(ModSounds.get("real_bell_rings"), 0.5f, 0.8f);
         }
         return true;
     }

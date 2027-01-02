@@ -31,7 +31,7 @@ public final class Anim {
     /** Animations that hold their last pose until replaced (mirrors the client's held defs). */
     private static final java.util.Set<String> HELD = java.util.Set.of("heavy_charge", "guard", "guard_gojo", "fever_raise", "red_charge", "max_blue_cast", "purple_blue", "purple_red",
             "purple_fusion", "max_red_charge", "domain_sign", "rough_charge", "rough_stomp_rise", "rough_stomp_drop", "fever_rush", "door_guard", "idg_sign", "rushdown_run",
-            "rushdown_drag", "surge_dash",
+            "rushdown_drag", "surge_dash", "rest_grip", "rest_pull", "rest_out",
             // Vessel / King of Curses
             "yuji_heavy_charge", "cursed_strikes_ready", "cursed_strikes_slide", "cursed_strikes_hop", "cursed_strikes_dropkick", "crushing_blow_charge",
             "crushing_blow_air", "crushing_blow_dash", "divergent_windup", "manji_stance", "manji_swoop", "sukuna_faint", "shrine_heavy_charge",

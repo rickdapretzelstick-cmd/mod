@@ -47,6 +47,34 @@ public final class Phasing {
         public static final Now WHOLE = new Now(null, true, List.of(), List.of(), null);
     }
 
+    /** How large it is, for a Finger Bearer; what its threads are coloured; and the air it goes through. */
+    private final float big;
+    private final int[] tints;
+    private final int air, airTo;
+    private final boolean red;
+
+    public Phasing() {
+        this(1, new int[] {0xFFFFFF, 0xE6EEE8, 0xC8D6DA, 0x18224A, 0xFFFFFF, 0x0C1230}, 0xFFFFFF, 0x6A7CA4, true);
+    }
+
+    /** Somebody else's: {@code scale} as in {@link #one}. */
+    public Phasing(float scale, int[] tints, int air, int airTo) {
+        this(scale / Alive.SCALE, tints, air, airTo, false);
+    }
+
+    private Phasing(float big, int[] tints, int air, int airTo, boolean red) {
+        this.big = big;
+        this.tints = tints;
+        this.air = air;
+        this.airTo = airTo;
+        this.red = red;
+    }
+
+    /** So much of the way it went, the last time; null if nobody saw one. */
+    public @Nullable Vec3 along(double q) {
+        return smear == null ? null : smear.path.at(q);
+    }
+
     private final List<Ghost> ghosts = new ArrayList<>();
     private final List<Tear> tears = new ArrayList<>();
     private Vec3 way = new Vec3(0, 0, 1);
@@ -75,29 +103,28 @@ public final class Phasing {
         Vec3 side = Path.side(off);
         Random r = new Random(seed * 31L + 5);
         // A few loose threads of it beside that.
-        int[] tint = {0xFFFFFF, 0xE6EEE8, 0xC8D6DA, 0x18224A, 0xFFFFFF, 0x0C1230};
-        for (int i = 0; i < 12 && route != null; i++) {
-            double x = 0.34 * r.nextGaussian(), y = 0.12 + 2.2 * r.nextDouble();
+        for (int i = 0; i < (red ? 12 : 18) && route != null; i++) {
+            double x = 0.34 * big * r.nextGaussian(), y = 0.12 + 2.2 * big * r.nextDouble();
             // (Thin ones a long way out; and its hands, which are red.)
-            boolean hand = i % 6 == 0;
+            boolean hand = red && i % 6 == 0;
             if (hand) {
                 x = (i % 2 == 0 ? 0.55 : -0.55) + 0.06 * r.nextGaussian();
                 y = 1.0 + 0.12 * r.nextGaussian();
             }
             float thick = (hand ? 0.035f : 0.012f + 0.045f * r.nextFloat() * r.nextFloat()), late = 0.9f * r.nextFloat(), size = 0.35f + 0.5f * r.nextFloat();
-            tears.add(new Tear(path, x, y, thick, size, late, hand ? 0xB01020 : tint[i % tint.length], now));
+            tears.add(new Tear(path, x, y, thick, size, late, hand ? 0xB01020 : tints[i % tints.length], now));
         }
         // The air shuts behind it with a crack: a ring of it thrown out, and the rest dragged along after.
-        Vec3 mid = from.add(0, 1.2, 0);
+        Vec3 mid = from.add(0, 1.2 * big, 0);
         for (int i = 0; i < 40; i++) {
             double a = Math.PI * 2 * i / 40;
             Vec3 out = side.scale(Math.cos(a)).add(0, Math.sin(a), 0);
-            Voxels.loose(mid.add(out.scale(0.35)), out.scale(0.34 + 0.10 * r.nextDouble()).add(off.scale(0.12)), 0.05f + 0.05f * r.nextFloat(), 0xFFFFFF, 0x6A7CA4, 5 + r.nextInt(3), 0, null);
+            Voxels.loose(mid.add(out.scale(0.35)), out.scale(0.34 + 0.10 * r.nextDouble()).add(off.scale(0.12)), 0.05f + 0.05f * r.nextFloat(), air, airTo, 5 + r.nextInt(3), 0, null);
         }
         for (int i = 0; i < 26 && route != null; i++) {
             double q = r.nextDouble() * r.nextDouble();
             Vec3 go = path.way(q);
-            Voxels.loose(path.at(q).add(Path.side(go).scale(0.3 * r.nextGaussian())).add(0, 0.1 + 2 * r.nextDouble(), 0), go.scale(0.3 + 0.5 * r.nextDouble()), 0.03f + 0.05f * r.nextFloat(), i % 3 == 0 ? 0x18224A : 0xE6EEF0, 0x24304E, 5 + r.nextInt(5), 0, null);
+            Voxels.loose(path.at(q).add(Path.side(go).scale(0.3 * r.nextGaussian())).add(0, 0.1 + 2 * big * r.nextDouble(), 0), go.scale(0.3 + 0.5 * r.nextDouble()), 0.03f + 0.05f * r.nextFloat(), red ? i % 3 == 0 ? 0x18224A : 0xE6EEF0 : tints[i % tints.length], red ? 0x24304E : airTo, 5 + r.nextInt(5), 0, null);
         }
         side = Path.side(way);
         // And all of that stops dead where it does: the floor gets it, flat out to every side, and most of it straight on.
@@ -188,7 +215,7 @@ public final class Phasing {
         if (smear != null && t >= 0 && t < SNAPS) {
             // Its front is there at once; its back holds on, and then is let go of.
             float front = Math.min(1, t / ARRIVES), k = Mth.clamp((t - LEAVES) / (SNAPS - LEAVES), 0, 1);
-            drawn = new Drawn(smear, smear.path.from().subtract(at), new Smear.Look(smear.path, 1 - (1 - front) * (1 - front), k * k * (2 - k), smear.seed));
+            drawn = new Drawn(smear, smear.path.from().subtract(at), new Smear.Look(smear.path, 1 - (1 - front) * (1 - front), k * k * (2 - k), smear.seed, big));
         }
         return new Now(look, t < 0 || t >= NOWHERE, seen, torn(at, now), drawn);
     }
@@ -196,7 +223,12 @@ public final class Phasing {
     /** All of that, with {@code ps} where it stands and not turned. */
     public static void draw(PoseStack ps, SubmitNodeCollector c, BbModel model, BbModel.Posing pose, float yaw, Now now, RenderType skin, RenderType thin, int light) {
         if (now.there) one(ps, c, model, pose, Vec3.ZERO, yaw, now.look, skin, light, -1);
-        for (Seen g : now.ghosts) one(ps, c, model, g.pose, g.off, g.yaw, g.look, thin, light, g.color);
+        rest(ps, c, model, now, skin, thin, light, Alive.SCALE);
+    }
+
+    /** What there is of it besides where it stands. */
+    public static void rest(PoseStack ps, SubmitNodeCollector c, BbModel model, Now now, RenderType skin, RenderType thin, int light, float scale) {
+        for (Seen g : now.ghosts) one(ps, c, model, g.pose, g.off, g.yaw, g.look, thin, light, g.color, scale);
         if (now.smear != null) smeared(ps, c, model, now.smear, skin, light);
         if (!now.torn.isEmpty()) c.submitCustomGeometry(ps, Glow.SOLID, (p, b) -> bars(p, b, now.torn));
     }
@@ -213,17 +245,22 @@ public final class Phasing {
         ps.pushPose();
         ps.translate(d.off.x, d.off.y, d.off.z);
         ps.rotate(Axis.YP.rotationDegrees(180 - d.it.yaw));
-        ps.scale(Alive.SCALE, Alive.SCALE, Alive.SCALE);
+        ps.scale(Alive.SCALE * d.look.big(), Alive.SCALE * d.look.big(), Alive.SCALE * d.look.big());
         c.submitCustomGeometry(ps, type, (p, b) -> model.render(p, new Smear(b, here, stands, d.look), d.it.pose, light, -1, OverlayTexture.NO_OVERLAY, true));
         ps.popPose();
     }
 
     private static void one(PoseStack ps, SubmitNodeCollector c, BbModel model, BbModel.Posing pose, Vec3 off, float yaw, Phase.@Nullable Look look, RenderType type, int light, int color) {
+        one(ps, c, model, pose, off, yaw, look, type, light, color, Alive.SCALE);
+    }
+
+    /** One of those, as large as that. */
+    public static void one(PoseStack ps, SubmitNodeCollector c, BbModel model, BbModel.Posing pose, Vec3 off, float yaw, Phase.@Nullable Look look, RenderType type, int light, int color, float scale) {
         ps.pushPose();
         ps.translate(off.x, off.y, off.z);
         Matrix4f here = new Matrix4f(ps.last().pose());
         ps.rotate(Axis.YP.rotationDegrees(180 - yaw));
-        ps.scale(Alive.SCALE, Alive.SCALE, Alive.SCALE);
+        ps.scale(scale, scale, scale);
         // (Its light and shade are drawn on it: the game's own on top only muddies them.)
         c.submitCustomGeometry(ps, type, (p, b) -> model.render(p, look == null ? b : new Phase(b, here, look), pose, light, color, OverlayTexture.NO_OVERLAY, true));
         ps.popPose();

@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
+import dev.rick.jjk.registry.ModSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.firstdeath.Keepsakes;
 import dev.rick.jjk.firstdeath.Thought;
@@ -10,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -133,46 +134,46 @@ final class OldCollectionScene extends Scene {
         var rnd = level.getRandom();
         if (t % 5 == 0 && t < DARK) {
             Vec3 p = s.at(rnd.nextGaussian() * 0.9, 1.3 + rnd.nextFloat() * 1.5, rnd.nextGaussian() * 0.9);
-            level.addParticle(ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, 0, 0);
+            Puffs.add(level, ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, 0, 0);
         }
         for (int l : LAYERS) if (at(was, t, l)) for (int i = 0; i < 7; i++) {
             Vec3 p = s.at(rnd.nextGaussian() * 0.25, 1.15, -0.1 + rnd.nextGaussian() * 0.2);
-            level.addParticle(ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, 0.02, 0);
+            Puffs.add(level, ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, 0.02, 0);
         }
         sounds(level, s, was, t);
     }
 
     private static void sounds(ClientLevel level, Stage s, int was, int t) {
-        if (t < THERE && t % 10 == 5) ScenePieces.play(level, s, 0, 0, s.sanctum().script.hero(t).z, SoundEvents.WOOD_STEP, 0.4f, 0.85f + 0.08f * (t / 10 % 2));
+        if (t < THERE && t % 10 == 5) ScenePieces.play(level, s, 0, 0, s.sanctum().script.hero(t).z, ModSounds.get("real_step_wood"), 0.4f, 0.85f + 0.08f * (t / 10 % 2));
         // Paper: picked at, then coming away.
         if (t >= PEEL + 10 && t < OPEN) for (int i = 0; i < LAYERS.length; i++) {
-            if (at(was, t, LAYERS[i] - 24) || at(was, t, LAYERS[i] - 13)) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.WOOL_STEP, 0.35f, 1.7f);
+            if (at(was, t, LAYERS[i] - 24) || at(was, t, LAYERS[i] - 13)) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_step_soft"), 0.35f, 1.7f);
             if (at(was, t, LAYERS[i])) {
-                ScenePieces.play(level, s, 0, 1, 0, SoundEvents.BOOK_PAGE_TURN, 1.2f, 0.75f + 0.05f * i);
-                ScenePieces.play(level, s, 0, 1, 0, SoundEvents.WOOL_BREAK, 0.5f, 1.3f);
+                ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_page"), 1.2f, 0.75f + 0.05f * i);
+                ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_cloth"), 0.5f, 1.3f);
             }
         }
         if (at(was, t, OPEN)) {
-            ScenePieces.play(level, s, 0, 1, 0, SoundEvents.BOOK_PAGE_TURN, 1.2f, 0.6f);
-            ScenePieces.play(level, s, 0, 1, 0, SoundEvents.AMBIENT_CAVE.value(), 0.5f, 0.6f);
+            ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_page"), 1.2f, 0.6f);
+            ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_drone"), 0.5f, 0.6f);
         }
-        if (at(was, t, OPEN + 4)) ScenePieces.play(level, s, 1, 0, 0, SoundEvents.WOOD_STEP, 0.9f, 0.8f);
-        if (at(was, t, OPEN + 7)) ScenePieces.play(level, s, 0, 0, 2, SoundEvents.WOOD_STEP, 0.8f, 0.7f);
-        if (at(was, t, PICK)) ScenePieces.play(level, s, 0, 1, -0.3, SoundEvents.WOOL_PLACE, 0.5f, 0.6f);
+        if (at(was, t, OPEN + 4)) ScenePieces.play(level, s, 1, 0, 0, ModSounds.get("real_step_wood"), 0.9f, 0.8f);
+        if (at(was, t, OPEN + 7)) ScenePieces.play(level, s, 0, 0, 2, ModSounds.get("real_step_wood"), 0.8f, 0.7f);
+        if (at(was, t, PICK)) ScenePieces.play(level, s, 0, 1, -0.3, ModSounds.get("real_cloth"), 0.5f, 0.6f);
         // The lamp giving; the glass in the cabinets; a slow knock, that is a heart, and not one of theirs.
-        for (int d : DIPS) if (t >= d && t < d + 9 && (t - d) % 2 == 0) ScenePieces.play(level, s, 0, 3, 0, SoundEvents.COPPER_BULB_TURN_OFF, 0.5f, 1.5f);
-        if (t >= ARGUE + 70 && t < DARK && t % 37 == 0) ScenePieces.play(level, s, t % 2 == 0 ? 7 : -7, 1.5, t % 5, SoundEvents.GLASS_HIT, 0.4f, 1.6f);
+        for (int d : DIPS) if (t >= d && t < d + 9 && (t - d) % 2 == 0) ScenePieces.play(level, s, 0, 3, 0, ModSounds.get("real_latch"), 0.5f, 1.5f);
+        if (t >= ARGUE + 70 && t < DARK && t % 37 == 0) ScenePieces.play(level, s, t % 2 == 0 ? 7 : -7, 1.5, t % 5, ModSounds.get("real_glass_tap"), 0.4f, 1.6f);
         int beat = t < HUSH ? 0 : t < HUSH + 90 ? 30 : 22;
-        if (t >= HUSH + 10 && t < DARK && t % beat == 0) ScenePieces.play(level, s, 0, 1.2, -0.6, SoundEvents.WARDEN_HEARTBEAT, 0.35f + 0.9f * (t - HUSH) / (DARK - HUSH), 0.7f);
-        if (at(was, t, SHUT)) ScenePieces.play(level, s, 0, 1, -7, SoundEvents.WOODEN_DOOR_CLOSE, 0.8f, 0.55f);
-        if (at(was, t, DARK)) ScenePieces.play(level, s, 0, 3, 0, SoundEvents.COPPER_BULB_TURN_OFF, 1.4f, 0.6f);
-        if (at(was, t, LIGHT)) ScenePieces.play(level, s, 0, 3, 0, SoundEvents.COPPER_BULB_TURN_ON, 1.4f, 0.8f);
+        if (t >= HUSH + 10 && t < DARK && t % beat == 0) ScenePieces.play(level, s, 0, 1.2, -0.6, ModSounds.get("real_heart"), 0.35f + 0.9f * (t - HUSH) / (DARK - HUSH), 0.7f);
+        if (at(was, t, SHUT)) ScenePieces.play(level, s, 0, 1, -7, ModSounds.get("real_door_close"), 0.8f, 0.55f);
+        if (at(was, t, DARK)) ScenePieces.play(level, s, 0, 3, 0, ModSounds.get("real_latch"), 1.4f, 0.6f);
+        if (at(was, t, LIGHT)) ScenePieces.play(level, s, 0, 3, 0, ModSounds.get("real_latch"), 1.4f, 0.8f);
         // A few low notes under the unwrapping, further apart than one would like. After it is open: none.
         if (t >= THERE && t < OPEN - 8 && t % 26 == 0) {
             Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
             int n = new int[] {6, 9, 8, 13, 12, 9, 5}[t / 26 % 7];
-            ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_HARP.value(), n, 0.3f);
-            if (t / 26 % 3 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), n, 0.3f);
+            ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), n, 0.3f);
+            if (t / 26 % 3 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), n, 0.3f);
         }
     }
 
@@ -230,7 +231,7 @@ final class OldCollectionScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HERS = 0xFFE9DDB8, HIS = 0xFFF0A080, COAT = 0xFFB9C4D6;
+    static final int HERS = 0xFFE9DDB8, HIS = 0xFFF0A080, COAT = 0xFFB9C4D6;
 
     @Override
     Voice voice(int color) {

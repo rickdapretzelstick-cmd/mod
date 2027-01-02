@@ -24,6 +24,8 @@ import java.util.concurrent.CompletableFuture;
 public final class HushLairs {
     /** How far from the spawn (blocks). */
     public static final int NEAR = 380, FAR = 900;
+    /** The disasters'. */
+    public static final int LATE_NEAR = 800, LATE_FAR = 1700;
 
     public record Place(Lair lair, BlockPos heart) {
         public Vec3 at(double[] p) {
@@ -64,7 +66,7 @@ public final class HushLairs {
                     RandomSource rnd = RandomSource.create(hush.getSeed() ^ 0x4C41_4952L * (l.ordinal() + 1));
                     // (On two sides of the spawn, for choice.)
                     double turn = RandomSource.create(hush.getSeed() ^ 0x4C41_4952L).nextDouble() * 360 + 140 * l.ordinal();
-                    at = HushPlaces.look(hush, l.id, l.heart, rnd, turn, spawn, clear, NEAR, FAR);
+                    at = HushPlaces.look(hush, l.id, l.heart, rnd, turn, spawn, clear, l.late() ? LATE_NEAR : NEAR, l.late() ? LATE_FAR : FAR);
                     clear.add(Vec3.atCenterOf(at));
                 }
                 out.add(new Place(l, at));

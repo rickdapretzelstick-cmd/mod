@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.rick.jjk.client.ClientState;
@@ -677,7 +678,7 @@ final class TheFeverScene extends Scene {
         Vec3 p = s.at(at);
         for (int i = 0; i < n; i++) {
             double a = r.nextDouble() * 6.283, v = out * (0.5 + 0.5 * r.nextDouble());
-            level.addParticle(i % 3 == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.CLOUD, p.x + 0.4 * Math.cos(a), p.y + 0.15, p.z + 0.4 * Math.sin(a), v * Math.cos(a), 0.03, v * Math.sin(a));
+            Puffs.add(level, i % 3 == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.CLOUD, p.x + 0.4 * Math.cos(a), p.y + 0.15, p.z + 0.4 * Math.sin(a), v * Math.cos(a), 0.03, v * Math.sin(a));
         }
     }
 
@@ -686,7 +687,7 @@ final class TheFeverScene extends Scene {
         for (int i = 0; i < n; i++) {
             Vec3 p = s.at(at.x + wide * (r.nextDouble() - 0.5), at.y + 0.2 * r.nextDouble(), at.z + wide * (r.nextDouble() - 0.5));
             ClientFx.add(level, p, new Vec3(0.24 * wide * (r.nextDouble() - 0.5), up * (0.3 + 0.7 * r.nextDouble()), 0.24 * wide * (r.nextDouble() - 0.5)), Sprite.GLOW, i % 3 == 0 ? WHITE : MIST, 0.8f, 0.09f + 0.08f * r.nextFloat(), 0.03f, 26).gravity(0.045f);
-            if (i % 2 == 0) level.addParticle(ParticleTypes.SPLASH, p.x, p.y, p.z, 0, up * 0.4, 0);
+            if (i % 2 == 0) Puffs.add(level, ParticleTypes.SPLASH, p.x, p.y, p.z, 0, up * 0.4, 0);
         }
     }
 
@@ -793,23 +794,23 @@ final class TheFeverScene extends Scene {
         }
         if (t < 60 && t % 14 == 3 || t > 200 && t % 50 == 0) {
             Vec3 p = s.at(PANDA.add(0.3 * (r.nextDouble() - 0.5), 0.9, 0.8 * (r.nextDouble() - 0.5)));
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.02, 0);
+            Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.02, 0);
         }
         // What he is full of doesn't keep still in him either.
         if (t % 7 == 0 && !(t >= EXPANDS && t < ALIGNS) && t < QUIET) {
             Vec3 a = s.at(it.add(0.4 * (r.nextDouble() - 0.5), 0.4 + 1.3 * r.nextDouble(), 0.4 * (r.nextDouble() - 0.5)));
             Flashes.bolt(a, a.add(0.9 * (r.nextDouble() - 0.5), 0.9 * (r.nextDouble() - 0.5), 0.9 * (r.nextDouble() - 0.5)), 0.025f, VOLT, 0.8f, 3, now);
         }
-        if ((t < 44 || t >= 700 && t < AGAIN - 4) && t % 12 == 5) ScenePieces.play(level, s, it.x, 0, it.z, SoundEvents.STONE_STEP, 0.7f, 0.8f);
+        if ((t < 44 || t >= 700 && t < AGAIN - 4) && t % 12 == 5) ScenePieces.play(level, s, it.x, 0, it.z, ModSounds.get("real_step_stone"), 0.7f, 0.8f);
         if (at(was, t, 30)) ScenePieces.play(level, s, -5.7, 0.5, 6, SoundEvents.PANDA_WORRIED_AMBIENT, 1f, 0.8f);
         if (at(was, t, 46)) mod(level, s, it, "rough_charge", 0.6f, 1.3f);
         if (t >= 46 && t < LANDS && t % 3 == 0) volt(level, s, it.add(0.3, 2.9, 0.4 * (r.nextDouble() - 0.5)), it.add(1.6 * (r.nextDouble() - 0.5), 2.2 + r.nextDouble(), 1.6 * (r.nextDouble() - 0.5)), 0.6f, now);
 
         // --- down, and one to begin with
-        if (at(was, t, DROPS)) ScenePieces.play(level, s, 0, 6, 6, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.5f);
+        if (at(was, t, DROPS)) ScenePieces.play(level, s, 0, 6, 6, ModSounds.get("real_whoosh"), 0.8f, 0.5f);
         if (at(was, t, LANDS)) {
             mod(level, s, me, "kit_slam", 1f, 0.9f);
-            ScenePieces.play(level, s, me.x, 0, me.z, SoundEvents.DEEPSLATE_BREAK, 1f, 0.6f);
+            ScenePieces.play(level, s, me.x, 0, me.z, ModSounds.get("real_stone_break"), 1f, 0.6f);
             Flashes.ground(s.at(me.add(0, 0.05, 0)), 0.4f, 4.5f, MIST, 0.8f, 12, now);
             dust(level, s, me, 34, 0.28);
             for (int i = 0; i < 40; i++) {
@@ -826,7 +827,7 @@ final class TheFeverScene extends Scene {
         for (Object[] w : WALLS) if (at(was, t, through((int) w[0]))) {
             int x = (int) w[0];
             hole(level, s, x);
-            ScenePieces.play(level, s, x, 1, 6, SoundEvents.ANVIL_LAND, 0.8f, 0.5f + 0.03f * (x - 8));
+            ScenePieces.play(level, s, x, 1, 6, ModSounds.get("real_metal_heavy"), 0.8f, 0.5f + 0.03f * (x - 8));
             mod(level, s, v(x, 0, 6), "shutter_slam", 0.9f, 0.7f + 0.02f * (x - 8));
             Vec3 p = s.at(x + 0.5, 1.2, 6);
             Flashes.airRing(p, s.at(v(1, 0, 0)).subtract(s.at(Vec3.ZERO)), 0.3f, 2.2f, 0.16f, MIST, 0.8f, 0.1f, 9, now);
@@ -837,7 +838,7 @@ final class TheFeverScene extends Scene {
             mod(level, s, it, "crushing_impact", 0.9f, 0.7f);
             dust(level, s, v(19.6, 0.5, 6), 26, 0.16);
         }
-        if (at(was, t, STRIKES + 30) || at(was, t, STRIKES + 37)) ScenePieces.play(level, s, 2, 0, 9, SoundEvents.COPPER_BREAK, 0.8f, 1.3f);
+        if (at(was, t, STRIKES + 30) || at(was, t, STRIKES + 37)) ScenePieces.play(level, s, 2, 0, 9, ModSounds.get("real_metal"), 0.8f, 1.3f);
 
         // --- the parlour; the song
         for (int from : new int[] {SIGN + 6, EXPANDS}) if (at(was, t, from)) {
@@ -857,25 +858,33 @@ final class TheFeverScene extends Scene {
         if (at(was, t, JACKPOT)) jackpot(level, s, me, now);
         if (hot(t) && t % 9 == 0 && (t < UNDER - 6 || t > UP)) {
             Vec3 p = s.at(me.add(r.nextDouble() - 0.5, 1.6 + 0.6 * r.nextDouble(), r.nextDouble() - 0.5));
-            level.addParticle(ParticleTypes.NOTE, p.x, p.y, p.z, r.nextInt(3) / 24.0, 0, 0);
+            Puffs.add(level, ParticleTypes.NOTE, p.x, p.y, p.z, r.nextInt(3) / 24.0, 0, 0);
         }
 
         // --- eight blows, and he has the song to think about
-        if (at(was, t, BACK + 2)) {
+        if (at(was, t, BACK + 6)) {
             mod(level, s, it, "surge_dash", 0.9f, 1.2f);
-            ScenePieces.play(level, s, 18, 1, 6, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.6f);
+            ScenePieces.play(level, s, 18, 1, 6, ModSounds.get("real_thunder"), 0.5f, 1.6f);
         }
-        if (t >= BACK && t < BLOWS - 1 || t >= RUSH && t < RUSH + 13) {
+        if (t >= BACK + 7 && t < BLOWS - 1 || t >= RUSH + 7 && t < RUSH + 13) {
             Vec3 a = s.at(it.add(0, 1, 0)), b = s.at(foe(t - 1).add(0, 1, 0));
             Flashes.bolt(b, a, 0.09f, VOLT, 0.9f, 5, now);
             Flashes.flash(a, 1.1f, VOLT, 4, now);
         }
-        if (t >= BLOWS && t < SMILES - 2 && (t - BLOWS) % 8 == 2) {
-            int n = (t - BLOWS) / 8;
-            Vec3 on = v(-0.55, n % 3 == 2 ? 0.95 : 1.15 + 0.5 * (n % 2), 6 + 0.25 * (n % 2 * 2 - 1));
-            volt(level, s, on.add(0.7, 0.1, 0), on, 1f, now);
-            mod(level, s, me, n % 3 == 2 ? "kit_hit_heavy" : "kit_hit_light", 0.8f, 0.9f + 0.05f * n);
-            ScenePieces.play(level, s, 0, 1, 6, SoundEvents.TRIDENT_THUNDER.value(), 0.25f, 1.8f);
+        for (int n = 0; n < FLURRY.length; n++) if (at(was, t, BLOWS + FLURRY[n][0])) {
+            int how = FLURRY[n][1];
+            Vec3 on = v(-0.5, how == 2 && n % 2 == 0 ? 1.0 : 1.4, 6 + 0.2 * (n % 2 * 2 - 1));
+            if (how == 0) {
+                mod(level, s, me, n % 2 == 0 ? "ryu_dodge" : "ryu_weave", 0.8f, 1.1f + 0.03f * n);
+                ScenePieces.play(level, s, 0, 1, 6, ModSounds.get("real_whoosh"), 0.6f, 1.4f);
+            } else if (how == 1) {
+                mod(level, s, me, "kit_hit_light", 0.9f, 1.1f);
+                volt(level, s, on.add(0.5, 0.05, 0), on.add(0.15, 0, 0), 0.6f, now);
+            } else {
+                mod(level, s, me, "kit_hit_heavy", 0.9f, 0.95f + 0.02f * n);
+                volt(level, s, on.add(0.7, 0.1, 0), on, 1.1f, now);
+                ScenePieces.play(level, s, 0, 1, 6, ModSounds.get("real_thunder"), 0.25f, 1.8f);
+            }
         }
         if (at(was, t, SMILES + 15)) {
             Vec3 a = s.at(v(1.6, 1, 6)), b = s.at(v(-0.9, 1, 4.7));
@@ -890,26 +899,30 @@ final class TheFeverScene extends Scene {
             Flashes.beam(s.at(v(-0.9, 1.2, 5.4)), s.at(v(-0.9, 3.4, -9)), 0.5f, JADE, 0.9f, 9, now);
         }
         if (t >= COUNTER + 14 && t < COUNTER + 26 && t % 2 == 0) dust(level, s, it, 5, 0.08);
-        if (at(was, t, COUNTER + 17)) ScenePieces.play(level, s, it.x, 0, it.z, SoundEvents.GRAVEL_BREAK, 1f, 0.5f);
+        if (at(was, t, COUNTER + 17)) ScenePieces.play(level, s, it.x, 0, it.z, ModSounds.get("real_gravel"), 1f, 0.5f);
 
         // --- the leg; the elbow; round the boxes; the door; the bolt
         if (at(was, t, CAUGHT - 9)) mod(level, s, it, "surge_dash", 0.8f, 1.3f);
         if (at(was, t, CAUGHT)) mod(level, s, me, "kit_hit_light", 0.9f, 0.7f);
         if (t >= CAUGHT + 1 && t < ELBOW - 7 && t % 3 == 0) {
             volt(level, s, v(-1.0, 1.05, -4.5), v(-0.95, 0.9 + 0.7 * r.nextDouble(), -3.6), 0.8f, now);
-            ScenePieces.play(level, s, -1, 1, -4, SoundEvents.TRIDENT_THUNDER.value(), 0.3f, 1.7f);
+            ScenePieces.play(level, s, -1, 1, -4, ModSounds.get("real_thunder"), 0.3f, 1.7f);
         }
         if (at(was, t, ELBOW)) {
             mod(level, s, me, "kit_hit_heavy", 1f, 0.9f);
             blow(level, s, v(-0.9, 1.6, -3.7), v(0, 0, 1), 1.1f, VOLT, now);
         }
         if (at(was, t, ELBOW + 4)) mends(level, s, me.add(0, 1.6, 0), now);
-        if (t >= LANE && t < DOOR - 11 && (t - LANE) % 8 == 2) {
-            boolean his = (t - LANE) / 8 % 2 == 1;
+        // (Four in every twelve ticks: stopped, gone by, stopped, gone by.)
+        if (t >= LANE && t < DOOR - 11 && (t - LANE) % 3 == 1) {
+            int n = (t - LANE) / 3 % 4;
             Vec3 mid = me.lerp(it, 0.5).add(0.2 * (r.nextDouble() - 0.5), 1.4, 0);
-            mod(level, s, me, his ? "kit_hit_light" : "lucky_hit", 0.8f, 0.9f + 0.2f * r.nextFloat());
-            if (his) volt(level, s, it.add(0, 1.3, 0), mid, 0.8f, now);
-            else blow(level, s, mid, v(0, 0, 1), 0.8f, JADE, now);
+            if (n % 2 == 1) mod(level, s, me, n == 1 ? "ryu_weave" : "ryu_dodge", 0.7f, 1.2f);
+            else {
+                mod(level, s, me, n == 2 ? "kit_hit_light" : "lucky_hit", 0.8f, 0.95f + 0.2f * r.nextFloat());
+                if (n == 2) volt(level, s, it.add(0, 1.3, 0), mid, 0.8f, now);
+                else blow(level, s, mid, v(0, 0, 1), 0.7f, JADE, now);
+            }
         }
         if (at(was, t, DOOR - 13)) for (int z = -6; z <= -4; z++) for (int y = 0; y <= 2; y++) {
             // (What was the end of that box is about to be in his hands.)
@@ -918,29 +931,29 @@ final class TheFeverScene extends Scene {
         }
         if (at(was, t, DOOR - 7)) {
             mod(level, s, v(8, 0, -5), "door_slam", 1f, 0.7f);
-            ScenePieces.play(level, s, 8, 1, -5, SoundEvents.IRON_GOLEM_DAMAGE, 1f, 0.6f);
+            ScenePieces.play(level, s, 8, 1, -5, ModSounds.get("real_shield"), 1f, 0.6f);
             ClientFx.burst(level, s.at(v(7.8, 1.3, -4.6)), 16, 0.25, Sprite.SPARK, COIN, 0.09f, 10);
         }
         if (at(was, t, DOOR)) {
-            ScenePieces.play(level, s, 6, 1.6, -6.6, SoundEvents.ANVIL_LAND, 1f, 0.7f);
-            ScenePieces.play(level, s, 6, 1.6, -6.6, SoundEvents.BELL_BLOCK, 0.8f, 0.6f);
+            ScenePieces.play(level, s, 6, 1.6, -6.6, ModSounds.get("real_metal_heavy"), 1f, 0.7f);
+            ScenePieces.play(level, s, 6, 1.6, -6.6, ModSounds.get("real_bell"), 0.8f, 0.6f);
             mod(level, s, me, "crushing_hit", 0.9f, 0.9f);
             blow(level, s, v(6.0, 1.65, -6.3), v(1, 0, 0), 1.2f, WHITE, now);
         }
         if (at(was, t, DOOR + 8)) mends(level, s, me.add(0, 1.6, 0), now);
-        if (at(was, t, DOOR + 18) || at(was, t, DOOR + 26)) ScenePieces.play(level, s, 5.4, 0, -7, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.9f, 0.6f);
+        if (at(was, t, DOOR + 18) || at(was, t, DOOR + 26)) ScenePieces.play(level, s, 5.4, 0, -7, ModSounds.get("real_iron_door"), 0.9f, 0.6f);
         if (t >= BOLT && t < BOLT + 14 && t % 2 == 0) {
             volt(level, s, v(6.25, 1.42, -3.35), v(6.4, 1.62, -6.35), 1.7f, now);
             Flashes.bolt(s.at(v(6.25, 1.42, -3.35)), s.at(v(6.4, 1.62, -6.35)), 0.2f, 0.12f, 4, WHITE, VOLT, 1f, 3, now);
-            ScenePieces.play(level, s, 6.4, 1.5, -5, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.3f + 0.3f * r.nextFloat());
+            ScenePieces.play(level, s, 6.4, 1.5, -5, ModSounds.get("real_thunder"), 0.5f, 1.3f + 0.3f * r.nextFloat());
         }
         if (t >= BOLT + 14 && t < HEALS && t % 4 == 0) {
             Vec3 p = s.at(me.add(0, 1.95, 0));
-            level.addParticle(ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 0, 0.03, 0);
+            Puffs.add(level, ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 0, 0.03, 0);
         }
-        if (at(was, t, BOLT + 20)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), 0, 0.8f);
+        if (at(was, t, BOLT + 20)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), 0, 0.8f);
         if (at(was, t, HEALS)) mends(level, s, me.add(0, 1.7, 0), now);
-        if (at(was, t, NOSE - 7)) ScenePieces.play(level, s, 6.4, 1.6, -6.4, SoundEvents.PLAYER_BREATH, 0.7f, 0.8f);
+        if (at(was, t, NOSE - 7)) ScenePieces.play(level, s, 6.4, 1.6, -6.4, ModSounds.get("real_breath"), 0.7f, 0.8f);
         if (at(was, t, NOSE)) {
             // Out by the way that was nearest.
             Vec3 a = s.at(v(6.35, 1.42, -6.0)), b = s.at(v(7.0, 0.95, -2.4)), d = s.at(v(8, 0.6, 1.5));
@@ -950,7 +963,7 @@ final class TheFeverScene extends Scene {
             Flashes.flash(d, 1.6f, VOLT, 7, now);
             ClientFx.burst(level, d, 16, 0.3, Sprite.SPARK, VOLT, 0.12f, 12);
             ScenePieces.play(level, s, 6.4, 1.6, -6.4, SoundEvents.PANDA_SNEEZE, 1f, 0.7f);
-            ScenePieces.play(level, s, 8, 1, 1.5, SoundEvents.TRIDENT_THUNDER.value(), 0.6f, 1.5f);
+            ScenePieces.play(level, s, 8, 1, 1.5, ModSounds.get("real_thunder"), 0.6f, 1.5f);
         }
 
         // --- an arm
@@ -958,7 +971,7 @@ final class TheFeverScene extends Scene {
         if (t >= GATHERS + 8 && t < TORN - 6 && t % 4 == 0) {
             Vec3 p = s.at(it.add(0, 2.75, 0));
             Flashes.bolt(p.add(8 * (r.nextDouble() - 0.5), 18, 8 * (r.nextDouble() - 0.5)), p, 0.12f, VOLT, 1, 5, now);
-            ScenePieces.play(level, s, it.x, 3, it.z, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.25f, 1.4f + 0.4f * r.nextFloat());
+            ScenePieces.play(level, s, it.x, 3, it.z, ModSounds.get("real_thunder"), 0.25f, 1.4f + 0.4f * r.nextFloat());
         }
         if (at(was, t, TORN)) {
             Vec3 a = s.at(it.add(0, 1.35, -0.9)), b = s.at(v(-0.5, 1.35, -4)), on = s.at(v(-0.1, 1.5, -13));
@@ -966,15 +979,15 @@ final class TheFeverScene extends Scene {
             Flashes.beam(a, on, 0.32f, WHITE, 1f, 10, now);
             for (int i = 0; i < 5; i++) Flashes.bolt(a, b.lerp(on, 0.25 * i), 0.10f, VOLT, 1, 7, now + i);
             blow(level, s, v(-0.5, 1.4, -4), v(0, 0, -1), 1.8f, VOLT, now);
-            ScenePieces.play(level, s, -0.9, 1, -4, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, 0.8f);
-            ScenePieces.play(level, s, -0.9, 1, 4, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.2f);
+            ScenePieces.play(level, s, -0.9, 1, -4, ModSounds.get("real_bolt"), 1f, 0.8f);
+            ScenePieces.play(level, s, -0.9, 1, 4, ModSounds.get("real_thunder"), 0.8f, 1.2f);
         }
-        if (at(was, t, RUSH)) mod(level, s, it, "surge_dash", 1f, 1.1f);
+        if (at(was, t, RUSH + 6)) mod(level, s, it, "surge_dash", 1f, 1.1f);
         if (at(was, t, GROWS)) {
             mod(level, s, me, "jackpot_heal", 1f, 1f);
             Flashes.lens(s.at(me.add(0.4, 1.3, 0)), 1.6f, 0.3f, JADE, 0.9f, 14, now);
         }
-        if (at(was, t, RUSH + 25)) ScenePieces.play(level, s, -0.9, 1.5, -5, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f);
+        if (at(was, t, RUSH + 25)) ScenePieces.play(level, s, -0.9, 1.5, -5, ModSounds.get("real_whoosh"), 1f, 0.7f);
         if (at(was, t, LEFT)) {
             mod(level, s, me, "lucky_final", 1f, 0.75f);
             mod(level, s, me, "kit_crush", 1f, 0.9f);
@@ -983,7 +996,7 @@ final class TheFeverScene extends Scene {
         }
         if (at(was, t, LEFT + 15)) {
             mod(level, s, it, "crushing_impact", 0.9f, 0.9f);
-            ScenePieces.play(level, s, 0, 0, 16, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.8f, 0.7f);
+            ScenePieces.play(level, s, 0, 0, 16, ModSounds.get("real_wood_break"), 0.8f, 0.7f);
             for (int[] b : new int[][] {{-1, 0, 16}, {0, 0, 16}, {-1, 1, 16}, {0, 1, 16}, {-1, 0, 17}}) {
                 SanctumClient.set(level, s, b[0], b[1], b[2], AIR);
                 Vec3 p = s.at(b[0], b[1] + 0.5, b[2]);
@@ -1001,19 +1014,19 @@ final class TheFeverScene extends Scene {
             Vec3 p = s.at(me.add(0.2, 0.9, 0.16));
             Flashes.bolt(p, p.add(0.5 * (r.nextDouble() - 0.5), 0.5 * (r.nextDouble() - 0.5), 0.5 * (r.nextDouble() - 0.5)), 0.02f, VOLT, 1, 3, now);
             Flashes.flash(p, 0.22f, VOLT, 4, now);
-            ScenePieces.play(level, s, me.x, 1, me.z, SoundEvents.REDSTONE_TORCH_BURNOUT, 0.25f, 1.9f);
+            ScenePieces.play(level, s, me.x, 1, me.z, ModSounds.get("real_hiss"), 0.25f, 1.9f);
         }
         if (at(was, t, SNAPS)) {
             Vec3 p = s.at(me.add(0.2, 0.95, 0));
-            ScenePieces.play(level, s, me.x, 1, me.z, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, 1.1f);
+            ScenePieces.play(level, s, me.x, 1, me.z, ModSounds.get("real_bolt"), 1f, 1.1f);
             mod(level, s, me, "kit_crush", 1f, 0.7f);
             Flashes.flash(p, 0.5f, 3.4f, WHITE, 1f, 7, now);
             Flashes.flash(p, 1f, 5f, VOLT, 1f, 11, now);
             for (int i = 0; i < 9; i++) Flashes.bolt(p, p.add(5 * (r.nextDouble() - 0.5), 3.4 * (r.nextDouble() - 0.4), 5 * (r.nextDouble() - 0.5)), 0.07f, VOLT, 1, 6, now + i / 3);
         }
-        if (at(was, t, KNEES) || at(was, t, KNEES + 12)) ScenePieces.play(level, s, me.x, 0, me.z, SoundEvents.PLAYER_SMALL_FALL, 1f, 0.7f);
-        if (t > KNEES && t < EXPANDS && t % 24 == 0) ScenePieces.play(level, s, me.x, 1, me.z, SoundEvents.WARDEN_HEARTBEAT, 1f, 0.8f - 0.002f * (t - KNEES));
-        if (t > KNEES && t < EXPANDS && t % 30 == 12) ScenePieces.play(level, s, me.x, 1, me.z, SoundEvents.PLAYER_BREATH, 0.6f, 0.9f);
+        if (at(was, t, KNEES) || at(was, t, KNEES + 12)) ScenePieces.play(level, s, me.x, 0, me.z, ModSounds.get("real_thud"), 1f, 0.7f);
+        if (t > KNEES && t < EXPANDS && t % 24 == 0) ScenePieces.play(level, s, me.x, 1, me.z, ModSounds.get("real_heart"), 1f, 0.8f - 0.002f * (t - KNEES));
+        if (t > KNEES && t < EXPANDS && t % 30 == 12) ScenePieces.play(level, s, me.x, 1, me.z, ModSounds.get("real_breath"), 0.6f, 0.9f);
 
         // --- one; two; and then for a long time nothing
         if (at(was, t, EXPANDS + 6)) music("idg_music");
@@ -1038,8 +1051,8 @@ final class TheFeverScene extends Scene {
         if (at(was, t, SPLASH)) {
             for (Vec3 p : new Vec3[] {me, it}) spray(level, s, p.add(0, 0.95, 0), 80, 0.75, 2.4);
             Flashes.ground(s.at(v(-0.4, SEA + 0.95, 26.2)), 0.6f, 7f, MIST, 0.8f, 18, now);
-            ScenePieces.play(level, s, 0, SEA, 26, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1f, 0.7f);
-            ScenePieces.play(level, s, 0, SEA, 26, SoundEvents.GENERIC_SPLASH, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, SEA, 26, ModSounds.get("real_splash_big"), 1f, 0.7f);
+            ScenePieces.play(level, s, 0, SEA, 26, ModSounds.get("real_splash"), 1f, 0.6f);
         }
         if (t > SPLASH && t < BLAST && (t < UNDER || t > HITS) && t % 6 == 0) spray(level, s, (t % 12 == 0 ? me : it).add(0, 0.9, 0), 2, 0.12, 0.8);
         if (at(was, t, SHORTED)) {
@@ -1053,11 +1066,11 @@ final class TheFeverScene extends Scene {
             Vec3 o = v(-0.4 + d * Math.cos(a), SEA + 0.97, 26 + d * Math.sin(a));
             Flashes.bolt(s.at(o), s.at(o.add(1.4 * Math.cos(a + 0.4), 0, 1.4 * Math.sin(a + 0.4))), 0.05f * (1 - (t - SHORTED) / 20f), VOLT, 0.9f, 4, now);
         }
-        if (at(was, t, SHORTED + 4)) ScenePieces.play(level, s, 0, SEA, 26, SoundEvents.FIRE_EXTINGUISH, 0.7f, 1.4f);
+        if (at(was, t, SHORTED + 4)) ScenePieces.play(level, s, 0, SEA, 26, ModSounds.get("real_hiss"), 0.7f, 1.4f);
 
         // --- salt water
         if (at(was, t, GAS)) {
-            ScenePieces.play(level, s, 0, SEA, 27, SoundEvents.TRIDENT_THUNDER.value(), 0.7f, 0.8f);
+            ScenePieces.play(level, s, 0, SEA, 27, ModSounds.get("real_thunder"), 0.7f, 0.8f);
             spray(level, s, v(-0.4, SEA + 0.9, 26.6), 40, 0.4, 1.8);
         }
         if (t >= GAS && t < CHOKES + 6) {
@@ -1066,29 +1079,29 @@ final class TheFeverScene extends Scene {
                 Vec3 o = v(-0.4, SEA + 0.95, 26.6);
                 Flashes.bolt(s.at(o), s.at(o.add(d * Math.cos(a), 0, d * Math.sin(a))), 0.04f, VOLT, 0.8f, 3, now);
             }
-            if (t % 5 == 0) ScenePieces.play(level, s, 0, SEA, 27, SoundEvents.FIRE_EXTINGUISH, 0.35f, 0.7f + 0.2f * r.nextFloat());
+            if (t % 5 == 0) ScenePieces.play(level, s, 0, SEA, 27, ModSounds.get("real_hiss"), 0.35f, 0.7f + 0.2f * r.nextFloat());
             for (int i = 0; i < 4; i++) {
                 Vec3 p = s.at(-0.4 + 7 * (r.nextDouble() - 0.5), SEA + 1.0, 26.6 + 6 * (r.nextDouble() - 0.5));
-                level.addParticle(new DustParticleOptions(0xC8DC3C, 1.6f), p.x, p.y, p.z, 0, 0.05, 0);
-                level.addParticle(ParticleTypes.BUBBLE_POP, p.x, p.y - 0.05, p.z, 0, 0.02, 0);
+                Puffs.add(level, new DustParticleOptions(0xC8DC3C, 1.6f), p.x, p.y, p.z, 0, 0.05, 0);
+                Puffs.add(level, ParticleTypes.BUBBLE_POP, p.x, p.y - 0.05, p.z, 0, 0.02, 0);
             }
         }
-        if (at(was, t, CHOKES + 6) || at(was, t, CHOKES + 13)) ScenePieces.play(level, s, me.x, me.y + 1.5, me.z, SoundEvents.PLAYER_HURT_DROWN, 0.9f, 1f);
+        if (at(was, t, CHOKES + 6) || at(was, t, CHOKES + 13)) ScenePieces.play(level, s, me.x, me.y + 1.5, me.z, ModSounds.get("real_bubble"), 0.9f, 1f);
         if (at(was, t, UNDER + 2)) {
             spray(level, s, me.add(0, 0.9, 0), 40, 0.35, 1.6);
-            ScenePieces.play(level, s, me.x, SEA, me.z, SoundEvents.PLAYER_SPLASH, 1f, 0.6f);
-            ScenePieces.play(level, s, me.x, SEA, me.z, SoundEvents.AMBIENT_UNDERWATER_ENTER, 1f, 0.8f);
+            ScenePieces.play(level, s, me.x, SEA, me.z, ModSounds.get("real_splash"), 1f, 0.6f);
+            ScenePieces.play(level, s, me.x, SEA, me.z, ModSounds.get("real_splash_big"), 1f, 0.8f);
         }
         if (t > UNDER && t < UP && t % 2 == 0) {
             Vec3 p = s.at(me.add(0.5 * (r.nextDouble() - 0.5), 1.4, 0.5 * (r.nextDouble() - 0.5)));
-            level.addParticle(ParticleTypes.BUBBLE, p.x, p.y, p.z, 0, 0.3, 0);
+            Puffs.add(level, ParticleTypes.BUBBLE, p.x, p.y, p.z, 0, 0.3, 0);
         }
         if (at(was, t, UP - 18)) mends(level, s, me.add(0, 1.2, 0), now);
         if (at(was, t, UP - 8)) mod(level, s, me, "surge_vanish", 0.8f, 0.7f);
         if (at(was, t, UP + 3)) {
             spray(level, s, v(6.5, SEA + 0.95, 25.9), 120, 0.9, 2.2);
             Flashes.ground(s.at(v(6.5, SEA + 0.97, 25.9)), 0.5f, 6f, JADE_LIGHT, 0.8f, 14, now);
-            ScenePieces.play(level, s, 7, SEA, 26, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1f, 0.9f);
+            ScenePieces.play(level, s, 7, SEA, 26, ModSounds.get("real_splash_big"), 1f, 0.9f);
             mod(level, s, me, "surge_launch", 0.9f, 1f);
         }
         if (at(was, t, HITS)) {
@@ -1103,7 +1116,7 @@ final class TheFeverScene extends Scene {
             volt(level, s, it.add(0.4, 1.3, 0), v(-0.5, -1.7, 26.6), 0.9f, now);
         }
         if (t >= GRIPS && t < BLAST && (t - GRIPS) % 5 == 0) {
-            ScenePieces.play(level, s, 0, SEA, 26.6, SoundEvents.FIRE_EXTINGUISH, 0.5f + 0.015f * (t - GRIPS), 0.5f + 0.03f * (t - GRIPS));
+            ScenePieces.play(level, s, 0, SEA, 26.6, ModSounds.get("real_hiss"), 0.5f + 0.015f * (t - GRIPS), 0.5f + 0.03f * (t - GRIPS));
             spray(level, s, v(-0.5, SEA + 0.95, 26.6), 6 + (t - GRIPS), 0.2 + 0.012 * (t - GRIPS), 2.8);
         }
         if (at(was, t, VOW + 6)) {
@@ -1115,8 +1128,8 @@ final class TheFeverScene extends Scene {
         }
         if (at(was, t, BLAST)) {
             ClientFx.stopSound("jackpot_music");
-            ScenePieces.play(level, s, 0, SEA, 26.6, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.5f);
-            ScenePieces.play(level, s, 0, SEA, 26.6, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, SEA, 26.6, ModSounds.get("real_boom"), 1f, 0.5f);
+            ScenePieces.play(level, s, 0, SEA, 26.6, ModSounds.get("real_bolt"), 1f, 0.6f);
             mod(level, s, me, "max_red_explosion", 1f, 0.7f);
             Flashes.ground(s.at(v(-0.5, SEA + 1.1, 26.6)), 1f, 22f, MIST, 1f, 22, now);
             Flashes.lens(s.at(v(-0.5, -1, 26.6)), 2f, 24f, WHITE, 0.9f, 16, now);
@@ -1126,16 +1139,16 @@ final class TheFeverScene extends Scene {
         if (t >= BLAST + 14 && t <= QUIET) bowl(level, s, Math.max(0, 8 - (t - BLAST - 14)));
 
         // --- and nothing
-        if (t >= QUIET && t < STOPSHORT && t % 22 == 0) ScenePieces.play(level, s, 0, SEA, 24, SoundEvents.WATER_AMBIENT, 0.5f, 0.7f);
+        if (t >= QUIET && t < STOPSHORT && t % 22 == 0) ScenePieces.play(level, s, 0, SEA, 24, ModSounds.get("real_splash"), 0.5f, 0.7f);
         if (t > QUIET && t < QUIET + 34 && t % 3 == 0) {
             Vec3 p = s.at(-6 + 12 * r.nextDouble(), 4, 22 + 8 * r.nextDouble());
-            level.addParticle(ParticleTypes.FALLING_WATER, p.x, p.y, p.z, 0, 0, 0);
+            Puffs.add(level, ParticleTypes.FALLING_WATER, p.x, p.y, p.z, 0, 0, 0);
         }
         if (t >= OUT && t < STOPSHORT && (t - OUT) % 12 == 4) {
-            ScenePieces.play(level, s, me.x, SEA, me.z, SoundEvents.PLAYER_SWIM, 0.5f, 0.8f);
+            ScenePieces.play(level, s, me.x, SEA, me.z, ModSounds.get("real_splash"), 0.5f, 0.8f);
             spray(level, s, me.add(0, 0.9, 0), 6, 0.14, 0.9);
         }
-        if (at(was, t, STOPSHORT + 8)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), 1, 1f);
+        if (at(was, t, STOPSHORT + 8)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), 1, 1f);
         if (at(was, t, LAST - 4)) mod(level, s, me, "fever_rush", 1f, 1.1f);
         if (at(was, t, LAST + 1)) {
             mod(level, s, me, "lucky_final", 1f, 0.7f);

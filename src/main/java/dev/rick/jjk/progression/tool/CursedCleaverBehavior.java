@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.core.combat.Combat;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.Statuses;
@@ -10,7 +11,6 @@ import dev.rick.jjk.progression.mastery.Mastery;
 import dev.rick.jjk.util.Motion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +55,7 @@ public final class CursedCleaverBehavior implements ToolBehavior {
             }
             return false;
         }
-        Fx.sound(level, player.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.8f, 0.6f);
+        Fx.sound(level, player.position(), ModSounds.get("real_metal_heavy"), 0.8f, 0.6f);
         return true;
     }
 
@@ -65,7 +65,7 @@ public final class CursedCleaverBehavior implements ToolBehavior {
             int held = player.getTicksUsingItem();
             if (held == FULL_CHARGE) {
                 Fx.play(level, "tool_charged", player.position().add(0, 1.6, 0), Vec3.ZERO, 1f, player.getId());
-                Fx.sound(level, player.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.7f, 1.4f);
+                Fx.sound(level, player.position(), ModSounds.get("real_rise"), 0.7f, 1.4f);
             }
         }
     }
@@ -80,7 +80,7 @@ public final class CursedCleaverBehavior implements ToolBehavior {
         float damage = (def.damage() + 1f) * (1f + 1.5f * charge);
         player.swingAndResetAttackStrength(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
         Fx.play(level, "tool_heavy", at, flat, charge, player.getId());
-        Fx.sound(level, at, SoundEvents.MACE_SMASH_GROUND, 1f, 0.8f);
+        Fx.sound(level, at, ModSounds.get("real_boom"), 1f, 0.8f);
         boolean breaks = Mastery.unlocked(player, def.unlockKey("guard_break"));
         for (LivingEntity t : HitboxQuery.targets(player, HitShape.sphere(at, 2.2), 0.3, true)) {
             t.setInvulnerableTime(0);

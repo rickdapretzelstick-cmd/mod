@@ -51,6 +51,9 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.FLY_HEAD, dev.rick.jjk.client.curse.FlyHeadRenderer::new);
         ClientTickEvents.END_CLIENT_TICK.register(dev.rick.jjk.client.curse.FlyBuzz::tick);
         EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.rick.jjk.client.bearer.FingerBearerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.JOGO, c -> new dev.rick.jjk.client.disaster.DisasterRenderer<>(c, dev.rick.jjk.client.disaster.DisasterRenderer.Kind.JOGO));
+        EntityRendererRegistry.register(ModEntities.HANAMI, c -> new dev.rick.jjk.client.disaster.DisasterRenderer<>(c, dev.rick.jjk.client.disaster.DisasterRenderer.Kind.HANAMI));
+        EntityRendererRegistry.register(ModEntities.DAGON, c -> new dev.rick.jjk.client.disaster.DisasterRenderer<>(c, dev.rick.jjk.client.disaster.DisasterRenderer.Kind.DAGON));
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(dev.rick.jjk.client.mahito.SoulBeastRenderer.LAYER, dev.rick.jjk.client.mahito.SoulBeastRenderer::layer);
         EntityRendererRegistry.register(ModEntities.DOMAIN_BLADE, dev.rick.jjk.client.render.DomainBladeRenderer::new);
         EntityRendererRegistry.register(ModEntities.PACHINKO_BALL, dev.rick.jjk.client.render.HakariRenderers.ball());
@@ -114,16 +117,24 @@ public class JJKClient implements ClientModInitializer {
                 // The chat would sit over the gauges (it comes back, unread lines and all, when the check is over).
                 net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT)) {
             HudElementRegistry.replaceElement(id, vanilla -> (g, delta) -> {
-                if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) vanilla.extractRenderState(g, delta);
+                if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine() && !dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) vanilla.extractRenderState(g, delta);
             });
         }
-        HudElementRegistry.addLast(JJK.id("hush_guide"), (g, delta) -> dev.rick.jjk.client.hush.HushGuide.hud(g, delta.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.addLast(JJK.id("hush_guide"), (g, delta) -> {
+            if (!dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) dev.rick.jjk.client.hush.HushGuide.hud(g, delta.getGameTimeDeltaPartialTick(false));
+        });
+        HudElementRegistry.replaceElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
+            if (!dev.rick.jjk.client.sanctum.RestClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) vanilla.extractRenderState(g, delta);
+        });
+        HudElementRegistry.addLast(JJK.id("chamber"), (g, delta) -> dev.rick.jjk.client.bearer.ChamberClient.hud(g, delta.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.addLast(JJK.id("arrives"), (g, delta) -> dev.rick.jjk.client.disaster.DisasterCamera.hud(g, delta.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.addLast(JJK.id("rest"), (g, delta) -> dev.rick.jjk.client.sanctum.RestClient.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("hush"), (g, delta) -> dev.rick.jjk.client.hush.HushCurtains.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("sanctum"), (g, delta) -> dev.rick.jjk.client.sanctum.SanctumHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("first_death"), (g, delta) -> dev.rick.jjk.client.firstdeath.FirstDeathHud.render(g, delta.getGameTimeDeltaPartialTick(false)));
         HudElementRegistry.addLast(JJK.id("combat_hud"), (g, delta) -> {
             // (Off, it still has its exit to make: HudShow.)
-            if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine()) CombatHud.render(g, delta);
+            if (!dev.rick.jjk.client.firstdeath.FirstDeathClient.mine() && !dev.rick.jjk.client.bearer.ChamberClient.mine() && !dev.rick.jjk.client.disaster.DisasterCamera.active()) CombatHud.render(g, delta);
         });
         HudElementRegistry.addLast(JJK.id("worn_hud"), (g, delta) -> dev.rick.jjk.client.mahito.WornClient.hud(g));
         HudElementRegistry.addLast(JJK.id("gamble_hud"), (g, delta) -> {
@@ -196,9 +207,12 @@ public class JJKClient implements ClientModInitializer {
             dev.rick.jjk.client.mahito.LooseSoul.clear();
             dev.rick.jjk.client.firstdeath.FirstDeathClient.clear();
             dev.rick.jjk.client.sanctum.SanctumClient.clear();
+            dev.rick.jjk.client.sanctum.RestClient.clear();
+            dev.rick.jjk.client.bearer.ChamberClient.clear();
             dev.rick.jjk.client.hush.HushLook.clear();
             dev.rick.jjk.client.hush.HushGuide.clear();
             dev.rick.jjk.client.bearer.BearerMusic.clear();
+            dev.rick.jjk.client.disaster.DisasterFx.clear();
             dev.rick.jjk.client.hush.HushCurtains.clear();
             dev.rick.jjk.client.fx.UnlimitedPurpleFx.clear();
             dev.rick.jjk.client.clash.ClashClient.reset();
@@ -213,6 +227,8 @@ public class JJKClient implements ClientModInitializer {
 
     private static void registerReceivers() {
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.sanctum.SanctumPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.sanctum.SanctumClient.handle(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.bearer.ChamberPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.bearer.ChamberClient.handle(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.rest.RestPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.sanctum.RestClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.firstdeath.FirstDeathPayload.TYPE, (p, ctx) -> dev.rick.jjk.client.firstdeath.FirstDeathClient.handle(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.rick.jjk.mahito.TransfigurePayload.TYPE, (p, ctx) -> dev.rick.jjk.client.mahito.Flesh.start(p));
         ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> ClientFx.handle(p));
@@ -374,6 +390,8 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.bearer.Craters.tick(mc);
         dev.rick.jjk.client.bearer.Skids.tick(mc);
         dev.rick.jjk.client.bearer.BearerCamera.tick(mc);
+        dev.rick.jjk.client.disaster.DisasterCamera.tick(mc);
+        dev.rick.jjk.client.disaster.DisasterFx.regrows(mc.level);
         dev.rick.jjk.client.fx.BackfireFx.tick(mc);
         dev.rick.jjk.client.wounds.BodyDamage.tick(mc);
         if (mc.level != null && !mc.isPaused() && mc.level.tickRateManager().runsNormally()) {
@@ -383,7 +401,10 @@ public class JJKClient implements ClientModInitializer {
         }
         dev.rick.jjk.client.firstdeath.FirstDeathClient.tick(mc);
         dev.rick.jjk.client.sanctum.SanctumClient.tick(mc);
+        dev.rick.jjk.client.sanctum.RestClient.tick(mc);
+        dev.rick.jjk.client.bearer.ChamberClient.tick(mc);
         dev.rick.jjk.client.bearer.BearerMusic.tick(mc);
+        dev.rick.jjk.client.disaster.DisasterFx.tick(mc);
         dev.rick.jjk.client.hush.HushLook.tick(mc);
         dev.rick.jjk.client.hush.HushGuide.tick(mc);
         dev.rick.jjk.client.hush.HushCurtains.tick(mc);
@@ -468,6 +489,9 @@ public class JJKClient implements ClientModInitializer {
         dev.rick.jjk.client.camera.CameraDirector.register("first_death", 50, new dev.rick.jjk.client.firstdeath.SceneCamera());
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.firstdeath.FirstDeathClient::filming);
         dev.rick.jjk.client.camera.CameraDirector.register("sanctum", 51, new dev.rick.jjk.client.sanctum.SanctumCamera());
+        // Into the hall where the Finger Bearer is.
+        dev.rick.jjk.client.camera.CameraDirector.register("chamber", 52, dev.rick.jjk.client.bearer.ChamberClient.STAGE);
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.bearer.ChamberClient::filming);
         dev.rick.jjk.client.camera.CameraDirector.register("domain_clash", 100, dev.rick.jjk.client.clash.ClashCamera::apply);
         dev.rick.jjk.client.camera.CameraDirector.register("rifle_scope", 200, (pos, yaw, pitch) -> {
             net.minecraft.world.phys.Vec3 eye = dev.rick.jjk.client.rifle.RifleClient.scopeEye();
@@ -482,6 +506,8 @@ public class JJKClient implements ClientModInitializer {
         // The Finger Bearer having its fun with you: it decides what you look at.
         dev.rick.jjk.client.camera.CameraDirector.register("finger_bearer", 448, dev.rick.jjk.client.bearer.BearerCamera.STAGE);
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.bearer.BearerCamera::active);
+        dev.rick.jjk.client.camera.CameraDirector.register("disaster", 449, dev.rick.jjk.client.disaster.DisasterCamera.STAGE);
+        dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.disaster.DisasterCamera::active);
         dev.rick.jjk.client.camera.CameraDirector.register("black_flash", 452, last(dev.rick.jjk.client.fx.BlackFlashCamera::apply));
         dev.rick.jjk.client.camera.CameraDirector.wantsThirdPerson(dev.rick.jjk.client.fx.BlackFlashCamera::active);
         // Miwa's hit-confirmed shots (Batto Rush, a true Perfect Draw); below Black Flash, which owns the view when both run.

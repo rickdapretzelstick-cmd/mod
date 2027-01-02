@@ -39,7 +39,7 @@ public final class Wounds {
     }
 
     @Nullable
-    static Blow told(int id) {
+    public static Blow told(int id) {
         var q = TOLD.get(id);
         return q == null ? null : q.poll();
     }
@@ -75,6 +75,21 @@ public final class Wounds {
             float k = Mth.clamp((t - since - STAYS) / CLOSES, 0, 1);
             return size * (1 - k * k);
         }
+    }
+
+    /** Whose: its model's pixels to blocks; what its skin is, what is under that, and what is at the bottom. Three of its skin, two of its blood, three of its inside. */
+    public record Flesh(float scale, int[] skin, int[] blood, int[] deep) {
+        static final Flesh BEARER = new Flesh(Alive.SCALE, new int[] {0xE8EFEC, 0xB9C6C4, 0x1A2450}, new int[] {0x7A1422, 0x6A2430}, new int[] {0x6C1622, 0x3A1024, 0x10122A});
+    }
+
+    private final Flesh flesh;
+
+    public Wounds() {
+        this(Flesh.BEARER);
+    }
+
+    public Wounds(Flesh flesh) {
+        this.flesh = flesh;
     }
 
     private final List<Hole> holes = new ArrayList<>();
@@ -127,14 +142,14 @@ public final class Wounds {
     }
 
     /** From the world to its model's pixels, with it standing there. */
-    private static Matrix4f inside(Vec3 stands, float yaw, Vec3 about) {
+    private static Matrix4f inside(Vec3 stands, float yaw, Vec3 about, float scale) {
         return new Matrix4f().translate((float) (stands.x - about.x), (float) (stands.y - about.y), (float) (stands.z - about.z))
-                .rotateY((180 - yaw) * Mth.DEG_TO_RAD).scale(Alive.SCALE).invert();
+                .rotateY((180 - yaw) * Mth.DEG_TO_RAD).scale(scale).invert();
     }
 
     /** That went in: a hole where it did, and what was there is all over the place. Where that is. */
-    Vec3 struck(BbModel model, BbModel.Posing pose, Vec3 stands, float yaw, Blow b, float now) {
-        Matrix4f in = inside(stands, yaw, b.at), out = new Matrix4f(in).invert();
+    public Vec3 struck(BbModel model, BbModel.Posing pose, Vec3 stands, float yaw, Blow b, float now) {
+        Matrix4f in = inside(stands, yaw, b.at, flesh.scale), out = new Matrix4f(in).invert();
         float hard = Mth.clamp(b.power / 14, 0, 1);
         Vector3f dir = in.transformDirection(b.dir.toVector3f()).normalize(), from = in.transformPosition(new Vector3f()).sub(new Vector3f(dir).mul(30));
         Spot s = find(model, pose, from, dir);
@@ -197,15 +212,37 @@ public final class Wounds {
             if (into > 0) o = o.subtract(dir.scale(1.7 * into));
             double fast = (0.07 + 0.17 * random.nextDouble()) * (0.8 + 0.9 * hard);
             float big = random.nextFloat();
-            int color = i % 7 == 0 ? 0x7A1422 : i % 5 == 0 ? 0x1A2450 : i % 3 == 0 ? 0xB9C6C4 : 0xE8EFEC;
+            int color = i % 7 == 0 ? flesh.blood[0] : i % 5 == 0 ? flesh.skin[2] : i % 3 == 0 ? flesh.skin[1] : flesh.skin[0];
             Voxels.chip(at.add(o.scale(0.08)), o.scale(fast).add(0, 0.10 + 0.09 * random.nextDouble(), 0), 0.028f + (0.045f + 0.05f * hard) * big * big, color, 50 + random.nextInt(60));
+        }
+    }
+
+    /** One of the others coming apart: each bit of it in the colour it was, or in one of {@code to}, rising or falling. */
+    public static void scatter(BbModel model, BbModel.Posing pose, Vec3 stands, float yaw, float scale, int most, float high, java.util.function.ToIntFunction<String> color, boolean falls) {
+        Random r = new Random();
+        Matrix4f out = inside(stands, yaw, stands, scale).invert();
+        int all = 0;
+        for (var g : model.bones.values()) all += g.cubes.size();
+        int step = Math.max(1, all / most);
+        for (var g : model.bones.values()) {
+            if (g.cubes.isEmpty()) continue;
+            Matrix4f m = new Matrix4f(out).mul(model.frame(g.name, pose));
+            for (int i = r.nextInt(step); i < g.cubes.size(); i += step) {
+                var c = g.cubes.get(i);
+                Vector3f p = m.transformPosition(new Vector3f(c.from()).add(c.to()).mul(0.5f));
+                int wait = Math.max(0, 2 + Math.round((high - p.y) * 9)), rgb = color.applyAsInt(g.name);
+                Vec3 v = new Vec3(p.x, 0.3, p.z).normalize().scale(0.03 + 0.10 * r.nextDouble()).add(0, 0.05 + 0.14 * r.nextDouble(), 0);
+                float size = 0.07f + 0.09f * r.nextFloat() * r.nextFloat();
+                if (falls) Voxels.chip(stands.add(p.x, p.y, p.z), v, size, rgb, 60 + r.nextInt(70), wait);
+                else Voxels.loose(stands.add(p.x, p.y, p.z), v.scale(0.4), size, rgb, rgb, 40 + r.nextInt(40), -0.004f, null, wait);
+            }
         }
     }
 
     /** All of it at once, as it stands: that was it. */
     static void end(BbModel model, BbModel.Posing pose, Vec3 stands, float yaw) {
         Random r = new Random();
-        Matrix4f out = inside(stands, yaw, stands).invert();
+        Matrix4f out = inside(stands, yaw, stands, Alive.SCALE).invert();
         for (var g : model.bones.values()) {
             if (g.cubes.isEmpty()) continue;
             Matrix4f m = new Matrix4f(out).mul(model.frame(g.name, pose));
@@ -222,14 +259,14 @@ public final class Wounds {
         }
     }
 
-    boolean any() {
+    public boolean any() {
         return !holes.isEmpty();
     }
 
     // ---------------------------------------------------------------- what is to be seen of it
 
     /** The same, without what has come off it. */
-    BbModel.Posing over(BbModel model, BbModel.Posing p, float now) {
+    public BbModel.Posing over(BbModel model, BbModel.Posing p, float now) {
         holes.removeIf(h -> h.now(now) < 0.25f || now < h.since - 5);
         if (holes.isEmpty()) return p;
         if (now - done > 2 || now < done) {
@@ -281,7 +318,7 @@ public final class Wounds {
     }
 
     /** What the hole is lined with: a bowl of cubes, paler at the edge. */
-    private static void cells(Hole h, float r) {
+    private void cells(Hole h, float r) {
         h.made = r;
         List<float[]> out = new ArrayList<>();
         int n = Mth.ceil(r / CELL) + 1;
@@ -289,7 +326,7 @@ public final class Wounds {
             float px = x * CELL, py = y * CELL, pz = z * CELL, d = (float) Math.sqrt(px * px + py * py + pz * pz), deep = px * h.in.x + py * h.in.y + pz * h.in.z;
             if (d < r - 0.55f * CELL || d > r + 0.75f * CELL || deep < 0.22f * r + 0.2f * CELL) continue;
             float k = deep / r, j = Phase.hash(x * 31 + y * 7, z);
-            int c = k < 0.42f ? j < 0.6f ? 0x96A4A4 : 0x6A2430 : k < 0.75f ? j < 0.55f ? 0x6C1622 : 0x3A1024 : j < 0.3f ? 0x4A0E1C : 0x10122A;
+            int c = k < 0.42f ? j < 0.6f ? Voxels.mix(flesh.skin[1], 0x404448, 0.2f) : flesh.blood[1] : k < 0.75f ? j < 0.55f ? flesh.deep[0] : flesh.deep[1] : j < 0.3f ? flesh.deep[0] : flesh.deep[2];
             out.add(new float[] {px, py, pz, c});
         }
         h.cells = out;
@@ -307,7 +344,7 @@ public final class Wounds {
     }
 
     /** The inside of it, to go with its skin ({@code skin}: a spot on that that is plain white). */
-    void line(PoseStack.Pose base, VertexConsumer buf, BbModel model, BbModel.Posing pose, int light, float u, float v) {
+    public void line(PoseStack.Pose base, VertexConsumer buf, BbModel model, BbModel.Posing pose, int light, float u, float v) {
         Vector3f p = new Vector3f();
         for (Hole h : holes) {
             Matrix4f m = model.frame(h.bone, pose);

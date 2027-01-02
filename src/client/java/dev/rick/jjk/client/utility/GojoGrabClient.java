@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.utility;
 
+import dev.rick.jjk.registry.ModSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.core.net.GojoGrabPayload;
 import dev.rick.jjk.gojo.GojoUtilities;
@@ -10,7 +11,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -186,7 +186,7 @@ public final class GojoGrabClient {
 
         if (phase == SNATCH && !swished && t >= WIND_TICKS) {
             swished = true;
-            mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5f,
+            mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), ModSounds.get("real_whoosh"), SoundSource.PLAYERS, 0.5f,
                     1.5f, false);
         }
         if (phase == SNATCH && t >= GojoUtilities.SNATCH_CONTACT && !items.isEmpty()) {
@@ -206,14 +206,14 @@ public final class GojoGrabClient {
             // Into the pocket: a soft cloth sound as the fist reaches the hip.
             if (!pocketed && t >= GojoUtilities.SNATCH_TICKS + GojoUtilities.POCKET_TICKS - 6) {
                 pocketed = true;
-                mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), ModSounds.get("real_leather"),
                         SoundSource.PLAYERS, 0.45f, 1.35f, false);
             }
         }
     }
 
     /** One arm laid straight from {@code from} (off screen) to {@code target}, the fist on it (as the rifle's arms are). */
-    private static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, Identifier skin, AvatarRenderState s, boolean right,
+    public static void arm(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderer<?> renderer, Identifier skin, AvatarRenderState s, boolean right,
                             Vector3f target, Vector3f from) {
         Vector3f a = new Vector3f(target).sub(from).normalize();
         Vector3f up = new Vector3f(0, 1, 0);

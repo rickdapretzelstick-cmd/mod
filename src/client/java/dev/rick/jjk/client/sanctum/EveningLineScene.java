@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
+import dev.rick.jjk.registry.ModSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.fx.ClientFx;
@@ -205,7 +207,7 @@ final class EveningLineScene extends Scene {
             for (int x = -15; x <= 15; x += 6) if (Math.abs(x - 9) / 6 + (x < 9 ? 1 : 0) == i || i == 0 && x == 9) {
                 lamp(level, s, x, 4, -2, true);
                 lamp(level, s, x, 4, 0, true);
-                ScenePieces.play(level, s, x, 4, -1, SoundEvents.COPPER_BULB_TURN_ON, 1.2f, 0.9f + i * 0.08f);
+                ScenePieces.play(level, s, x, 4, -1, ModSounds.get("real_latch"), 1.2f, 0.9f + i * 0.08f);
             }
         }
         sounds(level, s, was, t);
@@ -213,7 +215,7 @@ final class EveningLineScene extends Scene {
             var rnd = level.getRandom();
             for (int i = 0; i < 5; i++) {
                 Vec3 at = s.at(6.2 + rnd.nextGaussian() * 3, 3.6 + rnd.nextFloat(), -2 + rnd.nextGaussian() * 1.6);
-                level.addParticle(rnd.nextInt(3) == 0 ? ParticleTypes.CHERRY_LEAVES : new DustParticleOptions(rnd.nextBoolean() ? 0xFFD34A : 0x8FF0C0, 1f), at.x, at.y, at.z, 0, -0.03, 0);
+                Puffs.add(level, rnd.nextInt(3) == 0 ? ParticleTypes.CHERRY_LEAVES : new DustParticleOptions(rnd.nextBoolean() ? 0xFFD34A : 0x8FF0C0, 1f), at.x, at.y, at.z, 0, -0.03, 0);
             }
         }
     }
@@ -223,35 +225,35 @@ final class EveningLineScene extends Scene {
         boolean walking = t < 96 || t >= DAYS + 80 && t < RAIN || t >= NIGHT && t < TICKET - 8 || t >= COURAGE && t < COURAGE + 30 || t >= AWAY - 26 && t < AWAY - 4;
         if (walking && t % 8 == 0) {
             Vec3 h = EveningLine.hero(t);
-            ScenePieces.play(level, s, h.x, 0, h.z, SoundEvents.STONE_STEP, 0.35f, 0.95f + 0.1f * (t / 8 % 2));
+            ScenePieces.play(level, s, h.x, 0, h.z, ModSounds.get("real_step_stone"), 0.35f, 0.95f + 0.1f * (t / 8 % 2));
         }
-        if (t >= COURAGE + 44 && t < COURAGE + 92 && t % 3 == 0) ScenePieces.play(level, s, 3.5, 0, 2, SoundEvents.WOOD_STEP, 0.4f, 0.9f + t % 5 * 0.05f);
+        if (t >= COURAGE + 44 && t < COURAGE + 92 && t % 3 == 0) ScenePieces.play(level, s, 3.5, 0, 2, ModSounds.get("real_step_wood"), 0.4f, 0.9f + t % 5 * 0.05f);
         // The train: over the joints, its brakes, its doors, its bell.
         float speed = speed(t);
         if (speed > 0) {
             int gap = Math.round(14 / Math.max(0.35f, speed));
-            if (t % gap == 0 || t % gap == 3) ScenePieces.play(level, s, 0, -1, 5, SoundEvents.CHAIN_PLACE, 0.5f, 0.55f);
+            if (t % gap == 0 || t % gap == 3) ScenePieces.play(level, s, 0, -1, 5, ModSounds.get("real_chain"), 0.5f, 0.55f);
         }
         boolean coming = t >= HAND - 30 && t < HAND + 30, going = t >= AWAY + 10 && t < NIGHT;
-        if ((coming || going) && (t % 7 == 0 || t % 7 == 2)) ScenePieces.play(level, s, train(t), 0, 5, SoundEvents.CHAIN_PLACE, 2.2f, 0.55f);
+        if ((coming || going) && (t % 7 == 0 || t % 7 == 2)) ScenePieces.play(level, s, train(t), 0, 5, ModSounds.get("real_chain"), 2.2f, 0.55f);
         if (at(was, t, HAND - 34) || at(was, t, AWAY + 10)) ScenePieces.play(level, s, t < AWAY ? -20 : 0, 2, 5, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), 0.5f, 1.5f);
         for (int b : new int[] {COURAGE + 26, HAND + 36}) if (at(was, t, b)) {
-            ScenePieces.play(level, s, 3, 1, 3, SoundEvents.FIRE_EXTINGUISH, 0.35f, 1.7f);
-            ScenePieces.play(level, s, 3, 1, 3, SoundEvents.IRON_DOOR_OPEN, 0.7f, 0.8f);
+            ScenePieces.play(level, s, 3, 1, 3, ModSounds.get("real_hiss"), 0.35f, 1.7f);
+            ScenePieces.play(level, s, 3, 1, 3, ModSounds.get("real_iron_door"), 0.7f, 0.8f);
         }
         for (int b : new int[] {RIDE - 4, AWAY - 2}) if (at(was, t, b)) {
-            ScenePieces.play(level, s, -3, 1, 3, SoundEvents.NOTE_BLOCK_BELL.value(), 0.7f, 1.05f);
-            ScenePieces.play(level, s, -3, 1, 3, SoundEvents.IRON_DOOR_CLOSE, 0.8f, 0.8f);
+            ScenePieces.play(level, s, -3, 1, 3, ModSounds.get("real_note_chime"), 0.7f, 1.05f);
+            ScenePieces.play(level, s, -3, 1, 3, ModSounds.get("real_iron_door"), 0.8f, 0.8f);
         }
         // Pages.
-        for (int b : new int[] {RIDE + 40, RIDE + 78, MORNING + 20, MORNING + 44}) if (at(was, t, b)) ScenePieces.play(level, s, 3.3, 1, 7.5, SoundEvents.BOOK_PAGE_TURN, 0.9f, 1);
+        for (int b : new int[] {RIDE + 40, RIDE + 78, MORNING + 20, MORNING + 44}) if (at(was, t, b)) ScenePieces.play(level, s, 3.3, 1, 7.5, ModSounds.get("real_page"), 0.9f, 1);
         // A small tune that grows up with them: bare at first, whole when she takes his hand; and quicker for the win.
         if (t < WIN) tune(level, s, t);
-        for (int i = 0; i < 6; i++) if (at(was, t, match(i))) ScenePieces.play(level, s, 6.2, 1.5, -2.3, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.5f, 0.8f + i * 0.12f);
-        if (at(was, t, s.sanctum().given)) ScenePieces.play(level, s, 6.9, 0, -2.6, SoundEvents.ITEM_PICKUP, 0.4f, 1);
+        for (int i = 0; i < 6; i++) if (at(was, t, match(i))) ScenePieces.play(level, s, 6.2, 1.5, -2.3, ModSounds.get("real_shimmer"), 0.5f, 0.8f + i * 0.12f);
+        if (at(was, t, s.sanctum().given)) ScenePieces.play(level, s, 6.9, 0, -2.6, ModSounds.get("real_click"), 0.4f, 1);
         if (at(was, t, WIN)) {
             ClientFx.sound("jackpot", s.at(6, 1, -2), 0.8f, 1);
-            ScenePieces.play(level, s, 6, 1, -2, SoundEvents.PLAYER_LEVELUP, 0.8f, 1);
+            ScenePieces.play(level, s, 6, 1, -2, ModSounds.get("real_level"), 0.8f, 1);
         }
     }
 
@@ -266,9 +268,9 @@ final class EveningLineScene extends Scene {
         if (!some && beat % 2 == 1) return;
         Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
         int n = TUNE[beat % TUNE.length];
-        ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_HARP.value(), n, full ? 0.55f : 0.35f);
-        if (some && beat % 4 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), TUNE[beat / 4 * 4 % TUNE.length], 0.35f);
-        if (full) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), n, 0.22f);
+        ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), n, full ? 0.55f : 0.35f);
+        if (some && beat % 4 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), TUNE[beat / 4 * 4 % TUNE.length], 0.35f);
+        if (full) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), n, 0.22f);
     }
 
     /** When the {@code i}th number is checked. */
@@ -387,7 +389,7 @@ final class EveningLineScene extends Scene {
 
     // ---------------------------------------------------------------- over it
 
-    private static final int HERS = 0xFFF2C35A;
+    static final int HERS = 0xFFF2C35A;
 
     @Override
     Voice voice(int color) {

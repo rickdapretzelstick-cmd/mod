@@ -20,6 +20,9 @@ public final class ModDamageTypes {
     /** A cursed object too strong for the one who ate it (a Cursed Finger when Yuji is already someone else). Always lethal. */
     public static final ResourceKey<DamageType> CURSED_OVERLOAD = key("cursed_overload");
 
+    /** Whoever didn't let go in time ({@link dev.rick.jjk.rest.Pulls}): nothing helps against that. */
+    public static final ResourceKey<DamageType> HELD_ON = key("held_on");
+
     private ModDamageTypes() {}
 
     private static ResourceKey<DamageType> key(String name) {

@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool.rifle;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.clash.BeamClashManager;
 import dev.rick.jjk.core.clash.BeamClashSession;
@@ -18,7 +19,6 @@ import dev.rick.jjk.yuta.TrueLoveBeamProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -118,8 +118,8 @@ public final class RifleBeam implements ClashBeam {
         // The client draws it from these numbers: shape first (half-width, grow, collapse; scale = output), then the beam.
         Fx.play(level, "rifle_beam_shape", origin, new Vec3(half, GROW, COLLAPSE), output, owner.getId());
         Fx.play(level, "rifle_beam_fire", origin, dir.scale(range), hold, owner.getId());
-        Fx.sound(level, origin, SoundEvents.WARDEN_SONIC_BOOM, 2.2f, 0.7f + 0.3f * output);
-        Fx.sound(level, origin, SoundEvents.BEACON_ACTIVATE, 2f, 1.8f);
+        Fx.sound(level, origin, ModSounds.get("real_bang"), 2.2f, 0.7f + 0.3f * output);
+        Fx.sound(level, origin, ModSounds.get("real_rise"), 2f, 1.8f);
         Fx.shake(level, origin, 40 + 40 * output, 0.6f + output, 20);
         BeamClashManager.fired(this);
     }

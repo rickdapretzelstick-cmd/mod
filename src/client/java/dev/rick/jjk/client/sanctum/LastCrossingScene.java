@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.anim.HandPos;
 import dev.rick.jjk.client.anim.PoseKeys;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -302,30 +302,30 @@ final class LastCrossingScene extends Scene {
         if (hall(t)) {
             for (int i = 0; i < 3; i++) {
                 if (at(was, t, HALL + 24 * i + 9)) mod(level, s, me, "miwa_swing", 0.8f, 0.95f + 0.08f * i);
-                if (at(was, t, HALL + 24 * i + 14)) ScenePieces.play(level, s, 0, 0, 44, SoundEvents.WOOD_STEP, 0.6f, 0.9f);
-                if (at(was, t, HALL + 24 * i + 1)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), 8 + 4 * i, 0.5f);
+                if (at(was, t, HALL + 24 * i + 14)) ScenePieces.play(level, s, 0, 0, 44, ModSounds.get("real_step_wood"), 0.6f, 0.9f);
+                if (at(was, t, HALL + 24 * i + 1)) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), 8 + 4 * i, 0.5f);
             }
             return;
         }
         // One's steps, that are all there is to hear; a wind; two low notes under it.
-        if ((t < THERE || t > 1024) && t % 15 == 7) ScenePieces.play(level, s, foe.x, 0, foe.z, SoundEvents.DEEPSLATE_STEP, t < THERE ? 1f : 0.6f, 0.62f);
-        if (t < HUSHED && t % 90 == 5) ScenePieces.play(level, s, 0, 6, 8, SoundEvents.ELYTRA_FLYING, 0.12f, 0.5f);
-        if (t < HUSHED && t % 40 == 10) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), t % 80 == 10 ? 1 : 0, 0.55f);
-        if (t < BACK && t % 26 == 12) ScenePieces.play(level, s, me.x, 1.5, me.z, SoundEvents.PLAYER_BREATH, 0.25f, 1.3f);
+        if ((t < THERE || t > 1024) && t % 15 == 7) ScenePieces.play(level, s, foe.x, 0, foe.z, ModSounds.get("real_step_stone"), t < THERE ? 1f : 0.6f, 0.62f);
+        if (t < HUSHED && t % 90 == 5) ScenePieces.play(level, s, 0, 6, 8, ModSounds.get("real_wind"), 0.12f, 0.5f);
+        if (t < HUSHED && t % 40 == 10) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), t % 80 == 10 ? 1 : 0, 0.55f);
+        if (t < BACK && t % 26 == 12) ScenePieces.play(level, s, me.x, 1.5, me.z, ModSounds.get("real_breath"), 0.25f, 1.3f);
         if (at(was, t, LOOK + 6)) mod(level, s, me, "miwa_line", 0.4f, 1.2f);
-        if (at(was, t, BACK + 10)) ScenePieces.play(level, s, 0, 1.2, 0, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7f, 0.8f);
+        if (at(was, t, BACK + 10)) ScenePieces.play(level, s, 0, 1.2, 0, ModSounds.get("real_leather"), 0.7f, 0.8f);
         if (at(was, t, RAISE + 10)) mod(level, s, me, "miwa_draw", 0.4f, 0.8f);
-        if (at(was, t, HUSHED)) ScenePieces.play(level, s, 0, 2, 0, SoundEvents.BEACON_DEACTIVATE, 0.35f, 0.5f);
+        if (at(was, t, HUSHED)) ScenePieces.play(level, s, 0, 2, 0, ModSounds.get("real_fall"), 0.35f, 0.5f);
         if (at(was, t, GATHER)) mod(level, s, me, "miwa_abs_start", 0.7f, 1f);
         if (at(was, t, GATHER + 64)) {
-            ScenePieces.play(level, s, 0, 1.6, 0, SoundEvents.CHAIN_PLACE, 0.8f, 0.6f);
-            ScenePieces.play(level, s, 0, 1.6, 0, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6f, 0.7f);
+            ScenePieces.play(level, s, 0, 1.6, 0, ModSounds.get("real_chain"), 0.8f, 0.6f);
+            ScenePieces.play(level, s, 0, 1.6, 0, ModSounds.get("real_rise"), 0.6f, 0.7f);
         }
         if (t > GATHER && t < SHEATHE && (t - GATHER) % 40 == 20) mod(level, s, me, "miwa_abs_pulse", 0.6f, 0.8f + (t - GATHER) / 400f);
         if (at(was, t, SHEATHE + 29)) mod(level, s, me, "miwa_draw", 0.4f, 0.7f);
         if (at(was, t, SHEATHE + 41)) mod(level, s, me, "miwa_sheath", 1f, 0.9f);
         if (at(was, t, RING)) mod(level, s, me, "miwa_abs_open", 0.8f, 1f);
-        if (t >= RING + 20 && t < GO && (t - RING) % (t < GO - 24 ? 16 : 10) == 4) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.9f);
+        if (t >= RING + 20 && t < GO && (t - RING) % (t < GO - 24 ? 16 : 10) == 4) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_heart"), 0.9f, 0.9f);
         if (at(was, t, GO + 4)) mod(level, s, me, "miwa_abs_release", 1f, 1f);
         if (at(was, t, MEET - 1)) mod(level, s, me, "miwa_m1_draw", 1f, 0.9f);
         if (at(was, t, MEET)) {
@@ -335,27 +335,27 @@ final class LastCrossingScene extends Scene {
                 int side = i % 2 * 2 - 1;
                 Vec3 p = s.at(side * 0.5, 0.1, r.nextDouble() * 12), v = s.at(new Vec3(side * (0.2 + 0.3 * r.nextDouble()), 0, 0)).subtract(s.at(Vec3.ZERO));
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, BITS[i % 3]), p.x, p.y, p.z, v.x * 8, 1 + 3 * r.nextDouble(), v.z * 8);
-                if (i % 2 == 0) level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, v.x, 0.03, v.z);
+                if (i % 2 == 0) Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, v.x, 0.03, v.z);
             }
         }
         if (t > MEET + 4 && t < BROKEN && t % 12 == 0) mod(level, s, foe, "miwa_deflect_loop", 0.5f * (1 - (t - MEET) / 160f), 0.8f);
         if (at(was, t, BROKEN)) {
             mod(level, s, foe, "miwa_abs_shatter", 0.8f, 1f);
-            ScenePieces.play(level, s, foe.x, 1.3, foe.z, SoundEvents.GLASS_BREAK, 0.5f, 0.7f);
+            ScenePieces.play(level, s, foe.x, 1.3, foe.z, ModSounds.get("real_glass"), 0.5f, 0.7f);
         }
-        if (at(was, t, FLUNG)) ScenePieces.play(level, s, foe.x, 1.3, foe.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.7f);
-        if (at(was, t, LANDS)) ScenePieces.play(level, s, me.x, 0, me.z, SoundEvents.GRAVEL_BREAK, 1f, 0.7f);
+        if (at(was, t, FLUNG)) ScenePieces.play(level, s, foe.x, 1.3, foe.z, ModSounds.get("real_thud"), 0.9f, 0.7f);
+        if (at(was, t, LANDS)) ScenePieces.play(level, s, me.x, 0, me.z, ModSounds.get("real_gravel"), 1f, 0.7f);
         if (t >= LANDS && t < LANDS + 12) for (int i = 0; i < 3; i++) {
             Vec3 p = s.at(me.add((r.nextDouble() - 0.5) * 0.5, 0.08, 0.3));
             level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, BITS[2]), p.x, p.y, p.z, 0, 0.12, 0);
         }
         if (at(was, t, FALLS + 7)) {
             mod(level, s, me, "miwa_scabbard_hit", 0.7f, 1.5f);
-            ScenePieces.play(level, s, me.x, 0, me.z + 0.8, SoundEvents.CHAIN_FALL, 1f, 1.3f);
+            ScenePieces.play(level, s, me.x, 0, me.z + 0.8, ModSounds.get("real_chain"), 1f, 1.3f);
         }
-        if (at(was, t, FALLS + 13)) ScenePieces.play(level, s, me.x, 0, me.z + 0.8, SoundEvents.CHAIN_FALL, 0.5f, 1.6f);
-        if (at(was, t, FALLS + 40)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), 8, 0.35f);
-        if (at(was, t, FALLS + 62)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), 5, 0.3f);
+        if (at(was, t, FALLS + 13)) ScenePieces.play(level, s, me.x, 0, me.z + 0.8, ModSounds.get("real_chain"), 0.5f, 1.6f);
+        if (at(was, t, FALLS + 40)) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), 8, 0.35f);
+        if (at(was, t, FALLS + 62)) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), 5, 0.3f);
     }
 
     // ---------------------------------------------------------------- the shots

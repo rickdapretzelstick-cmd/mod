@@ -136,7 +136,7 @@ public class DuelTests {
             });
             b.doTick();
             h.assertTrue(b.getArmorValue() == 20, "All of it on: " + b.getArmorValue());
-            for (var type : List.of(ModEntities.FINGER_BEARER, ModEntities.KO_GUY, ModEntities.SHAGGY, ModEntities.MANNEQUIN, ModEntities.FLY_HEAD)) {
+            for (var type : List.of(ModEntities.FINGER_BEARER, ModEntities.KO_GUY, ModEntities.SHAGGY, ModEntities.MANNEQUIN, ModEntities.FLY_HEAD, ModEntities.JOGO, ModEntities.HANAMI, ModEntities.DAGON)) {
                 LivingEntity curse = h.spawn(type, new Vec3(12, 1, 12));
                 b.setHealth(b.getMaxHealth());
                 float took = lost(b, () -> HitResolver.resolve(blow(curse, 10), b));

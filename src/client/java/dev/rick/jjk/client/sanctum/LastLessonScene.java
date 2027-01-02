@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.render.Pixels;
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.rick.jjk.JJK;
@@ -24,7 +26,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -267,7 +268,8 @@ final class LastLessonScene extends Scene {
     private static void sun(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Stage s) {
         at(ps, cam, s, Vec3.ZERO);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.3f, 0.13f);
             for (double[] w : new double[][] {{15, 17}, {18, 20}, {21, 23}, {24, 26}}) for (int i = 0; i < 6; i++) {
                 double z = w[0] - 0.4 + (w[1] - w[0] - 0.2) * i / 5.0, fall = 2.2;
                 // From its sill and its head, in and down to the floor.
@@ -341,11 +343,11 @@ final class LastLessonScene extends Scene {
         if (t >= SILENT - 6 && t < DARK) for (int i = 0; i < 3; i++) {
             int x = 5 + rnd.nextInt(24), z = rnd.nextInt(5) - 2;
             Vec3 p = s.at(x, 0.3 - scar(x, z), z);
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.03, 0);
+            Puffs.add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.03, 0);
         }
         if (t >= ROOM - 10 && t % 3 == 0) {
             Vec3 p = s.at(rnd.nextFloat() * 6 - 1, 0.5 + rnd.nextFloat() * 2.6, 16 + rnd.nextFloat() * 8);
-            level.addParticle(ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, t >= BARE ? 0.05 : 0, 0);
+            Puffs.add(level, ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 0, t >= BARE ? 0.05 : 0, 0);
         }
         sounds(level, s, was, t);
     }
@@ -360,21 +362,21 @@ final class LastLessonScene extends Scene {
     private static void sounds(ClientLevel level, Stage s, int was, int t) {
         Vec3 me = LastLesson.SCRIPT.hero(t), ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
         // A heart, slow, and not to be counted on; then steady.
-        if (t < HEAL && t >= 20 && (t % 46 == 0 || t % 46 == 6)) ScenePieces.play(level, s, 0, 0.4, 0, SoundEvents.WARDEN_HEARTBEAT, 0.6f, t % 46 == 0 ? 0.8f : 0.7f);
-        if (t >= HEAL && t < SIT && (t % 28 == 0 || t % 28 == 5)) ScenePieces.play(level, s, 0, 0.4, 0, SoundEvents.WARDEN_HEARTBEAT, 0.8f, 0.95f);
-        if (t < RISE - 30 && t % 90 == 30) ScenePieces.play(level, s, 3, 4, -4, SoundEvents.CHERRY_LEAVES_FALL, 0.6f, 0.7f);
-        if (at(was, t, 93)) ScenePieces.play(level, s, -0.6, 0.1, 0.5, SoundEvents.GRASS_STEP, 0.5f, 1.3f);
-        if (at(was, t, HEAL)) ScenePieces.play(level, s, 0, 0.5, 0, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.5f);
-        if (at(was, t, HEAL + 50)) ScenePieces.play(level, s, 0, 0.5, 0, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 0.8f);
-        if (at(was, t, SIT + 8)) ScenePieces.play(level, s, 0, 0.2, 0, SoundEvents.GRASS_STEP, 0.7f, 0.8f);
+        if (t < HEAL && t >= 20 && (t % 46 == 0 || t % 46 == 6)) ScenePieces.play(level, s, 0, 0.4, 0, ModSounds.get("real_heart"), 0.6f, t % 46 == 0 ? 0.8f : 0.7f);
+        if (t >= HEAL && t < SIT && (t % 28 == 0 || t % 28 == 5)) ScenePieces.play(level, s, 0, 0.4, 0, ModSounds.get("real_heart"), 0.8f, 0.95f);
+        if (t < RISE - 30 && t % 90 == 30) ScenePieces.play(level, s, 3, 4, -4, ModSounds.get("real_cloth"), 0.6f, 0.7f);
+        if (at(was, t, 93)) ScenePieces.play(level, s, -0.6, 0.1, 0.5, ModSounds.get("real_step_earth"), 0.5f, 1.3f);
+        if (at(was, t, HEAL)) ScenePieces.play(level, s, 0, 0.5, 0, ModSounds.get("real_rise"), 0.5f, 1.5f);
+        if (at(was, t, HEAL + 50)) ScenePieces.play(level, s, 0, 0.5, 0, ModSounds.get("real_shimmer"), 0.8f, 0.8f);
+        if (at(was, t, SIT + 8)) ScenePieces.play(level, s, 0, 0.2, 0, ModSounds.get("real_step_earth"), 0.7f, 0.8f);
         if (at(was, t, RISE)) mod(level, s, me, "infinity_on", 0.8f, 0.8f);
         if (at(was, t, RISE + 60)) mod(level, s, me, "infinity_hold", 0.5f, 0.8f);
         if (t >= RISE && t < FIRE - 8) {
             int n = t - RISE, every = n < 170 ? 40 : 20;
             float v = 0.22f + 0.5f * n / (FIRE - RISE);
-            if (n % every == 0) for (int k : CHORDS[n / 80 % 4]) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_HARP.value(), k, v);
-            if (n % 80 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), CHORDS[n / 80 % 4][0], v);
-            if (n >= 260 && n % 10 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BELL.value(), CHORDS[n / 80 % 4][n / 10 % 3], v * 0.6f);
+            if (n % every == 0) for (int k : CHORDS[n / 80 % 4]) ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), k, v);
+            if (n % 80 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), CHORDS[n / 80 % 4][0], v);
+            if (n >= 260 && n % 10 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), CHORDS[n / 80 % 4][n / 10 % 3], v * 0.6f);
         }
         if (at(was, t, BLUE)) mod(level, s, blue(t), "blue_spawn", 1f, 0.9f);
         if (at(was, t, BLUE + 14)) mod(level, s, blue(t), "blue_hum", 0.7f, 0.9f);
@@ -383,15 +385,15 @@ final class LastLessonScene extends Scene {
         if (at(was, t, MERGE + 26)) mod(level, s, palm(t), "purple_fusion", 1f, 1f);
         if (at(was, t, FIRE)) mod(level, s, palm(t), "purple_fire", 1.4f, 0.95f);
         // (And then not a sound, for as long as one can stand it.)
-        if (at(was, t, SILENT + 12)) ScenePieces.play(level, s, 9, 0, 1, SoundEvents.GRAVEL_FALL, 0.4f, 0.7f);
-        if (at(was, t, ROOM)) ScenePieces.play(level, s, 1, 4, 12, SoundEvents.BELL_BLOCK, 0.35f, 0.8f);
-        if (t >= ROOM && t < BARE - 8 && (t - ROOM) % 34 == 10) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_HARP.value(), new int[] {15, 10, 12}[(t - ROOM) / 34 % 3], 0.25f);
-        if (at(was, t, LIFT + 12)) ScenePieces.play(level, s, 0, 1.6, 19, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7f, 1.2f);
-        if (at(was, t, BARE - 8)) ScenePieces.play(level, s, 0, 1.6, 19, SoundEvents.WOOL_BREAK, 0.6f, 1.3f);
+        if (at(was, t, SILENT + 12)) ScenePieces.play(level, s, 9, 0, 1, ModSounds.get("real_gravel"), 0.4f, 0.7f);
+        if (at(was, t, ROOM)) ScenePieces.play(level, s, 1, 4, 12, ModSounds.get("real_bell"), 0.35f, 0.8f);
+        if (t >= ROOM && t < BARE - 8 && (t - ROOM) % 34 == 10) ScenePieces.note(level, ear, ModSounds.get("real_note_keys"), new int[] {15, 10, 12}[(t - ROOM) / 34 % 3], 0.25f);
+        if (at(was, t, LIFT + 12)) ScenePieces.play(level, s, 0, 1.6, 19, ModSounds.get("real_leather"), 0.7f, 1.2f);
+        if (at(was, t, BARE - 8)) ScenePieces.play(level, s, 0, 1.6, 19, ModSounds.get("real_cloth"), 0.6f, 1.3f);
         if (at(was, t, BARE)) {
             mod(level, s, me, "infinity_on", 1f, 1.1f);
-            for (int k : CHORDS[3]) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_CHIME.value(), k, 0.5f);
-            ScenePieces.play(level, s, 0, 1, 19, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.9f, 0.7f);
+            for (int k : CHORDS[3]) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), k, 0.5f);
+            ScenePieces.play(level, s, 0, 1, 19, ModSounds.get("real_bell_rings"), 0.9f, 0.7f);
         }
     }
 

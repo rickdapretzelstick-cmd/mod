@@ -57,6 +57,12 @@ public final class BearerMusic {
         fighting = it != null;
         String want = it == null || it.mood() == Mood.DOWN || it.mood() == Mood.TURN || it.mood() == Mood.RISE ? null
                 : !it.cold() ? "bearer_music_play" : it.whole() < FingerBearer.OPENS ? "bearer_music_open" : "bearer_music_cold";
+        // Or one of the three disasters, each to its own.
+        if (want == null) for (var e : mc.level.getEntitiesOfClass(dev.rick.jjk.disaster.Disaster.class, mc.player.getBoundingBox().inflate(HEARD)))
+            if (e.isAlive() && e.watched() != null && e.act() != dev.rick.jjk.disaster.Act.DOWN && e.minds()) {
+                want = "disaster_music_" + e.element().id;
+                fighting = true;
+            }
         if (now != null && now.name.equals(want) && (!now.going)) return;
         if (now != null) now.going = true;
         now = null;

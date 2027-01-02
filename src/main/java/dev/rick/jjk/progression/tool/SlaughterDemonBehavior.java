@@ -1,5 +1,6 @@
 package dev.rick.jjk.progression.tool;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.core.combat.CombatStatus;
 import dev.rick.jjk.core.combat.Statuses;
 import dev.rick.jjk.core.fx.Fx;
@@ -9,7 +10,6 @@ import dev.rick.jjk.progression.mastery.Mastery;
 import dev.rick.jjk.util.Motion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -55,7 +55,7 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
         }
         if (player.fallDistance > 0 && !player.onGround() && Mastery.unlocked(player, def.unlockKey("precision"))) {
             bonus += base * 0.5f;
-            Fx.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 0.8f, 1.4f);
+            Fx.sound(level, target.position(), ModSounds.get("real_thud"), 0.8f, 1.4f);
         }
         // (The severing point, a finishing cut on a nearly dead low-grade curse, went with the curses: archived.)
         if (bonus > 0 && target.isAlive()) {
@@ -81,7 +81,7 @@ public final class SlaughterDemonBehavior implements ToolBehavior {
         player.teleportTo(level, to.x, to.y, to.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
         Motion.set(player, flat.scale(0.3));
         Fx.play(level, "tool_quickstep", from, flat.scale(go), 1f, player.getId());
-        Fx.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.5f);
+        Fx.sound(level, from, ModSounds.get("real_whoosh"), 1f, 1.5f);
         if (!met.isEmpty()) {
             LivingEntity t = met.getFirst();
             t.setInvulnerableTime(0);

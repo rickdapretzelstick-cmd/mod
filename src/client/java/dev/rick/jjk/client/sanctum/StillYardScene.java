@@ -1,5 +1,7 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.render.Pixels;
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.client.anim.PoseKeys;
 import dev.rick.jjk.client.render.Glow;
@@ -11,7 +13,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -190,7 +191,8 @@ final class StillYardScene extends Scene {
         float k = (t - RING) % 46 / 46;
         if (t > RING + 34 && t < FADE) Glow.ring(c, ps, r * k, 0.12f, PALE[0], PALE[1], PALE[2], 0.3f * (1 - k) * a);
         // The edge stands up a little: a wall of nothing much.
-        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, b) -> {
+        c.order(2).submitCustomGeometry(ps, Glow.ADDITIVE, (p, soft) -> {
+            var b = Pixels.of(soft, 0.16f, 0.2f);
             int n = 72;
             for (int i = 0; i < n; i++) {
                 double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
@@ -251,20 +253,20 @@ final class StillYardScene extends Scene {
             Vec3 d = new Vec3(DUMMIES[i][0], 0, DUMMIES[i][1]);
             chips(level, s, d.add(0, 1.1, 0), 34, 0.16);
             mod(level, s, d, "miwa_cut", 0.9f, new float[] {1f, 1.08f, 0.96f, 1.04f, 0.82f}[i]);
-            ScenePieces.play(level, s, d.x, 1, d.z, SoundEvents.WOOD_BREAK, 0.9f, 0.7f + 0.1f * i);
-            ScenePieces.play(level, s, d.x, 1, d.z, SoundEvents.GRASS_BREAK, 0.9f, 0.8f);
+            ScenePieces.play(level, s, d.x, 1, d.z, ModSounds.get("real_wood_break"), 0.9f, 0.7f + 0.1f * i);
+            ScenePieces.play(level, s, d.x, 1, d.z, ModSounds.get("real_gravel"), 0.9f, 0.8f);
         }
         for (int i = 0; i < CUTS.length; i++) {
             if (at(was, t, CUTS[i] - 4)) mod(level, s, me, "miwa_swing", 0.8f, 0.9f + 0.06f * i);
             if (at(was, t, CUTS[i] - 8)) mod(level, s, me, "miwa_step", 0.5f, 1.1f);
-            if (at(was, t, CUTS[i] + 18)) ScenePieces.play(level, s, DUMMIES[i][0], 0, DUMMIES[i][1], SoundEvents.WOOD_FALL, 0.8f, 0.9f);
+            if (at(was, t, CUTS[i] + 18)) ScenePieces.play(level, s, DUMMIES[i][0], 0, DUMMIES[i][1], ModSounds.get("real_wood_fall"), 0.8f, 0.9f);
         }
         // Their feet, over the dirt, whenever they go.
         for (int b : new int[] {203, 217, 241, 266, 299}) if (t >= b && t < b + 7) for (int i = 0; i < 3; i++) {
             Vec3 p = s.at(me.add((r.nextDouble() - 0.5) * 0.4, 0.08, (r.nextDouble() - 0.5) * 0.4));
             level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_MUD.defaultBlockState()), p.x, p.y, p.z, 0, 0.1, 0);
         }
-        if (at(was, t, 78) || at(was, t, 122)) ScenePieces.play(level, s, 0, 1.4, 0, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.35f, 1.4f);
+        if (at(was, t, 78) || at(was, t, 122)) ScenePieces.play(level, s, 0, 1.4, 0, ModSounds.get("real_leather"), 0.35f, 1.4f);
         if (at(was, t, 126)) mod(level, s, me, "miwa_draw", 0.3f, 1.5f);
         if (at(was, t, 158)) mod(level, s, me, "miwa_stance", 0.7f, 1.1f);
         if (at(was, t, BACK + 37)) mod(level, s, me, "miwa_swing", 0.5f, 1.3f);
@@ -275,21 +277,21 @@ final class StillYardScene extends Scene {
         if (t >= RING && t < RING + 34) for (int i = 0; i < 1; i++) {
             double a = r.nextDouble() * 6.283, d = reach(t);
             Vec3 p = s.at(me.add(d * Math.cos(a), 0.08, d * Math.sin(a)));
-            level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, Math.cos(a) * 0.05, 0.005, Math.sin(a) * 0.05);
+            Puffs.add(level, ParticleTypes.CLOUD, p.x, p.y, p.z, Math.cos(a) * 0.05, 0.005, Math.sin(a) * 0.05);
         }
-        if (at(was, t, LAUNCH - 26)) ScenePieces.play(level, s, LOG.x, 2, LOG.z, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 0.9f, 0.6f);
+        if (at(was, t, LAUNCH - 26)) ScenePieces.play(level, s, LOG.x, 2, LOG.z, ModSounds.get("real_latch"), 0.9f, 0.6f);
         if (at(was, t, LAUNCH)) {
-            ScenePieces.play(level, s, LOG.x, 2, LOG.z, SoundEvents.CROSSBOW_SHOOT, 1f, 0.6f);
-            ScenePieces.play(level, s, LOG.x, 2, LOG.z, SoundEvents.WOOL_BREAK, 1f, 0.7f);
+            ScenePieces.play(level, s, LOG.x, 2, LOG.z, ModSounds.get("real_whoosh"), 1f, 0.6f);
+            ScenePieces.play(level, s, LOG.x, 2, LOG.z, ModSounds.get("real_cloth"), 1f, 0.7f);
         }
         if (at(was, t, MEET - 2)) mod(level, s, me, "miwa_cross", 0.8f, 1f);
         if (at(was, t, MEET)) {
             mod(level, s, me, "miwa_m1_draw", 1f, 0.95f);
             mod(level, s, me, "miwa_cut", 1f, 0.9f);
-            ScenePieces.play(level, s, LOG.x, 1.3, me.z + 1.7, SoundEvents.WOOD_BREAK, 1f, 0.6f);
+            ScenePieces.play(level, s, LOG.x, 1.3, me.z + 1.7, ModSounds.get("real_wood_break"), 1f, 0.6f);
             chips(level, s, new Vec3(LOG.x, LOG.y, me.z + 1.8), 40, 0.12);
         }
-        if (at(was, t, MEET + 25)) ScenePieces.play(level, s, 0, 0, 3.2, SoundEvents.WOOD_FALL, 0.9f, 0.7f);
+        if (at(was, t, MEET + 25)) ScenePieces.play(level, s, 0, 0, 3.2, ModSounds.get("real_wood_fall"), 0.9f, 0.7f);
         if (at(was, t, MEET - 6 + 34)) mod(level, s, me, "miwa_m1_sheath", 0.9f, 1f);
         if (at(was, t, AGAIN + 124)) mod(level, s, me, "miwa_draw", 0.35f, 1.4f);
         if (at(was, t, AGAIN + 160)) mod(level, s, me, "miwa_stance", 0.8f, 0.9f);
@@ -299,14 +301,14 @@ final class StillYardScene extends Scene {
         }
         // Somebody a long way off, plucking a string; the wind; a petal or two.
         if (t < 190 && t % 24 == 4 || t > SPENT && t < SINK && t % 30 == 4 || t > AGAIN && t < LENS - 30 && t % 26 == 4) {
-            ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_GUITAR.value(), TUNE[t / 24 % 8], 0.3f);
-            if (t % 3 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_FLUTE.value(), TUNE[(t / 24 + 2) % 8] - 5, 0.14f);
+            ScenePieces.note(level, ear, ModSounds.get("real_note_string"), TUNE[t / 24 % 8], 0.3f);
+            if (t % 3 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_chime"), TUNE[(t / 24 + 2) % 8] - 5, 0.14f);
         }
-        if (t >= 200 && t < 340 && t % 8 == 0) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), t % 16 == 0 ? 6 : 10, 0.4f);
-        if (t % 70 == 10) ScenePieces.play(level, s, 9, 5, 4, SoundEvents.CHERRY_LEAVES_FALL, 0.8f, 0.8f);
+        if (t >= 200 && t < 340 && t % 8 == 0) ScenePieces.note(level, ear, ModSounds.get("real_note_drum"), t % 16 == 0 ? 6 : 10, 0.4f);
+        if (t % 70 == 10) ScenePieces.play(level, s, 9, 5, 4, ModSounds.get("real_cloth"), 0.8f, 0.8f);
         if (t % 3 == 0) {
             Vec3 p = s.at(r.nextDouble() * 20 - 10, 5 + r.nextDouble() * 3, r.nextDouble() * 18 - 4);
-            level.addParticle(ParticleTypes.CHERRY_LEAVES, p.x, p.y, p.z, 0, 0, 0);
+            Puffs.add(level, ParticleTypes.CHERRY_LEAVES, p.x, p.y, p.z, 0, 0, 0);
         }
     }
 

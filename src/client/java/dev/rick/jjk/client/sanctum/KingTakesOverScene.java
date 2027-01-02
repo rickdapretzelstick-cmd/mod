@@ -1,5 +1,6 @@
 package dev.rick.jjk.client.sanctum;
 
+import dev.rick.jjk.client.fx.Puffs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
 import dev.rick.jjk.client.anim.AnimLibrary;
@@ -26,7 +27,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
@@ -210,7 +210,7 @@ final class KingTakesOverScene extends Scene {
         if (t > COMES - 16) w.fear = t < CAUGHT + 6 ? 0.85f * (1 - ramp(t, COMES - 16, 12)) : t < STANDS + 50 ? 1 : 0.25f;
         w.glee = t > FISTS - 20 && t < REARS || t > REARS + 46 && t < MARKS || t > COMES - 8 && t < CAUGHT + 1 ? 0.85f : 0;
         w.step = (at, hard) -> {
-            if (own) ScenePieces.play(level, s, where.x, 0, where.z, SoundEvents.RAVAGER_STEP, 0.5f + 0.5f * hard, 0.5f);
+            if (own) ScenePieces.play(level, s, where.x, 0, where.z, ModSounds.get("real_step_huge"), 0.5f + 0.5f * hard, 0.5f);
         };
         for (; hopped < HOPS.size() && HOPS.get(hopped).at() <= aliveAt; hopped++) {
             Hop h = HOPS.get(hopped);
@@ -476,7 +476,7 @@ final class KingTakesOverScene extends Scene {
             if (was >= 0 && now == lit[i]) continue;
             lit[i] = now;
             SanctumClient.set(level, s, 0, 6, LAMPS[i], Blocks.REDSTONE_LAMP.defaultBlockState().setValue(BlockStateProperties.LIT, now));
-            if (was >= 0 && t % 2 == 0) ScenePieces.play(level, s, 0, 5, LAMPS[i], SoundEvents.REDSTONE_TORCH_BURNOUT, 0.08f, 1.7f);
+            if (was >= 0 && t % 2 == 0) ScenePieces.play(level, s, 0, 5, LAMPS[i], ModSounds.get("real_hiss"), 0.08f, 1.7f);
         }
     }
 
@@ -495,26 +495,26 @@ final class KingTakesOverScene extends Scene {
         boolean still = t >= QUIET && t < WAKES, irons = look() == PLAIN;
         // It drags itself; the irons drag after it. (The one in cubes wears none, and its steps are its own.)
         if (t < REARS && t % 20 == 10 || t > HANDS - 40 && t < COMES - 8 && t % 20 == 0) {
-            if (irons) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.RAVAGER_STEP, 1f, 0.5f);
-            if (irons) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_STEP, 0.9f, 0.6f);
+            if (irons) ScenePieces.play(level, s, 0, 0, it.z, ModSounds.get("real_step_huge"), 1f, 0.5f);
+            if (irons) ScenePieces.play(level, s, 0, 0, it.z, ModSounds.get("real_step_metal"), 0.9f, 0.6f);
             for (int i = 0; i < 6; i++) {
                 Vec3 p = s.at(-2.5 + 5 * r.nextDouble(), 5.6, it.z - 3 + 5 * r.nextDouble());
-                level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, BITS[0]), p.x, p.y, p.z, 0, 0, 0);
+                Puffs.add(level, new BlockParticleOption(ParticleTypes.FALLING_DUST, BITS[0]), p.x, p.y, p.z, 0, 0, 0);
             }
         }
-        if (t < QUIET && t % 30 == 14) ScenePieces.play(level, s, me.x, 1.5, me.z, SoundEvents.PLAYER_BREATH, 0.4f, 1.1f);
-        if (t < QUIET && t % 70 == 40) ScenePieces.play(level, s, 0, 3, it.z, SoundEvents.WARDEN_AMBIENT, 0.8f, 0.6f);
-        if (at(was, t, FISTS + 24)) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6f, 0.8f);
-        if (at(was, t, REARS + 14)) ScenePieces.play(level, s, 0, 3, it.z, SoundEvents.RAVAGER_ROAR, 1f, 0.55f);
-        if (at(was, t, QUIET)) ScenePieces.play(level, s, 0, 2, 0, SoundEvents.BEACON_DEACTIVATE, 0.25f, 0.5f);
-        if (still && (t - QUIET) % 24 == 4 && t < LIMP) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.WARDEN_HEARTBEAT, 0.8f - 0.012f * (t - QUIET), 0.8f);
-        if (at(was, t, LIMP + 6)) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5f, 0.6f);
-        if (at(was, t, WAKES)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), 0, 0.9f);
+        if (t < QUIET && t % 30 == 14) ScenePieces.play(level, s, me.x, 1.5, me.z, ModSounds.get("real_breath"), 0.4f, 1.1f);
+        if (t < QUIET && t % 70 == 40) ScenePieces.play(level, s, 0, 3, it.z, ModSounds.get("real_growl"), 0.8f, 0.6f);
+        if (at(was, t, FISTS + 24)) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_leather"), 0.6f, 0.8f);
+        if (at(was, t, REARS + 14)) ScenePieces.play(level, s, 0, 3, it.z, ModSounds.get("real_roar"), 1f, 0.55f);
+        if (at(was, t, QUIET)) ScenePieces.play(level, s, 0, 2, 0, ModSounds.get("real_fall"), 0.25f, 0.5f);
+        if (still && (t - QUIET) % 24 == 4 && t < LIMP) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_heart"), 0.8f - 0.012f * (t - QUIET), 0.8f);
+        if (at(was, t, LIMP + 6)) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_leather"), 0.5f, 0.6f);
+        if (at(was, t, WAKES)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), 0, 0.9f);
         if (at(was, t, MARKS)) mod(level, s, me, "sukuna_awaken", 0.9f, 0.9f);
-        if (at(was, t, TILTS)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), 1, 1f);
-        if (t >= MARKS && t < SHOULDERS && t % 26 == 0) ScenePieces.play(level, s, 0, 1, 0, SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.55f);
-        if (at(was, t, SHOULDERS + 12) || at(was, t, SHOULDERS + 24)) ScenePieces.play(level, s, 0, 1.6, 0, SoundEvents.BONE_BLOCK_BREAK, 0.4f, 1.2f);
-        if (at(was, t, SHOULDERS + 36) || at(was, t, SHOULDERS + 43)) ScenePieces.play(level, s, 0, 1.7, 0, SoundEvents.BONE_BLOCK_BREAK, 0.5f, 1.5f);
+        if (at(was, t, TILTS)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), 1, 1f);
+        if (t >= MARKS && t < SHOULDERS && t % 26 == 0) ScenePieces.play(level, s, 0, 1, 0, ModSounds.get("real_heart"), 0.9f, 0.55f);
+        if (at(was, t, SHOULDERS + 12) || at(was, t, SHOULDERS + 24)) ScenePieces.play(level, s, 0, 1.6, 0, ModSounds.get("real_bone"), 0.4f, 1.2f);
+        if (at(was, t, SHOULDERS + 36) || at(was, t, SHOULDERS + 43)) ScenePieces.play(level, s, 0, 1.7, 0, ModSounds.get("real_bone"), 0.5f, 1.5f);
         for (Hop h : HOPS) if (at(was, t, h.at())) {
             mod(level, s, dev.rick.jjk.sanctum.KingTakesOver.curse(h.at() - 1), "open_clap", 1.1f, 1.7f);
             mod(level, s, dev.rick.jjk.sanctum.KingTakesOver.curse(h.at() - 1), "surge_dash", 1.2f, 1.5f);
@@ -523,7 +523,7 @@ final class KingTakesOverScene extends Scene {
         }
         if (at(was, t, CAUGHT)) {
             mod(level, s, new Vec3(0.3, 0.6, -0.3), "crushing_impact", 0.7f, 1.35f);
-            ScenePieces.play(level, s, 0.3, 1.6, -0.3, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.6f);
+            ScenePieces.play(level, s, 0.3, 1.6, -0.3, ModSounds.get("real_whoosh"), 1f, 0.6f);
             // All that it put into that goes on without it: past him on both sides, and up off the floor.
             for (int i = 0; i < 46; i++) {
                 double a = Math.PI * 2 * i / 46;
@@ -533,10 +533,10 @@ final class KingTakesOverScene extends Scene {
             }
         }
         // (It pulls. He doesn't notice.)
-        if (at(was, t, CAUGHT + 16) || at(was, t, CAUGHT + 27)) ScenePieces.play(level, s, 0.3, 1.5, -0.5, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.8f, 0.5f);
-        if (at(was, t, PULLED)) ScenePieces.play(level, s, 0, 1.5, 0, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
+        if (at(was, t, CAUGHT + 16) || at(was, t, CAUGHT + 27)) ScenePieces.play(level, s, 0.3, 1.5, -0.5, ModSounds.get("real_leather"), 0.8f, 0.5f);
+        if (at(was, t, PULLED)) ScenePieces.play(level, s, 0, 1.5, 0, ModSounds.get("real_whoosh"), 1f, 0.5f);
         if (at(was, t, PULLED + 8)) {
-            ScenePieces.play(level, s, 0, 0, 2, SoundEvents.DEEPSLATE_BREAK, 1f, 0.6f);
+            ScenePieces.play(level, s, 0, 0, 2, ModSounds.get("real_stone_break"), 1f, 0.6f);
             for (int i = 0; i < 24; i++) {
                 Vec3 p = s.at(-0.5 + r.nextDouble(), 0.1, 1.7 + r.nextDouble());
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, BITS[i % 4]), p.x, p.y, p.z, r.nextGaussian() * 0.2, 0.3, r.nextGaussian() * 0.2);
@@ -545,24 +545,24 @@ final class KingTakesOverScene extends Scene {
         if (at(was, t, HITS)) {
             mod(level, s, new Vec3(0, 0, 2), "crushing_impact", 1f, 0.8f);
             mod(level, s, new Vec3(0, 0, 2), "divergent_hit", 1f, 0.7f);
-            ScenePieces.play(level, s, 0, 2, 2, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.7f);
+            ScenePieces.play(level, s, 0, 2, 2, ModSounds.get("real_boom"), 0.8f, 0.7f);
         }
         for (int[] w : new int[][] {{NEAR, WALL_1}, {NEXT, WALL_2}}) if (at(was, t, w[1])) {
             hole(level, s, w[0]);
             mod(level, s, new Vec3(0, 0, w[0]), "rush_break", 1f, 0.8f);
-            ScenePieces.play(level, s, 0, 2, w[0], SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.6f);
+            ScenePieces.play(level, s, 0, 2, w[0], ModSounds.get("real_boom"), 1f, 0.6f);
             for (int i = 0; i < 26; i++) {
                 Vec3 p = s.at(-3 + 6 * r.nextDouble(), 5 * r.nextDouble(), w[0] + 0.5);
-                level.addParticle(i % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.06 * (r.nextDouble() - 0.5), 0.02, 0.06 * (r.nextDouble() - 0.5));
+                Puffs.add(level, i % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0.06 * (r.nextDouble() - 0.5), 0.02, 0.06 * (r.nextDouble() - 0.5));
             }
         }
         if (at(was, t, LIES)) {
-            ScenePieces.play(level, s, 0, 0, 33, SoundEvents.ANVIL_LAND, 0.7f, 0.5f);
-            ScenePieces.play(level, s, 0, 0, 33, SoundEvents.DEEPSLATE_BREAK, 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 0, 33, ModSounds.get("real_metal_heavy"), 0.7f, 0.5f);
+            ScenePieces.play(level, s, 0, 0, 33, ModSounds.get("real_stone_break"), 1f, 0.5f);
         }
-        if (t >= LIES + 45 && t < RAISE - 30 && (t - LIES) % 13 == 6) ScenePieces.play(level, s, me.x, 0, me.z, SoundEvents.STONE_STEP, 0.7f, 0.7f);
-        if (irons && at(was, t, STANDS + 10)) ScenePieces.play(level, s, 0, 1, 33, SoundEvents.CHAIN_STEP, 1f, 0.5f);
-        if (at(was, t, STANDS + 62)) ScenePieces.play(level, s, 0, 3, 33, SoundEvents.RAVAGER_ROAR, 1f, 0.6f);
+        if (t >= LIES + 45 && t < RAISE - 30 && (t - LIES) % 13 == 6) ScenePieces.play(level, s, me.x, 0, me.z, ModSounds.get("real_step_stone"), 0.7f, 0.7f);
+        if (irons && at(was, t, STANDS + 10)) ScenePieces.play(level, s, 0, 1, 33, ModSounds.get("real_step_metal"), 1f, 0.5f);
+        if (at(was, t, STANDS + 62)) ScenePieces.play(level, s, 0, 3, 33, ModSounds.get("real_roar"), 1f, 0.6f);
         if (at(was, t, CUT)) {
             mod(level, s, me, "dismantle_slash", 1f, 1f);
             mod(level, s, it, "dismantle_finish", 0.8f, 1.1f);
@@ -573,17 +573,17 @@ final class KingTakesOverScene extends Scene {
             level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, BITS[i % 4]), p.x, p.y, p.z, 0, 0.5, 0);
         }
         if (at(was, t, APART)) {
-            ScenePieces.play(level, s, 0, 2, it.z, SoundEvents.WARDEN_DEATH, 0.8f, 0.7f);
-            ScenePieces.play(level, s, 0, 2, it.z, SoundEvents.SOUL_ESCAPE.value(), 1f, 0.5f);
+            ScenePieces.play(level, s, 0, 2, it.z, ModSounds.get("real_fall"), 0.8f, 0.7f);
+            ScenePieces.play(level, s, 0, 2, it.z, ModSounds.get("real_scream_small"), 1f, 0.5f);
         }
-        if (irons && at(was, t, APART + 16)) ScenePieces.play(level, s, 0, 0, it.z, SoundEvents.CHAIN_FALL, 1f, 0.5f);
+        if (irons && at(was, t, APART + 16)) ScenePieces.play(level, s, 0, 0, it.z, ModSounds.get("real_chain"), 1f, 0.5f);
         if (t > APART && t < APART + 70) for (int i = 0; i < 2; i++) {
             Vec3 p = s.at(-1 + 2 * r.nextDouble(), 0.2 + 1.5 * r.nextDouble(), it.z - 1.2 + 2.4 * r.nextDouble());
             Voxels.loose(p, new Vec3(0, 0.03 + 0.03 * r.nextDouble(), 0), 0.03f + 0.04f * r.nextFloat(), i == 0 && t % 2 == 0 ? 0x8A1018 : 0x0C0A10, 0x020204, 16 + r.nextInt(14), 0, null);
         }
-        if (at(was, t, TURN + 34)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), 1, 1f);
-        if (at(was, t, FINGER + 20)) ScenePieces.note(level, ear, SoundEvents.NOTE_BLOCK_BASS.value(), 0, 1f);
-        if (t > TURN && t < END - 14 && t % 30 == 0) ScenePieces.play(level, s, me.x, 1, me.z, SoundEvents.WARDEN_HEARTBEAT, 0.7f, 0.55f);
+        if (at(was, t, TURN + 34)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), 1, 1f);
+        if (at(was, t, FINGER + 20)) ScenePieces.note(level, ear, ModSounds.get("real_note_bass"), 0, 1f);
+        if (t > TURN && t < END - 14 && t % 30 == 0) ScenePieces.play(level, s, me.x, 1, me.z, ModSounds.get("real_heart"), 0.7f, 0.55f);
     }
 
     // ---------------------------------------------------------------- the shots

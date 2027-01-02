@@ -53,16 +53,20 @@ public class WoundTests {
         // (Someone facing west has their left to the south; he is north of them.)
         int[] from = {0, 1, 2, 3};
         for (int i = 0; i < 4; i++) {
+            float high = 0;
             for (int n = 0; n < 12; n++) {
                 TrainingDummy on = dummy(h, 3.5, 3.5, yaw[i]);
                 hit(by, on, "test_punch", "hit_heavy", 20);
                 Wound w = only(h, on, side[i]);
                 h.assertValueEqual(w.from(), from[i], "the side it came in by, struck on the " + side[i]);
                 h.assertValueEqual(w.kind(), Wound.Kind.BRUISE, "a fist bruises");
-                h.assertTrue(w.y() >= -8 && w.y() < 20, "about the head and body: " + w.y());
+                // (They scatter: one may land low on a leg, but not most of them.)
+                h.assertTrue(w.y() >= -8 && w.y() <= 22, "on them: " + w.y());
+                high += w.y() / 12;
                 if (i == 0) h.assertTrue(w.z() < 0, "on the front of them");
                 on.discard();
             }
+            h.assertTrue(high < 14, "about the head and body, most of them: " + high);
         }
         // From behind his own back, looking the other way: still the side he is on.
         TrainingDummy away = dummy(h, 3.5, 1.5, 180), on = dummy(h, 3.5, 3.5, 180);

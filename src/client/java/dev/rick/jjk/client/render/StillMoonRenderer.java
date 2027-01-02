@@ -257,6 +257,25 @@ public final class StillMoonRenderer {
             shards.add(q);
         }
         float alpha = 1 - f * f;
+        if (Cubes.on()) {
+            // A piece of that sky: a flat crust of cubes, light along its broken edge.
+            Cubes.draw(c, ps, pen -> {
+                for (int i = 0; i < shards.size(); i++) {
+                    Vector3f[] q = shards.get(i);
+                    Vector3f mid = new Vector3f(q[0]).add(q[1]).add(q[2]).add(q[3]).mul(0.25f);
+                    float wide = Math.max(q[0].distance(q[2]), q[1].distance(q[3]));
+                    int n = Mth.clamp(Math.round(wide / 0.85f), 2, 5);
+                    for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) {
+                        float s = (a + 0.5f) / n, k = (b + 0.5f) / n, v = Cubes.hash(i * 17 + a, b + 3);
+                        boolean edge = a == 0 || b == 0 || a == n - 1 || b == n - 1;
+                        if (edge && v < 0.3f) continue;
+                        Vector3f p = new Vector3f(q[0]).lerp(q[1], s).lerp(new Vector3f(q[3]).lerp(q[2], s), k);
+                        pen.cube(p.x, p.y, p.z, wide / n * 0.36f * alpha, edge && v > 0.62f ? 0xB9DCFF : v > 0.93f ? 0xE8F4FF : v > 0.5f ? 0x0C1428 : 0x060A16);
+                    }
+                }
+            });
+            return;
+        }
         Glow.painted(c, ps, quads -> {
             for (Vector3f[] q : shards) for (Vector3f p : q) quads.vertex(p, 0.01f, 0.015f, 0.035f, alpha);
         });

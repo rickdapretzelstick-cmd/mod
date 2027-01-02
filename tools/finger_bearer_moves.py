@@ -162,6 +162,20 @@ def grasp(p, side, arm, tip, out=8.0):
     return dict(p) | {a: [float(q) for q in v[:3]], f: [-float(v[3]), 0, 0], h: [-x, -y, z], 'twist_' + side: [0]}
 
 
+def own(p, side, to, out=0.0):
+    """Its wrist to a place on itself (as it stands at rest: to its left, up, ahead), however its chest is turned."""
+    m = 1 if side == 'left' else -1
+    a, f, w = 'arm_' + side, 'forearm_' + side, 'wrist_' + side
+    want = np.array([to[0], to[1], -to[2]], float) - at(a)
+
+    def miss(v):
+        return np.concatenate([M(a, v[:3]) @ (at(f) - at(a) + M(f, (-v[3], 0, 0)) @ (at(w) - at(f))) - want, [.012 * (v[2] - m * out)]])
+    v = least_squares(miss, (-60, -m * 40, m * out, 70), bounds=((-175, -110, -100, 2), (60, 110, 100, 140))).x
+    off = float(np.linalg.norm(miss(v)[:3]))
+    assert off < .8, 'Its arm is not that long: %.1f' % off
+    return dict(p) | {a: [float(q) for q in v[:3]], f: [-float(v[3]), 0, 0]}
+
+
 def clip(name, ms, keys, loop=False, breath=1.0, drum=0.0, shake=(), blend=120, travel=0.0, late=1.0, step=STEP, planted=False, grips=None):
     """keys: [(time, pose)]. shake: [(from, to, how much)]. travel: how fast the ground goes by under it (units a second,
     for the cloth). drum: how much its fingers fidget, degrees. late: how much later than its hips the rest of it is, of what is usual (a blow
@@ -353,6 +367,14 @@ def gait(ms, stride, lift, lean, arms, bounce, run=False, back=False):
 
 
 SCREAM = dict(body=(-4, 0, 0), at=(0, -.3, .3), torso=(-16, 0, 0), head=(-12, 0, 0), jaw=48, arm=(-20, 0, 66), forearm=(-52, 0, 46), hand=(-8, 0, 10), twist=-70, curl=8, spread=17, foot=(1.5, 0, 0, 0, 20))
+
+
+def arrive():
+    """Its entrance (bearer/Entrance.java). Until it screams it is only itself (Alive), and nothing of this is seen."""
+    feet = dict(foot=SCREAM['foot'])
+    tight = pose(**LOOSE | feet | dict(torso=(4, 0, 0), head=(12, 0, 6), arm=(-8, 0, 16), forearm=(-50, 0, 0), curl=82, jaw=8))
+    wide = pose(**SCREAM | dict(torso=(-16, 0, 0), head=(-12, 0, 0), jaw=56, arm=(-16, 0, 72)))
+    return clip('arrive', 9000, [(0, pose(**LOOSE)), (5750, pose(**LOOSE | feet)), (5950, tight), (6060, tight), (6170, wide), (7000, dict(wide) | dict(torso=[-18, 3, 2], head=[-13, -4, 3])), (7700, wide), (8300, pose(**LOOSE)), (9000, pose(**LOOSE))], shake=[(6150, 7600, 1.9)], blend=0, late=.5)
 
 
 def rear():
@@ -697,7 +719,7 @@ def rise(lie):
 
 def build():
     f, lie = flung()
-    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, -4, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'slip_left': slip(1), 'slip_right': slip(-1), 'slip_back': slip_back(), 'wag': wag(), 'beckon': beckon(), 'poke': poke(), 'stop': stop(), 'jab': jab(), 'swat': swat(), 'catch': catch(), 'peer': peer(), 'reel': reel(), 'turn': turn(), 'kneel': kneel(), 'laugh': laugh(), 'sever': sever(), 'punch': punch(), 'pour': pour(), 'drive': drive(), 'burst': burst(), 'again': again(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
+    return {'idle': idle(), 'taunt': taunt(), 'blast': blast(), 'walk': gait(1850, 12.5, 2.4, -4, 19, .35), 'back': gait(1500, 5.5, 1.4, -3, 9, .2, back=True), 'arrive': arrive(), 'rear': rear(), 'doubt': doubt(), 'swipe': swipe(), 'seize': seize(), 'slip_left': slip(1), 'slip_right': slip(-1), 'slip_back': slip_back(), 'wag': wag(), 'beckon': beckon(), 'poke': poke(), 'stop': stop(), 'jab': jab(), 'swat': swat(), 'catch': catch(), 'peer': peer(), 'reel': reel(), 'turn': turn(), 'kneel': kneel(), 'laugh': laugh(), 'sever': sever(), 'punch': punch(), 'pour': pour(), 'drive': drive(), 'burst': burst(), 'again': again(), 'pulled': pulled(), 'flung': f, 'rise': rise(lie)}
 
 
 def snaps(c):

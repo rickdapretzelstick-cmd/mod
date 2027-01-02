@@ -1,5 +1,6 @@
 package dev.rick.jjk.gojo;
 
+import dev.rick.jjk.registry.ModSounds;
 import dev.rick.jjk.config.JJKConfig;
 import dev.rick.jjk.core.ability.AbilityCaster;
 import dev.rick.jjk.core.ability.AbilitySlot;
@@ -313,7 +314,7 @@ public final class GojoUtilities {
             }
             pull.items.clear();
             pull.arrived.clear();
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ITEM_PICKUP,
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("real_click"),
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.4f);
         }
         // Over once the pocket has had its time (no new pull meanwhile).

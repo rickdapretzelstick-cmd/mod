@@ -2,6 +2,7 @@ package dev.rick.jjk.client.bearer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rick.jjk.JJK;
+import dev.rick.jjk.bearer.Entrance;
 import dev.rick.jjk.bearer.FingerBearer;
 import dev.rick.jjk.bearer.FingerBearer.Mood;
 import dev.rick.jjk.client.anim.ClientAnimations;
@@ -10,6 +11,7 @@ import dev.rick.jjk.client.fx.ClientFx;
 import dev.rick.jjk.client.fx.VoxelBeams;
 import dev.rick.jjk.client.fx.Voxels;
 import dev.rick.jjk.client.model.BbModel;
+import dev.rick.jjk.client.render.Cubes;
 import dev.rick.jjk.client.model.BbModels;
 import dev.rick.jjk.registry.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -52,6 +54,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         public Vec3 aim = Vec3.ZERO, eye = Vec3.ZERO;
         public float held, open, length, clock;
         public boolean hits;
+        @org.jetbrains.annotations.Nullable Whirl.Swept swept;
         @org.jetbrains.annotations.Nullable Wounds wounds;
     }
 
@@ -85,6 +88,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         float still;
         BbModel.@org.jetbrains.annotations.Nullable Posing pose;
         final Phasing phasing = new Phasing();
+        final Whirl whirl = new Whirl();
 
         Known(FingerBearer e) {
             alive = new Alive(e.getUUID().getLeastSignificantBits());
@@ -103,7 +107,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
     @Override
     protected boolean affectedByCulling(FingerBearer e) {
         Known k = known.get(e.getId());
-        return k == null || k.gone == e.gone && k.phasing.over() && e.mood() != Mood.BLAST && e.mood() != Mood.POUR;
+        return k == null || k.gone == e.gone && k.phasing.over() && e.mood() != Mood.BLAST && e.mood() != Mood.POUR && e.mood() != Mood.ARRIVE;
     }
 
     @Override
@@ -130,9 +134,15 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         w.loom = mood == Mood.LOOM && far < FingerBearer.NEAR + 0.6;
         float since = e.tickCount + partial - k.still;
         boolean cold = e.cold();
+        // (It hasn't noticed them.)
+        if (mood == Mood.ARRIVE) {
+            var them = level.getNearestPlayer(e, 40);
+            w.look = mood != k.mood || since < Entrance.HEARS || them == null ? null : them.getEyePosition(partial);
+        }
+        w.minds = mood == Mood.ARRIVE;
         w.still = mood == Mood.WATCH && who != null || mood == Mood.TURN;
         // (Dead still it goes on smiling at you. Until it doesn't.)
-        w.glee = mood == Mood.LAUGH || mood == Mood.RISE ? 1 : cold || mood == Mood.TURN || mood == Mood.REEL || mood == Mood.DOWN || mood == Mood.PHASE ? 0 : mood == Mood.TAUNT && since > 52 || mood == Mood.BLAST && since > FingerBearer.FIRES ? 0.3f : mood == Mood.WATCH ? who == null ? 0 : 0.72f : mood == Mood.STROLL || mood == Mood.BLAST ? 0.75f : 1;
+        w.glee = mood == Mood.LAUGH || mood == Mood.RISE || mood == Mood.ARRIVE && since > Entrance.STANDS - 6 ? 1 : mood == Mood.ARRIVE ? 0 : cold || mood == Mood.TURN || mood == Mood.REEL || mood == Mood.DOWN || mood == Mood.PHASE ? 0 : mood == Mood.TAUNT && since > 52 || mood == Mood.BLAST && since > FingerBearer.FIRES ? 0.3f : mood == Mood.WATCH ? who == null ? 0 : 0.72f : mood == Mood.STROLL || mood == Mood.BLAST ? 0.75f : 1;
         w.cold = mood == Mood.PHASE || cold || mood == Mood.TURN ? 1 : 0;
         w.fear = mood == Mood.DOWN ? 0.9f : 0;
         w.grip = mood == Mood.SLIP || mood == Mood.JAB || mood == Mood.STOP || mood == Mood.CATCH || mood == Mood.REEL ? 1.1f : 0.5f;
@@ -163,7 +173,7 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         PoseFrame f = ClientAnimations.computeModel(e, now);
         float t = clip == null || clip.isEmpty() ? -1 : ClientAnimations.elapsed(e.getId(), clip, now);
         // (It lets go of one before the clip has quite finished with it.)
-        boolean acting = !mood.clip.isEmpty() && t >= 0 && (mood == Mood.DOWN || t < mood.ticks - (mood.ticks > 40 ? 14 : 5));
+        boolean acting = !mood.clip.isEmpty() && t >= 0 && (mood != Mood.ARRIVE || t > Entrance.SHOWS - 7) && (mood == Mood.DOWN || t < mood.ticks - (mood.ticks > 40 ? 14 : 5));
         if (k.pose != null) for (Wounds.Blow b = Wounds.told(e.getId()); b != null; b = Wounds.told(e.getId())) {
             Vec3 at = k.wounds.struck(model, k.pose, w.at, k.alive.facing(), b, mine);
             float hard = Mth.clamp(b.power() / 14, 0, 1);
@@ -174,10 +184,12 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         }
         if (e.whole() < FingerBearer.OPENS) k.wounds.open(model, mine);
         // (For as long as it hangs there it is as it was; then it all goes at once.)
+        w.whirl = mood == Mood.ARRIVE ? k.whirl.faces(mine - k.still, k.alive.facing(), e.getYRot()) : Float.NaN;
         if (k.pose == null || mine >= k.hold || mine < k.hold - 6) k.pose = k.alive.live(w, model, mine, f, acting, mood == Mood.DOWN);
         k.yaw = s.yaw = k.alive.facing();
         k.at = w.at;
         s.pose = k.wounds.over(model, k.pose, mine);
+        s.swept = mood == Mood.ARRIVE ? k.whirl.swept(mine - k.still, model, s.pose, s.yaw, Alive.SCALE, e.getId()) : null;
         s.mood = mood;
         s.at = w.at;
         Grip.closes(e, model, s.pose, w.at, s.yaw, e.into() + partial);
@@ -437,7 +449,8 @@ public class FingerBearerRenderer extends EntityRenderer<FingerBearer, FingerBea
         if (model == null) return;
         // (As pale as it is, it is the one thing you can make out in the dark.)
         int light = net.minecraft.util.LightCoordsUtil.pack(Math.max(11, net.minecraft.util.LightCoordsUtil.block(s.lightCoords)), net.minecraft.util.LightCoordsUtil.sky(s.lightCoords));
-        Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
+        if (s.swept != null) s.swept.draw(ps, c, model, s.pose, s.yaw, Alive.SCALE, SKIN, light, -1);
+        else Phasing.draw(ps, c, model, s.pose, s.yaw, s.now, SKIN, THIN, light);
         // (Its shape, for an impact frame: whose fist it was.)
         Grip.own(s.mood, s.at, ps, c, light);
         if (s.outlineColor != 0) Phasing.shape(ps, c, model, s.pose, s.yaw, s.now, SHAPE, s.outlineColor);
