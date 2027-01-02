@@ -5,23 +5,45 @@ Curses from the show, each sculpted to stand beside the Finger Bearer. They are 
 
 | Curse | In the show | State |
 |---|---|---|
-| **Ko-Guy**, the grasshopper | Season 2, episode 8: Yuji's first fight in Shibuya | Sculpted, and alive where he stands. **Waiting for a yes on his look. No fight yet.** |
+| **Ko-Guy**, the grasshopper | Season 2, episode 8: Yuji's first fight in Shibuya | Look approved. **Fight built; the owner has yet to play it.** |
 | Fly Heads | Small pests in swarms | To do |
 | Slit-Mouthed Woman | Geto sets her on Toji | To do |
 | Smallpox Deity | Mei Mei and Ui Ui's fight in Shibuya | To do |
 
 ## Ko-Guy
-`/summon jjk:ko_guy`. Model: `tools/voxel_ko_guy.py` (the Finger Bearer's tools; `--sheet out.png 0,-40,-90 [--face]` draws him without
-the game). Entity: `curse/KoGuy`. How he moves: `client/curse/KoGuyRenderer`, worked out every frame. Pictures: `CurseClientTest` (opt-in).
+`/summon jjk:ko_guy`. One also comes for a Survival fighter who stays in the Hush (`curse/Haunts`; `koGuy` in the config: health, damage,
+whether, and how often). Beaten, he is worth 4 insight, once a fighter.
 
-- From the anime: an olive man's body with a cobbled belly and four arms; the long green head with orange drops for eyes; blocks of
-  ochre teeth that no lip covers, with tusks; a spotted shell down his back into an abdomen in rings; the purple, ribbed stinger; four
-  long lavender wings, torn at the ends.
-- Standing there he breathes, his fingers go one after another, his feelers flick, his head tips over all at once, his teeth chatter and
-  his wings shiver. Each finger, feeler, wing and ring of his tail is a joint of its own, ready for the fight.
-- His abdomen trails behind him. In the show it comes forward between his legs to stab; here it will come over or round him.
-- About 55,000 faces to the Finger Bearer's 30,000. What several of them at once cost has not been measured.
+**How he looks**: `tools/voxel_ko_guy.py` (`--sheet out.png 0,-40,-90 [--face]` draws him without the game). From the anime: an olive man's
+body with a cobbled belly and four arms; the long green head with orange drops for eyes; ochre teeth no lip covers, with tusks; a spotted
+shell into an abdomen in rings; the purple, ribbed stinger; four long lavender wings, torn at the ends. About 55,000 faces to the Finger
+Bearer's 30,000; each costs about what a face of any of these models does, and those turned away aren't drawn.
 
-### What his fight can use (from the show; not built)
-He darts round a closed room off his legs, and bites through metal. Four arms against two. He spits a line of black mucus. He stabs with
-his tail when he thinks nobody is looking, and it can be cut off. He talks, mostly about how clever he is.
+**The fight** (`curse/KoGuy`). He is never still, and he is so very clever; his cleverness is what undoes him.
+
+| What he does | What you do about it |
+|---|---|
+| Runs round you low down, in bursts, and stops dead | The stop is your moment |
+| Springs off floor, walls and ceiling (one or two; more once he is angry), and comes at you teeth first | He can't turn in the air: step aside, and his teeth stick in whatever is there. Hit him in the air (3 or more) and he lands on his back |
+| Bites: shakes you twice and throws you | Get out of the grab, or don't be there |
+| Four arms: one, two, three, four, and then all of them | Guard; the last one breaks it. Parry any of them and he reels |
+| Flies, badly: sinks, is caught, sinks; spits from up there and dives | Shoot or jump him down |
+| Spits: slows you, and lies there | Don't stand in it |
+| "What's that behind you?" His tail comes up behind him, and then under him and at you; breaks guard | Hit him while he is pointing, or step aside: it sticks in the floor, and 12 damage has it off for good |
+| Stops to tell you how clever he is | Hit him: both hands over his mouth. Leave him to it and he springs once more next time |
+
+Under 45 % of his health it stops being funny (`cold`): quicker, more walls, six fists, three spits. You can have him in a combination, but
+after about 64 ticks or 34 damage he gets a hand free. What he says is ours, not the show's.
+
+**How he moves** (`client/curse`):
+- `KoPoses`: how he means to hold himself, whatever he is at. `KoBody`: what comes of it. Hands and feet are weights on springs; every
+  joint is one that turns. A leap, a landing or a turn pulls all of them the other way; the air drags at wings, tail and feelers; down is
+  down, also when he hangs from a ceiling. Feet stay where they were put, on whatever he stands on, until they have to step; landing goes
+  into his knees by how hard it was; a blow shoves the part it lands on.
+- `KoSmear`: whatever goes too fast to see is drawn out along the way it really went in the last tick and a bit: its front where it is, its
+  back in strands behind. Part by part, so a running foot is smeared and the head over it isn't. Beating wings are a fan of themselves.
+- `KoWounds`: what you have knocked out of him, and what is under there.
+- `tools/gen_ko_guy_sounds.py`: real insects, and wet things (CC0).
+
+**To look at him move**: `CurseMovesClientTest` (opt-in) takes every move tick by tick; `JJK_KO_MOVES=stalk,leap` only those, `=film` a whole
+fight. Rules: `KoGuyTests`.

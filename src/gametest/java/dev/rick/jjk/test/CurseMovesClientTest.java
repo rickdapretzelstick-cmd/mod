@@ -27,6 +27,7 @@ public class CurseMovesClientTest implements FabricClientGameTest {
             TestServerContext server = sp.getServer();
             ctx.getInput().resizeWindow(640, 480);
             for (String c : List.of("time set noon", "gamerule advance_time false", "gamerule spawn_mobs false", "gamemode spectator @a",
+                    "fill -14 90 -14 14 110 14 minecraft:bedrock",
                     "fill -12 99 -12 12 108 12 minecraft:smooth_sandstone hollow", "fill -12 92 -12 12 98 12 minecraft:smooth_sandstone", "fill -12 100 -12 -12 107 12 minecraft:mud_bricks", "fill -11 108 -11 11 108 11 minecraft:light_gray_concrete",
                     "fill -11 107 -11 11 107 11 minecraft:light[level=15]", "fill -11 103 -11 11 103 11 minecraft:light[level=15]")) server.runCommand(c);
             ctx.runOnClient(mc -> {
@@ -34,6 +35,10 @@ public class CurseMovesClientTest implements FabricClientGameTest {
                 if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             });
             String only = System.getenv("JJK_KO_MOVES");
+            if (only != null && only.equals("film")) {
+                film(ctx, server);
+                return;
+            }
             move(ctx, server, only, "stalk", 6, 30, 1, KoGuy.Mood.STALK);
             move(ctx, server, only, "flurry", 2.4, 44, 2, KoGuy.Mood.FLURRY);
             move(ctx, server, only, "flurry_cold", 2.4, 34, 1, (k, w) -> {
@@ -112,5 +117,65 @@ public class CurseMovesClientTest implements FabricClientGameTest {
             who.discard();
         });
         ctx.waitTicks(3);
+    }
+
+    /** A whole fight, one picture a tick, seen from a little way behind whoever he is after. (JJK_KO_MOVES=film) */
+    private void film(ClientGameTestContext ctx, TestServerContext server) {
+        ctx.getInput().resizeWindow(960, 600);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            who = ModEntities.TRAINING_DUMMY.create(level, EntitySpawnReason.COMMAND);
+            who.snapTo(0, 100, 4, 180, 0);
+            level.addFreshEntity(who);
+            it = ModEntities.KO_GUY.create(level, EntitySpawnReason.COMMAND);
+            it.snapTo(0, 100, -4, 0, 0);
+            it.setMinds(false);
+            it.setOnly(who);
+            level.addFreshEntity(it);
+        });
+        ctx.waitTicks(12);
+        net.minecraft.world.phys.Vec3[] cam = {null, null};
+        KoGuy.Mood[] acts = {KoGuy.Mood.STALK, KoGuy.Mood.CROUCH, KoGuy.Mood.BRAG, KoGuy.Mood.FLURRY, KoGuy.Mood.FLUTTER, KoGuy.Mood.SLY, KoGuy.Mood.TURN, KoGuy.Mood.DOWN};
+        int[] act = {0, 0};
+        int gone = 0;
+        for (int i = 0; i < 560; i++) {
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                var m = it.mood();
+                if (act[1] > 0 && m != KoGuy.Mood.SLY) act[1] = Math.min(10, act[1] - 1);
+                // (One after the other: what is to be seen of him.)
+                if (m == KoGuy.Mood.WATCH && act[1] == 0 && act[0] < acts.length) {
+                    var next = acts[act[0]++];
+                    act[1] = next == KoGuy.Mood.SLY ? 0 : 10;
+                    if (next == KoGuy.Mood.FLURRY) who.setPos(it.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, it.getYRot()).scale(2.2)));
+                    if (next == KoGuy.Mood.SLY) who.setPos(it.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, it.getYRot()).scale(4)));
+                    if (next == KoGuy.Mood.CROUCH) it.springs(level, who, 2);
+                    else if (next == KoGuy.Mood.DOWN) it.hurtServer(level, level.damageSources().mobAttack(who), 500);
+                    else if (next == KoGuy.Mood.FLUTTER) it.set(next, 62);
+                    else it.set(next);
+                }
+                int t = it.tickCount;
+                if (m == KoGuy.Mood.BRAG && t % 34 == 0) it.hurtServer(level, level.damageSources().mobAttack(who), 4);
+                if (m == KoGuy.Mood.TAIL && t % 15 == 0) it.hurtServer(level, level.damageSources().mobAttack(who), 6);
+                if (m == KoGuy.Mood.SLY && it.says() >= 0 && act[0] == 6 && ++act[1] > 30 && act[1] < 99) {
+                    who.setPos(who.getX() + (who.getX() > 0 ? -3 : 3), 100, who.getZ());
+                    act[1] = 200;
+                }
+                var mid = it.position().add(0, 1.2, 0).lerp(who.position().add(0, 1, 0), 0.3);
+                var flat = who.position().subtract(it.position()).multiply(1, 0, 1);
+                var side = flat.lengthSqr() < 0.1 ? new net.minecraft.world.phys.Vec3(1, 0, 0) : new net.minecraft.world.phys.Vec3(-flat.z, 0, flat.x).normalize();
+                if (cam[0] != null && side.dot(cam[0].subtract(mid)) < 0) side = side.scale(-1);
+                var eye = mid.add(side.scale(5.6)).add(0, 0.9, 0);
+                eye = new net.minecraft.world.phys.Vec3(Math.clamp(eye.x, -10.5, 10.5), Math.clamp(eye.y, 100.6, 106.6), Math.clamp(eye.z, -10.5, 10.5));
+                cam[0] = cam[0] == null ? eye : cam[0].lerp(eye, 0.22);
+                cam[1] = cam[1] == null ? mid : cam[1].lerp(mid, 0.6);
+                var d = cam[1].subtract(cam[0]);
+                float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+                s.getPlayerList().getPlayers().getFirst().teleportTo(level, cam[0].x, cam[0].y - 1.62, cam[0].z, java.util.Set.of(), yaw, pitch, false);
+            });
+            ctx.waitTicks(1);
+            if (i > 5) ctx.takeScreenshot(String.format("ko_film_%03d", i));
+            if (act[0] == acts.length && it.isRemoved() && ++gone > 45) break;
+        }
     }
 }
