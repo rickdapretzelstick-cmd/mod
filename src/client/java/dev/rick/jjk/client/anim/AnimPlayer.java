@@ -23,6 +23,8 @@ public final class AnimPlayer {
         public boolean followThrough;
         float followUntil;
         float fadeFrom, fadeMs, fadeTime;
+        /** Clip time it was joined at (it blends in from there). */
+        float joined;
         /** The clip that took over this one's layer: this stays under it, unfaded, until it shows fully. */
         @Nullable Instance replacedBy;
         /**
@@ -43,7 +45,7 @@ public final class AnimPlayer {
         public float weight() {
             if (stopping && replacedBy != null) return fadeFrom;
             if (stopping) return fadeMs <= 0 ? 0 : Math.max(0, fadeFrom * (1 - fadeTime / fadeMs));
-            return clip.blendIn <= 0 ? 1 : clip.blendEase.apply(Math.min(1, time / clip.blendIn));
+            return clip.blendIn <= 0 ? 1 : clip.blendEase.apply(Math.min(1, (time - joined) / clip.blendIn));
         }
 
         void stop(float fade) {
@@ -65,6 +67,8 @@ public final class AnimPlayer {
 
     final List<Instance> instances = new ArrayList<>();
     @Nullable Instance reaction;
+    /** The reaction before it, under it until it shows fully: from the floor to getting up, not by way of standing. */
+    @Nullable Instance reactionWas;
     @Nullable String reactionName;
     float lastNow = Float.NaN;
     private long seq;
@@ -142,7 +146,7 @@ public final class AnimPlayer {
     /** Stops everything at once. */
     public void stopAll() {
         instances.clear();
-        reaction = null;
+        reaction = reactionWas = null;
         reactionName = null;
     }
 
@@ -150,8 +154,15 @@ public final class AnimPlayer {
         if (name != null && (restart || !name.equals(reactionName))) {
             Clip c = AnimLibrary.get(name);
             if (c != null) {
-                if (reaction != null) reaction.stop(c.blendIn);
-                reaction = new Instance(c, 1, seq++);
+                Instance next = new Instance(c, 1, seq++);
+                if (!name.equals(reactionName)) {
+                    reactionWas = reaction;
+                    // (One that leaves the arms to whatever they were doing has nothing to hide the old one's with.)
+                    if (reactionWas != null && c.tracks[Bone.CHEST.ordinal()][Clip.ROT] == null) reactionWas.stop(c.blendIn);
+                }
+                // (Off their back already: no falling over again.)
+                if (name.equals("reaction_knockdown") && "reaction_skid".equals(reactionName)) next.time = next.joined = c.loopStart;
+                reaction = next;
             }
         } else if (name == null && reaction != null) {
             reaction.stop(reaction.clip.blendOut);
@@ -165,6 +176,10 @@ public final class AnimPlayer {
         if (reaction != null) {
             tick(reaction, dt);
             if (reaction.stopping && reaction.weight() <= 0) reaction = null;
+        }
+        if (reactionWas != null) {
+            tick(reactionWas, dt);
+            if (reaction == null || reaction.stopping || reaction.weight() >= 1 || reactionWas.weight() <= 0) reactionWas = null;
         }
         instances.removeIf(i -> i.stopping && (i.replacedBy != null
                 ? i.replacedBy.weight() >= 1 && !i.replacedBy.stopping || !instances.contains(i.replacedBy) || i.replacedBy.stopping && i.replacedBy.replacedBy == null
@@ -248,6 +263,7 @@ public final class AnimPlayer {
     public List<Instance> ordered() {
         List<Instance> out = new ArrayList<>(instances);
         out.sort(ORDER);
+        if (reactionWas != null) out.add(reactionWas);
         if (reaction != null) out.add(reaction);
         return out;
     }

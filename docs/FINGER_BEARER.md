@@ -21,6 +21,17 @@ a player, no more.
 ## What makes it alive
 It isn't played back; it is worked out every frame (`client/bearer/Alive.java`), so no two minutes of it are the same.
 - **Its feet are put down and stay down.** They are planted in the world until it has to take a step. Its hips are carried by them, over whichever one bears it.
+- **While it is playing, it makes you watch: once.** The fake punch, the taps on your guard, its finger, its arms wide, it at your back, you hanging from its
+  hand: the **first** time it does each of those to you, for a second or two you are too frightened to move and the view is not yours (`toys` on the
+  server says who and when; `client/bearer/BearerCamera` has the shots). Which ones you have seen is kept with you for good (`ModAttachments.TAUNTED`).
+  After that a taunt is only a taunt: your own view, and you can hit it for it. Anybody hurting you ends it at once; once it means it there are no more
+  games. Camera Work below Full, or Reduced Camera Motion: your own view throughout.
+- **When it has you by the arm, it has you by the arm.** `grasp` in `tools/finger_bearer_moves.py` brings its hand to where your wrist will be and closes its
+  fingers round that; `client/bearer/Grip` then lays your arm in the hand, from your shoulder to the middle of it, every frame, so it holds whatever either
+  of you does (in your own view too, where that arm is drawn by itself). Your own game keeps you under it (`hangs`), so that it doesn't lag.
+- **Its blows come up from the floor.** It steps; the front foot is down; the back leg pushes, up on the ball of a foot that turns with it; then the hip, the shoulder on that
+  side, and last the fist, straight behind its knuckles, there on the tick it lands. Its head stays up and on you. `blow`, `foot` and `aim` in `tools/finger_bearer_moves.py` build
+  them, and the game puts its feet where the clip says (`Alive.plants`).
 - **Eyes, then head, then chest, then feet.** The eyes find you first; the head waits, and is there in an instant. Now and then one of the four looks at something else.
 - **Its face moves** (`client/bearer/Face.java`): the corners of its mouth, its upper lip and all its lids, every cube of them a little. Amused, one
   corner goes up first and then the other, the lids come half down, and the eyes slide off you and back. Caught or hurt, the grin goes and the eyes open wide.
@@ -57,12 +68,12 @@ little as will do; and then it is dead still again. Only the extreme ones are a 
 | You | While it is playing | When it isn't |
 |---|---|---|
 | swing at it | its top half isn't there; the **next** swing is yours | the same, more often |
-| land a few in a row | has your fist in its hand, looks at it, and gives you back | the same, and it hurts |
+| land a few in a row | has your fist in its hand, looks at it, and **lifts you off the floor by it**: you hang there face to face, kicking, while it puts its head on one side and then the other, shakes you, laughs, and punches you away. Nothing you press does anything; somebody else hurting it enough gets you down. Once in 13 seconds at most | the same, and it hurts |
 | swing at nothing | wags a finger | blasts you |
 | begin a move of yours | now and then is behind you before that gets anywhere | nearly always, and hits you |
 | swing and swing | two fingers, and there is no feeling in your hand | the same, for longer |
 | crowd it | | draws everything in and bursts |
-| hide behind your guard | taps on it, twice, and flicks it out of the way | goes through it with the back of its hand, or pours it on, or loads a fist |
+| hide behind your guard | taps on it, twice, and flicks it out of the way | drives you back with the back of its hand, or pours it on, or loads a fist: a guard holds against those, but not for ever, and not against a wall |
 | run | is there before you, with a fist that stops at the end of your nose | the same, and it doesn't stop |
 | turn your back | is at your ear | is behind you, arm already back |
 | eat, crouch, or are nearly done for | has a look at you down its nose, hands behind its back | comes and hits you |
@@ -88,6 +99,12 @@ Nothing else goes in. (The spikes and the two-handed slam of the first plan are 
 down, or whatever wall stops you, has a hole in it as big as the blow; after a hard one, a second, smaller one further on, where you slid. What the floor is made
 of stands broken up all round the rim, lumps of it fly and lie about, thin cracks run on from there, and its dust rolls out (`client/bearer/Craters.java`).
 When it mends, the plates lie down again and the cracks close. (The Impact Frames setting turns the stop off; Screen Shake the judder.)
+
+**Where it goes from there.** It is flat and fast: a jab is some thirty blocks a second, all it has is sixty. You come down once, make the hole, and go on from there on
+your back until that is used up. Behind a guard you stay on your feet and go back on your heels, nearly as fast; walk against it, or duck, and you stop in half the
+way. A wall in the way of any of this is struck as hard as you were still going: the hole, the shake and how long you lie there all go by that (`Flung.power`), and
+your guard doesn't keep that off you: that costs you a little more (under 2, before armour; never the last of you while it plays). Slower than 0.6 blocks a tick a wall is just a wall.
+Your own game does the moving (the game's own friction and air drag, turned down for that long), so there is nothing to lag. A dash gets you out of it on your back, as ever.
 
 ## How it changes
 1. **You're a toy.** It strolls after you with its hands hanging. It throws its arms wide, head over on one side, and lets you have

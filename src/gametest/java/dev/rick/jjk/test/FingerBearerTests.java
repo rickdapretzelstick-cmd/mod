@@ -361,6 +361,93 @@ public class FingerBearerTests {
         });
     }
 
+    /** Your fist in its hand: up you go by it, there you hang, and then it has had enough of you. */
+    @GameTest(maxTicks = 100)
+    public void holdsThemUp(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.CATCH, true);
+        float health = d.getHealth();
+        for (int t : new int[] {FingerBearer.UP + 4, FingerBearer.DROPS - 3}) h.runAfterDelay(t, () -> {
+            double y = h.relativeVec(d.position()).y;
+            h.assertTrue(y > 1 + FingerBearer.HANGS_UP - 0.15, "Off the floor: " + y);
+            h.assertTrue(d.distanceTo(it[0]) < 1.6, "And in its hand: " + d.distanceTo(it[0]));
+            var state = dev.rick.jjk.core.combat.Combat.state(d);
+            h.assertTrue(state.has(dev.rick.jjk.core.combat.CombatStatus.DANGLING) && state.has(dev.rick.jjk.core.combat.CombatStatus.GRABBED), "With nothing they can do about it");
+            h.assertTrue(d.getHealth() >= health, "It hasn't hurt them yet");
+        });
+        h.runAfterDelay(FingerBearer.Mood.CATCH.lands + 8, () -> {
+            h.assertTrue(!dev.rick.jjk.core.combat.Combat.state(d).has(dev.rick.jjk.core.combat.CombatStatus.DANGLING), "It let go");
+            h.assertTrue(d.getHealth() < health, "And that hurt");
+            h.assertTrue(d.distanceTo(it[0]) > 3, "And they are on their way: " + d.distanceTo(it[0]));
+            h.succeed();
+        });
+    }
+
+    /** A punch that isn't one: until it has had its laugh they can't move. When it isn't playing it doesn't do that. */
+    @GameTest(maxTicks = 100)
+    public void toysWithThem(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.STOP, false);
+        float health = d.getHealth();
+        var state = dev.rick.jjk.core.combat.Combat.state(d);
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD) && state.has(dev.rick.jjk.core.combat.CombatStatus.TOYED), "Too frightened to move");
+            h.assertTrue(d.getHealth() >= health, "It never touched them");
+        });
+        h.runAfterDelay(FingerBearer.Mood.STOP.lands + 1, () -> h.assertTrue(!state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD) && !state.has(dev.rick.jjk.core.combat.CombatStatus.TOYED), "And then they can"));
+        h.runAfterDelay(FingerBearer.Mood.STOP.ticks + 4, () -> {
+            it[0].setCold(true);
+            it[0].set(FingerBearer.Mood.TAUNT, FingerBearer.Mood.TAUNT.ticks);
+        });
+        h.runAfterDelay(FingerBearer.Mood.STOP.ticks + 16, () -> {
+            h.assertTrue(!state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD), "No more games");
+            h.succeed();
+        });
+    }
+
+    /** It makes you look at each of those once. After that you can do as you like while it does it. */
+    @GameTest(maxTicks = 160)
+    public void makesYouLookOnce(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.WATCH, false);
+        d.discard();
+        var p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setPos(it[0].position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, it[0].getYRot()).scale(1.6)));
+        it[0].setOnly(p);
+        var toyed = dev.rick.jjk.core.combat.CombatStatus.TOYED;
+        var state = dev.rick.jjk.core.combat.Combat.state(p);
+        it[0].set(FingerBearer.Mood.STOP, FingerBearer.Mood.STOP.ticks);
+        h.runAfterDelay(18, () -> h.assertTrue(state.has(toyed), "The first time it does"));
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(!state.has(toyed), "And lets them go");
+            it[0].set(FingerBearer.Mood.STOP, FingerBearer.Mood.STOP.ticks);
+        });
+        h.runAfterDelay(78, () -> {
+            h.assertTrue(!state.has(toyed) && !state.has(dev.rick.jjk.core.combat.CombatStatus.DREAD), "Not the second time");
+            it[0].set(FingerBearer.Mood.POKE, FingerBearer.Mood.POKE.ticks);
+        });
+        h.runAfterDelay(84, () -> {
+            h.assertTrue(state.has(toyed), "But another one is another one");
+            p.discard();
+            h.succeed();
+        });
+    }
+
+    /** Somebody else can make it let go. */
+    @GameTest(maxTicks = 100)
+    public void letsGoWhenItIsStopped(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.CATCH, true);
+        h.runAfterDelay(FingerBearer.UP + 4, () -> it[0].set(FingerBearer.Mood.REEL, 20));
+        h.runAfterDelay(FingerBearer.UP + 16, () -> {
+            var state = dev.rick.jjk.core.combat.Combat.state(d);
+            h.assertTrue(!state.has(dev.rick.jjk.core.combat.CombatStatus.DANGLING) && !state.has(dev.rick.jjk.core.combat.CombatStatus.GRABBED), "It has nobody");
+            h.assertTrue(h.relativeVec(d.position()).y < 1.1, "And they are back on their feet");
+            h.succeed();
+        });
+    }
+
     /** All of it behind one fist: step out of the way and it is the floor that gets it. */
     @GameTest(maxTicks = 100)
     public void itsFistGoesIntoTheFloor(GameTestHelper h) {
@@ -436,5 +523,90 @@ public class FingerBearerTests {
             h.assertTrue(d.position().subtract(from).horizontalDistance() > 1.5, "All the same");
             h.succeed();
         });
+    }
+
+    /** As {@link #does}, with a wall {@code z} along, and a guard up if they like (raised long enough ago not to be a parry). */
+    private static TrainingDummy struck(GameTestHelper h, FingerBearer[] it, FingerBearer.Mood mood, boolean guard, int z) {
+        TrainingDummy d = does(h, it, mood, true);
+        if (z > 0) for (int x = -2; x < 9; x++) for (int y = 1; y < 6; y++) for (int k = 0; k < 2; k++) h.setBlock(x, y, z + k, Blocks.STONE);
+        if (guard) {
+            var s = dev.rick.jjk.core.combat.Combat.state(d);
+            d.setYRot(180);
+            d.setYHeadRot(180);
+            s.startGuard(h.getLevel().getGameTime() - 20);
+            h.onEachTick(() -> {
+                d.setYRot(180);
+                d.setYHeadRot(180);
+            });
+        }
+        return d;
+    }
+
+    /** Behind a guard, all it has doesn't take them off their feet; it takes them a long way back on them. */
+    @GameTest(maxTicks = 120)
+    public void aGuardKeepsThemOnTheirFeetAllTheWayBack(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = does(h, it, FingerBearer.Mood.WATCH, false);
+        h.runAfterDelay(3, () -> dev.rick.jjk.bearer.Flung.braces(h.getLevel(), it[0], d, new Vec3(0, 0, 0.8), 2));
+        Vec3 from = d.position();
+        double[] up = {0}, fast = {0};
+        Vec3[] was = {from};
+        boolean[] braced = {false}, down = {false};
+        h.onEachTick(() -> {
+            up[0] = Math.max(up[0], d.getY() - from.y);
+            fast[0] = Math.max(fast[0], d.position().subtract(was[0]).horizontalDistance());
+            was[0] = d.position();
+            braced[0] |= dev.rick.jjk.bearer.Flung.braced(d);
+            down[0] |= dev.rick.jjk.core.combat.Combat.state(d).isDowned();
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(braced[0] && !dev.rick.jjk.bearer.Flung.braced(d), "Back, and then to a stop");
+            h.assertTrue(up[0] < 0.1 && !down[0], "On their feet: " + up[0]);
+            h.assertTrue(fast[0] > 0.85, "Hard: " + fast[0]);
+            h.assertTrue(d.position().subtract(from).horizontalDistance() > 6, "A long way: " + d.position().subtract(from).horizontalDistance());
+            h.assertTrue(d.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FRICTION_MODIFIER) == 1, "And the floor is a floor again");
+        });
+    }
+
+    /** With a wall close behind them the guard is no help: they go into it, and that hurts. */
+    @GameTest(maxTicks = 120)
+    public void theWallBehindAGuardIsStillAWall(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        TrainingDummy d = struck(h, it, FingerBearer.Mood.PUNCH, true, 9);
+        float health = d.getHealth();
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getBlockState(new net.minecraft.core.BlockPos(3, 2, 9)).isAir(), "A hole in the wall");
+            h.assertTrue(d.getHealth() < health - 0.8f && d.getHealth() > health - 4, "And it hurt: " + (health - d.getHealth()));
+        });
+    }
+
+    /** Nothing in the way of it: through the air, down, and then along the floor on their back; and then it is over. */
+    @GameTest(maxTicks = 160)
+    public void theyComeDownAndGoOnOnTheirBack(GameTestHelper h) {
+        FingerBearer[] it = {null};
+        // (Gently, for it: a test has only so much floor, and only the one chunk of it runs.)
+        TrainingDummy d = does(h, it, FingerBearer.Mood.WATCH, false);
+        h.runAfterDelay(3, () -> dev.rick.jjk.bearer.Flung.off(h.getLevel(), it[0], d, new Vec3(0, 0, 0.75), 0.9f));
+        Vec3[] lay = {null};
+        boolean[] over = {false};
+        h.onEachTick(() -> {
+            boolean on = dev.rick.jjk.bearer.Flung.skidding(d);
+            if (on && lay[0] == null) lay[0] = d.position();
+            if (on && !dev.rick.jjk.core.combat.Combat.state(d).isDowned()) h.fail("lying down, then");
+            over[0] |= lay[0] != null && !on;
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(lay[0] != null && over[0], "On their back, and then not");
+            h.assertTrue(d.position().subtract(lay[0]).horizontalDistance() > 1.2, "Along the floor: " + d.position().subtract(lay[0]).horizontalDistance());
+            h.assertTrue(!dev.rick.jjk.core.combat.Combat.state(d).isDowned(), "And up again");
+        });
+    }
+
+    /** How big the hole in a wall is goes by how fast they were when they got there. */
+    @GameTest
+    public void aWallGoesByHowFastTheyWere(GameTestHelper h) {
+        h.assertTrue(dev.rick.jjk.bearer.Flung.power(0.7) < 0.7 && dev.rick.jjk.bearer.Flung.power(2.5) > 1.8, "Slow is little and fast is a lot");
+        h.assertTrue(dev.rick.jjk.bearer.Flung.wide(dev.rick.jjk.bearer.Flung.power(2.5)) > dev.rick.jjk.bearer.Flung.wide(dev.rick.jjk.bearer.Flung.power(0.7)) + 0.8, "And so is the hole");
+        h.succeed();
     }
 }
