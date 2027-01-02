@@ -69,6 +69,7 @@ public final class JJKConfig {
     public Backfire backfire = new Backfire();
     public Tree tree = new Tree();
     public KoGuy koGuy = new KoGuy();
+    public Mannequin mannequin = new Mannequin();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -94,6 +95,16 @@ public final class JJKConfig {
         public boolean enabled = true;
         /** How fast Ryu cools by himself until he has Restyle (Overheat a second). */
         public float ryuCoolPerSecond = 5f;
+    }
+
+    /** The Mannequin, the curse that stands among shop dummies and moves when nobody looks. */
+    public static class Mannequin {
+        /** (A change is for those that come after it.) */
+        public double health = 70;
+        /** On every blow of its. */
+        public float damage = 1f;
+        /** Whether it is to be met in the Hush. */
+        public boolean haunts = true;
     }
 
     /** Ko-Guy, the grasshopper curse (docs/CURSES.md). */
@@ -1911,5 +1922,6 @@ public final class JJKConfig {
         if (clearance == null) clearance = new Clearance();
         if (tree == null) tree = new Tree();
         if (koGuy == null) koGuy = new KoGuy();
+        if (mannequin == null) mannequin = new Mannequin();
     }
 }

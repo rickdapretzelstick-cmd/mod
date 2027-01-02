@@ -63,6 +63,10 @@ public final class ModEntities {
     public static final EntityType<dev.rick.jjk.curse.FlyHead> FLY_HEAD = register("fly_head",
             EntityType.Builder.<dev.rick.jjk.curse.FlyHead>of(dev.rick.jjk.curse.FlyHead::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.3f).clientTrackingRange(8).updateInterval(1).noLootTable());
 
+    /** The Mannequin, and the dummies it stands among (dev.rick.jjk.curse). */
+    public static final EntityType<dev.rick.jjk.curse.Mannequin> MANNEQUIN = register("mannequin",
+            EntityType.Builder.<dev.rick.jjk.curse.Mannequin>of(dev.rick.jjk.curse.Mannequin::new, MobCategory.MISC).sized(0.6f, 1.85f).eyeHeight(1.7f).clientTrackingRange(10).updateInterval(1).noLootTable());
+
     private ModEntities() {}
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -74,6 +78,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
         FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
         FabricDefaultAttributeRegistry.register(KO_GUY, dev.rick.jjk.curse.KoGuy.attributes());
+        FabricDefaultAttributeRegistry.register(MANNEQUIN, dev.rick.jjk.curse.Mannequin.attributes());
         FabricDefaultAttributeRegistry.register(FLY_HEAD, dev.rick.jjk.curse.FlyHead.attributes());
         FabricDefaultAttributeRegistry.register(FINGER_BEARER, dev.rick.jjk.bearer.FingerBearer.attributes());
     }

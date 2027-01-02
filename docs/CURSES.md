@@ -7,6 +7,7 @@ Curses from the show, each sculpted to stand beside the Finger Bearer. They are 
 |---|---|---|
 | **Ko-Guy**, the grasshopper | Season 2, episode 8: Yuji's first fight in Shibuya | Look approved. **Fight built; the owner has yet to play it.** |
 | **Fly Heads** | Episode 9, Jujutsu High's test box; Toji lets a swarm of them go to blind Gojo | **Done: they look, move, fight and turn up in the Hush** |
+| **The Mannequin** | Season 1, episode 3: Nobara nails it in the abandoned building | **Built: look, fight, and met in the Hush. Waiting for the owner to see it.** |
 | Slit-Mouthed Woman | Geto sets her on Toji | To do |
 | Smallpox Deity | Mei Mei and Ui Ui's fight in Shibuya | To do |
 
@@ -86,3 +87,25 @@ on (they make people's shoulders heavy) go with the show; the scream and the div
   you. You hear them first. They go when nobody is near. They keep their colour there, as players do. Nothing drops. `progression.flyHeads` off: only by command. `flyHeadHealth`, `flyHeadDamage`.
 - **Insight:** the first one a fighter beats is worth 1, as any weak foe is.
 - 600 to 1,400 faces each; Ko-Guy has 55,000. Their buzz, scream and squelch are the game's own sounds, pitched up.
+
+## The Mannequin
+`/jjk mannequin [dummies]` puts it in front of you among so many dummies (5); `/jjk mannequin come` as it comes in the Hush; `/summon jjk:mannequin` is it alone
+(`{Lifeless:1b}` a dummy, `{Eyes:1b}` with its shell off). Model: `tools/voxel_mannequin.py`. Entity: `curse/Mannequin`. Poses and smears: `client/curse/MannequinRenderer`.
+
+- **From the show:** the room in episode 3: grey jointed shop dummies with a head like a flattened egg and no face on it, each on a plate with a rod. The curse
+  is in one of them, and when it is hurt its head has eyes. **Ours:** that it moves only unseen, all of its fight, and what the eyes look like (no picture of that was to be had).
+- **Never seen to move.** It has poses, and is in one or in the next. In between every part of it is a smear from where it was to where it is, each along its own
+  way (`client/curse/Drag`: works for anything whose parts have a matrix). As with the Fly Heads, nothing is smeared right at your eye.
+
+| | What it does | Your way out |
+|---|---|---|
+| **Its shell on** | nothing at all, while any player has it in view. Unseen, it stands up to 3.4 blocks nearer, in another pose; or it is another of the dummies | look at it, and hit it: it lets you |
+| | close behind you, it creaks, and its arm goes up (15 ticks) | turn round: it stops like that |
+| **At six tenths of its health** | holds its head, and the shell flies off: eyes. From here on it doesn't care who looks. One blow can't take it past this | |
+| **Eyes** | goes round you from pose to pose, every 8 ticks; every 5 near its end | |
+| | one arm far back, all eyes on you (15 ticks): then 6.5 blocks in a straight line | step aside: its arm comes off, and it is down for over two seconds |
+| | top half wound up (13 ticks): twice round with both arms, 3 blocks | back off |
+
+- The dummies do nothing, are worth nothing, and fall apart at a touch. When it dies all of them do.
+- **Where:** in the Hush, one time in three instead of Fly Heads, with 3 to 5 dummies, behind you. Grey like everything there, until it has eyes.
+- 70 health, worth 2 insight. `mannequin` in the config: health, damage, haunts. About 1,700 faces. Its creaks are the game's armour stands, pitched down.

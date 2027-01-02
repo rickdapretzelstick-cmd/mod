@@ -120,6 +120,10 @@ public final class JJKCommand {
                                 .executes(c -> dummy(c, mode(c), 1))
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
                                         .executes(c -> dummy(c, mode(c), IntegerArgumentType.getInteger(c, "count"))))))
+                // The Mannequin in front of you, among so many dummies (dev.rick.jjk.curse.Mannequin).
+                .then(Commands.literal("mannequin").executes(c -> mannequin(c, 5))
+                        .then(Commands.literal("come").executes(c -> dev.rick.jjk.curse.Swarms.come(c.getSource().getPlayerOrException(), true) ? 1 : 0))
+                        .then(Commands.argument("dummies", IntegerArgumentType.integer(0, 12)).executes(c -> mannequin(c, IntegerArgumentType.getInteger(c, "dummies")))))
                 // A swarm of Fly Heads in front of you (dev.rick.jjk.curse.FlyHead).
                 .then(Commands.literal("flies").executes(c -> flies(c, 6))
                         // (As they come in the Hush: from behind, a little way off.)
@@ -476,6 +480,13 @@ public final class JJKCommand {
         if (hit != null) at = hit.getEntity().position().add(0, hit.getEntity().getBbHeight() * 0.6, 0);
         dev.rick.jjk.core.fx.Fx.play(level, "kit:" + style + ":" + palette, at, look, scale, p.getId());
         return 1;
+    }
+
+    private static int mannequin(CommandContext<CommandSourceStack> c, int n) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        int came = dev.rick.jjk.curse.Mannequin.room(p.level(), p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(8)), n, false).size();
+        c.getSource().sendSuccess(() -> Component.literal(came + " of them"), false);
+        return came;
     }
 
     private static int flies(CommandContext<CommandSourceStack> c, int n) throws CommandSyntaxException {

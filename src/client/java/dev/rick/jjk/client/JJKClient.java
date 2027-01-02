@@ -45,6 +45,7 @@ public class JJKClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.RIKA, dev.rick.jjk.client.render.RikaRenderer::new);
         EntityRendererRegistry.register(ModEntities.SOUL_BEAST, dev.rick.jjk.client.mahito.SoulBeastRenderer::new);
         EntityRendererRegistry.register(ModEntities.KO_GUY, dev.rick.jjk.client.curse.KoGuyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MANNEQUIN, dev.rick.jjk.client.curse.MannequinRenderer::new);
         EntityRendererRegistry.register(ModEntities.FLY_HEAD, dev.rick.jjk.client.curse.FlyHeadRenderer::new);
         ClientTickEvents.END_CLIENT_TICK.register(dev.rick.jjk.client.curse.FlyBuzz::tick);
         EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.rick.jjk.client.bearer.FingerBearerRenderer::new);
