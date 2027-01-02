@@ -129,6 +129,21 @@ LEGS = {'leg_left': fb.AT['leg_left'], 'shin_left': fb.AT['shin_left'], 'body': 
 REST = {'arm_left': (6, 0, 7), 'forearm_left': (12, 0, -4), 'leg_left': (-3, -5, 3), 'shin_left': (5, 0, -2), 'hand_left': (0, 78, 0)}
 
 
+def lid(r, upper, ink_, rest=30, cell=.07):
+    """A fold of skin that goes round an eye of that size with it. At {rest} degrees off the middle it is where he wears it; turned down it is shut,
+    and rolled over to one side it says what he thinks (DisasterRenderer.face)."""
+    from voxel_rika import Part, step
+    m = 1 if upper else -1
+    edge = lambda p: rest * np.sqrt(np.clip(1 - (np.abs(p[:, 0]) / (r * .96)) ** 2, 0, 1)) - 2  # noqa: E731
+    angle = lambda p: np.degrees(np.arctan2(p[:, 1] * m, -p[:, 2]))  # noqa: E731
+
+    def shell(p):
+        return np.max([np.abs(np.linalg.norm(p, axis=1) - r - .09) - .08, (edge(p) - angle(p)) / 60 * r, (angle(p) - 105) / 60 * r, np.abs(p[:, 0]) - r * 1.02], 0)
+    q = Part((-r - .2,) * 3, (r + .2,) * 3).add(ink_, shell, lambda p: .02 - .6 * step(9, 3, angle(p) - edge(p)))
+    q.cell = cell
+    return q
+
+
 def main(name, make, cell=.19):
     """Writes it, or draws it: --sheet OUT.png [clip times [yaws]] [--face y zoom]."""
     fb.NAME, fb.sculpt, fb.CELL = name, make, cell

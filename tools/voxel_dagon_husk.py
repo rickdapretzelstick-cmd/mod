@@ -151,6 +151,7 @@ AT = dict(D.LEGS) | {'leg_left': (1.5, 15.2, .6), 'shin_left': (1.75, 7.9, .9), 
 def sculpt():
     trunk = {'body': belly(12, 20.2), 'torso': belly(20.0, 28.6), 'neck': Part((-1, 27, -1), (1, 28, 1)).add(RED, lambda p: ball(p, (0, 27.5, 0), .4)), 'head': head(), 'teeth': ring()}
     face = [('eye' if i == 0 else 'eye_2', 'head', e, eye(r, ((-.20, -.12), (.30, .10))[i])) for i, (e, r) in enumerate(EYES)]
+    face += [(n + ('' if i == 0 else '_2'), 'head', e, D.lid(r, n == 'lid', RED, 46, .09)) for i, (e, r) in enumerate(EYES) for n in ('lid', 'lid_low')]
     put = lambda q, w: fb._moved(q, -np.array(w, float))  # noqa: E731
     hang = [('sheet', 'head', (0, 32, .2), put(sheet(), (0, 32, .2)))]
     for n, a0, a1, w in (('cloth', 62, 128, (5.0, 27.8, -.2)), ('cloth_back', 128, 232, (0, 27.8, 5.2)), ('cloth_side', 232, 298, (-5.0, 27.8, -.2))):

@@ -69,8 +69,6 @@ def eye():
     r = .56
     q = Part((-.75,) * 3, (.75,) * 3).add(WHITE, lambda p: ball(p, (0, 0, 0), r), .0)
     q.add(OLIVE, lambda p: np.max([np.hypot(p[:, 0], p[:, 1]) - r * .74, ball(p, (0, 0, 0), r) - .03, p[:, 2]], 0), .1).add(VOID, lambda p: np.max([np.abs(p[:, 0]) - r * .52, np.abs(p[:, 1]) - r * .15, ball(p, (0, 0, 0), r) - .05, p[:, 2]], 0), -.5)
-    # Lids half down, always.
-    q.add(RED, lambda p: np.max([np.abs(np.linalg.norm(p, axis=1) - r - .05) - .06, .25 - np.abs(p[:, 1] + .04), p[:, 2] - .2], 0), lambda p: -.05 - .4 * step(.34, .28, np.abs(p[:, 1] + .04)))
     q.cell = .06
     return q
 
@@ -160,6 +158,8 @@ AT = dict(D.LEGS) | {'torso': (0, 20.2, .4), 'neck': (0, 27.6, .6), 'head': (0, 
 def sculpt():
     trunk = {'body': hips(), 'torso': torso(), 'neck': neck(), 'head': head()}
     face = [('eye' if m > 0 else 'eye_2', 'head', EYE * (m, 1, 1) + (0, 0, .12), eye()) for m in (1, -1)]
+    # (Half down, always: that is what he thinks of you.)
+    face += [(n + ('' if m > 0 else '_2'), 'head', EYE * (m, 1, 1) + (0, 0, .12), D.lid(.58, n == 'lid', RED, 20 if n == 'lid' else 28, .06)) for m in (1, -1) for n in ('lid', 'lid_low')]
     limbs = dict(arm=patched(fb.upper, 1.66, lambda p: np.maximum(-2.9 - p[:, 1] + .25 * np.sin(p[:, 0] * 2), -p[:, 0] - .6)), forearm=lambda L: D.toned(fb.slim(fb.fore(L), 1.72), lambda p: .5 * wetness(p, 2.2)), hand=hand, big=1.5,
                  leg=patched(fb.thigh, 1.08, lambda p: np.max([-5.0 - p[:, 1] + .3 * np.sin(p[:, 0] * 2), .55 - p[:, 0] - .10 * p[:, 1], p[:, 1] + 1.2], 0)), shin=lambda: fb.slim(fb.shin(), 1.1, 1.03), foot=lambda: fb.slim(fb.foot(), 1.15))
     # Five, hung round his mouth, in front of three lesser: each in three lengths, its own.

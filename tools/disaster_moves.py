@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import voxel_finger_bearer as fb  # noqa: E402
 
 LANDS = dict(cast=500, push=700, sweep=650, palm=400, swat=500, stomp=600, raise_=2200, sign=1400, glide=250,
-             swarm=600, touch=(300, 450), snap=600, flame=700, combo=(450, 1000, 1700), ride=600, ward=2900, unveil=1500, cannon=2900, swim=(700, 1600, 2500), serpent=700, pillar=2200, spew=(600, 800, 1000), evolve=2300)   # ms
+             swarm=600, touch=(300, 450), snap=600, flame=700, combo=(450, 1000, 1700), ride=800, ward=2900, unveil=1500, cannon=2900, swim=(700, 1600, 2500), serpent=700, pillar=2200, spew=(600, 800, 1000), evolve=2300,
+             pyre=2600, erupt=1500, forest=(1100, 2000, 2900, 3800), crush=700, tide=1300, shoal=1200, deep=1100)   # ms
 
 
 def moves(name):
@@ -164,6 +165,36 @@ def moves(name):
         coil = P(**F2 | dict(at=(-.2, -.6, .8), body=(0, -14, 0), torso=(-4, -22, 0), head=(6, 34, 0), arm_right=(-36, 10, -16), forearm_right=(-116, 0, 0), hand_right=(-40, 0, 0), curl_right=12, twist_right=70))
         pours = P(**F2 | dict(at=(.1, -1.1, -1.7), body=(1, 14, 0), torso=(-2, 26, 0), head=(5, -38, 0), jaw=34, arm_right=(-88, -30, 0), forearm_right=(-5, 0, 0), hand_right=(-66, 0, 0), curl_right=-2, spread_right=18, twist_right=84))
         out['flame'] = clip('flame', 3200, [(0, P()), (380, coil), (620, coil), (700, pours), (1400, dict(pours) | dict(at=[.1, -1.2, -1.4])), (2100, dict(pours) | dict(at=[.2, -1.3, -1.8])), (2700, pours), (3200, P())], shake=[(700, 2700, 1.5)], breath=.1, blend=70, late=.3, step=50)
+        # ---- all of it, both palms. What it does to him is half of it: it throws him back on his heels, he gets a foot behind him, gets his head down and
+        # leans on it till it gives; and when it stops there is nothing there to lean on any more. LANDS pyre, until 6500
+        feet = lambda f, b, toe=0, heel=14: dict(foot_left=foot(1.2, f, 6, toe), foot_right=foot(1.5, -b, 48, heel))  # noqa: E731
+        cups = dict(forearm_left=(-96, 0, 0), forearm_right=(-104, 0, 0), hand=(-34, 0, 0), curl=34, spread=12)
+        gets = P(**feet(3.0, 2.6), **cups, at=(-.7, -1.4, 1.0), body=(0, -20, 0), torso=(4, -30, -4), head=(4, 46, -8), arm_left=(-34, -40, 4), arm_right=(18, 22, -8), twist=50)
+        grows = P(**feet(3.0, 2.6), **cups, at=(-1.0, -2.1, 1.6), body=(0, -26, 0), torso=(9, -36, -6), head=(0, 56, -6), jaw=10, arm_left=(-26, -46, 2), arm_right=(28, 24, -10), twist=40)
+        full = P(**feet(3.0, 2.6), **cups, at=(-1.1, -1.6, 2.5), body=(-4, -28, 0), torso=(-6, -38, -4), head=(-4, 58, -4), jaw=26, arm_left=(-22, -46, 4), arm_right=(36, 24, -12), twist=40)
+        palms = dict(hand=(-46, 0, 0), curl=-4, spread=18, twist=84)
+        thrust = P(**feet(5.4, 3.4, heel=30), **palms, at=(0, -1.9, -3.2), body=(4, 0, 0), torso=(12, 0, 0), head=(-6, 0, 0), jaw=40, arm=(-80, 7, 0), forearm=(-2, 0, 0))
+        thrown = P(**feet(4.6, 4.2, toe=-22), **palms, at=(.4, -1.3, 3.2), body=(-7, 4, 0), torso=(-22, 6, 4), head=(20, -6, -6), jaw=34, arm=(-92, 4, 10), forearm=(-26, 0, 0))
+        slides = P(**feet(4.8, 5.2), **palms, at=(-.3, -2.8, 1.9), body=(-2, -5, 0), torso=(-5, -8, -4), head=(10, 10, 4), jaw=22, arm=(-54, 5, 4), forearm=(-20, 0, 0))
+        digs = P(**feet(4.8, 6.4, heel=24), **palms, at=(.1, -3.5, -.2), body=(5, 4, 0), torso=(17, 5, 2), head=(10, -6, 4), jaw=12, arm=(-70, 6, 0), forearm=(-9, 0, 0))
+        leans = P(**feet(5.6, 6.2, heel=34), **palms, at=(-.3, -3.3, -2.0), body=(8, -4, 0), torso=(20, -6, -3), head=(-12, 8, -4), jaw=30, arm=(-76, 6, 0), forearm=(-4, 0, 0))
+        gives = dict(leans) | dict(at=[.3, -3.6, -1.0], torso=[15, 7, 3], head=[4, -8, 5], forearm_left=[-22, 0, 0], forearm_right=[-14, 0, 0])
+        shoves = P(**feet(6.4, 6.0, heel=42), **palms, at=(0, -3.1, -3.3), body=(10, 0, 0), torso=(23, 0, 0), head=(-22, 0, 0), jaw=46, arm=(-82, 6, 0), forearm=(0, 0, 0))
+        falls = P(foot_left=foot(1.2, 7.2, 6), foot_right=foot(1.3, -3.6, 30, 40), at=(.2, -3.6, -5.0), body=(10, 8, 0), torso=(30, 10, 5), head=(-14, -12, -6), jaw=20, arm=(-52, 0, 20), forearm=(-30, 0, 0), curl=20, spread=8)
+        smokes = P(foot_left=foot(1.2, 5.4, 6), foot_right=foot(1.3, -3.0, 30), at=(.5, -1.6, -1.6), torso=(8, 4, 4), head=(6, -6, -8), jaw=16, arm_left=(-10, 0, 18), arm_right=(-48, 10, -10), forearm_left=(-34, 0, 0), forearm_right=(-70, 0, 0), hand_right=(30, 0, 0), curl=14, spread=10)
+        out['pyre'] = clip('pyre', 7500, [(0, P()), (420, gets), (1400, grows), (2300, full), (2480, full), (2600, thrust), (2740, thrown), (3120, slides), (3560, digs), (4150, leans), (4700, gives), (5250, leans), (5900, shoves), (6500, shoves), (6640, falls), (6950, smokes), (7200, smokes), (7500, P())],
+                           shake=[(900, 2560, 1.3), (2600, 3600, 3.0), (3400, 6560, 2.2)], breath=.2, blend=90, late=.3, step=25, planted=True)
+        # ---- and with somebody pushing back: it gives, he gets it back, and his feet look for somewhere better. As long as it takes.
+        worst = dict(slides) | dict(at=[-.4, -3.4, .8], torso=[3, -9, -5], forearm_left=[-44, 0, 0], forearm_right=[-36, 0, 0])
+        out['press'] = clip('press', 2000, [(0, digs), (420, leans), (900, shoves), (1250, gives), (1560, worst)], loop=True, shake=[(0, 2000, 2.4)], breath=.2, blend=120, late=.3, step=50, planted=True)
+        # ---- both fists, as high as they go, and into the floor; he gets hold of something down there; it is heavy; and up it comes. LANDS erupt
+        high = P(at=(0, .2, 1.2), body=(-4, 0, 0), torso=(-20, 0, 0), head=(4, 0, 0), jaw=20, arm=(-176, 0, 8), forearm=(-46, 0, 0), curl=88, foot=(1.8, 0, 0, 0, 22))
+        into = P(at=(0, -9.6, -2.8), body=(20, 0, 0), torso=(58, 0, 0), head=(-44, 0, 0), jaw=34, arm=(-46, 0, 10), forearm=(0, 0, 0), curl=88, foot_left=foot(2.4, 4.6, 26), foot_right=(1.6, 0, 7.4, 66, 14))
+        takes_ = dict(into) | dict(at=[.4, -9.8, -2.2], torso=[62, 5, 4], head=[-30, -8, 6])
+        heaves = P(at=(0, -3.6, .4), body=(4, 0, 0), torso=(16, 0, 0), head=(-4, 0, 0), jaw=12, arm=(-50, 0, 22), forearm=(-48, 0, 0), twist=-120, curl=60, foot_left=foot(2.2, 3.2, 26), foot_right=foot(2.2, -3.0, 34))
+        raises = P(at=(0, -.6, .8), body=(-4, 0, 0), torso=(-17, 0, 0), head=(-14, 0, 0), jaw=44, arm=(-134, 0, 34), forearm=(-32, 0, 0), twist=-120, curl=30, spread=16, foot_left=foot(2.2, 3.2, 26), foot_right=foot(2.2, -3.0, 34))
+        behold = P(at=(.4, -.3, .6), body=(-2, 4, 0), torso=(-15, 6, 4), head=(-8, -8, -10), jaw=24, arm=(-24, 0, 76), forearm=(-24, 0, 0), twist=-110, curl=10, spread=14, foot=(1.8, 0, 0, 0, 24))
+        out['erupt'] = clip('erupt', 3600, [(0, P()), (380, high), (620, high), (740, into), (900, into), (1250, takes_), (1500, heaves), (2050, raises), (2450, raises), (2800, behold), (3150, behold), (3600, P())], shake=[(740, 900, 2.4), (900, 2100, 1.9)], breath=.2, blend=80, late=.35, step=25, planted=True)
     if hanami:
         # ---- three, and every one of them from the floor up. LANDS combo
         a1 = blow(at=(-.5, -.7, 1.0), body=(0, -14, 0), torso=(-2, -26, 0), head=(5, 30, 0), foot_left=foot(.5, 2.4, 6), foot_right=foot(1.0, -3.6, 40), **chamber('right', 12), arm_left=(-50, 20, 0), forearm_left=(-50, 0, 0), curl_left=60)
@@ -173,10 +204,12 @@ def moves(name):
         a3 = blow(at=(.3, .3, .6), body=(-4, 4, 0), torso=(-16, 8, 0), head=(4, -6, 0), jaw=6, foot_left=foot(.9, 2.6, 8), foot_right=foot(1.0, -2.4, 30), arm=(-168, 0, 12), forearm=(-52, 0, 0), curl=80)
         b3 = blow(at=(0, -2.2, -2.8), body=(8, 0, 0), torso=(16, -4, 0), head=(-14, 4, 0), jaw=30, foot_left=foot(1.0, 6.2, 4), foot_right=foot(1.0, -2.4, 40), arm=(-58, 10, 0), forearm=(-12, 0, 0), curl=88)
         out['combo'] = clip('combo', 2500, [(0, P()), (240, a1), (370, a1), (450, b1), (570, b1), (800, a2), (920, a2), (1000, b2), (1120, b2), (1400, a3), (1600, a3), (1700, b3), (2050, b3), (2500, P())], shake=[(1700, 1950, 1.6)], breath=.1, blend=50, late=.18, step=25)
-        # ---- it is carried; it has only to stand there. LANDS ride, until 2200
+        # ---- it is carried; it has only to stand there. LANDS ride, until 4000
         calls = P(**still | dict(at=(0, -.6, 0), torso=(0, 8, 2), head=(6, -8, 0), arm_right=(-34, 0, -20), forearm_right=(-16, 0, 0), hand_right=(-62, 0, 0), curl_right=-4, spread_right=18, twist_right=76))
         aboard = P(at=(0, -.9, .2), body=(0, 26, 0), torso=(-7, 8, 2), head=(8, -34, 0), arm_left=(-16, 0, 34), arm_right=(22, 0, -30), forearm=(-20, 0, 0), curl=12, spread=10, foot_left=foot(2.0, 3.4, 12), foot_right=foot(2.0, -3.4, 30))
-        out['ride'] = clip('ride', 2700, [(0, P()), (320, calls), (560, calls), (760, aboard), (1300, dict(aboard) | dict(at=[.5, -1.1, 0], torso=[-9, 8, -2])), (1800, dict(aboard) | dict(at=[-.4, -.8, .2])), (2250, aboard), (2700, P())], breath=.2, blend=90, late=.6)
+        surf = lambda m, **k: dict(aboard) | {n: list(v) for n, v in dict(at=(.9 * m, -1.3, .2), body=(0, 26, -4 * m), torso=(-2, 4, 9 * m), head=(6, -32, -7 * m)).items()} | k  # noqa: E731
+        points = {'arm_right': [-92, -34, -6], 'forearm_right': [-8, 0, 0], 'hand_right': [-16, 0, 0], 'curl_right': [10], 'spread_right': [12], 'twist_right': [70]}
+        out['ride'] = clip('ride', 4600, [(0, P()), (380, calls), (740, calls), (920, aboard), (1400, surf(1)), (1900, surf(-.7, **points)), (2500, surf(.9, **points)), (3050, surf(-1)), (3500, surf(.4, **points)), (4000, aboard), (4600, P())], shake=[(900, 4000, .7)], breath=.2, blend=90, late=.6, planted=True)
         # ---- shut; and open. LANDS ward
         shut = P(at=(0, -.8, .5), torso=(4, 0, 0), head=(12, 0, 0), arm=(-62, -44, 6), forearm=(-74, 0, 0), curl=70, foot=(1.3, 0, 0, 0, 14))
         open_ = P(at=(0, .2, -.4), torso=(-16, 0, 0), head=(-10, 0, 0), jaw=30, arm=(-20, 0, 82), forearm=(-10, 0, 0), curl=2, spread=18, twist=-70, foot=(2.2, 0, 0, 0, 22))
@@ -193,6 +226,27 @@ def moves(name):
         fires = P(**brace | dict(at=(.2, -1.1, 2.6), body=(-4, -14, 0), torso=(-20, -8, 0), head=(4, 20, 0), jaw=32, arm_left=(-122, 14, 10), forearm_left=(-24, 0, 0), hand_left=(-36, 0, 0), curl_left=0, spread_left=20, arm_right=(-84, 50, 0), forearm_right=(-50, 0, 0), curl_right=40))
         after = P(**brace | dict(at=(.3, -1.6, 1.8), body=(-2, -10, 0), torso=(-8, -6, 3), head=(14, 14, 6), jaw=14, arm_left=(-30, 0, 18), forearm_left=(-20, 0, 0), curl_left=24, arm_right=(-10, 0, -14), forearm_right=(-30, 0, 0)))
         out['cannon'] = clip('cannon', 4200, [(0, P()), (620, levels), (1500, dict(levels) | dict(at=[0, -1.8, -.2])), (2840, dict(levels) | dict(at=[0, -2.0, -.6])), (2900, levels), (2960, fires), (3260, dict(fires) | dict(at=[.2, -1.2, 2.2])), (3700, after), (4200, after)], shake=[(1500, 2880, 1.1), (2900, 3500, 2.2)], breath=.2, blend=110, late=.3, step=25)
+        # It holds on to that while it lasts: the arm is thrown up, the other drags it down again, and its feet go further in.
+        kicks = dict(fires) | dict(at=[.3, -1.0, 3.4], torso=[-24, -4, 3])
+        bears = P(**brace | dict(at=(-.1, -3.2, .8), body=(2, -16, 0), torso=(5, -16, -3), head=(8, 30, 4), jaw=14, arm_left=(-94, 20, 0), forearm_left=(-14, 0, 0), hand_left=(-20, 0, 0), curl_left=0, spread_left=20, arm_right=(-76, 58, 0), forearm_right=(-52, 0, 0), curl_right=84))
+        bows = P(**brace | dict(at=(0, -3.8, -1.6), body=(6, -18, 0), torso=(14, -18, 0), head=(-4, 34, 2), jaw=24, arm_left=(-104, 22, 0), forearm_left=(-3, 0, 0), hand_left=(-14, 0, 0), curl_left=-2, spread_left=22, arm_right=(-82, 60, 0), forearm_right=(-48, 0, 0), curl_right=88))
+        out['cannon'] = clip('cannon', 5600, [(0, P()), (620, levels), (1500, dict(levels) | dict(at=[0, -1.8, -.2])), (2840, dict(levels) | dict(at=[0, -2.0, -.6])), (2900, levels), (2990, kicks), (3300, kicks), (3650, bears), (4050, bows), (4500, bows), (4680, after), (5050, after), (5600, P())], shake=[(1500, 2880, 1.1), (2900, 3600, 3.0), (3600, 4540, 1.9)], breath=.2, blend=110, late=.3, step=25, planted=True)
+        out['press'] = clip('press', 2200, [(0, bears), (700, bows), (1200, dict(bows) | dict(at=[.2, -3.5, -1.0], torso=[10, -14, 2])), (1700, dict(bears) | dict(at=[-.2, -2.8, 1.6], torso=[-3, -13, -3], forearm_left=[-26, 0, 0]))], loop=True, shake=[(0, 2200, 2.1)], breath=.2, blend=120, late=.3, step=50, planted=True)
+        # ---- an arm goes up and one of them goes up; it comes down, and so does that. One side and then the other, out of the hips, never in a hurry. LANDS forest
+        low_ = {'arm': (-26, 0, 20), 'forearm': (-30, 0, 0), 'hand': (-10, 0, 0), 'twist': -130, 'curl': 14, 'spread': 8}
+        tall = {'arm': (-158, 0, 24), 'forearm': (-22, 0, 0), 'hand': (-34, 0, 0), 'twist': -40, 'curl': 2, 'spread': 18}
+        fall = {'arm': (-58, 12, 6), 'forearm': (-8, 0, 0), 'hand': (-50, 0, 0), 'twist': 76, 'curl': 20, 'spread': 16}
+
+        def both_(le, ri, lean, **more):
+            one = lambda q, side: {n + '_' + side: (v if not isinstance(v, tuple) or side == 'left' else (v[0], v[1], -v[2])) for n, v in q.items()}  # noqa: E731
+            return P(**one(le, 'left') | one(ri, 'right') | dict(at=(lean * 1.2, -.9, 0), body=(0, lean * 8, -lean * 2), torso=(-4, lean * 12, lean * 7), head=(2, -lean * 10, -lean * 8), foot=(2.0, 0, 0, 0, 20)) | more)
+        out['forest'] = clip('forest', 5200, [(0, P()), (700, both_(low_, low_, -.6, torso=(8, -8, -4))), (1080, both_(low_, low_, -.9, at=(-.8, -1.7, -.4), torso=(12, -12, -6))), (1600, both_(low_, tall, -1, torso=(-14, -12, -8))), (2000, both_(low_, tall, -.5, at=(.2, -1.4, 0))), (2420, both_(tall, tall, .5, torso=(-16, 4, 2), jaw=10)), (2600, both_(tall, fall, .9, at=(.9, -1.9, -1.2), torso=(6, 18, 6), jaw=18)),
+                                               (2900, both_(tall, low_, .9)), (3330, both_(tall, tall, -.3, torso=(-16, -4, -2), jaw=10)), (3500, both_(fall, tall, -1, at=(-.9, -1.9, -1.2), torso=(6, -18, -6), jaw=18)), (3800, both_(low_, tall, -.8)), (4230, both_(tall, tall, .2, at=(0, -.4, .6), torso=(-19, 0, 0), head=(-8, 0, 0), jaw=16)), (4420, both_(tall, fall, .5)), (4700, both_(fall, fall, 0, at=(0, -2.6, -2.2), torso=(20, 0, 0), head=(-8, 0, 0), jaw=30)), (5200, P())],
+                             shake=[(1100, 1600, .8), (2560, 2800, 1.3), (3460, 3700, 1.3), (4660, 5000, 1.9)], breath=.4, blend=160, late=.5, step=25, planted=True)
+        # ---- there is something between its hands, and it doesn't want to be made smaller. LANDS crush; shut at 3100
+        space = lambda q, **m: P(**dict(at=(0, -.8 - 1.6 * q, .5 - 1.2 * q), torso=(-10 + 20 * q, 0, 0), head=(4 - 4 * q, 0, 0), jaw=6 + 14 * q, arm=(-76, 0 - 6 * q, 62 - 62 * q), forearm=(-26 - 12 * q, 0, 0), hand=(-20, 0, 0), twist=10, curl=10 + 50 * q, spread=20 - 8 * q, foot=(2.2, 0, 0, 0, 24)) | m)  # noqa: E731
+        shut = P(at=(0, -3.0, -1.6), torso=(18, 0, 0), head=(-8, 0, 0), jaw=34, arm=(-72, -32, 0), forearm=(-62, 0, 0), hand=(-8, 0, 0), twist=6, curl=80, foot=(2.2, 0, 0, 0, 24))
+        out['crush'] = clip('crush', 4200, [(0, P()), (500, space(-.1)), (700, space(0)), (1500, space(.35)), (1750, space(.3, torso=(-6, 5, 3))), (2400, space(.68)), (2650, space(.6, torso=(0, -5, -3))), (2960, space(.78)), (3060, space(.7)), (3130, shut), (3600, shut), (4200, P())], shake=[(1300, 3060, 2.0), (3120, 3500, 2.4)], breath=.2, blend=110, late=.35, step=25, planted=True)
     if dagon:
         # ---- his hands together before his face; then they part, and there they are. LANDS swarm
         hands = P(at=(0, .2, 0), torso=(-3, 0, 0), head=(10, 0, 0), arm=(-52, -40, 12), forearm=(-92, 0, 0), hand=(-8, 0, 0), curl=-4, twist=4)
@@ -212,6 +266,23 @@ def moves(name):
         lifts = lambda q: P(at=(0, .2 + .8 * q, 0), torso=(-6 - 10 * q, 0, 0), head=(2 - 20 * q, 0, 0), jaw=6 + 10 * q, arm=(-20 - 60 * q, 0, 50 + 30 * q), forearm=(-40 + 20 * q, 0, 0), hand=(-30 * q, 0, 0), curl=10, spread=16, twist=-120)  # noqa: E731
         drops = P(at=(0, -1.2, -.6), torso=(13, 0, 0), head=(-6, 0, 0), jaw=40, arm=(-40, 0, 34), forearm=(-8, 0, 0), hand=(-40, 0, 0), curl=4, spread=18, twist=60)
         out['pillar'] = clip('pillar', 3200, [(0, P()), (420, lifts(0)), (1400, lifts(.7)), (2050, lifts(1)), (2200, drops), (2600, drops), (3200, P())], shake=[(700, 2100, .9), (2200, 2560, 1.8)], breath=.3, blend=120, late=.5)
+        # ---- he takes it away from you first, all of it, down and back; and then it is as heavy as the sea is, and over his head. LANDS tide; it goes at 3100
+        draws_ = hang(-1.0, 10, torso=(20, 0, 0), head=(-14, 0, 0), jaw=6, arm=(-30, 0, 30), forearm=(-20, 0, 0), hand=(10, 0, 0), twist=-130, curl=30, spread=10)
+        drags = hang(-1.6, 14, torso=(28, 0, 0), head=(-20, 0, 0), jaw=12, arm=(34, 0, 26), forearm=(-16, 0, 0), hand=(20, 0, 0), twist=-120, curl=50)
+        bears_ = lambda q, m=0: hang(-1.4 + 2.8 * q, 10 - 20 * q, torso=(16 - 36 * q, 5 * m, 4 * m), head=(-10 - 8 * q, -4 * m, -5 * m), jaw=14 + 20 * q, arm=(-40 - 116 * q, 0, 40 - 8 * q), forearm=(-34, 0, 0), hand=(-50, 0, 0), twist=-130, curl=8, spread=18)  # noqa: E731
+        lets = hang(-.9, 24, torso=(26, 0, 0), head=(-26, 0, 0), jaw=52, arm=(-64, 0, 18), forearm=(-4, 0, 0), hand=(-30, 0, 0), twist=80, curl=0, spread=20)
+        out['tide'] = clip('tide', 4600, [(0, P()), (480, draws_), (1050, drags), (1300, drags), (1900, bears_(.4, 1)), (2400, bears_(.72, -1)), (2850, bears_(1)), (3000, bears_(.96)), (3160, lets), (3700, dict(lets) | dict(torso=[20, 4, 3])), (4050, lets), (4600, P())], shake=[(1300, 3050, 1.8), (3100, 3900, 2.0)], breath=.3, blend=130, late=.5, step=25)
+        # ---- round, and round again, wider each time, and the sea with him. LANDS shoal
+        stirs = lambda m, q: hang(.3 * q, -4 * q, body=(0, m * 24, m * 7), torso=(-4 - 6 * q, m * 32, m * 10), head=(4, -m * 20, -m * 6), jaw=10 + 20 * q, **{'arm_right' if m > 0 else 'arm_left': (-96 - 30 * q, -m * 40, -m * 24), 'forearm_right' if m > 0 else 'forearm_left': (-24, 0, 0), 'arm_left' if m > 0 else 'arm_right': (24, 0, m * (54 + 14 * q)), 'forearm_left' if m > 0 else 'forearm_right': (-20, 0, 0)}, curl=4, spread=18)  # noqa: E731
+        sends_ = hang(1.5, -14, torso=(-24, 0, 0), head=(-10, 0, 0), jaw=54, arm=(-62, 0, 74), forearm=(-10, 0, 0), hand=(-30, 0, 0), twist=-60, curl=-2, spread=22)
+        out['shoal'] = clip('shoal', 3800, [(0, P()), (420, stirs(1, 0)), (820, stirs(-1, .5)), (1080, stirs(1, 1)), (1220, sends_), (1700, sends_), (2200, stirs(-1, .6)), (2750, stirs(1, .4)), (3300, stirs(-1, .1)), (3800, P())], shake=[(1200, 1700, 1.8)], breath=.3, blend=120, late=.55, step=25)
+        # ---- a flat hand over the floor, and his head on one side: it is there. He calls it with two fingers. Then he has hold of it. LANDS deep; it is out at 2900
+        listens = hang(-1.8, 12, torso=(26, 20, 6), head=(-2, -34, -16), jaw=4, arm_right=(-54, 10, -8), forearm_right=(-10, 0, 0), hand_right=(-34, 0, 0), twist_right=86, curl_right=-4, spread_right=18, arm_left=(20, 0, 30), forearm_left=(-50, 0, 0))
+        calls_ = dict(listens) | dict(torso=[22, 14, 4], head=[6, -28, -20], jaw=[16], curl_right=[60], hand_right=[-10, 0, 0])
+        hauls = hang(-1.9, 16, torso=(30, 0, 0), head=(-20, 0, 0), jaw=10, arm=(-36, 0, 14), forearm=(-22, 0, 0), curl=88)
+        up_it = hang(1.9, -18, torso=(-28, 0, 0), head=(-20, 0, 0), jaw=56, arm=(-172, 0, 16), forearm=(-8, 0, 0), curl=60, spread=10)
+        over_ = hang(-.6, 16, torso=(18, -14, 0), head=(-14, 14, 0), jaw=30, arm=(-70, 0, 26), forearm=(-14, 0, 0), hand=(-30, 0, 0), curl=8, spread=18, twist=80)
+        out['deep'] = clip('deep', 4100, [(0, P()), (480, listens), (1020, listens), (1180, calls_), (1420, listens), (1620, calls_), (1950, hauls), (2700, dict(hauls) | dict(torso=[33, 3, 2])), (2920, up_it), (3250, up_it), (3650, over_), (4100, P())], shake=[(1900, 2760, 2.1), (2900, 3300, 1.8)], breath=.3, blend=120, late=.45, step=25)
         # ---- it has to come up first. LANDS spew
         full = P(at=(0, .3, .8), torso=(-22, 0, 0), head=(-24, 0, 0), jaw=4, arm=(-30, -30, 20), forearm=(-80, 0, 0), curl=30)
         sick = P(at=(0, -.5, -1.0), torso=(8, 0, 0), head=(-10, 0, 0), jaw=56, arm=(10, 0, 40), forearm=(-60, 0, 0), curl=40)
