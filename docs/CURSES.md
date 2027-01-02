@@ -7,6 +7,8 @@ Curses from the show, each sculpted to stand beside the Finger Bearer. They are 
 |---|---|---|
 | **Ko-Guy**, the grasshopper | Season 2, episode 8: Yuji's first fight in Shibuya | Look approved. **Fight built; the owner has yet to play it.** |
 | Fly Heads | Small pests in swarms | To do |
+| **Roppongi Curse**, the shaggy one | Season 1, episode 3: it takes the boy, loses its arm and runs | Sculpted, and alive where it squats. **Waiting for a yes on its look. No fight yet.** |
+| The mannequin | Same building: cracked grey, four red eyes at odd angles on its head, a thin smile | To do |
 | Slit-Mouthed Woman | Geto sets her on Toji | To do |
 | Smallpox Deity | Mei Mei and Ui Ui's fight in Shibuya | To do |
 
@@ -47,3 +49,18 @@ after about 64 ticks or 34 damage he gets a hand free. What he says is ours, not
 
 **To look at him move**: `CurseMovesClientTest` (opt-in) takes every move tick by tick; `JJK_KO_MOVES=stalk,leap` only those, `=film` a whole
 fight. Rules: `KoGuyTests`.
+
+## Roppongi Curse
+`/summon jjk:shaggy`. Model: `tools/voxel_shaggy.py` (`--sheet out.png 0,-40`). Entity: `curse/Shaggy`. How it moves: `client/curse/ShaggyRenderer`.
+Pictures: `ShaggyClientTest` (opt-in). Sculpted with stills of the episode beside it, from the front, from above and falling.
+
+- As the show has it: one great ball of brown fur, rust where the light is and nearly black beneath, squatting; a bare dome on top with a ragged
+  edge and a row of holes; eyes out at the corners in heavy folded lids; a grin of big flat teeth, fur over the upper ones, a bare green lip under
+  the lower; bare forearms out of sleeves of fur, three fingers and a thumb with black claws; bare knees and shins; three fat toes, a nail on each.
+- Its fur is locks, each of them laid from root to tip and combed away from the crown. What hangs loose (over its teeth, its beard, its hem,
+  behind its shins) has joints of its own, for its weight to swing.
+- Squatting there it breathes over its planted feet, its fur late for it; each eye looks where it likes, and blinks, by itself; it drums its claws.
+
+### Where it stands among them, and what its fight can use (from the show; not built)
+Between the mannequin and Ko-Guy: about 70 health. It is clever and it is a coward: it holds somebody in front of itself, its claws at their head;
+its arm comes off; then it runs for it.
