@@ -20,13 +20,15 @@ public final class HudShow {
     private static long last;
     /** For a test: held at this point of the entrance or exit, or -1. */
     public static float hold = -1;
+    /** For a film, whose pictures take longer to draw than to watch: the seconds from one to the next, or 0. */
+    public static float step;
 
     private HudShow() {}
 
     /** Moves the clock on. Whether there is anything to draw. */
     static boolean frame(Minecraft mc) {
         long now = System.nanoTime();
-        float dt = Math.min(0.05f, (now - last) / 1e9f);
+        float dt = step > 0 ? step : Math.min(0.05f, (now - last) / 1e9f);
         last = now;
         if (!ClientState.hasCharacter()) {
             reset();

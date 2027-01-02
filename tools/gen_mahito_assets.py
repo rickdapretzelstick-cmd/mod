@@ -149,52 +149,16 @@ def beast():
 
 # ------------------------------------------------------------------ his emblem: a stitched open palm
 def emblem():
-    rows = [
-        '................................',
-        '..........##....##..............',
-        '.........#pp#..#pp#..##.........',
-        '.........#pp#..#pp#.#pp#........',
-        '.........#pp#..#pp#.#pp#........',
-        '....##...#pp#..#pp#.#pp#........',
-        '...#pp#..#pp#..#pp#.#pp#........',
-        '...#pp#..#ss#..#pp#.#pp#........',
-        '...#ppp#.#pp#..#pp#.#pp#........',
-        '....#pp#.#pp#..#pp##ss#.........',
-        '....#pp#.#pp####pp##pp#.........',
-        '....#ppp##pppppppp##pp#.........',
-        '.....#pp##ppppppppppppp#........',
-        '.....#ppppppppppppppppp#...##...',
-        '.....#ppppp######pppppp#..#pp#..',
-        '......#ppp#wwwwww#ppppp#.#ppp#..',
-        '......#pp#wwbbbbww#ppppp#pppp#..',
-        '......#pp#wbbiibbw#ppppppppp#...',
-        '......#pp#wbbiibbw#pppppppp#....',
-        '......#pp#wwbbbbww#ppppppp#.....',
-        '......#ppp#wwwwww#ppppppp#......',
-        '......#pppp######ppppppp#.......',
-        '.......#ppppppppppppppp#........',
-        '.......#pppppppppppppp#.........',
-        '........#pppppppppppp#..........',
-        '........#ssssssssssss#..........',
-        '........#pppppppppppp#..........',
-        '.........#pppppppppp#...........',
-        '.........#pppppppppp#...........',
-        '.........#pppppppppp#...........',
-        '..........##########............',
-        '................................']
-    pal = {'#': 0x1E242A, 'p': 0xC9D2D8, 's': 0x3E4650, 'w': 0xF4F6F4, 'b': 0x5E92B4, 'i': 0x10161C}
-    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    """A soul, which is what he sees of anybody: a blue flame, with a piece of somebody else sewn on to it."""
+    rows = ('.......b........', '......bb........', '.....bbb...b....', '.....bbbb.bb....', '...b.bbcbbbb....', '...bbbccbbbb.b..', '..bbbcccccbb.b..', '..bbccccccbbbb..',
+            '.bbcccwwckggkg..', '.bbccwwwwggghgg.', '.bbccwwwkghgggk.', '.bbccwwwwggggag.', '..bbccwwkgaggg..', '..bbbcccckggkg..', '...bbbbbbbbbb...', '.....bbbbbb.....')
+    colors = {'b': (44, 116, 214, 255), 'c': (110, 196, 255, 255), 'w': (236, 250, 255, 255), 'g': (150, 158, 164, 255), 'h': (184, 190, 192, 255), 'a': (118, 124, 134, 255),
+              'k': (22, 24, 32, 255)}
+    img = Image.new('RGBA', (32, 32))
     for y, row in enumerate(rows):
-        assert len(row) == 32, (y, len(row))
-        for x, ch in enumerate(row):
-            if ch in pal:
-                c = pal[ch]
-                k = 1.04 - 0.18 * y / 31 if ch == 'p' else 1
-                img.putpixel((x, y), rgba((c >> 16, c >> 8 & 255, c & 255), k))
-    # The stitches: short threads across the seams.
-    for x in range(9, 21, 3):
-        for y in (24, 26):
-            img.putpixel((x, y), rgba((62, 70, 80)))
+        for x, k in enumerate(row):
+            if k in colors:
+                img.paste(colors[k], (x * 2, y * 2, x * 2 + 2, y * 2 + 2))
     img.save(os.path.join(TEX, 'gui', 'portrait', 'mahito.png'))
 
 

@@ -5,11 +5,11 @@ import dev.rick.jjk.client.fx.ScreenEffects;
 import dev.rick.jjk.core.net.DomainCinematicPayload;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import dev.rick.jjk.client.hud.Vox;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3x2fStack;
 
 import java.util.List;
 
@@ -152,17 +152,10 @@ public final class DomainCinematic {
         if (t < s.titleAt && leave < 1f) {
             CinematicPanels.Band band = new CinematicPanels.Band(h * 0.3f, h * 0.7f);
             float sx = -(1 - slide) * w + leave * w;
-            boolean shrine = dev.rick.jjk.yuji.MalevolentShrine.INSTANCE.displayName().equals(s.domains.get(0));
-            if (shrine) CinematicPanels.shrineBand(g, band, w, s.entities[0], w * 0.5f, sx, s.start + t);
-            else CinematicPanels.band(g, band, w, color, s.entities[0], w * 0.5f, sx, s.start + t);
-            if (slide > 0.95f && leave < 0.05f) {
-                CinematicPanels.border(g, band.top(), w, 5);
-                CinematicPanels.border(g, band.bottom(), w, 5);
-            }
-            float txt = Mth.clamp((t - 5) / 3f, 0, 1) * (1 - leave);
-            CinematicPanels.label(g, font, "DOMAIN", w * 0.12f + sx, band.topAt(w * 0.12f, w) + 10, 2.2f, 0xFFFFFF, txt, false);
-            CinematicPanels.label(g, font, "EXPANSION", w * 0.88f + sx, band.bottomAt(w * 0.88f, w) - 28, 2.2f, 0xFFFFFF, txt, true);
-            CinematicPanels.label(g, font, s.names.get(0), w * 0.12f + sx, band.topAt(w * 0.12f, w) + 34, 1f, color, txt, false);
+            VoxelBands.band(g, VoxelBands.Motif.of(s.domains.get(0)), band.top(), band.bottom(), CinematicPanels.SLOPE, w, color, s.entities[0], w * 0.5f, sx, t, s.start + t, 0, 1);
+            VoxelBands.word(g, font, "DOMAIN", w * 0.06f + sx, band.topAt(w * 0.16f, w) - 13, 2.6f, 0xFFFFFF, t - 4, 1 - leave, -1);
+            VoxelBands.word(g, font, "EXPANSION", w * 0.965f + sx, band.bottomAt(w * 0.82f, w) - 8, 2.6f, 0xFFFFFF, t - 6, 1 - leave, 1);
+            VoxelBands.word(g, font, s.names.get(0), w * 0.06f + sx, band.bottomAt(w * 0.1f, w) - 7, 1.2f, CinematicPanels.mix(color, 0xFFFFFFFF, 0.4f), t - 7, 1 - leave, -1);
         }
         // Malevolent Shrine opens on a white flash (JJS GIF frame 0).
         if (dev.rick.jjk.yuji.MalevolentShrine.INSTANCE.displayName().equals(s.domains.get(0)) && t < 5) {
@@ -175,8 +168,8 @@ public final class DomainCinematic {
     }
 
     /**
-     * Idle Death Gamble's opening, after Jujutsu Shenanigans: a white slash cuts across the screen and opens into a teal
-     * band patterned with double helices, the caster's close-up in it and "DOMAIN" / "EXPANSION" on its edges; it closes
+     * Idle Death Gamble's opening, after Jujutsu Shenanigans: two rows of blocks race across the screen and open into a teal
+     * band with his slot machines in it, the caster's close-up in it and "DOMAIN" / "EXPANSION" on its edges; it closes
      * again so the flood of white can be watched spreading from their feet, and the screen goes white as the domain seals
      * (the rush of trains inside takes over from there, see {@code IdgOpening}). No title card.
      */
@@ -188,22 +181,22 @@ public final class DomainCinematic {
         float slash = Mth.clamp(t / 4f, 0, 1);
         if (t < 30) {
             if (t < 4) {
-                // Two thin white lines racing in from opposite sides.
+                // Two rows of blocks racing in from opposite sides, which then open into the band.
                 float reach = w * (0.2f + 0.8f * ease(slash));
-                Matrix3x2fStack pose = g.pose();
-                pose.pushMatrix();
-                pose.mul(new org.joml.Matrix3x2f(1, CinematicPanels.HELIX_SLOPE, 0, 1, 0, -CinematicPanels.HELIX_SLOPE * w / 2f));
-                g.fill(-60, Math.round(center - 3), Math.round(-60 + reach + 60), Math.round(center - 1), 0xFFFFFFFF);
-                g.fill(Math.round(w + 60 - reach - 60), Math.round(center + 1), w + 60, Math.round(center + 3), 0xFFFFFFFF);
-                pose.popMatrix();
+                for (float x = 0; x < reach; x += 6) {
+                    float y = CinematicPanels.helixEdge(center, x, w), y2 = CinematicPanels.helixEdge(center, w - x, w);
+                    Vox.cube(g, x, Math.round(y / 3) * 3 - 4, 8, 0.5f, 0xFFFFFFFF);
+                    Vox.cube(g, w - x, Math.round(y2 / 3) * 3 + 4, 8, 0.5f, 0xFFFFD060);
+                }
             } else {
-                CinematicPanels.helixBand(g, w, center, half, open, s.entities[0], faceX, s.start + t);
+                VoxelBands.band(g, VoxelBands.Motif.GAMBLE, center - half * open, center + half * open, CinematicPanels.HELIX_SLOPE, w, 0xFF36AEB0,
+                        s.entities[0], open > 0.6f ? faceX : -1, 0, t, s.start + t, 0, 1);
             }
             float txt = Mth.clamp((t - 7) / 3f, 0, 1) * (1 - Mth.clamp((t - 21) / 4f, 0, 1));
             float topY = CinematicPanels.helixEdge(center - half * open, w * 0.33f, w);
             float botY = CinematicPanels.helixEdge(center + half * open, w * 0.7f, w);
-            CinematicPanels.label(g, font, "DOMAIN", w * 0.24f, topY - 20, 1.8f, 0xFFFFFF, txt, false);
-            CinematicPanels.label(g, font, "EXPANSION", w * 0.58f, botY - 22, 1.8f, 0xFFFFFF, txt, false);
+            VoxelBands.word(g, font, "DOMAIN", w * 0.24f, topY - 20, 2.4f, 0xFFFFFF, t - 6, txt, -1);
+            VoxelBands.word(g, font, "EXPANSION", w * 0.58f, botY - 12, 2.4f, 0xFFFFFF, t - 8, txt, -1);
         }
         // As it seals, everything floods white.
         float white = Mth.clamp((t - (s.titleAt - 12)) / 10f, 0, 1) * (1 - Mth.clamp((t - s.titleAt - 2) / 3f, 0, 1));
@@ -227,53 +220,25 @@ public final class DomainCinematic {
         int lc = contrast(s.colors, them, me), rc = s.colors[me] | 0xFF000000;
         float travel = w * 1.15f;
         float topSlide = themSide * ((1 - slide) - slideOut) * travel, bottomSlide = meSide * ((1 - slide) - slideOut) * travel;
-        // Speed (screen widths per tick) for the motion blur: fast on arrival and departure, still while holding.
-        float speed = in < 1 ? 3 * (1 - in) * (1 - in) / MOVE : out < 1 ? 3 * (1 - out) * (1 - out) / MOVE : 0;
-        CinematicPanels.band(g, top, w, lc, s.entities[them], w * 0.6f, topSlide, time);
-        CinematicPanels.band(g, bottom, w, rc, s.entities[me], w * 0.42f, bottomSlide, time);
-        if (speed > 0) {
-            // Entering, each band moves away from its own side; leaving, it keeps going the same way.
-            CinematicPanels.motion(g, top, w, lc, topSlide, -themSide, speed * travel, time);
-            CinematicPanels.motion(g, bottom, w, rc, bottomSlide, -meSide, speed * travel, time);
-        }
-        if (slide > 0.95f && out > 0.5f) {
-            CinematicPanels.border(g, top.top(), w, 5);
-            CinematicPanels.border(g, top.bottom(), w, 6);
-            CinematicPanels.border(g, bottom.bottom(), w, 5);
-        }
+        VoxelBands.band(g, VoxelBands.Motif.of(s.domains.get(them)), top.top(), top.bottom(), CinematicPanels.SLOPE, w, lc, s.entities[them], w * 0.6f, topSlide, t, time, 0.7f, 1);
+        VoxelBands.band(g, VoxelBands.Motif.of(s.domains.get(me)), bottom.top(), bottom.bottom(), CinematicPanels.SLOPE, w, rc, s.entities[me], w * 0.42f, bottomSlide, t, time, 0, 0.35f);
         // The bands landing against each other: a flash on the seam.
         float impact = 1 - Mth.clamp((t - MOVE) / 6f, 0, 1);
-        if (in >= 1 && impact > 0) {
-            int size = Math.round(h * (0.5f + 0.6f * (1 - impact)));
-            float cy = h * 0.5f;
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, dev.rick.jjk.JJK.id("textures/gui/clash_burst.png"), w / 2 - size / 2,
-                    Math.round(cy) - size / 2, 0, 0, size, size, 64, 64, 64, 64, CinematicPanels.withAlpha(0xFFFFFFFF, impact));
-            Matrix3x2fStack pose = g.pose();
-            java.util.Random r = new java.util.Random(s.start);
-            for (int i = 0; i < 14; i++) {
-                pose.pushMatrix();
-                pose.translate(w / 2f, cy);
-                pose.rotate(r.nextFloat() * Mth.TWO_PI);
-                int len = Math.round(h * (0.3f + 0.4f * r.nextFloat()) * (1.2f - impact));
-                g.fill(size / 6, -1, size / 6 + len, 1, CinematicPanels.withAlpha(0xFFFFFFFF, impact));
-                pose.popMatrix();
-            }
-        }
-        float txt = Mth.clamp((t - MOVE) / 3f, 0, 1) * out;
+        if (in >= 1 && impact > 0) VoxelBands.burst(g, w / 2f, h * 0.5f, w * 0.34f, 1 - impact, lc, rc);
         // Who is who, in each band's corner.
-        CinematicPanels.label(g, font, s.domains.get(them).toUpperCase(java.util.Locale.ROOT), w * 0.05f + topSlide, top.topAt(w * 0.05f, w) + 12, 1.6f,
-                0xFFFFFF, txt, false);
-        CinematicPanels.label(g, font, s.names.get(them), w * 0.05f + topSlide, top.topAt(w * 0.05f, w) + 30, 1f, lc, txt, false);
-        CinematicPanels.label(g, font, s.domains.get(me).toUpperCase(java.util.Locale.ROOT), w * 0.95f + bottomSlide, bottom.bottomAt(w * 0.95f, w) - 40, 1.6f,
-                0xFFFFFF, txt, true);
-        CinematicPanels.label(g, font, s.names.get(me) + " (YOU)", w * 0.95f + bottomSlide, bottom.bottomAt(w * 0.95f, w) - 22, 1f, rc, txt, true);
+        float at = t - MOVE;
+        VoxelBands.word(g, font, s.domains.get(them).toUpperCase(java.util.Locale.ROOT), w * 0.05f + topSlide, top.topAt(w * 0.05f, w) + 16, 1.6f, 0xFFFFFF, at, out, -1);
+        VoxelBands.word(g, font, s.names.get(them), w * 0.05f + topSlide, top.topAt(w * 0.05f, w) + 32, 1f, lc, at, out, -1);
+        VoxelBands.word(g, font, s.domains.get(me).toUpperCase(java.util.Locale.ROOT), w * 0.95f + bottomSlide, bottom.bottomAt(w * 0.95f, w) - 42, 1.6f, 0xFFFFFF, at, out, 1);
+        VoxelBands.word(g, font, s.names.get(me) + " (YOU)", w * 0.95f + bottomSlide, bottom.bottomAt(w * 0.95f, w) - 26, 1f, rc, at, out, 1);
         // The big words, straddling the seams like the anime title cards.
-        CinematicPanels.label(g, font, "DOMAIN", w * 0.26f, top.bottomAt(w * 0.26f, w) - 26, 2.4f, 0xFFFFFF, txt, false);
-        CinematicPanels.label(g, font, "EXPANSION", w * 0.8f, bottom.bottomAt(w * 0.8f, w) - 12, 2.4f, 0xFFFFFF, txt, true);
+        VoxelBands.word(g, font, "DOMAIN", w * 0.26f, top.bottomAt(w * 0.26f, w) - 26, 2.8f, 0xFFFFFF, at, out, -1);
+        VoxelBands.word(g, font, "EXPANSION", w * 0.8f, bottom.bottomAt(w * 0.8f, w) - 12, 2.8f, 0xFFFFFF, at, out, 1);
         float vs = Mth.clamp((t - MOVE - 1) / 3f, 0, 1) * out;
         if (vs > 0) {
             float vx = w * 0.64f;
-            CinematicPanels.label(g, font, "VS", vx, top.bottomAt(vx, w) - 12 * Mth.lerp(vs, 5f, 3f) / 3f, Mth.lerp(vs, 5f, 3f), 0xFFFFE08A, vs, false);
+            float big = Mth.lerp(vs, 6f, 3.6f);
+            Vox.text(g, font, "VS", vx, top.bottomAt(vx, w) - 4 * big, big, CinematicPanels.withAlpha(0xFFFFE08A, vs), 0);
         }
     }
 
@@ -321,20 +286,14 @@ public final class DomainCinematic {
 
     private static void title(GuiGraphicsExtractor g, Font font, String small, String big, int cx, int cy, float tt, float out, int color) {
         float in = Mth.clamp(tt / 3f, 0, 1);
-        int a = Math.round(in * out * 255) << 24;
-        if (a == 0) return;
-        Matrix3x2fStack pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(cx, cy - 16);
-        pose.scale(1.6f);
-        g.centeredText(font, small, 0, -4, (color & 0xFFFFFF) | a);
-        pose.popMatrix();
-        pose.pushMatrix();
-        pose.translate(cx, cy + 6);
-        pose.scale(Mth.lerp(in, 5.2f, 3.6f));
-        g.centeredText(font, big, 0, -4, 0xFFFFFF | a);
-        pose.popMatrix();
-        g.fill(cx - 90, cy + 24, cx + 90, cy + 25, (color & 0xFFFFFF) | a);
+        float a = in * out;
+        if (a <= 0) return;
+        // (As big as it goes on this screen.)
+        float scale = Math.min(3.6f, (g.guiWidth() - 24f) / Math.max(1, font.width(big)));
+        VoxelBands.word(g, font, small, cx, cy - 24, 1.6f, CinematicPanels.mix(color, 0xFFFFFFFF, 0.3f), tt, a, 0);
+        VoxelBands.word(g, font, big, cx, cy - 6, scale, 0xFFFFFF, tt - 1, a, 0);
+        int n = Math.round(17 * in);
+        for (int i = -n; i <= n; i++) Vox.cube(g, cx + i * 6, cy + 30, 5, 0.5f, CinematicPanels.withAlpha(i % 4 == 0 ? 0xFFFFFFFF : color, a));
     }
 
     /** The opponent's colour, made distinct when both sides share one (a mirror match). */

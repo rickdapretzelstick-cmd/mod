@@ -62,6 +62,9 @@ public final class ModEntities {
     /** The shaggy curse of Roppongi (dev.rick.jjk.curse). */
     public static final EntityType<dev.rick.jjk.curse.Shaggy> SHAGGY = register("shaggy",
             EntityType.Builder.<dev.rick.jjk.curse.Shaggy>of(dev.rick.jjk.curse.Shaggy::new, MobCategory.MISC).sized(1.5f, 2.0f).eyeHeight(1.75f).clientTrackingRange(10).noLootTable());
+    /** Fly Heads, small curses that come in swarms (dev.rick.jjk.curse). */
+    public static final EntityType<dev.rick.jjk.curse.FlyHead> FLY_HEAD = register("fly_head",
+            EntityType.Builder.<dev.rick.jjk.curse.FlyHead>of(dev.rick.jjk.curse.FlyHead::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.3f).clientTrackingRange(8).updateInterval(1).noLootTable());
 
     private ModEntities() {}
 
@@ -75,6 +78,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(SOUL_BEAST, dev.rick.jjk.mahito.SoulBeast.attributes());
         FabricDefaultAttributeRegistry.register(SHAGGY, dev.rick.jjk.curse.Shaggy.attributes());
         FabricDefaultAttributeRegistry.register(KO_GUY, dev.rick.jjk.curse.KoGuy.attributes());
+        FabricDefaultAttributeRegistry.register(FLY_HEAD, dev.rick.jjk.curse.FlyHead.attributes());
         FabricDefaultAttributeRegistry.register(FINGER_BEARER, dev.rick.jjk.bearer.FingerBearer.attributes());
     }
 }
