@@ -92,7 +92,7 @@ the "same take" line the calibration measured.
    repo.
 5. Write `docs/MIWA_AUDIO_REPORT.md`: per file, the result (recording, vanilla or generator), the judge scores
    against the bar, the source entry, and the proxy round's numbers.
-6. Commit small, say what was verified, push per `CLAUDE.md`. Rebuild `release/jujutsu-0.1.0.jar` and the CurseForge jar
+6. Commit small, say what was verified, push per `CLAUDE.md`. Rebuild `release/jujutsu-<version>.jar` and the CurseForge jar
    (`./gradlew cleanJar` → `release/curseforge/jujutsu-0.1.0.jar`) only from the green head.
 
 ## Done means

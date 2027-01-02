@@ -1,7 +1,7 @@
 # Jujutsu — Gojo Satoru, Kinji Hakari, Yuji Itadori, Yuta Okkotsu, Ryu Ishigori and Kasumi Miwa
 
 Fabric mod for **Minecraft 26.3** (Java 25, Fabric API). Install the jar plus Fabric API. The latest build is
-[`release/jujutsu-0.1.0.jar`](release/jujutsu-0.1.0.jar).
+[`release/jujutsu-0.17.0.jar`](release/jujutsu-0.17.0.jar). What is in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
 
 ## The guide book

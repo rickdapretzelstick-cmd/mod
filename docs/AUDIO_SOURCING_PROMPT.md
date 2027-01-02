@@ -199,7 +199,7 @@ How candidates are searched:
    checks), commit with the judge's numbers in the message.
 5. **Finish:**
    - when no JJS sound is left, retire `roblox_sounds.py` from the build and the clean jar;
-   - rebuild `release/jujutsu-0.1.0.jar` from a green head;
+   - rebuild `release/jujutsu-<version>.jar` from a green head;
    - update `release/1.20.1`'s sounds the same way on the port branch, replacing the vanilla mapping wherever a recorded
      sound passed.
 6. **Report:**

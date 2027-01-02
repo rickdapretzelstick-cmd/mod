@@ -34,9 +34,11 @@ A build needs Java 25 and network access to: `maven.fabricmc.net`, `libraries.mi
   updates only the names you pass it).
 - `config/JJKConfig.java` (bump `CURRENT_VERSION` only when gameplay defaults change).
 - `client/fx/ClientFx.java`, `YutaFx.java`, `RyuFx.java` (big switch statements: add cases, don't reorder).
-- `release/jujutsu-0.1.0.jar`: only replace it with a jar **you just built from the current branch head** with a green
+- `release/jujutsu-<version>.jar`: one jar, named after `mod_version` in `gradle.properties`. Every release gets a new number (new
+  to play: 0.18.0; fixes or polish: 0.17.1), its lines in `CHANGELOG.md`, the link in `README.md`, and takes the place of the jar
+  before it. Only replace it with a jar **you just built from the current branch head** with a green
   build. Never commit a jar built from unpushed or unbuilt code.
-- `release/no-miwa/jujutsu-0.1.0-no-miwa.jar`: the same build with Miwa not registered (the `MiwaCharacter` line in
+- `release/no-miwa/jujutsu-<version>-no-miwa.jar`: the same build with Miwa not registered (the `MiwaCharacter` line in
   `Bootstrap` and her `TestCommand` entry removed in a throwaway worktree; never commit that removal). Rebuild it the same
   way from a green head when the user asks for an updated one; it is kept separate from the main jar.
 - Generated assets (icons, portraits, animation clips, sounds) come from scripts in `tools/`; change the script and
