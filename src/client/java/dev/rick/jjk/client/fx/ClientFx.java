@@ -138,6 +138,11 @@ public final class ClientFx {
             dev.rick.jjk.client.bearer.FingerBearerRenderer.severed(pos, dir);
             return;
         }
+        // Ko-Guy, and what he does to the place.
+        if (p.id().startsWith("ko_")) {
+            dev.rick.jjk.client.curse.KoGuyFx.play(p.id(), level, pos, dir, s, p.entityId());
+            return;
+        }
         // An awakening gone wrong. (A Black Flash's own are bf_ too: BlackFlashFx's.)
         if (p.id().startsWith("bf_") && !BlackFlashFx.owns(p.id())) {
             BackfireFx.play(p, mc, level, pos, dir, s, mine, now);

@@ -57,7 +57,7 @@ public final class ModEntities {
 
     /** Ko-Guy, the grasshopper curse (dev.rick.jjk.curse). */
     public static final EntityType<dev.rick.jjk.curse.KoGuy> KO_GUY = register("ko_guy",
-            EntityType.Builder.<dev.rick.jjk.curse.KoGuy>of(dev.rick.jjk.curse.KoGuy::new, MobCategory.MISC).sized(1.2f, 2.5f).eyeHeight(2.1f).clientTrackingRange(10).noLootTable());
+            EntityType.Builder.<dev.rick.jjk.curse.KoGuy>of(dev.rick.jjk.curse.KoGuy::new, MobCategory.MISC).sized(1.2f, 2.5f).eyeHeight(2.1f).clientTrackingRange(10).updateInterval(1).noLootTable());
 
     /** Fly Heads, small curses that come in swarms (dev.rick.jjk.curse). */
     public static final EntityType<dev.rick.jjk.curse.FlyHead> FLY_HEAD = register("fly_head",

@@ -68,6 +68,7 @@ public final class JJKConfig {
     public Sanctums sanctums = new Sanctums();
     public Backfire backfire = new Backfire();
     public Tree tree = new Tree();
+    public KoGuy koGuy = new KoGuy();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -93,6 +94,17 @@ public final class JJKConfig {
         public boolean enabled = true;
         /** How fast Ryu cools by himself until he has Restyle (Overheat a second). */
         public float ryuCoolPerSecond = 5f;
+    }
+
+    /** Ko-Guy, the grasshopper curse (docs/CURSES.md). */
+    public static class KoGuy {
+        /** For a fighter who has only just begun on their tree. (A change is for those that come after it.) */
+        public double health = 120;
+        /** On every blow of his. */
+        public float damage = 1f;
+        /** Whether one comes for a Survival fighter who is in the Hush long enough; the first after so many seconds there, and then every so many. */
+        public boolean haunts = true;
+        public int firstSeconds = 75, againSeconds = 420;
     }
 
     public static class Sanctums {
@@ -1898,5 +1910,6 @@ public final class JJKConfig {
         if (training == null) training = new Training();
         if (clearance == null) clearance = new Clearance();
         if (tree == null) tree = new Tree();
+        if (koGuy == null) koGuy = new KoGuy();
     }
 }

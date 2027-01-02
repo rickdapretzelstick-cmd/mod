@@ -557,5 +557,7 @@ if __name__ == '__main__':
     else:
         f = os.path.join(ASSETS, 'models/bb/%s.bbmodel' % NAME)
         json.dump(m, open(f, 'w'), separators=(',', ':'))
+        # (One spot of plain white, in the last corner: what his wounds are lined with is coloured by itself.)
+        rgb.putpixel((rgb.width - 1, rgb.height - 1), (255, 255, 255, 255)[:len(rgb.getbands())])
         rgb.save(os.path.join(ASSETS, 'textures/entity/%s.png' % NAME), optimize=True)
         print(os.path.getsize(f), 'bytes')
