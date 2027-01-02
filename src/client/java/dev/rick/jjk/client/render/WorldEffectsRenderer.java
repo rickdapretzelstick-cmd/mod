@@ -39,6 +39,8 @@ public final class WorldEffectsRenderer {
 
         FlungBlocks.render(c, ps, cam, partial);
         dev.rick.jjk.client.fx.Voxels.render(c, ps, cam, partial);
+        dev.rick.jjk.client.bearer.Craters.render(c, ps, cam, partial);
+        dev.rick.jjk.client.bearer.Skids.render(c, ps, cam, partial);
         dev.rick.jjk.client.fx.BackfireFx.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.Flesh.render(c, ps, cam, partial);
         dev.rick.jjk.client.mahito.LooseSoul.render(c, ps, cam, partial);
@@ -440,8 +442,8 @@ public final class WorldEffectsRenderer {
     }
 
     /**
-     * Where two clashing domains meet: the boundary between the two interiors (a real wall of blocks the server moves
-     * with the clash), crackling with colliding energy and harder the better both sides are playing. A PERFECT sends a
+     * Where two clashing domains meet, and the two sorcerers holding them ({@link DomainDuel}). The old look: the boundary between the
+     * two interiors, crackling with colliding energy and harder the better both sides are playing. A PERFECT sends a
      * pulse of the player's colour from their side across the floor into the boundary, shoving it.
      */
     private static void renderClashFront(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, long now, float partial) {
@@ -460,6 +462,10 @@ public final class WorldEffectsRenderer {
         float heat = Math.min(4f, v.heat[0] + v.heat[1]);
         float time = now + partial;
         float[] ca = rgb(v.colors[0]), cb = rgb(v.colors[1]);
+        if (Cubes.on()) {
+            DomainDuel.render(c, ps, cam, v, a, b, front, n, size, now, partial);
+            return;
+        }
         push(ps, cam, front);
         Flashes.orientY(ps, n);
         // Two walls of energy pressing into each other, with waves rolling out from the contact.
@@ -565,7 +571,8 @@ public final class WorldEffectsRenderer {
         Vector3f toCam = new Vector3f((float) (cam.x - d.center.x), (float) (cam.y - d.center.y), (float) (cam.z - d.center.z));
         if (progress < 1f) {
             // Idle Death Gamble floods the ground white instead (and the sky with it as it seals).
-            if (dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(d.definition)) GambleDomainRenderer.formation(d, progress, now);
+            if (Cubes.on()) DomainCubes.opening(c, ps, cam, d, progress, now + partial);
+            else if (dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(d.definition)) GambleDomainRenderer.formation(d, progress, now);
             else if (dev.rick.jjk.yuji.MalevolentShrine.ID.equals(d.definition)) ShrineDomainRenderer.formation(d, progress, now);
             else if (dev.rick.jjk.miwa.StillMoon.ID.equals(d.definition)) StillMoonRenderer.formation(c, ps, d, progress);
             else formationEdge(c, ps, d, progress, now + partial);
@@ -625,7 +632,8 @@ public final class WorldEffectsRenderer {
         // Bright edge where the barrier meets the world (a whole sphere, so not while the space is shared).
         if (!shared) Glow.sphere(c, ps, r * 0.995f, 0.8f, 0.9f, 1f, 0.35f * edgeGlow * calm, toCam, true);
         if (progress < DomainFormation.SEALED) inside = false;
-        if (inside) {
+        if (inside && Cubes.on()) DomainRooms.infiniteVoid(c, ps, d, r, now + partial, pulse, JJKConfig.get().domain.voidFloor && !DomainSpace.split(d));
+        else if (inside) {
             // Information flowing through the void: slow rings of light sweeping around the center.
             float t = (now + partial) * 0.02f;
             for (int i = 0; i < (DomainSpace.split(d) ? 0 : 6); i++) {

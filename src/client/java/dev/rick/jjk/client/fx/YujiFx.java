@@ -367,6 +367,7 @@ final class YujiFx {
             case "sukuna_aura" -> {
                 // The red smoke that never stops pouring off him (GIF), following him as he moves.
                 var owner = level.getEntity(p.entityId());
+                if (owner instanceof net.minecraft.world.entity.LivingEntity on && VoxelAura.of(on) != null) return;
                 Vec3 base = owner != null ? owner.position().add(0, 1, 0) : pos;
                 if (drawn) for (int i = 0; i < q(6); i++) {
                     Vec3 at = base.add(gauss(0.3), -0.9 + RNG.nextDouble() * 1.8, gauss(0.3));

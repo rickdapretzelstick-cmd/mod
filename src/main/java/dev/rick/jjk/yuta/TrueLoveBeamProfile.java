@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
  * for the {@code hold} ticks of the blast, and only then collapses over {@code collapse} ticks.
  */
 public final class TrueLoveBeamProfile {
-    /** Rika's open mouth in her beam pose, from her feet (measured on her rig at the "fire" frame of rika_beam). */
-    public static final double MOUTH_UP = 3.45, MOUTH_FORWARD = 1.0;
+    /** Rika's open mouth in her beam pose, from her feet (her clip puts it there: tools/rika_moves.py, beam). */
+    public static final double MOUTH_UP = 2.9, MOUTH_FORWARD = 1.0;
     /** Where she plants herself: this far behind Yuta, so the beam clears his head. */
     public static final double BEHIND = 1.4;
     /** The swell from the mouth, in blocks, and the nose's length. */

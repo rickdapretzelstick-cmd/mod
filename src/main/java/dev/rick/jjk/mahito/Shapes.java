@@ -158,7 +158,7 @@ public final class Shapes {
     public static boolean keepable(LivingEntity e) {
         EntityType<?> t = e.getType();
         return e instanceof Mob && t.canSummon() && t != EntityTypes.WITHER && t != EntityTypes.WARDEN && t != EntityTypes.ENDER_DRAGON
-                && t != ModEntities.SOUL_BEAST && t != ModEntities.TRAINING_DUMMY;
+                && t != ModEntities.SOUL_BEAST && t != ModEntities.FINGER_BEARER && t != ModEntities.KO_GUY && t != ModEntities.FLY_HEAD && t != ModEntities.TRAINING_DUMMY;
     }
 
     // ---------------------------------------------------------------- the change

@@ -48,7 +48,9 @@ final class EveningLineScene extends Scene {
     /** The train (tools/gen_bullet_train.py): its paint, what of it shines, its glass. */
     private static final RenderType PAINT = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/bullet_train.png")),
             SHINE = RenderTypes.entityTranslucentEmissive(JJK.id("textures/entity/sanctum/bullet_train_glow.png")),
-            GLASS = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/bullet_train.png"));
+            GLASS = RenderTypes.entityTranslucent(JJK.id("textures/entity/sanctum/bullet_train.png")),
+            CUBES = RenderTypes.entityCutout(JJK.id("textures/entity/sanctum/voxel_train.png")),
+            CUBES_SHINE = RenderTypes.entityTranslucentEmissive(JJK.id("textures/entity/sanctum/voxel_train_glow.png"));
     /** Half a doorway, and how far into the tunnels anything is drawn (their ends are black walls). */
     private static final float LEAF = 0.95f, REACH = 26;
 
@@ -75,7 +77,10 @@ final class EveningLineScene extends Scene {
 
     /** All of it, its middle {@code x} along the line and its doors so far open: one car between two long noses. */
     private static void drawTrain(SubmitNodeCollector c, PoseStack ps, Vec3 cam, ClientLevel level, Stage s, float x, float open) {
-        SceneMesh m = SceneMesh.get("bullet_train");
+        // Carved out of cubes, or smooth; the panes in its windows are the same ones.
+        boolean cubes = dev.rick.jjk.client.fx.Voxels.on();
+        SceneMesh m = SceneMesh.get(cubes ? "voxel_train" : "bullet_train"), panes = SceneMesh.get("bullet_train");
+        RenderType paint = cubes ? CUBES : PAINT, shine = cubes ? CUBES_SHINE : SHINE;
         // The day on its sides, stretch by stretch (none in the tunnels); its own lamps within.
         int[] day = new int[61];
         for (int i = 0; i < day.length; i++) {
@@ -89,18 +94,18 @@ final class EveningLineScene extends Scene {
         ps.pushPose();
         ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-        c.submitCustomGeometry(ps, PAINT, (p, b) -> {
+        c.submitCustomGeometry(ps, paint, (p, b) -> {
             m.put(p, b, "car", SceneMesh.OUT, x, false, REACH, out);
             m.put(p, b, "car", SceneMesh.IN, x, false, REACH, in);
             for (int e = 0; e < 2; e++) m.put(p, b, "nose", SceneMesh.OUT, x, e == 1, REACH, out);
         });
-        c.submitCustomGeometry(ps, SHINE, (p, b) -> {
+        c.submitCustomGeometry(ps, shine, (p, b) -> {
             m.put(p, b, "car", SceneMesh.LIT, x, false, REACH, in);
             m.put(p, b, "nose", SceneMesh.LIT, x, false, REACH, in);
         });
-        c.submitCustomGeometry(ps, GLASS, (p, b) -> m.put(p, b, "glass", SceneMesh.IN, x, false, REACH, in));
+        c.submitCustomGeometry(ps, GLASS, (p, b) -> panes.put(p, b, "glass", SceneMesh.IN, x, false, REACH, in));
         ps.translate(0, 0, 0.045f - step);
-        c.submitCustomGeometry(ps, PAINT, (p, b) -> {
+        c.submitCustomGeometry(ps, paint, (p, b) -> {
             for (float d : new float[] {(float) DOOR, (float) DOOR2}) for (int e = 0; e < 2; e++) {
                 float at = x + d + (e == 0 ? -1 : 1) * (LEAF + slide);
                 m.put(p, b, "leaf", SceneMesh.OUT, at, e == 1, REACH, out);
@@ -108,7 +113,7 @@ final class EveningLineScene extends Scene {
             }
         });
         c.submitCustomGeometry(ps, GLASS, (p, b) -> {
-            for (float d : new float[] {(float) DOOR, (float) DOOR2}) for (int e = 0; e < 2; e++) m.put(p, b, "leaf_glass", SceneMesh.OUT, x + d + (e == 0 ? -1 : 1) * (LEAF + slide), e == 1, REACH, out);
+            for (float d : new float[] {(float) DOOR, (float) DOOR2}) for (int e = 0; e < 2; e++) panes.put(p, b, "leaf_glass", SceneMesh.OUT, x + d + (e == 0 ? -1 : 1) * (LEAF + slide), e == 1, REACH, out);
         });
         ps.popPose();
     }
@@ -120,7 +125,8 @@ final class EveningLineScene extends Scene {
         ps.pushPose();
         ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
         ps.rotate(new Quaternionf().rotationY((float) Math.toRadians(-s.yaw())));
-        c.submitCustomGeometry(ps, PAINT, (p, b) -> SceneMesh.get("bullet_train").put(p, b, "strap", SceneMesh.IN, 0, false, REACH, i -> LightCoordsUtil.pack(14, 6)));
+        boolean cubes = dev.rick.jjk.client.fx.Voxels.on();
+        c.submitCustomGeometry(ps, cubes ? CUBES : PAINT, (p, b) -> SceneMesh.get(cubes ? "voxel_train" : "bullet_train").put(p, b, "strap", SceneMesh.IN, 0, false, REACH, i -> LightCoordsUtil.pack(14, 6)));
         ps.popPose();
     }
 

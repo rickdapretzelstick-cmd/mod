@@ -26,7 +26,7 @@ public final class JJKConfig {
      * The gameplay tuning this file was written for. When the mod's defaults change (the JJS wiki pass), older files have
      * their gameplay sections reset to the new defaults; the player's client settings are kept.
      */
-    public static final int CURRENT_VERSION = 25;
+    public static final int CURRENT_VERSION = 26;
     public int version;
 
     public General general = new General();
@@ -67,6 +67,8 @@ public final class JJKConfig {
     public FirstDeath firstDeath = new FirstDeath();
     public Sanctums sanctums = new Sanctums();
     public Backfire backfire = new Backfire();
+    public Tree tree = new Tree();
+    public KoGuy koGuy = new KoGuy();
     public TheHush hush = new TheHush();
 
     public static JJKConfig get() {
@@ -86,6 +88,25 @@ public final class JJKConfig {
         public double refreshDays = 7;
     }
 
+    /** Each fighter's tree (docs/SKILL_TREE.md). */
+    public static class Tree {
+        /** Whether somebody who becomes a fighter in Survival starts with two moves and learns the rest. Off: the whole kit at once, for everybody. */
+        public boolean enabled = true;
+        /** How fast Ryu cools by himself until he has Restyle (Overheat a second). */
+        public float ryuCoolPerSecond = 5f;
+    }
+
+    /** Ko-Guy, the grasshopper curse (docs/CURSES.md). */
+    public static class KoGuy {
+        /** For a fighter who has only just begun on their tree. (A change is for those that come after it.) */
+        public double health = 120;
+        /** On every blow of his. */
+        public float damage = 1f;
+        /** Whether one comes for a Survival fighter who is in the Hush long enough; the first after so many seconds there, and then every so many. */
+        public boolean haunts = true;
+        public int firstSeconds = 75, againSeconds = 420;
+    }
+
     public static class Sanctums {
         /** Whether walking into one starts its scene (off, they are only buildings). */
         public boolean enabled = true;
@@ -99,6 +120,8 @@ public final class JJKConfig {
         public boolean awakeningLearned = true;
         /** A stand-in: a fighter who uses a nether star is taken to their awakening scene, and back ({@code hush/StarCall}). */
         public boolean netherStar = true;
+        /** Whether the star takes Yuji to the Finger Bearer first ({@code bearer/Bout}): his scene is what comes of beating it. Off: straight to the scene. */
+        public boolean bearerFight = true;
     }
 
     /** The first awakening of somebody who hasn't learned it goes wrong (docs/AWAKENING_BACKFIRES.md). */
@@ -1325,8 +1348,14 @@ public final class JJKConfig {
         public boolean mansionBattleRooms = true;
         public boolean iglooBattleRooms = true;
         /** The Finger Bearer, the curse waiting in each battle room: its health and a scale on every hit it lands. */
-        public double fingerBearerHealth = 300;
+        public double fingerBearerHealth = 230;
         public float fingerBearerDamage = 1f;
+        /** On top of that, once it has stopped playing: whoever fights it has a base kit, and is to live through more than two of them. */
+        public float fingerBearerSeriousDamage = 0.7f;
+        /** Fly Heads, the small curses that come in swarms: whether they find people in the Hush by themselves, the health of one, and a scale on every bite. */
+        public boolean flyHeads = true;
+        public double flyHeadHealth = 4;
+        public float flyHeadDamage = 1f;
         /**
          * The old per-village character storylines (four events ending in a character Essence). Retired: a character's
          * catalyst now comes from a Grade 1 guardian's essence captured with an Exorcism Seal. On only for old worlds that
@@ -1880,5 +1909,7 @@ public final class JJKConfig {
         if (realms == null) realms = new Realms();
         if (training == null) training = new Training();
         if (clearance == null) clearance = new Clearance();
+        if (tree == null) tree = new Tree();
+        if (koGuy == null) koGuy = new KoGuy();
     }
 }

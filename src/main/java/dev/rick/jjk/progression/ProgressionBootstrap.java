@@ -10,6 +10,7 @@ public final class ProgressionBootstrap {
 
     public static void init() {
         ProgressionItems.init();
+        dev.rick.jjk.progression.tree.Trees.init();
         dev.rick.jjk.progression.tool.CursedTools.init();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, ctx, selection) -> dispatcher.register(
                 net.minecraft.commands.Commands.literal("jjk").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))

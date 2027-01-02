@@ -2654,5 +2654,91 @@
         "volume": 1.0
       }
     ]
+  },
+  "bearer_music_play": {
+    "sounds": [
+      {
+        "name": "jjk:bearer_music_play",
+        "stream": true
+      }
+    ]
+  },
+  "bearer_music_cold": {
+    "sounds": [
+      {
+        "name": "jjk:bearer_music_cold",
+        "stream": true
+      }
+    ]
+  },
+  "bearer_music_open": {
+    "sounds": [
+      {
+        "name": "jjk:bearer_music_open",
+        "stream": true
+      }
+    ]
+  },
+  "bearer_laugh": {
+    "sounds": [
+      "jjk:bearer_laugh"
+    ]
+  },
+  "ko_guy_chitter": {
+    "sounds": [
+      "jjk:ko_guy_chitter_1",
+      "jjk:ko_guy_chitter_2",
+      "jjk:ko_guy_chitter_3",
+      "jjk:ko_guy_chitter_4",
+      "jjk:ko_guy_chitter_5",
+      "jjk:ko_guy_chitter_6"
+    ]
+  },
+  "ko_guy_rasp": {
+    "sounds": [
+      "jjk:ko_guy_rasp"
+    ]
+  },
+  "ko_guy_buzz": {
+    "sounds": [
+      "jjk:ko_guy_buzz_1",
+      "jjk:ko_guy_buzz_2",
+      "jjk:ko_guy_buzz_3"
+    ]
+  },
+  "ko_guy_scream": {
+    "sounds": [
+      "jjk:ko_guy_scream_1",
+      "jjk:ko_guy_scream_2"
+    ]
+  },
+  "ko_guy_hurt": {
+    "sounds": [
+      "jjk:ko_guy_hurt_1",
+      "jjk:ko_guy_hurt_2",
+      "jjk:ko_guy_hurt_3",
+      "jjk:ko_guy_hurt_4"
+    ]
+  },
+  "ko_guy_spit": {
+    "sounds": [
+      "jjk:ko_guy_spit_1",
+      "jjk:ko_guy_spit_2"
+    ]
+  },
+  "ko_guy_splat": {
+    "sounds": [
+      "jjk:ko_guy_splat_1",
+      "jjk:ko_guy_splat_2",
+      "jjk:ko_guy_splat_3",
+      "jjk:ko_guy_splat_4"
+    ]
+  },
+  "ko_guy_chew": {
+    "sounds": [
+      "jjk:ko_guy_chew_1",
+      "jjk:ko_guy_chew_2",
+      "jjk:ko_guy_chew_3"
+    ]
   }
 }

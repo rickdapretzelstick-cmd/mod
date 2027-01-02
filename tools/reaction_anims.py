@@ -190,6 +190,58 @@ def main():
     s.add(100, pl, 'EASE_OUT', marker='contact').add(300, pl, 'EASE_IN_OUT', overlap=False)
     breathe(s, pl, 300, 500, 2, amp=3.2, tremble=1.2)
     write('reaction_pulled', s, loop=(300, 1300), tremble=3, blendIn=100)
+    # Flung (bearer/Flung): folded round the blow, the back first and everything else after it, whipping with the speed.
+    fl = pose(body(lean=22, crouch=0, head_down=30), arm('right', -96, 0, 22, -14), arm('left', -84, 0, 26, -20),
+              leg('right', -40, 16, 6), leg('left', -28, 28, 7), root(-76, 9, 13))
+    s = Seq(900)
+    s.add(0, pose(STUN, root(0, 0)), overlap=False)
+    s.add(70, fl, 'EASE_OUT', marker='contact')
+    for i, t in enumerate(range(160, 901, 148)):
+        k = 1 if i % 2 else -1
+        s.add(t, shifted(fl, rightArm=(13 * k, 0, 5 * k), leftArm=(-12 * k, 0, 5 * k), rightThigh=(-9 * k, 0, 0), leftThigh=(10 * k, 0, 0), rightShin=(9 * k, 0, 0),
+                         leftShin=(-8 * k, 0, 0), head=(5 * k, 0, 4 * k)), 'EASE_IN_OUT', overlap=False)
+    write('reaction_flung', s, loop=(160, 900), tremble=2)
+
+    # On their back along the floor, head first: the shoulders carry it, the limbs are dragged after, and every bump goes through all of it.
+    sk = pose(body(lean=14, crouch=0, head_down=26), arm('right', -52, 0, 44, -30), arm('left', -66, 0, 38, -22),
+              leg('right', -44, 40, 9), leg('left', -26, 26, 8))
+    s = Seq(880)
+    s.add(0, pose(sk, root(-96, 3.4, 7)), overlap=False)
+    for i, t in enumerate(range(80, 881, 80)):
+        k, up = (1 if i % 2 else -1), (2.0, 3.1, 1.9, 2.5, 2.0, 3.6, 1.9, 2.4, 2.0, 2.9, 2.0)[i]
+        s.add(t, pose(shifted(sk, rightArm=(10 * k, 0, 6 * k), leftArm=(-9 * k, 0, 7 * k), rightThigh=(-7 * k, 0, 0), leftThigh=(8 * k, 0, 0), rightShin=(8 * k, 0, 0),
+                              head=(4 * k, 0, 3 * k)), root(-90 - 3 * k, up, 7)), 'EASE_IN_OUT', overlap=False)
+    write('reaction_skid', s, loop=(80, 880), blendIn=50)
+
+    # Driven back on their heels behind their guard: low, leaning into it, shaking. (The arms are their own guard's: none here.)
+    low = pose(body(lean=17, crouch=3.5, head_down=0, fwd=1.5), leg('right', 40, 12, 9, foot=-30), leg('left', -60, 32, 8, foot=22))
+    low = {b: v for b, v in low.items() if b in ('root', 'hips', 'rightThigh', 'leftThigh', 'rightShin', 'leftShin', 'rightFoot', 'leftFoot')}
+    s = Seq(760)
+    s.add(0, low, overlap=False).add(60, shifted(low, root=(0, -0.8, -0.8)), 'EASE_OUT', marker='contact', overlap=False)
+    for i, t in enumerate(range(130, 761, 70)):
+        k = 1 if i % 2 else -1
+        s.add(t, shifted(low, root=(0.12 * k, 0.16 * k, 0)), 'EASE_IN_OUT', overlap=False)
+    write('reaction_braced', s, loop=(130, 760), blendIn=60)
+
+    # Held up by one fist (bearer/FingerBearer.dangles): all of them hangs off that arm; the other hand pulls at what has it; they kick, and it does
+    # nothing, and they kick less.
+    dg = pose(body(lean=-4, crouch=0, head_down=-10), arm('left', -162, 0, -4, -4), arm('right', -138, 0, -16, -46),
+              leg('right', -8, 22, 5), leg('left', 4, 14, 5), {'root': {'rot': [0, 0, 7], 'pos': [0, 0, 0]}})
+    s = Seq(2000)
+    s.add(0, dg, overlap=False)
+    for i, t in enumerate(range(110, 2001, 135)):
+        k = (1 if i % 2 else -1) * (1, 1, .9, .8, .5, .25, .15, .3, .8, 1, .7, .4, .2, .15, .6)[i]
+        s.add(t, shifted(dg, rightThigh=(-30 * k, 0, 0), leftThigh=(28 * k, 0, 0), rightShin=(20 * abs(k), 0, 0), leftShin=(22 * abs(k), 0, 0), rightArm=(7 * k, 0, 4 * k),
+                         chest=(0, 5 * k, 0), head=(3 * k, 4 * k, 3 * k), root=(0, 0, 0)), 'EASE_IN_OUT', overlap=False)
+    write('reaction_dangle', s, loop=(110, 2000), blendIn=160, tremble=1)
+
+    # Too frightened to move (bearer/FingerBearer.toys): shoulders up, weight on the heels, hands half way to a guard that never gets there, shaking.
+    dr = pose(body(lean=-1, crouch=0.4, head_down=-3), arm('right', -34, 0, 10, -78), arm('left', -26, 0, 12, -66), leg('right', -12, 14, 5), leg('left', 10, 10, 4))
+    s = Seq(1200)
+    s.add(0, dr, overlap=False).add(60, shifted(dr, chest=(-3, 0, 0), head=(-3, 0, 0), rightArm=(-12, 0, 0), leftArm=(-10, 0, 0)), 'EASE_OUT', marker='contact', overlap=False)
+    s.add(240, dr, 'EASE_IN_OUT', overlap=False)
+    breathe(s, dr, 240, 480, 2, amp=1.6, tremble=1.6)
+    write('reaction_dread', s, loop=(240, 1200), tremble=2.5, blendIn=50)
     print('wrote the hit reactions')
 
 

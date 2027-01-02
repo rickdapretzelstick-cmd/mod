@@ -2803,6 +2803,384 @@
    "download_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
    "downloaded": "2026-12-27",
    "member": "75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip.d/bfh1_wood_breaking_02.ogg"
+  },
+  "menacing-otherworld/ruskerdax_-_menacing_otherworld.mp3": {
+   "entry": "https://opengameart.org/content/menacing-otherworld",
+   "title": "Menacing Otherworld",
+   "author": "ruskerdax",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "ruskerdax_-_menacing_otherworld.mp3",
+   "download_sha256": "106cc25da6e28378a08cea346483a704e7dc7f8e9e5d77093ead6e515de3a2ef",
+   "downloaded": "2027-01-01",
+   "member": "menacing-otherworld/ruskerdax_-_menacing_otherworld.mp3"
+  },
+  "heavy-boss-battle-2/heavy_boss_battle_2_bpm110_0.ogg": {
+   "entry": "https://opengameart.org/content/heavy-boss-battle-2",
+   "title": "Heavy Boss Battle 2",
+   "author": "mintodog",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heavy_boss_battle_2_bpm110_0.ogg",
+   "download_sha256": "7c13288e62674ba3023079c3e6fe48be304a5a0371c6fa6f0b3b62e4f703b75c",
+   "downloaded": "2027-01-01",
+   "member": "heavy-boss-battle-2/heavy_boss_battle_2_bpm110_0.ogg"
+  },
+  "heavy-boss-battle-1/heavy_boss_battle_1_bpm200_0.ogg": {
+   "entry": "https://opengameart.org/content/heavy-boss-battle-1",
+   "title": "Heavy Boss Battle 1",
+   "author": "mintodog",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "heavy_boss_battle_1_bpm200_0.ogg",
+   "download_sha256": "4db07e3d7c7ed1bc662cea9481b87d53ad29c105dd921d1006373242bf459b8d",
+   "downloaded": "2027-01-01",
+   "member": "heavy-boss-battle-1/heavy_boss_battle_1_bpm200_0.ogg"
+  },
+  "evil-laugh/laugh-evil-1_0.ogg": {
+   "entry": "https://opengameart.org/content/evil-laugh",
+   "title": "Evil Laugh",
+   "author": "antumdeluge",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "laugh-evil-1_0.ogg",
+   "download_sha256": "2662d484fd3f174145de1ac7527994d153b109ff8f1ee3ac83591beec58d62e4",
+   "downloaded": "2027-01-01",
+   "member": "evil-laugh/laugh-evil-1_0.ogg"
+  },
+  "insect-sounds/insect0.ogg": {
+   "entry": "https://opengameart.org/content/insect-sounds",
+   "title": "Insect sounds",
+   "author": "fvcalderan",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insect.zip",
+   "download_sha256": "0f8ca68f133143231b6cc602896e1ed3b72a380b1025e044de05c7a7c9dfe8c1",
+   "downloaded": "2027-01-01",
+   "member": "insect-sounds/insect0.ogg"
+  },
+  "insect-sounds/insect1.ogg": {
+   "entry": "https://opengameart.org/content/insect-sounds",
+   "title": "Insect sounds",
+   "author": "fvcalderan",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insect.zip",
+   "download_sha256": "0f8ca68f133143231b6cc602896e1ed3b72a380b1025e044de05c7a7c9dfe8c1",
+   "downloaded": "2027-01-01",
+   "member": "insect-sounds/insect1.ogg"
+  },
+  "insect-sounds/insect2.ogg": {
+   "entry": "https://opengameart.org/content/insect-sounds",
+   "title": "Insect sounds",
+   "author": "fvcalderan",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insect.zip",
+   "download_sha256": "0f8ca68f133143231b6cc602896e1ed3b72a380b1025e044de05c7a7c9dfe8c1",
+   "downloaded": "2027-01-01",
+   "member": "insect-sounds/insect2.ogg"
+  },
+  "insect-sounds/insect3.ogg": {
+   "entry": "https://opengameart.org/content/insect-sounds",
+   "title": "Insect sounds",
+   "author": "fvcalderan",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insect.zip",
+   "download_sha256": "0f8ca68f133143231b6cc602896e1ed3b72a380b1025e044de05c7a7c9dfe8c1",
+   "downloaded": "2027-01-01",
+   "member": "insect-sounds/insect3.ogg"
+  },
+  "insect-sounds/insect4.ogg": {
+   "entry": "https://opengameart.org/content/insect-sounds",
+   "title": "Insect sounds",
+   "author": "fvcalderan",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insect.zip",
+   "download_sha256": "0f8ca68f133143231b6cc602896e1ed3b72a380b1025e044de05c7a7c9dfe8c1",
+   "downloaded": "2027-01-01",
+   "member": "insect-sounds/insect4.ogg"
+  },
+  "insect-sounds/insect5.ogg": {
+   "entry": "https://opengameart.org/content/insect-sounds",
+   "title": "Insect sounds",
+   "author": "fvcalderan",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insect.zip",
+   "download_sha256": "0f8ca68f133143231b6cc602896e1ed3b72a380b1025e044de05c7a7c9dfe8c1",
+   "downloaded": "2027-01-01",
+   "member": "insect-sounds/insect5.ogg"
+  },
+  "grasshopper/grasshopper.ogg": {
+   "entry": "https://opengameart.org/content/grasshopper",
+   "title": "Grasshopper",
+   "author": "AntumDeluge (recorded by straget)",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "grasshopper.zip",
+   "download_sha256": "aacb58a63870fb04de82251779d7ce3c0560b345c0382df2ddc14fbdd997bc21",
+   "downloaded": "2027-01-01",
+   "member": "grasshopper/grasshopper.ogg"
+  },
+  "insect-or-alien-scream/insectoralien.flac": {
+   "entry": "https://opengameart.org/content/insect-or-alien-scream",
+   "title": "Insect or Alien Scream",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "insectoralien.flac",
+   "download_sha256": "274d956faa2be61bbdb8a8bedc8f992860dde7c405773a70880f478f83e400ff",
+   "downloaded": "2027-01-01",
+   "member": "insect-or-alien-scream/insectoralien.flac"
+  },
+  "80-cc0-creature-sfx/scream_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/scream_01.ogg"
+  },
+  "80-cc0-creature-sfx/bug_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/bug_01.ogg"
+  },
+  "80-cc0-creature-sfx/bug_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/bug_02.ogg"
+  },
+  "80-cc0-creature-sfx/bug_03.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/bug_03.ogg"
+  },
+  "80-cc0-creature-sfx/bug_04.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/bug_04.ogg"
+  },
+  "80-cc0-creature-sfx/spit_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/spit_01.ogg"
+  },
+  "80-cc0-creature-sfx/spit_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/spit_02.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/slime_01.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-01",
+   "member": "40-cc0-water-splash-slime-sfx/slime_01.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/slime_04.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-01",
+   "member": "40-cc0-water-splash-slime-sfx/slime_04.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/slime_07.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-01",
+   "member": "40-cc0-water-splash-slime-sfx/slime_07.ogg"
+  },
+  "40-cc0-water-splash-slime-sfx/slime_09.ogg": {
+   "entry": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "water-splash-slime-sfx.zip",
+   "download_sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba",
+   "downloaded": "2027-01-01",
+   "member": "40-cc0-water-splash-slime-sfx/slime_09.ogg"
+  },
+  "80-cc0-creature-sfx/eat_01.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/eat_01.ogg"
+  },
+  "80-cc0-creature-sfx/eat_02.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/eat_02.ogg"
+  },
+  "80-cc0-creature-sfx/eat_04.ogg": {
+   "entry": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "80-CC0-creature-SFX_0.zip",
+   "download_sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+   "downloaded": "2027-01-01",
+   "member": "80-cc0-creature-sfx/eat_04.ogg"
+  },
+  "cicada-sounds/082526-cicadasounds2_0.ogg": {
+   "entry": "https://opengameart.org/content/cicada-sounds",
+   "title": "Cicada sounds",
+   "author": "syncopika",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "listed_licences": [
+    "CC0"
+   ],
+   "download": "082526-cicadasounds2_0.ogg",
+   "download_sha256": "b06aab991ccfba815c4b06bbb9c43504e2c2007d10deeb287807c62ca4b2b3e6",
+   "downloaded": "2027-01-01",
+   "member": "cicada-sounds/082526-cicadasounds2_0.ogg"
   }
  },
  "files": {
@@ -10252,6 +10630,325 @@
     }
    ],
    "processing": "layered, pitched, some reversed, filtered, faded, levelled"
+  },
+  "bearer_music_play.ogg": {
+   "event": "bearer_music_play",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "menacing-otherworld/ruskerdax_-_menacing_otherworld.mp3",
+     "start_s": 24.0
+    }
+   ],
+   "processing": "a part of it, its end laid over its beginning, levelled"
+  },
+  "bearer_music_cold.ogg": {
+   "event": "bearer_music_cold",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "heavy-boss-battle-2/heavy_boss_battle_2_bpm110_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "bearer_music_open.ogg": {
+   "event": "bearer_music_open",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "heavy-boss-battle-1/heavy_boss_battle_1_bpm200_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "levelled"
+  },
+  "bearer_laugh.ogg": {
+   "event": "bearer_laugh",
+   "built_by": "tools/gen_bearer_sounds.py",
+   "from": [
+    {
+     "recording": "evil-laugh/laugh-evil-1_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, layered with itself, room added, levelled"
+  },
+  "ko_guy_chitter_1.ogg": {
+   "event": "ko_guy_chitter",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chitter_2.ogg": {
+   "event": "ko_guy_chitter",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect1.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chitter_3.ogg": {
+   "event": "ko_guy_chitter",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect2.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chitter_4.ogg": {
+   "event": "ko_guy_chitter",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect3.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chitter_5.ogg": {
+   "event": "ko_guy_chitter",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect4.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chitter_6.ogg": {
+   "event": "ko_guy_chitter",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-sounds/insect5.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_rasp.ogg": {
+   "event": "ko_guy_rasp",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "grasshopper/grasshopper.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_buzz_1.ogg": {
+   "event": "ko_guy_buzz",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "cicada-sounds/082526-cicadasounds2_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_buzz_2.ogg": {
+   "event": "ko_guy_buzz",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "cicada-sounds/082526-cicadasounds2_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_buzz_3.ogg": {
+   "event": "ko_guy_buzz",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "cicada-sounds/082526-cicadasounds2_0.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_scream_1.ogg": {
+   "event": "ko_guy_scream",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "insect-or-alien-scream/insectoralien.flac",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_scream_2.ogg": {
+   "event": "ko_guy_scream",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/scream_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_hurt_1.ogg": {
+   "event": "ko_guy_hurt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_hurt_2.ogg": {
+   "event": "ko_guy_hurt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_hurt_3.ogg": {
+   "event": "ko_guy_hurt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_03.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_hurt_4.ogg": {
+   "event": "ko_guy_hurt",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/bug_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_spit_1.ogg": {
+   "event": "ko_guy_spit",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/spit_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_spit_2.ogg": {
+   "event": "ko_guy_spit",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/spit_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_splat_1.ogg": {
+   "event": "ko_guy_splat",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/slime_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_splat_2.ogg": {
+   "event": "ko_guy_splat",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/slime_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_splat_3.ogg": {
+   "event": "ko_guy_splat",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/slime_07.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_splat_4.ogg": {
+   "event": "ko_guy_splat",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "40-cc0-water-splash-slime-sfx/slime_09.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chew_1.ogg": {
+   "event": "ko_guy_chew",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/eat_01.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chew_2.ogg": {
+   "event": "ko_guy_chew",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/eat_02.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
+  },
+  "ko_guy_chew_3.ogg": {
+   "event": "ko_guy_chew",
+   "built_by": "tools/gen_ko_guy_sounds.py",
+   "from": [
+    {
+     "recording": "80-cc0-creature-sfx/eat_04.ogg",
+     "start_s": 0.0
+    }
+   ],
+   "processing": "pitched down, cut, levelled"
   }
  }
 }

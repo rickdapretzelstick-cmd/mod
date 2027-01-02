@@ -435,13 +435,13 @@ public final class DomainManager {
         }
         DomainPayload p = new DomainPayload(d.id, d.owner.getId(), d.definition.id(), d.center, (float) d.radius, phaseCode(d),
                 d.phase == DomainInstance.Phase.ACTIVE ? d.activeAge : d.phaseAge, d.duration, d.clashWith != null ? d.clashWith.id : -1,
-                d.definition.formingTicks(), d.structure != null ? d.structure.spec.thickness() : 0, split, splitWith, annex);
+                d.definition.formingTicks(), d.structure != null ? d.structure.spec.thickness() : 0, split, splitWith, annex, d.facing);
         double range = d.radius + 96;
         for (ServerPlayer p2 : d.level.players()) if (p2.distanceToSqr(d.center) < range * range) ServerPlayNetworking.send(p2, p);
     }
 
     private static void sendRemoved(DomainInstance d) {
-        DomainPayload p = new DomainPayload(d.id, d.owner.getId(), d.definition.id(), d.center, (float) d.radius, DomainPayload.REMOVED, 0, 0, -1, 1, 0, 0, -1, new float[0]);
+        DomainPayload p = new DomainPayload(d.id, d.owner.getId(), d.definition.id(), d.center, (float) d.radius, DomainPayload.REMOVED, 0, 0, -1, 1, 0, 0, -1, new float[0], d.facing);
         for (ServerPlayer p2 : d.level.players()) ServerPlayNetworking.send(p2, p);
     }
 

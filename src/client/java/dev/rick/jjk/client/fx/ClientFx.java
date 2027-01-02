@@ -115,8 +115,36 @@ public final class ClientFx {
             BladeFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
-        // An awakening gone wrong.
-        if (p.id().startsWith("bf_")) {
+        // A Fly Head: knocked out of the air, into something, or to pieces.
+        if (p.id().startsWith("fly_")) {
+            if (p.id().equals("fly_pop")) dev.rick.jjk.client.curse.FlyHeadRenderer.pop(p.entityId(), pos, dir);
+            else dev.rick.jjk.client.curse.FlyHeadRenderer.chips(p.entityId(), pos, p.id().equals("fly_splat") ? dir.scale(-1) : dir, 9, 0.14);
+            return;
+        }
+        // The Finger Bearer: a blow that went in, and the last of it.
+        if (p.id().equals("bearer_hurt")) {
+            dev.rick.jjk.client.bearer.Wounds.tell(p.entityId(), pos, dir, s);
+            return;
+        }
+        if (p.id().equals("bearer_ends")) {
+            dev.rick.jjk.client.bearer.FingerBearerRenderer.ends(p.entityId());
+            return;
+        }
+        if (p.id().equals("bearer_crater")) {
+            dev.rick.jjk.client.bearer.FingerBearerRenderer.crater(pos, dir, s);
+            return;
+        }
+        if (p.id().equals("bearer_sever")) {
+            dev.rick.jjk.client.bearer.FingerBearerRenderer.severed(pos, dir);
+            return;
+        }
+        // Ko-Guy, and what he does to the place.
+        if (p.id().startsWith("ko_")) {
+            dev.rick.jjk.client.curse.KoGuyFx.play(p.id(), level, pos, dir, s, p.entityId());
+            return;
+        }
+        // An awakening gone wrong. (A Black Flash's own are bf_ too: BlackFlashFx's.)
+        if (p.id().startsWith("bf_") && !BlackFlashFx.owns(p.id())) {
             BackfireFx.play(p, mc, level, pos, dir, s, mine, now);
             return;
         }
@@ -574,6 +602,11 @@ public final class ClientFx {
                         && dev.rick.jjk.core.combat.Combat.has(owner, dev.rick.jjk.core.combat.CombatStatus.CURSED_PARTNERS))) {
                     sound("max_charge", pos, 2f, 0.7f);
                 }
+                // (In cubes the ground itself does it: DomainCubes.)
+                if (Voxels.on()) {
+                    distanceShake(pos, s * 3, 0.35f);
+                    return;
+                }
                 Vec3 feet = pos.add(0, -0.5, 0);
                 Flashes.flash(feet.add(0, 0.6, 0), 2.5f, 0.5f, WHITE, 1f, 8, now);
                 Flashes.ground(feet, 0.3f, 4f, WHITE, 0.9f, 10, now);
@@ -620,10 +653,12 @@ public final class ClientFx {
                 if (!aml) sound(idg ? "idg_sealed" : shrine ? "shrine_expand" : "domain_expand", pos, 6f, 1f);
                 sound(idg ? "idg_music" : shrine ? "shrine_music" : aml ? "aml_music" : "uv_music", pos, 4f, 1f);
                 if (shrine) sound("shrine_splash", pos, 3f, 1f);
-                Flashes.lens(pos, r * 0.85f, r * 1.08f, WHITE, 0.9f, 12, now);
-                Flashes.ground(pos.add(0, -0.45, 0), r * 0.2f, r * 1.1f, BLUE_LIGHT, 0.8f, 14, now);
-                Flashes.ring(pos, r * 0.5f, r * 1.2f, WHITE, 0.6f, 12, now);
-                if (drawn) sphereShell(level, pos, r * 0.95, q(50), WHITE, 0.3f, 16, -0.05).forEach(x -> x.gravity(0.2f));
+                if (Voxels.on() && sealed != null) dev.rick.jjk.client.render.DomainCubes.sealed(sealed);
+                float[] tint = Voxels.on() && sealed != null ? dev.rick.jjk.client.render.DomainCubes.light(sealed) : BLUE_LIGHT, tint2 = tint == BLUE_LIGHT ? WHITE : tint;
+                Flashes.lens(pos, r * 0.85f, r * 1.08f, tint2, 0.9f, 12, now);
+                Flashes.ground(pos.add(0, -0.45, 0), r * 0.2f, r * 1.1f, tint, 0.8f, 14, now);
+                Flashes.ring(pos, r * 0.5f, r * 1.2f, tint2, 0.6f, 12, now);
+                if (drawn) sphereShell(level, pos, r * 0.95, q(50), tint2, 0.3f, 16, -0.05).forEach(x -> x.gravity(0.2f));
                 if (mc.player != null && mc.player.position().distanceTo(pos) < r + 2) {
                     ScreenEffects.flash(0x70FFFFFF, 12);
                     ScreenEffects.shake(0.7f, 16);
@@ -642,6 +677,10 @@ public final class ClientFx {
                 if (ending != null) stopSound(dev.rick.jjk.hakari.IdleDeathGamble.ID.equals(ending.definition) ? "idg_music"
                         : dev.rick.jjk.yuji.MalevolentShrine.ID.equals(ending.definition) ? "shrine_music"
                         : dev.rick.jjk.yuta.AuthenticMutualLove.ID.equals(ending.definition) ? "aml_music" : "uv_music");
+                if (Voxels.on() && ending != null && ending.center != null) {
+                    dev.rick.jjk.client.render.DomainCubes.collapse(ending);
+                    return;
+                }
                 // (The dark of Moon on Still Water comes down in pieces instead: StillMoonRenderer.)
                 if (ending != null && dev.rick.jjk.miwa.StillMoon.ID.equals(ending.definition)) return;
                 Flashes.lens(pos, s, 1f, WHITE, 0.7f, 20, now);

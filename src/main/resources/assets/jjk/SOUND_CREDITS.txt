@@ -4,53 +4,117 @@ Recordings (all CC0 1.0, public domain; https://creativecommons.org/publicdomain
 
 - 100 CC0 metal and wood SFX by rubberduck  <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>
     used in: yuta_hit_3
+- 100-cc0-metal-and-wood-sfx by rubberduck  <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>
+    used in: aml_sword_ground_1, aml_sword_ground_2, aml_sword_ground_3, clash_countdown, clash_miss, door_block, door_open, door_slam, gamble_signal, gamble_spin, gamble_stop, jackpot, parry, shutter_divide, shutter_rise, shutter_slam, true_love_arm, yuta_metal_hit_1, yuta_metal_hit_2, yuta_metal_hit_3
+- 100-cc0-sfx by rubberduck  <https://opengameart.org/content/100-cc0-sfx>
+    used in: clash_beat, gamble_spin, gamble_stop, jackpot_end, resolute_grab, rhythm_tick, surge_appear, surge_vanish, teleport_in
 - 150 Combat Sound Effects by untamedpixels  <https://opengameart.org/content/150-combat-sound-effects>
     used in: aml_mini_fly, aml_mini_rika, elbow_dash, elbow_final, hit_heavy, max_red_explosion, open_fire, outburst_charge, outburst_start, outburst_swing, ragdoll_fall_2, red_explosion, resolute_bf_land, resolute_bf_windup, resolute_leap, ripple_start, ryu_granite_hit, ryu_hair, ryu_invited_swing, ryu_invited_windup, severing_start, yuta_hit_1, yuta_hit_3
+- 150-combat-sound-effects by untamedpixels  <https://opengameart.org/content/150-combat-sound-effects>
+    used in: aml_sword_ground_1, aml_sword_ground_2, aml_sword_ground_3, awaken_grab, ball_hit, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, clash_countdown, clash_hit_1, clash_perfect, dismantle_finish, dismantle_spin, door_block, door_slam, elbow_barrage, face_grater_throw, fakeout_hit, fever_hit, fever_kick, finisher, ground_impact_1, guard_break, hit_light_1, jackpot, kokusen, lucky_final, lucky_hit_1, lucky_hit_3, manji_slam, open_clap, outburst_parry, resolute_bf_finish, resolute_slash, rhythm_beat, rika_launch, rika_throw_finish, rough_air, rough_impact, rush_slam, ryu_dessert_long_hit, ryu_final_hit_1, ryu_helping_air, ryu_invited_full_charge, ryu_noidea_hit, second_wind_grab, shutter_divide, shutter_slam, surge_hit_1, true_love_arm, yuta_hit_2, yuta_hit_up, yuta_metal_hit_1, yuta_metal_hit_2, yuta_metal_hit_3, zero_two_barrage, zero_two_hit_1
 - 2 wooden squish splatter sequences by qubodup  <https://opengameart.org/content/2-wooden-squish-splatter-sequences>
-    used in: severing_hit_3
+    used in: mahito_change, severing_hit_3
 - 25 CC0 bang / firework SFX by rubberduck  <https://opengameart.org/content/25-cc0-bang-firework-sfx>
     used in: surge_launch
+- 25-cc0-bang-firework-sfx by rubberduck  <https://opengameart.org/content/25-cc0-bang-firework-sfx>
+    used in: aml_glass, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, clash_start, clash_win, fakeout_burst, finisher, guard_break, jackpot, kokusen, max_red_fire, open_hands, open_idle, purple_fusion, red_amplified, red_fire_1, red_fire_2, red_max_blackflash, resolute_bf_finish, rough_impact, rush_start, ryu_final_hit_1, ryu_ult_fire, unlimited_purple_start, zero_two_boost_1
 - 35 wooden cracks/hits/destructions by qubodup  <https://opengameart.org/content/35-wooden-crackshitsdestructions>
     used in: crushing_hit, elbow_hit, face_grater_drag, fever_break, fever_crush, ground_impact_2, hit_slam, manji_crush, ryu_after_dismember, ryu_helping_slam, twofold_hit1, yuta_crush, yuta_hit_down, zero_two_hit_3
 - 37 hits/punches by qubodup  <https://opengameart.org/content/37-hitspunches>
-    used in: aml_cleave, clash_hit, clash_hit_2, cursed_strikes_hit, dismantle_slash, divergent_hit, hit_light, hit_light_2, lucky_hit, lucky_hit_2, ragdoll_fall, ragdoll_fall_2, ragdoll_fall_3, rush_break, ryu_after_first_hit, ryu_hit_1, ryu_hit_2, ryu_hit_3, ryu_noidea_second, ryu_ult_hit, severing_hit_1, severing_hit_2, severing_hit_3, severing_hit_4, twofold_hit2, yuta_hit_1, zero_two_hit_2, zero_two_hit_3
+    used in: aml_cleave, awaken_grab, ball_hit, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, block_1, block_3, clash_hit, clash_hit_1, clash_hit_2, clash_miss, clash_perfect, cursed_strikes_hit, dismantle_slash, divergent_hit, door_slam, elbow_barrage, face_grater_throw, fakeout_burst, fever_hit, fever_kick, hit_light, hit_light_1, hit_light_2, jackpot, kokusen, lucky_final, lucky_hit, lucky_hit_1, lucky_hit_2, lucky_hit_3, manji_slam, parry, ragdoll_fall, ragdoll_fall_2, ragdoll_fall_3, resolute_bf_finish, rough_impact, rush_break, rush_slam, rushdown_grab, ryu_after_first_hit, ryu_dessert_long_hit, ryu_dessert_slide, ryu_final_hit_1, ryu_helping_air, ryu_hit_1, ryu_hit_2, ryu_hit_3, ryu_invited_full_charge, ryu_noidea_hit, ryu_noidea_second, ryu_ult_hit, second_wind_grab, severing_hit_1, severing_hit_2, severing_hit_3, severing_hit_4, surge_hit_1, twofold_hit2, yuta_hit_1, yuta_metal_hit_1, yuta_metal_hit_2, yuta_metal_hit_3, zero_two_barrage, zero_two_hit_1, zero_two_hit_2, zero_two_hit_3
+- 37-hitspunches by qubodup  <https://opengameart.org/content/37-hitspunches>
+    used in: awaken_grab, block_1, block_2, block_3, elbow_barrage, fakeout_hit, ground_impact_1, lucky_final, resolute_slash, rika_throw_start, ryu_dessert_long_hit, ryu_final_hit_1, surge_hit_1, yuta_hit_2
+- 40 CC0 water / splash / slime SFX by rubberduck  <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>
+    used in: ko_guy_splat_1, ko_guy_splat_2, ko_guy_splat_3, ko_guy_splat_4
+- 75-cc0-breaking-falling-hit-sfx by rubberduck  <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>
+    used in: aml_glass, aml_sword_ground_1, aml_sword_ground_2, aml_sword_ground_3, ball_ricochet_1, ball_ricochet_2, ball_ricochet_3, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, blue_cast_1, blue_cast_2, blue_collapse, blue_hum_1, blue_hum_2, blue_spawn_1, blue_spawn_2, clash_perfect, crushing_charge, cursed_strikes_slide, fakeout_burst, finisher, ground_impact_1, guard_break, jackpot_heal, kokusen, manji_slam, max_blue_absorb, max_blue_collapse, max_blue_hum_1, max_blue_hum_2, max_blue_wind, max_red_charge, max_red_fire, purple_form, purple_fusion, red_amplified, red_charge, red_compress, red_fire_1, red_fire_2, red_max_blackflash, rika_launch, rough_air, rough_impact, rush_slam, rushdown_grab, ryu_dessert_slide, ryu_dessert_start, ryu_granite_charge, ryu_noidea_start, ryu_ult_fire, teleport_in, unlimited_purple_start, zero_two_boost_2
 - 8 wet squish, slurp impacts by qubodup  <https://opengameart.org/content/8-wet-squish-slurp-impacts>
-    used in: rush_break, severing_hit_4
+    used in: mahito_beast_1, mahito_beast_3, mahito_burst, mahito_change, mahito_keep, mahito_mark_1, mahito_mark_2, mahito_reach, mahito_squish_1, mahito_squish_2, mahito_squish_3, mahito_touch_1, mahito_touch_2, rush_break, severing_hit_4
+- 80 CC0 creature SFX by rubberduck  <https://opengameart.org/content/80-cc0-creature-sfx>
+    used in: ko_guy_chew_1, ko_guy_chew_2, ko_guy_chew_3, ko_guy_hurt_1, ko_guy_hurt_2, ko_guy_hurt_3, ko_guy_hurt_4, ko_guy_scream_2, ko_guy_spit_1, ko_guy_spit_2
 - Air Woosh Move by almitory  <https://opengameart.org/content/air-woosh-move>
     used in: second_wind_dash, teleport, teleport_out
+- air-whoosh by pyranostudios  <https://opengameart.org/content/air-whoosh>
+    used in: blue_cast_1, blue_cast_2, blue_collapse, blue_spawn_1, blue_spawn_2, max_blue_absorb, max_blue_collapse, max_blue_wind, max_charge, max_red_fire, red_fire_1, red_fire_2, zero_two_slowdown
 - Battle at sea by thimras  <https://opengameart.org/content/battle-at-sea>
-    used in: elbow_hit, open_explode, purple_end, unlimited_purple_explode, yuta_heavy_hit, yuta_slam
+    used in: black_flash_1, black_flash_2, black_flash_heavy, clash_win, elbow_hit, finisher, jacobs_ladder, max_blue_absorb, max_blue_collapse, open_explode, purple_end, red_max_blackflash, unlimited_purple_explode, unlimited_purple_start, yuta_heavy_hit, yuta_slam
 - Battle Sound Effects by ogrebane  <https://opengameart.org/content/battle-sound-effects>
     used in: overwhelm_fist_2, twofold_swing1
+- battle-at-sea by thimras  <https://opengameart.org/content/battle-at-sea>
+    used in: aml_glass, awaken_grab, black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, blue_collapse, blue_spawn_1, blue_spawn_2, clash_start, clash_win, fakeout_burst, finisher, jacobs_ladder, kokusen, max_blue_absorb, max_blue_collapse, max_charge, max_red_fire, purple_fusion, red_amplified, red_compress, red_fire_1, red_fire_2, red_max_blackflash, resolute_bf_finish, rika_launch, rika_throw_finish, rough_impact, rush_slam, rush_start, ryu_dessert_long_hit, ryu_invited_full_charge, ryu_ult_fire
 - Cannon fire by thimras  <https://opengameart.org/content/cannon-fire>
     used in: outburst_hit
 - Cannon hit by thimras  <https://opengameart.org/content/cannon-hit>
     used in: crushing_impact, cursed_strikes_impact, ryu_after_slam
 - Cannon hit wall by thimras  <https://opengameart.org/content/cannon-hit-wall>
     used in: ground_impact_4
+- Cicada sounds by syncopika  <https://opengameart.org/content/cicada-sounds>
+    used in: ko_guy_buzz_1, ko_guy_buzz_2, ko_guy_buzz_3
 - Dark Ambiences by ogrebane  <https://opengameart.org/content/dark-ambiences>
     used in: aml_mini_fly
+- Deep Bone Crack/Break SFX by zane-little-music  <https://opengameart.org/content/deep-bone-crackbreak-sfx>
+    used in: mahito_change, mahito_touch_1, mahito_touch_2
+- earthquake-and-open-sesame by mieki256  <https://opengameart.org/content/earthquake-and-open-sesame>
+    used in: blue_hum_1, blue_hum_2, crushing_charge, heavy_charge, max_blue_hum_1, max_blue_hum_2, max_charge, max_red_charge, purple_form, purple_fusion, red_charge, rika_summon, rough_charge, ryu_granite_charge, ryu_noidea_start, ryu_ult_fire, unlimited_purple_start
+- electricity-game-sound-pack by faxcorp  <https://opengameart.org/content/electricity-game-sound-pack>
+    used in: black_flash_1, black_flash_2, black_flash_chain, black_flash_heavy, black_flash_windup, clash_miss, clash_start, crushing_charge, divergent_charge, fakeout_burst, kokusen, max_red_charge, no_energy, purple_form, purple_fusion, red_charge, red_compress, red_max_blackflash, resolute_bf_finish, rough_air, rough_charge, rough_impact, ryu_granite_charge, ryu_invited_full_charge, ryu_ult_fire, surge_dash, unlimited_purple_start
+- Evil Laugh by antumdeluge  <https://opengameart.org/content/evil-laugh>
+    used in: bearer_laugh
 - Fantasy Weapons and Apparel SFX Library by vehicle  <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library>
     used in: outburst_swing, yuta_swing_2, yuta_swing_3
+- fantasy-weapons-and-apparel-sfx-library by vehicle  <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library>
+    used in: aml_pickup, aml_run_slash, aml_sword_ground_1, aml_sword_ground_2, aml_sword_ground_3, dismantle_finish, dismantle_spin, fakeout_swing, outburst_parry, parry, resolute_grab, resolute_slash, resolute_swing, severing_swing_1, severing_swing_2, severing_swing_3, yuta_hit_up, yuta_swing_1, yuta_swing_4
 - Fire Staff Sound Effects by legit-audio  <https://opengameart.org/content/fire-staff-sound-effects>
     used in: elbow_teleport
 - Fireball by diligentcircle  <https://opengameart.org/content/fireball-1>
-    used in: cursed_strikes_start
+    used in: cursed_strikes_start, open_arrow, open_clap, open_hands, open_idle
 - flash bang sound by teeeece  <https://opengameart.org/content/flash-bang-sound>
     used in: purple_collision
+- Fleshy Bone Break/Snap SFX by zane-little-music  <https://opengameart.org/content/fleshy-bone-breaksnap-sfx>
+    used in: dismantle_finish, mahito_burst, mahito_change, mahito_keep
+- Grasshopper by AntumDeluge (recorded by straget)  <https://opengameart.org/content/grasshopper>
+    used in: ko_guy_rasp
 - Heartbeat sounds by bart  <https://opengameart.org/content/heartbeat-sounds>
     used in: infinity_hold, infinity_on
+- Heavy Boss Battle 1 by mintodog  <https://opengameart.org/content/heavy-boss-battle-1>
+    used in: bearer_music_open
+- Heavy Boss Battle 2 by mintodog  <https://opengameart.org/content/heavy-boss-battle-2>
+    used in: bearer_music_cold
+- Insect or Alien Scream by qubodup  <https://opengameart.org/content/insect-or-alien-scream>
+    used in: ko_guy_scream_1
+- Insect sounds by fvcalderan  <https://opengameart.org/content/insect-sounds>
+    used in: ko_guy_chitter_1, ko_guy_chitter_2, ko_guy_chitter_3, ko_guy_chitter_4, ko_guy_chitter_5, ko_guy_chitter_6
+- Menacing Otherworld by ruskerdax  <https://opengameart.org/content/menacing-otherworld>
+    used in: bearer_music_play
+- metal-impact-sounds by bmaczero  <https://opengameart.org/content/metal-impact-sounds>
+    used in: awaken_grab, ball_hit, ball_ricochet_1, ball_ricochet_2, ball_ricochet_3, ball_throw, door_block, finisher, gamble_miss, jackpot, jacobs_ladder, resolute_bf_finish, rhythm_tick, ryu_invited_full_charge, yuta_metal_hit_3
 - Muffled Distant Explosion by nenadsimic  <https://opengameart.org/content/muffled-distant-explosion>
-    used in: infinity_off, infinity_ripple
+    used in: blue_collapse, blue_spawn_1, blue_spawn_2, infinity_off, infinity_ripple
 - RPG Sound Pack by artisticdude  <https://opengameart.org/content/rpg-sound-pack>
     used in: crushing_fist, ground_impact_4, overwhelm_fist, swing, twofold_swing2
+- sound-effects-pack by owlishmedia  <https://opengameart.org/content/sound-effects-pack>
+    used in: aml_pickup, aml_run_slash, ball_throw, clash_beat, clash_countdown, clash_hit_1, clash_perfect, clash_win, cursed_strikes_slide, dash_1, dash_2, fever_rush, gamble_miss, gamble_riichi, gamble_signal, gamble_spin, gamble_stop, heavy_charge, jackpot, jackpot_end, jackpot_heal, jacobs_ladder, manji_dodge, manji_startup, no_energy, open_arrow, open_clap, open_hands, open_idle, rhythm_beat, rika_haymaker, rika_move, rika_summon, rika_throw_start, rough_charge, rough_impact, rushdown_grab, rushdown_rush, ryu_comb, ryu_dessert_slide, ryu_dodge_1, ryu_dodge_2, ryu_noidea_hit, ryu_noidea_start, ryu_sweet, ryu_sweet_comb, ryu_unsat_dash, ryu_weave_1, ryu_weave_2, second_wind_grab, shutter_divide, shutter_slam, side_dash_1, side_dash_2, surge_appear, true_love_arm, veilstep, zero_two_breathe, zero_two_slowdown
 - Space Laser by bart  <https://opengameart.org/content/space-laser>
     used in: hit_heavy, open_fire, outburst_explosion, purple_collision, ripple_bomb, ryu_dessert_dash, ryu_dessert_final, ryu_dessert_impact, ryu_final_hit_2, ryu_granite_fire, ryu_granite_fire_hard, ryu_helping_air_2, ryu_helping_start, ryu_invited_charge, ryu_invited_dash, ryu_noidea_hit_1, surge_hit_2
+- steam-release-sounds by bart  <https://opengameart.org/content/steam-release-sounds>
+    used in: ryu_recovery
+- storm-arwen-2022 by tsorthan-grove  <https://opengameart.org/content/storm-arwen-2022>
+    used in: aml_run_slash, awaken_grab, clash_win, cursed_strikes_slide, divergent_charge, elbow_barrage, face_grater_throw, fever_rush, heavy_charge, jackpot_heal, jacobs_ladder, lucky_final, max_blue_hum_1, max_blue_hum_2, max_blue_wind, max_red_charge, open_arrow, open_idle, outburst_parry, overwhelm_swing, rika_haymaker, rika_launch, rika_move, rika_summon, rika_throw_finish, rika_throw_start, rough_air, rush_start, rushdown_rush, ryu_after_dash, ryu_after_swing, ryu_dessert_long_hit, ryu_final_hit_1, ryu_invited_full_charge, ryu_ult_fire, ryu_unsat_dash, second_wind_grab, surge_dash, surge_hit_1, yuta_hit_up, zero_two_barrage, zero_two_boost_1, zero_two_boost_2
+- swish-bamboo-stick-weapon-swhoshes by qubodup  <https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes>
+    used in: aml_run_slash, ball_throw, black_flash_windup, block_1, block_2, block_3, cursed_strikes_spin, dash_1, dash_2, dismantle_finish, dismantle_spin, face_grater_throw, fakeout_swing, fever_hit, fever_kick, guard_break, manji_dodge, manji_slam, manji_startup, manji_swing, overwhelm_swing, parry, resolute_grab, resolute_swing, rika_haymaker, rika_move, rika_throw_finish, rushdown_grab, ryu_after_dash, ryu_after_swing, ryu_dessert_start, ryu_dodge_1, ryu_dodge_2, ryu_helping_air, ryu_sweet, ryu_unsat_dash, ryu_weave_1, ryu_weave_2, severing_swing_1, severing_swing_2, severing_swing_3, side_dash_1, side_dash_2, surge_appear, surge_dash, surge_vanish, teleport_in, veilstep, yuta_swing_1, yuta_swing_4, zero_two_hit_1
 - Swishes Sound Pack by artisticdude  <https://opengameart.org/content/swishes-sound-pack>
-    used in: swing_heavy
+    used in: mahito_reach, swing_heavy
 - Tiny Naval Battle Sounds Set by qubodup  <https://opengameart.org/content/tiny-naval-battle-sounds-set>
     used in: aml_clairvoyance, aml_dismantle, divergent, open_explode, purple_fire, purple_travel, resolute_bf_land, rush_hit, ryu_after_hit, ryu_dessert_hit, ryu_helping_hit, ryu_invited_hit, ryu_invited_power_dash, surge_hit_3, tlb_small
+- tree-creaking by antumdeluge  <https://opengameart.org/content/tree-creaking>
+    used in: open_arrow
+- Undead Moans by antumdeluge  <https://opengameart.org/content/undead-moans>
+    used in: mahito_beast_1, mahito_beast_2, mahito_beast_3, mahito_change
+- underwater-or-space-engine-rumble by gmason  <https://opengameart.org/content/underwater-or-space-engine-rumble>
+    used in: blue_cast_1, blue_cast_2, blue_hum_1, blue_hum_2, divergent_charge, max_blue_hum_1, max_blue_hum_2, purple_form, rika_haymaker, ryu_granite_charge, unlimited_purple_start
+- various-sound-effects-0 by spring-spring  <https://opengameart.org/content/various-sound-effects-0>
+    used in: blue_spawn_1, blue_spawn_2, ground_impact_1, manji_slam, max_blue_absorb, max_charge, red_amplified, rough_air, rush_slam, unlimited_purple_start
 
-159 sounds play Minecraft's own sounds (not shipped in this jar).
+3 sounds play Minecraft's own sounds (not shipped in this jar).
 46 domain expansion, theme and voice clips are earlier recordings kept by the author and are not covered by the licence above.
 Other sounds are synthesised by the mod's own tools (tools/gen_*.py).

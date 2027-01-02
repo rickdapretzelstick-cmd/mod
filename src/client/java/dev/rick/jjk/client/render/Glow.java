@@ -81,6 +81,11 @@ public final class Glow {
         return new Key(buf);
     }
 
+    /** What cubes are written to: marked, while {@link #key} is on. */
+    static VertexConsumer marked(VertexConsumer buf) {
+        return key ? keyed(buf) : buf;
+    }
+
     private record Key(VertexConsumer out) implements VertexConsumer {
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
@@ -237,6 +242,10 @@ public final class Glow {
      * is solid all over; a soft glow must never write depth (see {@link #ADDITIVE}).
      */
     public static void solidCore(SubmitNodeCollector c, PoseStack ps, float radius, float r, float g, float b, float alpha, Vector3f toCamera) {
+        if (Cubes.on()) {
+            Cubes.ball(c, ps, radius, r, g, b, alpha * insideFade(ps, radius));
+            return;
+        }
         final int lat = 10, lon = 18;
         float a = alpha * insideFade(ps, radius);
         Vector3f cam = new Vector3f(toCamera).normalize();
@@ -255,6 +264,11 @@ public final class Glow {
     }
 
     public static void sphere(SubmitNodeCollector c, PoseStack ps, float radius, float r, float g, float b, float alpha, Vector3f toCamera, boolean rim) {
+        if (Cubes.on()) {
+            if (rim) Cubes.bubble(c, ps, radius, r, g, b, alpha, toCamera);
+            else Cubes.ball(c, ps, radius, r, g, b, alpha * insideFade(ps, radius) * 0.8f);
+            return;
+        }
         final int lat = 10, lon = 18;
         float a = alpha * insideFade(ps, radius);
         Vector3f cam = new Vector3f(toCamera).normalize();
@@ -292,6 +306,10 @@ public final class Glow {
 
     /** Camera-facing disc, bright in the middle and fading to nothing at {@code radius}. */
     public static void halo(SubmitNodeCollector c, PoseStack ps, Quaternionf cameraOrientation, float radius, float r, float g, float b, float alpha) {
+        if (Cubes.on()) {
+            Cubes.halo(c, ps, radius, r, g, b, alpha * insideFade(ps, radius));
+            return;
+        }
         float a = alpha * insideFade(ps, radius);
         ps.pushPose();
         ps.rotate(cameraOrientation);
@@ -310,6 +328,10 @@ public final class Glow {
 
     /** Part of a flat ring in the XZ plane, from straight ahead of -Z round, soft on both edges. */
     public static void arc(SubmitNodeCollector c, PoseStack ps, float radius, float width, float part, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.ring(c, ps, radius, width, -Mth.HALF_PI, part, r, g, b, a, true);
+            return;
+        }
         final int seg = Math.max(1, Math.round(48 * part));
         if (part <= 0.001f) return;
         submit(c, ps, (pose, buf) -> {
@@ -329,6 +351,10 @@ public final class Glow {
 
     /** A hard stroke on the ground from (x0, z0) to (x1, z1). */
     public static void quad(SubmitNodeCollector c, PoseStack ps, float x0, float z0, float x1, float z1, float half, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.path(c, ps, new Vector3f[] {new Vector3f(x0, 0.01f, z0), new Vector3f(x1, 0.01f, z1)}, new float[] {half, half}, new float[] {a, a}, r, g, b, false);
+            return;
+        }
         float dx = x1 - x0, dz = z1 - z0, l = Math.max(1e-4f, Mth.sqrt(dx * dx + dz * dz));
         float px = -dz / l * half, pz = dx / l * half;
         submit(c, ps, (pose, buf) -> {
@@ -341,6 +367,10 @@ public final class Glow {
 
     /** A sliver of light standing on the ground at (x, z), drawn to a point. */
     public static void blade(SubmitNodeCollector c, PoseStack ps, float x, float z, float height, float half, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.path(c, ps, new Vector3f[] {new Vector3f(x, 0, z), new Vector3f(x, height, z)}, new float[] {half, half * 0.3f}, new float[] {a, 0.1f * a}, r, g, b, true);
+            return;
+        }
         submit(c, ps, (pose, buf) -> {
             for (int k = 0; k < 2; k++) {
                 float wx = k == 0 ? half : 0, wz = k == 0 ? 0 : half;
@@ -354,6 +384,10 @@ public final class Glow {
 
     /** Flat ring band in the XZ plane of the current pose, soft on both edges. */
     public static void ring(SubmitNodeCollector c, PoseStack ps, float radius, float width, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.ring(c, ps, radius, width, 0, 1, r, g, b, a, true);
+            return;
+        }
         final int seg = 40;
         float inner = radius - width / 2, outer = radius + width / 2;
         submit(c, ps, (pose, buf) -> {
@@ -378,6 +412,11 @@ public final class Glow {
      * Additive light can't draw black; this can (Sukuna's slashes have black cores).
      */
     public static void darkBeam(SubmitNodeCollector c, PoseStack ps, float length, float width, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            float cut = Math.min(0.4f, Math.min(length * 0.15f, width * 6) / Math.max(1e-3f, length));
+            Cubes.line(c, ps, length, width, r, g, b, t -> a * Math.min(1, Math.min(t, 1 - t) / cut), true);
+            return;
+        }
         c.submitCustomGeometry(ps, INK, (pose, buf) -> {
             for (int k = 0; k < 2; k++) {
                 float wx = k == 0 ? width : 0, wy = k == 0 ? 0 : width;
@@ -397,6 +436,10 @@ public final class Glow {
 
     /** A glowing beam from the origin along +Z of the current pose, as two crossed soft quads. */
     public static void beam(SubmitNodeCollector c, PoseStack ps, float length, float width, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.line(c, ps, length, width, r, g, b, t -> a * Math.max(r, Math.max(g, b)) * (1 - t), Math.min(r, Math.min(g, b)) > 0.88f);
+            return;
+        }
         submit(c, ps, (pose, buf) -> {
             for (int k = 0; k < 2; k++) {
                 float wx = k == 0 ? width : 0, wy = k == 0 ? 0 : width;
@@ -418,6 +461,21 @@ public final class Glow {
      */
     public static void spiral(SubmitNodeCollector c, PoseStack ps, int arms, float rOuter, float rInner, float turns, float width,
                               float r, float g, float b, float a, float phase) {
+        if (Cubes.on()) {
+            final int n = 22;
+            for (int arm = 0; arm < arms; arm++) {
+                Vector3f[] pts = new Vector3f[n];
+                float[] w = new float[n], al = new float[n];
+                for (int i = 0; i < n; i++) {
+                    float t = i / (n - 1f), rad = rOuter * (float) Math.pow(rInner / rOuter, t), an = phase + Mth.TWO_PI * arm / arms + t * turns * Mth.TWO_PI;
+                    pts[i] = new Vector3f(Mth.cos(an) * rad, 0, Mth.sin(an) * rad);
+                    w[i] = width * (1 - t * 0.6f);
+                    al[i] = a * (0.15f + 0.85f * t);
+                }
+                Cubes.path(c, ps, pts, w, al, r, g, b, true);
+            }
+            return;
+        }
         final int steps = 28;
         submit(c, ps, (pose, buf) -> {
             for (int arm = 0; arm < arms; arm++) {
@@ -466,6 +524,10 @@ public final class Glow {
      */
     public static void sweep(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] base, Vector3f[] tip, float[] alphas, float baseShare,
                              float r, float g, float b) {
+        if (Cubes.on()) {
+            if (base.length > 1) Cubes.swept(c, ps, base, tip, alphas, r, g, b);
+            return;
+        }
         if (base.length < 2) return;
         submit(c, ps, (pose, buf) -> {
             for (int i = 0; i + 1 < base.length; i++) {
@@ -491,6 +553,20 @@ public final class Glow {
      */
     static void streaks(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] tail, Vector3f[] head, float[] width, float[][] col,
                         boolean solid) {
+        if (Cubes.on()) {
+            Cubes.draw(c, ps, pen -> {
+                for (int i = 0; i < head.length; i++) {
+                    if (width[i] <= 0) continue;
+                    float[] k = col[i];
+                    int rgb = Cubes.rgb(k[0], k[1], k[2]);
+                    for (int j = 0; j < 3; j++) {
+                        Vector3f p = new Vector3f(head[i]).lerp(tail[i], j / 3f);
+                        pen.cube(p.x, p.y, p.z, width[i] * (1 - j * 0.3f) * Mth.sqrt(Mth.clamp(k[3], 0, 1)), rgb);
+                    }
+                }
+            });
+            return;
+        }
         Vector3f cam = cameraLocal(ps);
         SubmitNodeCollector.CustomGeometryRenderer geo = (pose, buf) -> {
             for (int i = 0; i < head.length; i++) {
@@ -521,6 +597,10 @@ public final class Glow {
      * middle, feathered to its edges. Each point has its own half-width and brightness, so a ribbon can taper and fade.
      */
     public static void ribbon(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float[] alphas, float r, float g, float b) {
+        if (Cubes.on()) {
+            Cubes.path(c, ps, pts, widths, alphas, r, g, b, true);
+            return;
+        }
         if (pts.length < 2) return;
         Vector3f cam = cameraLocal(ps);
         Vector3f[] side = new Vector3f[pts.length];
@@ -552,6 +632,10 @@ public final class Glow {
      * {@code solid} share of each half-width, feathered to nothing at its edge. Black lightning's core and its crimson rim.
      */
     public static void inkBand(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float solid, float r, float g, float b, float[] alphas) {
+        if (Cubes.on()) {
+            Cubes.path(c, ps, pts, widths, alphas, r, g, b, false);
+            return;
+        }
         if (pts.length < 2) return;
         Vector3f cam = cameraLocal(ps);
         Vector3f[] side = new Vector3f[pts.length];
@@ -599,6 +683,10 @@ public final class Glow {
      * feathered to nothing at its edge: alpha-blended (a mark in the earth), or added as light.
      */
     public static void groundBand(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float[] widths, float solid, float r, float g, float b, float[] alphas, boolean light) {
+        if (Cubes.on()) {
+            Cubes.path(c, ps, pts, widths, alphas, r, g, b, light);
+            return;
+        }
         if (pts.length < 2) return;
         Vector3f[] side = new Vector3f[pts.length];
         for (int i = 0; i < pts.length; i++) {
@@ -655,6 +743,10 @@ public final class Glow {
     }
 
     private static void inkChannel(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float[] core, float[] rim, float alpha) {
+        if (Cubes.on()) {
+            Cubes.lightning(c, ps, pts, width, core, rim, alpha);
+            return;
+        }
         int n = pts.length;
         float[] wr = new float[n], wc = new float[n], a = new float[n], ar = new float[n];
         for (int i = 0; i < n; i++) {
@@ -695,6 +787,10 @@ public final class Glow {
      * its middle and feathered at both edges. The pressure rings of a punch, a shockwave's front.
      */
     public static void inkRing(SubmitNodeCollector c, PoseStack ps, float radius, float width, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.ring(c, ps, radius, width * 1.4f, 0, 1, r, g, b, a, false);
+            return;
+        }
         final int n = 48;
         float in = Math.max(0, radius - width), mid0 = Math.max(0, radius - width * 0.35f), mid1 = radius + width * 0.35f, out = radius + width;
         c.submitCustomGeometry(ps, INK, (pose, buf) -> {
@@ -723,6 +819,10 @@ public final class Glow {
      * amount, from {@code seed}). Alpha-blended, both sides.
      */
     public static void airRing(SubmitNodeCollector c, PoseStack ps, float radius, float width, float r, float g, float b, float alpha, long seed) {
+        if (Cubes.on()) {
+            Cubes.ring(c, ps, radius, width * 1.6f, (seed & 7) * 0.8f, 1, r, g, b, alpha * 0.7f, false);
+            return;
+        }
         final int n = 40;
         java.util.Random rnd = new java.util.Random(seed);
         float[] reach = new float[n + 1];
@@ -794,6 +894,10 @@ public final class Glow {
     }
 
     private static void channel(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float r, float g, float b, float alpha) {
+        if (Cubes.on()) {
+            Cubes.lightning(c, ps, pts, width * 0.6f, new float[] {1f, 1f, 1f}, new float[] {r, g, b}, alpha);
+            return;
+        }
         float[] w = new float[pts.length], a = new float[pts.length], wc = new float[pts.length];
         for (int i = 0; i < pts.length; i++) {
             float t = (float) i / (pts.length - 1);
@@ -832,6 +936,10 @@ public final class Glow {
      */
     public static void inkBlob(SubmitNodeCollector c, PoseStack ps, Quaternionf camRot, float radius, float r, float g, float b, float alpha,
                                long seed, float time) {
+        if (Cubes.on()) {
+            Cubes.cloud(c, ps, radius, r, g, b, alpha * insideFade(ps, radius), seed, time);
+            return;
+        }
         java.util.Random rnd = new java.util.Random(seed);
         float s1 = rnd.nextFloat() * 10, s2 = rnd.nextFloat() * 10, s3 = rnd.nextFloat() * 10;
         float a = alpha * insideFade(ps, radius);
@@ -869,6 +977,14 @@ public final class Glow {
      */
     public static void inkRing(SubmitNodeCollector c, PoseStack ps, Quaternionf camRot, float inner, float outer, float r, float g, float b,
                                float alpha, long seed, float time) {
+        if (Cubes.on()) {
+            ps.pushPose();
+            ps.rotate(camRot);
+            ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(90));
+            Cubes.ring(c, ps, (inner + outer) / 2, outer - inner, time * 0.05f, 1, r, g, b, alpha * insideFade(ps, outer), false);
+            ps.popPose();
+            return;
+        }
         java.util.Random rnd = new java.util.Random(seed);
         float s1 = rnd.nextFloat() * 10, s2 = rnd.nextFloat() * 10, s3 = rnd.nextFloat() * 10;
         float a = alpha * insideFade(ps, outer);
@@ -905,6 +1021,10 @@ public final class Glow {
      * shoved outward or dragged in), where {@link #sphere} with {@code rim} is a soft, wide glassy rim.
      */
     public static void shell(SubmitNodeCollector c, PoseStack ps, float radius, float r, float g, float b, float alpha, Vector3f toCamera) {
+        if (Cubes.on()) {
+            Cubes.bubble(c, ps, radius, r, g, b, alpha, toCamera);
+            return;
+        }
         final int lat = 16, lon = 32;
         float a = alpha * insideFade(ps, radius);
         Vector3f cam = new Vector3f(toCamera).normalize();
@@ -932,6 +1052,11 @@ public final class Glow {
 
     /** {@link #sphere}, alpha-blended instead of added: a dark mass or a dark shell (with {@code rim}) that shows on anything. */
     public static void inkSphere(SubmitNodeCollector c, PoseStack ps, float radius, float r, float g, float b, float alpha, Vector3f toCamera, boolean rim) {
+        if (Cubes.on()) {
+            if (rim) Cubes.bubble(c, ps, radius, Math.max(r, 0.02f), g, b, alpha * 4, toCamera);
+            else Cubes.ball(c, ps, radius, r, g, b, alpha * insideFade(ps, radius));
+            return;
+        }
         final int lat = 14, lon = 26;
         float a = alpha * insideFade(ps, radius);
         Vector3f cam = new Vector3f(toCamera).normalize();
@@ -952,6 +1077,12 @@ public final class Glow {
     /** Layered energy orb: white-hot core, colored body, soft outer glow, halo. */
     public static void orb(SubmitNodeCollector c, PoseStack ps, Quaternionf camOrientation, Vector3f toCamera, float radius, float[] color,
                            float intensity) {
+        if (Cubes.on()) {
+            Cubes.ball(c, ps, radius * 0.72f, 1f, 1f, 1f, Math.min(1, 1.2f * intensity));
+            Cubes.ball(c, ps, radius, color[0], color[1], color[2], 0.62f * Math.min(1, intensity));
+            Cubes.halo(c, ps, radius * 2.4f, color[0], color[1], color[2], 0.3f * intensity);
+            return;
+        }
         sphere(c, ps, radius * 0.45f, 1f, 1f, 1f, 0.9f * intensity, toCamera, false);
         sphere(c, ps, radius, color[0], color[1], color[2], 0.75f * intensity, toCamera, false);
         sphere(c, ps, radius * 1.6f, color[0], color[1], color[2], 0.25f * intensity, toCamera, false);
@@ -979,6 +1110,10 @@ public final class Glow {
      */
     public static void tube(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f u, Vector3f v, float length, Radius radius,
                             int rings, int sides, float r, float g, float b, float a, Vector3f cam, float edge, boolean solid) {
+        if (Cubes.on()) {
+            Cubes.prism(c, ps, n, u, v, 0, length, radius, s -> 1, null, r, g, b, a);
+            return;
+        }
         if (length <= 0.01f || a <= 0.003f) return;
         SubmitNodeCollector.CustomGeometryRenderer geo = (pose, buf) -> {
             float[][] px = new float[rings + 1][], py = new float[rings + 1][], pz = new float[rings + 1][], al = new float[rings + 1][];
@@ -1020,6 +1155,10 @@ public final class Glow {
     /** A dark (alpha-blended) band wrapped round a beam, {@code from} to {@code to} along it at radius {@code rad}. */
     public static void inkBand(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f u, Vector3f v, float from, float to, float rad,
                                int sides, float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            Cubes.prism(c, ps, n, u, v, from, to, s -> rad, s -> 1, null, Math.max(r, 0.05f), g, b, 1);
+            return;
+        }
         if (rad <= 0.02f || a <= 0.01f) return;
         c.submitCustomGeometry(ps, INK, (pose, buf) -> {
             for (int j = 0; j < sides; j++) {
@@ -1042,6 +1181,16 @@ public final class Glow {
 
     /** A glowing strip through {@code pts} (relative to the pose), always turned to face {@code cam}: arcs and spirals. */
     public static void strip(SubmitNodeCollector c, PoseStack ps, Vector3f[] pts, float width, float r, float g, float b, float a, Vector3f cam) {
+        if (Cubes.on()) {
+            if (pts.length < 2 || a <= 0.003f) return;
+            float[] w = new float[pts.length], al = new float[pts.length];
+            for (int i = 0; i < pts.length; i++) {
+                w[i] = width;
+                al[i] = a * Mth.sin(Mth.PI * i / (pts.length - 1));
+            }
+            Cubes.path(c, ps, pts, w, al, r, g, b, true);
+            return;
+        }
         if (pts.length < 2 || a <= 0.003f) return;
         submit(c, ps, (pose, buf) -> {
             // One edge direction for each point, shared by the two pieces that meet there: with one for each piece, every bend was a crack.
@@ -1099,6 +1248,10 @@ public final class Glow {
      */
     public static void prism(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f u, Vector3f v, float from, float to, Radius half, Shade shade,
                              int rings, float r, float g, float b, float a, Vector3f cam, float edge, boolean solid) {
+        if (Cubes.on()) {
+            if (to - from > 0.01f && a > 0.003f) Cubes.prism(c, ps, n, u, v, from, to, half, shade, bend, r, g, b, a);
+            return;
+        }
         final Bend way = bend;
         if (to - from <= 0.01f || a <= 0.003f) return;
         // The four faces: their outward normals, and the two corners each spans (as multiples of u and v).
@@ -1155,6 +1308,8 @@ public final class Glow {
      */
     public static void slice(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f u, Vector3f v, float s, float half, float r, float g, float b,
                              float a, float centre) {
+        // (A beam of cubes is filled already.)
+        if (Cubes.on()) return;
         if (half <= 0.01f || a <= 0.003f) return;
         submit(c, ps, (pose, buf) -> {
             float cx = n.x * s, cy = n.y * s, cz = n.z * s;
@@ -1182,6 +1337,20 @@ public final class Glow {
     /** A square outline frame (a shock front, a flare) at {@code s} along {@code n}, {@code half} out, {@code width} thick. */
     public static void squareRing(SubmitNodeCollector c, PoseStack ps, Vector3f n, Vector3f u, Vector3f v, float s, float half, float width, float spin,
                                   float r, float g, float b, float a) {
+        if (Cubes.on()) {
+            float cs = Mth.cos(spin), sn = Mth.sin(spin);
+            Vector3f uu = new Vector3f(u).mul(cs).add(new Vector3f(v).mul(sn)), vv = new Vector3f(v).mul(cs).sub(new Vector3f(u).mul(sn));
+            Vector3f[] pts = new Vector3f[5];
+            float[] w = new float[5], al = new float[5];
+            for (int i = 0; i < 5; i++) {
+                float p = i % 4 == 0 || i == 3 ? 1 : -1, q = i % 4 < 2 ? 1 : -1;
+                pts[i] = new Vector3f(n).mul(s).add(new Vector3f(uu).mul(p * half)).add(new Vector3f(vv).mul(q * half));
+                w[i] = width * 0.5f;
+                al[i] = a;
+            }
+            Cubes.path(c, ps, pts, w, al, r, g, b, true);
+            return;
+        }
         if (half <= 0.01f || a <= 0.003f) return;
         float cs = Mth.cos(spin), sn = Mth.sin(spin);
         Vector3f uu = new Vector3f(u).mul(cs).add(new Vector3f(v).mul(sn)), vv = new Vector3f(v).mul(cs).sub(new Vector3f(u).mul(sn));

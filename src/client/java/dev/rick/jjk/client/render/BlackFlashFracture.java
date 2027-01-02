@@ -2,6 +2,7 @@ package dev.rick.jjk.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -41,7 +42,14 @@ public final class BlackFlashFracture {
         }
     }
 
-    private record Fracture(Vec3 at, List<Branch> branches, float reach, float scale, boolean lethal, long start, long seed) {}
+    private record Fracture(Vec3 at, List<Branch> branches, float reach, float scale, boolean lethal, long start, long seed,
+                            Held held) {}
+
+    /** How it stands in the world once cubes have drawn it: facing whoever saw it first, and no bigger than they had room for. */
+    private static final class Held {
+        Quaternionf facing;
+        float size;
+    }
 
     private static final List<Fracture> ACTIVE = new ArrayList<>();
 
@@ -96,7 +104,7 @@ public final class BlackFlashFracture {
         }
         float reach = 0;
         for (Branch b : out) reach = Math.max(reach, b.end());
-        ACTIVE.add(new Fracture(at, out, reach, s, lethal, now, seed));
+        ACTIVE.add(new Fracture(at, out, reach, s, lethal, now, seed, new Held()));
     }
 
     /** A fracture from (x, y) heading {@code ang}: a jagged walk, thick at its root and tapering, throwing off branches. */
@@ -179,6 +187,10 @@ public final class BlackFlashFracture {
         }
         float hot = after < grow + hold ? 1f : 1 - collapseT;
 
+        if (Cubes.on()) {
+            cubes(c, ps, cam, camRot, f, age, spread, thin, hot, now);
+            return;
+        }
         ps.pushPose();
         Vec3 rel = f.at.subtract(cam);
         double d = rel.length();
@@ -258,6 +270,78 @@ public final class BlackFlashFracture {
                 Glow.inkBand(c, ps, p, rimW, 0.55f, RED[0] * 0.9f, RED[1], RED[2], a);
                 Glow.inkBand(c, ps, p, w, 0.8f, 0.01f, 0.005f, 0.012f, a);
             }
+        }
+        ps.popPose();
+    }
+
+    /**
+     * The fracture out of cubes. It stands in the world, turned to whoever saw it break, and each crack leans its own way out of
+     * the flat, so it has a front and a back. Black cubes on one grid, a skin of crimson wherever the black ends, and here and
+     * there, never twice in the same place, one burning white. It goes cube by cube from the tips in.
+     */
+    private static void cubes(SubmitNodeCollector c, PoseStack ps, Vec3 cam, Quaternionf camRot, Fracture f, float age, float spread, float thin, float hot, long now) {
+        Vec3 rel = f.at.subtract(cam);
+        double d = rel.length();
+        if (f.held.facing == null) {
+            f.held.facing = new Quaternionf(camRot);
+            f.held.size = (float) Mth.clamp(0.8 * Math.max(0.4, d) / Math.max(0.1, f.reach), 0.2, 1.0);
+        }
+        float near = f.held.size, s = f.scale, cell = Mth.clamp(0.1f * s * near, 0.03f, 0.16f);
+        ps.pushPose();
+        ps.translate(rel.x, rel.y, rel.z);
+        ps.rotate(f.held.facing);
+        // The blow itself: a white-hot lump for an instant, thrown open into crimson.
+        float k = 1 - age / 5f;
+        if (k > 0) {
+            Cubes.draw(c, ps, pen -> {
+                float r = (0.35f + 1.5f * (1 - k) * (1 - k)) * s * near;
+                for (int i = 0; i < 90; i++) {
+                    float y = 1 - 2 * (i + 0.5f) / 90, q = Mth.sqrt(1 - y * y), an = i * 2.39996f, out = r * (0.55f + 0.6f * Cubes.hash(i, 3));
+                    pen.cube(Mth.cos(an) * q * out, y * out, Mth.sin(an) * q * out, cell * (1.1f + Cubes.hash(i, 4)) * k, k > 0.55f ? 0xFFFFFF : i % 3 == 0 ? 0xFFB8B2 : 0xFF1A22);
+                }
+            });
+        }
+        if (spread > 0) {
+            it.unimi.dsi.fastutil.longs.LongOpenHashSet black = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+            int id = 0;
+            for (Branch b : f.branches) {
+                id++;
+                if (spread <= b.start) continue;
+                float lean = (Cubes.hash(id, (int) f.seed) - 0.5f) * 0.9f;
+                for (int i = 0; i + 1 < b.x.length; i++) {
+                    float len = b.dist[i + 1] - b.dist[i];
+                    int steps = Math.max(1, (int) Math.ceil(len * near / (cell * 0.7f)));
+                    for (int j = 0; j < steps; j++) {
+                        float t = j / (float) steps, far = b.start + b.dist[i] + len * t;
+                        if (far > spread) break;
+                        float x = Mth.lerp(t, b.x[i], b.x[i + 1]) * near, y = Mth.lerp(t, b.y[i], b.y[i + 1]) * near, z = far * near * lean * 0.5f, w = Mth.lerp(t, b.w[i], b.w[i + 1]) * near * thin * 0.72f;
+                        int r = Math.round(w / cell);
+                        int cx = Mth.floor(x / cell), cy = Mth.floor(y / cell), cz = Mth.floor(z / cell);
+                        for (int u = -r; u <= r; u++) for (int v = -r; v <= r; v++) if (u * u + v * v <= r * r + 0.5f) black.add(BlockPos.asLong(cx + u, cy + v, cz + (r > 1 && u == 0 && v == 0 ? 1 : 0)));
+                    }
+                }
+            }
+            int beat = (int) (now / 2);
+            float h = cell * 0.5f * (0.35f + 0.65f * hot);
+            Cubes.draw(c, ps, pen -> {
+                for (long p : black) {
+                    int x = BlockPos.getX(p), y = BlockPos.getY(p), z = BlockPos.getZ(p), at = x * 31 + y * 131 + z * 17;
+                    boolean lit = hot > 0.3f && Cubes.hash(at, beat) < 0.035f;
+                    pen.cube((x + 0.5f) * cell, (y + 0.5f) * cell, (z + 0.5f) * cell, h, lit ? 0xFFE6E2 : Cubes.hash(at, 5) < 0.3f ? 0x1C070B : 0x0A0406);
+                    // Its skin: crimson set back behind the black, on the sides where nothing black is.
+                    for (int e = 0; e < 4; e++) {
+                        int nx = x + (e == 0 ? 1 : e == 1 ? -1 : 0), ny = y + (e == 2 ? 1 : e == 3 ? -1 : 0);
+                        if (black.contains(BlockPos.asLong(nx, ny, z)) || Cubes.hash(at + e * 977, 9 + (int) (now / 3)) < 0.22f) continue;
+                        float g = h * (0.45f + 0.4f * Cubes.hash(at, 11 + e + beat)) * hot;
+                        pen.cube((x + 0.5f + (nx - x) * 0.72f) * cell, (y + 0.5f + (ny - y) * 0.72f) * cell, (z + 0.35f) * cell, g, Cubes.shade(Cubes.hash(at, 21 + e) < 0.25f ? 0xFF5A50 : 0xE00A18, Cubes.hash(at, 31 + e)));
+                    }
+                }
+                // Crimson torn off it, going round the break and out.
+                for (int i = 0; i < (f.lethal ? 90 : 54); i++) {
+                    float t = (age * (0.05f + 0.05f * Cubes.hash(i, 41)) + Cubes.hash(i, 42)) % 1, an = Cubes.hash(i, 43) * Mth.TWO_PI + age * 0.14f * (i % 2 == 0 ? 1 : -1), out = f.reach * near * (0.15f + 0.6f * t);
+                    pen.cube(Mth.cos(an) * out, Mth.sin(an) * out, (Cubes.hash(i, 44) - 0.5f) * out * 0.9f, cell * 0.55f * (1 - t) * hot, i % 4 == 0 ? 0x14060A : Cubes.shade(0xD8081A, Cubes.hash(i, 45)));
+                }
+            });
         }
         ps.popPose();
     }

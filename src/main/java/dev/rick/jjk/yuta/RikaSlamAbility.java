@@ -75,6 +75,7 @@ public final class RikaSlamAbility extends RikaMove {
                 // Evaded out of her grasp.
                 if (Combat.state(held).isEvading()) {
                     Statuses.remove(held, CombatStatus.GRABBED);
+                    rika.grip(null, 0);
                     held = null;
                     endAt = age + 6;
                     return;
@@ -82,12 +83,10 @@ public final class RikaSlamAbility extends RikaMove {
                 int t = age - grabbedAt;
                 Statuses.apply(held, CombatStatus.GRABBED, 4);
                 rika.moveTo(rika.position(), 0.2, 2);
-                // Swung up by the leg, then down into the ground.
+                // Swung up by the leg, then down into the ground: they are where her fist is, hanging from it.
                 int phase = t % SLAM_EVERY;
-                Vec3 f = facing();
-                Vec3 hand = rika.position().add(f.scale(1.4));
-                Vec3 at = phase < 5 ? hand.add(0, 2.4, 0).subtract(f.scale(phase < 3 ? 1.0 : 0)) : hand.add(f.scale(0.6));
-                dev.rick.jjk.util.Motion.set(held, at.subtract(held.position()).scale(0.55));
+                Vec3 at = rika.fist(RikaHands.SLAM, t + 1, facing()).add(0, -0.5 * held.getBbHeight(), 0);
+                dev.rick.jjk.util.Motion.set(held, at.subtract(held.position()).scale(0.8));
                 if (phase == SLAM_EVERY - 1) slam(cfg);
             }
 
@@ -103,6 +102,7 @@ public final class RikaSlamAbility extends RikaMove {
                 grabbedAt = age;
                 anim("rika_slam");
                 Statuses.apply(held, CombatStatus.GRABBED, 4);
+                rika.grip(held, RikaEntity.HOLD_LEG);
             }
 
             private void slam(JJKConfig.Yuta cfg) {
@@ -114,6 +114,7 @@ public final class RikaSlamAbility extends RikaMove {
                 var b = YutaCombat.rika(user, rika, ID, last ? cfg.rikaSlamLastDamage : cfg.rikaSlamDamage, false)
                         .tag(AttackTag.UNBLOCKABLE, AttackTag.OTG).noComboScaling().fx("yuta_impact", last ? 1.3f : 0.9f);
                 if (last) {
+                    rika.grip(null, 0);
                     Statuses.remove(held, CombatStatus.GRABBED);
                     b.knockback(Knockback.set(facing().scale(0.6).add(0, 0.3, 0))).hitstun(30).status(CombatStatus.KNOCKDOWN, 30);
                 } else {
@@ -129,6 +130,7 @@ public final class RikaSlamAbility extends RikaMove {
             @Override
             public void end() {
                 if (held != null) Statuses.remove(held, CombatStatus.GRABBED);
+                rika.grip(null, 0);
                 super.end();
             }
         };

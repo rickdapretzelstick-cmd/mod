@@ -58,6 +58,8 @@ public final class Voxels {
         float gravity, drag = 0.94f;
         /** What drags it in, if anything. */
         Entity into;
+        /** It has weight, and bounces off whatever is there. */
+        boolean hard;
         /** Or where, winding round it as it goes in. */
         Vec3 sink;
 
@@ -500,10 +502,59 @@ public final class Voxels {
 
     /** A cube on its own, for whoever wants one: {@code sink} is where it goes, if it is going anywhere. */
     public static void loose(Vec3 at, Vec3 vel, float size, int from, int to, int life, float gravity, Vec3 sink) {
-        Bit b = new Bit(at, vel, size, from, to, life, 0);
+        loose(at, vel, size, from, to, life, gravity, sink, 0);
+    }
+
+    /** As above, {@code delay} ticks from now. */
+    public static void loose(Vec3 at, Vec3 vel, float size, int from, int to, int life, float gravity, Vec3 sink, int delay) {
+        Bit b = new Bit(at, vel, size, from, to, life, delay);
         b.gravity = gravity;
         b.sink = sink;
         add(b);
+    }
+
+    /** A piece of something, thrown: it falls, bounces, rolls, lies there, and is gone. */
+    public static void chip(Vec3 at, Vec3 vel, float size, int color, int life) {
+        chip(at, vel, size, color, life, 0);
+    }
+
+    public static void chip(Vec3 at, Vec3 vel, float size, int color, int life, int delay) {
+        Bit b = new Bit(at, vel, size, color, color, life, delay);
+        b.hard = true;
+        b.gravity = 0.045f;
+        b.drag = 0.985f;
+        add(b);
+    }
+
+    private static boolean solid(ClientLevel level, Vec3 p) {
+        BlockPos at = BlockPos.containing(p);
+        var shape = level.getBlockState(at).getCollisionShape(level, at);
+        if (shape.isEmpty()) return false;
+        for (var box : shape.toAabbs()) if (box.contains(p.x - at.getX(), p.y - at.getY(), p.z - at.getZ())) return true;
+        return false;
+    }
+
+    /** One way after the other: whichever is stopped is turned back, and the rest of it loses some. */
+    private static void thrown(ClientLevel level, Bit b) {
+        b.vel = b.vel.scale(b.drag).add(0, -b.gravity, 0);
+        Vec3 p = b.pos, v = b.vel;
+        double h = b.size / 2;
+        if (solid(level, p.add(v.x + Math.signum(v.x) * h, 0, 0))) v = new Vec3(-v.x * 0.45, v.y, v.z * 0.8);
+        else p = p.add(v.x, 0, 0);
+        if (solid(level, p.add(0, 0, v.z + Math.signum(v.z) * h))) v = new Vec3(v.x * 0.8, v.y, -v.z * 0.45);
+        else p = p.add(0, 0, v.z);
+        if (solid(level, p.add(0, v.y + Math.signum(v.y) * h, 0))) {
+            // (On the floor it stops a little sooner each time, and then lies there.)
+            boolean rests = v.y < 0 && v.y > -0.10;
+            if (v.y < 0) {
+                double top = p.y;
+                for (int i = 0; i < 6 && !solid(level, new Vec3(p.x, top - h - 0.03, p.z)); i++) top -= 0.03;
+                p = new Vec3(p.x, top, p.z);
+            }
+            v = rests ? new Vec3(v.x * 0.5, 0, v.z * 0.5) : new Vec3(v.x * 0.68, -v.y * 0.42, v.z * 0.68);
+        } else p = p.add(0, v.y, 0);
+        b.pos = p;
+        b.vel = v;
     }
 
     /** A mass of it in Ryu's blue (or her pink), {@code radius} big, round the pose's origin: a white core under a shell that keeps cracking. */
@@ -546,6 +597,9 @@ public final class Voxels {
                 Vec3 in = to.scale(1 / d);
                 b.vel = b.vel.scale(0.72).add(in.scale(0.05 + 0.025 * b.age)).add(new Vec3(-in.z, 0, in.x).scale(0.09));
                 if (b.vel.length() > d) b.vel = in.scale(d * 0.8);
+            } else if (b.hard) {
+                thrown(mc.level, b);
+                return b.age > b.life;
             } else {
                 b.vel = b.vel.scale(b.drag).add(0, -b.gravity, 0);
                 if (b.gravity > 0 && b.vel.y < 0) {
@@ -686,16 +740,19 @@ public final class Voxels {
             ps.popPose();
         }
         if (on()) VoxelJackpot.render(c, ps, cam, partial);
+        if (on()) VoxelAura.render(c, ps, cam, partial);
         if (BITS.isEmpty()) return;
+        float room = dev.rick.jjk.client.clash.ClashFocus.active() ? dev.rick.jjk.client.clash.ClashFocus.ROOM : 1.2f;
         ps.pushPose();
         c.submitCustomGeometry(ps, Glow.SOLID, (pose, buf) -> {
             for (Bit b : BITS) {
-                if (b.age < 0) continue;
-                float k = Mth.clamp((b.age + partial) / b.life, 0, 1), h = b.size / 2 * Math.min(1, (1 - k) * 2.2f);
+                // (A piece of something holds on till it is its turn.)
+                if (b.age < 0 && !b.hard) continue;
+                float k = Mth.clamp((b.age + partial) / b.life, 0, 1), h = b.size / 2 * Math.min(1, (1 - k) * (b.hard ? 5 : 2.2f));
                 if (h < 0.004f) continue;
                 Vec3 p = b.old.lerp(b.pos, partial);
                 // Small when it comes past the eye: nothing blocks the view.
-                h *= (float) Mth.clamp((p.distanceTo(cam) - 1.2) / 5, 0, 1);
+                h *= (float) (b.hard ? Mth.clamp((p.distanceTo(cam) - 0.45) / 0.9, 0, 1) : Mth.clamp((p.distanceTo(cam) - room) / 5, 0, 1));
                 if (h < 0.004f) continue;
                 cube(pose, buf, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z), h, mix(b.from, b.to, b.gravity < 0 ? Math.min(1, k * 5) : k), 63);
             }
@@ -1094,7 +1151,7 @@ public final class Voxels {
         }
     }
 
-    static int mix(int a, int b, float k) {
+    public static int mix(int a, int b, float k) {
         int r = (int) Mth.lerp(k, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(k, a >> 8 & 255, b >> 8 & 255), l = (int) Mth.lerp(k, a & 255, b & 255);
         return r << 16 | g << 8 | l;
     }

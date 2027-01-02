@@ -48,12 +48,29 @@ public final class BbModel {
     }
 
     /** A bone's pose for one frame: rotation (radians, animator axes), offset (pixels), scale; any may be null. */
+    /** Moves the corners of a bone's own cubes about, before the bone itself is turned: the i-th one drawn of them, always the same one. */
+    public interface Warp {
+        void at(int i, Vector3f corner);
+    }
+
     public interface Posing {
         @Nullable float[] rot(String bone);
 
         @Nullable float[] pos(String bone);
 
         @Nullable float[] scale(String bone);
+
+        /** How what hangs on this bone is bent out of shape, if it is. */
+        @Nullable
+        default Warp warp(String bone) {
+            return null;
+        }
+
+        /** Which of this bone's own cubes aren't there, if any. */
+        @Nullable
+        default java.util.BitSet gone(String bone) {
+            return null;
+        }
 
         Posing REST = new Posing() {
             public float[] rot(String bone) {
@@ -173,13 +190,26 @@ public final class BbModel {
      */
     @Nullable
     public Vector3f locate(String bone, Posing pose, Vector3f offset) {
+        Matrix4f m = frame(bone, pose);
+        return m == null ? null : m.transformPosition(new Vector3f(bones.get(bone).origin).add(offset));
+    }
+
+    /** Where a bone turns, and how it is turned at rest (radians); null for an unknown bone. */
+    public Vector3f @Nullable [] bone(String name) {
+        Group g = bones.get(name);
+        return g == null ? null : new Vector3f[] {new Vector3f(g.origin), new Vector3f(g.rot)};
+    }
+
+    /** Where a bone's own space is in the model's, with the given pose; null for an unknown bone. */
+    @Nullable
+    public Matrix4f frame(String bone, Posing pose) {
         Group g = bones.get(bone);
         if (g == null) return null;
         List<Group> chain = new ArrayList<>();
         for (Group c = g; c != null; c = c.parent) chain.addFirst(c);
         Matrix4f m = new Matrix4f();
         for (Group c : chain) apply(m, c, pose);
-        return m.transformPosition(new Vector3f(g.origin).add(offset));
+        return m;
     }
 
     // ---------------------------------------------------------------- drawing
@@ -204,14 +234,26 @@ public final class BbModel {
     }
 
     private void draw(PoseStack.Pose base, VertexConsumer buf, Group g, Matrix4f parent, Posing pose, int light, int argb, int overlay, boolean unshaded) {
+        // (Shrunk to nothing: not there.)
+        float[] size = pose.scale(g.name);
+        if (size != null && Math.max(Math.abs(size[0]), Math.max(Math.abs(size[1]), Math.abs(size[2]))) < 0.01f) return;
         Matrix4f m = new Matrix4f(parent);
         apply(m, g, pose);
-        for (Cube c : g.cubes) {
-            Matrix4f cm = new Matrix4f(m);
-            if (c.rot.x != 0 || c.rot.y != 0 || c.rot.z != 0) {
-                cm.translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
+        Warp warp = pose.warp(g.name);
+        java.util.BitSet gone = pose.gone(g.name);
+        int corner = 0;
+        for (int i = 0; i < g.cubes.size(); i++) {
+            Cube c = g.cubes.get(i);
+            if (gone != null && gone.get(i)) {
+                // (The corners after it stay who they were.)
+                if (warp != null) for (float[] uv : c.uv) if (uv != null) corner += 4;
+                continue;
             }
-            cube(base, buf, c, cm, light, argb, overlay, unshaded);
+            Matrix4f cm = m;
+            if (c.rot.x != 0 || c.rot.y != 0 || c.rot.z != 0) {
+                cm = new Matrix4f(m).translate(c.origin).rotate(new Quaternionf().rotationZYX(c.rot.z, c.rot.y, c.rot.x)).translate(-c.origin.x, -c.origin.y, -c.origin.z);
+            }
+            corner = cube(base, buf, c, cm, light, argb, overlay, unshaded, warp, corner);
         }
         for (Group child : g.children) draw(base, buf, child, m, pose, light, argb, overlay, unshaded);
     }
@@ -219,35 +261,29 @@ public final class BbModel {
     private static final Vector3f[] NORMALS = {new Vector3f(0, 0, -1), new Vector3f(0, 0, 1), new Vector3f(1, 0, 0), new Vector3f(-1, 0, 0),
             new Vector3f(0, 1, 0), new Vector3f(0, -1, 0)};
 
-    private static void cube(PoseStack.Pose base, VertexConsumer buf, Cube c, Matrix4f m, int light, int argb, int overlay, boolean unshaded) {
-        float x1 = c.from.x, y1 = c.from.y, z1 = c.from.z, x2 = c.to.x, y2 = c.to.y, z2 = c.to.z;
-        // Corners per face, in UV order: top-left, top-right, bottom-right, bottom-left (as seen from outside).
-        float[][][] quads = {
-                {{x2, y2, z1}, {x1, y2, z1}, {x1, y1, z1}, {x2, y1, z1}},
-                {{x1, y2, z2}, {x2, y2, z2}, {x2, y1, z2}, {x1, y1, z2}},
-                {{x2, y2, z2}, {x2, y2, z1}, {x2, y1, z1}, {x2, y1, z2}},
-                {{x1, y2, z1}, {x1, y2, z2}, {x1, y1, z2}, {x1, y1, z1}},
-                {{x1, y2, z1}, {x2, y2, z1}, {x2, y2, z2}, {x1, y2, z2}},
-                {{x1, y1, z2}, {x2, y1, z2}, {x2, y1, z1}, {x1, y1, z1}},
-        };
-        Matrix3f nm = new Matrix3f(m).invert().transpose();
-        Vector3f v = new Vector3f();
+    /** Each face's corners in UV order (top left, top right, bottom right, bottom left, seen from outside): bits 1 x, 2 y, 4 z at their far end. */
+    public static final int[][] CORNERS = {{3, 2, 0, 1}, {6, 7, 5, 4}, {7, 3, 1, 5}, {2, 6, 4, 0}, {2, 3, 7, 6}, {4, 5, 1, 0}};
+
+    private static int cube(PoseStack.Pose base, VertexConsumer buf, Cube c, Matrix4f m, int light, int argb, int overlay, boolean unshaded, @Nullable Warp warp, int corner) {
+        Matrix3f nm = unshaded ? null : new Matrix3f(m).invert().transpose();
+        Vector3f v = new Vector3f(), n = new Vector3f();
         for (int f = 0; f < 6; f++) {
             float[] uv = c.uv[f];
             if (uv == null) continue;
-            float[][] q = quads[f];
-            float[][] tex = {{uv[0], uv[1]}, {uv[2], uv[1]}, {uv[2], uv[3]}, {uv[0], uv[3]}};
             int turns = Math.floorMod(Math.round(uv[4] / 90f), 4);
-            Vector3f n = nm.transform(new Vector3f(NORMALS[f])).normalize();
+            if (nm != null) nm.transform(NORMALS[f], n).normalize();
             for (int k = 0; k < 4; k++) {
-                m.transformPosition(q[k][0], q[k][1], q[k][2], v);
-                float[] t = tex[(k + turns) % 4];
-                VertexConsumer vc = buf.addVertex(base, v.x, v.y, v.z).setColor(argb).setUv(t[0], t[1]).setOverlay(overlay).setLight(light);
+                int q = CORNERS[f][k], t = (k + turns) % 4;
+                v.set((q & 1) != 0 ? c.to.x : c.from.x, (q & 2) != 0 ? c.to.y : c.from.y, (q & 4) != 0 ? c.to.z : c.from.z);
+                if (warp != null) warp.at(corner++, v);
+                m.transformPosition(v);
+                VertexConsumer vc = buf.addVertex(base, v.x, v.y, v.z).setColor(argb).setUv(uv[t == 1 || t == 2 ? 2 : 0], uv[t > 1 ? 3 : 1]).setOverlay(overlay).setLight(light);
                 // (Measured: the level's two diffuse lights reach a raw normal of straight down at full strength; straight up gets
                 // only the ambient floor, darker than normal shading.)
                 if (unshaded) vc.setNormal(0, -1, 0);
                 else vc.setNormal(base, n.x, n.y, n.z);
             }
         }
+        return corner;
     }
 }

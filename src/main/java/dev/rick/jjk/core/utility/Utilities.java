@@ -78,6 +78,12 @@ public final class Utilities {
             u.release(player, c);
             return;
         }
+        // (What it is made of has to be learned: Gojo's Limitless, and Rika.)
+        String takes = c.character().id.equals("yuta") ? "rika" : c.character().id.equals("gojo") && slot == AbilitySlot.SKILL_5 ? "teleport" : null;
+        if (takes != null && !dev.rick.jjk.progression.tree.Trees.allows(player, takes)) {
+            dev.rick.jjk.progression.tree.Trees.hint(player);
+            return;
+        }
         long now = player.level().getGameTime();
         Map<AbilitySlot, Long> ready = READY_AT.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(AbilitySlot.class));
         if (now < ready.getOrDefault(slot, 0L)) return;

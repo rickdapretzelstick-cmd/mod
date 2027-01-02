@@ -15,6 +15,9 @@ public final class ClashFocus {
     /** What is left of a glow the camera is inside of. */
     private static final float INSIDE = 0.12f;
 
+    /** Blocks in front of the camera that stay clear of loose cubes. */
+    public static final float ROOM = 6;
+
     private ClashFocus() {}
 
     /** The rhythm section is on screen (after any versus card). */

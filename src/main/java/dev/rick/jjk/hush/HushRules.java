@@ -20,6 +20,7 @@ public final class HushRules {
         HushPlaces.init();
         StarCall.init();
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.JOIN.register(StarCall::joined);
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(StarCall::left);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Talisman.tick(server);
             Curtain.tick(server);
@@ -27,6 +28,7 @@ public final class HushRules {
             HushBuilds.tick(server);
             HushPlaces.tick(server);
             StarCall.tick(server);
+            dev.rick.jjk.curse.Haunts.tick(server);
             dev.rick.jjk.backfire.Trail.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -36,6 +38,7 @@ public final class HushRules {
             HushBuilds.clear();
             HushPlaces.clear();
             StarCall.clear();
+            dev.rick.jjk.curse.Haunts.clear();
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!Hush.is(level) || player.isSpectator() || player.isSecondaryUseActive() && !player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;

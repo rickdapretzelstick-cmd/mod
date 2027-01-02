@@ -31,6 +31,16 @@ import org.jetbrains.annotations.Nullable;
  */
 public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State> {
     public static final Identifier TEXTURE = JJK.id("textures/entity/rika.png");
+    /** False: her older model even while everything else is cubes (only the filming tests ask for it). */
+    public static boolean voxel = true;
+
+    /** She is carved out of small cubes (tools/voxel_rika.py), unless cubes are turned off ({@code /jjkvoxels}). */
+    public static boolean voxel() {
+        return voxel && dev.rick.jjk.client.fx.Voxels.on();
+    }
+
+    private static final Identifier VOXEL_TEXTURE = JJK.id("textures/entity/rika_voxel.png");
+    private static final RenderType VOXEL_GHOST = RenderTypes.entityTranslucent(VOXEL_TEXTURE), VOXEL_SOLID = RenderTypes.entityCutout(VOXEL_TEXTURE);
     private static final RenderType GHOST = RenderTypes.entityTranslucent(TEXTURE);
     private static final RenderType SOLID = RenderTypes.entityCutout(TEXTURE);
     /** Model pixels to blocks, at her size in JJS (about twice a player's height). */
@@ -78,7 +88,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         float now = e.level().getGameTime() + partial;
         ensureIdle(e.getId(), now);
         RikaLife.idle(e, now);
-        s.pose = RikaLife.of(e).over(e, ClientAnimations.computeModel(e, now), now, partial);
+        s.pose = RikaGrip.pose(e, partial);
         boolean shown = e.has(RikaEntity.VISIBLE) || e.has(RikaEntity.PILOTED) || e.has(RikaEntity.BUSY) || e.has(RikaEntity.FULL);
         s.solid = e.has(RikaEntity.FULL);
         // (Carrying a block she's more manifested, as when busy with a move: her arms show round it.)
@@ -216,7 +226,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
 
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
-        BbModel model = BbModels.get("rika");
+        BbModel model = BbModels.get(voxel() ? "rika_voxel" : "rika");
         if (model == null || s.alpha < 0.02f) return;
         submitCarried(s, ps, c);
         ps.pushPose();
@@ -236,7 +246,7 @@ public class RikaRenderer extends EntityRenderer<RikaEntity, RikaRenderer.State>
         int argb = s.solid ? (faded ? (alpha << 24) | 0xFFFFFF : 0xFFFFFFFF) : (alpha << 24) | 0xA8A8B4;
         BbModel.Posing pose = s.pose;
         // Always full bright and unshaded: never darkened by shade, night or the shader's per-face lighting.
-        c.submitCustomGeometry(ps, s.solid && !faded ? SOLID : GHOST,
+        c.submitCustomGeometry(ps, s.solid && !faded ? voxel() ? VOXEL_SOLID : SOLID : voxel() ? VOXEL_GHOST : GHOST,
                 (p, buf) -> model.render(p, buf, pose, 0xF000F0, argb, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, true));
         ps.popPose();
     }

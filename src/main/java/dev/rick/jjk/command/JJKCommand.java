@@ -56,6 +56,9 @@ import java.util.Locale;
  * /jjk sanctum <name> [play]         builds one to the south of you / plays its scene
  * /jjk firstdeath [on|off]            whether a first death makes you a fighter; says where you stand
  * /jjk firstdeath again [players]      back to no fighter: the next blow that would kill you is a first death
+ * /jjk tree start [insight]           your fighter from the beginning: two moves, and so much insight
+ * /jjk tree insight <n>               so much more insight (or less)
+ * /jjk tree all                       everything your fighter has, as if there were no tree
  * /jjk config reload                   reload config/jjk.json
  * </pre>
  */
@@ -108,7 +111,7 @@ public final class JJKCommand {
                         .executes(c -> dummy(c, TrainingDummy.Mode.STAND, 1))
                         .then(Commands.literal("domain")
                                 .then(Commands.argument("domain", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("void", "idg", "shrine", "moon"), b))
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("void", "idg", "shrine", "love", "moon"), b))
                                         .executes(c -> dummyDomain(c, 0.8f))
                                         .then(Commands.argument("skill", FloatArgumentType.floatArg(0, 1))
                                                 .executes(c -> dummyDomain(c, FloatArgumentType.getFloat(c, "skill"))))))
@@ -117,6 +120,11 @@ public final class JJKCommand {
                                 .executes(c -> dummy(c, mode(c), 1))
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
                                         .executes(c -> dummy(c, mode(c), IntegerArgumentType.getInteger(c, "count"))))))
+                // A swarm of Fly Heads in front of you (dev.rick.jjk.curse.FlyHead).
+                .then(Commands.literal("flies").executes(c -> flies(c, 6))
+                        // (As they come in the Hush: from behind, a little way off.)
+                        .then(Commands.literal("come").executes(c -> dev.rick.jjk.curse.Swarms.come(c.getSource().getPlayerOrException()) ? 1 : 0))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 24)).executes(c -> flies(c, IntegerArgumentType.getInteger(c, "count")))))
                 .then(Commands.literal("arena").executes(JJKCommand::arena))
                 // The standalone impact kit (docs/RIKA_ANIMS_AND_IMPACT_KIT_PROMPT.md): plays a style where you look.
                 .then(Commands.literal("vfx")
@@ -209,6 +217,17 @@ public final class JJKCommand {
                     c.getSource().sendFailure(Component.literal("Pick a fighter first (/jjk character), and not while awakened"));
                     return 0;
                 }))
+                .then(Commands.literal("tree")
+                        .then(Commands.literal("start").executes(c -> tree(c, true, 0))
+                                .then(Commands.argument("insight", IntegerArgumentType.integer(0, 999)).executes(c -> tree(c, true, IntegerArgumentType.getInteger(c, "insight")))))
+                        .then(Commands.literal("insight").then(Commands.argument("n", IntegerArgumentType.integer(-999, 999))
+                                .executes(c -> tree(c, false, IntegerArgumentType.getInteger(c, "n")))))
+                        .then(Commands.literal("all").executes(c -> {
+                            ServerPlayer p = c.getSource().getPlayerOrException();
+                            dev.rick.jjk.progression.tree.Trees.all(p, p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.CHARACTER, ""));
+                            c.getSource().sendSuccess(() -> Component.literal("All of it is yours."), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("sanctum")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(dev.rick.jjk.sanctum.Sanctum.values()).map(s -> s.id), b))
@@ -272,6 +291,25 @@ public final class JJKCommand {
             return 0;
         }
         dev.rick.jjk.sanctum.Sanctums.play(p, stage);
+        return 1;
+    }
+
+    private static int tree(CommandContext<CommandSourceStack> c, boolean start, int insight) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        String kit = p.getAttachedOrElse(dev.rick.jjk.registry.ModAttachments.CHARACTER, "");
+        if (dev.rick.jjk.progression.tree.Trees.of(kit) == null) {
+            c.getSource().sendFailure(Component.literal("Be a fighter first (/jjk character)"));
+            return 0;
+        }
+        if (start) dev.rick.jjk.progression.tree.Trees.begin(p, kit);
+        dev.rick.jjk.progression.tree.Trees.insight(p, kit, insight);
+        var at = dev.rick.jjk.progression.tree.Trees.progress(p, kit);
+        if (at == null) {
+            c.getSource().sendFailure(Component.literal("There is nothing for you to earn: /jjk tree start begins it"));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("Insight to spend: " + at.free(dev.rick.jjk.progression.tree.Trees.of(kit))
+                + (p.isCreative() ? " (in Creative everything is free)" : "")), false);
         return 1;
     }
 
@@ -359,8 +397,12 @@ public final class JJKCommand {
                 def = dev.rick.jjk.miwa.StillMoon.INSTANCE;
                 character = "miwa";
             }
+            case "love", "authentic_mutual_love", "yuta" -> {
+                def = dev.rick.jjk.yuta.AuthenticMutualLove.INSTANCE;
+                character = "yuta";
+            }
             default -> {
-                c.getSource().sendFailure(Component.literal("Unknown domain " + which + " (void, idg, shrine, moon)"));
+                c.getSource().sendFailure(Component.literal("Unknown domain " + which + " (void, idg, shrine, love, moon)"));
                 return 0;
             }
         }
@@ -434,6 +476,13 @@ public final class JJKCommand {
         if (hit != null) at = hit.getEntity().position().add(0, hit.getEntity().getBbHeight() * 0.6, 0);
         dev.rick.jjk.core.fx.Fx.play(level, "kit:" + style + ":" + palette, at, look, scale, p.getId());
         return 1;
+    }
+
+    private static int flies(CommandContext<CommandSourceStack> c, int n) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        int came = dev.rick.jjk.curse.FlyHead.swarm(p.level(), p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(7)), n, false).size();
+        c.getSource().sendSuccess(() -> Component.literal(came + " Fly Heads"), false);
+        return came;
     }
 
     private static int arena(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

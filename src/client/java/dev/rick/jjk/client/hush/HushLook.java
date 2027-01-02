@@ -77,6 +77,7 @@ public final class HushLook {
 
     public static boolean keeps(Entity e) {
         return e instanceof Player && !e.isInvisible() && !e.isSpectator()
+                || e instanceof dev.rick.jjk.curse.FlyHead
                 || e instanceof ItemEntity i && BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getNamespace().equals(JJK.MOD_ID);
     }
 
@@ -136,7 +137,7 @@ public final class HushLook {
             return;
         }
         colorOld = color;
-        float want = SanctumClient.mine() ? 1 : asked;
+        float want = SanctumClient.mine() || dev.rick.jjk.client.bearer.BearerMusic.fighting() ? 1 : asked;
         color = Mth.clamp(want, color - 0.022f, color + 0.022f);
         // A story's own sky comes in with the colors, and goes out with them.
         Hush.Sky own = SanctumClient.sky(color), last = Hush.sky;

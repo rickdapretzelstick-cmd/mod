@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Rika when she isn't hitting anybody: how she arrives, how she waits, and what she does when she is bored of waiting.
-Run: python3 tools/gen_rika_anims.py      (docs/ANIMATION.md, "Rika"; her moves are tools/yuta_anims.py's)
+"""Rika when she isn't hitting anybody: how she arrives and how she waits.
+Run: python3 tools/gen_rika_anims.py      (docs/ANIMATION.md, "Rika"; her attacks, and what she does when she is bored of
+waiting, are tools/rika_moves.py's)
 
 Everything is a wave that starts in her chest and arrives late in her hands, her crests and the end of her tail. What
 depends on the world (who she looks at, how she trails behind her own flight) is added live by client/render/RikaLife."""
@@ -12,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'ma
 WHO = 'tools/gen_rika_anims.py'
 sin, cos, pi = math.sin, math.cos, math.pi
 SIDES = (('right', 1), ('left', -1))
-LOOP = 6000
+LOOP = 8000
 
 
 def ease(name, u):
@@ -38,32 +39,63 @@ def add(p, bone, rot=None, pos=None):
             b[c] = tuple(x + y for x, y in zip(o, v))
 
 
+def dip(t, at, attack, hold, release):
+    """Something sudden in the loop: there in {attack} ms, kept, and let go slowly."""
+    t = (t - at) % LOOP
+    if t < attack:
+        return ease('over', t / attack)
+    if t < attack + hold:
+        return 1
+    return 1 - ease('io', (t - attack - hold) / release)
+
+
+def breath(u):
+    """0 empty, 1 full: in quickly, kept a moment, and out for a long time."""
+    u %= 1
+    return ease('io', u / .36) if u < .36 else 1 if u < .46 else 1 - ease('io', (u - .46) / .54)
+
+
+# Where her idle has its sudden moments (ms): finely keyed there.
+SNAPS = (2550, 5250)
+
+
 def alive(t):
-    """Her at rest, at ``t`` ms of a loop that never shows its seam."""
+    """Her waiting, at ``t`` ms of a loop that never shows its seam: something heavy hung in the air, breathing through its teeth,
+    its weight rolling from one side to the other, never quite off its guard."""
     w = 2 * pi * t / LOOP
-    p = {}
-    br = sin(2 * w)  # one breath every three seconds
-    add(p, 'body', (1.6 * sin(w) + 1.0 * br, 2.6 * sin(w - .7), 2.2 * sin(w + .4)), (1.0 * sin(w), 1.9 * sin(2 * w - .4) + .6 * sin(w), .7 * cos(w)))
-    add(p, 'spine', (2.0 * sin(2 * w - .3), 2.0 * sin(w - 1.0), 1.4 * sin(w)))
-    add(p, 'chest', (-3.4 * br, 1.8 * sin(w - 1.3), 1.2 * sin(w - .4)))
-    add(p, 'neck', (2.0 * sin(2 * w - .8), 3.0 * sin(w - 1.8), 0))
-    add(p, 'head', (2.6 * sin(2 * w - 1.1) + 1.4 * sin(3 * w), 4.5 * sin(w - 2.1) + 1.5 * sin(3 * w + 1), 4.5 * sin(w - 1.2)))
-    add(p, 'jaw', (6.0 + 4.5 * sin(2 * w + .5) + 1.6 * sin(5 * w), 0, 1.2 * sin(3 * w)))
+    u = 2 * t / LOOP
+    p = stance()
+    # One wave, twice a loop, out of her hips and up through her; each part has it a little after what it stands on. Under it her weight
+    # rolls from side to side once, and she drifts round a figure of eight in the air.
+    wave = lambda d: sin(2 * w - d) + .28 * sin(4 * w - 2 * d + .7)  # noqa: E731
+    roll = lambda d: sin(w - d) + .22 * sin(3 * w - 2.2 * d + .4)  # noqa: E731
+    full = lambda d: breath(u - d) - .5  # noqa: E731
+    clack, cock = dip(t, SNAPS[0], 90, 60, 520), dip(t, SNAPS[1], 130, 620, 800)
+    add(p, 'body', (4.5 * wave(0), 11.0 * roll(0), -8.0 * roll(.15)), (6.5 * roll(-.35), 4.6 * wave(-.9), 3.4 * sin(2 * w + .4) + 2 * sin(w + 1)))
+    add(p, 'spine', (6.0 * wave(.55), 5.0 * roll(.35), 6.5 * roll(.5)))
+    add(p, 'chest', (7.5 * wave(1.1) - 7.0 * full(0), 5.0 * roll(.6), 6.0 * roll(.85)))
+    add(p, 'neck', (-6.0 * wave(1.6) + 5 * full(.04) + 2 * clack, -8.0 * roll(.9), -4.0 * roll(1.15)))
+    add(p, 'head', (-8.5 * wave(2.1) + 3 * full(.1) - 6 * clack - 6 * cock, -11.0 * roll(1.25) + 10 * cock, -6.0 * roll(1.5) + 5 * sin(3 * w + 2) - 20 * cock))
+    # Out through the teeth; once in a while they shut with a clack.
+    add(p, 'jaw', (13 - 15 * full(.12) + 4 * wave(2.7) - 18 * clack + 8 * cock, 0, 2.5 * roll(1.9)))
     for s, m in SIDES:
-        o = 0 if m > 0 else 1.1
-        add(p, s + '_shoulder', (0, 0, -2.6 * m * br))
-        add(p, s + '_upper_arm', (5.0 * sin(w - .9 - o) + 2 * br, 0, -m * (3.0 + 3.5 * sin(w - .5 - o))))
-        add(p, s + '_forearm', (6.0 * sin(w - 1.5 - o), 3 * m * sin(2 * w - o), 0))
-        add(p, s + '_hand', (9.0 * sin(w - 2.1 - o), 0, 4 * m * sin(2 * w - 1.6 - o)))
+        # (The two arms never keep time with each other.)
+        o = 0 if m > 0 else 1.15
+        add(p, s + '_shoulder', (3 * wave(1.3 + o), 4 * m * roll(.8), -m * (11.0 * full(.05) + 5.0 * m * roll(.9))))
+        add(p, s + '_upper_arm', (13.0 * wave(1.7 + o) + 8 * roll(1.1 + o), 6 * m * wave(2 + o), -m * (6.0 + 9.0 * full(.08) + 9.0 * wave(2.2 + o))))
+        add(p, s + '_forearm', (-7 + 15.0 * wave(2.5 + o), 6 * m * roll(1.6 + o), 0))
+        add(p, s + '_hand', (22.0 * wave(3.3 + o), 0, 11 * m * roll(2.1 + o)))
         for i in range(1, 5):
-            # The fingers roll closed one after the other, and open again.
-            add(p, '%s_finger_%d' % (s, i), (9 + 13 * sin(2 * w - 1.4 - .55 * i - o) + 4 * sin(5 * w + i), 0, 0))
-        add(p, s + '_thumb', (6 + 9 * sin(2 * w - .8 - o), 0, 0))
+            # The claws open and close one after another, little finger first.
+            q = .5 + .5 * sin(2 * w - 3.6 - .55 * (5 - i) - o)
+            add(p, '%s_finger_%d' % (s, i), (-14 + 42 * q * q + 14 * cock * (m > 0), 0, 0))
+        add(p, s + '_thumb', (-4 + 22 * (.5 + .5 * sin(2 * w - 3.2 - o)) ** 2, 0, 0))
         for i in range(5):
-            add(p, '%s_crest_%d' % (s, i), (3.4 * sin(2 * w - .5 - .5 * i) - 1.5, 0, 2.2 * m * sin(w - .6 * i)))
+            add(p, '%s_crest_%d' % (s, i), (7.0 * wave(2.4 + .35 * i) + 3 + 9 * cock - 5 * clack, 0, m * (5.0 * roll(1.6 + .4 * i) - 3 * cock * i / 4)))
     for i in range(12):
-        k = .5 + i / 12
-        add(p, 'tail_%d' % i, (2.6 * k * sin(2 * w - .5 * i), 7.0 * k * sin(w - .48 * i), 2.0 * k * sin(w - .5 * i + 1)))
+        # The same wave goes down her tail, and grows.
+        k = .5 + i / 11
+        add(p, 'tail_%d' % i, (6.0 * k * sin(2 * w - .62 * i - .6), 12.5 * k * sin(w - .5 * i - .4) + 4.5 * k * sin(2 * w - .8 * i), 4 * k * sin(w - .5 * i + 1)))
     return p
 
 
@@ -127,6 +159,11 @@ def P(**k):
     return p
 
 
+def stance():
+    """How she holds herself when nothing is happening: hunched over it all, arms out from her sides, claws half open."""
+    return P(at=(0, -1.5, -1), body=(7, 0, 0), spine=(6, 0, 0), chest=(6, 0, 0), neck=(-8, 0, 0), head=(-9, 0, 0), arms=(5, 0, -11), fores=(-7, 0, 0), claws=9, crests=3)
+
+
 def shaken(t, a, b, amount):
     """The shudder of a roar, between two times."""
     if not a < t < b:
@@ -164,7 +201,8 @@ def over(name, duration, keys, shake=None, markers=None, start=0, **meta):
 
 
 def main():
-    write('rika_idle', LOOP, [(t, alive(t)) for t in range(0, LOOP + 1, 100)], priority='IDLE', blendIn=350, blendOut=300, loop=True)
+    fine = {t for q in SNAPS for t in range(q, q + 260, 30)}
+    write('rika_idle', LOOP, [(t, alive(t)) for t in sorted(set(range(0, LOOP + 1, 80)) | fine)], priority='IDLE', blendIn=350, blendOut=300, loop=True)
 
     # She arrives. Two claws out of the black, a grip on the edge of the world, and all of her hauled up through it.
     under = P(at=(0, -46, 6), body=(62, -30, 0), spine=(22, 0, 0), chest=(18, 0, 0), neck=(16, 0, 0), head=(26, 0, 20), arms=(20, 0, 10), fores=(-20, 0, 0), claws=34, tail=(14, 20, 0), crests=-26, size=.72)
@@ -175,25 +213,6 @@ def main():
     rest = P(size=1.0)
     over('rika_summon', 1400, [(0, under, 'linear'), (170, claws, 'out'), (330, grip, 'in'), (420, grip, 'linear'), (640, rise, 'out'), (760, roar, 'io'), (1000, roar, 'linear'), (1330, rest, 'io')],
          shake=[(560, 1080, 6.5)], markers={700: 'manifested'}, start=LOOP - 1400, blendIn=0, blendOut=250, priority='SPECIAL', motion='transition')
-
-    idle = dict(priority='IDLE', blendIn=350, blendOut=400)
-    o = P()
-    # Leaning right in to see, head on one side, one hand almost touching.
-    peer = P(at=(0, -5, -9), body=(16, 0, 0), spine=(8, 0, 0), chest=(4, 0, 0), neck=(6, 0, 0), head=(-16, 0, 26), jaw=(-3, 0, 0), right_upper_arm=(-34, 0, 6), right_forearm=(-18, 0, 0), right_hand=(24, 0, 0), right_claw=-8, crests=8)
-    peer2 = P(at=(1.5, -6, -10), body=(18, 6, 0), spine=(8, 4, 0), chest=(4, 0, 0), neck=(6, 0, 0), head=(-18, 0, -24), jaw=(6, 0, 0), right_upper_arm=(-44, 0, 10), right_forearm=(-10, 0, 0), right_hand=(8, 0, 0), right_claw=14, crests=14)
-    over('rika_idle_peer', 3600, [(0, o, 'linear'), (650, peer, 'io'), (1500, peer, 'linear'), (1850, peer2, 'over'), (2700, peer2, 'linear'), (3500, o, 'io')], **idle)
-    # Her own claws, held up and closed one at a time.
-    look = P(body=(4, -6, 0), chest=(4, -6, 0), neck=(6, 0, 0), head=(12, -24, -10), right_upper_arm=(-40, 0, 4), right_forearm=(-26, 0, 0), right_hand=(-10, 0, 0), right_claw=-22)
-    fist = P(body=(4, -8, 0), chest=(6, -6, 0), neck=(8, 0, 0), head=(16, -26, -12), jaw=(8, 0, 0), right_upper_arm=(-44, 0, 6), right_forearm=(-34, 0, 0), right_hand=(6, 0, 0), right_claw=48, crests=10)
-    over('rika_idle_claws', 3400, [(0, o, 'linear'), (600, look, 'io'), (1000, look, 'linear'), (1500, fist, 'io'), (1750, fist, 'linear'), (1950, look, 'over'), (2350, fist, 'io'), (2600, fist, 'linear'), (3300, o, 'io')], **idle)
-    # Something moved. Her head is there before the rest of her knows.
-    snap = P(body=(6, 16, 0), spine=(4, 10, 0), chest=(4, 10, 0), neck=(-4, 14, 0), head=(-8, 34, -8), jaw=(-4, 0, 0), arms=(-14, 0, -16), claws=22, crests=30)
-    snarl = P(at=(0, 0, -4), body=(12, 10, 0), spine=(6, 6, 0), chest=(6, 6, 0), neck=(-6, 8, 0), head=(-10, 24, 6), jaw=(30, 0, 0), arms=(-24, 0, -26), fores=(-10, 0, 0), claws=30, crests=40, tail=(3, 6, 0))
-    over('rika_idle_snarl', 2900, [(0, o, 'linear'), (180, snap, 'over'), (800, snap, 'linear'), (1050, snarl, 'io'), (1700, snarl, 'linear'), (2800, o, 'io')], shake=[(980, 1850, 3.5)], **idle)
-    # Drawn up to her whole height, every bone of her cracking, and let back down.
-    tall = P(at=(0, 7, 2), body=(-12, 0, 0), spine=(-12, 0, 0), chest=(-16, 0, 0), neck=(-10, 0, 0), head=(-20, 0, 12), jaw=(26, 0, 0), arms=(-20, 0, -52), fores=(16, 0, 0), hands=(-26, 0, 0), claws=-24, tail=(5, 0, 0), crests=26)
-    sag = P(at=(0, -4, -2), body=(12, 0, 0), spine=(8, 0, 0), chest=(8, 0, 0), neck=(8, 0, 0), head=(12, 0, -8), jaw=(12, 0, 0), arms=(8, 0, 4), claws=10, crests=-10)
-    over('rika_idle_stretch', 4200, [(0, o, 'linear'), (1100, tall, 'io'), (1700, P(**{}) | {b: dict(c) for b, c in tall.items()}, 'linear'), (2500, sag, 'io'), (2900, sag, 'linear'), (4100, o, 'io')], shake=[(1000, 1750, 1.6)], **idle)
 
 
 if __name__ == '__main__':

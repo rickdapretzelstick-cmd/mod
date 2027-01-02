@@ -27,4 +27,5 @@ numbers `JJKConfig.backfire`, tests `BackfireTests`.
 Until there is a proper way to earn it, a fighter who uses a **nether star** is taken to their awakening scene in the Hush,
 goes through it, and is brought back to where they stood (`hush/StarCall`, `sanctums.netherStar`). It uses up one star in
 Survival, given back if they can't be taken there; it isn't possible in a fight, or while somebody else is in that scene.
-Leaving the game half way brings them home when they come back.
+Leaving the game half way brings them home when they come back. Yuji has the Finger Bearer to beat first
+(`docs/FINGER_BEARER.md`, `sanctums.bearerFight`).
